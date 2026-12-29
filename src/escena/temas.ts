@@ -17,20 +17,33 @@ export interface Tema {
   oscuro?: boolean;
   /** dibujito: luz plana y contorno de este color en todo lo que se ve */
   tinta?: string;
+  /** colores, brillos y texturas a pleno: así es el fondo del menú. Jugando va todo más tranquilo, para no cansar la vista */
+  pleno?: boolean;
   /** adornos que aparecen al azar sobre las torres del fondo */
   fondo?: string[];
   ui: { barra: string; barra2: string; acento: string; borde: string };
 }
 
+/** Los colores para jugar. Pisos, paredes y cielos van apagados, que son lo que más se ve y lo que cansa; lo vivo queda para la pelota, las cajas y los mecanismos */
 export const TEMAS: Record<string, Tema> = {
-  plaza: { piso: '#16c4de', pared: '#a02fe8', obst: '#ff5a4a', bandera: '#ff4b45', mec: ['#ff3d3d', '#ffc21f'], cielo: ['#e6e8ef', '#d2d5de'], mono: ['#ff6a55', '#d4d7e1', '#8f27d6'], bicho: ['#17c3a0', '#ffd23f', '#ff5fa2'], sol: '#fff6ea', fuerzaSol: 2.42, ambiente: 0.71, reflejo: 0.31, ui: { barra: '#6a1fb0', barra2: '#4b1482', acento: '#3fe0f5', borde: '#3fe0f5' } },
-  rebote: { piso: '#d9512c', pared: '#ffb81c', obst: '#1fa7a0', bandera: '#1fa7a0', mec: ['#2f49d8', '#e4e7f0'], cielo: ['#f7ebc6', '#f0d48c'], mono: ['#1fb3a6', '#e2d6bb', '#ff8a2a'], bicho: ['#3d5bf0', '#ff5470', '#ffffff'], sol: '#fff1cf', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.28, ui: { barra: '#b8401f', barra2: '#8a2c14', acento: '#ffd34d', borde: '#ffd34d' } },
-  salto: { piso: '#0fc3cc', pared: '#ff9fd0', obst: '#6b4be0', bandera: '#2f7cf0', mec: ['#5b3fe0', '#e4e7f0'], cielo: ['#e3e9ee', '#ccd7df'], mono: ['#38cdb8', '#d7dce4', '#ff8cc6'], bicho: ['#ff8a3d', '#ffe066', '#7a5cff'], sol: '#fff8f0', fuerzaSol: 2.34, ambiente: 0.74, reflejo: 0.31, ui: { barra: '#b8387f', barra2: '#862459', acento: '#5ff0ee', borde: '#5ff0ee' } },
-  ventolera: { estrellas: true, difuso: .75, piso: '#2fa84f', pared: '#1a8df0', obst: '#ff8a1f', bandera: '#ffe23a', mec: ['#ff4b3a', '#ffe23a'], cielo: ['#05030c', '#2b1052'], mono: ['#b4dc92', '#cfd1da', '#6a35d0'], bicho: ['#ff6f91', '#ffe23a', '#5fe0ff'], sol: '#f4f2ff', fuerzaSol: 2.26, ambiente: 0.65, reflejo: 0.25, ui: { barra: '#0b5fae', barra2: '#083f78', acento: '#8dff5a', borde: '#8dff5a' } },
-  neon: { difuso: .75, piso: '#17151f', pared: '#5a3cc4', obst: '#ff5530', bandera: '#ffdf5a', mec: ['#ff4a35', '#e4e7f0'], cielo: ['#14e0b0', '#02b48c'], mono: ['#ff5a40', '#d2d4de', '#4a2fb0'], bicho: ['#ff7a3d', '#ffffff', '#7a4dff'], sol: '#f1ecff', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.34, oscuro: true, ui: { barra: '#33207f', barra2: '#231459', acento: '#ff7a5c', borde: '#ff7a5c' } },
-  puertas: { piso: '#f2c78a', pared: '#0f9c94', obst: '#ff6a3d', bandera: '#ff5a3c', mec: ['#ff5a3c', '#e8e4da'], cielo: ['#d9c8ff', '#a98cf0'], mono: ['#ff7a45', '#e2d5ba', '#0d847d'], bicho: ['#ffcf3f', '#ff5a7a', '#2f49d8'], sol: '#fff4e4', fuerzaSol: 2.26, ambiente: 0.68, reflejo: 0.31, ui: { barra: '#0c6f6a', barra2: '#084d4a', acento: '#ffc766', borde: '#ffc766' } },
+  plaza: { piso: '#49bccd', pared: '#8c55c6', obst: '#ee7263', bandera: '#ff4b45', mec: ['#ff3d3d', '#ffc21f'], cielo: ['#d3d7e3', '#b9bfd0'], mono: ['#dd7f6f', '#c0c5d3', '#8053b8'], bicho: ['#17c3a0', '#ffd23f', '#ff5fa2'], sol: '#fff6ea', fuerzaSol: 2.42, ambiente: 0.71, reflejo: 0.31, ui: { barra: '#6a1fb0', barra2: '#4b1482', acento: '#3fe0f5', borde: '#3fe0f5' } },
+  rebote: { piso: '#cf6b48', pared: '#efc063', obst: '#3f9f98', bandera: '#1fa7a0', mec: ['#2f49d8', '#e4e7f0'], cielo: ['#ece3cf', '#dccda9'], mono: ['#54ada3', '#cdc2a9', '#d89a62'], bicho: ['#3d5bf0', '#ff5470', '#ffffff'], sol: '#fff1cf', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.28, ui: { barra: '#b8401f', barra2: '#8a2c14', acento: '#ffd34d', borde: '#ffd34d' } },
+  salto: { piso: '#4dbcc1', pared: '#eeb0cf', obst: '#7560cc', bandera: '#2f7cf0', mec: ['#5b3fe0', '#e4e7f0'], cielo: ['#d0dbe3', '#b4c4cf'], mono: ['#5db8aa', '#c3cad5', '#dd96ba'], bicho: ['#ff8a3d', '#ffe066', '#7a5cff'], sol: '#fff8f0', fuerzaSol: 2.34, ambiente: 0.74, reflejo: 0.31, ui: { barra: '#b8387f', barra2: '#862459', acento: '#5ff0ee', borde: '#5ff0ee' } },
+  ventolera: { estrellas: true, difuso: .75, piso: '#4c9d5e', pared: '#4585c4', obst: '#ec9447', bandera: '#ffe23a', mec: ['#ff4b3a', '#ffe23a'], cielo: ['#0c0a1c', '#2b2048'], mono: ['#a3bd8f', '#a9aebd', '#6b4cb0'], bicho: ['#ff6f91', '#ffe23a', '#5fe0ff'], sol: '#f4f2ff', fuerzaSol: 2.26, ambiente: 0.65, reflejo: 0.25, ui: { barra: '#0b5fae', barra2: '#083f78', acento: '#8dff5a', borde: '#8dff5a' } },
+  neon: { difuso: .75, piso: '#25232f', pared: '#5f50a8', obst: '#ec6a4c', bandera: '#ffdf5a', mec: ['#ff4a35', '#e4e7f0'], cielo: ['#5fb3a3', '#3b8f84'], mono: ['#dd735d', '#b4b9c8', '#54459c'], bicho: ['#ff7a3d', '#ffffff', '#7a4dff'], sol: '#f1ecff', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.34, oscuro: true, ui: { barra: '#33207f', barra2: '#231459', acento: '#ff7a5c', borde: '#ff7a5c' } },
+  puertas: { piso: '#e8c99c', pared: '#36908a', obst: '#ec7f5a', bandera: '#ff5a3c', mec: ['#ff5a3c', '#e8e4da'], cielo: ['#cbc0e4', '#a698cb'], mono: ['#dd8963', '#cdc1a8', '#33837d'], bicho: ['#ffcf3f', '#ff5a7a', '#2f49d8'], sol: '#fff4e4', fuerzaSol: 2.26, ambiente: 0.68, reflejo: 0.31, ui: { barra: '#0c6f6a', barra2: '#084d4a', acento: '#ffc766', borde: '#ffc766' } },
   rosquilla: { piso: '#8d93b8', pared: '#ffd21f', obst: '#ff7fb6', bandera: '#ff4f9a', mec: ['#ff4f9a', '#ffffff'], cielo: ['#5fb8f5', '#bfe6ff'], mono: ['#8fd04e', '#ff9cc8', '#a884e0'], bicho: ['#ff7fb6', '#ffffff', '#8a5be0'], sol: '#ffffff', fuerzaSol: 2.5, ambiente: .62, reflejo: .2, tinta: '#1a1226', fondo: ['casa', 'casa', 'arbol', 'pino'], ui: { barra: '#3f78d8', barra2: '#28529e', acento: '#ffd21f', borde: '#ffd21f' } }
 };
+/** El fondo del menú lleva los colores a pleno: ahí se mira un rato, no se juega */
+const PLENO: Record<string, Partial<Tema>> = {
+  plaza: { piso: '#16c4de', pared: '#a02fe8', obst: '#ff5a4a', cielo: ['#e6e8ef', '#d2d5de'], mono: ['#ff6a55', '#d4d7e1', '#8f27d6'] },
+  rebote: { piso: '#d9512c', pared: '#ffb81c', obst: '#1fa7a0', cielo: ['#f7ebc6', '#f0d48c'], mono: ['#1fb3a6', '#e2d6bb', '#ff8a2a'] },
+  salto: { piso: '#0fc3cc', pared: '#ff9fd0', obst: '#6b4be0', cielo: ['#e3e9ee', '#ccd7df'], mono: ['#38cdb8', '#d7dce4', '#ff8cc6'] },
+  ventolera: { piso: '#2fa84f', pared: '#1a8df0', obst: '#ff8a1f', cielo: ['#05030c', '#2b1052'], mono: ['#b4dc92', '#cfd1da', '#6a35d0'] },
+  neon: { piso: '#17151f', pared: '#5a3cc4', obst: '#ff5530', cielo: ['#14e0b0', '#02b48c'], mono: ['#ff5a40', '#d2d4de', '#4a2fb0'] },
+  puertas: { piso: '#f2c78a', pared: '#0f9c94', obst: '#ff6a3d', cielo: ['#d9c8ff', '#a98cf0'], mono: ['#ff7a45', '#e2d5ba', '#0d847d'] }
+};
+export const temaMenu = (id: string, t: Tema): Tema => PLENO[id] ? { ...t, ...PLENO[id], pleno: true } : t;
 export const COLOR_PORTAL = ['#ff3fa0', '#ffb300', '#35e06a', '#38a6ff'];
 export const COLORES: [string, string][] = [['Rojo', '#ff2e2a'], ['Azul', '#2468ff'], ['Amarillo', '#ffcc0a'], ['Verde', '#14c23f'], ['Violeta', '#a02fff'], ['Naranja', '#ff7a0a'], ['Rosa', '#ff62c4'], ['Blanco', '#e6e8ef']];
 /** Colores vivos para la estela y las partículas de cada jugador */

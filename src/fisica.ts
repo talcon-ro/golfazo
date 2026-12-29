@@ -12,6 +12,7 @@ export const F = {
   PLANO: .012,                    // pendiente (seno) desde la que la gravedad siempre le gana al roce
   HIELO: { mu: .56, k: .72, patina: .34 },   // cuánto queda del roce normal con Ice Rink
   DT: 1 / 240,                    // paso fijo; además se subdivide si avanza más de medio radio
+  SOPLO: 1.35,                    // cuánto empuja todo el viento: ventiladores, Wind y el del creador
   ARRASTRE: .5,                   // Wind: a qué velocidad lleva a una pelota, por cada unidad de fuerza
   T_FRENO: 9, T_MAX: 16, MAX_PORTALES: 6,
   R_NEGRO: 3.2, R_TORNADO: 2.3, R_REPELE: 4.4, REPELE: 78
@@ -95,12 +96,12 @@ let ax = 0, az = 0;
 /** Viento, tornados, agujeros negros, imán y rechazo: suma en ax/az */
 function fuerzas(m: Mundo, b: Bola, en: Entorno) {
   const p = b.p; ax = az = 0; const liviana = b.r < .15 ? 1.7 : b.r > .3 ? .6 : 1;
-  const sopla = (f: Ventilador) => { const dx = p.x - f.x, dz = p.z - f.z, l = dx * f.dx + dz * f.dz; if (l > 0 && l < f.largo && Math.abs(dx * f.dz - dz * f.dx) < f.ancho / 2 && p.y > f.y - .5 && p.y < f.y + M.ALTO_AIRE) { const q = f.fuerza * liviana * (1 - .45 * l / f.largo); ax += f.dx * q; az += f.dz * q; } };
+  const sopla = (f: Ventilador) => { const dx = p.x - f.x, dz = p.z - f.z, l = dx * f.dx + dz * f.dz; if (l > 0 && l < f.largo && Math.abs(dx * f.dz - dz * f.dx) < f.ancho / 2 && p.y > f.y - .5 && p.y < f.y + M.ALTO_AIRE) { const q = f.fuerza * F.SOPLO * liviana * (1 - .45 * l / f.largo); ax += f.dx * q; az += f.dz * q; } };
   for (const f of m.ventiladores) sopla(f);
   // Wind: a todas las pelotas que toca. En el piso las arrastra a una velocidad pareja hasta que algo las frena; a las que ya van más rápido les ahorra una parte del roce
   if (en.rafagas.length) {
     const h = Math.hypot(b.v.x, b.v.z); for (const f of en.rafagas) if (en.t < f.fin && f.fuerza && enChorro(f, p)) {
-      const q = Math.abs(f.fuerza) * liviana, g = Math.sign(f.fuerza), dx = f.dx * g, dz = f.dz * g; if (!b.enPiso) { ax += dx * q; az += dz * q; continue; }
+      const q = Math.abs(f.fuerza) * F.SOPLO * liviana, g = Math.sign(f.fuerza), dx = f.dx * g, dz = f.dz * g; if (!b.enPiso) { ax += dx * q; az += dz * q; continue; }
       const va = q * F.ARRASTRE, roce = (F.MU + F.K * h) * (frio(m, b, en) ? F.HIELO.mu : 1), tope = h < va ? roce + 3 * (va - h) : roce * (1 - .2 * Math.min(2, h - va)), l = h > .3 ? (dx * b.v.x + dz * b.v.z) / h : 1, k = Math.min(q * l, tope) - q * l;
       if (h > .3) { ax += dx * q + b.v.x / h * k; az += dz * q + b.v.z / h * k; } else { const e = Math.min(q, tope); if (e > F.MU * 1.05 || frio(m, b, en)) { ax += dx * e; az += dz * e; } }
     }

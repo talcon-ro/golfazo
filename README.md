@@ -47,11 +47,11 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 
 ## Menú
 
-El menú se sortea cada vez que se abre: cancha, hoyo, pelotas, poderes, hora del día y movimiento de la cámara. Mientras los bots juegan de fondo pasan cosas al azar (globos, un ovni, una avioneta, tormentas, nieve, fuegos artificiales y varias más) sin repetirse hasta que salieron todas. Arrastrar gira la cámara y muchas cosas se pueden tocar. Hay 12 secretos; cuando aparece el primero se suma un botón con la lista y las pistas. Con "reducir movimiento" activado en el sistema, el menú queda tranquilo.
+El menú se sortea cada vez que se abre: cancha (clásicas, especiales y tus mapas del creador que ya se puedan jugar, sin repetir hasta que salieron todas), hoyo, pelotas, poderes, hora del día y movimiento de la cámara. Mientras los bots juegan de fondo pasan cosas al azar (globos, un ovni, una avioneta, tormentas, nieve, fuegos artificiales y varias más) sin repetirse hasta que salieron todas. Arrastrar gira la cámara y muchas cosas se pueden tocar. Hay 12 secretos; cuando aparece el primero se suma un botón con la lista y las pistas. Con "reducir movimiento" activado en el sistema, el menú queda tranquilo.
 
 ## Pelotas de otros deportes
 
-Cada tanto (uno de cada diez mapas nuevos, nunca dos seguidos) cada jugador recibe una pelota de otro deporte: fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. El borde brilla con el color de cada jugador, y en línea todos ven las mismas.
+En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de cada tres veces, y en el mismo hoyo no se repiten): fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. El borde brilla con el color de cada jugador, y en línea todos ven las mismas.
 
 ## Reglas
 
@@ -167,7 +167,7 @@ Antes de sumarlo conviene mirar el nombre del mapa y de los hoyos, porque se mue
 3. Poné su foto en `public/canchas/<id>.jpg`.
 4. Corré `npm run unos -- <id>` para encontrar sus hoyos en uno, y después `npm test -- <id>`.
 
-Aparece sola en el menú, en los torneos y en la votación. El fondo del menú usa solo las canchas clásicas.
+Aparece sola en el menú, en los torneos y en la votación. También sale de fondo en el menú.
 
 ## Publicación
 
@@ -179,4 +179,4 @@ El juego antes se llamaba Golpe Maestro 3D. La carpeta `golpe-maestro-3d/` solo 
 
 ## En línea
 
-Las salas usan el servidor público de PeerJS solo para que los navegadores se encuentren; después se conectan directamente entre sí. Quien crea la sala tiene que dejar el juego abierto. En redes muy restringidas (algunas empresas o escuelas) la conexión directa puede fallar. Para usar un servidor propio, se agrega `?broker=host:puerto` a la dirección.
+Las salas usan el servidor público de PeerJS solo para que los navegadores se encuentren; después se conectan directamente entre sí. Quien crea la sala puede elegir también uno de sus mapas: le llega solo al resto. Tiene que dejar el juego abierto. En redes muy restringidas (algunas empresas o escuelas) la conexión directa puede fallar. Para usar un servidor propio, se agrega `?broker=host:puerto` a la dirección.

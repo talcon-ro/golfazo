@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { M } from '../mundo';
 
 /** Datos compartidos por los materiales de la cancha: hoyo activo, reloj, y cuánto moco y hielo hay */
-export const U = { uT: { value: 0 }, uHoyo: { value: 0 }, uMoco: { value: 0 }, uHielo: { value: 0 } };
+export const U = { uT: { value: 0 }, uHoyo: { value: 0 }, uMoco: { value: 0 }, uHielo: { value: 0 }, /** 1 en el menú: texturas marcadas. 0 jugando */ uPleno: { value: 0 } };
 
 /* Niebla: además de la distancia, cuenta la altura. Las torres nacen del vacío y se desvanecen hacia abajo. */
 const C = THREE.ShaderChunk as unknown as Record<string, string>;
@@ -47,10 +47,10 @@ export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters):
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aux; varying vec4 vAux; varying vec3 vPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPos = position; vAux = aux;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uT, uHoyo, uMoco, uHielo; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO}`)
+      uniform float uT, uHoyo, uMoco, uHielo, uPleno; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tipo === 'pared' ? `
         vec3 q = vPos * 1.02 + .013; float a1 = h1( floor( q ) ), a2 = h1( floor( q * .5 ) + 31. );
-        if ( ! DIBUJO ) diffuseColor.rgb *= 1. + ( a1 - .5 ) * .1 + step( .84, a2 ) * .1 - step( a2, .1 ) * .08;
+        if ( ! DIBUJO ) diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .1 + step( .84, a2 ) * .1 - step( a2, .1 ) * .08 ) * mix( .42, 1., uPleno );
         if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
           float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
           float baja = ( .1 + .42 * n * n + .12 * g + .05 * sin( uT * 1.1 + u * 1.9 ) ) * uMoco * 1.25;
@@ -62,7 +62,7 @@ export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters):
         vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
         float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
         if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas
-        else diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca + ( a2 - .5 ) * .05 - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05;
+        else diffuseColor.rgb *= 1. + ( ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05 ) * mix( .3, 1., uPleno ) + ( a2 - .5 ) * .05;
         float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) {
           vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
           float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, yelo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;

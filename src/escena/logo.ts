@@ -121,7 +121,7 @@ export class Logo3D {
   /** Número (o dibujo) de la bandera */
   numero(n: string) { this.txt = n; this.pintar(); this.palo.v += 5; }
   tema(t: Tema, reflejo: THREE.Texture | null) {
-    const p = new THREE.Color(t.pared).lerp(new THREE.Color(t.ui.barra), .6), b = p.clone().lerp(new THREE.Color('#ffffff'), .16);   // entre la pared de la cancha y los botones del menú
+    const p = new THREE.Color(t.pared).lerp(new THREE.Color(t.ui.barra), .6), q = p.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace); if (q.s < .25) p.set(t.ui.barra); const b = p.clone().lerp(new THREE.Color('#ffffff'), .16);   // entre la pared de la cancha y los botones del menú. Si son opuestos la mezcla da gris: ahí, el de los botones
     for (const u of this.uC) { u.cL.value.copy(p); u.cB.value.copy(b); } this.copa.color.copy(p); this.colB = t.bandera; this.s.environment = reflejo; this.pintar();
   }
   /** Lugar del <h1> en la pantalla: centro y cuerpo de letra, en píxeles */

@@ -3,9 +3,8 @@ import { normalesGolf } from './materiales';
 import { azar } from './util';
 
 /* ------------------------------------------------------------------
-   Pelotas de otros deportes. Cada tanto, en un mapa nuevo, a alguien se
-   le mezclaron los bolsos en el vestuario y cada quien juega con una
-   distinta. Es solo el aspecto: pesan, miden y ruedan igual que siempre.
+   Pelotas de otros deportes. A alguien se le mezclaron los bolsos en el
+   vestuario, y en cada hoyo a cada jugador le puede tocar una. Es solo el aspecto: pesan, miden y ruedan igual que siempre.
    Se dibujan por código, punto por punto sobre la esfera, para que no se
    deformen en los polos. El borde brilla con el color del jugador.
    ------------------------------------------------------------------ */
@@ -13,7 +12,7 @@ import { azar } from './util';
 type V = readonly [number, number, number];
 /** Color (0 a 255) y altura de un punto de la esfera */
 type Punto = [number, number, number, number];
-interface Deporte { nombre: string; /** dibujo; sin esto, es del color del jugador */ pinta?: (x: number, y: number, z: number) => Punto; rug: number; brillo: number; golf?: boolean; relieve?: number; perla?: boolean }
+interface Deporte { nombre: string; /** dibujo; sin esto, es del color del jugador */ pinta?: (x: number, y: number, z: number) => Punto; rug: number; brillo: number; golf?: boolean; /** no se tiñe del color del jugador: solo el borde */ pura?: boolean; relieve?: number; perla?: boolean }
 
 const hex = (c: string): [number, number, number] => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) as [number, number, number], suave = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mezcla = (a: readonly number[], b: readonly number[], k: number, h = 1): Punto => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, h];
@@ -53,17 +52,21 @@ export const DEPORTES: Deporte[] = [
   { nombre: 'béisbol', pinta: cosida('#fbf8ee', '#d3172d'), rug: .6, brillo: .15, relieve: 3 },
   { nombre: 'sóftbol', pinta: cosida('#e6f72e', '#d3172d'), rug: .6, brillo: .15, relieve: 3 },
   { nombre: 'waterpolo', pinta: (() => { const A = hex('#ffcf14'), B = hex('#1766d6'), R = hex('#f0418c'), N = hex('#15233f'); return (x: number, y: number, z: number): Punto => { const g = Math.atan2(z, x) / Math.PI * 4 + 4 + y * .9, f = Math.abs(g % 1 - .5), i = Math.floor(g) % 8, polo = Math.abs(y) > .82, k = polo ? suave(.82, .845, Math.abs(y)) : Math.min(suave(.44, .41, f), suave(.82, .795, Math.abs(y))); return mezcla(N, polo ? A : i % 4 === 0 ? B : i % 4 === 2 ? R : A, k, .4 + .6 * k); }; })(), rug: .5, brillo: .3, relieve: 2 },
+  // la bola 8: negra lustrada, con el número en un redondel blanco de los dos lados
+  { nombre: 'pool, ¡la bola 8!', pura: true, rug: .08, brillo: 1, pinta: (x, y, z) => { const N = [14, 14, 18], B = [246, 244, 236], u = z > 0 ? x : -x, r = Math.hypot(u, y); if (Math.abs(z) < .3 || r > .6) return [14, 14, 18, 1]; const aro = (c: number, R: number, g: number) => Math.abs(Math.hypot(u * 1.08, y - c) - R) - g, d = Math.min(aro(.125, .098, .043), aro(-.115, .122, .046)); return mezcla(mezcla(B, N, suave(.012, -.012, d)), N, suave(.47, .495, r)); } },
   { nombre: 'gimnasia rítmica', rug: .1, brillo: 1, perla: true },
   { nombre: 'fitball', rug: .55, brillo: .35, relieve: 5, pinta: (x, y, z) => { const v = Math.abs(y), an = v < .86 ? Math.abs((v * 7) % 1 - .5) : .5, k = suave(.1, .2, an), n = v > .965 ? .35 : .82 + .18 * k; void x; void z; return [255 * n, 255 * n, 255 * n, k]; } }
 ];
 /** Las que se pintan en grises y toman el color del jugador */
 const TENIDAS = new Set(['fitball', 'gimnasia rítmica']);
 
-/** Un mapa de cada tantos trae pelotas mezcladas. Lo decide quien arma la partida y viaja con la cancha, así en línea todos ven lo mismo */
-export const CADA = 10;
-export const sorteo = (): number | undefined => Math.random() < 1 / CADA ? 1 + Math.random() * 1e6 | 0 : undefined;
-/** Qué pelota le toca a cada jugador en un mapa sorteado: no se repiten */
-export function pielDe(semilla: number, i: number): number { const az = azar(semilla * 13 + 7), l = DEPORTES.map((_, k) => k); for (let k = l.length - 1; k > 0; k--) { const q = az() * (k + 1) | 0; [l[k], l[q]] = [l[q], l[k]]; } return l[i % l.length]; }
+/** En cada hoyo, a cada jugador le puede tocar una: una de cada tres veces. La semilla la pone quien arma la partida y viaja con la cancha, así en línea todos ven lo mismo */
+export const PARTE = 1 / 3;
+export const sorteo = (): number => 1 + Math.random() * 1e6 | 0;
+/** Qué pelota usa el jugador i en el hoyo h, o ninguna. En un mismo hoyo no se repiten. Con la semilla en negativo les toca siempre a todos: sirve para probar */
+export function pielDe(semilla: number, h: number, i: number): number | undefined {
+  let q = Math.imul(Math.abs(semilla) ^ Math.imul(h + 1, 0x9e3779b1), 0x85ebca6b); q = Math.imul(q ^ q >>> 13, 0xc2b2ae35); const az = azar(((q ^ q >>> 16) >>> 0) % 2147483645 + 1), l = DEPORTES.map((_, k) => k); az(); for (let k = l.length - 1; k > 0; k--) { const q = az() * (k + 1) | 0; [l[k], l[q]] = [l[q], l[k]]; } let toca = 0; for (let k = 0; k <= i; k++) toca = az(); return semilla < 0 || toca < PARTE ? l[i % l.length] : undefined;
+}
 
 const hechas = new Map<number, { color: THREE.DataTexture; alto: THREE.DataTexture | null }>();
 function texturas(k: number) {
@@ -74,7 +77,7 @@ function texturas(k: number) {
 }
 /** Material de una pelota de otro deporte, con el borde del color de quien la usa */
 export function matDeporte(k: number, color: THREE.Color): THREE.MeshPhysicalMaterial {
-  const D = DEPORTES[k], t = D.pinta ? texturas(k) : null, m = new THREE.MeshPhysicalMaterial({ color: TENIDAS.has(D.nombre) ? color : '#ffffff', map: t?.color ?? null, roughness: D.rug, clearcoat: D.brillo, clearcoatRoughness: .18, emissive: color, emissiveIntensity: .1, envMapIntensity: 1.2 });
+  const D = DEPORTES[k], t = D.pinta ? texturas(k) : null, m = new THREE.MeshPhysicalMaterial({ color: TENIDAS.has(D.nombre) ? color : '#ffffff', map: t?.color ?? null, roughness: D.rug, clearcoat: D.brillo, clearcoatRoughness: .18, emissive: D.pura ? '#000000' : color, emissiveIntensity: .1, envMapIntensity: 1.2 });
   if (D.golf) m.normalMap = normalesGolf(); if (t?.alto) { m.bumpMap = t.alto; m.bumpScale = D.relieve!; } if (D.perla) { m.iridescence = 1; m.iridescenceIOR = 1.7; m.metalness = .25; m.envMapIntensity = 2; }
   m.onBeforeCompile = s => { s.uniforms.cBorde = { value: color.clone().multiplyScalar(1.25) }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cBorde;').replace('#include <opaque_fragment>', 'float bor = smoothstep( .5, .86, 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ) ); outgoingLight = mix( outgoingLight, cBorde, bor * .92 );\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'deporte'; return m;
