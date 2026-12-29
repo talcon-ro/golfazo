@@ -63,6 +63,7 @@ Cada tanto (uno de cada diez mapas nuevos, nunca dos seguidos) cada jugador reci
 - Los bumpers de la cancha son fijos. Los que pone un jugador tienen 3 vidas, a la vista en tres luces y un contador.
 - Los poderes se usan con la pelota quieta. Después de embocar se pueden seguir usando los grupales, los de entorno y Steal Power Up, mientras el resto juega.
 - Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind, Steal Power Up y Swap Places) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos. Valen en cualquier parte de la cancha, también pegados al hoyo, encima o en la salida; contra una pared o fuera del borde se acomodan solos en el lugar más cercano.
+- Wind sopla en toda la cancha, de punta a punta, y se lleva a todas las pelotas, también a las quietas y a las que esperan en la salida, hasta que algo las frene. Mientras el viento la arrastra no corre el reloj, y si la tira al vacío no suma golpe: vuelve y se queda firme hasta el próximo tiro.
 - Si un bumper cae encima de una pelota quieta, la corre sin sumar golpes.
 
 Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen la lista de https://puttparty.fandom.com/wiki/Power-Up; Swap Places, que cambia tu pelota de lugar con la de un rival, es propio. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.

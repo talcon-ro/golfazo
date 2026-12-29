@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { fileURLToPath } from 'node:url';
 import { ERROR, normal, planear } from '../src/bot';
 import { CANCHAS } from '../src/canchas';
-import { nuevaBola, nuevoEntorno, simular } from '../src/fisica';
+import { entornoDe, nuevaBola, simular } from '../src/fisica';
 import { avisos, canchaDe, leer, type Mapa } from '../src/mapa';
 import { compilar, distNav, espejar } from '../src/mundo';
 import type { DatosCancha } from '../src/tipos';
@@ -26,7 +26,7 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
     const res: string[] = []; for (const esp of [false, true]) {
       let w; try { w = compilar(esp ? espejar(d) : d); } catch (e) { mal.push(`${n}: no se puede armar${esp ? ' en espejo' : ''}: ${(e as Error).message}`); return; }
       if (!(distNav(w.nav, w.salida.x, w.salida.z) < Infinity)) { mal.push(`${n}: no hay camino de la salida al hoyo`); return; }
-      const N = esp ? 2 : 6, g: number[] = []; for (let k = 0; k < N; k++) { let b = nuevaBola(w.salida), t = 0, listo = false; while (t < 16 && !listo) { const e = nuevoEntorno(Math.random() * 16), p = planear(w, b, {}, e), an = p.ang + normal() * ERROR.ang, r = simular(w, b, Math.cos(an), -Math.sin(an), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, e); t++; if (r.fin === 'hoyo') listo = true; else if (r.fin === 'caida') t++; else b = r.b; } if (listo) g.push(t); }
+      const N = esp ? 2 : 6, g: number[] = []; for (let k = 0; k < N; k++) { let b = nuevaBola(w.salida), t = 0, listo = false; while (t < 16 && !listo) { const e = entornoDe(w, Math.random() * 16), p = planear(w, b, {}, e), an = p.ang + normal() * ERROR.ang, r = simular(w, b, Math.cos(an), -Math.sin(an), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, e); t++; if (r.fin === 'hoyo') listo = true; else if (r.fin === 'caida') t++; else b = r.b; } if (listo) g.push(t); }
       if (!g.length) mal.push(`${n}: ningún bot pudo terminarlo${esp ? ' en espejo' : ''}`); else if (g.length < N * .7) ojo.push(`${n}: a los bots les cuesta${esp ? ' en espejo' : ''}, terminaron ${g.length} de ${N}`); if (!esp && g.length) { const x = g.reduce((s, q) => s + q, 0) / g.length; res.push(`los bots tardan ${x.toFixed(1)} golpes`); if (Math.abs(x - d.par) > 2.5) ojo.push(`${n}: el par es ${d.par} y los bots tardan ${x.toFixed(1)}`); }
     } console.log(`  ${n}: par ${d.par}, ${res.join(', ') || 'sin terminar'}`);
   }); return { mal, ojo };

@@ -12,6 +12,7 @@ export const F = {
   PLANO: .012,                    // pendiente (seno) desde la que la gravedad siempre le gana al roce
   HIELO: { mu: .56, k: .72, patina: .34 },   // cuánto queda del roce normal con Ice Rink
   DT: 1 / 240,                    // paso fijo; además se subdivide si avanza más de medio radio
+  ARRASTRE: .5,                   // Wind: a qué velocidad lleva a una pelota, por cada unidad de fuerza
   T_FRENO: 9, T_MAX: 16, MAX_PORTALES: 6,
   R_NEGRO: 3.2, R_TORNADO: 2.3, R_REPELE: 4.4, REPELE: 78
 };
@@ -95,11 +96,12 @@ function fuerzas(m: Mundo, b: Bola, en: Entorno) {
   const p = b.p; ax = az = 0; const liviana = b.r < .15 ? 1.7 : b.r > .3 ? .6 : 1;
   const sopla = (f: Ventilador) => { const dx = p.x - f.x, dz = p.z - f.z, l = dx * f.dx + dz * f.dz; if (l > 0 && l < f.largo && Math.abs(dx * f.dz - dz * f.dx) < f.ancho / 2 && p.y > f.y - .5 && p.y < f.y + 3.5) { const q = f.fuerza * liviana * (1 - .45 * l / f.largo); ax += f.dx * q; az += f.dz * q; } };
   for (const f of m.ventiladores) sopla(f);
-  // Wind: a toda la cancha, y solo mientras la pelota se mueve. Se apaga con ella, así nunca la sostiene ni la arranca
+  // Wind: a toda la cancha y a todas las pelotas. En el piso las arrastra a una velocidad pareja hasta que algo las frena; a las que ya van más rápido les ahorra una parte del roce
   if (en.rafagas.length) {
-    const h = Math.hypot(b.v.x, b.v.z), s = Math.min(1, h / 5); if (s > .1) for (const f of en.rafagas) if (en.t < f.fin) {
-      const q = f.fuerza * liviana * s, ux = b.v.x / h, uz = b.v.z / h, l = f.dx * ux + f.dz * uz, favor = b.enPiso ? Math.min(q * l, .6 * (F.MU + F.K * h)) : q * l;   // a favor, en el piso, compensa solo parte del roce: la pelota siempre termina frenando
-      ax += f.dx * q + ux * (favor - q * l); az += f.dz * q + uz * (favor - q * l);
+    const h = Math.hypot(b.v.x, b.v.z); for (const f of en.rafagas) if (en.t < f.fin && f.fuerza) {
+      const q = Math.abs(f.fuerza) * liviana, g = Math.sign(f.fuerza), dx = f.dx * g, dz = f.dz * g; if (!b.enPiso) { ax += dx * q; az += dz * q; continue; }
+      const va = q * F.ARRASTRE, roce = (F.MU + F.K * h) * (frio(m, b, en) ? F.HIELO.mu : 1), tope = h < va ? roce + 3 * (va - h) : roce * (1 - .2 * Math.min(2, h - va)), l = h > .3 ? (dx * b.v.x + dz * b.v.z) / h : 1, k = Math.min(q * l, tope) - q * l;
+      if (h > .3) { ax += dx * q + b.v.x / h * k; az += dz * q + b.v.z / h * k; } else { const e = Math.min(q, tope); if (e > F.MU * 1.05 || frio(m, b, en)) { ax += dx * e; az += dz * e; } }
     }
   }
   for (const q of en.puestos) if (q.tipo === 'negro') { const dx = q.p.x - p.x, dz = q.p.z - p.z, d = Math.hypot(dx, dz); if (d < F.R_NEGRO && d > .01 && Math.abs(p.y - q.p.y) < 1.5) { const k = 19 * (1 - d / F.R_NEGRO) + 3; ax += dx / d * k; az += dz / d * k; } }
@@ -139,7 +141,7 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
   const sp = Math.hypot(v.x, v.y, v.z), n = Math.max(1, Math.ceil(sp * F.DT / (R0 * .45))), h = F.DT / n;
   let piso = false, pend = 1, toca = false;
   for (let k = 0; k < n; k++) {
-    p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; const r = b.r;
+    const x0 = p.x, z0 = p.z; p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; const r = b.r;
 
     // --- hoyo: sin piso debajo cae; el borde la frena, la desvía o la escupe ---
     let copa = -1;
@@ -239,6 +241,13 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
       const vn = (v.x - q.vx) * nx + (v.z - q.vz) * nz; if (vn < 0) { const g = mods.sticky ? 1 : 1.66; v.x -= g * vn * nx; v.z -= g * vn * nz; rodar(b); if (vn < -.8) aviso({ tipo: 'aspa', p: { ...p }, fuerza: -vn }); }
     }
 
+    // --- apretada entre un bumper, un aspa o un bloque móvil y una pared: nunca termina del otro lado ---
+    if (toca) for (const c of m.cajas) {
+      if (p.y > c.y + c.h || p.y < c.y - .3) continue; const [u, w] = enCaja(c, p.x, p.z); if (Math.abs(u) >= c.w / 2 || Math.abs(w) >= c.d / 2) continue; const [u0, w0] = enCaja(c, x0, z0);
+      if (Math.abs(u0) < c.w / 2 && Math.abs(w0) < c.d / 2) { const q = (c.w / 2 - Math.abs(u) + r) * (Math.sign(u) || 1), s = (c.d / 2 - Math.abs(w) + r) * (Math.sign(w) || 1), [x1, z1] = enCaja({ x: 0, z: 0, ang: c.ang }, 1, 0), [x2, z2] = enCaja({ x: 0, z: 0, ang: c.ang }, 0, 1), porU = Math.abs(q) < Math.abs(s); p.x += porU ? x1 * q : z1 * s; p.z += porU ? x2 * q : z2 * s; }
+      else { p.x = x0; p.z = z0; } v.x *= -.5; v.z *= -.5; rodar(b); break;
+    }
+
     // --- saltadores: impulso hacia arriba; hacia adelante sigue con el rumbo y la velocidad que traía ---
     if (piso && b.espera <= 0) for (let i = 0; i < m.trampolines.length; i++) {
       const c = m.trampolines[i]; if (Math.abs(p.x - c.x) > M.R_TRAMPOLIN || Math.abs(p.z - c.z) > M.R_TRAMPOLIN || Math.abs(p.y - c.y - r) > .3) continue;
@@ -307,6 +316,11 @@ export function enRampa(m: Mundo, p: V3): boolean {
   const y = suelo(m, p.x, p.z, p.y + .1); if (y !== y) return false; let mx = 0;
   for (const [a, b] of [[.05, 0], [-.05, 0], [0, .05], [0, -.05]]) { const q = suelo(m, p.x + a, p.z + b, p.y + .1); if (q === q && Math.abs(q - y) < .06) mx = Math.max(mx, Math.abs(q - y) / .05); }
   return mx > F.PLANO * 1.5;
+}
+/** ¿El viento se lleva a una pelota quieta en (x, z), o algo la ataja? */
+export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {
+  const b = copiaBola(q), e = copiaEntorno(en), x = b.p.x, z = b.p.z; empujar(b, 0, 0, 0); e.tornados = []; e.repelen = [];
+  for (let t = 0; t < .8; t += F.DT) { e.t += F.DT; const r = paso(m, b, e); if (r === 'quieta') break; if (r !== 'rueda') return true; } return Math.hypot(b.p.x - x, b.p.z - z) > .35;
 }
 /** Si la pelota quedó en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano */
 export function acomodar(m: Mundo, b: Bola): boolean {

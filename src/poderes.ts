@@ -37,7 +37,7 @@ export const PODERES: Record<IdPoder, Poder> = {
   bumper: P('Bumper Spawn', 'entorno', 'punto', 'Ponés un bumper donde quieras. Tiene tres vidas a la vista: pierde una con cada choque.', IP.bumper, true),
   negro: P('Black Hole Bumper', 'entorno', 'punto', 'Un bumper que atrae a las pelotas cercanas. Tiene tres vidas a la vista.', IP.negro),
   tornado: P('Tornado', 'entorno', 'punto', 'Un tornado que por 30 segundos revolea a los rivales que se acercan.', IP.tornado),
-  wind: P('Wind', 'entorno', 'viento', 'Por 30 segundos sopla en toda la cancha, para donde elijas. Desvía las pelotas en movimiento; a las quietas no las toca.', IP.wind, true),
+  wind: P('Wind', 'entorno', 'viento', 'Por 30 segundos sopla en toda la cancha, para donde elijas. Se lleva todas las pelotas, también las quietas, hasta que algo las frene.', IP.wind, true),
   walls: P('Sticky Walls', 'entorno', '', 'Las paredes quedan pegajosas para todos hasta que termina el hoyo.', IP.walls, true),
   ice: P('Ice Rink', 'entorno', '', 'El piso se congela hasta que termina el hoyo: las pelotas patinan y tardan más en frenar.', IP.ice, true)
 };

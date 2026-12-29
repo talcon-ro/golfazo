@@ -1,7 +1,7 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|canje|cajas|lugares|encima|tapado|paredes] */
+/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|viento|pegajoso|canje|cajas|lugares|encima|tapado|paredes] */
 import { CANCHAS } from '../src/canchas';
 import { compilar, distNav, enCaja, suelo, M, type Mundo } from '../src/mundo';
-import { acomodar, copiaBola, empujar, F, golpear, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
+import { acomodar, copiaBola, empujar, F, golpear, laLleva, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
 import { ERROR, normal, planear } from '../src/bot';
 import { balanceo, Partida, sinTiempo, tresMiras, VIDAS, type Aviso, type AvisoRed, type Ficha, type Jugador } from '../src/partida';
 import type { V3 } from '../src/tipos';
@@ -36,6 +36,29 @@ if (va('saltadores')) {
 }
 const H = (n: number, tipo: Ficha['tipo'] = 'humano'): Ficha[] => Array.from({ length: n }, (_, i) => ({ nombre: 'J' + i, color: i, tipo }));
 const nueva = (n: number, op: { turnos?: boolean; c?: number; h?: number } = {}) => { const l: Aviso[] = [], p = new Partida({ modo: 'casual', canchas: [{ i: op.c ?? 0, espejo: false }], jugadores: H(n), turnos: !!op.turnos }, a => l.push(a), () => new Promise(() => { })); p.iniciarHoyo(0, op.h ?? 0); p.empezar(); return { p, l }; }, corre = (p: Partida, s: number) => { for (let i = 0; i < s / F.DT; i++) p.paso(); };
+if (va('viento')) {
+  // Wind llega a toda la cancha: se lleva a cualquier pelota quieta, también en la salida, hasta que algo la ataja; ahí se queda y deja tirar
+  let n = 0, mov = 0, cae = 0, media = 0, peor = 0; const mal: string[] = [];
+  for (let c = 0; c < CANCHAS.length; c++) for (let h = 0; h < CANCHAS[c].hoyos.length; h++) for (let k = 0; k < 4; k++) {
+    const { p, l } = nueva(4, { c, h, turnos: k === 3 }), m = p.m, en0 = p.en, dir = k * Math.PI / 2 + .35 + h; p.en = nuevoEntorno(); p.jug.forEach((j, i) => { if (!i) return; let q = { x: 0, z: 0 }, y = NaN; do { q = { x: m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0), z: m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0) }; y = suelo(m, q.x, q.z); } while (y !== y || !(distNav(m.nav, q.x, q.z) < Infinity)); j.salio = true; Object.assign(j.bola.p, { x: q.x, y: y + M.RB, z: q.z }); acomodar(m, j.bola); }); p.en = en0;
+    const donde = `${CANCHAS[c].id} ${h + 1}`, antes = p.jug.map(j => ({ ...j.bola.p })); p.turno = p.cfg.turnos ? p.jug[0] : null; p.jug[0].poderes = ['wind']; p.usar(p.jug[0], 0, { dir }); if (!p.en.rafagas.length) { mal.push(`${donde}: no sopla`); continue; } const T = [0, 0, 0, 0]; for (let t = 0; t < 27; t += F.DT) { p.paso(); p.jug.forEach((j, i) => { if (j.fase === 'rueda') T[i] = t; }); }
+    p.jug.forEach((j, i) => { n++; media += T[i]; peor = Math.max(peor, T[i]); const cayo = l.some(a => a.a === 'caida' && a.j === j), d = Math.hypot(j.bola.p.x - antes[i].x, j.bola.p.z - antes[i].z); if (cayo) cae++; if (d > .3 || cayo) mov++; if (j.golpes > (j.embocada ? 1 : 0)) mal.push(`${donde}: le sumó ${j.golpes} golpes`); if (j.fase === 'rueda' && T[i] > 26) mal.push(`${donde}: sigue rodando a los 27 s`); if (j.fase === 'apunta' && !j.soplos && laLleva(m, j.bola, p.en)) mal.push(`${donde}: quedó una sin mover en ${j.bola.p.x.toFixed(1)}, ${j.bola.p.z.toFixed(1)}`); });
+    corre(p, 4); if (p.en.rafagas.length) mal.push(`${donde}: no para de soplar`); if (p.jug.some(j => j.fase === 'rueda')) { corre(p, 6); if (p.jug.some(j => j.fase === 'rueda')) mal.push(`${donde}: sin viento sigue rodando`); }
+  }
+  ver(!mal.length && mov > n * .8, `Wind: ${n} pelotas quietas en ${todos.length} hoyos, ${mov} se las llevó el viento y al resto la atajaba algo; ${cae} cayeron al vacío, sin sumar golpes. Frenan a los ${(media / n).toFixed(1)} s de media, la peor a los ${peor.toFixed(0)}${mal.length ? ': ' + mal.slice(0, 6).join('; ') : ''}`);
+  { // un tiro cruzado se corre; caerse por el viento no se repite
+    const plano: Mundo = todos[0].m, en = nuevoEntorno(), s = plano.salida, h = plano.hoyos[0], l = Math.hypot(h.x - s.x, h.z - s.z), ux = (h.x - s.x) / l, uz = (h.z - s.z) / l; let min = 9; for (const lado of [1, -1]) { en.rafagas = [{ dx: -uz * lado, dz: ux * lado, fuerza: 6, fin: 99, de: 0 }]; const A = simular(plano, nuevaBola(s), ux, uz, .3, {}, nuevoEntorno()).b.p, B = simular(plano, nuevaBola(s), ux, uz, .3, {}, en).b.p; min = Math.min(min, (B.x - A.x) * -uz * lado + (B.z - A.z) * ux * lado); }
+    ver(min > .3, `Wind: un tiro corto se corre ${min.toFixed(2)} hacia donde sopla`); }
+}
+if (va('pegajoso')) {
+  // con Sticky Walls (y hielo la mitad de las veces) ningún bot se queda yendo y viniendo en un rincón. El de Noche Neón 5 era el peor
+  let n = 0, suma = 0, peor = 0; const mal: string[] = []; for (const [i, { n: nombre, m }] of todos.entries()) for (let v = 0; v < 2; v++) {
+    let x = 16.3, z = -23.8, y = suelo(m, x, z); if (nombre !== 'neon 5' || v) do { x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0); z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0); y = suelo(m, x, z); } while (y !== y || !(distNav(m.nav, x, z) < Infinity));
+    let b = nuevaBola({ x, y, z }), k = 0, listo = false; acomodar(m, b); const visto: V3[] = []; while (k < 22 && !listo) { const en = nuevoEntorno(Math.random() * 16); en.moco = true; en.hielo = (i + v) % 2 > 0; const q = planear(m, b, {}, en, ERROR, visto), a = q.ang + normal() * ERROR.ang, r = simular(m, b, Math.cos(a), -Math.sin(a), Math.max(.03, Math.min(1, q.fuerza * (1 + normal() * ERROR.fuerza))), {}, en); visto.push({ ...b.p }); k++; if (r.fin === 'hoyo') listo = true; else if (r.fin !== 'caida') b = r.b; }
+    n++; suma += k; peor = Math.max(peor, k); if (!listo) mal.push(`${nombre} desde ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+  ver(!mal.length, `pegajoso: los bots terminan ${n - mal.length} de ${n} desde cualquier lugar, con ${(suma / n).toFixed(1)} tiros de media y ${peor} como mucho${mal.length ? ': ' + mal.join('; ') : ''}`);
+}
 if (va('cajas')) {
   // cada caja "?" se rompe en una partida de verdad; el azar va con semilla para que la prueba dé siempre lo mismo
   const azar = Math.random; let s = 20260704; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -59,11 +82,6 @@ if (va('poderes')) {
     }
     ver(!mal.length, `después de embocar (${turnos ? 'por turnos' : 'todos a la vez'}) se usan ${libres.length}: ${libres.join(', ')}. Para el próximo hoyo: ${no.join(', ')}${mal.length ? ' | MAL: ' + mal.join('; ') : ''}`);
   }
-  { // Wind: las quietas no se mueven; las que ruedan se desvían, en cualquier lugar de la cancha
-    let movidas = 0, n = 0, min = 9;
-    const { p } = nueva(4, { c: 0, h: 0 }); for (const j of p.jug) j.salio = true; p.jug.forEach((j, i) => { const a = p.m.salida, h = p.m.hoyos[0], u = [0, .3, .6, .9][i], x = a.x + (h.x - a.x) * u, z = a.z + (h.z - a.z) * u, y = suelo(p.m, x, z); if (y === y) Object.assign(j.bola.p, { x, y: y + M.RB, z }); }); const antes = p.jug.map(j => ({ ...j.bola.p })); p.jug[0].poderes = ['wind']; p.usar(p.jug[0], 0, { dir: .7 }); corre(p, 20); p.jug.forEach((j, i) => { n++; if (Math.hypot(j.bola.p.x - antes[i].x, j.bola.p.z - antes[i].z) > 1e-6) movidas++; });
-    const plano: Mundo = todos[0].m, en = nuevoEntorno(), s = plano.salida; let dv = 0; for (const lado of [1, -1]) { en.rafagas = [{ dx: 0, dz: lado, fuerza: 6, fin: 99, de: 0 }]; const h = plano.hoyos[0], l = Math.hypot(h.x - s.x, h.z - s.z), ux = (h.x - s.x) / l, uz = (h.z - s.z) / l; en.rafagas[0].dx = -uz * lado; en.rafagas[0].dz = ux * lado; const A = simular(plano, nuevaBola(s), ux, uz, .3, {}, nuevoEntorno()).b.p, B = simular(plano, nuevaBola(s), ux, uz, .3, {}, en).b.p; dv = (B.x - A.x) * -uz * lado + (B.z - A.z) * ux * lado; min = Math.min(min, dv); }
-    ver(!movidas && min > .3, `Wind: ${n} pelotas quietas en 20 s, ${movidas} movidas. Un tiro corto se corre ${min.toFixed(2)} hacia donde sopla`); }
   { // Unlovaball: a qué distancia empuja a una pelota quieta y cuánto la corre
     let lejos = 0, corre0 = 0; for (let d = 1; d < 6; d += .1) { const { p } = nueva(2), [a, b] = p.jug, s = p.m.salida, h = p.m.hoyos[0], l = Math.hypot(h.x - s.x, h.z - s.z), ux = (h.x - s.x) / l, uz = (h.z - s.z) / l; a.salio = b.salio = true; const y = suelo(p.m, s.x + ux * d, s.z + uz * d); if (y !== y) continue; Object.assign(b.bola.p, { x: s.x + ux * d, y: y + M.RB, z: s.z + uz * d }); a.poderes = ['unlova']; p.usar(a, 0); corre(p, 4); const q = Math.hypot(b.bola.p.x - s.x, b.bola.p.z - s.z) - d; if (q > .2) { lejos = d; corre0 = Math.max(corre0, q); } }
     ver(lejos >= 3 && corre0 > 4, `Unlovaball: empuja pelotas quietas hasta a ${lejos.toFixed(1)} y las aleja hasta ${corre0.toFixed(1)}`); }

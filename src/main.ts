@@ -39,7 +39,7 @@ let trabajador: Worker | null = null, nPlan = 0, enviada = ''; const espera = ne
 try { trabajador = new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' }); trabajador.onmessage = e => { espera.get(e.data.n)?.(e.data.plan); espera.delete(e.data.n); }; trabajador.onerror = () => { trabajador = null; }; } catch { trabajador = null; }
 const pedirPlan = (q: PedidoPlan) => new Promise<Plan>(ok => {
   if (trabajador) { const n = ++nPlan; espera.set(n, ok); const clave = claveDe(q.cancha), { m, ...c } = q.cancha; trabajador.postMessage({ ...q, cancha: m && clave !== enviada ? { ...c, m: { ...m, foto: undefined } } : c, clave, n }); enviada = clave; return; }
-  setTimeout(() => ok(planear(mundos(q.cancha)[q.hoyo], q.bola, q.mods, q.entorno, q.error)));
+  setTimeout(() => ok(planear(mundos(q.cancha)[q.hoyo], q.bola, q.mods, q.entorno, q.error, q.visto)));
 });
 /** Los hoyos compilados de una cancha: se ven todos juntos en la escena */
 let ultCancha = '', ultMundos: Mundo[] = [];
@@ -123,7 +123,7 @@ function alAviso(a: Aviso) {
         default: sonar('labio', k); if (mio) esc.publico('emocion', 1.2, .5, e.p);
       } break;
     }
-    case 'empuje': if (a.por === 'rampa') break; sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : a.por === 'bumper' ? 'bumper' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', repele: 'Unlovaball te empujó', bumper: 'Un bumper te corrió la pelota' }[a.por]); } break;
+    case 'empuje': if (a.por === 'rampa') break; sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : a.por === 'bumper' ? 'bumper' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', viento: 'El viento se lleva tu pelota', repele: 'Unlovaball te empujó', bumper: 'Un bumper te corrió la pelota' }[a.por]); } break;
     case 'rompe': sonar('rompe', vol(a.p)); E.emitir(26, { p: { ...a.p, y: a.p.y + .4 }, col: ['#ffffff', '#ffe23a', esc.tema.mec[0]], vel: 4, sube: 4, vida: .7, tam: .15, luz: 1.4 }); break;
     case 'quieta': if (mio && !girado && !p.cfg.turnos && !a.empujado) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.publico('emocion', 1.8, 1, a.j.bola.p); else if (mio && a.j.golpes > m.par) esc.publico('lamento', 1.7, .6, a.j.bola.p); break;
     case 'embocada': {
