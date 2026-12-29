@@ -1,9 +1,10 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|lugares|encima|tapado|paredes] */
+/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|canje|cajas|lugares|encima|tapado|paredes] */
 import { CANCHAS } from '../src/canchas';
 import { compilar, distNav, enCaja, suelo, M, type Mundo } from '../src/mundo';
 import { acomodar, copiaBola, empujar, F, golpear, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
 import { ERROR, normal, planear } from '../src/bot';
-import { balanceo, Partida, sinTiempo, tresMiras, VIDAS, type Aviso, type Ficha } from '../src/partida';
+import { balanceo, Partida, sinTiempo, tresMiras, VIDAS, type Aviso, type AvisoRed, type Ficha, type Jugador } from '../src/partida';
+import type { V3 } from '../src/tipos';
 import { IDS, PODERES, type IdPoder } from '../src/poderes';
 
 const caso = process.argv[2] || 'todos', va = (k: string) => caso === 'todos' || caso === k;
@@ -33,6 +34,16 @@ if (va('saltadores')) {
 }
 const H = (n: number, tipo: Ficha['tipo'] = 'humano'): Ficha[] => Array.from({ length: n }, (_, i) => ({ nombre: 'J' + i, color: i, tipo }));
 const nueva = (n: number, op: { turnos?: boolean; c?: number; h?: number } = {}) => { const l: Aviso[] = [], p = new Partida({ modo: 'casual', canchas: [{ i: op.c ?? 0, espejo: false }], jugadores: H(n), turnos: !!op.turnos }, a => l.push(a), () => new Promise(() => { })); p.iniciarHoyo(0, op.h ?? 0); p.empezar(); return { p, l }; }, corre = (p: Partida, s: number) => { for (let i = 0; i < s / F.DT; i++) p.paso(); };
+if (va('cajas')) {
+  // cada caja "?" se rompe en una partida de verdad; el azar va con semilla para que la prueba dé siempre lo mismo
+  const azar = Math.random; let s = 20260704; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  for (const [n, ids] of [[2, IDS], [1, IDS.filter(k => PODERES[k].solo)]] as const) {
+    const { p, l } = nueva(n, { h: 0 }), j = p.jug[0], c = new Map<string, number>(), N = 2000 * ids.length; let i = 0; while (i < N) { const b = p.bloques[i % p.bloques.length]; b.vuelve = 0; j.poderes = []; j.reloj = 1e6; j.fase = 'rueda'; j.salio = true; j.bola = nuevaBola({ ...b.p }); empujar(j.bola, 1, 0, 0); l.length = 0; p.paso(); const a = l.find(q => q.a === 'bloque'); if (!a || a.a !== 'bloque' || !a.poder) { ver(false, 'cajas: una caja no dio poder'); break; } c.set(a.poder, (c.get(a.poder) ?? 0) + 1); i++; }
+    const e = N / ids.length, chi = ids.reduce((q, k) => q + ((c.get(k) ?? 0) - e) ** 2 / e, 0), v = [...c.values()], g = ids.length - 1, tope = g + 3.1 * Math.sqrt(2 * g) + 6;
+    ver(c.size === ids.length && chi < tope, `cajas, ${n > 1 ? 'con rivales' : 'en solitario'}: ${N} rotas, salieron los ${c.size} poderes, entre ${(Math.min(...v) / N * 100).toFixed(2)} % y ${(Math.max(...v) / N * 100).toFixed(2)} % cada uno (parejo sería ${(100 / ids.length).toFixed(2)} %); chi² ${chi.toFixed(1)}, tope ${tope.toFixed(1)}`);
+  }
+  Math.random = azar;
+}
 if (va('poderes')) {
   { const { p, l } = nueva(1), j = p.jug[0]; j.reloj = 1e6; let n = 0; for (let i = 0; i < 40; i++) { while (!p.puede(j)) p.paso(); p.disparar(j, i % 2 ? Math.PI : 0, .04); n++; } corre(p, 3); ver(j.golpes === n && j.fase !== 'listo' && !l.some(a => a.a === 'limite'), `sin máximo de golpes: ${n} tiros seguidos y el hoyo sigue abierto`); }
   { const { p } = nueva(1), j = p.jug[0]; j.golpes = 7; j.reloj = .01; corre(p, .1); ver(j.fase === 'listo' && j.golpes === sinTiempo(7, p.m.par) && j.golpes === 9, `reloj agotado con 7 golpes: anota ${j.golpes}`); }
@@ -40,11 +51,11 @@ if (va('poderes')) {
     const mal: string[] = [], libres: string[] = [], no: string[] = []; for (const id of IDS) {
       const { p } = nueva(3, { turnos }), [a, b, c] = p.jug; for (const j of [a, b, c]) { j.salio = true; } a.fase = 'listo'; a.embocada = true; a.golpes = 2; a.poderes = [id]; b.poderes = ['magnet']; if (turnos) p.turno = b;
       const m = p.m, q = { x: 0, y: 0, z: 0 }; if (PODERES[id].pide === 'punto') { let k = 0; do { q.x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0); q.z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0); } while (p.motivoNoLugar(a, id, q.x, q.z) && k++ < 4000); }
-      const ok = p.usar(a, 0, { p: q, dir: 1, otro: b }), personal = PODERES[id].clase === 'personal'; if (ok === personal) mal.push(id + (ok ? ' se pudo' : ' no se pudo: ' + p.motivoNo(a, id))); (ok ? libres : no).push(id);
+      const ok = p.usar(a, 0, { p: q, dir: 1, otro: b }), personal = PODERES[id].clase === 'personal' || id === 'swap'; if (ok === personal) mal.push(id + (ok ? ' se pudo' : ' no se pudo: ' + p.motivoNo(a, id))); (ok ? libres : no).push(id);
       const en = p.en, efecto: Partial<Record<IdPoder, boolean>> = { steal: a.poderes[0] === 'magnet' && !b.poderes.length, unlova: a.repele > 0, gas: b.gas > 0 && c.gas > 0, bumper: en.puestos.length === 1, negro: en.puestos.length === 1, tornado: en.tornados.length === 1, wind: en.rafagas.length === 1, walls: en.moco, ice: en.hielo };
       if (ok && !(efecto[id] ?? ((b.prox as Record<string, boolean>)[id] && (c.prox as Record<string, boolean>)[id] && !(a.prox as Record<string, boolean>)[id]))) mal.push(id + ' sin efecto');
     }
-    ver(!mal.length, `después de embocar (${turnos ? 'por turnos' : 'todos a la vez'}) se usan ${libres.length}: ${libres.join(', ')}. Personales, para el próximo hoyo: ${no.join(', ')}${mal.length ? ' | MAL: ' + mal.join('; ') : ''}`);
+    ver(!mal.length, `después de embocar (${turnos ? 'por turnos' : 'todos a la vez'}) se usan ${libres.length}: ${libres.join(', ')}. Para el próximo hoyo: ${no.join(', ')}${mal.length ? ' | MAL: ' + mal.join('; ') : ''}`);
   }
   { // Wind: las quietas no se mueven; las que ruedan se desvían, en cualquier lugar de la cancha
     let movidas = 0, n = 0, min = 9;
@@ -63,6 +74,27 @@ if (va('poderes')) {
     ver(c.every(x => Math.abs(x) < .3) && sd.every(x => x > .08), `One Too Many: correlación entre miras ${c.map(x => x.toFixed(2)).join(', ')}; amplitud ${sd.map(x => (x * 180 / Math.PI).toFixed(0) + '°').join(', ')}`); }
   { // la mira: un solo vaivén parejo, sin temblor
     for (const f of [.1, .5, 1]) { let giros = 0, ant = 0, max = 0, min = 0, suma = 0; const n = 60000; for (let i = 0; i < n; i++) { const o = balanceo(i * .001, f), d = Math.sign(balanceo((i + 1) * .001, f) - o); if (ant && d !== ant) giros++; ant = d; max = Math.max(max, o); min = Math.min(min, o); suma += o; } ver(giros < 60 && Math.abs(max + min) < .002 && Math.abs(suma / n) < .003, `mira con fuerza ${f}: ${(giros / 60).toFixed(2)} cambios de lado por segundo, de ${(min * 180 / Math.PI).toFixed(1)}° a ${(max * 180 / Math.PI).toFixed(1)}°`); } }
+}
+if (va('canje')) {
+  const pie = (j: Jugador) => [j.bola.p.x, j.bola.p.y - j.bola.r, j.bola.p.z], junto = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < .02, azarLibre = (p: Partida, j: Jugador) => { const c = p.m.caja; let q; do { q = { x: c.x0 + Math.random() * (c.x1 - c.x0), y: 0, z: c.z0 + Math.random() * (c.z1 - c.z0) }; } while (Math.hypot(j.bola.p.x - q.x, j.bola.p.z - q.z) > 1e9 || !libre(p, q)); return q; }, libre = (p: Partida, q: V3) => { const y = suelo(p.m, q.x, q.z), b = nuevaBola({ ...q, y }); if (!(y === y) || !(distNav(p.m.nav, q.x, q.z) < Infinity) || p.m.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)) return false; return !acomodar(p.m, b) && !enPlena(p.m, q.x, q.z); }, poner = (p: Partida, j: Jugador) => { const q = azarLibre(p, j); j.bola = nuevaBola({ ...q, y: suelo(p.m, q.x, q.z) }, j.i); j.salio = true; j.reloj = 1e6; };
+  { // en los 36 hoyos: cada una queda donde estaba la otra, sin golpes, sin moverse después y con su propio tamaño
+    let n = 0; const mal: string[] = []; for (let c = 0; c < CANCHAS.length; c++) for (let h = 0; h < 6; h++) for (let k = 0; k < 6; k++) {
+      const { p, l } = nueva(3, { c, h, turnos: k % 2 === 1 }), [a, b] = p.jug; for (const j of p.jug) poner(p, j); if (p.cfg.turnos) p.turno = a; a.golpes = 3; b.golpes = 1; a.poderes = ['ice', 'swap']; if (k === 2) { b.prox.super = true; b.bola.r = M.RXL; b.bola.p.y += M.RXL - M.RB; }
+      const A = pie(a), B = pie(b), ok = p.usar(a, 1, { otro: b }); n++; if (!ok || !junto(pie(a), B) || k !== 2 && !junto(pie(b), A) || a.golpes !== 3 || b.golpes !== 1 || a.poderes.join() !== 'ice' || !l.some(q => q.a === 'poder' && q.id === 'swap' && q.otro === b) || k === 2 && b.bola.r !== M.RXL) mal.push(`${CANCHAS[c].id} ${h + 1}/${k}`);
+      if (p.m.moviles.length || p.m.aspas.length) continue; corre(p, 1.5); if (!junto(pie(a), B)) mal.push(`${CANCHAS[c].id} ${h + 1}/${k} se movió`); }
+    ver(!mal.length, `Swap Places: ${n} cambios en los 36 hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`); }
+  { // con quién no se puede: rodando, embocada, sin salir todavía o uno mismo. No se gasta
+    const { p } = nueva(2), [a, b] = p.jug; for (const j of p.jug) poner(p, j); a.poderes = ['swap']; const r: string[] = []; for (const [t, f] of [['rodando', () => { b.fase = 'rueda'; }], ['cayendo', () => { b.fase = 'cae'; }], ['embocada', () => { b.fase = 'listo'; }], ['sin salir', () => { b.fase = 'apunta'; b.salio = false; }]] as const) { f(); if (p.usar(a, 0, { otro: b }) || a.poderes.length !== 1 || !p.motivoNo(a, 'swap')) r.push(t); } b.salio = true; if (p.usar(a, 0, { otro: a }) || p.usar(a, 0)) r.push('sin rival'); a.fase = 'listo'; if (p.usar(a, 0, { otro: b })) r.push('después de embocar'); a.fase = 'apunta'; ver(!r.length && p.usar(a, 0, { otro: b }), `Swap Places no deja elegir una pelota rodando, cayendo, embocada o sin salir, y no se gasta${r.length ? ' | MAL: ' + r.join(', ') : ''}`); }
+  { // en línea, con demora: tres equipos, y a veces el rival tira justo antes de enterarse. Al final todos ven lo mismo
+    let mal = 0, tarde = 0, dobles = 0; const N = 300; for (let k = 0; k < N; k++) {
+      const cola: { t: number; a: number; m: AvisoRed }[] = [], P: Partida[] = []; let t = 0; const lag = .05 + Math.random() * .25, c = k % 6, h = (k / 6 | 0) % 6;
+      for (let e = 0; e < 3; e++) { const p: Partida = new Partida({ modo: 'casual', canchas: [{ i: c, espejo: false }], turnos: false, jugadores: H(3).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' })) }, x => { if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica') { const m = JSON.parse(JSON.stringify(p.empacar(x))) as AvisoRed; for (let o = 0; o < 3; o++) if (o !== e) cola.push({ t: t + (e === 0 || o === 0 ? lag : lag * 2), a: o, m }); } }, () => new Promise(() => { })); P.push(p); }
+      for (const p of P) { p.iniciarHoyo(0, h); p.empezar(); } cola.length = 0; const sit = [0, 1, 2].map(() => azarLibre(P[0], P[0].jug[0])); for (const p of P) p.jug.forEach((j, i) => { j.bola = nuevaBola({ ...sit[i], y: suelo(p.m, sit[i].x, sit[i].z) }, i); j.salio = true; j.reloj = 1e6; j.golpes = 2; });
+      const anda = (s: number) => { for (let i = 0; i < s / F.DT; i++) { t += F.DT; for (const p of P) p.paso(); for (let q = 0; q < cola.length; q++) if (cola[q].t <= t) { const [x] = cola.splice(q--, 1); P[x.a].recibir(x.m); } } };
+      const e = k % 3, o = (e + 1) % 3, A = P[e].jug[e], B = P[o].jug[o]; A.poderes = ['swap']; if (k % 2) { tarde++; P[o].disparar(B, Math.random() * 6.28, .5); } if (k % 7 === 0) { dobles++; B.poderes = ['swap']; }
+      if (!P[e].usar(A, 0, { otro: P[e].jug[o] })) { mal++; continue; } if (k % 7 === 0 && B.fase === 'apunta') P[o].usar(B, 0, { otro: P[o].jug[(k % 14 ? e : (o + 1) % 3)] }); anda(1.2);
+      const f = P.map(p => p.jug.map(j => `${j.golpes} ${j.fase} ${pie(j).map(v => v.toFixed(2).replace('-0.00', '0.00')).join()}`).join(' | ')); if (new Set(f).size > 1 && !P[0].m.moviles.length && !P[0].m.aspas.length) { mal++; if (mal < 4) console.log('  ', c, h, k, '\n   ' + f.join('\n   ')); } }
+    ver(!mal, `Swap Places en línea: ${N} cambios con demora, ${tarde} con el rival tirando a la vez y ${dobles} cruzados; ${mal} partidas distintas entre equipos`); }
 }
 const PUNTO: IdPoder[] = ['bumper', 'negro', 'tornado', 'teleport'];
 if (va('lugares')) {

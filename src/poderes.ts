@@ -1,17 +1,17 @@
 import { IP } from './iconos';
 
-/** Los 23 poderes, con el nombre y el efecto que da la wiki de referencia (puttparty.fandom.com/wiki/Power-Up). */
+/** Los 24 poderes. 23 llevan el nombre y el efecto que da la wiki de referencia (puttparty.fandom.com/wiki/Power-Up); Swap Places es propio de Golfazo. */
 export type Clase = 'personal' | 'dirigido' | 'grupal' | 'entorno';
 /** Qué pide antes de activarse: nada, un punto de la cancha, una dirección, o un rival */
 export type Pide = '' | 'punto' | 'viento' | 'rival';
-export type IdPoder = 'ghost' | 'magnet' | 'rewind' | 'teleport' | 'steady' | 'unlova' | 'chip' | 'steal' | 'gas' | 'zany' | 'guess' | 'sticky' | 'super' | 'fun' | 'twisted' | 'toomany' | 'reversi' | 'bumper' | 'negro' | 'tornado' | 'wind' | 'walls' | 'ice';
+export type IdPoder = 'ghost' | 'magnet' | 'rewind' | 'teleport' | 'steady' | 'unlova' | 'chip' | 'steal' | 'swap' | 'gas' | 'zany' | 'guess' | 'sticky' | 'super' | 'fun' | 'twisted' | 'toomany' | 'reversi' | 'bumper' | 'negro' | 'tornado' | 'wind' | 'walls' | 'ice';
 export interface Poder { nombre: string; clase: Clase; pide: Pide; desc: string; icono: string; /** sirve jugando solo */ solo?: boolean }
 
 export const CLASES: Record<Clase, { nombre: string; color: string; desc: string }> = {
   personal: { nombre: 'Personales', color: '#2fb457', desc: 'Te ayudan solo a vos.' },
-  dirigido: { nombre: 'Dirigido', color: '#e5405e', desc: 'Apunta a un rival.' },
+  dirigido: { nombre: 'Dirigidos', color: '#e5405e', desc: 'Apuntan a un rival que elegís.' },
   grupal: { nombre: 'Grupales', color: '#e89a07', desc: 'Complican a todos los rivales.' },
-  entorno: { nombre: 'De entorno', color: '#4b62ee', desc: 'Cambian la cancha para todos. Con los grupales y el dirigido, también se usan después de embocar.' }
+  entorno: { nombre: 'De entorno', color: '#4b62ee', desc: 'Cambian la cancha para todos. Con los grupales y Steal Power Up, también se usan después de embocar.' }
 };
 const P = (nombre: string, clase: Clase, pide: Pide, desc: string, icono: string, solo = false): Poder => ({ nombre, clase, pide, desc, icono, solo });
 
@@ -24,6 +24,7 @@ export const PODERES: Record<IdPoder, Poder> = {
   unlova: P('Unlovaball', 'personal', '', 'Por 20 segundos tu pelota larga corazones y espanta con mucha fuerza a las rivales que se acercan.', IP.unlova),
   chip: P('Chip Shot', 'personal', '', 'Tu próximo tiro sale por el aire, en globo. La mira se curva y te muestra dónde cae.', IP.chip, true),
   steal: P('Steal Power Up', 'dirigido', 'rival', 'Elegís un rival, esté donde esté, y le sacás un poder al azar.', IP.steal),
+  swap: P('Swap Places', 'dirigido', 'rival', 'Elegís un rival con la pelota quieta y cambian de lugar: la tuya va adonde está la suya, y la suya adonde estaba la tuya. No cuenta como golpe.', IP.swap),
   gas: P('Gas Giant', 'grupal', '', 'Por 25 segundos, un gas empuja cada tanto las pelotas rivales que están quietas.', IP.gas),
   zany: P('Zanyball', 'grupal', '', 'El próximo tiro de los rivales sale más rápido y rebota como loco.', IP.zany),
   guess: P('Guess Work', 'grupal', '', 'Les borra a los rivales la flecha y el tirador en su próximo tiro.', IP.guess),

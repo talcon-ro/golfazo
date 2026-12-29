@@ -11,15 +11,16 @@ import type { IdCancha, V3 } from '../tipos';
 import { Publico, Serpentina } from './personajes';
 import { Camara } from './camara';
 import { agujeroNegro, Corrientes, Estela, gCorazon, Mira, Particulas, Vidas, Vortice, type Corriente } from './efectos';
-import { Podio3D, type Puesto3D } from './podio';
+import { Podio3D, type Puesto3D, type Salvas } from './podio';
 import { Logo3D } from './logo';
 import { Fenomenos } from './fenomenos';
 import { Campo, gBumper, repartir } from './campo';
 import { normalesGolf, U } from './materiales';
+import { matDeporte } from './pelotas';
 import { TEMAS, COLORES, VIVO, type Tema } from './temas';
 import { brillo, sinACES, soltar } from './util';
 
-export interface VistaBola { i: number; color: number; p: V3; v: V3; w: V3; r: number; visible: boolean; rueda: boolean; cae: boolean; ef: Efectos; propia: boolean; burbuja: boolean; repele: boolean; gas: boolean }
+export interface VistaBola { i: number; color: number; p: V3; v: V3; w: V3; r: number; visible: boolean; rueda: boolean; cae: boolean; ef: Efectos; propia: boolean; burbuja: boolean; repele: boolean; gas: boolean; /** pelota de otro deporte (pelotas.ts) */ piel?: number }
 interface Bolita { g: THREE.Group; m: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; miel: THREE.Mesh; iman: THREE.Mesh; burbuja: THREE.Mesh; escudo: THREE.Mesh; esc: number; r: number; soplo: number }
 export type Calidad = 'auto' | 'alta' | 'baja';
 export type Clima = 'dia' | 'noche' | 'tarde' | 'nublado';
@@ -60,7 +61,7 @@ export class Escena {
     this.cerrarPodio(); let corre: V3 | undefined; this.m = ms[k]; this.mira.ocultar(); this.previa(null); this.limpiar();
     if (clave === this.clave) { const a = this.campo.off(this.campo.act), b = this.campo.off(k); corre = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
     else {
-      this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const t = this.tema = TEMAS[id]; const c = this.campo = new Campo(repartir(ms), t, semilla); this.pub = new Publico(c.pilares, semilla); this.serp = new Serpentina({ x: c.centro.x, y: 1, z: c.centro.z }, (c.caja.x1 - c.caja.x0) / 2 + 7, (c.caja.z1 - c.caja.z0) / 2 + 7, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.s.add(c.raiz);
+      this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const t = this.tema = TEMAS[id]; const c = this.campo = new Campo(repartir(ms), t, semilla); const an = { c: { x: c.centro.x, y: 1, z: c.centro.z }, rx: (c.caja.x1 - c.caja.x0) / 2 + 7, rz: (c.caja.z1 - c.caja.z0) / 2 + 7 }; this.pub = new Publico(c.pilares, c.sitios, semilla, t, an); this.serp = new Serpentina(an.c, an.rx, an.rz, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.s.add(c.raiz);
       const vac = sinACES(t.cielo[1], EXPO), cen = sinACES(t.cielo[0], EXPO); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20; n.far = c.radio * 3.6 + 90;
       this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), id === 'ventolera' || id === 'neon' ? .75 : .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
       // reflejos: el mismo cielo con una caja de luz arriba
@@ -93,13 +94,14 @@ export class Escena {
   private alumbrar(x: number, y: number, z: number, R: number) { const h = this.sol.shadow.camera; h.left = h.bottom = -R; h.right = h.top = R; h.near = 5; h.far = R * 2 + 60; h.updateProjectionMatrix(); this.sol.target.position.set(x, y, z); this.sol.position.copy(this.sol.target.position).add(new THREE.Vector3(-.42, .92, .34).normalize().multiplyScalar(R + 30)); this.sol.target.updateMatrixWorld(); }
 
   /* ---- ceremonia final: reemplaza a la cancha hasta que se carga otra ---- */
-  abrirPodio(l: Puesto3D[], alCaer: (puesto: number, p: V3) => void) { this.cerrarPodio(); this.mira.ocultar(); this.previa(null); this.limpiar(); this.campo.raiz.visible = false; this.podio = new Podio3D(l, this.tema, this.campo.centro.x | 0, alCaer); this.s.add(this.podio.g); this.alumbrar(0, 0, 0, 12); }
+  private salva: Salvas = (p, n, modo, dir) => { const col = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8']; if (modo === 'lluvia') this.part.emitir(n, { p, col, vel: .6, sube: -.3, vida: 4, g: 2, tam: .19, papel: true, piso: .1 }); else if (modo === 'canon') this.part.emitir(n, { p, col, vel: 2.4, sube: 6, dir, vida: 3, g: 8, tam: .21, papel: true, piso: .1 }); else if (modo === 'cohete') { const c = col[Math.random() * 5 | 0]; this.part.emitir(n, { p, col: [c, c, '#ffffff'], vel: 6.5, sube: 5.5, radio: .4, vida: 1.5, g: 5, tam: .26, luz: 2 }); this.part.emitir(n >> 1, { p, col: [c], vel: 4, sube: -3.4, vida: 1.3, g: 3, tam: .22, luz: 2 }); } else this.part.emitir(n, { p, col: [this.tema.piso, this.tema.pared, '#ffffff'], vel: 3, sube: 3.4, radio: .7, vida: .8, g: 11, tam: .17, piso: .05 }); };
+  abrirPodio(l: Puesto3D[], alCaer: (puesto: number, p: V3) => void, suena: ConstructorParameters<typeof Podio3D>[4]) { this.cerrarPodio(); this.mira.ocultar(); this.previa(null); this.limpiar(); this.campo.raiz.visible = false; this.podio = new Podio3D(l, this.tema, this.campo.centro.x | 0, alCaer, suena); this.s.add(this.podio.g); this.alumbrar(0, 1, 0, 14); }
   private cerrarPodio() { if (!this.podio) return; this.podio.soltar(); this.podio = null; this.campo.raiz.visible = true; this.cam.tamano(innerWidth, innerHeight); }
   private limpiar() { for (const b of this.bolas.values()) this.quitar(b); this.bolas.clear(); for (const g of this.puestos.values()) soltar(g); this.puestos.clear(); for (const v of this.torn.values()) soltar(v.g); this.torn.clear(); this.nRaf = ''; this.rafagas.poner([]); this.corazones.limpiar(); this.estela.limpiar(); U.uMoco.value = U.uHielo.value = 0; }
   private quitar(b: Bolita) { b.g.removeFromParent(); for (const o of b.g.children as THREE.Mesh[]) (o.material as THREE.Material).dispose(); }
 
   private crear(b: VistaBola): Bolita {
-    const g = new THREE.Group(), c = new THREE.Color(COLORES[b.color][1]), mat = new THREE.MeshPhysicalMaterial({ color: c, roughness: .3, clearcoat: .75, clearcoatRoughness: .16, normalMap: normalesGolf(), normalScale: new THREE.Vector2(1, 1), emissive: c, emissiveIntensity: .1, envMapIntensity: 1.5 }), m = new THREE.Mesh(this.esfera, mat); m.castShadow = true; m.receiveShadow = true;
+    const g = new THREE.Group(), c = new THREE.Color(COLORES[b.color][1]), mat = b.piel !== undefined ? matDeporte(b.piel, c) : new THREE.MeshPhysicalMaterial({ color: c, roughness: .3, clearcoat: .75, clearcoatRoughness: .16, normalMap: normalesGolf(), normalScale: new THREE.Vector2(1, 1), emissive: c, emissiveIntensity: .1, envMapIntensity: 1.5 }), m = new THREE.Mesh(this.esfera, mat); m.castShadow = true; m.receiveShadow = true; if (b.piel !== undefined) m.quaternion.setFromEuler(new THREE.Euler(-.35, .5 + b.i, .3));
     const miel = new THREE.Mesh(this.esfera, new THREE.MeshPhysicalMaterial({ color: '#ffb21a', transparent: true, opacity: .62, roughness: .06, clearcoat: 1, emissive: '#ff8a00', emissiveIntensity: .25, depthWrite: false })), iman = new THREE.Mesh(new THREE.TorusGeometry(1.5, .1, 8, 40), new THREE.MeshBasicMaterial({ color: brillo('#35ff8a', 2) })), burbuja = new THREE.Mesh(this.esfera, new THREE.MeshPhysicalMaterial({ color: '#bfeaff', transparent: true, opacity: .25, roughness: .05, clearcoat: 1, depthWrite: false }));
     // Unlovaball: ondas rosas en el piso hasta donde llega el rechazo
     const escudo = new THREE.Mesh(this.ondas, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { uT: U.uT }, vertexShader: 'varying vec2 v; void main(){ v = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float uT; varying vec2 v; void main(){ float r = length(v); float o = smoothstep(.55, 1., fract(r * 2. - uT * 1.1)); gl_FragColor = vec4(mix(vec3(1., .22, .55), vec3(1., .55, .75), o), (.16 + .42 * o) * (1. - smoothstep(.5, 1., r))); }' })); miel.visible = iman.visible = burbuja.visible = escudo.visible = false;
@@ -172,9 +174,9 @@ export class Escena {
   }
 
   dibujar(dt: number, foco: V3, rapida: boolean, tHoyo: number, bloques: { vuelve: number }[], cerca: number) {
-    this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.podio.actualizar(dt, this.reloj, (p, n, ll) => this.part.emitir(n, { p, col: ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'], vel: ll ? .6 : 2.6, sube: ll ? -.3 : 10, vida: ll ? 4 : 2.6, g: ll ? 2 : 7, tam: ll ? .19 : .2, papel: true, piso: .1 })); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
+    this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.podio.actualizar(dt, this.reloj, this.salva); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa, dt); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
     if (this.meta !== this.base || this.aire.f !== this.base.f) this.airear(Math.min(1, dt * 1.1)); this.fen.actualizar(dt);
-    const o = this.campo.off(this.campo.act); this.cam.actualizar(dt, foco, rapida); this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position); this.pub.actualizar(dt, this.reloj, { x: foco.x + o.x, y: foco.y + o.y, z: foco.z + o.z }); this.serp.actualizar(dt, this.reloj); this.serp.g.position.y += ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5);   // en la vista aérea baja, para no tapar la cancha
+    const o = this.campo.off(this.campo.act); this.cam.actualizar(dt, foco, rapida); this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position); const R = this.campo.raiz.position, oj = this.cam.c.position; this.pub.actualizar(dt, this.reloj, { x: foco.x + o.x, y: foco.y + o.y, z: foco.z + o.z }, { x: oj.x - R.x, y: oj.y - R.y, z: oj.z - R.z }); this.serp.actualizar(dt, this.reloj); this.serp.g.position.y += ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5); this.pub.baja = this.serp.g.position.y;   // en la vista aérea baja, para no tapar la cancha
     this.part.actualizar(dt); this.corazones.yaw = Math.atan2(this.cam.c.position.x - foco.x, this.cam.c.position.z - foco.z); this.corazones.actualizar(dt); this.cielo.position.copy(this.cam.c.position);
     for (const g of this.puestos.values()) if (g.userData.luz) (g.userData.luz as THREE.Object3D).rotation.y = this.reloj * 1.2;
     this.r.info.reset(); this.comp.render(dt);

@@ -1,8 +1,8 @@
 /* Todos los sonidos se sintetizan con Web Audio: no hay archivos de audio. */
-export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension';
+export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension' | 'elige' | 'suelta' | 'cambio' | 'redoble' | 'salva' | 'torre';
 let ac: AudioContext | null = null, sal: GainNode, fx: GainNode, ui: GainNode, mus: GainNode, sale: GainNode, ruido: AudioBuffer;
 /** Tres volúmenes separados: interfaz, mundo y música */
-const G = { vInt: .8, vMun: .8, vMus: .4 }, UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin']);
+const G = { vInt: .8, vMun: .8, vMus: .4 }, UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin', 'elige', 'suelta']);
 
 export function iniciarAudio() {
   if (ac) { if (ac.state === 'suspended') void ac.resume(); return; }
@@ -50,9 +50,15 @@ export function sonar(s: Sfx, k = 1) {
     case 'uno': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tono(f, f, .42, .28, 'triangle', i * .09); tono(f * 2, f * 2, .3, .09, 'square', i * .09); }); for (let i = 0; i < 7; i++) soplo(3000, 6000, .08, .16, 1, .6 + i * .09); break;
     case 'tension': tono(330 * Math.pow(2, k * 1.25), 330 * Math.pow(2, k * 1.25) * 1.03, .045, .1 + k * .07, 'triangle'); soplo(3200, 1800, .02, .05 + k * .05, .9); break;
     case 'boton': tono(620, 760, .06, .2, 'triangle'); break;
+    case 'elige': [523, 784, 1175].forEach((f, i) => tono(f, f * 1.04, .11, .22, 'triangle', i * .045)); soplo(700, 2600, .16, .1, 2); break;
+    case 'suelta': tono(620, 380, .1, .16, 'triangle'); break;
+    case 'cambio': tono(300, 1300, .5, .2 * k, 'triangle'); tono(1300, 300, .5, .2 * k, 'triangle'); soplo(500, 3000, .5, .22 * k, 3); tono(880, 880, .22, .22 * k, 'square', .56); tono(660, 660, .22, .18 * k, 'square', .62); break;
     case 'voto': tono(700, 1050, .12, .24, 'triangle'); break;
     case 'turno': tono(587, 587, .14, .24, 'triangle'); tono(880, 880, .22, .24, 'triangle', .11); break;
     case 'tictac': tono(1100, 1000, .05, .2, 'square'); break;
+    case 'torre': tono(70, 150, .5, .4 * k, 'triangle'); soplo(240, 700, .5, .4 * k, 2); tono(330, 440, .1, .2 * k, 'square', .5); break;
+    case 'redoble': for (let i = 0; i < 42; i++) soplo(1500 + (i % 2) * 500, 700, .05, (.06 + i / 42 * .2) * k, 1.2, i * .052); tono(110, 165, 2.1, .1 * k, 'triangle'); break;
+    case 'salva': tono(120, 40, .3, .6 * k, 'sine'); soplo(2200, 300, .35, .6 * k, .7); soplo(5000, 7000, .5, .14 * k, 1, .12); break;
     case 'fin': [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { tono(f, f, .34, .28, 'triangle', i * .13); tono(f / 2, f / 2, .34, .15, 'sine', i * .13); }); break;
   }
 }

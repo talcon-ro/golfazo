@@ -5,6 +5,7 @@ import type { V3 } from '../tipos';
 import type { Escena } from './escena';
 import { Particulas } from './efectos';
 import { normalesGolf } from './materiales';
+import { posar } from './modelos';
 import { COLORES } from './temas';
 import { bola, brillo, caja, cil, cono, fundir, matColor, soltar, TAU } from './util';
 
@@ -121,7 +122,7 @@ export class Fenomenos {
   }
   /** Solo se ve si el público se entusiasma lo suficiente */
   private carpinchos(): Omit<Activo, 'id' | 't'> {
-    const K = this.K, T = (s: number, y: number, z: number): [number, number, number] => [s, y, z], N = 18, m = this.malla(fundir([{ g: bola(.4, 2), c: '#b8794a', s: [.82, .8, 1.3] }, { g: bola(.25, 2), c: '#b8794a', p: [0, .16, .6], s: [.9, .95, 1.1] }, { g: new RoundedBoxGeometry(.31, .24, .32, 2, .05), c: '#c58855', p: [0, .1, .83] }, { g: caja(.24, .1, .04), c: '#5a3d33', p: [0, .17, .99] }, ...[-1, 1].flatMap(s => [{ g: bola(.045, 1), c: '#1c1626', p: T(s * .15, .27, .78) }, { g: bola(.075, 1), c: '#8a5a34', p: T(s * .16, .4, .5) }, { g: cil(.08, .07, .24, 6), c: '#8a5a34', p: T(s * .2, -.36, .25) }, { g: cil(.08, .07, .24, 6), c: '#8a5a34', p: T(s * .2, -.36, -.3) }]), { g: bola(.13, 2), c: '#ff9420', p: [0, .5, .56] }, { g: cil(.02, .02, 1.7, 5), c: '#ffffff', p: [0, 1.1, 0] }, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ g: new THREE.SphereGeometry(1.15, 4, 7, i * TAU / 8, TAU / 8, 0, Math.PI * .42), c: i % 2 ? '#ffffff' : '#ff4b6e', p: T(0, 1.05, 0) }))], true), matColor({ roughness: .55, side: THREE.DoubleSide }), N), l = Array.from({ length: N }, (_, i) => ({ p: this.lado(entre(-.35, 1.05), entre(-.7, .8), 17 + i * 1.5), f: Math.random() * 9, v: entre(2.4, 3.3) }));
+    const K = this.K, T = (x: number, y: number, z: number): [number, number, number] => [x, y, z], N = 18, m = this.malla(posar([{ q: 'capi', c: '#c08350', p: T(0, -.55, 0) }, { q: 'bufanda', c: '#2f8cff', p: T(0, .075, .37), r: T(.85, 0, 0) }, { q: 'capiCab', c: '#c08350', p: T(0, .11, .42) }, { q: 'capiDet', p: T(0, .11, .42) }, { q: 'mandarina', p: T(0, .39, .44) }, ...[-1, 1].flatMap(s => [{ q: 'ojo' as const, p: T(s * .168, .26, .652), r: T(0, s * .5, 0), s: .95 }, { q: 'pupila' as const, p: T(s * .185, .26, .682), r: T(0, s * .5, 0), s: .95 }, ...[.22, -.34].map(z => ({ q: 'capiPata' as const, c: '#c08350', p: T(s * .2, -.25, z), r: T(z > 0 ? -.7 : .7, 0, 0) }))])], [{ g: cil(.02, .02, 1.7, 5), c: '#ffffff', p: [0, 1.1, 0] }, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ g: new THREE.SphereGeometry(1.15, 4, 7, i * TAU / 8, TAU / 8, 0, Math.PI * .42), c: i % 2 ? '#ffffff' : '#ff4b6e', p: T(0, 1.05, 0) }))]), matColor({ roughness: .55, side: THREE.DoubleSide }), N), l = Array.from({ length: N }, (_, i) => ({ p: this.lado(entre(-.35, 1.05), entre(-.7, .8), 17 + i * 1.5), f: Math.random() * 9, v: entre(2.4, 3.3) }));
     return { dura: 17, paso: (dt, t) => l.forEach((q, i) => { q.p.y -= q.v * dt; const a = Math.sin(t * 1.7 + q.f); this.poner(m, i, q.p.x + a * 1.1, q.p.y, q.p.z, .95 * K, 0, q.f + t * .35, a * -.24); }), fin: () => soltar(m) };
   }
 }

@@ -30,7 +30,7 @@ export type IdSecreto = keyof typeof SECRETOS;
 const TODOS = Object.keys(SECRETOS) as IdSecreto[];
 
 const FRASES = [
-  'Minigolf entre torres gigantes, con 23 poderes para arruinarles el tiro a tus amigos.', '36 hoyos. 23 poderes. Cero piedad.', 'Si la pelota se cayó, fue el viento. Siempre es el viento.', 'El que emboca en uno grita el nombre del juego. Son las reglas.', 'Ningún carpincho fue molestado durante este hoyo.',
+  'Minigolf entre torres gigantes, con 24 poderes para arruinarles el tiro a tus amigos.', '36 hoyos. 24 poderes. Cero piedad.', 'Si la pelota se cayó, fue el viento. Siempre es el viento.', 'El que emboca en uno grita el nombre del juego. Son las reglas.', 'Ningún carpincho fue molestado durante este hoyo.',
   'Técnicamente, un agujero negro también es un hoyo.', 'Apuntá con calma. Los demás ya te tiraron un tornado.', '"Par 3", dijeron. "Va a ser fácil", dijeron.', 'En este menú hay secretos. Nosotros no dijimos nada.', 'La gravedad funciona perfecto. Lo comprobamos muchas veces.', 'Hoy la pelota está de tu lado. El bumper, no.', 'Si te roban un poder, sonreí: ya les va a tocar.', 'Golpe suave, corazón fuerte.'
 ];
 
