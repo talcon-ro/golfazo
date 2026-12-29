@@ -9,6 +9,7 @@ import { VIDAS, type Efectos } from '../partida';
 import type { IdPoder } from '../poderes';
 import type { DatosCancha, V3 } from '../tipos';
 import { Tinta } from './tinta';
+import { Maximo } from './maximo';
 import { Publico, Serpentina } from './personajes';
 import { Camara } from './camara';
 import { agujeroNegro, Corrientes, Estela, gCorazon, Mira, Particulas, Vidas, Vortice, type Corriente } from './efectos';
@@ -23,7 +24,7 @@ import { brillo, sinACES, soltar } from './util';
 
 export interface VistaBola { i: number; color: number; p: V3; v: V3; w: V3; r: number; visible: boolean; rueda: boolean; cae: boolean; ef: Efectos; propia: boolean; repele: boolean; gas: boolean; /** trabada en la boca del hoyo: de 1 a 0, lo que le queda */ traba?: number; /** pelota de otro deporte (pelotas.ts) */ piel?: number }
 interface Bolita { g: THREE.Group; m: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; miel: THREE.Mesh; iman: THREE.Mesh; escudo: THREE.Mesh; esc: number; r: number; soplo: number }
-export type Calidad = 'auto' | 'alta' | 'baja';
+export type Calidad = 'auto' | 'maxima' | 'alta' | 'baja';
 export type Clima = 'dia' | 'noche' | 'tarde' | 'nublado';
 interface Aire { a: THREE.Color; b: THREE.Color; sol: THREE.Color; hc: THREE.Color; f: number; h: number; r: number; e: number }
 const EXPO = 1.12;
@@ -46,7 +47,7 @@ const NUBES = `
   }`;
 export class Escena {
   r: THREE.WebGLRenderer; s = new THREE.Scene(); cam = new Camara(); part = new Particulas(); corazones = new Particulas(150, gCorazon()); podio: Podio3D | null = null; /** parte de la pantalla que tapa la tabla del podio */ tapa = { x: 0, y: 0 }; mira = new Mira(); estela = new Estela(); campo!: Campo; pub!: Publico; serp!: Serpentina; tema: Tema = TEMAS.plaza; m!: Mundo; reloj = 0; calidad: Calidad = 'auto';
-  private comp: EffectComposer; private tinta: Tinta; private bloom: UnrealBloomPass; private pmrem: THREE.PMREMGenerator; private ent: THREE.WebGLRenderTarget | null = null;
+  private comp: EffectComposer; private tinta: Tinta; private maximo: Maximo; /** en el menú no van los efectos de los gráficos máximos */ jugando = false; private solo = false; private bloom: UnrealBloomPass; private pmrem: THREE.PMREMGenerator; private ent: THREE.WebGLRenderTarget | null = null;
   private cielo: THREE.Mesh; private uC = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, e: { value: 0 }, t: U.uT, n: { value: 0 } };
   private sol = new THREE.DirectionalLight('#fff', 3); private hemi = new THREE.HemisphereLight('#fff', '#888', 1); private clave = '';
   private bolas = new Map<number, Bolita>(); private esfera = new THREE.SphereGeometry(1, 48, 32); private puestos = new Map<number, THREE.Group>(); private torn = new Map<number, Vortice>(); private rafagas = new Corrientes(90, true); private chorros = new Corrientes(48); private nRaf = '';
@@ -59,7 +60,7 @@ export class Escena {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = EXPO; this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;   // en esta versión de three, PCFShadowMap es la sombra suave (reemplazó a PCFSoftShadowMap)
     this.r.info.autoReset = false; this.pmrem = new THREE.PMREMGenerator(this.r);
-    this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.comp.addPass(new RenderPass(this.s, this.cam.c)); this.tinta = new Tinta(this.cam.c, this.s); this.comp.addPass(this.tinta); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .2, .42, 1.4); this.comp.addPass(this.bloom); const sal = new OutputPass(); sal.material.fragmentShader = sal.material.fragmentShader.replace('// color space', 'gl_FragColor.rgb = max( vec3( 0. ), mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, satura ) );\n// color space').replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float satura;'); (sal.material as THREE.RawShaderMaterial).uniforms.satura = this.satura; this.comp.addPass(sal);   // ACES lava los colores: se recupera saturación
+    this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.comp.addPass(new RenderPass(this.s, this.cam.c)); this.tinta = new Tinta(this.cam.c, this.s); this.comp.addPass(this.tinta); this.maximo = new Maximo(this.cam.c); this.comp.addPass(this.maximo); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .2, .42, 1.4); this.comp.addPass(this.bloom); const sal = new OutputPass(); sal.material.fragmentShader = sal.material.fragmentShader.replace('// color space', 'gl_FragColor.rgb = max( vec3( 0. ), mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, satura ) );\n// color space').replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float satura;'); (sal.material as THREE.RawShaderMaterial).uniforms.satura = this.satura; this.comp.addPass(sal);   // ACES lava los colores: se recupera saturación
     this.cielo = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.uC, vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
       fragmentShader: 'varying vec3 d; uniform vec3 a, b; uniform float e, t, n; ' + NUBES + ' float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); } void main(){ vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(-.02, .5, v.y)); if (e > .05 && v.y > .03) { vec3 q = v * 110.; vec3 f = fract(q) - .5; c += step(.991, h(floor(q))) * step(max(abs(f.x), max(abs(f.y), abs(f.z))), .2) * (.5 + .5 * sin(t * 1.6 + h(floor(q) + 3.) * 60.)) * vec3(1.1, 1., 1.4) * smoothstep(.03, .3, v.y) * e; } if (n > .5) c = nubes(c, v); gl_FragColor = vec4(c, 1.); }' })); this.cielo.frustumCulled = false; this.cielo.renderOrder = -10;
     this.sol.castShadow = true; this.sol.shadow.mapSize.set(4096, 4096); this.sol.shadow.bias = -.0004; this.sol.shadow.normalBias = .04; this.sol.shadow.radius = 2.6;
@@ -69,8 +70,12 @@ export class Escena {
     this.pBase = new THREE.Mesh(new THREE.RingGeometry(.62, .72, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, depthTest: false, depthWrite: false })); this.prev.add(this.pBola, this.pBumper, this.pNegro, this.pTorn.g, this.pAire.m, this.pFlecha, this.pRango, this.pBase); this.prev.visible = false; this.prev.renderOrder = 8;
     this.s.add(this.cielo, this.sol, this.sol.target, this.hemi, this.part.m, this.corazones.m, this.bordes, this.mira.g, this.estela.m, this.rafagas.m, this.chorros.m, this.prev); this.s.fog = new THREE.Fog('#fff', 60, 200); this.rafagas.m.visible = this.chorros.m.visible = false; this.bordes.frustumCulled = false; this.bordes.count = 0; this.tamano();
   }
-  tamano() { const w = innerWidth, h = innerHeight, k = this.pixel ? 150 / Math.min(w, h) : Math.min(devicePixelRatio, this.maxPR) * this.escala; this.r.setPixelRatio(k); this.r.setSize(w, h, false); this.comp.setPixelRatio(k); this.comp.setSize(w, h); this.cam.tamano(w, h); }
-  ponerCalidad(c: Calidad) { this.calidad = c; this.nivel = 0; this.lento = this.cuadros = 0; if (c === 'baja') { this.escala = .7; this.bloom.enabled = false; this.sombra(1024); } else { this.escala = 1; this.bloom.enabled = true; this.sombra(4096); } this.tamano(); }
+  tamano() { const w = innerWidth, h = innerHeight, k = this.pixel ? 150 / Math.min(w, h) : (this.calidad === 'maxima' && this.jugando ? Math.max(1.5, Math.min(devicePixelRatio, 2.5)) : Math.min(devicePixelRatio, this.maxPR)) * this.escala; this.r.setPixelRatio(k); this.r.setSize(w, h, false); this.comp.setPixelRatio(k); this.comp.setSize(w, h); this.cam.tamano(w, h); }
+  ponerCalidad(c: Calidad) { this.calidad = c; this.nivel = 0; this.lento = this.cuadros = 0; if (c === 'baja') { this.escala = .7; this.bloom.enabled = false; this.sombra(1024); } else { this.escala = 1; this.bloom.enabled = true; this.sombra(c === 'maxima' && this.r.capabilities.maxTextureSize >= 8192 ? 8192 : 4096); } this.efectos(); }
+  /** Cambia entre el menú y la partida */
+  enPartida(si: boolean) { if (si !== this.jugando) { this.jugando = si; this.efectos(); } }
+  /** Prende lo que le toca a esta cancha con esta calidad. El dibujito ya tiene su propio acabado */
+  private efectos() { const t = !!this.tema.tinta, m = this.maximo.enabled = this.calidad === 'maxima' && this.jugando && !this.solo && !t; this.tinta.enabled = t; Tinta.profundidad([this.comp.renderTarget1, this.comp.renderTarget2], t || m); this.tamano(); }
   private sombra(n: number) { const s = this.sol.shadow; this.sol.castShadow = n > 0; if (n && s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } }
 
   /** Pone el hoyo k. Si la cancha ya está armada, solo se corre el mundo y devuelve cuánto se movió */
@@ -80,7 +85,7 @@ export class Escena {
     else {
       this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const am = ca.clima, t = this.tema = ca.tema ?? TEMAS[ca.id], c = this.campo = new Campo(solo ? [{ m: ms[k], o: { x: 0, y: 0, z: 0 } }] : repartir(ms, am?.aire), t, semilla, am, solo); const an = { c: { x: c.centro.x, y: 1, z: c.centro.z }, rx: (c.caja.x1 - c.caja.x0) / 2 + 7, rz: (c.caja.z1 - c.caja.z0) / 2 + 7 }; this.pub = new Publico(c.pilares, c.sitios, semilla, t, solo || am?.gente === 0 ? null : an); this.serp = new Serpentina(an.c, an.rx, an.rz, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.serp.g.visible = !solo && am?.bicho !== false; this.s.add(c.raiz); const luces = JSON.stringify([t, am?.hora]);
       // dibujito: contorno, tres tonos de luz y los colores tal cual fueron elegidos
-      this.tinta.enabled = !!t.tinta; this.uC.n.value = t.tinta ? 1 : 0; if (t.tinta) this.tinta.poner(t.tinta); Tinta.profundidad([this.comp.renderTarget1, this.comp.renderTarget2], !!t.tinta); this.r.toneMapping = t.tinta ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; this.satura.value = t.pleno ? 1.17 : t.tinta ? .94 : 1.07; U.uPleno.value = +!!t.pleno; this.bloom.strength = t.pleno ? .2 : .1;
+      this.solo = solo; this.efectos(); this.uC.n.value = t.tinta ? 1 : 0; if (t.tinta) this.tinta.poner(t.tinta); this.r.toneMapping = t.tinta ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; this.satura.value = t.pleno ? 1.17 : t.tinta ? .94 : 1.07; U.uPleno.value = +!!t.pleno; this.bloom.strength = t.pleno ? .2 : .1;
       const vac = this.tono(t.cielo[1]), cen = this.tono(t.cielo[0]); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20 + (t.tinta ? SENAL : 0); n.far = c.radio * 3.6 + 90; if (solo) { n.near += 400; n.far += 900; } if (luces !== this.luces) {
       this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), t.difuso ?? .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
       // reflejos: el mismo cielo con una caja de luz arriba
@@ -205,18 +210,19 @@ export class Escena {
   }
 
   dibujar(dt: number, foco: V3, rapida: boolean, tHoyo: number, bloques: { vuelve: number }[], cerca: number[]) {
-    this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.podio.actualizar(dt, this.reloj, this.salva); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa, dt); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
+    this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.maximo.enfocar(900, 2000); this.podio.actualizar(dt, this.reloj, this.salva); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa, dt); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
     if (this.meta !== this.base || this.aire.f !== this.base.f) this.airear(Math.min(1, dt * 1.1)); this.fen.actualizar(dt);
     const o = this.campo.off(this.campo.act); this.cam.actualizar(dt, foco, rapida); this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position); const R = this.campo.raiz.position, oj = this.cam.c.position; this.pub.actualizar(dt, this.reloj, { x: foco.x + o.x, y: foco.y + o.y, z: foco.z + o.z }, { x: oj.x - R.x, y: oj.y - R.y, z: oj.z - R.z }); this.serp.actualizar(dt, this.reloj); this.serp.g.position.y += ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5); this.pub.baja = this.serp.g.position.y;   // en la vista aérea baja, para no tapar la cancha
     this.part.actualizar(dt); this.corazones.yaw = Math.atan2(this.cam.c.position.x - foco.x, this.cam.c.position.z - foco.z); this.corazones.actualizar(dt); this.cielo.position.copy(this.cam.c.position);
     for (const g of this.puestos.values()) if (g.userData.luz) (g.userData.luz as THREE.Object3D).rotation.y = this.reloj * 1.2;
+    if (this.maximo.enabled) { const d = this.cam.c.position.distanceTo(this.maximo.centro.set(foco.x, foco.y, foco.z)); this.maximo.enfocar(d + 46, d + 150); }
     this.r.info.reset(); this.comp.render(dt);
   }
   /** Hace reaccionar al público que está cerca de un punto del hoyo */
   publico(animo: Parameters<Publico['reaccionar']>[0], dura: number, parte = 1, p?: V3) { const o = this.campo.off(this.campo.act); this.pub.reaccionar(animo, dura, parte, p && { x: p.x + o.x, y: 0, z: p.z + o.z }); }
-  /** En automático, baja de a un escalón lo que más cuesta hasta que el equipo rinde: resolución, sombras, resplandor */
+  /** En automático, baja de a un escalón lo que más cuesta hasta que el equipo rinde: resolución, sombras, resplandor. En máximos solo afloja la resolución, y nada más si se traba mucho */
   medir(ms: number) {
-    if (this.calidad !== 'auto' || document.hidden || ms > 400) return; this.lento += ms; if (++this.cuadros < 50) return; const p = this.lento / this.cuadros; this.lento = this.cuadros = 0; if (p < 21 || this.nivel >= 6) return; this.nivel++;
+    const M = this.calidad === 'maxima'; if (this.calidad !== 'auto' && !(M && this.maximo.enabled) || document.hidden || ms > 400) return; this.lento += ms; if (++this.cuadros < 50) return; const p = this.lento / this.cuadros; this.lento = this.cuadros = 0; if (p < (M ? 30 : 21) || this.nivel >= (M ? 2 : 6)) return; this.nivel++; if (M) { this.escala = this.nivel === 1 ? .8 : .66; this.tamano(); return; }
     if (this.nivel === 1) this.escala = .85; else if (this.nivel === 2) this.sombra(2048); else if (this.nivel === 3) this.escala = .7; else if (this.nivel === 4) this.bloom.enabled = false; else if (this.nivel === 5) { this.sombra(1024); this.escala = .58; } else { this.sombra(0); this.escala = .5; } this.tamano();
   }
 }

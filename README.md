@@ -49,6 +49,10 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 
 El menú se sortea cada vez que se abre: cancha (clásicas, especiales y tus mapas del creador que ya se puedan jugar, sin repetir hasta que salieron todas), hoyo, pelotas, poderes, hora del día y movimiento de la cámara. Mientras los bots juegan de fondo pasan cosas al azar (globos, un ovni, una avioneta, tormentas, nieve, fuegos artificiales y varias más) sin repetirse hasta que salieron todas. Arrastrar gira la cámara y muchas cosas se pueden tocar. Hay 12 secretos; cuando aparece el primero se suma un botón con la lista y las pistas. Con "reducir movimiento" activado en el sistema, el menú queda tranquilo.
 
+## Gráficos
+
+En **Ajustes → Video**: automático, máximos, altos o bajos. En automático, si el juego se traba, baja de a poco la resolución, las sombras y el resplandor. **Máximos** suma pisos que reflejan, sombra suave donde las cosas se tocan, el fondo lejano apenas fuera de foco y más nitidez; si se traba mucho afloja solo la resolución. Esos efectos van en la partida y en el podio, no en el menú ni al editar, y las canchas de dibujito conservan su propio acabado.
+
 ## Pelotas de otros deportes
 
 En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de cada tres veces, y en el mismo hoyo no se repiten): fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. El borde brilla con el color de cada jugador, y en línea todos ven las mismas.
@@ -121,6 +125,7 @@ Las miniaturas del creador (`src/editor/piezas.webp`) se regeneran con `node pru
 | `src/escena/adornos.ts` | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos |
 | `src/escena/tinta.ts` | El contorno negro de las canchas con estilo de dibujito |
 | `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
+| `src/escena/maximo.ts` | Lo que suman los gráficos máximos: reflejos en el piso, sombra de contacto y fondo fuera de foco |
 | `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers |
 | `src/escena/podio.ts` | El hoyo 19: la entrega de premios |
 | `src/escena/modelos.ts`, `src/escena/personajes.ts` | La gente del fondo: las piezas con que se arma y lo que hace cada personaje |
