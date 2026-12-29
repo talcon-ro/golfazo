@@ -53,6 +53,32 @@ export class Trazo {
   mueve(s: number, l: number, gira = 0) { this.ir(...this.P(s, l)); this.a -= gira; return this; }
   crudo(...p: Piso[]) { this.d.pisos.push(...p); return this; }
 
+  /* ---- por baldosas: coordenadas (x, v) de la cancha, sin mover el lápiz ---- */
+  /** Losa entre dos esquinas. cortes = cuánto se corta cada punta, en orden: abajo izquierda, abajo derecha, arriba derecha, arriba izquierda */
+  losa(x0: number, v0: number, x1: number, v1: number, h = 0, cortes: number[] = []) {
+    const [a = 0, b = 0, c = 0, d = 0] = cortes;
+    return this.planta([...a ? [x0, v0 + a, x0 + a, v0] : [x0, v0], ...b ? [x1 - b, v0, x1, v0 + b] : [x1, v0], ...c ? [x1, v1 - c, x1 - c, v1] : [x1, v1], ...d ? [x0 + d, v1, x0, v1 - d] : [x0, v1]], h);
+  }
+  /** Losa de cualquier forma: x, v, x, v… */
+  planta(p: number[], h = 0) { this.d.pisos.push({ p: p.map(r3), h: Array.from({ length: p.length / 2 }, () => h) }); return this; }
+  /** Rampa: de h0 a h1 hacia adelante, o hacia la derecha con eje 'x' */
+  cuesta(x0: number, v0: number, x1: number, v1: number, h0: number, h1: number, eje: 'v' | 'x' = 'v') { this.d.pisos.push({ p: [x0, v0, x1, v0, x1, v1, x0, v1], h: eje === 'v' ? [h0, h0, h1, h1] : [h0, h1, h1, h0] }); return this; }
+  /** Losa con un pozo en el medio (cualquier forma convexa: x, v, x, v…): se parte en dos por las puntas de arriba y de abajo del pozo */
+  marco(x0: number, v0: number, x1: number, v1: number, pozo: number[], h = 0, [ca = 0, cb = 0, cc = 0, cd = 0]: number[] = []) {
+    const q: Par[] = []; for (let i = 0; i < pozo.length; i += 2) q.push([pozo[i], pozo[i + 1]]); const n = q.length, mn = q.reduce((a, b, i) => b[1] < q[a][1] - 1e-6 ? i : a, 0), mx = q.reduce((a, b, i) => b[1] > q[a][1] + 1e-6 ? i : a, 0);
+    const va = (d: number) => { const l: Par[] = []; for (let i = mn; ; i = (i + d + n) % n) { l.push(q[i]); if (i === mx) return l; } }, A = va(1), B = va(-1), der = A.reduce((s, p) => s + p[0], 0) / A.length > B.reduce((s, p) => s + p[0], 0) / B.length ? [A, B] : [B, A], [a, b] = [q[mn], q[mx]];
+    return this.planta([a[0], v0, ...cb ? [x1 - cb, v0, x1, v0 + cb] : [x1, v0], ...cc ? [x1, v1 - cc, x1 - cc, v1] : [x1, v1], b[0], v1, ...[...der[0]].reverse().flat()], h).planta([...ca ? [x0, v0 + ca, x0 + ca, v0] : [x0, v0], a[0], v0, ...der[1].flat(), b[0], v1, ...cd ? [x0 + cd, v1, x0, v1 - cd] : [x0, v1]], h);
+  }
+  /** Losa con una loma cuadrada: la copa va arriba, y la pelota que no llega o se pasa vuelve a bajar. r = medio lado de la cima, falda = largo de la ladera */
+  loma(x0: number, v0: number, x1: number, v1: number, x: number, v: number, h = 0, alto = .6, r = 1.1, falda = 1.5, cortes?: number[]) {
+    const R = r + falda, a = h + alto, q = (k: number): Par[] => [[x - k, v - k], [x + k, v - k], [x + k, v + k], [x - k, v + k]], A = q(R), B = q(r); this.marco(x0, v0, x1, v1, A.flat(), h, cortes).losa(x - r, v - r, x + r, v + r, a);
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.d.pisos.push({ p: [...A[i], ...A[j], ...B[j], ...B[i]].map(r3), h: [h, h, a, a] }); } return this;
+  }
+  /** Deja sin pared los cuatro lados de un rectángulo: un pozo abierto en el piso, o una isla sin bordes */
+  borde(x0: number, v0: number, x1: number, v1: number) { this.d.abiertos!.push([x0, v0, x1, v0], [x1, v0, x1, v1], [x1, v1, x0, v1], [x0, v1, x0, v0]); return this; }
+  /** Suma objetos en coordenadas de la cancha, con el mismo formato de DatosHoyo */
+  pon(o: Partial<DatosHoyo>) { for (const [k, l] of Object.entries(o)) { const d = this.d as unknown as Record<string, unknown[]>; if (Array.isArray(l) && k !== 'salida') (d[k] ??= []).push(...l); else d[k] = l as unknown[]; } return this; }
+
   /* ---- objetos ---- */
   hoyo(s: number, l = 0) { this.d.hoyos.push(this.P(s, l)); return this; }
   bloques(...q: Par[]) { for (const [s, l] of q) this.d.bloques!.push(this.P(s, l)); return this; }

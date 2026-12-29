@@ -40,7 +40,7 @@ export interface Mapa { id: string; rev: number; nombre: string; autor: string; 
 /** Medidas de una pieza recién puesta */
 export const DEF: Record<Tipo, Partial<Pieza>> = {
   recto: { an: 4.4, la: 8, su: 0 }, curva: { an: 4.4, r: 5, gr: 90, su: 0 }, esquina: { an: 4.4, la: 4.4, co: 2, lado: 1 }, disco: { r: 5, n: 20 }, anillo: { r: 8, ri: 3.6, n: 24, gr: 360 }, escalera: { an: 4.4, la: 5, su: -1.8, n: 4 }, forma: { pts: [-4, -3, 0, 4, -3, 0, 4, 3, 0, -4, 3, 0] }, trazo: { an: 4.4, pts: [0, -4, 0, 0, 4, 0] },
-  salida: {}, hoyo: {}, muro: { la: 3 }, caja: { an: 1.2, la: 1.2, al: .8, as: 0 }, bumper: {}, salto: { al: 1.8 }, ventilador: { la: 8, an: 4, fz: 7 }, aspa: { n: 3, la: 2, per: 6, fase: 0 }, portal: { par: 0 }, impulso: { la: 2.2, an: 1.8 }, movil: { an: 1.4, la: 1.2, al: .8, rx: 1.4, rv: 0, per: 4, fase: 0, as: 0 }, cubo: {},
+  salida: {}, hoyo: {}, muro: { la: 3 }, caja: { an: 1.2, la: 1.2, al: .8, as: 0 }, bumper: {}, salto: { al: 1.8 }, ventilador: { la: 8, an: 2.2, fz: 7 }, aspa: { n: 3, la: 2, per: 6, fase: 0 }, portal: { par: 0 }, impulso: { la: 2.2, an: 1.8 }, movil: { an: 1.4, la: 1.2, al: .8, rx: 1.4, rv: 0, per: 4, fase: 0, as: 0 }, cubo: {},
   negro: {}, tornado: {}, viento: { fz: 6 }, torre: { an: 6, la: 6, c: 0 }, adorno: { q: 'arbol', s: 1, c: 0 }, gente: {}
 };
 export const CAMINO: Tipo[] = ['recto', 'curva', 'esquina', 'disco', 'anillo', 'escalera', 'forma', 'trazo'];

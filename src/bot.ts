@@ -3,7 +3,9 @@ import { distNav, navegar, type Mundo } from './mundo';
 import type { Bola, Mods, V3 } from './tipos';
 
 export interface Plan { ang: number; fuerza: number }
-export const ERROR = { ang: .045, fuerza: .08 };
+/** t: segundos de error al calcular lo que se mueve. Los bots del juego no lo usan; las mediciones sí, para tirar como una persona */
+export interface Pulso { ang: number; fuerza: number; t?: number }
+export const ERROR: Pulso = { ang: .045, fuerza: .08 };
 export const normal = (az: () => number = Math.random) => Math.sqrt(-2 * Math.log(1 - az())) * Math.cos(6.28318 * az());
 
 /** Fuerza necesaria para recorrer una distancia en llano y llegar con velocidad vf (cuenta lo que pierde patinando al salir) */
@@ -22,9 +24,9 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
   // si un bumper tapa el hoyo o el único camino, conviene ir a romperlo: aguanta tres golpes
   const pasa = en.puestos.length ? navegar(m, en.puestos.map(p => p.p)) : m.nav, tapado = !(distNav(pasa, b.p.x, b.p.z) < Infinity) || en.puestos.some(p => m.hoyos.some(h => Math.hypot(h.x - p.p.x, h.z - p.p.z) < 1)), nav = tapado ? m.nav : pasa; let toques = 0; const cuenta = tapado ? (e: { tipo: string }) => { if (e.tipo === 'puesto') toques++; } : undefined;
   const d0 = Math.min(300, distNav(nav, b.p.x, b.p.z));
-  const nota = (a: number, f: number) => {
-    toques = 0; const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, f), mods, en, cuenta);
-    if (r.fin === 'hoyo') return -14; if (r.fin === 'caida') return d0 + 9;
+  const nota = (a: number, f: number, dt = 0) => {
+    toques = 0; const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, f), mods, dt ? { ...en, t: en.t + dt } : en, cuenta);
+    if (r.fin === 'hoyo') return -14; if (r.fin === 'caida') return d0 + 9 - 6 * Math.min(2, toques);   // si de paso golpeó el bumper que tapa, algo avanzó
     return Math.min(300, distNav(nav, r.b.p.x, r.b.p.z)) + (r.b.t > 8 ? 1 : 0) - 6 * Math.min(2, toques) + (toques ? 0 : (Math.hypot(r.b.p.x - b.p.x, r.b.p.z - b.p.z) < .5 ? 25 : 0) + 4 * visto.reduce((s, q) => s + (Math.hypot(r.b.p.x - q.x, r.b.p.z - q.z) < 1.2 ? 1 : 0), 0));
   };
   const cand: [number, number][] = [], P = b.p;
@@ -38,6 +40,6 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
   const g = Math.random() * .17; for (let i = 0; i < 30; i++) for (const f of [.2, .4, .65, .97]) cand.push([g + i * Math.PI / 15, f]);
   const res = cand.map(([a, f]) => [nota(a, f), a, f]).sort((x, y) => x[0] - y[0]).slice(0, 7);
   let mejor = res[0], pun = Infinity;
-  for (const r of res) { let s = r[0]; for (const [i, j] of [[1, .5], [-1, -.5], [.5, -1], [-.5, 1]]) s += nota(r[1] + i * err.ang, r[2] * (1 + j * err.fuerza)); if (s < pun) { pun = s; mejor = r; } }
+  for (const r of res) { let s = r[0]; for (const [i, j] of [[1, .5], [-1, -.5], [.5, -1], [-.5, 1]]) s += nota(r[1] + i * err.ang, r[2] * (1 + j * err.fuerza), j * (err.t ?? 0)); if (s < pun) { pun = s; mejor = r; } }
   return { ang: mejor[1], fuerza: mejor[2] };
 }

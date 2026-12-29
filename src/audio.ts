@@ -1,5 +1,5 @@
 /* Todos los sonidos se sintetizan con Web Audio: no hay archivos de audio. */
-export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension' | 'elige' | 'suelta' | 'cambio' | 'redoble' | 'salva' | 'torre';
+export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'traba' | 'achica' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension' | 'elige' | 'suelta' | 'cambio' | 'redoble' | 'salva' | 'torre';
 let ac: AudioContext | null = null, sal: GainNode, fx: GainNode, ui: GainNode, mus: GainNode, sale: GainNode, ruido: AudioBuffer;
 /** Tres volúmenes separados: interfaz, mundo y música */
 const G = { vInt: .8, vMun: .8, vMus: .4 }, UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin', 'elige', 'suelta']);
@@ -52,6 +52,8 @@ export function sonar(s: Sfx, k = 1) {
     case 'boton': tono(620, 760, .06, .2, 'triangle'); break;
     case 'elige': [523, 784, 1175].forEach((f, i) => tono(f, f * 1.04, .11, .22, 'triangle', i * .045)); soplo(700, 2600, .16, .1, 2); break;
     case 'suelta': tono(620, 380, .1, .16, 'triangle'); break;
+    case 'traba': [0, .13, .24].forEach((d, i) => tono(150 + i * 26, 96, .16, (.4 - i * .1) * k, 'triangle', d)); soplo(420, 180, .1, .3 * k, 2); break;
+    case 'achica': tono(240, 1250, .16, .3 * k, 'triangle'); tono(1250, 1900, .07, .16 * k, 'sine', .14); soplo(900, 3600, .12, .22 * k, 2, .02); break;
     case 'cambio': tono(300, 1300, .5, .2 * k, 'triangle'); tono(1300, 300, .5, .2 * k, 'triangle'); soplo(500, 3000, .5, .22 * k, 3); tono(880, 880, .22, .22 * k, 'square', .56); tono(660, 660, .22, .18 * k, 'square', .62); break;
     case 'voto': tono(700, 1050, .12, .24, 'triangle'); break;
     case 'turno': tono(587, 587, .14, .24, 'triangle'); tono(880, 880, .22, .24, 'triangle', .11); break;

@@ -4,11 +4,12 @@ import type { Adorno, DatosHoyo, V3 } from './tipos';
 export const M = {
   G: 22,            // gravedad
   RB: 0.2,          // radio normal de la pelota
-  RXL: 0.38,        // Super Size: entra, pero cuesta más
+  RXL: 0.56,        // Super Size: es más grande que el hoyo, así que queda trabada en la boca
   RXS: 0.11,        // Fun Size
   RH: 0.5,          // radio del hoyo: dos pelotas y media de ancho
   PROF: 1.5,        // profundidad del hoyo
   ALTO_PARED: 0.5, ANCHO_PARED: 0.4, ANCHO_MURO: 0.36,
+  ANCHO_AIRE: 2.2, ALTO_AIRE: 2.4,   // el chorro de viento mide lo mismo que la hélice
   R_BUMPER: 0.56, ALTO_BUMPER: 0.3,
   R_TRAMPOLIN: 0.8,
   R_ASPA: 0.17, ALTO_ASPA: 0.25, R_EJE: 0.34,
@@ -55,7 +56,8 @@ export interface Mundo {
   /** cada cuántos segundos se repite la posición de todo lo que se mueve */
   ciclo: number;
   caja: { x0: number; z0: number; x1: number; z1: number; y0: number; y1: number };
-  celdas: Int32Array[]; cx: number; cz: number; nx: number; nz: number;
+  /** triángulos cerca de cada celda, para una pelota normal. Las de una XL se arman recién cuando hace falta: ver celdasDe */
+  celdas: Int32Array[]; anchas?: Int32Array[]; cx: number; cz: number; nx: number; nz: number;
   readonly nav: Nav;
 }
 
@@ -128,10 +130,23 @@ export function espejar(d: DatosHoyo): DatosHoyo {
   };
 }
 
+/** Qué triángulos hay cerca de cada celda de 1 × 1, con g de margen */
+function repartir(tri: ArrayLike<number>, cuantos: number, cx: number, cz: number, nx: number, nz: number, g: number): Int32Array[] {
+  const l: number[][] = Array.from({ length: nx * nz }, () => []);
+  for (let i = 0; i < cuantos; i++) {
+    const k = i * 9, xa = Math.min(tri[k], tri[k + 3], tri[k + 6]) - g, xb = Math.max(tri[k], tri[k + 3], tri[k + 6]) + g, za = Math.min(tri[k + 2], tri[k + 5], tri[k + 8]) - g, zb = Math.max(tri[k + 2], tri[k + 5], tri[k + 8]) + g;
+    for (let z = Math.max(0, Math.floor(za - cz)); z <= Math.min(nz - 1, Math.floor(zb - cz)); z++) for (let x = Math.max(0, Math.floor(xa - cx)); x <= Math.min(nx - 1, Math.floor(xb - cx)); x++) l[z * nx + x].push(i);
+  }
+  return l.map(q => Int32Array.from(q));
+}
+/** Las celdas que le tocan a una pelota de radio r: la XL mira más lejos */
+export const celdasDe = (m: Mundo, r: number) => r <= M.RB + .001 ? m.celdas : m.anchas ??= repartir(m.tri, m.nTri, m.cx, m.cz, m.nx, m.nz, M.RXL + .06);
+
 /** blando: no se queja de lo que quedó en el aire; lo pone a la altura del piso más cercano (para el creador de mapas) */
 export function compilar(d: DatosHoyo, blando = false): Mundo {
   const tri: number[] = [], mat: number[] = [], rad = Math.PI / 180;
-  const T = (m: Mat, ...n: number[]) => { tri.push(...n); mat.push(m); };
+  // los que no tienen superficie (dos puntas en el mismo lugar) no se guardan: confunden al choque y la pelota terminaba cayendo a través del piso
+  const T = (m: Mat, ...n: number[]) => { const ax = n[3] - n[0], ay = n[4] - n[1], az = n[5] - n[2], bx = n[6] - n[0], by = n[7] - n[1], bz = n[8] - n[2]; if (Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) < 1e-6) return; tri.push(...n); mat.push(m); };
   const Q = (m: Mat, a: V3, b: V3, c: V3, e: V3) => { T(m, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); T(m, a.x, a.y, a.z, c.x, c.y, c.z, e.x, e.y, e.z); };
 
   // --- pisos: los vértices casi iguales se unen para que no queden rendijas ---
@@ -247,11 +262,6 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
   for (let i = 0; i < piso.length; i += 3) { c.x0 = Math.min(c.x0, piso[i]); c.x1 = Math.max(c.x1, piso[i]); c.y0 = Math.min(c.y0, piso[i + 1]); c.y1 = Math.max(c.y1, piso[i + 1]); c.z0 = Math.min(c.z0, piso[i + 2]); c.z1 = Math.max(c.z1, piso[i + 2]); }
   if (!piso.length) Object.assign(c, { x0: -2, x1: 2, z0: -2, z1: 2, y0: 0, y1: 0 });
   const cx = Math.floor(c.x0 - 2), cz = Math.floor(c.z0 - 2), nx = Math.ceil(c.x1 + 2) - cx, nz = Math.ceil(c.z1 + 2) - cz;
-  const tmp: number[][] = Array.from({ length: nx * nz }, () => []), g = M.RXL + .06;
-  for (let i = 0; i < mat.length; i++) {
-    const k = i * 9, xa = Math.min(tri[k], tri[k + 3], tri[k + 6]) - g, xb = Math.max(tri[k], tri[k + 3], tri[k + 6]) + g, za = Math.min(tri[k + 2], tri[k + 5], tri[k + 8]) - g, zb = Math.max(tri[k + 2], tri[k + 5], tri[k + 8]) + g;
-    for (let z = Math.max(0, Math.floor(za - cz)); z <= Math.min(nz - 1, Math.floor(zb - cz)); z++) for (let x = Math.max(0, Math.floor(xa - cx)); x <= Math.min(nx - 1, Math.floor(xb - cx)); x++) tmp[z * nx + x].push(i);
-  }
 
   let nav: Nav | null = null;
   const m: Mundo = {
@@ -268,7 +278,7 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
     portales, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4] })),
     moviles: (d.moviles || []).map(b => ({ ...en(b[0], b[1]), w: b[2], d: b[3], h: b[4], ang: b[5] * rad, mx: b[6], mz: -b[7], om: Math.PI * 2 / b[8], fase: b[9] * Math.PI * 2, piel: b[10] ?? 0 })),
     bloques: (d.bloques || []).map(b => en(...b)), enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]), ciclo, caja: c,
-    celdas: tmp.map(l => Int32Array.from(l)), cx, cz, nx, nz,
+    celdas: repartir(tri, mat.length, cx, cz, nx, nz, M.RB + .06), cx, cz, nx, nz,
     get nav() { return nav ??= navegar(m, []); }
   };
   return m;

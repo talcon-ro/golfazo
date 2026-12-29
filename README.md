@@ -23,7 +23,7 @@ Se entra desde el menú. Tiene todos los componentes del juego: 26 tipos de piez
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.
 
-El botón amarillo **Probar** juega el hoyo en el momento, y también lo puede probar un bot. Si algo impide jugarlo (falta la salida, el camino está cortado, una caja quedó en el aire) el creador lo marca y ofrece arreglarlo, pero nunca prohíbe nada. Cada cambio se guarda solo en el navegador. Los mapas propios aparecen en **Mis mapas** al jugar en solitario, contra bots o por turnos; en línea se juegan solo las canchas del juego.
+El botón amarillo **Probar** juega el hoyo en el momento, y también lo puede probar un bot. El botón del robot, al lado, abre **Bots y poderes**: suma hasta 7 bots que juegan con vos y elige qué dan las cajas `?` durante la prueba, sin cambiar el mapa. Lo que da cada caja en el mapa se elige tocándola, en **Qué da**; al probar sale eso mismo, también los poderes que piden un rival. Si algo impide jugarlo (falta la salida, el camino está cortado, una caja quedó en el aire) el creador lo marca y ofrece arreglarlo, pero nunca prohíbe nada. Cada cambio se guarda solo en el navegador. Los mapas propios aparecen en **Mis mapas** al jugar en solitario, contra bots o por turnos; en línea se juegan solo las canchas del juego.
 
 **Descargar el mapa** baja un archivo `.golfazo`, que se abre idéntico en cualquier otro navegador con **Abrir un archivo** o arrastrándolo a la ventana.
 
@@ -53,6 +53,7 @@ Cada tanto (uno de cada diez mapas nuevos, nunca dos seguidos) cada jugador reci
 
 ## Reglas
 
+- En cada cancha los hoyos van del más fácil al más difícil.
 - Gana quien suma menos golpes. No hay máximo de golpes por hoyo.
 - Caer al vacío suma 1 golpe y la pelota vuelve a donde estaba.
 - Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
@@ -63,8 +64,9 @@ Cada tanto (uno de cada diez mapas nuevos, nunca dos seguidos) cada jugador reci
 - Los bumpers de la cancha son fijos. Los que pone un jugador tienen 3 vidas, a la vista en tres luces y un contador.
 - Los poderes se usan con la pelota quieta. Después de embocar se pueden seguir usando los grupales, los de entorno y Steal Power Up, mientras el resto juega.
 - Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind, Steal Power Up y Swap Places) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos. Valen en cualquier parte de la cancha, también pegados al hoyo, encima o en la salida; contra una pared o fuera del borde se acomodan solos en el lugar más cercano.
-- Wind sopla en toda la cancha, de punta a punta, y se lleva a todas las pelotas, también a las quietas y a las que esperan en la salida, hasta que algo las frene. Mientras el viento la arrastra no corre el reloj, y si la tira al vacío no suma golpe: vuelve y se queda firme hasta el próximo tiro.
+- Wind es una ráfaga fina: nace donde elijas y llega hasta el final del mapa, para el lado que marques. Mide lo mismo que el chorro de un ventilador (2,2, el ancho de la hélice) y se lleva a las pelotas que toca, también a las quietas y a las que esperan en la salida, hasta que algo las frene. A las de al lado no las mueve. Mientras el viento la arrastra no corre el reloj, y si la tira al vacío no suma golpe: vuelve y se queda firme hasta el próximo tiro.
 - Si un bumper cae encima de una pelota quieta, la corre sin sumar golpes.
+- Con Super Size la pelota es más grande que el hoyo y no entra: queda trabada en la boca hasta que se le va el efecto. Ahí se achica, cae y cuenta, con los mismos golpes.
 
 Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen la lista de https://puttparty.fandom.com/wiki/Power-Up; Swap Places, que cambia tu pelota de lugar con la de un rival, es propio. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.
 
@@ -88,11 +90,18 @@ npm run publicar
 
 `npm test` acepta una parte: `npm test -- hoyos`, `reglas`, `partidas` o el `id` de una cancha. Juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, corre partidas completas y revisa reglas puntuales: rampas, saltadores, poderes, cambio de lugar y el sorteo de las cajas (`pruebas/reglas.ts`). También pasa los hoyos del juego por el formato de los mapas, los compara, y abre archivos dañados a propósito (`pruebas/mapas.ts`).
 
+Todos los hoyos admiten hoyo en uno sin poderes. `pruebas/unos.json` guarda un tiro que entra en cada uno, y `npm test` lo repite tal cual, con pulso humano y en espejo. Si cambiás un hoyo, buscá su tiro de nuevo (también mide la dificultad con bots):
+
+```bash
+npm run unos -- plaza 3
+```
+
 Las miniaturas del creador (`src/editor/piezas.webp`) se regeneran con `node pruebas/fichas.cjs` mientras corre `npm run dev`; hace falta después de sumar una pieza o un adorno.
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/canchas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las especiales y el lápiz con que se dibujan |
+| `src/canchas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las especiales y las herramientas con que se dibujan: por losas en coordenadas, o con un lápiz que avanza |
+| `herramientas/unos.ts`, `pruebas/unos.ts` | Busca el hoyo en uno de cada hoyo y mide su dificultad; la prueba lo repite y cuida el carácter de cada cancha |
 | `src/mundo.ts` | Convierte los datos en geometría física, terreno y mapa de caminos |
 | `src/fisica.ts` | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales |
 | `src/bot.ts`, `src/bot.worker.ts` | Bots que prueban tiros con la física real, en un Web Worker |
@@ -134,6 +143,7 @@ Es lo que hay que hacer cuando alguien manda un archivo `.golfazo` y pide "conve
 3. Probar la cancha nueva con el `id` que mostró el paso anterior:
 
    ```bash
+   npm run unos -- id-de-la-cancha
    npm test -- id-de-la-cancha
    ```
 
@@ -149,10 +159,10 @@ Antes de sumarlo conviene mirar el nombre del mapa y de los hoyos, porque se mue
 
 ## Agregar una cancha especial a mano
 
-1. Dibujá sus hoyos en `src/especiales.ts` con el mismo lápiz de las demás (`T`), y sumala a `ESPECIALES`.
+1. Dibujá sus hoyos en `src/especiales.ts` con las mismas herramientas de las demás (`T`), del más fácil al más difícil, y sumala a `ESPECIALES`.
 2. Agregá su tema en `src/escena/temas.ts` con el mismo `id`. Si el tema tiene `tinta`, la cancha se ve con contorno y luz plana.
 3. Poné su foto en `public/canchas/<id>.jpg`.
-4. Corré `npm test -- <id>`.
+4. Corré `npm run unos -- <id>` para encontrar sus hoyos en uno, y después `npm test -- <id>`.
 
 Aparece sola en el menú, en los torneos y en la votación. El fondo del menú usa solo las canchas clásicas.
 

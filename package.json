@@ -1,6 +1,6 @@
 {
   "name": "golfazo",
-  "version": "2.6.1",
+  "version": "2.7.0",
   "private": true,
   "type": "module",
   "description": "Minigolf party original en 3D para el navegador",
@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx pruebas/todo.ts",
     "oficial": "tsx herramientas/oficial.ts",
+    "unos": "tsx herramientas/unos.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "publicar": "tsc --noEmit && vite build --outDir ../golfazo --emptyOutDir"

@@ -29,7 +29,7 @@ export const PODERES: Record<IdPoder, Poder> = {
   zany: P('Zanyball', 'grupal', '', 'El próximo tiro de los rivales sale más rápido y rebota como loco.', IP.zany),
   guess: P('Guess Work', 'grupal', '', 'Les borra a los rivales la flecha y el tirador en su próximo tiro.', IP.guess),
   sticky: P('Sticky Ball', 'grupal', '', 'En su próximo tiro, las pelotas rivales se pegan a lo primero que tocan.', IP.sticky),
-  super: P('Super Size', 'grupal', '', 'Agranda las pelotas rivales en su próximo tiro. Les cuesta entrar en el hoyo.', IP.super),
+  super: P('Super Size', 'grupal', '', 'Agranda las pelotas rivales en su próximo tiro. No entran en el hoyo: quedan trabadas en la boca hasta que se les va el efecto.', IP.super),
   fun: P('Fun Size', 'grupal', '', 'Achica las pelotas rivales en su próximo tiro. Frenan antes y el viento las lleva.', IP.fun),
   twisted: P('Twisted Aim', 'grupal', '', 'La flecha de los rivales gira sin parar en su próximo tiro.', IP.twisted),
   toomany: P('One Too Many', 'grupal', '', 'Los rivales ven tres miras que se balancean cada una por su lado, y la pelota sale por una al azar.', IP.toomany),
@@ -37,7 +37,7 @@ export const PODERES: Record<IdPoder, Poder> = {
   bumper: P('Bumper Spawn', 'entorno', 'punto', 'Ponés un bumper donde quieras. Tiene tres vidas a la vista: pierde una con cada choque.', IP.bumper, true),
   negro: P('Black Hole Bumper', 'entorno', 'punto', 'Un bumper que atrae a las pelotas cercanas. Tiene tres vidas a la vista.', IP.negro),
   tornado: P('Tornado', 'entorno', 'punto', 'Un tornado que por 30 segundos revolea a los rivales que se acercan.', IP.tornado),
-  wind: P('Wind', 'entorno', 'viento', 'Por 30 segundos sopla en toda la cancha, para donde elijas. Se lleva todas las pelotas, también las quietas, hasta que algo las frene.', IP.wind, true),
+  wind: P('Wind', 'entorno', 'viento', 'Por 30 segundos sopla una ráfaga fina desde donde elijas hasta el final del mapa. Se lleva las pelotas que toca, también las quietas, hasta que algo las frene.', IP.wind, true),
   walls: P('Sticky Walls', 'entorno', '', 'Las paredes quedan pegajosas para todos hasta que termina el hoyo.', IP.walls, true),
   ice: P('Ice Rink', 'entorno', '', 'El piso se congela hasta que termina el hoyo: las pelotas patinan y tardan más en frenar.', IP.ice, true)
 };

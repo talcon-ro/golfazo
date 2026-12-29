@@ -15,6 +15,7 @@
 .ed-pista{position:absolute;left:50%;top:calc(82px + var(--st));transform:translateX(-50%);background:#fff;color:var(--tinta);font-weight:700;border-radius:7px;padding:9px 16px;box-shadow:var(--dado);pointer-events:none;text-align:center;width:max-content;max-width:min(420px,calc(100vw - 150px))}.ed-av:not([hidden])~.ed-pista{top:calc(134px + var(--st))}
 .ed-sel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(176px + var(--sb));display:flex;flex-wrap:wrap;justify-content:center;gap:12px 9px;width:max-content;max-width:calc(100vw - 150px);animation:edsube .18s cubic-bezier(.2,1.5,.4,1)}@keyframes edsube{from{translate:0 14px;opacity:0}}
 @media(min-width:701px) and (min-height:481px){.conhoja .ed-sel{left:calc((100% - 452px)/2);max-width:calc(100vw - 560px)}}
+#editor .ed-que{width:auto;display:flex;align-items:center;gap:7px;padding:6px 12px 0 9px;font:700 .9rem Rubik,sans-serif}#editor .ed-como{width:50px;height:50px;margin-left:-2px}
 .ed-sel [data-a=basura],.ed-acc .rojo,.ed-op.rojo{--barra:#e0163a;--barra2:#8d0b22;--tapa:#ff9aac}.moviendo .ed-sel{display:none}
 /* la paleta: un estante con las piezas apoyadas */
 .ed-abajo{position:absolute;left:0;right:0;bottom:0;background:var(--ladrillo),linear-gradient(var(--barra),var(--barra2));box-shadow:inset 0 6px 0 var(--tapa),0 -4px 18px #0003;padding:14px calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl))}
@@ -47,7 +48,7 @@
 @media(max-width:1100px){.ed-nombre{max-width:150px}.ed-cajones button{padding-inline:11px}}
 /* celular de pie */
 @media(max-width:700px) and (min-height:481px){
- .ed-arriba{flex-wrap:wrap;gap:12px 9px;left:calc(10px + var(--sl));right:calc(10px + var(--sr))}#editor .ed-probar{min-height:50px;font-size:1.05rem;padding-inline:13px 15px;gap:8px}.ed-nombre{order:5;max-width:36vw;font-size:.88rem;min-height:42px;padding-inline:9px}.ed-hoyos{order:6;max-width:calc(64vw - 32px)}.ed-hoyos button{width:38px;height:38px}
+ .ed-arriba{flex-wrap:wrap;gap:12px 9px;left:calc(10px + var(--sl));right:calc(10px + var(--sr))}#editor .ed-probar{min-height:50px;font-size:1.05rem;padding-inline:13px 15px;gap:8px}.ed-nombre{order:5;max-width:36vw;font-size:.88rem;min-height:42px;padding-inline:9px}.ed-hoyos{order:6;max-width:calc(64vw - 84px)}#editor .ed-como{order:7;margin-left:auto;width:42px;height:42px}.ed-hoyos button{width:38px;height:38px}
  .ed-lado{top:calc(136px + var(--st));gap:11px}.ed-lado.iz{left:calc(10px + var(--sl))}.ed-lado.de{right:calc(10px + var(--sr))}.ed-cajones{justify-content:safe center;gap:4px}.ed-cajones button{padding:0 11px;font-size:1.05rem}.ed-cajones button span{display:none}.ed-tira{min-height:86px}.ed-tira [data-f]{width:76px;height:76px}
  .ed-av{top:calc(134px + var(--st))}.ed-pista{top:calc(134px + var(--st));font-size:.92rem;max-width:calc(100vw - 134px)}.ed-av:not([hidden])~.ed-pista{top:calc(184px + var(--st))}.ed-sel{bottom:calc(166px + var(--sb));max-width:calc(100vw - 16px);gap:11px 7px}
  #editor .ed-hoja{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52dvh;padding:7px 7px 0;border-radius:12px 12px 0 0;z-index:3}.ed-hoja::after{display:none}.ed-hoja>.cuerpo{padding-bottom:calc(18px + var(--sb))}.conhoja .ed-sel,.conhoja .ed-lado{display:none}.ed-sel .cu{width:39px;height:39px}

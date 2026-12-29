@@ -1,11 +1,13 @@
 import { canchaDe, type Mapa } from './mapa';
 import { compilar, copaCerca, distNav, distSeg, enCaja, espejar, navegar, suelo, M, type Mundo } from './mundo';
-import { acomodar, cambiarRadio, copiaBola, copiaEntorno, despegar, empujar, enRampa, golpear, laLleva, nuevaBola, entornoDe, nuevoEntorno, paso, pasoCopa, posTornado, F, type Entorno, type Puesto } from './fisica';
+import { acomodar, cambiarRadio, copiaBola, copiaEntorno, despegar, empujar, enBoca, enRampa, golpear, enChorro, laLleva, nuevaBola, entornoDe, nuevoEntorno, paso, pasoCopa, posTornado, F, type Entorno, type Puesto } from './fisica';
 import { ERROR, normal, type Plan } from './bot';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from './poderes';
 import type { Bola, Evento, Mods, V3 } from './tipos';
 
 export const T_BLOQUE = 12, VIDAS = 3, T_COPA = 2.6;
+/** Lo que tarda en irse Super Size cuando la pelota quedó trabada en la boca del hoyo */
+export const T_TRABA = 2.4;
 /** No hay máximo de golpes. Si se acaba el reloj sin embocar: los golpes que llevaba más PENA, y nunca menos que el par + PISO_TIEMPO */
 export const PENA = 2, PISO_TIEMPO = 3, sinTiempo = (g: number, par: number) => Math.max(g + PENA, par + PISO_TIEMPO);
 export const RANGO_TELE = 8, T_REPELE = 20, T_GAS = 25, T_TORNADO = 30, T_VIENTO = 30, F_VIENTO = 6;
@@ -49,6 +51,8 @@ export interface Jugador extends Ficha {
   salio: boolean; embocada: boolean; tCae: number;
   /** segundos desde que embocó: mientras tanto se ve caer hasta el fondo */
   tCopa: number;
+  /** pelota XL trabada en la boca del hoyo: segundos que le quedan al efecto */
+  traba: number;
   /** puntería del bot: 1 = muy buena, 2 = floja */
   mano: number;
   bot: { plan: Plan | null; pide: boolean; t: number; pausa: number };
@@ -56,7 +60,7 @@ export interface Jugador extends Ficha {
 export interface PedidoPlan { cancha: CanchaElegida; hoyo: number; bola: Bola; mods: Mods; entorno: Entorno; error: { ang: number; fuerza: number }; visto: V3[] }
 /** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas.ts) */
 export interface CanchaElegida { i: number; espejo: boolean; pel?: number; /** un mapa hecho con el creador: reemplaza a la cancha i */ m?: Mapa }
-export interface Config { modo: 'casual' | 'torneo'; canchas: CanchaElegida[]; jugadores: Ficha[]; turnos: boolean; demo?: boolean; /** se está probando un mapa: al embocar vuelve al creador */ prueba?: boolean }
+export interface Config { modo: 'casual' | 'torneo'; canchas: CanchaElegida[]; jugadores: Ficha[]; turnos: boolean; demo?: boolean; /** se está probando un mapa: al embocar vuelve al creador */ prueba?: boolean; /** en la prueba, lo que dan las cajas en vez de lo que diga el mapa */ cajas?: IdPoder[] }
 /** Dónde se apoya una pelota quieta, y el portal que la trajo */
 interface Lugar { p: V3; portal: number }
 /** Datos extra de un poder: dónde, hacia dónde, a quién */
@@ -66,6 +70,7 @@ export type Aviso =
   | { a: 'hoyo' } | { a: 'juego' } | { a: 'turno'; j: Jugador } | { a: 'golpe'; j: Jugador; fuerza: number }
   | { a: 'fisica'; j: Jugador; e: Evento } | { a: 'quieta'; j: Jugador; bueno: boolean; empujado: boolean } | { a: 'embocada'; j: Jugador } | { a: 'caida'; j: Jugador; p: V3; pena: boolean } | { a: 'vuelve'; j: Jugador }
   | { a: 'empuje'; j: Jugador; por: 'gas' | 'tornado' | 'repele' | 'rampa' | 'bumper' | 'viento' } | { a: 'rompe'; j: Jugador; p: V3; id: number }
+  | { a: 'trabada'; j: Jugador } | { a: 'suelta'; j: Jugador }   // Super Size en la boca del hoyo: no entra hasta que se le va el efecto
   | { a: 'limite'; j: Jugador } | { a: 'bloque'; j: Jugador; i: number; poder: IdPoder | null }
   | { a: 'poder'; j: Jugador; id: IdPoder; otro?: Jugador; robado?: IdPoder; p?: V3; dir?: number; de?: V3; pid?: number; canje?: Lugar } | { a: 'mudada'; j: Jugador } | { a: 'finHoyo' };
 
@@ -89,7 +94,7 @@ export class Partida {
   private orden: Jugador[] = []; private pausa = 0; private gen = 0; private nPuesto = 0;
 
   constructor(public cfg: Config, private alAvisar: (x: Aviso) => void, private pedirPlan: (q: PedidoPlan) => Promise<Plan>) {
-    this.jug = cfg.jugadores.map((f, i) => ({ ...f, i, bola: nuevaBola({ x: 0, y: 0, z: 0 }, i), previa: { p: { x: 0, y: 0, z: 0 }, portal: -1 }, hist: [], fase: 'apunta', golpes: 0, tarjeta: [], usados: 0, caidas: 0, reloj: 0, poderes: [], prox: {}, tiro: {}, repele: 0, gas: 0, tGas: 0, empujado: false, aire: 0, soplos: 0, corrida: 0, salio: false, embocada: false, tCae: 0, tCopa: 0, mano: 1.1 + Math.random() * .9, bot: { plan: null, pide: false, t: 0, pausa: 0 } }));
+    this.jug = cfg.jugadores.map((f, i) => ({ ...f, i, bola: nuevaBola({ x: 0, y: 0, z: 0 }, i), previa: { p: { x: 0, y: 0, z: 0 }, portal: -1 }, hist: [], fase: 'apunta', golpes: 0, tarjeta: [], usados: 0, caidas: 0, reloj: 0, poderes: [], prox: {}, tiro: {}, repele: 0, gas: 0, tGas: 0, empujado: false, aire: 0, soplos: 0, corrida: 0, salio: false, embocada: false, tCae: 0, tCopa: 0, traba: 0, mano: 1.1 + Math.random() * .9, bot: { plan: null, pide: false, t: 0, pausa: 0 } }));
   }
   /** Todo lo que pasa sale por acá, también lo que llega por la red */
   private avisar(x: Aviso) { if (x.a === 'poder') x.j.usados++; else if (x.a === 'caida' && x.pena) x.j.caidas++; this.alAvisar(x); }
@@ -106,7 +111,7 @@ export class Partida {
     this.iC = iC; this.iH = iH; this.gen++;
     const c = this.cfg.canchas[iC], d = canchaDe(c).hoyos[iH]; this.m = compilar(c.espejo ? espejar(d) : d, !!c.m);
     this.en = entornoDe(this.m); this.nPuesto = 0; this.bloques = this.m.bloques.map(p => ({ p, vuelve: 0 }));
-    for (const j of this.jug) Object.assign(j, { bola: nuevaBola(this.m.salida, j.i), previa: { p: { ...this.m.salida, y: this.m.salida.y + M.RB }, portal: -1 }, hist: [], fase: 'apunta', golpes: 0, reloj: relojDe(this.m), prox: {}, tiro: {}, repele: 0, gas: 0, empujado: false, aire: 0, soplos: 0, salio: false, embocada: false, tCopa: 0, bot: { plan: null, pide: false, t: 0, pausa: .6 + Math.random() * 2.2 } });
+    for (const j of this.jug) Object.assign(j, { bola: nuevaBola(this.m.salida, j.i), previa: { p: { ...this.m.salida, y: this.m.salida.y + M.RB }, portal: -1 }, hist: [], fase: 'apunta', golpes: 0, reloj: relojDe(this.m), prox: {}, tiro: {}, repele: 0, gas: 0, empujado: false, aire: 0, soplos: 0, salio: false, embocada: false, tCopa: 0, traba: 0, bot: { plan: null, pide: false, t: 0, pausa: .6 + Math.random() * 2.2 } });
     const n = this.jug.length, k = this.nHoyo % n; this.orden = [...this.jug.slice(k), ...this.jug.slice(0, k)];
     this.turno = null; this.pausa = 0; this.estado = 'intro'; this.avisar({ a: 'hoyo' });
   }
@@ -167,9 +172,9 @@ export class Partida {
     return false;
   }
 
-  /** Wind también se lleva a las quietas, estén donde estén, hasta que algo las ataje. A una que estuvo rebotando en el lugar, que ya movió cuatro veces o que se cayó por su culpa, la deja en paz hasta el próximo tiro */
+  /** Wind también se lleva a las quietas que están en su camino, hasta que algo las ataje. A una que estuvo rebotando en el lugar, que ya movió cuatro veces o que se cayó por su culpa, la deja en paz hasta el próximo tiro */
   private soplar(j: Jugador) {
-    const { en, m } = this, b = j.bola; if (!en.rafagas.length || en.t < j.aire) return; j.aire = en.t + 1; if (j.soplos >= 4 || j.soplos && Math.hypot(b.p.x - j.previa.p.x, b.p.z - j.previa.p.z) < b.t * .8 || !laLleva(m, b, en)) return;
+    const { en, m } = this, b = j.bola; if (!en.rafagas.length || en.t < j.aire) return; j.aire = en.t + 1; if (!en.rafagas.some(f => enChorro(f, b.p))) return; if (j.soplos >= 4 || j.soplos && Math.hypot(b.p.x - j.previa.p.x, b.p.z - j.previa.p.z) < b.t * .8 || !laLleva(m, b, en)) return;
     j.previa = { p: { ...b.p, y: b.p.y - b.r + M.RB }, portal: b.portal }; j.soplos++; j.corrida = 0; j.salio = true; j.fase = 'rueda'; j.empujado = true; this.olvidar(j); empujar(b, 0, 0, 0); b.espera = 0; this.avisar({ a: 'empuje', j, por: 'viento' });
   }
 
@@ -185,13 +190,16 @@ export class Partida {
   }
 
   private rodar(j: Jugador) {
+    if (j.traba > 0) { if ((j.traba -= F.DT) <= 0) this.soltar(j); return; }   // trabada en la boca del hoyo: nada la saca de ahí
     const r = paso(this.m, j.bola, this.en, e => this.fisica(j, e)), p = j.bola.p;
     for (let i = 0; i < this.bloques.length; i++) {
       const b = this.bloques[i]; if (b.vuelve > 0 || Math.hypot(b.p.x - p.x, b.p.z - p.z) > .42 + j.bola.r || Math.abs(p.y - b.p.y - .5) > .9) continue;
       b.vuelve = T_BLOQUE; let id: IdPoder | null = null;
-      if (j.poderes.length < MAX_PODERES) { const d = this.m.datos, L = ((d.deCubo?.[i] ?? d.poderes ?? IDS) as IdPoder[]).filter(k => PODERES[k]), s = this.jug.length > 1 ? L : L.filter(k => PODERES[k].solo), l = s.length ? s : IDS.filter(k => PODERES[k].solo); id = l[Math.random() * l.length | 0]; j.poderes.push(id); }
+      if (j.poderes.length < MAX_PODERES) { const d = this.m.datos, dice = this.cfg.cajas?.length ? this.cfg.cajas : d.deCubo?.[i] ?? d.poderes, L = ((dice ?? IDS) as IdPoder[]).filter(k => PODERES[k]), s = this.jug.length > 1 || this.cfg.prueba && dice ? L : L.filter(k => PODERES[k].solo), l = s.length ? s : IDS.filter(k => PODERES[k].solo); id = l[Math.random() * l.length | 0]; j.poderes.push(id); }
       this.avisar({ a: 'bloque', j, i, poder: id });
     }
+    // una XL no entra en el hoyo: queda trabada en la boca. Cuando se le va el efecto se achica, cae y recién ahí cuenta
+    if (r === 'quieta' && enBoca(this.m, j.bola)) { j.traba = T_TRABA; this.avisar({ a: 'trabada', j }); return; }
     if (r === 'rueda') return;
     // terminó en un lugar imposible: se corre al piso libre más cercano, y si es una rampa sigue rodando
     if (r === 'quieta' && acomodar(this.m, j.bola)) { j.bola.w = { x: 0, y: 0, z: 0 }; if (j.corrida++ < 2 && enRampa(this.m, p)) { empujar(j.bola, 0, 0, 0); return; } }
@@ -205,6 +213,8 @@ export class Partida {
       if (!emp) this.trasTiro(.7);
     }
   }
+  /** Se le terminó Super Size arriba del hoyo */
+  private soltar(j: Jugador) { j.traba = 0; j.tiro.super = j.prox.super = false; this.medir(j); this.avisar({ a: 'suelta', j }); }
   private fisica(j: Jugador, e: Evento) { this.avisar({ a: 'fisica', j, e }); if (e.tipo === 'puesto') this.golpePuesto(j, e.id); }
   /** Los bumpers puestos por jugadores tienen tres vidas */
   private golpePuesto(j: Jugador, id: number) { const i = this.en.puestos.findIndex(p => p.id === id), q = this.en.puestos[i]; if (q && !q.fijo && ++q.golpes >= VIDAS) { this.en.puestos.splice(i, 1); this.avisar({ a: 'rompe', j, p: q.p, id }); } }
@@ -225,7 +235,7 @@ export class Partida {
   falta(j: Jugador) { return distNav(this.m.nav, j.bola.p.x, j.bola.p.z); }
   private lugarDe(j: Jugador): Lugar { const b = j.bola; return { p: { x: b.p.x, y: b.p.y - b.r, z: b.p.z }, portal: b.portal }; }
   /** Deja la pelota quieta en el lugar de otra, con su propio tamaño */
-  private mudar(j: Jugador, l: Lugar) { j.bola = nuevaBola(l.p, j.i); j.bola.portal = l.portal; Object.assign(j, { fase: 'apunta', salio: true, empujado: false, aire: 0, soplos: 0, corrida: 0, previa: { p: { ...l.p, y: l.p.y + M.RB }, portal: l.portal } }); this.medir(j); this.olvidar(j); }
+  private mudar(j: Jugador, l: Lugar) { j.bola = nuevaBola(l.p, j.i); j.bola.portal = l.portal; Object.assign(j, { fase: 'apunta', salio: true, empujado: false, aire: 0, soplos: 0, corrida: 0, traba: 0, previa: { p: { ...l.p, y: l.p.y + M.RB }, portal: l.portal } }); this.medir(j); this.olvidar(j); }
   motivoNo(j: Jugador, id: IdPoder): string {
     const P = PODERES[id], fuera = this.esperando(j); if (fuera && (P.clase === 'personal' || id === 'swap')) return 'Ya terminaste este hoyo: guardalo para el próximo.';
     if (!fuera && !this.puede(j)) return this.cfg.turnos ? 'Se usa en tu turno, antes de tirar, o cuando ya embocaste.' : 'Se usa con la pelota quieta, o cuando ya embocaste.';
@@ -241,7 +251,7 @@ export class Partida {
   usar(j: Jugador, k: number, op: OpPoder = {}): boolean {
     const id = j.poderes[k]; if (!id || this.motivoNo(j, id)) return false; const P = PODERES[id];
     if (P.pide === 'punto' && (!op.p || this.motivoNoLugar(j, id, op.p.x, op.p.z))) return false;
-    if (P.pide === 'viento' && op.dir === undefined) return false; if (P.pide === 'rival' && !(op.otro && (id === 'swap' ? this.canjeables(j).includes(op.otro) : op.otro.poderes.length))) return false;
+    if (P.pide === 'viento' && (op.dir === undefined || !op.p)) return false; if (P.pide === 'rival' && !(op.otro && (id === 'swap' ? this.canjeables(j).includes(op.otro) : op.otro.poderes.length))) return false;
     j.poderes.splice(k, 1); let robado: IdPoder | undefined, canje: Lugar | undefined; const de = { ...j.bola.p };
     if (id === 'steal') { const l = op.otro!.poderes; robado = l.splice(Math.random() * l.length | 0, 1)[0]; j.poderes.push(robado); }
     if (id === 'swap') { const q = op.otro!, b = this.lugarDe(q); canje = this.lugarDe(j); this.mudar(j, b); this.mudar(q, canje); }
@@ -261,7 +271,7 @@ export class Partida {
       case 'unlova': j.repele = T_REPELE; return;
       case 'bumper': case 'negro': en.puestos.push({ id: op.id!, tipo: id, p: p!, golpes: 0, de: j.i } as Puesto); break;
       case 'tornado': en.tornados.push({ p: p!, t0: t, fin: t + T_TORNADO, de: j.i }); break;
-      case 'wind': en.rafagas.push({ dx: Math.cos(op.dir!), dz: -Math.sin(op.dir!), fuerza: F_VIENTO, fin: t + T_VIENTO, de: j.i }); for (const q of this.jug) q.aire = q.soplos = 0; break;
+      case 'wind': en.rafagas.push({ dx: Math.cos(op.dir!), dz: -Math.sin(op.dir!), fuerza: F_VIENTO, fin: t + T_VIENTO, de: j.i, ...(op.p ? { x: op.p.x, z: op.p.z } : {}) }); for (const q of this.jug) q.aire = q.soplos = 0; break;
       case 'walls': en.moco = true; break;
       case 'ice': en.hielo = true; break;
       case 'gas': for (const q of this.rivales(j)) { q.gas = T_GAS; q.tGas = .8 + Math.random() * 1.5; } return;
@@ -326,7 +336,7 @@ export class Partida {
         case 'steal': return this.usar(j, k, { otro: uno(this.jug.filter(q => q !== j && q.poderes.length)) });
         case 'swap': { const q = this.canjeables(j).sort((a, b) => this.falta(a) - this.falta(b))[0]; if (d - this.falta(q) < 5) continue; return this.usar(j, k, { otro: q }); }
         case 'teleport': { let mejor: V3 | null = null, dm = d - 5; for (let n = 0; n < 60; n++) { const a = Math.random() * 6.283, r = RANGO_TELE * Math.sqrt(Math.random()), p = { x: b.x + Math.cos(a) * r, y: 0, z: b.z + Math.sin(a) * r }; if (suelo(m, p.x, p.z) !== suelo(m, p.x, p.z)) continue; const q = distNav(nav, p.x, p.z); if (q < dm && !this.motivoNoLugar(j, id, p.x, p.z)) { dm = q; mejor = p; } } if (!mejor) continue; return this.usar(j, k, { p: mejor }); }
-        case 'wind': return this.usar(j, k, { dir: Math.random() * 6.283 });
+        case 'wind': { if (!riv.length) continue; const q = uno(riv).bola.p, h = m.hoyos[0], a = Math.atan2(-(q.z - h.z), q.x - h.x) + (Math.random() - .5) * 1.6, l = 1.5 + Math.random() * 3; return this.usar(j, k, { dir: a, p: { x: q.x - Math.cos(a) * l, y: q.y, z: q.z + Math.sin(a) * l } }); }
         case 'bumper': case 'negro': case 'tornado': {
           const q = riv.length ? uno(riv).bola.p : b;
           for (let n = 0; n < 14; n++) { const p = n < 9 ? { x: q.x + (Math.random() - .5) * 9, y: 0, z: q.z + (Math.random() - .5) * 9 } : azar(); if (this.motivoNoLugar(j, id, p.x, p.z) || this.estorba(id, p.x, p.z)) continue; return this.usar(j, k, { p }); } continue;
@@ -342,13 +352,16 @@ export class Partida {
   /** Aplica lo que hizo un jugador que se simula en otra computadora */
   recibir(r: AvisoRed) {
     const j = this.jug[r.j]; if (!j || this.estado === 'finHoyo' || (this.propio(j) && r.a !== 'limite') || j.fase === 'listo' && r.a !== 'poder') return;
+    if (r.a !== 'trabada') j.traba = 0;
     if (!this.propio(j) && j.fase !== 'listo' || r.a === 'poder') { if (j.fase !== 'listo') j.golpes = r.s.g; j.poderes = r.s.po; j.bola.p = { ...r.s.p }; }
     const otro = r.otro === undefined ? undefined : this.jug[r.otro];
     switch (r.a) {
       case 'golpe': j.fase = 'rueda'; j.salio = true; j.empujado = false; j.tiro = r.s.ti; j.prox = {}; break;
       case 'empuje': j.fase = 'rueda'; j.empujado = j.salio = true; break;
       case 'quieta': case 'vuelve': case 'mudada': j.salio ||= r.a === 'mudada'; j.fase = 'apunta'; j.empujado = false; j.bola.v = { x: 0, y: 0, z: 0 }; this.medir(j); break;
-      case 'embocada': j.fase = 'listo'; j.embocada = true; break;
+      case 'trabada': j.traba = T_TRABA; break;
+      case 'suelta': j.traba = 0; j.tiro.super = j.prox.super = false; this.medir(j); break;
+      case 'embocada': j.fase = 'listo'; j.embocada = true; j.traba = 0; break;
       case 'caida': j.fase = 'cae'; break;
       case 'limite': j.golpes = r.s.g; j.fase = 'listo'; j.salio = false; break;
       case 'bloque': { const b = this.bloques[r.i as number]; if (b) b.vuelve = T_BLOQUE; break; }
