@@ -111,7 +111,7 @@ function alAviso(a: Aviso) {
         default: sonar('labio', k); if (mio) esc.publico('emocion', 1.2, .5, e.p);
       } break;
     }
-    case 'empuje': if (a.por === 'rampa') break; sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', repele: 'Unlovaball te empujó' }[a.por]); } break;
+    case 'empuje': if (a.por === 'rampa') break; sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : a.por === 'bumper' ? 'bumper' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', repele: 'Unlovaball te empujó', bumper: 'Un bumper te corrió la pelota' }[a.por]); } break;
     case 'rompe': sonar('rompe', vol(a.p)); E.emitir(26, { p: { ...a.p, y: a.p.y + .4 }, col: ['#ffffff', '#ffe23a', esc.tema.mec[0]], vel: 4, sube: 4, vida: .7, tam: .15, luz: 1.4 }); break;
     case 'quieta': if (mio && !girado && !p.cfg.turnos && !a.empujado) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.publico('emocion', 1.8, 1, a.j.bola.p); else if (mio && a.j.golpes > m.par) esc.publico('lamento', 1.7, .6, a.j.bola.p); break;
     case 'embocada': {
@@ -148,7 +148,7 @@ function confirmar(op: { p?: V3; dir?: number; otro?: Jugador }) { if (!coloca) 
 /** Lleva la vista previa al punto bajo el cursor. Se llama una vez por cuadro */
 function moverPrevia() {
   if (!coloca || coloca.id === 'steal') return; const { id, j } = coloca, b = j.bola.p;
-  if (coloca.xy) { const [x, y] = coloca.xy, q = esc.alPiso(x, y, b.y - j.bola.r); coloca.xy = null; if (id !== 'wind') { coloca.p = q; coloca.mal = p.motivoNoLugar(j, id, q.x, q.z); } else if (Math.hypot(q.x - coloca.p!.x, q.z - coloca.p!.z) > .4) coloca.dir = Math.atan2(-(q.z - coloca.p!.z), q.x - coloca.p!.x); }
+  if (coloca.xy) { const [x, y] = coloca.xy, q = esc.alPiso(x, y, b.y - j.bola.r); coloca.xy = null; if (id !== 'wind') { const l = p.lugar(j, id, q); coloca.p = l.p; coloca.mal = l.mal; } else if (Math.hypot(q.x - coloca.p!.x, q.z - coloca.p!.z) > .4) coloca.dir = Math.atan2(-(q.z - coloca.p!.z), q.x - coloca.p!.x); }
   esc.previa(id, coloca.p, { ok: !coloca.mal, dir: coloca.dir, r: j.bola.r, ...(id === 'teleport' ? { centro: { x: b.x, y: b.y - j.bola.r, z: b.z }, rango: RANGO_TELE } : id === 'wind' ? { rango: Math.max(6, Math.min(16, Math.min(p.m.caja.x1 - p.m.caja.x0, p.m.caja.z1 - p.m.caja.z0) * .8)) } : {}) });
 }
 

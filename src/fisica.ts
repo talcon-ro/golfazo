@@ -312,9 +312,9 @@ export function acomodar(m: Mundo, b: Bola): boolean {
 }
 
 /** Tiro completo sobre una copia (lo usan los bots y las pruebas) */
-export function simular(m: Mundo, b0: Bola, dx: number, dz: number, fuerza: number, mods: Mods, en: Entorno): { b: Bola; fin: Resultado } {
+export function simular(m: Mundo, b0: Bola, dx: number, dz: number, fuerza: number, mods: Mods, en: Entorno, aviso: Aviso = nada): { b: Bola; fin: Resultado } {
   const b = copiaBola(b0), e = { ...en }; golpear(b, dx, dz, fuerza, { ...mods }); let r: Resultado, k = 0;
-  do { r = paso(m, b, e); e.t += F.DT; k++; } while (r === 'rueda' && k < 8000);
+  do { r = paso(m, b, e, aviso); e.t += F.DT; k++; } while (r === 'rueda' && k < 8000);
   if (r === 'quieta') { b.mods = {}; acomodar(m, b); }
   return { b, fin: r };
 }

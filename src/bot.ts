@@ -18,11 +18,13 @@ export function fuerzaPara(d: number, vf: number, hielo = false): number {
  * pequeños desvíos para preferir los que toleran el error. ang en radianes, plano (x, -z).
  */
 export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR): Plan {
-  const nav = en.puestos.length ? navegar(m, en.puestos.map(p => p.p)) : m.nav, d0 = Math.min(300, distNav(nav, b.p.x, b.p.z));
+  // si un bumper tapa el hoyo o el único camino, conviene ir a romperlo: aguanta tres golpes
+  const pasa = en.puestos.length ? navegar(m, en.puestos.map(p => p.p)) : m.nav, tapado = !(distNav(pasa, b.p.x, b.p.z) < Infinity) || en.puestos.some(p => m.hoyos.some(h => Math.hypot(h.x - p.p.x, h.z - p.p.z) < 1)), nav = tapado ? m.nav : pasa; let toques = 0; const cuenta = tapado ? (e: { tipo: string }) => { if (e.tipo === 'puesto') toques++; } : undefined;
+  const d0 = Math.min(300, distNav(nav, b.p.x, b.p.z));
   const nota = (a: number, f: number) => {
-    const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, f), mods, en);
+    toques = 0; const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, f), mods, en, cuenta);
     if (r.fin === 'hoyo') return -14; if (r.fin === 'caida') return d0 + 9;
-    return Math.min(300, distNav(nav, r.b.p.x, r.b.p.z)) + (r.b.t > 8 ? 1 : 0);
+    return Math.min(300, distNav(nav, r.b.p.x, r.b.p.z)) + (r.b.t > 8 ? 1 : 0) - 6 * Math.min(2, toques);
   };
   const cand: [number, number][] = [], P = b.p;
   const hacia = (x: number, z: number, vfs: number[], ds: number[]) => { const a = Math.atan2(-(z - P.z), x - P.x), d = Math.hypot(x - P.x, z - P.z); for (const vf of vfs) for (const o of ds) cand.push([a + o, fuerzaPara(d, vf, en.hielo)]); };

@@ -39,11 +39,12 @@ El menú se sortea cada vez que se abre: cancha, hoyo, pelotas, poderes, hora de
 - Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
 - Los cubos `?` dan un poder al azar. Se llevan hasta 3; con el inventario lleno, el poder se pierde.
 - La fuerza se lee en las puntas blancas de la mira: de 0 a 10, una por cada décima. Con menos de una punta no hay tiro.
-- La mira tiembla: el tirador dorado marca el centro y las puntas se balancean a los costados. La pelota sale para donde estén las puntas al soltar. Con Chip Shot la mira dibuja el arco por el aire y dónde cae.
+- La mira va y viene de lado a lado con un vaivén suave: el tirador dorado marca el centro y las puntas se balancean a los costados. La pelota sale para donde estén las puntas al soltar. Con Chip Shot la mira dibuja el arco por el aire y dónde cae.
 - En una rampa la pelota nunca se queda quieta. Los saltadores no tienen dirección propia: la pelota sigue para donde venía.
 - Los bumpers de la cancha son fijos. Los que pone un jugador tienen 3 vidas, a la vista en tres luces y un contador.
 - Los poderes se usan con la pelota quieta. Después de embocar se pueden seguir usando los grupales, el dirigido y los de entorno, mientras el resto juega.
-- Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind y Steal Power Up) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos.
+- Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind y Steal Power Up) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos. Valen en cualquier parte de la cancha, también pegados al hoyo, encima o en la salida; contra una pared o fuera del borde se acomodan solos en el lugar más cercano.
+- Si un bumper cae encima de una pelota quieta, la corre sin sumar golpes.
 
 Los 23 poderes siguen la lista de https://puttparty.fandom.com/wiki/Power-Up: 7 personales, 1 dirigido, 9 grupales y 6 de entorno. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.
 

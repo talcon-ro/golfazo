@@ -167,6 +167,7 @@ export class Escena {
   alPiso(x: number, y: number, y0: number): V3 {
     this.ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), this.cam.c); const r = this.ray.ray, q = this.m.piso, h = new THREE.Vector3(); let mejor: V3 | null = null, d = Infinity;
     for (let i = 0; i < q.length; i += 9) if (r.intersectTriangle(this.ta.set(q[i], q[i + 1], q[i + 2]), this.tb.set(q[i + 3], q[i + 4], q[i + 5]), this.tc.set(q[i + 6], q[i + 7], q[i + 8]), true, h)) { const e = h.distanceToSquared(r.origin); if (e < d) { d = e; mejor = { x: h.x, y: h.y, z: h.z }; } }
+    for (const o of this.m.hoyos) { const k = (o.y - r.origin.y) / Math.min(-.02, r.direction.y), x = r.origin.x + r.direction.x * k, z = r.origin.z + r.direction.z * k; if (k > 0 && k * k < d && Math.hypot(x - o.x, z - o.z) < M.RH + .05) return { x, y: o.y, z }; }   // la boca del hoyo no tiene piso
     if (mejor) return mejor; const k = Math.min(80, Math.max(1, (y0 - r.origin.y) / Math.min(-.02, r.direction.y))); return { x: r.origin.x + r.direction.x * k, y: y0, z: r.origin.z + r.direction.z * k };
   }
 

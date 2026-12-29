@@ -9,12 +9,14 @@ export const HOYOS = 6, T_BLOQUE = 12, VIDAS = 3, T_COPA = 2.6;
 /** No hay máximo de golpes. Si se acaba el reloj sin embocar: los golpes que llevaba más PENA, y nunca menos que el par + PISO_TIEMPO */
 export const PENA = 2, PISO_TIEMPO = 3, sinTiempo = (g: number, par: number) => Math.max(g + PENA, par + PISO_TIEMPO);
 export const RANGO_TELE = 8, T_REPELE = 20, T_GAS = 25, T_TORNADO = 30, T_VIENTO = 30, F_VIENTO = 6;
-/** Balanceo de la flecha: amplitud (rad) y velocidad (rad/s) */
+/** Separación entre las tres miras de One Too Many (rad) */
 export const ABANICO = .42;
-/** Balanceo de la mira: un vaivén parejo alrededor de donde apunta el tirador, para poder calcular el medio, más un temblor corto. Con más fuerza cuesta más */
-export const balanceo = (t: number, f: number): number => (.1 + .05 * f) * Math.sin(t * 3.3) + (.012 + .01 * f) * Math.sin(t * 19) + .008 * Math.sin(t * 31.7 + 1);
+/** Balanceo de la mira: un solo vaivén suave de lado a lado, parejo alrededor de donde apunta el tirador, para poder calcular el medio. No tiembla. Con más fuerza se abre más */
+export const balanceo = (t: number, f: number): number => (.11 + .05 * f) * Math.sin(t * 2.6);
 /** One Too Many: las tres miras se balancean cada una por su lado, con otro ritmo y otra amplitud */
-export const tresMiras = (t: number): number[] => [-1, 0, 1].map((o, k) => o * ABANICO + (.2 + k * .035) * Math.sin(t * [1.9, 2.7, 2.25][k] + k * 2.4) + .07 * Math.sin(t * [4.3, 3.7, 5.1][k] + k * 1.3));
+export const tresMiras = (t: number): number[] => [-1, 0, 1].map((o, k) => o * ABANICO + (.22 + k * .035) * Math.sin(t * [1.9, 2.7, 2.25][k] + k * 2.4));
+/** Altura de la cancha en (x, z), contando la boca del hoyo */
+const alturaEn = (m: Mundo, x: number, z: number): number => { const y = suelo(m, x, z); return y === y ? y : m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) <= M.RH + .05)?.y ?? NaN; };
 export const relojHoyo = (par: number) => 60 + par * 20;
 
 export type Tipo = 'humano' | 'bot' | 'remoto';
@@ -54,7 +56,7 @@ export interface OpPoder { p?: V3; dir?: number; otro?: Jugador; id?: number }
 export type Aviso =
   | { a: 'hoyo' } | { a: 'juego' } | { a: 'turno'; j: Jugador } | { a: 'golpe'; j: Jugador; fuerza: number }
   | { a: 'fisica'; j: Jugador; e: Evento } | { a: 'quieta'; j: Jugador; bueno: boolean; empujado: boolean } | { a: 'embocada'; j: Jugador } | { a: 'caida'; j: Jugador; p: V3; pena: boolean } | { a: 'vuelve'; j: Jugador }
-  | { a: 'empuje'; j: Jugador; por: 'gas' | 'tornado' | 'repele' | 'rampa' } | { a: 'rompe'; j: Jugador; p: V3; id: number }
+  | { a: 'empuje'; j: Jugador; por: 'gas' | 'tornado' | 'repele' | 'rampa' | 'bumper' } | { a: 'rompe'; j: Jugador; p: V3; id: number }
   | { a: 'limite'; j: Jugador } | { a: 'bloque'; j: Jugador; i: number; poder: IdPoder | null }
   | { a: 'poder'; j: Jugador; id: IdPoder; otro?: Jugador; robado?: IdPoder; p?: V3; dir?: number; de?: V3; pid?: number } | { a: 'finHoyo' };
 
@@ -131,7 +133,7 @@ export class Partida {
       if (j.fase === 'rueda') this.rodar(j);
       else if (j.fase === 'cae') { j.tCae -= dt; if (j.tCae <= 0) this.volver(j); }
       else {
-        if (j.salio) this.quieta(j, dt);
+        if (!this.desalojar(j) && j.salio) this.quieta(j, dt);
         if (this.puede(j)) { j.reloj -= dt; if (j.reloj <= 0) { this.limite(j); continue; } if (j.tipo === 'bot') this.pensar(j, dt); }
       }
       if (j.fase !== 'apunta' && !this.cfg.turnos) j.reloj = Math.max(0, j.reloj - dt);
@@ -149,6 +151,17 @@ export class Partida {
     for (const q of this.en.tornados) if (q.de !== j.i) { const c = posTornado(q, t), dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < 1.6 && Math.abs(p.y - c.y) < 1) return va('tornado', dx / d * 6 - dz / d * 4, 5, dz / d * 6 + dx / d * 4); }
     for (const q of this.en.repelen) if (q.de !== j.i) { const dx = p.x - q.p.x, dz = p.z - q.p.z, d = Math.hypot(dx, dz) || 1; if (d < F.R_REPELE * .8 && Math.abs(p.y - q.p.y) < 1.2) { const v = 5 + 8 * (1 - d / F.R_REPELE); return va('repele', dx / d * v, 0, dz / d * v); } }
     if (j.gas > 0 && (j.tGas -= dt) <= 0) { j.tGas = 1.8 + Math.random() * 3; const a = Math.random() * 6.283, v = 1.8 + Math.random() * 2.2; va('gas', Math.cos(a) * v, 0, Math.sin(a) * v); }
+  }
+
+  /** Le pusieron un bumper encima a una pelota quieta: sale rodando hacia el lado libre más cercano. Si después se cae, vuelve a la orilla del bumper y no adentro */
+  private desalojar(j: Jugador): boolean {
+    const m = this.m, b = j.bola, p = b.p, pie = p.y - b.r, q = this.en.puestos.find(q => Math.hypot(p.x - q.p.x, p.z - q.p.z) < M.R_BUMPER + b.r - .03 && Math.abs(pie - q.p.y) < M.ALTO_BUMPER); if (!q) return false;
+    const R = M.R_BUMPER + b.r + .02, a0 = Math.hypot(p.x - q.p.x, p.z - q.p.z) > .05 ? Math.atan2(p.z - q.p.z, p.x - q.p.x) : j.i * 2.4;
+    for (let k = 0; k < 24; k++) {
+      const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 12, dx = Math.cos(a), dz = Math.sin(a), x = q.p.x + dx * R, z = q.p.z + dz * R, y = suelo(m, x, z, pie + .4); if (!(Math.abs(y - pie) < .4) || this.ocupado(x, z, y, b.r)) continue;
+      p.x = x; p.y = y + b.r; p.z = z; b.portal = -1; j.previa = { p: { x, y: y + M.RB, z }, portal: -1 }; j.corrida = 0; j.salio = true; j.fase = 'rueda'; j.empujado = true; this.olvidar(j); empujar(b, dx * 3.2, 0, dz * 3.2); b.espera = 0; this.avisar({ a: 'empuje', j, por: 'bumper' }); return true;
+    }
+    for (let n = q.golpes; n < VIDAS; n++) this.fisica(j, { tipo: 'puesto', p: { ...q.p }, id: q.id }); return true;   // no hay adónde correrla: se rompe el bumper
   }
 
   private rodar(j: Jugador) {
@@ -212,7 +225,7 @@ export class Partida {
   }
   /** Efecto sobre el estado compartido (también para poderes que llegan por la red) */
   aplicar(j: Jugador, id: IdPoder, op: OpPoder = {}) {
-    const en = this.en, t = en.t, p = op.p && { x: op.p.x, y: suelo(this.m, op.p.x, op.p.z), z: op.p.z }; if (p && p.y !== p.y) p.y = op.p!.y;
+    const en = this.en, t = en.t, p = op.p && { x: op.p.x, y: alturaEn(this.m, op.p.x, op.p.z), z: op.p.z }; if (p && p.y !== p.y) p.y = op.p!.y;
     switch (id) {
       case 'rewind': case 'teleport': case 'steal': return;
       case 'ghost': case 'magnet': case 'steady': case 'chip': j.prox[id] = true; return;
@@ -227,22 +240,33 @@ export class Partida {
     }
     for (const q of this.jug) if (q.fase === 'apunta') this.olvidar(q);
   }
-  /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede */
+  /** ¿Hay una pared a menos de d? */
+  private pared(x: number, z: number, y: number, d: number): boolean {
+    return this.m.cajas.some(c => { const [u, w] = enCaja(c, x, z); return Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < d; }) || this.m.paredes.some(w => w.ix.some((_, i) => { const k = (i + 1) % w.ix.length; return (k || w.cerrada) && Math.abs(w.y[i] - y) < 1 && distSeg(x, z, w.ix[i], w.iz[i], w.ix[k], w.iz[k]) < d; }));
+  }
+  /** Algo redondo de radio r no entra en (x, z) porque se mete en una pared, en otro bumper o en el eje de un molino */
+  private ocupado(x: number, z: number, y: number, r: number): boolean {
+    const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d, m = this.m; return m.bumpers.some(b => l(b, M.R_BUMPER + r)) || this.en.puestos.some(q => l(q.p, M.R_BUMPER + r)) || m.aspas.some(a => l(a, M.R_EJE + r)) || this.pared(x, z, y, r);
+  }
+  /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, encima, en la salida o arriba de una pelota. Solo hace falta que entre */
   motivoNoLugar(j: Jugador, id: IdPoder, x: number, z: number): string {
-    const m = this.m, y = suelo(m, x, z), l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d; if (y !== y) return 'Tiene que ir sobre la cancha';
-    const pared = (d: number) => m.cajas.some(c => { const [u, w] = enCaja(c, x, z); return Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < d; }) || m.paredes.some(w => w.ix.some((_, i) => { const k = (i + 1) % w.ix.length; return (k || w.cerrada) && Math.abs(w.y[i] - y) < 1 && distSeg(x, z, w.ix[i], w.iz[i], w.ix[k], w.iz[k]) < d; }));
-    if (id === 'teleport') {
-      if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > RANGO_TELE) return 'Está fuera de tu alcance'; if (m.hoyos.some(h => l(h, 1.2))) return 'Muy cerca del hoyo';
-      if (pared(j.bola.r + .04) || m.bumpers.some(b => l(b, M.R_BUMPER + j.bola.r)) || this.en.puestos.some(b => l(b.p, M.R_BUMPER + j.bola.r)) || m.trampolines.some(t => l(t, M.R_TRAMPOLIN + .1)) || m.portales.some(t => l(t, M.R_PORTAL + .1)) || m.aspas.some(a => l(a, a.largo + .4)) || !(distNav(m.nav, x, z) < Infinity)) return 'Ese lugar está ocupado'; return '';
-    }
-    if (l(m.salida, id === 'tornado' ? 3 : 1.4)) return 'Muy cerca de la salida'; if (m.hoyos.some(h => l(h, id === 'tornado' ? 2.4 : 1.4))) return 'Muy cerca del hoyo';
-    if (id === 'tornado') return '';
-    const R = M.R_BUMPER; if (this.jug.some(q => q.fase !== 'listo' && q.salio && l(q.bola.p, R + .4))) return 'Muy cerca de una pelota';
-    if (m.portales.some(p => l(p, R + 1)) || m.trampolines.some(p => l(p, R + 1)) || m.aspas.some(a => l(a, a.largo + R + .2)) || m.moviles.some(b => l(b, R + Math.hypot(b.mx, b.mz) + Math.max(b.w, b.d) / 2))) return 'Taparía un mecanismo';
-    if ([...m.bumpers, ...this.en.puestos.map(q => q.p)].some(b => l(b, R + .55)) || pared(R)) return 'Se superpone con otra cosa';
-    const n = navegar(m, [...this.en.puestos.map(q => q.p), { x, z }]);
-    if (!(distNav(n, m.salida.x, m.salida.z) < Infinity) || this.jug.some(q => q.fase === 'apunta' && !(distNav(n, q.bola.p.x, q.bola.p.z) < Infinity))) return 'Cerraría el paso al hoyo';
-    return '';
+    const m = this.m, y = alturaEn(m, x, z), l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d; if (y !== y) return 'Tiene que ir sobre la cancha';
+    if (id === 'tornado') return ''; if (id !== 'teleport') return this.ocupado(x, z, y, M.R_BUMPER - .01) ? 'Ahí no entra' : '';
+    if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > RANGO_TELE) return 'Está fuera de tu alcance'; if (m.hoyos.some(h => l(h, M.RH + .06))) return 'Adentro del hoyo no: al lado, sí';
+    return this.ocupado(x, z, y, j.bola.r + .04) || m.trampolines.some(t => l(t, M.R_TRAMPOLIN + .1)) || m.portales.some(t => l(t, M.R_PORTAL + .1)) || !(distNav(m.nav, x, z) < Infinity) ? 'Ese lugar está ocupado' : '';
+  }
+  /** El lugar que vale más cerca de donde se apunta: contra una pared, en el borde del hoyo o en la orilla de la cancha se acomoda solo */
+  lugar(j: Jugador, id: IdPoder, q: V3): { p: V3; mal: string } {
+    let { x, z } = q; const b = j.bola.p, d = Math.hypot(x - b.x, z - b.z); if (id === 'teleport' && d > RANGO_TELE - .02) { const k = (RANGO_TELE - .02) / d; x = b.x + (x - b.x) * k; z = b.z + (z - b.z) * k; }
+    const mal = this.motivoNoLugar(j, id, x, z); if (!mal) return { p: { x, y: alturaEn(this.m, x, z), z }, mal };
+    for (let r = .1; r < 3; r += .1) for (let i = 0, n = Math.max(12, Math.ceil(r * 26)); i < n; i++) { const a = i / n * 2 * Math.PI, u = x + Math.cos(a) * r, w = z + Math.sin(a) * r; if (!this.motivoNoLugar(j, id, u, w)) return { p: { x: u, y: alturaEn(this.m, u, w), z: w }, mal: '' }; }
+    return { p: q, mal };
+  }
+  /** Los bots son más educados: no tapan la salida, el hoyo, un mecanismo ni el único camino */
+  private estorba(id: IdPoder, x: number, z: number): boolean {
+    const m = this.m, l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d, torn = id === 'tornado', R = M.R_BUMPER; if (l(m.salida, torn ? 3 : 1.4) || m.hoyos.some(h => l(h, torn ? 2.4 : 1.4))) return true; if (torn) return false;
+    if (this.jug.some(q => q.fase !== 'listo' && q.salio && l(q.bola.p, R + .4)) || m.portales.some(p => l(p, R + 1)) || m.trampolines.some(p => l(p, R + 1)) || m.aspas.some(a => l(a, a.largo + R + .2)) || m.moviles.some(b => l(b, R + Math.hypot(b.mx, b.mz) + Math.max(b.w, b.d) / 2))) return true;
+    const n = navegar(m, [...this.en.puestos.map(q => q.p), { x, z }]); return !(distNav(n, m.salida.x, m.salida.z) < Infinity) || this.jug.some(q => q.fase === 'apunta' && !(distNav(n, q.bola.p.x, q.bola.p.z) < Infinity));
   }
 
   /* ---- bots ---- */
@@ -275,7 +299,7 @@ export class Partida {
         case 'wind': return this.usar(j, k, { dir: Math.random() * 6.283 });
         case 'bumper': case 'negro': case 'tornado': {
           const q = riv.length ? uno(riv).bola.p : b;
-          for (let n = 0; n < 14; n++) { const p = n < 9 ? { x: q.x + (Math.random() - .5) * 9, y: 0, z: q.z + (Math.random() - .5) * 9 } : azar(); if (this.motivoNoLugar(j, id, p.x, p.z)) continue; return this.usar(j, k, { p }); } continue;
+          for (let n = 0; n < 14; n++) { const p = n < 9 ? { x: q.x + (Math.random() - .5) * 9, y: 0, z: q.z + (Math.random() - .5) * 9 } : azar(); if (this.motivoNoLugar(j, id, p.x, p.z) || this.estorba(id, p.x, p.z)) continue; return this.usar(j, k, { p }); } continue;
         }
       }
       return this.usar(j, k);
@@ -292,7 +316,7 @@ export class Partida {
     const otro = r.otro === undefined ? undefined : this.jug[r.otro];
     switch (r.a) {
       case 'golpe': j.fase = 'rueda'; j.salio = true; j.empujado = false; j.tiro = r.s.ti; j.prox = {}; break;
-      case 'empuje': j.fase = 'rueda'; j.empujado = true; break;
+      case 'empuje': j.fase = 'rueda'; j.empujado = j.salio = true; break;
       case 'quieta': case 'vuelve': j.fase = 'apunta'; j.empujado = false; j.bola.v = { x: 0, y: 0, z: 0 }; this.medir(j); break;
       case 'embocada': j.fase = 'listo'; j.embocada = true; break;
       case 'caida': j.fase = 'cae'; break;
