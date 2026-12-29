@@ -43,6 +43,8 @@ export const DEF: Record<Tipo, Partial<Pieza>> = {
   salida: {}, hoyo: {}, muro: { la: 3 }, caja: { an: 1.2, la: 1.2, al: .8, as: 0 }, bumper: {}, salto: { al: 1.8 }, ventilador: { la: 8, an: 2.2, fz: 7 }, aspa: { n: 3, la: 2, per: 6, fase: 0 }, portal: { par: 0 }, impulso: { la: 2.2, an: 1.8 }, movil: { an: 1.4, la: 1.2, al: .8, rx: 1.4, rv: 0, per: 4, fase: 0, as: 0 }, cubo: {},
   negro: {}, tornado: {}, viento: { fz: 6 }, torre: { an: 6, la: 6, c: 0 }, adorno: { q: 'arbol', s: 1, c: 0 }, gente: {}
 };
+/** Paredes con forma: hacia dónde sale cada brazo (as: 0 recta, 1 en Y, 2 en T, 3 en L, 4 en cruz) */
+export const BRAZOS: Record<number, number[]> = { 1: [90, 210, 330], 2: [0, 180, 270], 3: [0, 90], 4: [0, 90, 180, 270] };
 export const CAMINO: Tipo[] = ['recto', 'curva', 'esquina', 'disco', 'anillo', 'escalera', 'forma', 'trazo'];
 export const VISTA: Tipo[] = ['torre', 'adorno', 'gente'];
 export const esCamino = (p: Pieza) => CAMINO.includes(p.t);
@@ -148,7 +150,7 @@ export function conCola(p: Pieza, l: Pieza[], f: () => void) {
   const w = puntaDe(p, k); if (!T.length || !u || !w) return; const g = ((w.a - u.a + 180) % 360 + 360) % 360 - 180; mover(T, u.x, u.v, g, w.x - u.x, w.v - u.v, w.h - u.h); 
 }
 /** Da vuelta como en un espejo, de izquierda a derecha, alrededor de cx */
-export function espejo(l: Pieza[], cx: number) { for (const p of l) { p.x = r3(2 * cx - p.x); p.g = r3(-p.g); if (p.gr && p.t === 'curva') p.gr = -p.gr; if (p.lado || p.t === 'esquina') p.lado = -(p.lado ?? 1); if (p.per && p.t === 'aspa') p.per = -p.per; if (p.rx) p.rx = -p.rx; if (p.dx) p.dx = -p.dx; if (p.pts) p.pts = p.pts.map((n, i) => i % 3 ? n : n ? -n : 0); if (p.ab) p.ab = p.ab.map(k => /^[di]\d*$/.test(k) && p.t !== 'esquina' ? (k[0] === 'd' ? 'i' : 'd') + k.slice(1) : k); } }
+export function espejo(l: Pieza[], cx: number) { for (const p of l) { p.x = r3(2 * cx - p.x); p.g = r3(-p.g); if (p.gr && p.t === 'curva') p.gr = -p.gr; if (p.lado || p.t === 'esquina') p.lado = -(p.lado ?? 1); if (p.per && p.t === 'aspa') p.per = -p.per; if (p.t === 'muro' && p.as === 3) p.g += 90; if (p.rx) p.rx = -p.rx; if (p.dx) p.dx = -p.dx; if (p.pts) p.pts = p.pts.map((n, i) => i % 3 ? n : n ? -n : 0); if (p.ab) p.ab = p.ab.map(k => /^[di]\d*$/.test(k) && p.t !== 'esquina' ? (k[0] === 'd' ? 'i' : 'd') + k.slice(1) : k); } }
 
 /* ---------- de piezas a hoyo ---------- */
 /** Datos del hoyo tal como está. borrador: para verlo mientras se edita, aunque le falten cosas */
@@ -161,7 +163,7 @@ export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
     if (esCamino(p)) { const ab = new Set(p.ab ?? []); for (const c of caras(p)) { let A = 0; c.p.forEach((a, i) => { const b = c.p[(i + 1) % c.p.length]; A += a[0] * b[1] - b[0] * a[1]; }); if (Math.abs(A) < .01) continue; const q: Piso = { p: c.p.flat(), h: c.h }; if (p.col) q.c = p.col; if (p.cw) q.w = p.cw; if (p.hie) q.f = true; d.pisos.push(q); c.k.forEach((k, i) => { if (k && ab.has(k)) d.abiertos!.push([...c.p[i], ...c.p[(i + 1) % c.p.length]]); }); } continue; }
     switch (p.t) {
       case 'salida': sale = [x, v]; break; case 'hoyo': d.hoyos.push([x, v]); break; case 'bumper': d.bumpers!.push([x, v]); break;
-      case 'muro': d.muros!.push([...aHoyo(p, -p.la / 2, 0), ...aHoyo(p, p.la / 2, 0)]); break;
+      case 'muro': { const r = p.la / 2, B = BRAZOS[p.as ?? 0]; if (!B) d.muros!.push([...aHoyo(p, -r, 0), ...aHoyo(p, r, 0)]); else for (const a of B) d.muros!.push([x, v, ...aHoyo(p, r * Math.cos(a * G), r * Math.sin(a * G))]); break; }
       case 'caja': d.cajas!.push([x, v, p.an, p.la, p.al, g, p.as]); break;
       case 'salto': d.trampolines!.push([x, v, ...(p.dx === undefined ? [x, v] as Par : aHoyo(p, p.dx, p.dv ?? 0)), p.al]); break;
       case 'ventilador': d.ventiladores!.push([x, v, 90 + g, p.la, p.an, p.fz]); break; case 'impulso': d.impulsos!.push([x, v, 90 + g, p.la, p.an]); break;

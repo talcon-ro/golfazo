@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 6 canchas clásicas y una categoría de canchas especiales (48 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 7 canchas clásicas y una categoría de canchas especiales (54 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
@@ -113,7 +113,7 @@ Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lug
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/canchas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las especiales y las herramientas con que se dibujan: por losas en coordenadas, o con un lápiz que avanza |
+| `src/canchas.ts`, `src/nuevas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las que se sumaron después, las especiales y las herramientas con que se dibujan: por losas en coordenadas, o con un lápiz que avanza |
 | `herramientas/unos.ts`, `pruebas/unos.ts` | Busca el hoyo en uno de cada hoyo y mide su dificultad; la prueba lo repite y cuida el carácter de cada cancha |
 | `src/mundo.ts` | Convierte los datos en geometría física, terreno y mapa de caminos |
 | `src/fisica.ts` | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales |

@@ -1,8 +1,8 @@
 /* Todos los sonidos se sintetizan con Web Audio: no hay archivos de audio. */
-export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'traba' | 'achica' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension' | 'elige' | 'suelta' | 'cambio' | 'redoble' | 'salva' | 'torre';
+export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'traba' | 'achica' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension' | 'elige' | 'suelta' | 'cambio' | 'redoble' | 'salva' | 'torre' | 'carga';
 let ac: AudioContext | null = null, sal: GainNode, fx: GainNode, ui: GainNode, mus: GainNode, sale: GainNode, ruido: AudioBuffer;
 /** Tres volúmenes separados: interfaz, mundo y música */
-const G = { vInt: .8, vMun: .8, vMus: .4 }, UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin', 'elige', 'suelta']);
+const G = { vInt: .8, vMun: .8, vMus: .4 }, UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin', 'carga', 'elige', 'suelta']);
 
 export function iniciarAudio() {
   if (ac) { if (ac.state === 'suspended') void ac.resume(); return; }
@@ -62,7 +62,37 @@ export function sonar(s: Sfx, k = 1) {
     case 'redoble': for (let i = 0; i < 42; i++) soplo(1500 + (i % 2) * 500, 700, .05, (.06 + i / 42 * .2) * k, 1.2, i * .052); tono(110, 165, 2.1, .1 * k, 'triangle'); break;
     case 'salva': tono(120, 40, .3, .6 * k, 'sine'); soplo(2200, 300, .35, .6 * k, .7); soplo(5000, 7000, .5, .14 * k, 1, .12); break;
     case 'fin': [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { tono(f, f, .34, .28, 'triangle', i * .13); tono(f / 2, f / 2, .34, .15, 'sine', i * .13); }); break;
+    case 'carga': carga(); break;
   }
+}
+
+/* --- La fanfarria de estadio para cuando ganás: órgano y trompetas que cargan, y la tribuna que contesta --- */
+/** Nota de órgano de estadio: varios tubos a la vez, que duran parejo y laten apenas */
+function organo(f: number, dur: number, vol: number, cuando: number, dst: AudioNode) {
+  const t = ac!.currentTime + cuando, g = ac!.createGain(), l = ac!.createOscillator(), lg = ac!.createGain(); l.frequency.value = 6.4; lg.gain.value = vol * .13; l.connect(lg).connect(g.gain); l.start(t); l.stop(t + dur + .1);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.setValueAtTime(vol, t + dur - .02); g.gain.linearRampToValueAtTime(0, t + dur + .05); g.connect(dst);
+  for (const [k, v] of [[.5, .5], [1, 1], [1.5, .3], [2, .62], [3, .3], [4, .24], [6, .08]]) { const o = ac!.createOscillator(), q = ac!.createGain(); o.frequency.value = f * k; q.gain.value = v * .34; o.connect(q).connect(g); o.start(t); o.stop(t + dur + .1); }
+}
+/** Trompeta: dos sierras apenas desafinadas que se abren al soplar */
+function trompeta(f: number, dur: number, vol: number, cuando: number, dst: AudioNode) {
+  const t = ac!.currentTime + cuando, g = ac!.createGain(), b = ac!.createBiquadFilter(); b.type = 'lowpass'; b.Q.value = .9; b.frequency.setValueAtTime(f * 1.4, t); b.frequency.linearRampToValueAtTime(f * 5, t + .05); b.frequency.setTargetAtTime(f * 3.2, t + .06, .12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .025); g.gain.setTargetAtTime(vol * .78, t + .04, .08); g.gain.setTargetAtTime(0, t + dur, .03); b.connect(g).connect(dst);
+  for (const d of [-5, 6]) { const o = ac!.createOscillator(); o.type = 'sawtooth'; o.detune.setValueAtTime(d - 60, t); o.detune.linearRampToValueAtTime(d, t + .03); o.frequency.value = f; o.connect(b); o.start(t); o.stop(t + dur + .25); }
+}
+/** La tribuna grita todos juntos: muchas voces distintas, pasadas por la forma de una boca que dice "¡eeeh!" */
+function grito(cuando: number, dur: number, vol: number, dst: AudioNode) {
+  const t = ac!.currentTime + cuando, junta = ac!.createGain(), g = ac!.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .07); g.gain.setValueAtTime(vol, t + dur * .45); g.gain.exponentialRampToValueAtTime(.0008, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .02); g.connect(dst);
+  for (const [f, q, v] of [[560, 5, 1], [1750, 8, .6], [2550, 9, .32]]) { const b = ac!.createBiquadFilter(), k = ac!.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; k.gain.value = v * 2.2; junta.connect(b).connect(k).connect(g); }
+  for (let i = 0; i < 16; i++) { const o = ac!.createOscillator(), v = ac!.createGain(), f = (i % 2 ? 128 : 215) * (.86 + Math.random() * .34), a = t + Math.random() * .07; o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .86, a); o.frequency.linearRampToValueAtTime(f * 1.1, a + .16); o.frequency.linearRampToValueAtTime(f * .84, t + dur); v.gain.value = .085; o.connect(v).connect(junta); o.start(a); o.stop(t + dur + .05); }
+  const s = ac!.createBufferSource(), v = ac!.createGain(); s.buffer = ruido; s.loop = true; v.gain.value = .5; s.connect(v).connect(junta); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+}
+function carga() {
+  const p = .125, dst = ac!.createGain(), eco = ac!.createGain(), t = ac!.currentTime; dst.gain.value = .72; dst.connect(ui); eco.gain.value = .3; dst.connect(eco).connect(sala(ui)); setTimeout(() => { dst.disconnect(); eco.disconnect(); }, 7000);
+  // la música se corre un momento para que se escuche
+  const M = G.vMus * G.vMus * 1.6; mus.gain.setTargetAtTime(M * .12, t, .04); mus.gain.setTargetAtTime(M, t + 3.1, .35);
+  for (const [f, en, d] of [[392, 0, 1], [523.25, 1, 1], [659.25, 2, 1], [783.99, 3, 2.7], [659.25, 6, 1], [783.99, 7, 6.6]]) { const dur = d * p - .02; organo(f, dur, .3, en * p, dst); organo(f / 2, dur, .12, en * p, dst); trompeta(f, dur, .1, en * p, dst); if (d > 2) { organo(f * .75, dur, .11, en * p, dst); organo(f * .6674, dur, .11, en * p, dst); } }
+  for (const [c, v] of [[3, .5], [7, .8]]) { tono(130, 46, .3, v, 'sine', c * p, dst); soplo(3800, 6800, .5 * v, .2 * v, .6, c * p, 'highpass'); }
+  grito(14.4 * p, 1.15, 1.25, dst); tono(130, 44, .32, .8, 'sine', 14.4 * p, dst); soplo(4200, 7200, .8, .16, .6, 14.4 * p, 'highpass');
 }
 
 /* --- Bahía Burbuja: gotas, burbujas y cristal. Nada raspa ni golpea --- */
@@ -160,13 +190,17 @@ export function ambiente() {
 /* --- música: marimba generativa, distinta en cada cancha --- */
 let sig = 0, pasoM = 0, tema = 0, frase: number[] = [];
 const ESC = [0, 2, 4, 7, 9, 12, 14, 16], ACO = [[0, 7], [9, 4], [5, 9], [7, 2]];
+/** Las canchas que llegaron después tienen su escala, sus bajos, su pulso y su nota de base */
+const PROPIA: Record<number, { esc: number[]; aco: number[][]; bpm: number; raiz: number }> = {
+  8: { esc: [0, 2, 3, 5, 7, 9, 12, 14], aco: [[0, 7], [5, 9], [3, 7], [-2, 5]], bpm: 100, raiz: 2 },      // el jardín: danza de laberinto, en modo dórico
+};
 /** El número de la música de la bahía */ export const MUSICA_AERO = 7;
 export function temaMusical(n: number) { tema = n; pasoM = 0; frase = []; }
 /** Se llama en cada cuadro; agenda las notas un poco antes */
 export function musica() {
-  if (!ac || ac.state !== 'running' || G.vMus <= 0 || tema < 0) return; const t = ac.currentTime; if (tema === MUSICA_AERO) { musicaAero(t); return; } const dur = 60 / (92 + tema * 6) / 2; if (sig < t - 1) sig = t + .1;
+  if (!ac || ac.state !== 'running' || G.vMus <= 0 || tema < 0) return; const t = ac.currentTime; if (tema === MUSICA_AERO) { musicaAero(t); return; } const M = PROPIA[tema], dur = 60 / (M?.bpm ?? 92 + tema % 7 * 6) / 2; if (sig < t - 1) sig = t + .1;
   while (sig < t + .15) {
-    const raiz = 220 * Math.pow(2, [0, 3, 5, -2, 2, -4][tema % 6] / 12), c = ACO[(pasoM >> 3) % 4], q = pasoM % 32, N = (s: number) => raiz * Math.pow(2, s / 12); if (!frase.length || q === 0 && Math.random() < .35) frase = Array.from({ length: 16 }, (_, i) => Math.random() < (i % 2 ? .42 : .72) ? ESC[Math.random() * ESC.length | 0] : -1);
+    const raiz = 220 * Math.pow(2, (M?.raiz ?? [0, 3, 5, -2, 2, -4][tema % 6]) / 12), esc = M?.esc ?? ESC, c = (M?.aco ?? ACO)[(pasoM >> 3) % 4], q = pasoM % 32, N = (s: number) => raiz * Math.pow(2, s / 12); if (!frase.length || q === 0 && Math.random() < .35) frase = Array.from({ length: 16 }, (_, i) => Math.random() < (i % 2 ? .42 : .72) ? esc[Math.random() * esc.length | 0] : -1);
     const n = frase[pasoM % 16]; if (n >= 0) { tono(N(n + 12), N(n + 12), .3, .34, 'sine', sig - t, mus); tono(N(n + 24), N(n + 24), .08, .13, 'sine', sig - t, mus); }
     if (pasoM % 4 === 0) tono(N(c[0] - 12), N(c[0] - 12), .5, .5, 'triangle', sig - t, mus, .01); if (pasoM % 8 === 6) tono(N(c[1] - 12), N(c[1] - 12), .25, .3, 'triangle', sig - t, mus, .01);
     sig += dur * (pasoM % 2 ? .92 : 1.08); pasoM++;

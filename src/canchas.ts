@@ -1,5 +1,6 @@
 import type { DatosCancha, DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
+import { NUEVAS } from './nuevas';
 import { ESPECIALES } from './especiales';
 import { OFICIALES } from './oficiales/indice';
 
@@ -110,7 +111,7 @@ export const CANCHAS: DatosCancha[] = [
   { id: 'ventolera', nombre: 'Ventolera', lema: 'Ventiladores que te corren el tiro', hoyos: ventolera },
   { id: 'neon', nombre: 'Noche Neón', lema: 'Bloques y aspas en movimiento', hoyos: neon },
   { id: 'puertas', nombre: 'Mil Puertas', lema: 'Portales que cortan camino', hoyos: puertas },
-  ...ESPECIALES, ...OFICIALES
+  ...ESPECIALES, ...NUEVAS, ...OFICIALES
 ];
 /** Las clásicas: son las que aparecen de fondo en el menú */
 export const CLASICAS = CANCHAS.flatMap((c, i) => c.especial ? [] : [i]);

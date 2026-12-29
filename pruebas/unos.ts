@@ -29,7 +29,8 @@ const CARACTER: Record<string, { tiene: (d: DatosHoyo) => boolean; ajeno: Lista[
   ventolera: { tiene: d => hay(d, 'ventiladores') > 0, ajeno: ['trampolines', 'portales', 'moviles', 'aspas'] },
   neon: { tiene: d => hay(d, 'moviles') + hay(d, 'aspas') > 0, ajeno: ['trampolines', 'ventiladores', 'portales', 'bumpers'] },
   puertas: { tiene: d => hay(d, 'portales') > 0, ajeno: ['trampolines', 'ventiladores', 'moviles'] },
-  rosquilla: { tiene: d => hay(d, 'impulsos') > 0 && hay(d, 'cajas') + hay(d, 'moviles') > 0, ajeno: ['trampolines', 'ventiladores', 'portales'] }
+  rosquilla: { tiene: d => hay(d, 'impulsos') > 0 && hay(d, 'cajas') + hay(d, 'moviles') > 0, ajeno: ['trampolines', 'ventiladores', 'portales'] },
+  jardin: { tiene: d => hay(d, 'muros') > 2, ajeno: ['portales'] }
 };
 for (const c of CANCHAS) if (CARACTER[c.id] && (!solo || c.id === solo)) for (const [i, d] of c.hoyos.entries()) { const k = CARACTER[c.id]; if (!k.tiene(d)) raro.push(`${c.id} ${i + 1} no tiene su pieza`); for (const a of k.ajeno) if (hay(d, a)) raro.push(`${c.id} ${i + 1} usa ${a}`); }
 console.log(`${raro.length ? '✗' : '✓'} carácter: cada cancha tiene su pieza en los seis hoyos y no usa las de las otras${raro.length ? ': ' + raro.join('; ') : ''}`); process.exitCode = mal.length || raro.length ? 1 : 0;

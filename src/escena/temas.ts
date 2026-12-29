@@ -34,6 +34,7 @@ export const TEMAS: Record<string, Tema> = {
   ventolera: { estrellas: true, difuso: .75, piso: '#4c9d5e', pared: '#4585c4', obst: '#ec9447', bandera: '#ffe23a', mec: ['#ff4b3a', '#ffe23a'], cielo: ['#0c0a1c', '#2b2048'], mono: ['#a3bd8f', '#a9aebd', '#6b4cb0'], bicho: ['#ff6f91', '#ffe23a', '#5fe0ff'], sol: '#f4f2ff', fuerzaSol: 2.26, ambiente: 0.65, reflejo: 0.25, ui: { barra: '#0b5fae', barra2: '#083f78', acento: '#8dff5a', borde: '#8dff5a' } },
   neon: { difuso: .75, piso: '#25232f', pared: '#5f50a8', obst: '#ec6a4c', bandera: '#ffdf5a', mec: ['#ff4a35', '#e4e7f0'], cielo: ['#5fb3a3', '#3b8f84'], mono: ['#dd735d', '#b4b9c8', '#54459c'], bicho: ['#ff7a3d', '#ffffff', '#7a4dff'], sol: '#f1ecff', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.34, oscuro: true, ui: { barra: '#33207f', barra2: '#231459', acento: '#ff7a5c', borde: '#ff7a5c' } },
   puertas: { piso: '#e8c99c', pared: '#36908a', obst: '#ec7f5a', bandera: '#ff5a3c', mec: ['#ff5a3c', '#e8e4da'], cielo: ['#cbc0e4', '#a698cb'], mono: ['#dd8963', '#cdc1a8', '#33837d'], bicho: ['#ffcf3f', '#ff5a7a', '#2f49d8'], sol: '#fff4e4', fuerzaSol: 2.26, ambiente: 0.68, reflejo: 0.31, ui: { barra: '#0c6f6a', barra2: '#084d4a', acento: '#ffc766', borde: '#ffc766' } },
+  jardin: { piso: '#a99fcb', pared: '#4b9a6c', obst: '#e58f5c', bandera: '#ff5a78', mec: ['#ff5a78', '#fff0c2'], cielo: ['#d9e4dc', '#b3c9bd'], mono: ['#6fae7f', '#cfc8de', '#d98aa0'], bicho: ['#ff8fb0', '#ffe27a', '#3fae7c'], sol: '#fffaf0', fuerzaSol: 2.3, ambiente: 0.72, reflejo: 0.28, fondo: ['arbol', 'pino', 'ligustro', 'flores'], ui: { barra: '#2c7a55', barra2: '#1d573c', acento: '#ffd76b', borde: '#ffd76b' } },
   rosquilla: { piso: '#8d93b8', pared: '#ffd21f', obst: '#ff7fb6', bandera: '#ff4f9a', mec: ['#ff4f9a', '#ffffff'], cielo: ['#5fb8f5', '#bfe6ff'], mono: ['#8fd04e', '#ff9cc8', '#a884e0'], bicho: ['#ff7fb6', '#ffffff', '#8a5be0'], sol: '#ffffff', fuerzaSol: 2.5, ambiente: .62, reflejo: .2, tinta: '#1a1226', fondo: ['casa', 'casa', 'arbol', 'pino'], ui: { barra: '#3f78d8', barra2: '#28529e', acento: '#ffd21f', borde: '#ffd21f' } },
   bahia: { piso: '#5fcf3a', pared: '#8fdcf5', obst: '#ff9f2a', bandera: '#1b9be6', mec: ['#ff8a1f', '#ffffff'], cielo: ['#1b7fe0', '#a9e2ff'], mono: ['#8fdcf8', '#ffffff', '#7ddf2c'], bicho: ['#ff9f2a', '#ffffff', '#27b9f0'], sol: '#fff8e6', fuerzaSol: 2.5, ambiente: .75, reflejo: .5, aero: true, ui: { barra: '#1583cf', barra2: '#0b5c9c', acento: '#8be32a', borde: '#8be32a' } }
 };
@@ -44,7 +45,8 @@ const PLENO: Record<string, Partial<Tema>> = {
   salto: { piso: '#0fc3cc', pared: '#ff9fd0', obst: '#6b4be0', cielo: ['#e3e9ee', '#ccd7df'], mono: ['#38cdb8', '#d7dce4', '#ff8cc6'] },
   ventolera: { piso: '#2fa84f', pared: '#1a8df0', obst: '#ff8a1f', cielo: ['#05030c', '#2b1052'], mono: ['#b4dc92', '#cfd1da', '#6a35d0'] },
   neon: { piso: '#17151f', pared: '#5a3cc4', obst: '#ff5530', cielo: ['#14e0b0', '#02b48c'], mono: ['#ff5a40', '#d2d4de', '#4a2fb0'] },
-  puertas: { piso: '#f2c78a', pared: '#0f9c94', obst: '#ff6a3d', cielo: ['#d9c8ff', '#a98cf0'], mono: ['#ff7a45', '#e2d5ba', '#0d847d'] }
+  puertas: { piso: '#f2c78a', pared: '#0f9c94', obst: '#ff6a3d', cielo: ['#d9c8ff', '#a98cf0'], mono: ['#ff7a45', '#e2d5ba', '#0d847d'] },
+  jardin: { piso: '#b39cf0', pared: '#25a862', obst: '#ff8a4a', cielo: ['#e6f3e6', '#c2e0cc'], mono: ['#4fbf74', '#ddd6ee', '#ff8fb0'] }
 };
 export const temaMenu = (id: string, t: Tema): Tema => PLENO[id] ? { ...t, ...PLENO[id], pleno: true } : t;
 export const COLOR_PORTAL = ['#ff3fa0', '#ffb300', '#35e06a', '#38a6ff'];
