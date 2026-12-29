@@ -47,6 +47,10 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 | Ocultar la interfaz | Botón del ojo | H |
 | Tabla de puntajes | Copa de la tarjeta | T |
 
+## Lo que pasa alrededor
+
+Durante la partida el día avanza de hoyo en hoyo (amanecer, día, tarde y noche, y una vez más si un hoyo dura más de 55 segundos). Cada momento tiene su luz y sus sonidos: pájaros a la mañana, chicharras a la tarde, grillos y alguna lechuza a la noche, siempre bajitos y con el volumen **Mundo**. En línea es la misma hora para todos. Cada tanto cruza el cielo alguna de las sorpresas del menú (globos, avioneta, ovni, ballena, luna, estrellas fugaces, fuegos artificiales, luciérnagas): buscan el pedazo de cielo libre que se ve y pasan siempre por detrás del hoyo, nunca por delante. La Bahía Burbuja queda como está, y los mapas del creador usan la hora y las sorpresas que eligió su autor.
+
 ## Menú
 
 El menú se sortea cada vez que se abre: cancha (clásicas, especiales y tus mapas del creador que ya se puedan jugar, sin repetir hasta que salieron todas), hoyo, pelotas, poderes, hora del día y movimiento de la cámara. Mientras los bots juegan de fondo pasan cosas al azar (globos, un ovni, una avioneta, tormentas, nieve, fuegos artificiales y varias más) sin repetirse hasta que salieron todas. Arrastrar gira la cámara y muchas cosas se pueden tocar. Hay 12 secretos; cuando aparece el primero se suma un botón con la lista y las pistas. Con "reducir movimiento" activado en el sistema, el menú queda tranquilo.
@@ -122,7 +126,8 @@ Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lug
 | `src/oficiales/`, `herramientas/oficial.ts` | Las canchas que nacieron en el creador y la herramienta que las convierte |
 | `src/menu.ts` | El director del menú: sorteo, cámara, frases y secretos |
 | `src/escena/logo.ts` | El nombre en 3D, hecho con las mismas torres de la cancha |
-| `src/escena/fenomenos.ts` | Lo que pasa en el cielo del menú |
+| `src/escena/fenomenos.ts` | Lo que pasa en el cielo del menú y, bien lejos, en las partidas |
+| `src/alrededor.ts` | El paso del día y las sorpresas durante la partida |
 | `src/escena/campo.ts` | Los hoyos de una cancha en una sola escena, con mecanismos instanciados |
 | `src/escena/adornos.ts` | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos |
 | `src/escena/tinta.ts` | El contorno negro de las canchas con estilo de dibujito |

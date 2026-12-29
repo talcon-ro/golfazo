@@ -26,6 +26,7 @@ import { brillo, sinACES, soltar } from './util';
 export interface VistaBola { i: number; color: number; p: V3; v: V3; w: V3; r: number; visible: boolean; rueda: boolean; cae: boolean; ef: Efectos; propia: boolean; repele: boolean; gas: boolean; /** trabada en la boca del hoyo: de 1 a 0, lo que le queda */ traba?: number; /** pelota de otro deporte (pelotas.ts) */ piel?: number }
 interface Bolita { g: THREE.Group; m: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; miel: THREE.Mesh; iman: THREE.Mesh; escudo: THREE.Mesh; esc: number; r: number; soplo: number }
 export type Calidad = 'auto' | 'maxima' | 'alta' | 'baja';
+import type { Momento } from '../audio';
 export type Clima = 'dia' | 'noche' | 'tarde' | 'nublado';
 interface Aire { a: THREE.Color; b: THREE.Color; sol: THREE.Color; hc: THREE.Color; f: number; h: number; r: number; e: number }
 const EXPO = 1.12;
@@ -100,12 +101,21 @@ export class Escena {
   /* ---- hora del día y clima del menú. 'dia' es siempre el aspecto normal de la cancha ---- */
   private base!: Aire; private aire!: Aire; private meta!: Aire; climaActual: Clima = 'dia';
   clima(c: Clima, ya = false) {
-    const b = this.base; if (!b) return; if (this.horaFija) c = 'dia'; this.climaActual = c; const k = (a: string, d: string, sol: string, f: number, h: number, r: number, e: number): Aire => ({ a: this.tono(a), b: this.tono(d), sol: new THREE.Color(sol), hc: new THREE.Color(a).lerp(new THREE.Color('#ffffff'), .55), f: b.f * f, h: b.h * h, r: b.r * r, e });
+    const b = this.base; if (!b) return; if (this.horaFija) c = 'dia'; this.climaActual = c; this.momentoActual = null; this.vel = 1.1; const k = (a: string, d: string, sol: string, f: number, h: number, r: number, e: number): Aire => ({ a: this.tono(a), b: this.tono(d), sol: new THREE.Color(sol), hc: new THREE.Color(a).lerp(new THREE.Color('#ffffff'), .55), f: b.f * f, h: b.h * h, r: b.r * r, e });
     if (c === 'noche') this.meta = b.e ? k('#7ccfff', '#ffd0b4', '#fff0d8', 1.02, 1.05, 1, 0) : k('#0a0826', '#1d1857', '#b9c8ff', .5, .85, .55, 1);   // en Ventolera siempre es de noche: ahí amanece
     else if (c === 'tarde') this.meta = this.tema.tinta ? k('#ffd9a3', '#f4b4a4', '#ffd2a0', .98, .95, .9, 0) : k('#ffc27a', '#f07f8f', '#ffb070', .98, .9, .9, 0); /* en el dibujito el cielo se ve tal cual: un rosa más suave */ else if (c === 'nublado') this.meta = k('#76839c', '#8c99b2', '#cfdcf5', .55, 1.05, .8, 0); else this.meta = b;
     if (ya || !this.aire) this.aire = { ...this.meta, a: this.meta.a.clone(), b: this.meta.b.clone(), sol: this.meta.sol.clone(), hc: this.meta.hc.clone() }; this.airear(ya ? 1 : 0);
   }
   /** En la Bahía Burbuja siempre es de día y no pasa nada en el cielo; un mapa del creador con ese estilo sí elige su hora */ horaFija = false;
+  /** Momento del día en una partida: colores más suaves que los del menú y un cambio lento (en seg segundos), para que se pueda jugar igual. En el momento propio de la cancha se ve como siempre */
+  momento(q: Momento, seg: number) {
+    const b = this.base, noche = b.e === 1; if (this.horaFija) return; this.climaActual = 'dia'; this.momentoActual = q; this.vel = 3 / Math.max(.1, seg); const k = (a: string, d: string, sol: string, f: number, h: number, r: number, e: number): Aire => ({ a: this.tono(a), b: this.tono(d), sol: new THREE.Color(sol), hc: new THREE.Color(a).lerp(new THREE.Color('#ffffff'), .6), f: b.f * f, h: b.h * h, r: b.r * r, e });
+    this.meta = q === (noche ? 'noche' : 'dia') ? b : q === 'amanecer' ? k('#cbd6ea', '#e9cfc4', '#ffe6cf', .94, 1, .95, 0) : q === 'dia' ? k('#a3cbe0', '#cddadd', '#fff6ea', 1.02, 1.05, 1, 0) : q === 'tarde' ? k('#e9cdb4', '#d6a9a2', '#ffdcbc', .93, .97, .92, 0) : k('#191a42', '#2c2d63', '#cdd8ff', .66, 1, .7, 1);
+    // si el piso ya es naranja o rojo, el amanecer y la tarde van más suaves: todo cálido junto cansa la vista
+    if (q === 'tarde' || q === 'amanecer') { const p = new THREE.Color(this.tema.piso).getHSL({ h: 0, s: 0, l: 0 }); if ((p.h < .12 || p.h > .95) && p.s > .25) { this.meta.a.lerp(b.a, .35); this.meta.b.lerp(b.b, .4); this.meta.sol.lerp(b.sol, .5); } }
+    if (!seg) { const m = this.meta; this.aire = { ...m, a: m.a.clone(), b: m.b.clone(), sol: m.sol.clone(), hc: m.hc.clone() }; this.airear(1); }
+  }
+  momentoActual: Momento | null = null; private vel = 1.1;
   get siempreNoche() { return this.base?.e === 1; }
   private airear(k: number) {
     const x = this.aire, m = this.meta; if (!x) return; x.a.lerp(m.a, k); x.b.lerp(m.b, k); x.sol.lerp(m.sol, k); x.hc.lerp(m.hc, k); for (const q of ['f', 'h', 'r', 'e'] as const) x[q] += (m[q] - x[q]) * k;
@@ -115,7 +125,7 @@ export class Escena {
   retro(si: boolean) { this.pixel = si; this.r.domElement.style.imageRendering = si ? 'pixelated' : ''; this.tamano(); }
   private pixel = false; private luces = '';
   /** Deja la escena lista para jugar: sin fenómenos ni cambios de clima */
-  serio() { this.fen.cortar(); this.logo?.salir(); if (this.climaActual !== 'dia') this.clima('dia', true); if (this.pixel) this.retro(false); }
+  serio() { this.fen.cortar(); this.logo?.salir(); if (this.climaActual !== 'dia' || this.momentoActual) this.clima('dia', true); if (this.pixel) this.retro(false); }
 
   conLogo(): Logo3D { if (this.logo) return this.logo; const l = this.logo = new Logo3D(), q = this.pLogo = new RenderPass(l.s, l.cam); q.clear = false; q.clearDepth = true; q.enabled = false; this.comp.insertPass(q, 2); l.tema(this.tema, this.ent?.texture ?? null); return l; }
   /** Apunta el sol y su sombra a una zona de radio R */
@@ -196,6 +206,9 @@ export class Escena {
 
   confeti(p: V3, n = 90) { const col = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff']; this.part.emitir(n, { p: { x: p.x, y: p.y + .3, z: p.z }, col, vel: this.cam.picado ? 4.6 : 3.6, sube: this.cam.picado ? 5 : 8.5, vida: 2.3, g: 6, tam: .2, luz: 1.15, papel: true }); this.part.emitir(n / 4 | 0, { p: { x: p.x, y: p.y + .2, z: p.z }, col, vel: 2.4, sube: 6, vida: .9, g: 9, tam: .1, luz: 2.4 }); this.serp.apurar(); }
 
+  /** Prepara en la placa de video los materiales de algo que todavía no se ve, sin frenar el juego */
+  preparar(g: THREE.Object3D): Promise<unknown> { this.r.setRenderTarget(this.comp.readBuffer); const l = this.r.extensions.has('KHR_parallel_shader_compile') ? this.r.compileAsync(g, this.cam.c, this.s) : (this.r.compile(g, this.cam.c, this.s), new Promise(o => setTimeout(o, 60))); this.r.setRenderTarget(null); return l; }
+
   /** Convierte un punto del mundo a píxeles; z > 1 = detrás de la cámara */
   /** Rayo que sale de un punto de la pantalla */
   rayo(x: number, y: number): { o: V3; d: V3 } { const c = this.cam.c, d = new THREE.Vector3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, .5).unproject(c).sub(c.position).normalize(), o = c.position; return { o: { x: o.x, y: o.y, z: o.z }, d: { x: d.x, y: d.y, z: d.z } }; }
@@ -213,7 +226,7 @@ export class Escena {
 
   dibujar(dt: number, foco: V3, rapida: boolean, tHoyo: number, bloques: { vuelve: number }[], cerca: number[]) {
     this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.maximo.enfocar(900, 2000); this.podio.actualizar(dt, this.reloj, this.salva); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa, dt); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
-    if (this.meta !== this.base || this.aire.f !== this.base.f) this.airear(Math.min(1, dt * 1.1)); this.fen.actualizar(dt);
+    if (this.meta !== this.base || this.aire.f !== this.base.f) this.airear(Math.min(1, dt * this.vel)); this.fen.actualizar(dt);
     const o = this.campo.off(this.campo.act); this.cam.actualizar(dt, foco, rapida); this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position); const R = this.campo.raiz.position, oj = this.cam.c.position; this.pub.actualizar(dt, this.reloj, { x: foco.x + o.x, y: foco.y + o.y, z: foco.z + o.z }, { x: oj.x - R.x, y: oj.y - R.y, z: oj.z - R.z }); this.serp.actualizar(dt, this.reloj); this.serp.g.position.y += ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5); this.pub.baja = this.serp.g.position.y;   // en la vista aérea baja, para no tapar la cancha
     this.part.actualizar(dt); this.corazones.yaw = Math.atan2(this.cam.c.position.x - foco.x, this.cam.c.position.z - foco.z); this.corazones.actualizar(dt); this.cielo.position.copy(this.cam.c.position);
     for (const g of this.puestos.values()) if (g.userData.luz) (g.userData.luz as THREE.Object3D).rotation.y = this.reloj * 1.2;

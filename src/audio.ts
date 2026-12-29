@@ -116,6 +116,47 @@ function sonarAero(s: Sfx, k: number): boolean {
 /** Las letras del nombre suenan como un piano */
 export function nota(i: number) { if (!ac) return; sale = fx; const f = [392, 440, 523.25, 587.33, 659.25, 783.99, 1046.5][i % 7]; tono(f, f, .42, .3, 'triangle'); tono(f * 2, f * 2, .16, .1, 'sine'); }
 
+/* --- sonidos de cada momento del día, muy bajitos, detrás del juego y con silencios en el medio para que no cansen. Van con el volumen del mundo --- */
+export type Momento = 'amanecer' | 'dia' | 'tarde' | 'noche'; type Ambiente = Momento | 'nublado';
+let hora: Ambiente | null = null, medioAmb: GainNode | null = null; const turnos = new Map<string, number>();
+/** Qué se escucha alrededor. null: nada */
+export function sonidoHora(h: Ambiente | null) { if (h !== hora) turnos.clear(); hora = h; }
+/** Una ráfaga suave: crece y se apaga sola */
+function brisa(f: number, dur: number, vol: number, pan: number, dst: AudioNode) {
+  const t = ac!.currentTime, s = ac!.createBufferSource(), b = ac!.createBiquadFilter(), g = ac!.createGain(), p = ac!.createStereoPanner(); s.buffer = ruido; s.loop = true; b.type = 'lowpass'; b.Q.value = .5; b.frequency.setValueAtTime(f * .6, t); b.frequency.linearRampToValueAtTime(f, t + dur * .45); b.frequency.linearRampToValueAtTime(f * .5, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .45); g.gain.linearRampToValueAtTime(0, t + dur); p.pan.setValueAtTime(-pan, t); p.pan.linearRampToValueAtTime(pan, t + dur); s.connect(b).connect(g).connect(p).connect(dst); s.start(t, Math.random()); s.stop(t + dur + .05);
+}
+/** Un lugar en el espacio para un bicho: de un lado y a lo lejos */
+function lugar(lejos = 1): AudioNode { const p = ac!.createStereoPanner(), g = ac!.createGain(); p.pan.value = Math.random() * 1.5 - .75; g.gain.value = lejos; g.connect(p).connect(medioAmb!); setTimeout(() => { g.disconnect(); p.disconnect(); }, 9000); return g; }
+/** Pajarito: dos a cinco silbidos cortos. Cada llamada inventa su frase */
+function pajaro(vol: number) {
+  const d = lugar(.6 + Math.random() * .4), f = 2100 + Math.random() * 1300, n = 2 + Math.random() * 4 | 0, sube = Math.random() < .5, paso = .11 + Math.random() * .09; let t = 0;
+  for (let i = 0; i < n; i++) { const g = f * (1 + (Math.random() - .5) * .22), a = sube ? .82 : 1.16; tono(g * a, g, .07 + Math.random() * .05, vol, 'sine', t, d, .014); if (Math.random() < .3) tono(g, g * 1.12, .05, vol * .7, 'sine', t + .06, d, .01); t += paso; }
+}
+/** Grillo: tandas de cric-cric parejos */
+function grillo(vol: number) { const d = lugar(.5 + Math.random() * .5), f = 3700 + Math.random() * 500, n = 3 + Math.random() * 5 | 0; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) tono(f, f * .985, .032, vol, 'sine', i * .52 + k * .046, d, .01); }
+function lechuza(vol: number) { const d = lugar(.7), f = 330 + Math.random() * 50; [[0, .2], [.34, .16], [.56, .55]].forEach(([t, l]) => { tono(f * 1.05, f * .93, l + .12, vol, 'sine', t, d, .06); tono(f * 2.1, f * 1.86, l, vol * .12, 'sine', t, d, .06); }); }
+function rana(vol: number) { const d = lugar(.8), f = 170 + Math.random() * 60; for (let i = 0; i < 2; i++) for (let k = 0; k < 5; k++) tono(f * (1 + k * .05), f * (1.06 + k * .05), .035, vol, 'triangle', i * .42 + k * .032, d, .008); }
+/** Chicharras del atardecer: un zumbido fino que sube y se va, nunca de corrido */
+function chicharras(vol: number) {
+  const t = ac!.currentTime, dur = 3.4 + Math.random() * 1.8, s = ac!.createBufferSource(), b = ac!.createBiquadFilter(), v = ac!.createGain(), o = ac!.createOscillator(), h = ac!.createGain(), g = ac!.createGain(); s.buffer = ruido; s.loop = true; b.type = 'bandpass'; b.frequency.value = 3300 + Math.random() * 500; b.Q.value = 9; o.frequency.value = 23; h.gain.value = .45; v.gain.value = .55; o.connect(h).connect(v.gain);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .5); g.gain.linearRampToValueAtTime(0, t + dur); s.connect(b).connect(v).connect(g).connect(lugar(.8)); s.start(t, Math.random()); o.start(t); s.stop(t + dur + .05); o.stop(t + dur + .05);
+}
+const aire = (f: number, vol: number) => () => brisa(f, 4 + Math.random() * 3, vol, Math.random() * 1.2 - .6, medioAmb!);
+/** Qué suena en cada momento: cada cuántos segundos (de, a) y cómo */
+const AMBIENTE: Record<Ambiente, [string, number, number, () => void][]> = {
+  amanecer: [['aire', 9, 15, aire(520, .1)], ['pájaro', 1.6, 4.5, () => pajaro(.11)], ['otro', 4, 9, () => pajaro(.07)]],
+  dia: [['aire', 9, 16, aire(620, .11)], ['pájaro', 5, 12, () => pajaro(.09)]],
+  tarde: [['aire', 9, 15, aire(460, .11)], ['chicharras', 9, 16, () => chicharras(.12)], ['pájaro', 10, 20, () => pajaro(.06)]],
+  noche: [['aire', 12, 20, aire(330, .11)], ['grillo', 3.5, 7, () => grillo(.045)], ['otro', 6, 12, () => grillo(.03)], ['lechuza', 22, 40, () => lechuza(.12)], ['rana', 15, 30, () => rana(.07)]],
+  nublado: [['aire', 4, 7, aire(430, .19)], ['otro', 9, 15, aire(760, .09)]]
+};
+/** Se llama en cada cuadro de la partida */
+export function ambiente() {
+  if (!ac || ac.state !== 'running' || !hora || G.vMun <= 0) return; if (!medioAmb) { medioAmb = ac.createGain(); medioAmb.gain.value = 1; medioAmb.connect(fx); } const t = ac.currentTime;
+  for (const [k, a, b, f] of AMBIENTE[hora]) { const s = turnos.get(k); if (s === undefined) { turnos.set(k, t + .6 + Math.random() * a); continue; } if (t < s) continue; turnos.set(k, t + a + Math.random() * (b - a)); f(); }
+}
+
 /* --- música: marimba generativa, distinta en cada cancha --- */
 let sig = 0, pasoM = 0, tema = 0, frase: number[] = [];
 const ESC = [0, 2, 4, 7, 9, 12, 14, 16], ACO = [[0, 7], [9, 4], [5, 9], [7, 2]];

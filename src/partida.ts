@@ -61,7 +61,7 @@ export interface Jugador extends Ficha {
 }
 export interface PedidoPlan { cancha: CanchaElegida; hoyo: number; bola: Bola; mods: Mods; entorno: Entorno; error: { ang: number; fuerza: number }; visto: V3[] }
 /** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas.ts) */
-export interface CanchaElegida { i: number; espejo: boolean; pel?: number; /** un mapa hecho con el creador: reemplaza a la cancha i */ m?: Mapa }
+export interface CanchaElegida { i: number; espejo: boolean; pel?: number; /** con qué momento del día arranca: igual para todos los que juegan en línea */ hora?: number; /** un mapa hecho con el creador: reemplaza a la cancha i */ m?: Mapa }
 export interface Config { modo: 'casual' | 'torneo'; canchas: CanchaElegida[]; jugadores: Ficha[]; turnos: boolean; demo?: boolean; /** se está probando un mapa: al embocar vuelve al creador */ prueba?: boolean; }
 /** Dónde se apoya una pelota quieta, y el portal que la trajo */
 interface Lugar { p: V3; portal: number }
