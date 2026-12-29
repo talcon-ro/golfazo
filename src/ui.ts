@@ -121,7 +121,7 @@ export function rotulosPodio(l: { j: Jugador; total: number; puesto: number; x: 
    Está armado con piezas de la cancha: el marcador es un tramo de torre que flota, los números van en
    cubos como los de los "?", el hoyo en su bandera, y las esquinas de abajo son torres que suben del vacío. */
 export interface AccionesHud { camara(): void; centrar(): void; ojo(): void; tabla(): void; ajustes(): void; usar(k: number, de?: number): void; seguir(): void; apurar(): void; cancelar(): void; jugadores(si: boolean): void }
-export interface Rotulo { i: number; j: Jugador; x: number; y: number; fx: Efecto[]; blanco: boolean; mira?: boolean }
+export interface Rotulo { i: number; j: Jugador; x: number; y: number; fx: Efecto[]; /** cuánto se ve el nombre, de 0 a 1 */ nombre: number; blanco: boolean; mira?: boolean }
 /** El poder que se está ubicando en la cancha */
 export interface EnUso { j: number; id: IdPoder }
 const BANDERA = '<svg viewBox="0 0 56 48" aria-hidden="true"><path class="as" d="M4 2.500a2.500 2.500 0 0 1 5 0V48H4z"/><path class="pa" d="M8 4h44l-9.500 14.500L52 33H8z"/><circle cx="25" cy="18.500" r="11.500"/></svg>';
@@ -186,9 +186,9 @@ export class Hud {
     g.hidden = false; if (b) { const r = b.getBoundingClientRect(), w = g.getBoundingClientRect(); g.style.setProperty('--fx', `${Math.max(18, Math.min(w.width - 18, w.right - r.left - r.width / 2)).toFixed(0)}px`); }
   }
   pista(h: string, botones: ('seguir' | 'cancelar' | 'apurar')[] = []) { const n = this.q.get('pista')!, T = { seguir: 'Ver otro', cancelar: 'Cancelar<kbd>Esc</kbd>', apurar: 'Adelantar' }; n.hidden = !h; if (this.html('pista', h ? `<span>${h}</span>${botones.map(b => `<button>${T[b]}</button>`).join('')}` : '')) n.querySelectorAll('button').forEach((b, i) => b.onclick = () => this.ac[botones[i]]()); }
-  /** Cara, nombre y efectos arriba de cada pelota */
+  /** Arriba de cada pelota: sus efectos, la cara si se la puede elegir y, al empezar la partida, el nombre por un momento */
   rotulos(l: Rotulo[]) {
-    const vistos = new Set<number>(); for (const r of l) { vistos.add(r.i); let n = this.rot.get(r.i); if (!n) { n = el(`<div class="rot" data-i="${r.i}"><span class="fxs"></span>${cara(r.j.color, r.j.i)}<b>${txt(r.j.nombre)}</b></div>`); this.rot.set(r.i, n); $('#rotulos').append(n); } const k = r.fx.join(); if (n.dataset.fx !== k) { n.dataset.fx = k; n.firstElementChild!.innerHTML = r.fx.map(f => `<i style="--c:${colorDe(f)}">${f === 'super' ? 'XL' : f === 'fun' ? 'XS' : PODERES[f].icono}</i>`).join(''); } n.classList.toggle('blanco', r.blanco); n.classList.toggle('mira', !!r.mira); n.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px) translate(-50%,-100%)`; }
+    const vistos = new Set<number>(); for (const r of l) { vistos.add(r.i); let n = this.rot.get(r.i); if (!n) { n = el(`<div class="rot" data-i="${r.i}"><span class="fxs"></span>${cara(r.j.color, r.j.i)}<b>${txt(r.j.nombre)}</b></div>`); this.rot.set(r.i, n); $('#rotulos').append(n); } const k = r.fx.join(); if (n.dataset.fx !== k) { n.dataset.fx = k; n.firstElementChild!.innerHTML = r.fx.map(f => `<i style="--c:${colorDe(f)}">${f === 'super' ? 'XL' : f === 'fun' ? 'XS' : PODERES[f].icono}</i>`).join(''); } n.classList.toggle('nom', r.nombre > 0); n.style.setProperty('--nom', r.nombre.toFixed(2)); n.classList.toggle('blanco', r.blanco); n.classList.toggle('mira', !!r.mira); n.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px) translate(-50%,-100%)`; }
     for (const [i, n] of this.rot) if (!vistos.has(i)) { n.remove(); this.rot.delete(i); }
   }
 }

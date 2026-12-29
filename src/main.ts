@@ -72,8 +72,11 @@ const menu = new Menu({ esc, partida: () => p, pref, guardar, centro: centroCanc
 /* ---------- partida ---------- */
 function comenzar(cfg: Config, foto?: Foto, desde = 0) {
   demo = !!cfg.demo; luego = null; apunte = tecla = null; terminarColocar(); p = new Partida(cfg, alAviso, pedirPlan); p.anfitrion = !!red?.anfitrion; if (!demo) { anterior = cfg; pantalla(null); cerrarModal(); hud.ver(true); }
-  if (!demo) esc.serio(); if (foto) p.desdeFoto(foto); else p.iniciarHoyo(0, demo ? hoyoDemo : desde); vuelta(!!cfg.prueba);
+  if (!demo) esc.serio(); if (foto) p.desdeFoto(foto); else p.iniciarHoyo(0, demo ? hoyoDemo : desde); vuelta(!!cfg.prueba); nombrados.clear(); estreno = `${p.iC}/${p.iH}`;
 }
+/** El nombre va sobre la pelota una sola vez: unos segundos, la primera vez que se la ve en el primer hoyo de la partida */
+const T_NOMBRE = 4, nombrados = new Map<number, number>(); let estreno = '';
+function nombre(b: Jugador, dt: number) { const t = nombrados.get(b.i) ?? 0; if (t >= T_NOMBRE || `${p.iC}/${p.iH}` !== estreno || esc.cam.enIntro) return 0; nombrados.set(b.i, t + dt); return Math.min(1, t * 5 + .01, (T_NOMBRE - t) * 2.5); }
 const mezclar = <T>(l: T[]) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [q[i], q[k]] = [q[k], q[i]]; } return q; };
 /** Una cancha para jugar. Cada tanto viene con las pelotas de otros deportes; nunca dos mapas seguidos */
 const elegida = (i: number, espejo = false, m?: Mapa): CanchaElegida => { const pel = params.has('prueba') ? (params.has('pelotas') ? +params.get('pelotas')! || 1 : undefined) : sorteo(); return { i, espejo, ...(m ? { m } : {}), ...(pel === undefined ? {} : { pel }) }; };
@@ -456,7 +459,7 @@ function dibujar(dt: number) {
   if (!demo) {
     hud.actualizar(p, j, esc.cam.modo, coloca && { j: coloca.j.i, id: coloca.id }); coloca?.pintar?.(); const tactil = matchMedia('(hover:none)').matches;
     if (coloca) hud.pista(pideRival() ? (coloca.id === 'swap' && !blancos().length ? 'Esperá a que alguna pelota rival quede quieta' : `Tocá la pelota de un rival o elegilo en la lista`) : coloca.p && coloca.mal ? coloca.mal : coloca.id === 'wind' ? (coloca.fijo ? (coloca.lejos ? 'Soltá para que sople hacia ahí' : 'Ahora arrastrá hacia dónde sopla') : tactil ? 'Tocá dónde nace la ráfaga y arrastrá hacia dónde sopla' : 'Hacé clic donde nace la ráfaga y arrastrá hacia dónde sopla') : `Elegí dónde va ${PODERES[coloca.id].nombre}`, ['cancelar']); else if (ap || p.estado !== 'juego') hud.pista(''); else if (puede && j!.prox.guess) hud.pista('Guess Work: tirás a ciegas'); else if (puede && !pref.visto) hud.pista(tactil ? 'Arrastrá hacia atrás desde cualquier parte y soltá. Con dos dedos girás la cámara' : 'Arrastrá hacia atrás desde cualquier parte y soltá. Con el botón derecho girás la cámara'); else if (!fijo && !p.cfg.turnos && conPoderes().length) hud.pista(`${j?.embocada ? 'Ya embocaste' : 'Terminaste el hoyo'}: podés seguir usando tus poderes`, red ? ['seguir'] : ['seguir', 'apurar']); else if (!p.cfg.turnos && (!act || act.fase === 'listo') && !fijo && seguido && seguido.fase !== 'listo') hud.pista(`Mirando a ${txt(seguido.nombre)}`, ['seguir']); else hud.pista('');
-    const bl = blancos(); hud.rotulos(p.estado === 'finHoyo' ? [] : p.jug.filter(b => seVe(b) && (b !== act || b.prox.super || b.prox.fun || b.tiro.super && b.fase === 'rueda')).map((b): Rotulo & { z: number } => { const v = vs.get(b.i)!, e = efec(b); return { i: b.i, j: b, fx: EFECTOS.filter(k => e[k]), blanco: bl.includes(b), mira: coloca?.mira === b.i, ...esc.aPantalla({ ...v, y: v.y + b.bola.r + .22 }) }; }).filter(b => b.z < 1));
+    const bl = blancos(); hud.rotulos(p.estado === 'finHoyo' ? [] : p.jug.filter(b => seVe(b) && (b !== act || b.prox.super || b.prox.fun || b.tiro.super && b.fase === 'rueda')).map((b): Rotulo & { z: number } => { const v = vs.get(b.i)!, e = efec(b), s = esc.aPantalla({ ...v, y: v.y + b.bola.r + .22 }); return { i: b.i, j: b, fx: EFECTOS.filter(k => e[k]), nombre: b === act || s.z >= 1 || s.x < 0 || s.y < 0 || s.x > innerWidth || s.y > innerHeight ? 0 : nombre(b, dt), blanco: bl.includes(b), mira: coloca?.mira === b.i, ...s }; }).filter(b => b.z < 1 && (b.nombre || b.blanco || b.fx.length)));
   } else hud.rotulos([]);
   musica();
 }
