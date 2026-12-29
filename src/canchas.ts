@@ -1,6 +1,7 @@
 import type { DatosCancha, DatosHoyo, Piso } from './tipos';
 import { hoyo as H } from './trazo';
 import { ESPECIALES } from './especiales';
+import { OFICIALES } from './oficiales/indice';
 
 /* ------------------------------------------------------------------
    Las 6 canchas clásicas (36 hoyos). Las especiales están en especiales.ts. Solo datos: nada de lógica ni de dibujo.
@@ -83,7 +84,7 @@ export const CANCHAS: DatosCancha[] = [
   { id: 'ventolera', nombre: 'Ventolera', lema: 'Ventiladores que te corren el tiro', hoyos: ventolera },
   { id: 'neon', nombre: 'Noche Neón', lema: 'Bloques y aspas en movimiento', hoyos: neon },
   { id: 'puertas', nombre: 'Mil Puertas', lema: 'Portales que cortan camino', hoyos: puertas },
-  ...ESPECIALES
+  ...ESPECIALES, ...OFICIALES
 ];
 /** Las clásicas: son las que aparecen de fondo en el menú */
 export const CLASICAS = CANCHAS.flatMap((c, i) => c.especial ? [] : [i]);

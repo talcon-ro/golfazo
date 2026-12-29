@@ -3,7 +3,8 @@ import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-700.css';
 import '@fontsource/rubik/latin-900.css';
 import { CANCHAS, CLASICAS } from './canchas';
-import { compilar, espejar, suelo, type Mundo } from './mundo';
+import { canchaDe, claveDe, semillaDe, temaDe, type Mapa } from './mapa';
+import { compilar, copaCerca, espejar, suelo, type Mundo } from './mundo';
 import { F, vuelo } from './fisica';
 import { planear, type Plan } from './bot';
 import { ABANICO, Partida, balanceo, RANGO_TELE, T_COPA, nombreGolpe, tresMiras, type Aviso, type AvisoRed, type CanchaElegida, type Config, type Efecto, type Ficha, type Foto, type Jugador, type PedidoPlan } from './partida';
@@ -11,13 +12,16 @@ import { colorDe, IDS, PODERES, type IdPoder } from './poderes';
 import { Escena, type Calidad, type VistaBola } from './escena/escena';
 import { PUNTAS, puntas, type Apunte } from './escena/efectos';
 import { COLOR_PORTAL, COLORES, VIVO } from './escena/temas';
+import type { IdFenomeno } from './escena/fenomenos';
 import { DEPORTES, pielDe, sorteo } from './escena/pelotas';
 import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, temaMusical } from './audio';
 import { I } from './iconos';
 import { $, anuncio, armar, aviso, botonCancha, cara, cerrarModal, comoSeJuega, el, gala, hayModal, hayPantalla, Hud, insignia, libre, manualPoderes, modal, nombreBot, pantalla, rotulosPodio, selector, tablaFinal, tablaPuntos, tiraPremios, tema, txt, ventana, type Armado, type Rotulo } from './ui';
 import { Red, type Mensaje, type Persona } from './red';
 import { Menu } from './menu';
+import { hayMapas } from './guardado';
 import type { V3 } from './tipos';
+import type { Casa, Editor } from './editor/editor';
 
 /* ---------- preferencias ---------- */
 const params = new URLSearchParams(location.search);
@@ -31,15 +35,15 @@ try { esc = new Escena(lienzo); } catch (e) { const { n, cuerpo } = ventana('No 
 esc.ponerCalidad((params.get('calidad') as Calidad) || pref.calidad); ajustarAudio(pref);
 
 /* ---------- bots: piensan en un Worker para no frenar la imagen ---------- */
-let trabajador: Worker | null = null, nPlan = 0; const espera = new Map<number, (p: Plan) => void>();
+let trabajador: Worker | null = null, nPlan = 0, enviada = ''; const espera = new Map<number, (p: Plan) => void>();
 try { trabajador = new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' }); trabajador.onmessage = e => { espera.get(e.data.n)?.(e.data.plan); espera.delete(e.data.n); }; trabajador.onerror = () => { trabajador = null; }; } catch { trabajador = null; }
 const pedirPlan = (q: PedidoPlan) => new Promise<Plan>(ok => {
-  if (trabajador) { const n = ++nPlan; espera.set(n, ok); trabajador.postMessage({ ...q, n }); return; }
-  setTimeout(() => ok(planear(mundos({ i: q.cancha, espejo: q.espejo })[q.hoyo], q.bola, q.mods, q.entorno, q.error)));
+  if (trabajador) { const n = ++nPlan; espera.set(n, ok); const clave = claveDe(q.cancha), { m, ...c } = q.cancha; trabajador.postMessage({ ...q, cancha: m && clave !== enviada ? { ...c, m: { ...m, foto: undefined } } : c, clave, n }); enviada = clave; return; }
+  setTimeout(() => ok(planear(mundos(q.cancha)[q.hoyo], q.bola, q.mods, q.entorno, q.error)));
 });
-/** Los 6 hoyos compilados de una cancha: se ven todos juntos en la escena */
+/** Los hoyos compilados de una cancha: se ven todos juntos en la escena */
 let ultCancha = '', ultMundos: Mundo[] = [];
-const mundos = (c: CanchaElegida) => { const k = `${c.i}/${c.espejo}`; if (k !== ultCancha) { ultMundos = CANCHAS[c.i].hoyos.map(d => compilar(c.espejo ? espejar(d) : d)); ultCancha = k; } return ultMundos; };
+const mundos = (c: CanchaElegida) => { const k = `${claveDe(c)}/${c.espejo}`; if (k !== ultCancha) { ultMundos = canchaDe(c).hoyos.map(d => compilar(c.espejo ? espejar(d) : d, !!c.m)); ultCancha = k; } return ultMundos; };
 
 /* ---------- estado ---------- */
 let p: Partida, demo = true, acum = 0, girado = false, seguido: Jugador | null = null, fijo: { p: V3; t: number } | null = null, gt = 0, ultTic = 0, red: Red | null = null, tPos = 0, luego: (() => void) | null = null, tLuego = 0, anterior: Config | null = null, conRivales = true, apurar = false;
@@ -65,26 +69,26 @@ function centrar() { const j = yo(); esc.cam.cambiar(1); if (j) esc.cam.encarar(
 const menu = new Menu({ esc, partida: () => p, pref, guardar, centro: centroCancha, portada: () => menu.abierta });
 
 /* ---------- partida ---------- */
-function comenzar(cfg: Config, foto?: Foto) {
+function comenzar(cfg: Config, foto?: Foto, desde = 0) {
   demo = !!cfg.demo; luego = null; apunte = tecla = null; terminarColocar(); p = new Partida(cfg, alAviso, pedirPlan); p.anfitrion = !!red?.anfitrion; if (!demo) { anterior = cfg; pantalla(null); cerrarModal(); hud.ver(true); }
-  if (!demo) esc.serio(); if (foto) p.desdeFoto(foto); else p.iniciarHoyo(0, demo ? hoyoDemo : 0);
+  if (!demo) esc.serio(); if (foto) p.desdeFoto(foto); else p.iniciarHoyo(0, demo ? hoyoDemo : desde); vuelta(!!cfg.prueba);
 }
 const mezclar = <T>(l: T[]) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [q[i], q[k]] = [q[k], q[i]]; } return q; };
 /** Una cancha para jugar. Cada tanto viene con las pelotas de otros deportes; nunca dos mapas seguidos */
 let ultPel = false;
-const elegida = (i: number, espejo = false): CanchaElegida => { const pel = params.has('prueba') ? (params.has('pelotas') ? +params.get('pelotas')! || 1 : undefined) : ultPel ? undefined : sorteo(); ultPel = pel !== undefined; return { i, espejo, ...(pel === undefined ? {} : { pel }) }; };
+const elegida = (i: number, espejo = false, m?: Mapa): CanchaElegida => { const pel = params.has('prueba') ? (params.has('pelotas') ? +params.get('pelotas')! || 1 : undefined) : ultPel ? undefined : sorteo(); ultPel = pel !== undefined; return { i, espejo, ...(m ? { m } : {}), ...(pel === undefined ? {} : { pel }) }; };
 /** Pelota que usa cada jugador en este mapa; undefined = la de siempre */
 const piel = (i: number) => { const s = p.cfg.canchas[p.iC].pel; return demo || typeof s !== 'number' ? undefined : pielDe(s, i); };
 /** Casual: la cancha elegida. Torneo: al azar sin repetir; cuando se acaban las canchas, vuelven en espejo. */
-function sortear(modo: 'casual' | 'torneo', cancha: number, cuantas: number): CanchaElegida[] {
-  if (modo === 'casual') return [elegida(cancha)]; const t = CANCHAS.map((_, i) => i), n = t.length, a = mezclar(t).slice(0, Math.min(n, cuantas)).map(i => elegida(i)); return cuantas > n ? [...a, ...mezclar(t.filter(i => i !== a[n - 1].i)).slice(0, cuantas - n).map(i => elegida(i, true))] : a;
+function sortear(modo: 'casual' | 'torneo', cancha: number, cuantas: number, m?: Mapa): CanchaElegida[] {
+  if (modo === 'casual') return [elegida(m ? 0 : cancha, false, m)]; const t = CANCHAS.map((_, i) => i), n = t.length, a = mezclar(t).slice(0, Math.min(n, cuantas)).map(i => elegida(i)); return cuantas > n ? [...a, ...mezclar(t.filter(i => i !== a[n - 1].i)).slice(0, cuantas - n).map(i => elegida(i, true))] : a;
 }
 /** La partida de fondo del menú: cancha, hoyo, pelotas y poderes al azar */
 function menuDemo() {
   const c = params.has('prueba') && params.has('cancha') ? +params.get('cancha')! : mezclar(CLASICAS)[0], col = mezclar(COLORES.map((_, i) => i)).slice(0, 3 + Math.random() * 4 | 0); hoyoDemo = Math.random() * 6 | 0;
   comenzar({ demo: true, modo: 'casual', canchas: [{ i: c, espejo: Math.random() < .3 }], turnos: false, jugadores: col.map(k => ({ nombre: '', color: k, tipo: 'bot' as const })) }); for (const j of p.jug) j.poderes = mezclar(IDS).slice(0, 2);
 }
-let hoyoDemo = 0;
+let hoyoDemo = 0, prox = Infinity;
 
 let focoActual: V3 = { x: 0, y: 0, z: 0 };
 const vol = (q: V3, j?: Jugador) => { if (demo) return 0; if (j && j === yo()) return 1; const f = focoActual; return Math.max(.12, 1 - Math.hypot(q.x - f.x, q.z - f.z) / 22) * .8; };
@@ -97,8 +101,8 @@ function alAviso(a: Aviso) {
   const m = p?.m, mio = 'j' in a && a.j.tipo === 'humano', H = p ? p.iH + 1 : 1, vivo = 'j' in a ? VIVO[a.j.color] : '#ffffff', E = esc.part, piso = (q: V3) => { const h = esc.altura(q.x, q.z); return h === h ? h : q.y; };
   switch (a.a) {
     case 'hoyo': {
-      const c = p.cfg.canchas[p.iC]; tema(c.i); const corre = esc.cargar(mundos(c), p.iH, CANCHAS[c.i].id, `${c.i}/${c.espejo}`, c.i + 1); esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(c.i); previos.clear(); vistas.clear(); remoto.clear(); viajes.clear(); dibujada.clear(); hud.soltar(); fijo = null; seguido = null; girado = false; apurar = false; gt = 0; terminarColocar(); acum = 0;
-      if (demo) { p.empezar(); if (corre) { esc.cam.mudar(m, corre); menu.mudar(corre); } else { esc.cam.nuevoHoyo(m, centroCancha(), false); menu.nueva(); } } else { esc.cam.nuevoHoyo(m, m.salida, true, corre); anuncio(p.datos.nombre, `Hoyo ${H} de 6 · Par ${m.par}`); const pi = p.iH ? undefined : piel(0); if (pi !== undefined) { const h = p.jug.filter(j => j.tipo === 'humano'); aviso(h.length === 1 ? `Se mezclaron los bolsos: hoy te tocó una pelota de ${DEPORTES[piel(h[0].i)!].nombre}` : 'Se mezclaron los bolsos: hoy se juega con pelotas de otros deportes'); } } break;
+      const c = p.cfg.canchas[p.iC]; const ca = p.cancha; tema(temaDe(ca)); const corre = esc.cargar(mundos(c), p.iH, ca, `${claveDe(c)}/${c.espejo}`, semillaDe(c)); prox = ca.clima?.sucesos.length ? 4 + Math.random() * 8 : Infinity; esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(ca.clima?.musica ?? c.i); previos.clear(); vistas.clear(); remoto.clear(); viajes.clear(); dibujada.clear(); hud.soltar(); fijo = null; seguido = null; girado = false; apurar = false; gt = 0; terminarColocar(); acum = 0;
+      if (demo) { p.empezar(); if (corre) { esc.cam.mudar(m, corre); menu.mudar(corre); } else { esc.cam.nuevoHoyo(m, centroCancha(), false); menu.nueva(); } } else { esc.cam.nuevoHoyo(m, m.salida, true, corre); anuncio(p.datos.nombre, `Hoyo ${H} de ${ca.hoyos.length} · Par ${m.par}`); const pi = p.iH ? undefined : piel(0); if (pi !== undefined) { const h = p.jug.filter(j => j.tipo === 'humano'); aviso(h.length === 1 ? `Se mezclaron los bolsos: hoy te tocó una pelota de ${DEPORTES[piel(h[0].i)!].nombre}` : 'Se mezclaron los bolsos: hoy se juega con pelotas de otros deportes'); } } break;
     }
     case 'juego': if (!demo && !p.cfg.turnos) sonar('turno', .7); break;
     case 'turno': hud.soltar(); girado = false; esc.cam.modo = 1; esc.cam.encarar(a.j.bola.p); fijo = null; if (!demo) { anuncio(`Turno de ${a.j.nombre}`, '', color(a.j)); sonar('turno'); } break;
@@ -123,7 +127,7 @@ function alAviso(a: Aviso) {
     case 'rompe': sonar('rompe', vol(a.p)); E.emitir(26, { p: { ...a.p, y: a.p.y + .4 }, col: ['#ffffff', '#ffe23a', esc.tema.mec[0]], vel: 4, sube: 4, vida: .7, tam: .15, luz: 1.4 }); break;
     case 'quieta': if (mio && !girado && !p.cfg.turnos && !a.empujado) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.publico('emocion', 1.8, 1, a.j.bola.p); else if (mio && a.j.golpes > m.par) esc.publico('lamento', 1.7, .6, a.j.bola.p); break;
     case 'embocada': {
-      const g = a.j.golpes, h = m.hoyos[0]; esc.confeti(h, g === 1 ? 150 : g <= m.par ? 70 : 36); esc.estela.salpicar(h, 2.2, esc.pintable, vivo, .8); esc.publico('festejo', g <= m.par ? 4.5 : 2.6, 1, h); if (demo) break; sonar(g === 1 ? 'uno' : 'hoyo', Math.max(.35, vol(h, a.j))); hud.linea(H, `{a} embocó en ${g}`, a.j);
+      const g = a.j.golpes, h = copaCerca(m, a.j.bola.p); esc.confeti(h, g === 1 ? 150 : g <= m.par ? 70 : 36); esc.estela.salpicar(h, 2.2, esc.pintable, vivo, .8); esc.publico('festejo', g <= m.par ? 4.5 : 2.6, 1, h); if (demo) break; sonar(g === 1 ? 'uno' : 'hoyo', Math.max(.35, vol(h, a.j))); hud.linea(H, `{a} embocó en ${g}`, a.j);
       if (mio) { anuncio(nombreGolpe(g, m.par), `${p.cfg.turnos ? a.j.nombre + ' · ' : ''}${g === 1 ? 'Hoyo en uno' : g + ' golpes'}, par ${m.par}`, g <= m.par ? '#ffc83d' : '#fff'); fijo = { p: h, t: 1.9 }; esc.cam.golpe(.4); } break;
     }
     case 'caida': sonar('caida', vol(a.p, a.j)); esc.publico('lamento', 2, mio ? 1 : .4, a.p); if (mio && !demo) aviso(a.pena ? 'Caíste al vacío: +1 golpe' : 'Te tiraron al vacío: volvés sin sumar golpes'); break;
@@ -140,7 +144,7 @@ function alAviso(a: Aviso) {
       const contra = !mio && !!v && v.fase !== 'listo' && (P.clase === 'grupal' || a.otro === v); if (contra) { if (a.id !== 'swap') sonar('malo', .8); esc.cam.golpe(.5); } insignia(a.id, a.j, contra);
       if (a.id === 'steal') hud.linea(H, `{a} le sacó un poder a {b} con {p}`, a.j, a.otro, a.id); else if (a.id === 'swap') { hud.linea(H, '{a} cambió de lugar con {b} con {p}', a.j, a.otro, a.id); if (mio) aviso(`Cambiaste de lugar con ${a.otro?.nombre}`); else if (a.otro?.tipo === 'humano') aviso(`${a.j.nombre} cambió de lugar con vos`); } else hud.linea(H, '{a} activó {p}', a.j, undefined, a.id); if (a.id === 'steal' && a.robado && (mio || a.otro === v)) aviso(mio ? `Le sacaste ${PODERES[a.robado].nombre} a ${a.otro?.nombre}` : `${a.j.nombre} te sacó ${PODERES[a.robado].nombre}`); break;
     }
-    case 'finHoyo': apunte = tecla = null; terminarColocar(); if (demo) programar(2.5, () => { if (p.ultimoHoyo) menuDemo(); else p.siguienteHoyo(); }); else if (p.ultimoHoyo && p.ultimaCancha) programar(2.6, final); else programar(1.9, resultados); break;
+    case 'finHoyo': apunte = tecla = null; terminarColocar(); if (demo) programar(2.5, () => { if (p.ultimoHoyo) menuDemo(); else p.siguienteHoyo(); }); else if (p.cfg.prueba) programar(1.7, finPrueba); else if (p.ultimoHoyo && p.ultimaCancha) programar(2.6, final); else programar(1.9, resultados); break;
   }
 }
 
@@ -228,6 +232,7 @@ lienzo.addEventListener('pointerup', e => {
 }); lienzo.addEventListener('pointercancel', e => { toque = null; suelta(e, false); }); addEventListener('contextmenu', e => { if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault(); });
 lienzo.addEventListener('wheel', e => { e.preventDefault(); if (!demo) esc.cam.acercar(Math.exp(e.deltaY * .0011)); }, { passive: false });
 window.addEventListener('keydown', e => {
+  if (ed?.vivo) { if (e.key === 'Escape' && hayModal()) { e.preventDefault(); cerrarModal(); } return; }
   if (esc.podio && !conTabla && !hayModal() && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (!e.repeat) esc.podio.saltar(); return; }
   if (e.key === 'Escape') { if (hayModal()) cerrarModal(); else if (coloca) terminarColocar(); else if (hud.soltar(true)) { /* se soltó el poder elegido */ } else if (apunte || tecla) apunte = tecla = null; else if (!demo && !esc.podio) ajustes(); return; }
   if (demo && menu.abierta && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) menu.tecla(e.key);
@@ -240,20 +245,36 @@ addEventListener('resize', () => esc.tamano()); addEventListener('blur', () => {
 
 /* ---------- pantallas ---------- */
 function inicio() {
-  red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
+  if (p?.cfg.prueba) { volverAlCreador(); return; } red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
   const op = (v: string, i: string, t: string, sub: string, k: number) => `<button class="b${k ? '' : ' p'}" data-v="${v}" style="--i:${k}">${i}<span>${t}<small>${sub}</small></span></button>`;
   const n = el(`<section class="portada"><h1 class="logo">Golfazo</h1><p class="frase"><span></span></p>
-  <div class="menu">${op('bots', I.bots, 'Contra bots', 'Todos tiran a la vez', 0)}${op('turnos', I.turnos, 'Pasar el turno', 'De 2 a 8 en este equipo', 1)}${op('red', I.red, 'En línea', 'Sala con código para compartir', 2)}${op('solo', I.solo, 'Solitario', 'Vos contra el par', 3)}</div>
+  <div class="menu">${op('bots', I.bots, 'Contra bots', 'Todos tiran a la vez', 0)}${op('turnos', I.turnos, 'Pasar el turno', 'De 2 a 8 en este equipo', 1)}${op('red', I.red, 'En línea', 'Sala con código para compartir', 2)}${op('solo', I.solo, 'Solitario', 'Vos contra el par', 3)}${op('crear', I.lapiz, 'Creador de mapas', 'Armá tus propios hoyos', 4)}</div>
   <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button><button class="b oro" data-v="secretos" hidden></button></div></section>`);
-  const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, ayuda: () => ajustes('ayuda'), ajustes: () => ajustes(), secretos: () => menu.lista() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n); menu.abrir(n);
+  const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, crear: () => creador(), ayuda: () => ajustes('ayuda'), ajustes: () => ajustes(), secretos: () => menu.lista() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n); menu.abrir(n);
 }
-function preparar(t: 'solo' | 'bots' | 'turnos') {
+function preparar(t: 'solo' | 'bots' | 'turnos', mapa?: Mapa) {
   const l: Ficha[] = [{ nombre: pref.nombre || (t === 'turnos' ? 'Jugador 1' : 'Vos'), color: pref.color, tipo: 'humano' }]; if (t === 'bots') for (let i = 0; i < 3; i++) l.push({ nombre: nombreBot(l), color: libre(l), tipo: 'bot' }); if (t === 'turnos') l.push({ nombre: 'Jugador 2', color: libre(l), tipo: 'humano' });
-  const st: Armado = { jugadores: l, modo: 'casual', cancha: p.cfg.canchas[0].i, cuantas: 3 };
+  const st: Armado = { jugadores: l, modo: 'casual', cancha: p.cfg.canchas[0].i, cuantas: 3, ...(mapa ? { mapa } : {}) };
   armar({ solo: 'Solitario', bots: 'Contra bots', turnos: 'Pasar el turno' }[t], st, { min: t === 'solo' ? 1 : 2, soloUno: t === 'solo' }, () => {
     const h = st.jugadores.find(j => j.tipo === 'humano')!; pref.nombre = ['Vos', 'Jugador 1'].includes(h.nombre) ? '' : h.nombre; pref.color = h.color; guardar();
-    comenzar({ modo: st.modo, canchas: sortear(st.modo, st.cancha, st.cuantas), jugadores: st.jugadores.map(j => ({ ...j })), turnos: st.jugadores.filter(j => j.tipo === 'humano').length > 1 });
+    comenzar({ modo: st.modo, canchas: sortear(st.modo, st.cancha, st.cuantas, st.mapa), jugadores: st.jugadores.map(j => ({ ...j })), turnos: st.jugadores.filter(j => j.tipo === 'humano').length > 1 });
   }, inicio);
+}
+/* ---- creador de mapas: se baja recién cuando se abre ---- */
+let ed: Editor | null = null, modEd: Promise<[typeof import('./editor/editor'), typeof import('./editor/hojas')]> | null = null;
+const casa: Casa = { get esc() { return esc; }, salir: () => { ed?.borrar(); ed = null; menuDemo(); inicio(); }, probar: (m, k, bot) => probar(m, k, bot), jugar: m => { ed?.borrar(); ed = null; menuDemo(); preparar('bots', m); } };
+function creador(nuevo = false) {
+  modEd ??= Promise.all([import('./editor/editor'), import('./editor/hojas')]); const espera = setTimeout(() => aviso('Cargando el creador…'), 500); modEd.then(([E, H]) => { clearTimeout(espera); const n = H.biblioteca({ editar: m => { cerrarModal(); pantalla(null); hud.ver(false); esc.serio(); ed?.borrar(); ed = new E.Editor(casa, m); }, jugar: m => { cerrarModal(); preparar('bots', m); }, volver: () => { ed?.borrar(); ed = null; inicio(); } }, nuevo || !hayMapas()); pantalla(n, true); }).catch(e => { clearTimeout(espera); modEd = null; console.warn(e); aviso('No se pudo cargar el creador. Revisá tu conexión y probá de nuevo.'); });
+}
+/** Juega el mapa que se está armando, desde el hoyo que se estaba editando */
+function probar(m: Mapa, k: number, bot: boolean) { luego = null; pantalla(null); comenzar({ prueba: true, modo: 'casual', canchas: [{ i: 0, espejo: false, m }], turnos: false, jugadores: [bot ? { nombre: 'Bot', color: 5, tipo: 'bot' } : { nombre: pref.nombre || 'Vos', color: pref.color, tipo: 'humano' }] }, undefined, Math.min(k, m.hoyos.length - 1)); }
+function volverAlCreador() { luego = null; terminarColocar(); apunte = tecla = null; const k = p.iH; p.cfg.prueba = false; vuelta(false); pantalla(null); hud.ver(false); hud.rotulos([]); $('#anuncio').replaceChildren(); if (!ed) { menuDemo(); inicio(); return; } ed.k = Math.min(k, ed.mapa.hoyos.length - 1); ed.volver(); }
+let bVuelta: HTMLElement | null = null;
+/** Mientras se prueba un mapa hay un botón para volver a editarlo */
+function vuelta(si: boolean) { bVuelta?.remove(); bVuelta = null; if (!si) return; bVuelta = el(`<button class="b p volver-ed">${I.lapiz}<span>Seguir editando</span></button>`); bVuelta.onclick = volverAlCreador; document.body.append(bVuelta); }
+function finPrueba() {
+  const j = p.jug[0], bot = j.tipo === 'bot', { n, cuerpo } = ventana(j.embocada ? nombreGolpe(j.golpes, p.m.par) : (bot ? 'No llegó' : 'No llegaste'), 560), hay = !p.ultimoHoyo, m = p.cfg.canchas[0].m!, k = p.iH; vuelta(false);
+  cuerpo.append(el(`<p class="lema">${txt(p.datos.nombre || `Hoyo ${k + 1}`)}: ${j.embocada ? `${bot ? 'el bot embocó' : 'embocaste'} en ${j.golpes}, par ${p.m.par}` : bot ? 'el bot no encontró cómo embocar. Quizás esté muy difícil.' : 'se acabó el tiempo'}.</p>`)); const f = el('<div class="fila"></div>'), B = (t: string, ic: string, cl: string, g: () => void) => { const b = el(`<button class="b ${cl}">${ic}<span>${t}</span></button>`); b.onclick = g; f.append(b); }; B('Seguir editando', I.lapiz, 'p', volverAlCreador); B('Otra vez', I.turnos, 's', () => probar(m, k, bot)); if (hay) B('Siguiente hoyo', I.bandera, 's', () => probar(m, k + 1, bot)); if (!bot) B('Que lo pruebe un bot', I.bots, 's', () => probar(m, k, true)); else B('Probarlo yo', I.solo, 's', () => probar(m, k, false)); cuerpo.append(f); pantalla(n, true);
 }
 function verTabla() { if (demo) return; const { n, cuerpo } = ventana('Puntajes', 820, cerrarModal); cuerpo.append(tablaPuntos(p, p.estado !== 'finHoyo')); modal(n); }
 
@@ -262,7 +283,7 @@ function ajustes(abre = 'audio') {
   const T: [string, string][] = [['audio', 'Audio'], ['video', 'Video'], ['ayuda', 'Cómo jugar'], ['poderes', 'Poderes']], n = el(`<section class="vent ajus" style="--an:800px" aria-label="Ajustes"><header><div class="pest" role="tablist">${T.map(([k, t]) => `<button role="tab" data-t="${k}">${t}</button>`).join('')}</div><button class="cierra" aria-label="Cerrar">${I.x}</button></header><div class="cuerpo" role="tabpanel"></div></section>`), c = n.querySelector<HTMLElement>('.cuerpo')!; n.querySelector<HTMLElement>('.cierra')!.onclick = cerrarModal;
   const audio = () => { const o = el('<div class="ops"></div>'); for (const [k, t, s] of [['vInt', 'Interfaz', 'voto'], ['vMun', 'Mundo', 'hoyo'], ['vMus', 'Música', '']] as const) { const f = el(`<label class="op vol">${t}<output></output><input type="range" min="0" max="100" step="5" value="${Math.round(pref[k] * 100)}"><i class="banderin"></i></label>`), r = f.querySelector('input')!, ver = () => { f.querySelector('output')!.textContent = `${r.value} %`; r.style.setProperty('--v', `${r.value}%`); }; ver(); r.oninput = () => { pref[k] = +r.value / 100; ver(); ajustarAudio(pref); guardar(); }; r.onchange = () => { if (s) sonar(s); }; o.append(f); } return o; };
   const video = () => { const o = el(`<div class="ops"><div class="op"><span>Gráficos</span><div class="seg">${[['auto', 'Automático'], ['alta', 'Altos'], ['baja', 'Bajos']].map(([v, t]) => `<button data-x="${v}">${t}</button>`).join('')}</div></div><p class="nota">En automático, si el juego se traba baja de a poco la resolución, las sombras y el resplandor.</p></div>`), pin = () => o.querySelectorAll<HTMLElement>('[data-x]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.x === pref.calidad))); pin(); o.querySelectorAll<HTMLElement>('[data-x]').forEach(b => b.onclick = () => { pref.calidad = b.dataset.x as Calidad; esc.ponerCalidad(pref.calidad); guardar(); pin(); }); if (document.documentElement.requestFullscreen) { const b = el('<div><button class="b s">Pantalla completa</button></div>'); b.firstElementChild!.addEventListener('click', () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => aviso('Este navegador no permite pantalla completa.')); }); o.append(b); } return o; };
-  const ver = (k: string) => { n.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === k))); c.replaceChildren({ audio, video, ayuda: comoSeJuega, poderes: manualPoderes }[k]!()); if (!demo && (k === 'audio' || k === 'video')) { const s = el('<div class="fila fin"><button class="b s err">Abandonar partida</button></div>'), b = s.querySelector('button')!; b.onclick = () => { if (b.dataset.ok) { cerrarModal(); inicio(); } else { b.dataset.ok = '1'; b.textContent = 'Tocá de nuevo para abandonar'; } }; c.append(s); } $('#modal').scrollTop = 0; };
+  const ver = (k: string) => { n.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === k))); c.replaceChildren({ audio, video, ayuda: comoSeJuega, poderes: manualPoderes }[k]!()); if (!demo && (k === 'audio' || k === 'video')) { const s = el(`<div class="fila fin"><button class="b s err">${p.cfg.prueba ? 'Seguir editando' : 'Abandonar partida'}</button></div>`), b = s.querySelector('button')!; b.onclick = () => { if (b.dataset.ok || p.cfg.prueba) { cerrarModal(); inicio(); } else { b.dataset.ok = '1'; b.textContent = 'Tocá de nuevo para abandonar'; } }; c.append(s); } $('#modal').scrollTop = 0; };
   n.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.onclick = () => ver(b.dataset.t!)); modal(n); ver(abre);
 }
 
@@ -270,8 +291,8 @@ function ajustes(abre = 'audio') {
 function resultados() {
   const fin = p.ultimoHoyo, manda = !red || red.anfitrion, sig = p.cfg.canchas[p.iC + 1], una = p.jug.filter(j => j.tipo === 'humano');
   const lema = una.length === 1 ? (una[0].embocada ? nombreGolpe(una[0].golpes, p.m.par) : 'Esta se escapó') : p.jug.length > 1 ? (() => { const g = Math.min(...p.jug.map(j => j.golpes)), l = p.jug.filter(j => j.golpes === g); return l.length === 1 ? `${l[0].nombre} ganó el hoyo` : `Empate en ${g}`; })() : '';
-  const { n, cuerpo } = ventana('', 820); n.querySelector('h2')!.textContent = lema || 'Puntajes'; cuerpo.append(el(`<p class="lema">${p.datos.nombre} · Hoyo ${p.iH + 1} de 6</p>`), tablaPuntos(p, false), el('<div class="fila entre"><span class="nota pie"></span><button class="b p g"></button></div>')); const b = n.querySelector<HTMLButtonElement>('.b.p')!; b.textContent = fin ? 'Próxima cancha' : 'Siguiente hoyo'; const nota = n.querySelector<HTMLElement>('.pie')!;
-  if (fin && sig) nota.textContent = `Sigue ${CANCHAS[sig.i].nombre}${sig.espejo ? ' en espejo' : ''}. Conservás tus poderes.`;
+  const { n, cuerpo } = ventana('', 820); n.querySelector('h2')!.textContent = lema || 'Puntajes'; cuerpo.append(el(`<p class="lema">${p.datos.nombre} · Hoyo ${p.iH + 1} de ${p.cancha.hoyos.length}</p>`), tablaPuntos(p, false), el('<div class="fila entre"><span class="nota pie"></span><button class="b p g"></button></div>')); const b = n.querySelector<HTMLButtonElement>('.b.p')!; b.textContent = fin ? 'Próxima cancha' : 'Siguiente hoyo'; const nota = n.querySelector<HTMLElement>('.pie')!;
+  if (fin && sig) nota.textContent = `Sigue ${canchaDe(sig).nombre}${sig.espejo ? ' en espejo' : ''}. Conservás tus poderes.`;
   const ir = () => { luego = null; avanzarHoyo(); };
   if (!manda) { b.hidden = true; nota.textContent = 'El anfitrión pasa al siguiente hoyo.'; } else { b.onclick = ir; if (red) { nota.textContent = 'Sigue solo en 12 segundos.'; programar(12, ir); } }
   pantalla(n, true);
@@ -284,7 +305,7 @@ function final() {
   if (demo || esc.podio) return; luego = null; apunte = tecla = null; terminarColocar(); cerrarModal(); hud.ver(false); if (red?.anfitrion) red.enviar({ k: 'fin' });
   const l = p.posiciones(); esc.cam.picado = false; fijo = null; conTabla = false; let ult = 9; const G = gala(() => esc.podio?.saltar());
   esc.abrirPodio(l.map(x => ({ i: x.j.i, color: x.j.color, puesto: x.puesto, piel: piel(x.j.i) })), (puesto, q) => { sonar('pique', puesto > 3 ? .4 : 1); if (puesto > 3) return; if (puesto === 1) sonar('fin'); else sonar('bloque'); if (puesto < ult) { ult = puesto; G.puesto(puesto, l.filter(x => x.puesto === puesto)); } esc.part.emitir(puesto === 1 ? 150 : 36, { p: { ...q, y: q.y + .4 }, col: ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'], vel: 3.4, sube: puesto === 1 ? 9 : 5.5, vida: 2.4, g: 6, tam: .2, papel: true }); }, q => { if (q === 'sale') sonar('trampolin', .8); else if (q === 'sube') sonar('torre'); else if (q === 'salva') sonar('salva'); else { sonar('redoble'); if (ult > 1) G.titulo('¿Quién ganó?', 'Y en el primer puesto…'); } });
-  G.titulo('Entrega de premios', p.cfg.modo === 'casual' ? CANCHAS[p.cfg.canchas[0].i].nombre : `Torneo de ${p.cfg.canchas.length} canchas`); pantalla(G.n); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { esc.podio!.saltar(); esc.podio!.saltar(); }
+  G.titulo('Entrega de premios', p.cfg.modo === 'casual' ? canchaDe(p.cfg.canchas[0]).nombre : `Torneo de ${p.cfg.canchas.length} canchas`); pantalla(G.n); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { esc.podio!.saltar(); esc.podio!.saltar(); }
 }
 /** La tabla entra sola cuando termina la entrega de premios */
 let conTabla = false;
@@ -292,22 +313,22 @@ function panelFinal() {
   conTabla = true;   const l = p.posiciones(), casual = p.cfg.modo === 'casual', solo = p.jug.length === 1, manda = !red || red.anfitrion, g = l.filter(x => x.puesto === 1), par = p.pares.reduce((a, b) => a + b, 0), hum = p.jug.filter(j => j.tipo === 'humano');
   const n = el('<section class="vent final" aria-label="Resultado final"><header><h2></h2></header><div class="cuerpo"><p class="lema"></p></div><footer class="salidas"></footer></section>'), sal = n.querySelector('.salidas')!, boton = (t: string, ic: string, f: () => void, cl = 's') => { const b = el(`<button class="b ${cl}">${ic}<span></span></button>`); b.lastElementChild!.textContent = t; b.onclick = f; sal.append(b); };
   n.querySelector('h2')!.textContent = solo ? `${l[0].total} golpes` : g.length > 1 ? `Empate: ${g.map(x => x.j.nombre).join(' y ')}` : g[0].j.tipo === 'humano' && hum.length === 1 ? '¡Ganaste!' : `¡Ganó ${g[0].j.nombre}!`;
-  n.querySelector('.lema')!.textContent = `${casual ? CANCHAS[p.cfg.canchas[0].i].nombre : `Torneo de ${p.cfg.canchas.length} canchas`} · Par ${par}`; const cu = n.querySelector('.cuerpo')!, pr = tiraPremios(p); cu.append(tablaFinal(p)); if (pr) cu.append(pr);
+  n.querySelector('.lema')!.textContent = `${casual ? canchaDe(p.cfg.canchas[0]).nombre : `Torneo de ${p.cfg.canchas.length} canchas`} · Par ${par}`; const cu = n.querySelector('.cuerpo')!, pr = tiraPremios(p); cu.append(tablaFinal(p)); if (pr) cu.append(pr);
   if (manda) { boton('Votar siguiente campo', I.bandera, () => votar(), 'p'); boton('Jugar de nuevo', I.turnos, otraVez); if (red) boton('Volver a la sala', I.red, () => { red!.enviar({ k: 'sala' }); sala(); }); } else sal.append(el('<p class="nota">El anfitrión elige cómo sigue: votar, repetir o volver a la sala.</p>'));
   boton('Volver al menú', I.casa, inicio); pantalla(n);
 }
 /** Los mismos jugadores y el mismo modo. En Torneo se sortean canchas nuevas */
-function otraVez() { const c = p.cfg; if (red) empezarRed({ modo: c.modo, cancha: c.canchas[0].i, cuantas: c.canchas.length }); else comenzar({ ...anterior!, canchas: c.modo === 'torneo' ? sortear('torneo', 0, c.canchas.length) : c.canchas.map(q => elegida(q.i, q.espejo)) }); }
+function otraVez() { const c = p.cfg; if (red) empezarRed({ modo: c.modo, cancha: c.canchas[0].i, cuantas: c.canchas.length }); else comenzar({ ...anterior!, canchas: c.modo === 'torneo' ? sortear('torneo', 0, c.canchas.length) : c.canchas.map(q => elegida(q.i, q.espejo, q.m)) }); }
 /** Votación de la próxima cancha: cuatro tarjetas sobre una franja, con la cara de quien votó cada una. Se juega en modo casual */
 function votar(ops?: number[]) {
   conTabla = true; esc.podio?.saltar(); esc.podio?.saltar();
-  const solo = p.jug.length === 1, act = p.cfg.canchas[p.cfg.canchas.length - 1].i, torneo = p.cfg.modo === 'torneo'; ops ??= [...mezclar(CANCHAS.map((_, i) => i).filter(i => i !== act)).slice(0, 3), act]; if (red?.anfitrion) red.enviar({ k: 'votar', ops });
+  const solo = p.jug.length === 1, ultima = p.cfg.canchas[p.cfg.canchas.length - 1], act = ultima.m ? -1 : ultima.i, torneo = p.cfg.modo === 'torneo'; ops ??= [...mezclar(CANCHAS.map((_, i) => i).filter(i => i !== act)).slice(0, 3), act]; if (red?.anfitrion) red.enviar({ k: 'votar', ops });
   const votan = red ? [] : p.jug.filter(j => j.tipo === 'humano'); let turno = 0, cerrado = false; const n = el('<section class="voto"><h2>¡Votá!</h2><p class="dice"></p><div class="franja"><div class="canchas"></div></div><div class="fila"><button class="b s" data-t>Volver al podio</button><button class="b s" data-i>Volver al menú</button></div></section>'), tit = n.querySelector<HTMLElement>('.dice')!, gr = n.querySelector<HTMLElement>('.canchas')!, votos = new Map<string, number>();
-  const bot = ops.map((i, k) => { const b = botonCancha(i, () => { if (cerrado) return; if (red) { if (!red.anfitrion) red.enviar({ k: 'voto', o: k }); votos.set(red.yo, k); if (red.anfitrion) contar(); else pintar(); } else if (turno < votan.length) { votos.set(String(votan[turno].i), k); turno++; if (turno === votan.length) for (const j of p.jug) if (j.tipo === 'bot') votos.set(String(j.i), Math.random() * ops!.length | 0); contar(); } sonar('voto'); }); b.append(el('<span class="votos"></span>')); if (i === act) b.querySelector('span')!.firstChild!.textContent += ' otra vez'; gr.append(b); return b; });
+  const bot = ops.map((i, k) => { const b = botonCancha(i < 0 ? canchaDe(ultima) : CANCHAS[i], () => { if (cerrado) return; if (red) { if (!red.anfitrion) red.enviar({ k: 'voto', o: k }); votos.set(red.yo, k); if (red.anfitrion) contar(); else pintar(); } else if (turno < votan.length) { votos.set(String(votan[turno].i), k); turno++; if (turno === votan.length) for (const j of p.jug) if (j.tipo === 'bot') votos.set(String(j.i), Math.random() * ops!.length | 0); contar(); } sonar('voto'); }); b.append(el('<span class="votos"></span>')); if (i === act) b.querySelector('span')!.firstChild!.textContent += ' otra vez'; gr.append(b); return b; });
   const pintar = () => { bot.forEach((b, k) => { b.querySelector('.votos')!.innerHTML = [...votos].filter(([, v]) => v === k).map(([q]) => { const k = red ? red.gente.findIndex(x => x.id === q) : +q, c = red ? red.gente[k]?.color : p.jug[k]?.color; return c === undefined ? '' : cara(c, Math.max(0, k)); }).join(''); }); if (!cerrado) tit.textContent = red ? 'Elegí la próxima cancha: gana la más votada' : votan.length > 1 && turno < votan.length ? `Vota ${votan[turno].nombre}: ¿cuál sigue?` : (solo ? '¿Cuál jugás ahora?' : 'Elegí la próxima cancha: gana la más votada') + (torneo ? ' (modo casual)' : ''); };
   const contar = () => { pintar(); if (cerrado) return; if (red) red.enviar({ k: 'votos', v: [...votos] }); if (red ? red.gente.every(q => votos.has(q.id)) : turno >= votan.length) cerrar(); };
-  const cerrar = () => { if (cerrado) return; const c = ops!.map((_, k) => [...votos.values()].filter(v => v === k).length), mx = Math.max(...c), w = mezclar(c.map((v, k) => v === mx ? k : -1).filter(k => k >= 0))[0]; if (red) red.enviar({ k: 'gana', o: w }); ganadora(w, () => { if (red) empezarRed({ modo: 'casual', cancha: ops![w], cuantas: 3 }); else comenzar({ ...anterior!, modo: 'casual', canchas: [elegida(ops![w])] }); }); };
-  const ganadora = (w: number, f: () => void) => { cerrado = true; bot.forEach((b, k) => b.classList.add(k === w ? 'gana' : 'pierde')); tit.textContent = `Sigue ${CANCHAS[ops![w]].nombre}`; sonar('bloque'); programar(solo ? .6 : 1.8, f); };
+  const cerrar = () => { if (cerrado) return; const c = ops!.map((_, k) => [...votos.values()].filter(v => v === k).length), mx = Math.max(...c), w = mezclar(c.map((v, k) => v === mx ? k : -1).filter(k => k >= 0))[0]; if (red) red.enviar({ k: 'gana', o: w }); ganadora(w, () => { if (red) empezarRed({ modo: 'casual', cancha: ops![w], cuantas: 3 }); else comenzar({ ...anterior!, modo: 'casual', canchas: [ops![w] < 0 ? elegida(0, false, ultima.m) : elegida(ops![w])] }); }); };
+  const ganadora = (w: number, f: () => void) => { cerrado = true; bot.forEach((b, k) => b.classList.add(k === w ? 'gana' : 'pierde')); tit.textContent = `Sigue ${(ops![w] < 0 ? canchaDe(ultima) : CANCHAS[ops![w]]).nombre}`; sonar('bloque'); programar(solo ? .6 : 1.8, f); };
   urna = { ops, votos, pintar }; (urna as unknown as { ganadora: typeof ganadora }).ganadora = ganadora; if (red?.anfitrion) { recibirVoto = (id, o) => { votos.set(id, o); contar(); }; programar(26, cerrar); }
   n.querySelector<HTMLElement>('[data-i]')!.onclick = inicio; const vuelve = n.querySelector<HTMLElement>('[data-t]')!; vuelve.hidden = !!red; vuelve.onclick = () => { luego = null; urna = null; panelFinal(); }; pintar(); pantalla(n, true);
 }
@@ -393,14 +414,14 @@ function dibujar(dt: number) {
   if (esc.podio) {
     if (!conTabla && esc.podio.listo) panelFinal();
     const f = document.querySelector('.final')?.getBoundingClientRect(), al = f && f.width < innerWidth * .8, pla = f ? null : document.querySelector('.placa')?.getBoundingClientRect(); esc.tapa = !f ? { x: 0, y: pla ? Math.min(.3, (innerHeight - pla.top) / innerHeight * .8) : 0 } : al ? { x: (innerWidth - f.left) / innerWidth, y: 0 } : { x: 0, y: (innerHeight - f.top) / innerHeight };
-    esc.dibujar(dt, { x: 0, y: 0, z: 0 }, false, 0, [], 9); const tot = p.posiciones(); hud.rotulos([]); rotulosPodio(f ? esc.podio.cabezas().map(c => ({ ...tot.find(x => x.j.i === c.i)!, abajo: c.abajo, ...esc.aPantalla(c.p) })) : []); musica(); return;
+    esc.dibujar(dt, { x: 0, y: 0, z: 0 }, false, 0, [], []); const tot = p.posiciones(); hud.rotulos([]); rotulosPodio(f ? esc.podio.cabezas().map(c => ({ ...tot.find(x => x.j.i === c.i)!, abajo: c.abajo, ...esc.aPantalla(c.p) })) : []); musica(); return;
   }
   rotulosPodio([]); esc.cam.picado = !!fijo && !demo;
   const m: Mundo = p.m, j = yo(), act = p.turno || j, vs = new Map(p.jug.map(q => { const v = vista(q, dt); dibujada.set(q.i, { ...v }); return [q.i, v]; })), puede = !!j && p.puede(j) && !esc.cam.enIntro;
   if (fijo) { fijo.t -= dt; if (fijo.t <= 0 && !p.cfg.turnos) { fijo = null; if (p.estado === 'juego') seguido = p.jug.find(q => q.fase !== 'listo') ?? null; } }
   if (seguido?.fase === 'listo') seguido = p.jug.find(q => q.fase !== 'listo') ?? seguido; if (espectador() && !seguido) seguido = p.jug.find(q => q.fase !== 'listo') ?? null;
   // foco de la cámara
-  const h = m.hoyos[0], q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido; let foco: V3 = demo ? menu.camara(dt, i => { const b = p.jug[i]; return b && b.fase !== 'listo' && b.fase !== 'cae' ? vs.get(b.i)! : null; }) : fijo ? fijo.p : q ? { ...vs.get(q.i)! } : h; if (q && !fijo && !demo) foco.y = Math.max(foco.y, q.previa.p.y - 2.2); if (p.estado === 'finHoyo' && !demo) foco = h; focoActual = foco; if (demo) menu.paso(dt);
+  const h = copaCerca(m, (fijo?.p ?? act?.bola.p) || m.salida), q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido; let foco: V3 = demo ? menu.camara(dt, i => { const b = p.jug[i]; return b && b.fase !== 'listo' && b.fase !== 'cae' ? vs.get(b.i)! : null; }) : fijo ? fijo.p : q ? { ...vs.get(q.i)! } : h; if (q && !fijo && !demo) foco.y = Math.max(foco.y, q.previa.p.y - 2.2); if (p.estado === 'finHoyo' && !demo) foco = h; focoActual = foco; if (demo) menu.paso(dt);
   const efec = (b: Jugador) => b.fase === 'rueda' && !b.empujado ? b.tiro : b.prox, enCopa = (b: Jugador) => b.embocada && b.tCopa < T_COPA, seVe = (b: Jugador) => (b.fase !== 'listo' || enCopa(b)) && (b.salio || b === act || demo) && (conRivales || demo || b === act || b === q);
   esc.ponerBolas(p.jug.map((b): VistaBola => ({ i: b.i, color: b.color, p: vs.get(b.i)!, v: b.bola.v, w: b.bola.w, r: b.bola.r * (b.embocada ? Math.max(.01, Math.min(1, (T_COPA - b.tCopa) * 3)) : 1), propia: p.propio(b), visible: seVe(b), rueda: b.fase === 'rueda' || b.fase === 'cae' || enCopa(b), cae: b.fase === 'cae', ef: efec(b), piel: piel(b.i), repele: b.repele > 0 && b.fase !== 'listo', gas: b.gas > 0, burbuja: b.fase === 'apunta' && b.salio && m.aspas.some(a => Math.hypot(a.x - b.bola.p.x, a.z - b.bola.p.z) < a.largo + .4) })), dt); esc.entorno(p.en, dt); moverPrevia();
   // puntería: el aro del piso avisa que podés tirar; el tirador y las puntas aparecen al estirar
@@ -410,9 +431,10 @@ function dibujar(dt: number) {
     esc.mira.poner(vs.get(j!.i)!, j!.bola.r, f, !!ap, miras, esc.altura, esc.reloj, esc.cam.modo === 2 ? 1.7 : 1);
   } else esc.mira.ocultar();
   const van = ap && !j?.prox.guess ? puntas(f) : 0; if (van !== escalon) { if (van) { sonar('tension', van / PUNTAS); if (van > escalon) navigator.vibrate?.(5); } escalon = van; }   // un tic por cada punta
-  const cerca = Math.min(9, ...p.jug.filter(b => b.fase !== 'listo' && b.salio || enCopa(b)).map(b => Math.hypot(h.x - b.bola.p.x, h.z - b.bola.p.z))), vb = q ? Math.hypot(q.bola.v.x, q.bola.v.z) : 0;
+  const cercanas = p.jug.filter(b => b.fase !== 'listo' && b.salio || enCopa(b)), cerca = m.hoyos.map(h => Math.min(9, ...cercanas.map(b => Math.hypot(h.x - b.bola.p.x, h.z - b.bola.p.z)))), vb = q ? Math.hypot(q.bola.v.x, q.bola.v.z) : 0;
   const h1 = document.querySelector<HTMLElement>('.logo'); if (h1) { const r = h1.getBoundingClientRect(), S = parseFloat(getComputedStyle(h1).fontSize), L = esc.conLogo(); if (!L.visible) L.entrar(); L.ubicar(r.left + r.width / 2, r.bottom - S * .52, S, innerWidth, innerHeight); } else esc.logo?.salir();
   esc.dibujar(dt, foco, vb > 6, p.en.t + (p.estado === 'juego' ? acum : 0), p.bloques, cerca);
+  if (!demo && p.cancha.clima && (prox -= dt) <= 0) { const c = p.cancha.clima; prox = c.cada * (.7 + Math.random() * .6); const s = c.sucesos.filter(k => !esc.fen.activo(k as IdFenomeno)); if (s.length) esc.fen.lanzar(s[Math.random() * s.length | 0] as IdFenomeno); }   // un mapa puede traer sus propias sorpresas en el cielo
   if (!demo) {
     hud.actualizar(p, j, esc.cam.modo, coloca && { j: coloca.j.i, id: coloca.id }); coloca?.pintar?.(); const tactil = matchMedia('(hover:none)').matches;
     if (coloca) hud.pista(pideRival() ? (coloca.id === 'swap' && !blancos().length ? 'Esperá a que alguna pelota rival quede quieta' : `Tocá la pelota de un rival o elegilo en la lista`) : coloca.p && coloca.mal ? coloca.mal : coloca.id === 'wind' ? (tactil ? 'Arrastrá para elegir hacia dónde sopla y soltá' : 'Elegí hacia dónde sopla en toda la cancha') : `Elegí dónde va ${PODERES[coloca.id].nombre}`, ['cancelar']); else if (ap || p.estado !== 'juego') hud.pista(''); else if (puede && j!.prox.guess) hud.pista('Guess Work: tirás a ciegas'); else if (puede && !pref.visto) hud.pista(tactil ? 'Arrastrá hacia atrás desde cualquier parte y soltá. Con dos dedos girás la cámara' : 'Arrastrá hacia atrás desde cualquier parte y soltá. Con el botón derecho girás la cámara'); else if (!fijo && !p.cfg.turnos && conPoderes().length) hud.pista(`${j?.embocada ? 'Ya embocaste' : 'Terminaste el hoyo'}: podés seguir usando tus poderes`, red ? ['seguir'] : ['seguir', 'apurar']); else if (!p.cfg.turnos && (!act || act.fase === 'listo') && !fijo && seguido && seguido.fase !== 'listo') hud.pista(`Mirando a ${txt(seguido.nombre)}`, ['seguir']); else hud.pista('');
@@ -421,10 +443,10 @@ function dibujar(dt: number) {
   musica();
 }
 let ult = performance.now();
-function cuadro(t: number) { requestAnimationFrame(cuadro); const ms = t - ult; ult = t; const dt = Math.min(.1, Math.max(0, ms / 1000)); esc.medir(ms); avanzar(dt); dibujar(dt); }   // medir puede cambiar la resolución y eso borra la imagen: va antes de dibujar
+function cuadro(t: number) { requestAnimationFrame(cuadro); const ms = t - ult; ult = t; const dt = Math.min(.1, Math.max(0, ms / 1000)); esc.medir(ms); if (ed?.vivo) { ed.cuadro(dt); return; } avanzar(dt); dibujar(dt); }   // medir puede cambiar la resolución y eso borra la imagen: va antes de dibujar
 // en línea la partida sigue aunque la pestaña quede oculta
 let ultO = 0; setInterval(() => { const t = performance.now(); if (document.hidden && red && !demo) avanzar(Math.min(1.5, (t - ultO) / 1000)); ultO = t; }, 250);
 
-if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, get coloca() { return coloca; }, yo, tirar, punteria, planear, suelo, F, nivelSalida, comenzar, hud, usarPoder, apunte: () => apunte, get demo() { return demo; }, avanzar, menu, final } });
+if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, get coloca() { return coloca; }, yo, tirar, punteria, planear, suelo, F, nivelSalida, comenzar, hud, usarPoder, apunte: () => apunte, get demo() { return demo; }, avanzar, menu, final, get ed() { return ed; } } });
 // las banderas y los "?" se dibujan con la fuente del juego: hay que esperarla
 void Promise.race([document.fonts.load('40px Bungee', '?1'), new Promise(ok => setTimeout(ok, 2500))]).catch(() => { }).then(() => { inicio(); if (params.has('sala')) enLinea(); ult = performance.now(); requestAnimationFrame(cuadro); });

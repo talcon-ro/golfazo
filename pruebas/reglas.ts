@@ -13,13 +13,15 @@ const todos = CANCHAS.flatMap(c => c.hoyos.map((d, i) => ({ n: `${c.id} ${i + 1}
 
 /** Está en plena pendiente: baja de un lado, sube del otro y todavía le queda rampa por delante */
 const enPlena = (m: Mundo, x: number, z: number) => { const y = suelo(m, x, z), D = .12, gx = (suelo(m, x + D, z) - suelo(m, x - D, z)) / 2 / D, gz = (suelo(m, x, z + D) - suelo(m, x, z - D)) / 2 / D, g = Math.hypot(gx, gz); if (!(g > .02 && g < 2)) return false; const ux = -gx / g, uz = -gz / g; return suelo(m, x + ux * .25, z + uz * .25) < y - g * .2 && suelo(m, x - ux * .12, z - uz * .12) > y + g * .03; };   // el filo de arriba no cuenta: ahí todavía es piso plano
+/** Al pie de la rampa hay una pared: ahí sí puede quedarse apoyada */
+const conTope = (m: Mundo, x: number, z: number) => { const D = .12, gx = suelo(m, x + D, z) - suelo(m, x - D, z), gz = suelo(m, x, z + D) - suelo(m, x, z - D), g = Math.hypot(gx, gz) || 1, ux = -gx / g, uz = -gz / g; return [-.4, 0, .4].some(l => { const y = suelo(m, x + ux * .65 - uz * l, z + uz * .65 + ux * l); return y !== y; }); };
 if (va('rampas')) {
   // una pelota apoyada en cualquier punto de cualquier rampa tiene que irse para abajo y terminar en un piso plano, en el hoyo o afuera
   let puntos = 0, lentas = 0; const mal: string[] = [];
   for (const { n, m } of todos) for (let x = m.caja.x0; x < m.caja.x1; x += .61) for (let z = m.caja.z0; z < m.caja.z1; z += .61) {
     const y = suelo(m, x, z); if (y !== y || !enPlena(m, x, z)) continue; if (m.cajas.some(c => Math.hypot(c.x - x, c.z - z) < Math.max(c.w, c.d)) || m.moviles.length) continue; puntos++;
     const b = nuevaBola({ x, y, z }), en = nuevoEntorno(); empujar(b, 0, 0, 0); let r = 'rueda', t = 0, a = 0; while (r === 'rueda' && t < 30) { r = paso(m, b, en); en.t += F.DT; t += F.DT; if (!a && Math.hypot(b.p.x - x, b.p.z - z) > .5) a = t; }
-    if (r === 'rueda' || r === 'quieta' && enPlena(m, b.p.x, b.p.z)) mal.push(`${n} (${x.toFixed(1)}, ${z.toFixed(1)}) ${r}`); if (!a || a > 3) lentas++;
+    if (r === 'rueda' || r === 'quieta' && enPlena(m, b.p.x, b.p.z) && !conTope(m, b.p.x, b.p.z)) mal.push(`${n} (${x.toFixed(1)}, ${z.toFixed(1)}) ${r}`); if (!a || a > 3) lentas++;
   }
   ver(!mal.length, `rampas: ${puntos} puntos de apoyo, ${mal.length} pelotas frenadas en la pendiente${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`); console.log(`  tardan más de 3 s en moverse medio metro: ${lentas}`);
 }
@@ -78,11 +80,11 @@ if (va('poderes')) {
 if (va('canje')) {
   const pie = (j: Jugador) => [j.bola.p.x, j.bola.p.y - j.bola.r, j.bola.p.z], junto = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < .02, azarLibre = (p: Partida, j: Jugador) => { const c = p.m.caja; let q; do { q = { x: c.x0 + Math.random() * (c.x1 - c.x0), y: 0, z: c.z0 + Math.random() * (c.z1 - c.z0) }; } while (Math.hypot(j.bola.p.x - q.x, j.bola.p.z - q.z) > 1e9 || !libre(p, q)); return q; }, libre = (p: Partida, q: V3) => { const y = suelo(p.m, q.x, q.z), b = nuevaBola({ ...q, y }); if (!(y === y) || !(distNav(p.m.nav, q.x, q.z) < Infinity) || p.m.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)) return false; return !acomodar(p.m, b) && !enPlena(p.m, q.x, q.z); }, poner = (p: Partida, j: Jugador) => { const q = azarLibre(p, j); j.bola = nuevaBola({ ...q, y: suelo(p.m, q.x, q.z) }, j.i); j.salio = true; j.reloj = 1e6; };
   { // en los 36 hoyos: cada una queda donde estaba la otra, sin golpes, sin moverse después y con su propio tamaño
-    let n = 0; const mal: string[] = []; for (let c = 0; c < CANCHAS.length; c++) for (let h = 0; h < 6; h++) for (let k = 0; k < 6; k++) {
+    let n = 0; const mal: string[] = []; for (let c = 0; c < CANCHAS.length; c++) for (let h = 0; h < CANCHAS[c].hoyos.length; h++) for (let k = 0; k < 6; k++) {
       const { p, l } = nueva(3, { c, h, turnos: k % 2 === 1 }), [a, b] = p.jug; for (const j of p.jug) poner(p, j); if (p.cfg.turnos) p.turno = a; a.golpes = 3; b.golpes = 1; a.poderes = ['ice', 'swap']; if (k === 2) { b.prox.super = true; b.bola.r = M.RXL; b.bola.p.y += M.RXL - M.RB; }
       const A = pie(a), B = pie(b), ok = p.usar(a, 1, { otro: b }); n++; if (!ok || !junto(pie(a), B) || k !== 2 && !junto(pie(b), A) || a.golpes !== 3 || b.golpes !== 1 || a.poderes.join() !== 'ice' || !l.some(q => q.a === 'poder' && q.id === 'swap' && q.otro === b) || k === 2 && b.bola.r !== M.RXL) mal.push(`${CANCHAS[c].id} ${h + 1}/${k}`);
       if (p.m.moviles.length || p.m.aspas.length) continue; corre(p, 1.5); if (!junto(pie(a), B)) mal.push(`${CANCHAS[c].id} ${h + 1}/${k} se movió`); }
-    ver(!mal.length, `Swap Places: ${n} cambios en los 36 hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`); }
+    ver(!mal.length, `Swap Places: ${n} cambios en los ${todos.length} hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`); }
   { // con quién no se puede: rodando, embocada, sin salir todavía o uno mismo. No se gasta
     const { p } = nueva(2), [a, b] = p.jug; for (const j of p.jug) poner(p, j); a.poderes = ['swap']; const r: string[] = []; for (const [t, f] of [['rodando', () => { b.fase = 'rueda'; }], ['cayendo', () => { b.fase = 'cae'; }], ['embocada', () => { b.fase = 'listo'; }], ['sin salir', () => { b.fase = 'apunta'; b.salio = false; }]] as const) { f(); if (p.usar(a, 0, { otro: b }) || a.poderes.length !== 1 || !p.motivoNo(a, 'swap')) r.push(t); } b.salio = true; if (p.usar(a, 0, { otro: a }) || p.usar(a, 0)) r.push('sin rival'); a.fase = 'listo'; if (p.usar(a, 0, { otro: b })) r.push('después de embocar'); a.fase = 'apunta'; ver(!r.length && p.usar(a, 0, { otro: b }), `Swap Places no deja elegir una pelota rodando, cayendo, embocada o sin salir, y no se gasta${r.length ? ' | MAL: ' + r.join(', ') : ''}`); }
   { // en línea, con demora: tres equipos, y a veces el rival tira justo antes de enterarse. Al final todos ven lo mismo
@@ -105,11 +107,11 @@ if (va('lugares')) {
     const prueba = (id: IdPoder, x: number, z: number, donde: string) => { if (id === 'teleport') { const y = suelo(m, x + .9, z); Object.assign(j.bola.p, { x: x + .9, y: y === y ? y + M.RB : H0.y + M.RB, z }); } const t0 = performance.now(), l = p.lugar(j, id, { x, y: 0, z }), t = performance.now() - t0; ms += t; peor = Math.max(peor, t); n++; const d = Math.hypot(l.p.x - x, l.p.z - z); if (l.mal || p.motivoNoLugar(j, id, l.p.x, l.p.z) || l.p.y !== l.p.y) no.push(`${C.id} ${h + 1} ${id} ${donde}: ${l.mal}`); (corr[id] ??= []).push(d); return d; };
     for (const id of PUNTO) {
       for (const d of [0, .3, .6, .8, 1, 1.5]) for (let k = 0; k < 8; k++) { const x = H0.x + Math.cos(k * .785) * d, z = H0.z + Math.sin(k * .785) * d; if (d && suelo(m, x, z) !== suelo(m, x, z) && d > M.RH) continue; hoyo[id] = Math.max(hoyo[id] ?? 0, prueba(id, x, z, `a ${d} del hoyo`)); }
-      for (let x = m.caja.x0; x < m.caja.x1; x += 1.13) for (let z = m.caja.z0; z < m.caja.z1; z += 1.13) if (suelo(m, x, z) === suelo(m, x, z)) prueba(id, x, z, `en ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      for (let x = m.caja.x0; x < m.caja.x1; x += 1.13) for (let z = m.caja.z0; z < m.caja.z1; z += 1.13) if (suelo(m, x, z) === suelo(m, x, z) && (!C.amb || distNav(m.nav, x, z) < Infinity)) prueba(id, x, z, `en ${x.toFixed(1)}, ${z.toFixed(1)}`);
       prueba(id, m.salida.x, m.salida.z, 'en la salida');
     }
   }
-  ver(!no.length, `lugares: ${n} puntos en los 36 hoyos, ${no.length} rechazados${no.length ? ': ' + no.slice(0, 8).join('; ') : ''}. ${(ms / n).toFixed(2)} ms por punto, el peor ${peor.toFixed(1)}`);
+  ver(!no.length, `lugares: ${n} puntos en los ${todos.length} hoyos, ${no.length} rechazados${no.length ? ': ' + no.slice(0, 8).join('; ') : ''}. ${(ms / n).toFixed(2)} ms por punto, el peor ${peor.toFixed(1)}`);
   for (const id of PUNTO) { const l = corr[id].sort((a, b) => a - b); console.log(`  ${id}: justo donde se apunta el ${(l.filter(d => !d).length / l.length * 100).toFixed(0)} %; si no, se corre ${l[l.length * .95 | 0].toFixed(2)} (95 %) y como mucho ${l[l.length - 1].toFixed(2)}. Al lado del hoyo, como mucho ${hoyo[id].toFixed(2)}`); }
 }
 if (va('encima')) {

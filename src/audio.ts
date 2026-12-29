@@ -72,7 +72,7 @@ const ESC = [0, 2, 4, 7, 9, 12, 14, 16], ACO = [[0, 7], [9, 4], [5, 9], [7, 2]];
 export function temaMusical(n: number) { tema = n; pasoM = 0; frase = []; }
 /** Se llama en cada cuadro; agenda las notas un poco antes */
 export function musica() {
-  if (!ac || ac.state !== 'running' || G.vMus <= 0) return; const t = ac.currentTime, dur = 60 / (92 + tema * 6) / 2; if (sig < t - 1) sig = t + .1;
+  if (!ac || ac.state !== 'running' || G.vMus <= 0 || tema < 0) return; const t = ac.currentTime, dur = 60 / (92 + tema * 6) / 2; if (sig < t - 1) sig = t + .1;
   while (sig < t + .15) {
     const raiz = 220 * Math.pow(2, [0, 3, 5, -2, 2, -4][tema % 6] / 12), c = ACO[(pasoM >> 3) % 4], q = pasoM % 32, N = (s: number) => raiz * Math.pow(2, s / 12); if (!frase.length || q === 0 && Math.random() < .35) frase = Array.from({ length: 16 }, (_, i) => Math.random() < (i % 2 ? .42 : .72) ? ESC[Math.random() * ESC.length | 0] : -1);
     const n = frase[pasoM % 16]; if (n >= 0) { tono(N(n + 12), N(n + 12), .3, .34, 'sine', sig - t, mus); tono(N(n + 24), N(n + 24), .08, .13, 'sine', sig - t, mus); }

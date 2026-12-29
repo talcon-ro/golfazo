@@ -5,7 +5,7 @@
      l  línea gruesa      s  segundo tono, más suave
      c  calado (se pinta con el fondo del casillero)    d  línea calada
    ------------------------------------------------------------------ */
-const ico = (d: string) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+export const ico = (d: string) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 /** Punta triangular como las de la mira: x, y son la punta y g el giro (0 = arriba) */
 const punta = (x: number, y: number, g = 0, e = 1, cl = '') => `<path ${cl ? `class="${cl}" ` : ''}transform="translate(${x} ${y}) rotate(${g}) scale(${e})" d="M-.5.700a.7.7 0 0 1 1 0L4.100 5.600c.6.8-.2 1.700-1.100 1.300L0 5.700l-3 1.200c-.9.4-1.700-.5-1.100-1.300z"/>`;
 
@@ -27,6 +27,7 @@ export const I = {
   red: ico('<circle cx="12" cy="12" r="10.600"/><path class="d" d="M1.500 12h21M12 1.500c5.800 5.300 5.800 15.700 0 21M12 1.500c-5.800 5.300-5.800 15.700 0 21"/>'),
   estrella: ico('<path stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" d="M12.00 2.20 L14.94 8.75 L22.08 9.52 L16.76 14.35 L18.23 21.38 L12.00 17.80 L5.77 21.38 L7.24 14.35 L1.92 9.52 L9.06 8.75z"/>'),
   bandera: ico('<path class="l" style="stroke-width:3" d="M5.200 2.500v19"/><path d="M6.800 3h12.900a1 1 0 0 1 .8 1.700L17.700 8.200l2.800 3.500a1 1 0 0 1-.8 1.700H6.800z"/>'), casa: ico('<path d="M10.500 2.600a2.300 2.300 0 0 1 3 0l8 7c1 .9.4 2.400-.9 2.400H20v7.800a2 2 0 0 1-2 2h-3.300v-5.600a1 1 0 0 0-1-1h-3.400a1 1 0 0 0-1 1v5.600H6a2 2 0 0 1-2-2V12h-.6c-1.300 0-1.900-1.500-.9-2.400z"/>'), reloj: ico('<circle cx="12" cy="13" r="9.200"/><path class="d" style="stroke-width:2.600" d="M12 8v5.200l3.400 2.300"/><path class="l" style="stroke-width:3" d="M9.800 2h4.400"/>'), cae: ico('<path d="M12 1.800c5.600 0 9.800 3.700 10 8.300 0 .7-.9 1-1.400.5-1.200-1.300-3.500-1.300-4.700.2-.4.500-1 .5-1.400 0-1.200-1.400-3.800-1.400-5 0-.4.500-1 .5-1.400 0-1.200-1.500-3.500-1.500-4.700-.2-.5.500-1.400.2-1.400-.5.200-4.600 4.400-8.300 10-8.300z"/><path class="l s" style="stroke-width:1.700" d="M4 12l7 6M20 12l-7 6"/><circle cx="12" cy="19.300" r="3.200"/>'),
+  lapiz: ico('<path d="M15.200 3.300a2.300 2.300 0 0 1 3.300 0l2.200 2.200a2.300 2.300 0 0 1 0 3.300L9.200 20.300l-6.100 1.900a1 1 0 0 1-1.300-1.300l1.900-6.100z"/><path class="c" d="M12.700 6.500l1.500-1.500 4.800 4.800-1.500 1.500z"/>'),
   /** los tres de "Cómo se juega" */
   tirar: ico(`<path d="M17.700 9.800L10 17.500l-2.700-2.700 7.700-7.700z"/><circle cx="16.700" cy="7.800" r="3.400"/><circle class="l" cx="6.200" cy="18" r="3.700"/>${punta(22.700, 1.800, 45, .66)}`),
   zoom: ico('<path class="l" style="stroke-width:4" d="M16.300 16.300l4.900 4.900"/><circle class="l" cx="10" cy="10" r="7.200"/><path class="l" style="stroke-width:2.300" d="M10 7v6M7 10h6"/>')

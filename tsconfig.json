@@ -4,5 +4,5 @@
     "types": ["vite/client", "node"], "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true, "noEmit": true, "isolatedModules": true
   },
-  "include": ["src", "pruebas", "vite.config.ts"]
+  "include": ["src", "pruebas", "herramientas", "vite.config.ts"]
 }

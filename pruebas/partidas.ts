@@ -1,7 +1,7 @@
 /* Partidas completas sin gráficos, para controlar turnos, puntajes y poderes. */
 import { Partida, type Aviso } from '../src/partida';
 import { planear } from '../src/bot';
-import { CANCHAS } from '../src/canchas';
+import { claveDe, hoyoDe } from '../src/mapa';
 import { compilar, espejar } from '../src/mundo';
 
 const caso = process.argv[2] || 'todos', cuenta: Record<string, number> = {};
@@ -9,7 +9,7 @@ async function jugar(nombre: string, n: number, turnos: boolean, modo: 'casual' 
   const ms = new Map<string, ReturnType<typeof compilar>>(); let fin = false, errores = 0, pasos = 0;
   const p = new Partida({ modo, canchas, turnos, jugadores: Array.from({ length: n }, (_, i) => ({ nombre: `B${i + 1}`, color: i, tipo: 'bot' as const })) },
     (a: Aviso) => { const k = a.a === 'poder' ? 'poder:' + a.id : a.a === 'fisica' ? 'f:' + a.e.tipo : a.a; cuenta[k] = (cuenta[k] || 0) + 1; if (a.a === 'finHoyo') { if (p.ultimoHoyo && p.ultimaCancha) fin = true; else setImmediate(() => { p.siguienteHoyo(); p.empezar(); }); } },
-    async q => { const k = `${q.cancha}/${q.hoyo}/${q.espejo}`; if (!ms.has(k)) { const d = CANCHAS[q.cancha].hoyos[q.hoyo]; ms.set(k, compilar(q.espejo ? espejar(d) : d)); } return planear(ms.get(k)!, q.bola, q.mods, q.entorno, q.error); });
+    async q => { const k = `${claveDe(q.cancha)}/${q.hoyo}/${q.cancha.espejo}`; if (!ms.has(k)) { const d = hoyoDe(q.cancha, q.hoyo); ms.set(k, compilar(q.cancha.espejo ? espejar(d) : d, !!q.cancha.m)); } return planear(ms.get(k)!, q.bola, q.mods, q.entorno, q.error); });
   p.iniciarHoyo(); p.empezar();
   while (!fin && pasos < 6e6) {
     for (let k = 0; k < 120 && !fin; k++) { p.paso(); pasos++; }

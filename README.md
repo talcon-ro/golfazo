@@ -1,12 +1,12 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 6 canchas clásicas y una categoría de canchas especiales (42 hoyos), 24 poderes, bots, turnos en el mismo equipo y salas en línea. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 6 canchas clásicas y una categoría de canchas especiales (42 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
 ## Modos
 
-- **Casual:** una cancha de 6 hoyos.
+- **Casual:** una cancha de 6 hoyos, o un mapa propio con los hoyos que tenga.
 - **Torneo:** 3, 6 o 9 canchas al azar. El puntaje se suma y los poderes se conservan. Cuando se acaban las canchas distintas, las que faltan van en espejo.
 - De 1 a 8 jugadores: solitario, contra bots, pasando el turno o en línea.
 
@@ -15,6 +15,17 @@ Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las 
 ### Canchas especiales
 
 Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado, con colores planos, tres tonos de luz y contorno de tinta en todo lo que se ve. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
+
+## Creador de mapas
+
+Se entra desde el menú. Tiene todos los componentes del juego: 26 tipos de pieza y 67 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
+
+- **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
+- **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.
+
+El botón amarillo **Probar** juega el hoyo en el momento, y también lo puede probar un bot. Si algo impide jugarlo (falta la salida, el camino está cortado, una caja quedó en el aire) el creador lo marca y ofrece arreglarlo, pero nunca prohíbe nada. Cada cambio se guarda solo en el navegador. Los mapas propios aparecen en **Mis mapas** al jugar en solitario, contra bots o por turnos; en línea se juegan solo las canchas del juego.
+
+**Descargar el mapa** baja un archivo `.golfazo`, que se abre idéntico en cualquier otro navegador con **Abrir un archivo** o arrastrándolo a la ventana.
 
 Con una sola persona (y en línea), todos tiran a la vez. Con dos o más personas en el mismo equipo se juega por turnos.
 
@@ -74,7 +85,9 @@ npm test
 npm run publicar
 ```
 
-`npm test` juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, corre partidas completas y revisa reglas puntuales: rampas, saltadores, poderes, cambio de lugar y el sorteo de las cajas (`pruebas/reglas.ts`).
+`npm test` acepta una parte: `npm test -- hoyos`, `reglas`, `partidas` o el `id` de una cancha. Juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, corre partidas completas y revisa reglas puntuales: rampas, saltadores, poderes, cambio de lugar y el sorteo de las cajas (`pruebas/reglas.ts`). También pasa los hoyos del juego por el formato de los mapas, los compara, y abre archivos dañados a propósito (`pruebas/mapas.ts`).
+
+Las miniaturas del creador (`src/editor/piezas.webp`) se regeneran con `node pruebas/fichas.cjs` mientras corre `npm run dev`; hace falta después de sumar una pieza o un adorno.
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -84,10 +97,14 @@ npm run publicar
 | `src/bot.ts`, `src/bot.worker.ts` | Bots que prueban tiros con la física real, en un Web Worker |
 | `src/partida.ts` | Reglas, turnos, puntaje y poderes, sin gráficos |
 | `src/poderes.ts`, `src/iconos.ts` | Los 24 poderes y todos los iconos |
+| `src/mapa.ts` | Los mapas del creador: piezas, formato `.golfazo`, imán, avisos con arreglo y conversión a cancha |
+| `src/guardado.ts` | Los mapas guardados en el navegador |
+| `src/editor/` | El creador: `editor.ts` (lienzo y herramientas), `hojas.ts` (paneles y biblioteca), `paleta.ts` (las fichas) |
+| `src/oficiales/`, `herramientas/oficial.ts` | Las canchas que nacieron en el creador y la herramienta que las convierte |
 | `src/menu.ts` | El director del menú: sorteo, cámara, frases y secretos |
 | `src/escena/logo.ts` | El nombre en 3D, hecho con las mismas torres de la cancha |
 | `src/escena/fenomenos.ts` | Lo que pasa en el cielo del menú |
-| `src/escena/campo.ts` | Los 6 hoyos de una cancha en una sola escena, con mecanismos instanciados |
+| `src/escena/campo.ts` | Los hoyos de una cancha en una sola escena, con mecanismos instanciados |
 | `src/escena/adornos.ts` | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos |
 | `src/escena/tinta.ts` | El contorno negro de las canchas con estilo de dibujito |
 | `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
@@ -97,12 +114,44 @@ npm run publicar
 | `src/escena/pelotas.ts` | Las pelotas de otros deportes, dibujadas por código |
 | `src/red.ts` | Salas en línea con PeerJS (WebRTC) |
 
-## Agregar una cancha especial
+## Convertir un mapa en cancha oficial
+
+Es lo que hay que hacer cuando alguien manda un archivo `.golfazo` y pide "convertilo en oficial". Desde `golfazo-fuente/`:
+
+1. Mirarlo sin tocar nada. Dice qué está mal, qué conviene revisar y cuántos golpes tardan los bots en cada hoyo, también en espejo:
+
+   ```bash
+   npm run oficial -- ruta/al/mapa.golfazo --probar
+   ```
+
+2. Sumarlo. Si hay algo para corregir, avisa y no toca nada; con `--igual` se suma de todos modos. `--id nombre` elige el nombre interno; si el mapa ya era oficial, se actualiza:
+
+   ```bash
+   npm run oficial -- ruta/al/mapa.golfazo
+   ```
+
+3. Probar la cancha nueva con el `id` que mostró el paso anterior:
+
+   ```bash
+   npm test -- id-de-la-cancha
+   ```
+
+4. Compilar, y después hacer commit y push a `main`:
+
+   ```bash
+   npm run publicar
+   ```
+
+La cancha aparece sola en **Canchas especiales**, en los torneos, en la votación y en línea. La herramienta escribe `src/oficiales/<id>.json`, la foto en `public/canchas/<id>.jpg`, el índice `src/oficiales/indice.ts` y guarda el archivo original en `src/oficiales/mapas/`, así que se puede volver a abrir en el creador. Si cambia el formato de las canchas, `npm run oficial -- --rehacer` convierte todas de nuevo desde sus originales, y `npm run oficial -- --quitar id` saca una.
+
+Antes de sumarlo conviene mirar el nombre del mapa y de los hoyos, porque se muestran tal cual a todo el mundo.
+
+## Agregar una cancha especial a mano
 
 1. Dibujá sus hoyos en `src/especiales.ts` con el mismo lápiz de las demás (`T`), y sumala a `ESPECIALES`.
 2. Agregá su tema en `src/escena/temas.ts` con el mismo `id`. Si el tema tiene `tinta`, la cancha se ve con contorno y luz plana.
 3. Poné su foto en `public/canchas/<id>.jpg`.
-4. Sumá el `id` en `pruebas/todo.ts` y corré `npm test`.
+4. Corré `npm test -- <id>`.
 
 Aparece sola en el menú, en los torneos y en la votación. El fondo del menú usa solo las canchas clásicas.
 

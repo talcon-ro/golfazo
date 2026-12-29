@@ -20,8 +20,10 @@ export interface Pared {
   /** tira continua: puntos internos (sobre el borde del piso) y externos */
   ix: number[]; iz: number[]; ox: number[]; oz: number[]; y: number[];
   cerrada: boolean;
+  /** color propio de cada tramo */
+  col: (string | undefined)[];
 }
-export interface Costado { a: V3; b: V3; h: number; /** ya lo tapa una pared */ pared: boolean }
+export interface Costado { a: V3; b: V3; h: number; w?: string; /** ya lo tapa una pared */ pared: boolean }
 export interface Caja { x: number; z: number; y: number; w: number; d: number; h: number; ang: number; muro: boolean; esq: [number, number][]; piel: number }
 /** El saltador no tiene dirección: vy es su único impulso. destino: adónde conviene ir, solo para el mapa de los bots */
 export interface Trampolin { x: number; y: number; z: number; destino: V3; arco: number; vy: number }
@@ -39,8 +41,10 @@ export interface Mundo {
   hoyos: V3[];
   /** triángulos físicos: 9 números cada uno */
   tri: Float64Array; mat: Uint8Array; nTri: number;
-  /** triángulos de piso, para dibujo */
-  piso: number[];
+  /** triángulos de piso, para dibujo, y de qué piso sale cada uno */
+  piso: number[]; pisoDe: number[];
+  /** pisos congelados */
+  helados: V3[][];
   /** contornos de cada piso, en el mundo */
   polis: V3[][];
   costados: Costado[];
@@ -56,6 +60,11 @@ export interface Mundo {
 }
 
 const area2 = (p: V3[]) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i].x * -q.z - q.x * -p[i].z; } return a; };
+
+/** ¿(x, z) está adentro del contorno? */
+export const adentro = (P: { x: number; z: number }[], x: number, z: number): boolean => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].z > z) !== (P[j].z > z) && x < (P[j].x - P[i].x) * (z - P[i].z) / (P[j].z - P[i].z) + P[i].x) r = !r; return r; };
+/** El hoyo más cercano a un punto: un mapa puede tener varios */
+export const copaCerca = (m: Mundo, p: { x: number; z: number }): V3 => { let c = m.hoyos[0], d = Infinity; for (const h of m.hoyos) { const q = Math.hypot(h.x - p.x, h.z - p.z); if (q < d) { d = q; c = h; } } return c; };
 
 /** Triangulación por orejas en planta (los contornos son simples y chicos) */
 export function triangular(p: { x: number; z: number }[]): number[] {
@@ -83,7 +92,7 @@ function yTri(t: ArrayLike<number>, i: number, x: number, z: number): number {
   const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d, w = 1 - u - v;
   return u >= -1e-6 && v >= -1e-6 && w >= -1e-6 ? u * ay + v * by + w * cy : NaN;
 }
-function alturaLista(piso: ArrayLike<number>, x: number, z: number): number {
+export function alturaLista(piso: ArrayLike<number>, x: number, z: number): number {
   let m = NaN; for (let i = 0; i < piso.length; i += 9) { const y = yTri(piso, i, x, z); if (y === y && !(y <= m)) m = y; } return m;
 }
 /** Piso más alto en (x, z), opcionalmente por debajo de yMax. NaN = vacío */
@@ -110,15 +119,17 @@ export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: numbe
 export function espejar(d: DatosHoyo): DatosHoyo {
   const s = <T extends (number | undefined)[]>(l: T[] | undefined, neg: number[], ang: number[] = []) => l?.map(a => (a as number[]).map((n, i) => neg.includes(i) ? -n : ang.includes(i) ? 180 - n : n) as T);
   return {
-    ...d, salida: [-d.salida[0], d.salida[1]], hoyos: s(d.hoyos, [0])!, pisos: d.pisos.map(p => ({ h: p.h, p: p.p.map((n, i) => i % 2 ? n : -n) })),
+    ...d, salida: [-d.salida[0], d.salida[1]], hoyos: s(d.hoyos, [0])!, pisos: d.pisos.map(p => ({ ...p, p: p.p.map((n, i) => i % 2 ? n : -n) })),
     abiertos: s(d.abiertos, [0, 2]), muros: s(d.muros, [0, 2]), cajas: s(d.cajas, [0, 5]), bumpers: s(d.bumpers, [0]),
     trampolines: s(d.trampolines, [0, 2]), ventiladores: s(d.ventiladores, [0], [2]), aspas: s(d.aspas, [0, 4])?.map(a => [a[0], a[1], a[2], a[3], a[4], .5 - a[5]]),
     portales: s(d.portales, [0, 3], [2, 5]), impulsos: s(d.impulsos, [0], [2]), moviles: s(d.moviles, [0, 5, 6]), bloques: s(d.bloques, [0]), enlaces: s(d.enlaces, [0, 2]),
-    torres: s(d.torres, [0, 5]), adornos: d.adornos?.map(a => [a[0], -a[1], a[2], a[3], -a[4], a[5], a[6]] as Adorno)
+    negros: s(d.negros, [0]), tornados: s(d.tornados, [0]), vientos: s(d.vientos, [], [0]), gradas: s(d.gradas, [0]),
+    torres: d.torres?.map(a => [-a[0], a[1], a[2], a[3], a[4], -a[5], a[6], a[7]] as NonNullable<DatosHoyo['torres']>[0]), adornos: d.adornos?.map(a => [a[0], -a[1], a[2], a[3], -a[4], a[5], a[6]] as Adorno)
   };
 }
 
-export function compilar(d: DatosHoyo): Mundo {
+/** blando: no se queja de lo que quedó en el aire; lo pone a la altura del piso más cercano (para el creador de mapas) */
+export function compilar(d: DatosHoyo, blando = false): Mundo {
   const tri: number[] = [], mat: number[] = [], rad = Math.PI / 180;
   const T = (m: Mat, ...n: number[]) => { tri.push(...n); mat.push(m); };
   const Q = (m: Mat, a: V3, b: V3, c: V3, e: V3) => { T(m, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); T(m, a.x, a.y, a.z, c.x, c.y, c.z, e.x, e.y, e.z); };
@@ -127,17 +138,18 @@ export function compilar(d: DatosHoyo): Mundo {
   const vs: V3[] = [];
   const unir = (x: number, y: number, z: number): V3 => { const q = vs.find(v => Math.abs(v.x - x) < .03 && Math.abs(v.z - z) < .03 && Math.abs(v.y - y) < .03); if (q) return q; const n = { x, y, z }; vs.push(n); return n; };
   const polis = d.pisos.map(q => { const p = q.h.map((y, i) => unir(q.p[i * 2], y, -q.p[i * 2 + 1])).filter((v, i, l) => v !== l[(i + 1) % l.length]); return area2(p) < 0 ? p.reverse() : p; });
-  const piso: number[] = [], porPoli: number[][] = [];
+  const piso: number[] = [], pisoDe: number[] = [], porPoli: number[][] = [];
   for (const p of polis) {
     const mio: number[] = [], ix = triangular(p);
     for (let i = 0; i < ix.length; i++) { const v = p[ix[i]]; mio.push(v.x, v.y, v.z); }
-    porPoli.push(mio); piso.push(...mio);
+    for (let i = 0; i < mio.length; i += 9) pisoDe.push(porPoli.length); porPoli.push(mio); piso.push(...mio);
   }
   for (let i = 0; i < piso.length; i += 9) T(Mat.PISO, ...piso.slice(i, i + 9));
 
   // --- bordes: pared donde no hay otro piso al lado ---
   const abierto = (x: number, z: number) => (d.abiertos || []).some(a => distSeg(x, -z, a[0], a[1], a[2], a[3]) < .12);
-  const costados: Costado[] = [], segs: { a: V3; b: V3 }[] = [];
+  const marcos = polis.map(p => [Math.min(...p.map(v => v.x)) - .01, Math.max(...p.map(v => v.x)) + .01, Math.min(...p.map(v => v.z)) - .01, Math.max(...p.map(v => v.z)) + .01]);
+  const costados: Costado[] = [], segs: { a: V3; b: V3; w?: string }[] = [];
   polis.forEach((p, k) => {
     for (let i = 0; i < p.length; i++) {
       const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(l / .2));
@@ -146,11 +158,11 @@ export function compilar(d: DatosHoyo): Mundo {
       let ini = 0, est = -1, baja = 0;
       const cerrar = (fin: number) => {
         if (est < 0 || fin === ini) return;
-        const s = { a: en(ini / n), b: en(fin / n) };
+        const s = { a: en(ini / n), b: en(fin / n), w: d.pisos[k].w };
         if (est === 1) segs.push(s);
         if (est !== 3) {      // cara lateral: honda si da al vacío, corta si hay un escalón
           const h = est === 2 && baja > 0 ? baja + .2 : 40, q = Math.min(h, 7);
-          costados.push({ ...s, h, pared: est === 1 });
+          costados.push({ a: s.a, b: s.b, h, pared: est === 1, w: s.w });
           Q(Mat.BORDE, s.a, { ...s.a, y: s.a.y - q }, { ...s.b, y: s.b.y - q }, s.b);
         }
       };
@@ -158,7 +170,7 @@ export function compilar(d: DatosHoyo): Mundo {
         let e = -1, dif = 0;
         if (j < n) {
           const m = en((j + .5) / n), x = m.x + nx * .07, z = m.z + nz * .07; let v = NaN;
-          for (let q = 0; q < polis.length; q++) if (q !== k) { const y = alturaLista(porPoli[q], x, z); if (y === y && (v !== v || Math.abs(y - m.y) < Math.abs(v - m.y))) v = y; }
+          for (let q = 0; q < polis.length; q++) if (q !== k && x > marcos[q][0] && x < marcos[q][1] && z > marcos[q][2] && z < marcos[q][3]) { const y = alturaLista(porPoli[q], x, z); if (y === y && (v !== v || Math.abs(y - m.y) < Math.abs(v - m.y))) v = y; }
           // 1 pared · 2 borde abierto o escalón hacia abajo · 3 piso continuo o pie de un escalón
           if (v !== v || v < m.y - 3.2) e = abierto(m.x, m.z) ? 2 : 1;
           else if (Math.abs(v - m.y) <= .12 || v > m.y) e = 3;
@@ -171,15 +183,15 @@ export function compilar(d: DatosHoyo): Mundo {
 
   // --- encadenar segmentos de pared en tiras con ingletes ---
   const igual = (a: V3, b: V3) => Math.abs(a.x - b.x) < .05 && Math.abs(a.z - b.z) < .05 && Math.abs(a.y - b.y) < .15;
-  const usados = new Set<{ a: V3; b: V3 }>(), paredes: Pared[] = [];
-  const cadena = (s0: { a: V3; b: V3 }) => {
-    const pts: V3[] = [s0.a]; let s: { a: V3; b: V3 } | undefined = s0, cerrada = false;
+  type Seg = (typeof segs)[0]; const usados = new Set<Seg>(), paredes: Pared[] = [];
+  const cadena = (s0: Seg) => {
+    const pts: V3[] = [s0.a], col: (string | undefined)[] = []; let s: Seg | undefined = s0, cerrada = false;
     while (s) {
-      usados.add(s); pts.push(s.b); const fin: V3 = s.b;
+      usados.add(s); pts.push(s.b); col.push(s.w); const fin: V3 = s.b;
       if (igual(fin, s0.a)) { cerrada = true; pts.pop(); break; }
       s = segs.find(q => !usados.has(q) && igual(q.a, fin));
     }
-    const n = pts.length, w: Pared = { ix: [], iz: [], ox: [], oz: [], y: [], cerrada };
+    const n = pts.length, w: Pared = { ix: [], iz: [], ox: [], oz: [], y: [], cerrada, col };
     const norm = (a: V3, b: V3) => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [-(b.z - a.z) / l, (b.x - a.x) / l]; };
     for (let i = 0; i < n; i++) {
       const pre = i > 0 ? norm(pts[i - 1], pts[i]) : cerrada ? norm(pts[n - 1], pts[0]) : null;
@@ -203,7 +215,7 @@ export function compilar(d: DatosHoyo): Mundo {
     if (!w.cerrada) for (const i of [0, n - 1]) Q(Mat.BORDE, P(i, false, -.1), P(i, true, -.1), P(i, true, H), P(i, false, H));
   }
 
-  const yEn = (x: number, v: number) => { const y = alturaLista(piso, x, -v); if (y !== y) throw new Error(`${d.nombre}: no hay piso en (${x.toFixed(1)}, ${v.toFixed(1)})`); return y; };
+  const yEn = (x: number, v: number) => { let y = alturaLista(piso, x, -v); if (y !== y && blando) { let m = Infinity; y = 0; for (const p of polis) p.forEach((a, i) => { const b = p[(i + 1) % p.length], q = distSeg(x, -v, a.x, a.z, b.x, b.z); if (q < m) { m = q; const L = (b.x - a.x) ** 2 + (b.z - a.z) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (-v - a.z) * (b.z - a.z)) / L)); y = a.y + (b.y - a.y) * t; } }); } if (y !== y) throw new Error(`${d.nombre}: no hay piso en (${x.toFixed(1)}, ${v.toFixed(1)})`); return y; };
   const en = (x: number, v: number): V3 => ({ x, y: yEn(x, v), z: -v });
 
   // --- cajas y muros interiores ---
@@ -233,6 +245,7 @@ export function compilar(d: DatosHoyo): Mundo {
   // --- límites y celdas de búsqueda ---
   const c = { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity, y0: Infinity, y1: -Infinity };
   for (let i = 0; i < piso.length; i += 3) { c.x0 = Math.min(c.x0, piso[i]); c.x1 = Math.max(c.x1, piso[i]); c.y0 = Math.min(c.y0, piso[i + 1]); c.y1 = Math.max(c.y1, piso[i + 1]); c.z0 = Math.min(c.z0, piso[i + 2]); c.z1 = Math.max(c.z1, piso[i + 2]); }
+  if (!piso.length) Object.assign(c, { x0: -2, x1: 2, z0: -2, z1: 2, y0: 0, y1: 0 });
   const cx = Math.floor(c.x0 - 2), cz = Math.floor(c.z0 - 2), nx = Math.ceil(c.x1 + 2) - cx, nz = Math.ceil(c.z1 + 2) - cz;
   const tmp: number[][] = Array.from({ length: nx * nz }, () => []), g = M.RXL + .06;
   for (let i = 0; i < mat.length; i++) {
@@ -243,7 +256,7 @@ export function compilar(d: DatosHoyo): Mundo {
   let nav: Nav | null = null;
   const m: Mundo = {
     datos: d, par: d.par, salida: en(...d.salida), hoyos: d.hoyos.map(h => en(...h)),
-    tri: Float64Array.from(tri), mat: Uint8Array.from(mat), nTri: mat.length, piso, polis, costados, paredes, cajas,
+    tri: Float64Array.from(tri), mat: Uint8Array.from(mat), nTri: mat.length, piso, pisoDe, helados: polis.filter((_, i) => d.pisos[i].f), polis, costados, paredes, cajas,
     bumpers: (d.bumpers || []).map(b => en(...b)),
     trampolines: (d.trampolines || []).map(t => { const o = en(t[0], t[1]), destino = en(t[2], t[3]); return { ...o, destino, arco: t[4], vy: Math.sqrt(2 * M.G * (Math.max(0, destino.y - o.y) + t[4])) }; }),
     ventiladores: (d.ventiladores || []).map(f => {

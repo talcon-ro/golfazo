@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Mundo } from '../mundo';
+import { copaCerca, type Mundo } from '../mundo';
 import type { V3 } from '../tipos';
 import { clamp, giro, mezcla } from './util';
 
@@ -16,7 +16,7 @@ export function rumbo(m: Mundo, p: { x: number; z: number }): number {
   }
   if (Math.hypot(i - i0, j - j0) * n.paso < .6) {
     for (const t of m.trampolines) if (Math.hypot(t.x - p.x, t.z - p.z) < 3) return Math.atan2(-(t.destino.z - p.z), t.destino.x - p.x);
-    const h = m.hoyos[0]; return Math.atan2(-(h.z - p.z), h.x - p.x);
+    const h = copaCerca(m, p); return Math.atan2(-(h.z - p.z), h.x - p.x);
   }
   return Math.atan2(-(j - j0), i - i0);
 }
@@ -28,6 +28,8 @@ export class Camara {
   yaw2 = Math.PI / 2; pitch2 = 1.02; zoom2 = 1;
   private mix = 1; private ob = new THREE.Vector3(); private centro = new THREE.Vector3(); private m!: Mundo; private yawMeta: number | null = null; private yaw2Base = Math.PI / 2;
   private intro = 0; private dur = 1; private vuelo = false; private sacude = 0; private de = new THREE.Vector3(); private yawDe = 0; private pitchDe = .5; private distDe = 8;
+  /** El creador de mapas maneja la cámara a mano: a qué punto mira, desde dónde y con cuánta lente */
+  libre: { x: number; y: number; z: number; yaw: number; pitch: number; dist: number; fov: number } | null = null;
   /** franjas de pantalla tapadas por la interfaz, en fracción */
   margen = { arriba: .1, abajo: .1 };
 
@@ -68,6 +70,7 @@ export class Camara {
   golpe(f: number) { this.sacude = Math.max(this.sacude, f); }
 
   actualizar(dt: number, foco: V3, rapida: boolean) {
+    const L = this.libre, fov = L?.fov ?? 52; if (this.c.fov !== fov) { this.c.fov = fov; this.c.updateProjectionMatrix(); } if (L) { const cp = Math.cos(L.pitch); this.c.up.set(0, 1, 0); this.c.position.set(L.x - Math.cos(L.yaw) * cp * L.dist, L.y + Math.sin(L.pitch) * L.dist, L.z + Math.sin(L.yaw) * cp * L.dist); this.c.lookAt(L.x, L.y, L.z); this.c.updateMatrixWorld(); return; }
     if (this.intro > 0) this.intro = Math.max(0, this.intro - dt);
     if (this.yawMeta !== null) { this.yaw = giro(this.yaw, this.yawMeta, Math.min(1, dt * 3.2)); if (Math.abs(giro(0, this.yawMeta - this.yaw, 1)) < .01) this.yawMeta = null; }
     const k = Math.min(1, dt * (rapida ? 9 : 6)); this.ob.x += (foco.x - this.ob.x) * k; this.ob.y += (foco.y - this.ob.y) * k; this.ob.z += (foco.z - this.ob.z) * k;

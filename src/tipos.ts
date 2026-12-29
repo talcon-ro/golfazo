@@ -1,6 +1,8 @@
 /** Tipos compartidos. Los datos de canchas usan (x, v): x a la derecha, v "hacia adelante".
  *  Al compilar, v se convierte en -z del mundo 3D. */
 
+import type { Tema } from './escena/temas';
+
 export interface V3 { x: number; y: number; z: number }
 
 export interface Piso {
@@ -8,6 +10,8 @@ export interface Piso {
   p: number[];
   /** Altura de cada vértice */
   h: number[];
+  /** Color propio del piso y de su pared, y si está congelado */
+  c?: string; w?: string; f?: boolean;
 }
 
 export interface DatosHoyo {
@@ -20,7 +24,7 @@ export interface DatosHoyo {
   abiertos?: [number, number, number, number][];
   /** Paredes interiores [x0, v0, x1, v1] */
   muros?: [number, number, number, number][];
-  /** Obstáculos macizos [x, v, ancho, largo, alto, giro°, aspecto (ver ASPECTOS; 0 = liso)] */
+  /** Obstáculos macizos [x, v, ancho, largo, alto, giro°, aspecto (ver ASPECTOS; 0 = liso, -1 = no se ve: lo dibuja un adorno)] */
   cajas?: [number, number, number, number, number, number, number?][];
   bumpers?: [number, number][];
   /** Saltadores [x, v, xDestino, vDestino, altura del salto]. El destino solo orienta a los bots: la pelota sale para donde venía */
@@ -39,18 +43,31 @@ export interface DatosHoyo {
   bloques?: [number, number][];
   /** Saltos sin trampolín, para que los bots sepan que se puede pasar: [x0, v0, x1, v1] */
   enlaces?: [number, number, number, number][];
+  /** Poderes puestos en el mapa para siempre: todo el piso helado, paredes pegajosas, agujeros negros y tornados [x, v], vientos [dirección°, fuerza] */
+  hielo?: boolean; moco?: boolean; negros?: [number, number][]; tornados?: [number, number][]; vientos?: [number, number][];
+  /** Qué poderes pueden salir de los cubos "?" del hoyo, y de cada cubo en particular. Si falta, todos */
+  poderes?: string[]; deCubo?: (string[] | null)[];
+  /** Segundos para terminarlo. Si falta, depende del par; -1 = sin límite */
+  reloj?: number;
 
   /* ---- solo para la vista: no cambian el juego ---- */
   /** Torres de fondo [x, v, ancho, largo, altura de la tapa, giro°, color (0 a 2 = fondos de la cancha, 3 = pasto, 4 = vereda, 5 = paredes)] */
-  torres?: [number, number, number, number, number, number, number][];
+  torres?: [number, number, number, number, number, number, number, string?][];
+  /** Pilares con público [x, v, altura de la tapa] */
+  gradas?: [number, number, number][];
   /** Adornos [qué es, x, v, altura, giro°, tamaño, variante de color] */
   adornos?: Adorno[];
+  /** Borrador del creador: todavía no tiene salida (s) u hoyo (h), y no se dibujan */
+  falta?: string;
   /** Colores propios del hoyo; lo que falta sale de la cancha */
   colores?: { piso?: string; pared?: string; obst?: string };
 }
 export type Adorno = [string, number, number, number, number, number, number];
 
-export interface DatosCancha { id: string; nombre: string; lema: string; hoyos: DatosHoyo[]; /** va aparte, con las canchas especiales */ especial?: boolean }
+export interface DatosCancha { id: string; nombre: string; lema: string; hoyos: DatosHoyo[]; /** va aparte, con las canchas especiales */ especial?: boolean; /** aspecto propio: si falta, es el de TEMAS[id] */ tema?: Tema; clima?: Ambientacion; /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string; /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object }
+export type Hora = 'dia' | 'noche' | 'tarde' | 'nublado';
+/** Lo que rodea a la cancha. torres y gente: cuánto hay de cada cosa (1 = lo normal, 0 = nada). sucesos: lo que puede pasar en el cielo, cada tantos segundos */
+export interface Ambientacion { hora: Hora; torres: number; gente: number; bicho: boolean; musica: number; sucesos: string[]; cada: number; /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */ aire?: boolean }
 
 /** Modificadores de un tiro */
 export interface Mods { ghost?: boolean; magnet?: boolean; chip?: boolean; sticky?: boolean; zany?: boolean }

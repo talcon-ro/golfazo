@@ -1,9 +1,12 @@
 import './estilos.css';
 import { I, IP } from './iconos';
-import { TEMAS, COLORES } from './escena/temas';
+import { COLORES, type Tema } from './escena/temas';
 import { CANCHAS } from './canchas';
+import { canchaDe, temaDe, type Mapa } from './mapa';
+import { misMapas } from './guardado';
+import type { DatosCancha } from './tipos';
 import { CLASES, colorDe, PODERES, IDS, type Clase, type IdPoder } from './poderes';
-import { PENA, PISO_TIEMPO, type Efecto, type Ficha, type Jugador, type Partida } from './partida';
+import { PENA, PISO_TIEMPO, SIN_RELOJ, type Efecto, type Ficha, type Jugador, type Partida } from './partida';
 import { sonar, iniciarAudio } from './audio';
 
 export const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -17,7 +20,7 @@ export function cara(c: number, i = c): string {
 }
 
 /** Los colores de la cancha pasan a la interfaz: las ventanas, los botones y las torres del HUD se arman con ellos */
-export function tema(i: number) { const t = TEMAS[CANCHAS[i].id], u = t.ui, s = document.documentElement.style; for (const [k, v] of Object.entries({ ...u, pared: t.pared, piso: t.piso, bandera: t.bandera, mec1: t.mec[0], mec2: t.mec[1] })) s.setProperty('--' + k, v); document.documentElement.classList.toggle('tinta', !!t.tinta); $('meta[name=theme-color]').setAttribute('content', u.barra); }
+export function tema(t: Tema) { const u = t.ui, s = document.documentElement.style; for (const [k, v] of Object.entries({ ...u, pared: t.pared, piso: t.piso, bandera: t.bandera, mec1: t.mec[0], mec2: t.mec[1] })) s.setProperty('--' + k, v); document.documentElement.classList.toggle('tinta', !!t.tinta); $('meta[name=theme-color]').setAttribute('content', u.barra); }
 
 document.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { iniciarAudio(); if (!b.matches('.ran,[data-id]')) sonar('boton'); } }, true);
 
@@ -43,21 +46,23 @@ export function insignia(id: IdPoder, j: Jugador, contra: boolean) { const c = $
 
 /* ---- tarjeta de una cancha ---- */
 const foto = (id: string) => `${import.meta.env.BASE_URL}canchas/${id}.jpg`;
-export function botonCancha(i: number, al: () => void): HTMLButtonElement { const c = CANCHAS[i], t = TEMAS[c.id], b = el<HTMLButtonElement>(`<button class="cancha" aria-pressed="false" style="--pared:${t.pared};--barra:${t.ui.barra};--barra2:${t.ui.barra2}"><img src="${foto(c.id)}" alt="" width="520" height="360"><span class="no">${c.nombre}<small>${c.lema}</small></span></button>`); b.onclick = al; return b; }
+export function botonCancha(c: DatosCancha, al: () => void): HTMLButtonElement { const t = temaDe(c), src = c.foto ?? foto(c.id), b = el<HTMLButtonElement>(`<button class="cancha" aria-pressed="false" style="--pared:${t.pared};--barra:${t.ui.barra};--barra2:${t.ui.barra2}">${src ? `<img src="${src}" alt="" width="520" height="360">` : `<i class="sinfoto" style="--piso:${t.piso}">${I.bandera}</i>`}<span class="no">${txt(c.nombre)}<small>${txt(c.lema)}</small></span></button>`); b.onclick = al; return b; }
 
 /* ---- armar partida ---- */
 const NOMBRES = ['Mora', 'Tincho', 'Luli', 'Beto', 'Cata', 'Nacho', 'Pili', 'Rama', 'Sofi', 'Dante', 'Juana', 'Fede'];
-export interface Armado { jugadores: Ficha[]; modo: 'casual' | 'torneo'; cancha: number; cuantas: number }
+export interface Armado { jugadores: Ficha[]; modo: 'casual' | 'torneo'; cancha: number; cuantas: number; /** un mapa propio, en lugar de una cancha del juego */ mapa?: Mapa }
 export const libre = (l: { color: number }[]) => COLORES.findIndex((_, i) => !l.some(j => j.color === i));
 export const nombreBot = (l: { nombre: string }[]) => { const q = NOMBRES.filter(n => !l.some(j => j.nombre === n)); return q[Math.random() * q.length | 0] || 'Bot'; };
 
-export function selector(st: Pick<Armado, 'modo' | 'cancha' | 'cuantas'>): HTMLElement {
+/** propios: también se pueden elegir los mapas hechos en este navegador */
+export function selector(st: Pick<Armado, 'modo' | 'cancha' | 'cuantas' | 'mapa'>, propios = false): HTMLElement {
+  const mios = propios ? misMapas() : [], seis = CANCHAS.every(c => c.hoyos.length === 6);
   const n = el(`<div style="display:grid;gap:12px"><div class="seg"><button data-m="casual">Casual</button><button data-m="torneo">Torneo</button></div><p class="nota"></p><div></div></div>`), caja = n.lastElementChild as HTMLElement;
   const ver = () => {
     n.querySelectorAll<HTMLElement>('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === st.modo)));
-    n.querySelector('.nota')!.textContent = st.modo === 'casual' ? 'Una cancha de 6 hoyos. Al terminar se vota la próxima y el puntaje arranca de cero.' : 'Varias canchas al azar, 6 hoyos cada una. El puntaje se suma y los poderes se conservan de una a otra.';
-    if (st.modo === 'casual') caja.replaceChildren(...[false, true].flatMap(esp => { const g = el('<div class="canchas"></div>'); CANCHAS.forEach((c, i) => { if (!!c.especial !== esp) return; const b = botonCancha(i, () => { st.cancha = i; tema(i); ver(); }); b.setAttribute('aria-pressed', String(i === st.cancha)); g.append(b); }); return [el(`<h3 class="grupo">${esp ? I.estrella + 'Canchas especiales' : I.bandera + 'Canchas clásicas'}</h3>`), g]; }));
-    else { const g = el('<div class="seg"></div>'); for (const k of [3, 6, 9]) { const b = el(`<button aria-pressed="${k === st.cuantas}">${k} canchas</button>`); b.onclick = () => { st.cuantas = k; ver(); }; g.append(b); } caja.replaceChildren(g, el(`<p class="nota" style="margin-top:10px">${st.cuantas * 6} hoyos en total.${st.cuantas > CANCHAS.length ? ` Las últimas ${st.cuantas - CANCHAS.length} canchas vienen en espejo.` : ''}</p>`)); }
+    n.querySelector('.nota')!.textContent = st.modo === 'casual' ? `Una cancha de ${(st.mapa ?? CANCHAS[st.cancha]).hoyos.length} hoyo${(st.mapa ?? CANCHAS[st.cancha]).hoyos.length > 1 ? 's' : ''}. Al terminar se vota la próxima y el puntaje arranca de cero.` : `Varias canchas al azar${seis ? ', 6 hoyos cada una' : ''}. El puntaje se suma y los poderes se conservan de una a otra.`;
+    if (st.modo === 'casual') caja.replaceChildren(...(mios.length ? [el(`<h3 class="grupo">${I.lapiz}Mis mapas</h3>`), (() => { const g = el('<div class="canchas mios"></div>'); for (const m of mios) { const c = canchaDe({ i: 0, m }), b = botonCancha(c, () => { st.mapa = m; tema(temaDe(c)); ver(); }); b.setAttribute('aria-pressed', String(st.mapa?.id === m.id)); g.append(b); } return g; })()] : []), ...[false, true].flatMap(esp => { const g = el('<div class="canchas"></div>'); CANCHAS.forEach((c, i) => { if (!!c.especial !== esp) return; const b = botonCancha(c, () => { st.cancha = i; st.mapa = undefined; tema(temaDe(c)); ver(); }); b.setAttribute('aria-pressed', String(!st.mapa && i === st.cancha)); g.append(b); }); return [el(`<h3 class="grupo">${esp ? I.estrella + 'Canchas especiales' : I.bandera + 'Canchas clásicas'}</h3>`), g]; }));
+    else { const g = el('<div class="seg"></div>'); for (const k of [3, 6, 9]) { const b = el(`<button aria-pressed="${k === st.cuantas}">${k} canchas</button>`); b.onclick = () => { st.cuantas = k; ver(); }; g.append(b); } caja.replaceChildren(g, el(`<p class="nota" style="margin-top:10px">${seis ? `${st.cuantas * 6} hoyos en total.` : ''}${st.cuantas > CANCHAS.length ? ` Las últimas ${st.cuantas - CANCHAS.length} canchas vienen en espejo.` : ''}</p>`)); }
   };
   n.querySelectorAll<HTMLElement>('[data-m]').forEach(b => b.onclick = () => { st.modo = b.dataset.m as 'casual'; ver(); }); ver(); return n;
 }
@@ -76,20 +81,20 @@ export function armar(titulo: string, st: Armado, op: { min: number; soloUno?: b
     h.querySelector('.fila .nota')!.textContent = !hum ? 'Hace falta al menos una persona.' : st.jugadores.length < op.min ? `Faltan jugadores: mínimo ${op.min}.` : hum > 1 ? 'Con dos o más personas se juega por turnos, pasando el equipo.' : st.jugadores.length > 1 ? 'Todos tiran a la vez, cada uno a su ritmo.' : '';
   };
   h.querySelectorAll<HTMLElement>('[data-a]').forEach(b => b.onclick = () => { const bot = b.dataset.a === 'bot'; st.jugadores.push({ nombre: bot ? nombreBot(st.jugadores) : `Jugador ${st.jugadores.length + 1}`, color: libre(st.jugadores), tipo: bot ? 'bot' : 'humano' }); ver(); });
-  h.querySelector('[data-s]')!.append(selector(st)); h.querySelector<HTMLElement>('[data-j]')!.onclick = jugar; h.querySelector<HTMLElement>('[data-v]')!.onclick = volver; ver(); pantalla(h, true);
+  h.querySelector('[data-s]')!.append(selector(st, true)); h.querySelector<HTMLElement>('[data-j]')!.onclick = jugar; h.querySelector<HTMLElement>('[data-v]')!.onclick = volver; ver(); pantalla(h, true);
 }
 
 /* ---- tabla ---- */
 export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
-  const n0 = p.iC * 6, filas = p.posiciones(), hoyos = p.cancha.hoyos, act = enCurso ? p.iH : -1, varias = p.cfg.canchas.length > 1;
+  const n0 = p.desde(p.iC), filas = p.posiciones(), hoyos = p.cancha.hoyos, act = enCurso ? p.iH : -1, varias = p.cfg.canchas.length > 1;
   const total = (t: number[]) => t.reduce((a, b) => a + b, 0), cel = (g: number | undefined, par: number, k: number) => `<td class="${g === undefined ? '' : g < par ? 'bien' : g > par ? 'mal' : ''}${k === act ? ' act' : ''}">${g ?? '·'}</td>`;
-  return el(`<div class="tabla-c"><table class="tabla"><thead><tr><th>${CANCHAS[p.cfg.canchas[p.iC].i].nombre}</th>${hoyos.map((_, k) => `<th class="${k === act ? 'act' : ''}">${k + 1}</th>`).join('')}${varias ? '<th>Cancha</th>' : ''}<th>Total</th></tr></thead><tbody>
+  return el(`<div class="tabla-c"><table class="tabla"><thead><tr><th>${txt(p.cancha.nombre)}</th>${hoyos.map((_, k) => `<th class="${k === act ? 'act' : ''}">${k + 1}</th>`).join('')}${varias ? '<th>Cancha</th>' : ''}<th>Total</th></tr></thead><tbody>
   <tr><td>Par</td>${hoyos.map((h, k) => `<td class="${k === act ? 'act' : ''}">${h.par}</td>`).join('')}${varias ? `<td>${hoyos.reduce((a, h) => a + h.par, 0)}</td>` : ''}<td>${total(p.pares)}</td></tr>
-  ${filas.map(({ j, total: t }) => `<tr><td><span class="n">${cara(j.color, j.i)}${txt(j.nombre)}</span></td>${hoyos.map((h, k) => cel(j.tarjeta[n0 + k] ?? (k === act && j.golpes ? j.golpes : undefined), h.par, k)).join('')}${varias ? `<td>${total(j.tarjeta.slice(n0, n0 + 6))}</td>` : ''}<td>${t}</td></tr>`).join('')}</tbody></table></div>`);
+  ${filas.map(({ j, total: t }) => `<tr><td><span class="n">${cara(j.color, j.i)}${txt(j.nombre)}</span></td>${hoyos.map((h, k) => cel(j.tarjeta[n0 + k] ?? (k === act && j.golpes ? j.golpes : undefined), h.par, k)).join('')}${varias ? `<td>${total(j.tarjeta.slice(n0, n0 + hoyos.length))}</td>` : ''}<td>${t}</td></tr>`).join('')}</tbody></table></div>`);
 }
 /** Tabla del podio: en Casual, hoyo por hoyo; en Torneo, cancha por cancha */
 export function tablaFinal(p: Partida): HTMLElement {
-  const varias = p.cfg.canchas.length > 1, par = p.pares.reduce((a, b) => a + b, 0), tr = (t: number[]) => varias ? p.cfg.canchas.map((_, k) => t.slice(k * 6, k * 6 + 6).reduce((a, b) => a + b, 0)) : t, pares = tr(p.pares), dif = (n: number) => n === 0 ? 'E' : n > 0 ? `+${n}` : `−${-n}`;
+  const varias = p.cfg.canchas.length > 1, par = p.pares.reduce((a, b) => a + b, 0), tr = (t: number[]) => varias ? p.cfg.canchas.map((_, k) => t.slice(p.desde(k), p.desde(k + 1)).reduce((a, b) => a + b, 0)) : t, pares = tr(p.pares), dif = (n: number) => n === 0 ? 'E' : n > 0 ? `+${n}` : `−${-n}`;
   // como en una tarjeta de golf de verdad: redondel bajo el par, cuadrado sobre el par, doble si son dos o más
   const marca = (g: number, q: number) => varias ? g < q ? 'bien' : g > q ? 'mal' : '' : g === 1 ? 'uno' : g < q ? 'bien' + (q - g > 1 ? ' doble' : '') : g > q ? 'mal' + (g - q > 1 ? ' doble' : '') : '';
   return el(`<div class="tabla-c"><table class="tabla fin${p.jug.length > 6 ? ' muchos' : ''}"><thead><tr><th></th><th>${varias ? 'Cancha' : 'Hoyo'}</th>${pares.map((_, k) => `<th>${k + 1}</th>`).join('')}<th>Total</th><th>Par</th></tr></thead><tbody>${p.posiciones().map(({ j, total, puesto }) => `<tr class="q${puesto}"><td><b class="pz p${Math.min(4, puesto)}">${puesto}</b></td><td><span class="n">${cara(j.color, j.i)}<span>${txt(j.nombre)}</span></span></td>${tr(j.tarjeta).map((g, k) => `<td><i class="gp ${marca(g, pares[k])}">${g}</i></td>`).join('')}<td class="tot">${total}</td><td><span class="dif ${total < par ? 'bien' : total > par ? 'mal' : ''}">${dif(total - par)}</span></td></tr>`).join('')}</tbody></table></div>`);
@@ -157,9 +162,10 @@ export class Hud {
   /** Línea del registro. {a}, {b}: jugadores; {p}: poder */
   linea(hoyo: number, t: string, a?: Jugador, b?: Jugador, p?: IdPoder) { const n = (j?: Jugador) => j ? `<b style="--c:${COLORES[j.color][1]}">${txt(j.nombre)}</b>` : ''; this.log.push(`<p style="--c:${a ? COLORES[a.color][1] : '#fff'}"><i>[Hoyo ${hoyo}]</i> ${txt(t).replace('{a}', n(a)).replace('{b}', n(b)).replace('{p}', p ? `<b class="po" style="--c:${colorDe(p)}">${PODERES[p].nombre}</b>` : '')}</p>`); if (this.log.length > 5) this.log.shift(); this.html('feed', this.log.join('')); this.q.get('feed')!.hidden = false; }
   actualizar(p: Partida, yo: Jugador | null, camara: number, uso: EnUso | null) {
-    const q = p.turno || yo, s = q ? Math.max(0, Math.ceil(q.reloj)) : 0; this.html('hoyo', String(p.iH + 1)); this.html('par', String(p.m.par)); if (this.html('golpes', q ? String(q.golpes) : '–')) this.salta('golpes'); this.html('reloj', q ? `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` : '–'); this.q.get('reloj')!.classList.toggle('apuro', !!q && s <= 10 && q.fase !== 'listo'); this.html('cam', String(camara));
-    const n0 = p.iC * 6; this.html('mini', `<div class="r cab"><span></span>${[1, 2, 3, 4, 5, 6].map(k => `<em class="${k === p.iH + 1 ? 'act' : ''}">${k}</em>`).join('')}<strong>Σ</strong></div>` + [...p.jug].sort((a, b) => suma(a) - suma(b) || a.i - b.i).map(j => `<div class="r${j === q ? ' yo' : ''}"><span>${cara(j.color, j.i)}<u>${txt(j.nombre)}</u></span>${[0, 1, 2, 3, 4, 5].map(k => { const g = j.tarjeta[n0 + k] ?? (k === p.iH && j.golpes ? j.golpes : undefined); return `<em class="${k === p.iH ? 'act' : ''}">${g ?? '·'}</em>`; }).join('')}<strong>${suma(j)}</strong></div>`).join(''));
-    const fx = q && q.tipo === 'humano' ? FX.filter(k => (q.fase === 'rueda' && !q.empujado ? q.tiro : q.prox)[k]) : [], chip = (k: IdPoder, t = '') => `<span style="--c:${colorDe(k)}">${PODERES[k].icono}${PODERES[k].nombre}${t}</span>`; this.html('males', fx.map(k => chip(k)).join('') + (q && q.repele > 0 ? chip('unlova', ` ${Math.ceil(q.repele)} s`) : '') + (q && q.gas > 0 ? chip('gas', ` ${Math.ceil(q.gas)} s`) : '') + (p.en.moco ? chip('walls') : '') + (p.en.hielo ? chip('ice') : '') + p.en.rafagas.map(r => chip('wind', ` ${Math.max(0, Math.ceil(r.fin - p.en.t))} s`)).join(''));
+    const q = p.turno || yo, s = q ? Math.max(0, Math.ceil(q.reloj)) : 0; this.html('hoyo', String(p.iH + 1)); this.html('par', String(p.m.par)); if (this.html('golpes', q ? String(q.golpes) : '–')) this.salta('golpes'); this.html('reloj', q ? s > SIN_RELOJ ? '∞' : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` : '–'); this.q.get('reloj')!.classList.toggle('apuro', !!q && s <= 10 && q.fase !== 'listo'); this.html('cam', String(camara));
+    // con más de 6 hoyos se ven los 6 de alrededor
+    const n0 = p.desde(p.iC), nh = p.cancha.hoyos.length, d0 = Math.max(0, Math.min(nh - 6, p.iH - 3)), ver = Array.from({ length: Math.min(6, nh) }, (_, k) => d0 + k); this.q.get('mini')!.style.setProperty('--n', String(ver.length)); this.html('mini', `<div class="r cab"><span></span>${ver.map(k => `<em class="${k === p.iH ? 'act' : ''}">${k + 1}</em>`).join('')}<strong>Σ</strong></div>` + [...p.jug].sort((a, b) => suma(a) - suma(b) || a.i - b.i).map(j => `<div class="r${j === q ? ' yo' : ''}"><span>${cara(j.color, j.i)}<u>${txt(j.nombre)}</u></span>${ver.map(k => { const g = j.tarjeta[n0 + k] ?? (k === p.iH && j.golpes ? j.golpes : undefined); return `<em class="${k === p.iH ? 'act' : ''}">${g ?? '·'}</em>`; }).join('')}<strong>${suma(j)}</strong></div>`).join(''));
+    const fx = q && q.tipo === 'humano' ? FX.filter(k => (q.fase === 'rueda' && !q.empujado ? q.tiro : q.prox)[k]) : [], chip = (k: IdPoder, t = '') => `<span style="--c:${colorDe(k)}">${PODERES[k].icono}${PODERES[k].nombre}${t}</span>`; this.html('males', fx.map(k => chip(k)).join('') + (q && q.repele > 0 ? chip('unlova', ` ${Math.ceil(q.repele)} s`) : '') + (q && q.gas > 0 ? chip('gas', ` ${Math.ceil(q.gas)} s`) : '') + (p.en.moco ? chip('walls') : '') + (p.en.hielo ? chip('ice') : '') + p.en.rafagas.map(r => chip('wind', r.fin > 1e8 ? '' : ` ${Math.max(0, Math.ceil(r.fin - p.en.t))} s`)).join(''));
     const d = q && q.tipo === 'humano' ? q : null; this.uso = uso; this.dueno = d?.i ?? -1; this.mano = d?.poderes ?? [];
     // lo elegido sigue a su poder aunque cambie de casillero; si ya no lo tiene o dejó de ser su turno, se suelta
     const P = this.pre; if (P) { const l = p.jug[P.j]?.poderes ?? [], k = l[P.k] === P.id ? P.k : l.indexOf(P.id); if (k < 0 || p.estado !== 'juego' || P.j !== this.dueno && !p.esperando(p.jug[P.j])) this.pre = null; else P.k = k; }

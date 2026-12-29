@@ -1,4 +1,4 @@
-import { M, Mat, distNav, enCaja, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
+import { adentro, M, Mat, distNav, enCaja, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
 import type { Bola, Evento, Mods, Resultado, V3 } from './tipos';
 
 /** Constantes de juego (unidades y segundos) */
@@ -17,7 +17,7 @@ export const F = {
 };
 
 /** Bumper puesto por un jugador: desaparece al tercer golpe */
-export interface Puesto { id: number; tipo: 'bumper' | 'negro'; p: V3; golpes: number; de: number }
+export interface Puesto { id: number; tipo: 'bumper' | 'negro'; p: V3; golpes: number; de: number; /** viene con el mapa: no se rompe */ fijo?: boolean }
 export interface Torbellino { p: V3; t0: number; fin: number; de: number }
 /** Wind: sopla en toda la cancha */
 export interface Rafaga { dx: number; dz: number; fuerza: number; fin: number; de: number }
@@ -31,6 +31,10 @@ export interface Entorno {
   repelen: { de: number; p: V3 }[];
 }
 export const nuevoEntorno = (t = 0): Entorno => ({ t, puestos: [], tornados: [], rafagas: [], moco: false, hielo: false, repelen: [] });
+/** El entorno con que arranca un hoyo: los poderes que vienen puestos en el mapa no se terminan nunca */
+export const entornoDe = (m: Mundo, t = 0): Entorno => { const d = m.datos, y = (x: number, v: number) => { const h = suelo(m, x, -v); return h === h ? h : m.salida.y; }, l = (q?: [number, number][]) => (q ?? []).map(([x, v]) => ({ x, y: y(x, v), z: -v })), S = 1e9; return { ...nuevoEntorno(t), hielo: !!d.hielo, moco: !!d.moco, puestos: l(d.negros).map((p, i) => ({ id: -1 - i, tipo: 'negro' as const, p, golpes: 0, de: -9, fijo: true })), tornados: l(d.tornados).map((p, i) => ({ p, t0: -7.3 * (i + 1), fin: S, de: -9 })), rafagas: (d.vientos ?? []).map(([a, f]) => ({ dx: Math.cos(a * Math.PI / 180), dz: -Math.sin(a * Math.PI / 180), fuerza: f, fin: S, de: -9 })) }; };
+/** ¿El piso está helado acá? Todo (Ice Rink) o solo la parte congelada del mapa */
+const frio = (m: Mundo, b: Bola, en: Entorno) => en.hielo || m.helados.length > 0 && m.helados.some(P => Math.abs(P[0].y - b.p.y) < 4 && adentro(P, b.p.x, b.p.z));
 export const copiaEntorno = (e: Entorno): Entorno => ({ ...e, puestos: e.puestos.map(p => ({ ...p })), tornados: [...e.tornados], rafagas: [...e.rafagas], repelen: e.repelen.map(r => ({ de: r.de, p: { ...r.p } })) });
 
 export const nuevaBola = (s: V3, de = -1): Bola => ({ p: { x: s.x, y: s.y + M.RB, z: s.z }, v: { x: 0, y: 0, z: 0 }, w: { x: 0, y: 0, z: 0 }, r: M.RB, t: 0, enPiso: true, portal: -1, saltosPortal: 0, empujes: 0, pad: -1, inc: 0, botes: 0, toca: false, refX: 0, refZ: 0, refT: 0, espera: 0, mods: {}, de });
@@ -120,8 +124,8 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
 
   // --- roce con el piso: primero patina, después rueda y frena de a poco ---
   if (b.enPiso) {
-    roce(b, 0, 1, 0, F.PATINA * (en.hielo ? F.HIELO.patina : 1) * F.DT);
-    let mu = F.MU * (mods.sticky ? 1.5 : mods.zany ? .65 : 1) * (en.hielo ? F.HIELO.mu : 1), k = F.K * (en.hielo ? F.HIELO.k : 1); if (b.r < .15) { mu *= 1.35; k *= 1.5; } if (b.t > F.T_FRENO) mu += (b.t - F.T_FRENO) * 4;
+    const hi = frio(m, b, en); roce(b, 0, 1, 0, F.PATINA * (hi ? F.HIELO.patina : 1) * F.DT);
+    let mu = F.MU * (mods.sticky ? 1.5 : mods.zany ? .65 : 1) * (hi ? F.HIELO.mu : 1), k = F.K * (hi ? F.HIELO.k : 1); if (b.r < .15) { mu *= 1.35; k *= 1.5; } if (b.t > F.T_FRENO) mu += (b.t - F.T_FRENO) * 4;
     if (b.inc > F.PLANO) mu = Math.min(mu, .3 * F.G * b.inc);   // en una rampa el roce frena, pero nunca sostiene: siempre termina cayendo hacia abajo
     const h = Math.hypot(v.x, v.z), n = Math.max(0, h - (mu + k * h) * F.DT); if (h > 0) { const q = n / h; v.x *= q; v.z *= q; b.w.x *= q; b.w.z *= q; } b.w.y *= 1 - F.DT * 3;
     // --- aceleradores ---
@@ -254,7 +258,7 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
 
   if (p.y < m.caja.y0 - 6) return 'caida';
   // --- detenerse: por velocidad, o porque no avanza (viento contra una pared, rincones) ---
-  const s = Math.hypot(v.x, v.y, v.z), tope = F.MU * (en.hielo ? F.HIELO.mu : 1), llano = b.inc < F.PLANO;
+  const s = Math.hypot(v.x, v.y, v.z), tope = F.MU * (frio(m, b, en) ? F.HIELO.mu : 1), llano = b.inc < F.PLANO;
   if (piso && s < .11 && llano && fx * fx + fz * fz < tope * tope) return detener(b);
   if (mods.sticky && s < .3 && b.t > .1 && llano) return detener(b);
   b.refT += F.DT;

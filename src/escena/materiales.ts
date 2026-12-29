@@ -64,14 +64,14 @@ export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters):
         float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
         if ( DIBUJO ) diffuseColor.rgb *= 1. - smoothstep( .478 - w * .1, .49, max( f4.x, f4.y ) ) * .1 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano con baldosas grandes apenas marcadas
         else diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca + ( a2 - .5 ) * .05 - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05;
-        if ( uHielo > .001 && abs( vColor.a - uHoyo ) < .5 ) {
+        float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) {
           vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
-          float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, uHielo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
+          float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, yelo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
           diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .07, .3, .52 ), vec3( .24, .52, .7 ), ruido( vPos.xz * 1.4 ) * .6 + grieta * .6 ), kEf * .88 );
         }`))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, ' + (tipo === 'pared' ? '.24' : '.4') + ', kEf );')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (tipo === 'pared' ? 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .12;' : 'if ( kEf > 0. ) { vec2 g = floor( vPos.xz * 9. ); totalEmissiveRadiance += vec3( .7, .95, 1. ) * step( .985, h2( g ) ) * pow( .5 + .5 * sin( uT * 2.4 + h2( g + 3. ) * 40. ), 12. ) * .45 * kEf; }'));
-    if (tipo === 'piso') { s.vertexShader = s.vertexShader.replace('varying vec3 vPos;', 'varying vec3 vPos; attribute float ih; varying float vIh;').replace('vPos = position;', 'vPos = position; vIh = ih;'); s.fragmentShader = s.fragmentShader.replace('varying vec3 vPos;', 'varying vec3 vPos; varying float vIh;').replace('vColor.a - uHoyo', 'vIh - uHoyo'); }
+    if (tipo === 'piso') { s.vertexShader = s.vertexShader.replace('varying vec3 vPos;', 'varying vec3 vPos; attribute float ih; varying float vIh;').replace('vPos = position;', 'vPos = position; vIh = ih;'); s.fragmentShader = s.fragmentShader.replace('varying vec3 vPos;', 'varying vec3 vPos; varying float vIh;'); }
   };
   m.customProgramCacheKey = () => 'cancha-' + tipo; return m;
 }

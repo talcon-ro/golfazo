@@ -7,7 +7,7 @@ import { M, suelo, type Mundo } from '../mundo';
 import { F, posTornado, type Entorno } from '../fisica';
 import { VIDAS, type Efectos } from '../partida';
 import type { IdPoder } from '../poderes';
-import type { V3 } from '../tipos';
+import type { DatosCancha, V3 } from '../tipos';
 import { Tinta } from './tinta';
 import { Publico, Serpentina } from './personajes';
 import { Camara } from './camara';
@@ -58,20 +58,20 @@ export class Escena {
   private sombra(n: number) { const s = this.sol.shadow; this.sol.castShadow = n > 0; if (n && s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } }
 
   /** Pone el hoyo k. Si la cancha ya está armada, solo se corre el mundo y devuelve cuánto se movió */
-  cargar(ms: Mundo[], k: number, id: string, clave: string, semilla: number): V3 | undefined {
+  cargar(ms: Mundo[], k: number, ca: DatosCancha, clave: string, semilla: number, solo = false): V3 | undefined {
     this.cerrarPodio(); let corre: V3 | undefined; this.m = ms[k]; this.mira.ocultar(); this.previa(null); this.limpiar();
     if (clave === this.clave) { const a = this.campo.off(this.campo.act), b = this.campo.off(k); corre = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
     else {
-      this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const t = this.tema = TEMAS[id]; const c = this.campo = new Campo(repartir(ms), t, semilla); const an = { c: { x: c.centro.x, y: 1, z: c.centro.z }, rx: (c.caja.x1 - c.caja.x0) / 2 + 7, rz: (c.caja.z1 - c.caja.z0) / 2 + 7 }; this.pub = new Publico(c.pilares, c.sitios, semilla, t, an); this.serp = new Serpentina(an.c, an.rx, an.rz, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.s.add(c.raiz);
+      this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const am = ca.clima, t = this.tema = ca.tema ?? TEMAS[ca.id], c = this.campo = new Campo(solo ? [{ m: ms[k], o: { x: 0, y: 0, z: 0 } }] : repartir(ms, am?.aire), t, semilla, am, solo); const an = { c: { x: c.centro.x, y: 1, z: c.centro.z }, rx: (c.caja.x1 - c.caja.x0) / 2 + 7, rz: (c.caja.z1 - c.caja.z0) / 2 + 7 }; this.pub = new Publico(c.pilares, c.sitios, semilla, t, solo || am?.gente === 0 ? null : an); this.serp = new Serpentina(an.c, an.rx, an.rz, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.serp.g.visible = !solo && am?.bicho !== false; this.s.add(c.raiz); const luces = JSON.stringify([t, am?.hora]);
       // dibujito: contorno, tres tonos de luz y los colores tal cual fueron elegidos
       this.tinta.enabled = !!t.tinta; if (t.tinta) this.tinta.poner(t.tinta); Tinta.profundidad([this.comp.renderTarget1, this.comp.renderTarget2], !!t.tinta); this.r.toneMapping = t.tinta ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; this.satura.value = t.tinta ? 1.02 : 1.17;
-      const vac = this.tono(t.cielo[1]), cen = this.tono(t.cielo[0]); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20 + (t.tinta ? SENAL : 0); n.far = c.radio * 3.6 + 90;
-      this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), id === 'ventolera' || id === 'neon' ? .75 : .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
+      const vac = this.tono(t.cielo[1]), cen = this.tono(t.cielo[0]); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20 + (t.tinta ? SENAL : 0); n.far = c.radio * 3.6 + 90; if (solo) { n.near += 400; n.far += 900; } if (luces !== this.luces) {
+      this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), t.difuso ?? .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
       // reflejos: el mismo cielo con una caja de luz arriba
       const e = new THREE.Scene(), dm = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), (this.cielo.material as THREE.ShaderMaterial).clone()), u = (dm.material as THREE.ShaderMaterial).uniforms; u.e.value = 0; u.a.value.copy(cen).lerp(new THREE.Color(1, 1, 1), t.cielo[0] < '#4' ? .16 : 0); e.add(dm); for (const [x, y, z, w, h, l] of [[14, 24, 10, 16, 16, 9], [-20, 16, -8, 8, 14, 3], [0, 10, -26, 22, 5, 2.4]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(l, l, l), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); e.add(q); }
-      const viejo = this.ent; this.ent = this.pmrem.fromScene(e, .03); this.s.environment = this.ent.texture; this.base = { a: cen, b: vac, sol: new THREE.Color(t.sol), hc: this.hemi.color.clone(), f: t.fuerzaSol, h: t.ambiente, r: t.reflejo, e: id === 'ventolera' ? 1 : 0 }; this.clima('dia', true); viejo?.dispose(); this.logo?.tema(t, this.ent.texture); e.traverse(o => { const q = o as THREE.Mesh; q.geometry?.dispose(); (q.material as THREE.Material | undefined)?.dispose(); });
+      const viejo = this.ent; this.ent = this.pmrem.fromScene(e, .03); this.s.environment = this.ent.texture; this.base = { a: cen, b: vac, sol: new THREE.Color(t.sol), hc: this.hemi.color.clone(), f: t.fuerzaSol, h: t.ambiente, r: t.reflejo, e: t.estrellas ? 1 : 0 }; this.clima('dia', true); if (am && am.hora !== 'dia') { this.base.e = 0; this.clima(am.hora, true); this.base = { ...this.meta, e: am.hora === 'noche' || t.estrellas ? 1 : 0 }; this.clima('dia', true); } viejo?.dispose(); this.logo?.tema(t, this.ent.texture); e.traverse(o => { const q = o as THREE.Mesh; q.geometry?.dispose(); (q.material as THREE.Material | undefined)?.dispose(); }); this.luces = luces; }
     }
-    this.campo.poner(k); const p = this.campo.raiz.position; this.alumbrar(p.x + this.campo.centro.x, p.y, p.z + this.campo.centro.z, this.campo.radio + 6); return corre;
+    this.campo.poner(solo ? 0 : k); const p = this.campo.raiz.position; this.alumbrar(p.x + this.campo.centro.x, p.y, p.z + this.campo.centro.z, this.campo.radio + 6); return corre;
   }
   /** Color del cielo que, después del procesado final, se ve igual al pedido */
   private tono(c: string) { return this.tema.tinta ? new THREE.Color(c) : sinACES(c, EXPO); }
@@ -90,7 +90,7 @@ export class Escena {
   }
   /** Todo dibujado con píxeles gigantes */
   retro(si: boolean) { this.pixel = si; this.r.domElement.style.imageRendering = si ? 'pixelated' : ''; this.tamano(); }
-  private pixel = false;
+  private pixel = false; private luces = '';
   /** Deja la escena lista para jugar: sin fenómenos ni cambios de clima */
   serio() { this.fen.cortar(); this.logo?.salir(); if (this.climaActual !== 'dia') this.clima('dia', true); if (this.pixel) this.retro(false); }
 
@@ -168,6 +168,10 @@ export class Escena {
   confeti(p: V3, n = 90) { const col = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff']; this.part.emitir(n, { p: { x: p.x, y: p.y + .3, z: p.z }, col, vel: this.cam.picado ? 4.6 : 3.6, sube: this.cam.picado ? 5 : 8.5, vida: 2.3, g: 6, tam: .2, luz: 1.15, papel: true }); this.part.emitir(n / 4 | 0, { p: { x: p.x, y: p.y + .2, z: p.z }, col, vel: 2.4, sube: 6, vida: .9, g: 9, tam: .1, luz: 2.4 }); this.serp.apurar(); }
 
   /** Convierte un punto del mundo a píxeles; z > 1 = detrás de la cámara */
+  /** Rayo que sale de un punto de la pantalla */
+  rayo(x: number, y: number): { o: V3; d: V3 } { const c = this.cam.c, d = new THREE.Vector3(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2, .5).unproject(c).sub(c.position).normalize(), o = c.position; return { o: { x: o.x, y: o.y, z: o.z }, d: { x: d.x, y: d.y, z: d.z } }; }
+  /** Dibuja ya, en el tamaño pedido, y devuelve la foto. Tiene que ser en el mismo cuadro: después la imagen se borra */
+  foto(w: number, h: number, q = .8): string { const x = this.pixel; this.pixel = false; this.r.setPixelRatio(1); this.r.setSize(w * 1.5, h * 1.5, false); this.comp.setPixelRatio(1); this.comp.setSize(w * 1.5, h * 1.5); this.cam.tamano(w, h); this.dibujar(1 / 60, { x: 0, y: 0, z: 0 }, false, this.reloj, [], []); const c = document.createElement('canvas'); c.width = w; c.height = h; const l = c.getContext('2d')!; l.imageSmoothingQuality = 'high'; l.drawImage(this.r.domElement, 0, 0, w, h); this.pixel = x; this.tamano(); return c.toDataURL('image/jpeg', q); }
   aPantalla(p: V3): { x: number; y: number; z: number } { const v = this.eje.set(p.x, p.y, p.z).project(this.cam.c); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; }
   private ray = new THREE.Raycaster(); private ta = new THREE.Vector3(); private tb = new THREE.Vector3(); private tc = new THREE.Vector3();
   /** Punto del piso del hoyo actual bajo el cursor (o el plano de la pelota, si apunta al vacío) */
@@ -178,7 +182,7 @@ export class Escena {
     if (mejor) return mejor; const k = Math.min(80, Math.max(1, (y0 - r.origin.y) / Math.min(-.02, r.direction.y))); return { x: r.origin.x + r.direction.x * k, y: y0, z: r.origin.z + r.direction.z * k };
   }
 
-  dibujar(dt: number, foco: V3, rapida: boolean, tHoyo: number, bloques: { vuelve: number }[], cerca: number) {
+  dibujar(dt: number, foco: V3, rapida: boolean, tHoyo: number, bloques: { vuelve: number }[], cerca: number[]) {
     this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.podio.actualizar(dt, this.reloj, this.salva); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa, dt); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
     if (this.meta !== this.base || this.aire.f !== this.base.f) this.airear(Math.min(1, dt * 1.1)); this.fen.actualizar(dt);
     const o = this.campo.off(this.campo.act); this.cam.actualizar(dt, foco, rapida); this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position); const R = this.campo.raiz.position, oj = this.cam.c.position; this.pub.actualizar(dt, this.reloj, { x: foco.x + o.x, y: foco.y + o.y, z: foco.z + o.z }, { x: oj.x - R.x, y: oj.y - R.y, z: oj.z - R.z }); this.serp.actualizar(dt, this.reloj); this.serp.g.position.y += ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5); this.pub.baja = this.serp.g.position.y;   // en la vista aérea baja, para no tapar la cancha
