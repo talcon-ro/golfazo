@@ -1,16 +1,13 @@
 import * as THREE from 'three';
-import type { Mundo } from '../mundo';
 import type { V3 } from '../tipos';
-import type { Tema } from './temas';
-import { azar, bola, caja, cil, clamp, cono, fundir, geo, giro, matColor, soltar, TAU, type Pieza } from './util';
-import { islote } from './isla';
+import { azar, bola, brillo, caja, cil, clamp, cono, fundir, giro, matColor, soltar, TAU, type Pieza } from './util';
 
 export type Animo = 'quieto' | 'festejo' | 'emocion' | 'lamento';
 
 /* ------------------------------------------------------------------
-   Los Macetas (gente-maceta con pelo de planta) y los carpinchos.
-   Cada parte del cuerpo es una sola malla instanciada: todo el público
-   son unas pocas llamadas de dibujo.
+   Los Macetas (gente-maceta con pelo de planta) y los carpinchos, uno
+   parado arriba del otro sobre pilares. Cada parte del cuerpo es una
+   sola malla instanciada: todo el público son pocas llamadas de dibujo.
    ------------------------------------------------------------------ */
 const ojos = (y: number, z: number, d: number, r = .05): Pieza[] => [-1, 1].flatMap(s => [{ g: bola(r), c: '#1c1626', p: [s * d, y, z] as [number, number, number], s: [1, 1.25, .6] as [number, number, number] }, { g: bola(r * .38, 0), c: '#ffffff', p: [s * d + r * .3, y + r * .55, z + r * .5] as [number, number, number] }]);
 
@@ -31,62 +28,54 @@ const PARTES = {
 };
 type Parte = keyof typeof PARTES;
 
-interface Bicho { esp: 'maceta' | 'carpincho'; pelo: Parte; x: number; y: number; z: number; yaw: number; esc: number; f: number; animo: Animo; t: number; dura: number }
+interface Bicho { esp: 'maceta' | 'carpincho'; pelo: Parte | null; nivel: number; f: number; animo: Animo; t: number; dura: number }
+interface Pila { x: number; y: number; z: number; yaw: number; esc: number; f: number; l: Bicho[] }
 
 export class Publico {
   g = new THREE.Group();
-  private bichos: Bicho[] = []; private mallas = new Map<Parte, THREE.InstancedMesh>(); private islas: { o: THREE.Object3D; r: number }[] = [];
-  private base = new THREE.Matrix4(); private loc = new THREE.Matrix4(); private cab = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private a = new THREE.Vector3(); private b = new THREE.Vector3();
+  private pilas: Pila[] = []; private mallas = new Map<Parte, THREE.InstancedMesh>();
+  private base = new THREE.Matrix4(); private loc = new THREE.Matrix4(); private cab = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private a = new THREE.Vector3(); private b = new THREE.Vector3(); private w = new THREE.Vector3();
 
-  constructor(m: Mundo, t: Tema, semilla: number) {
-    const az = azar(semilla * 311 + 7), c = m.caja, largo = c.z1 - c.z0, n = Math.max(2, Math.min(4, Math.round(largo / 9)));
-    const COL_M = ['#e8734a', '#5aa9e6', '#f2b134', '#c77dff', '#ff8fab', '#4ecdc4'], COL_C = ['#b07a52', '#c08a5c', '#9a6644'];
-    let k = 0;
-    for (const lado of [-1, 1]) for (let i = 0; i < n; i++) {
-      if (n > 2 && i % 2 === (lado > 0 ? 1 : 0) && az() < .35) continue;
-      const r = 1.9 + az() * .8, x = lado < 0 ? c.x0 - 4.6 - r - az() * 2 : c.x1 + 4.6 + r + az() * 2, z = c.z1 - largo * ((i + .5) / n + (az() - .5) * .12), y = c.y0 + (c.y1 - c.y0) * .4 - .5 - az() * .9;
-      const o = new THREE.Mesh(islote(r, 2.6 + az() * 1.6, t, 50 + k * 17 + semilla), matColor()); o.position.set(x, y, z); o.receiveShadow = true; this.g.add(o); this.islas.push({ o, r });
-      const d = new THREE.Mesh(t.deco[k % t.deco.length](), o.material); d.scale.setScalar(.8); d.position.set(-lado * -1 * r * .5, 0, (az() - .5) * r); o.add(d);
-      const cant = 2 + (az() < .5 ? 1 : 0), esp = k % 3 === 1 ? 'carpincho' : 'maceta';
-      for (let j = 0; j < cant; j++) { const a = (j - (cant - 1) / 2) * .95, rr = r * .58; this.bichos.push({ esp, pelo: (['flor', 'cactus', 'helecho'] as Parte[])[(k + j) % 3], x: x - lado * Math.cos(a) * rr, y, z: z + Math.sin(a) * rr * 1.15, yaw: lado < 0 ? Math.PI / 2 : -Math.PI / 2, esc: .95 + az() * .35, f: az() * 10, animo: 'quieto', t: 0, dura: 0 }); }
-      k++;
-    }
-    const cuantos: Partial<Record<Parte, number>> = {}, sumar = (p: Parte, q: number) => cuantos[p] = (cuantos[p] || 0) + q;
-    for (const b of this.bichos) if (b.esp === 'maceta') { sumar('maceta', 1); sumar('brazo', 2); sumar('pierna', 2); sumar(b.pelo, 1); } else { sumar('carpincho', 1); sumar('cabeza', 1); sumar('pata', 4); }
-    const mat = matColor();
-    for (const [p, q] of Object.entries(cuantos) as [Parte, number][]) { const im = new THREE.InstancedMesh(PARTES[p](), mat, q); im.frustumCulled = false; this.g.add(im); this.mallas.set(p, im); }
+  constructor(lugares: V3[], semilla: number) {
+    const az = azar(semilla * 311 + 7), COL_M = ['#ff6a3d', '#3aa0ff', '#ffc21f', '#b86bff', '#ff6fa8', '#23c9b4'], COL_C = ['#b8794a', '#cc9060', '#9c6240'];
+    lugares.forEach((p, k) => { const n = 3 + (az() * 3 | 0), l: Bicho[] = []; for (let j = 0; j < n; j++) { const esp = (k + j) % 3 === 1 ? 'carpincho' : 'maceta'; l.push({ esp, pelo: esp === 'maceta' && j === n - 1 ? (['flor', 'cactus', 'helecho'] as Parte[])[k % 3] : null, nivel: j, f: az() * 10, animo: 'quieto', t: 0, dura: 0 }); } this.pilas.push({ ...p, yaw: 0, esc: 1.25 + az() * .5, f: az() * 10, l }); });
+    const cuantos: Partial<Record<Parte, number>> = {}, sumar = (p: Parte, q: number) => cuantos[p] = (cuantos[p] || 0) + q, todos = this.pilas.flatMap(p => p.l);
+    for (const b of todos) if (b.esp === 'maceta') { sumar('maceta', 1); sumar('brazo', 2); sumar('pierna', 2); if (b.pelo) sumar(b.pelo, 1); } else { sumar('carpincho', 1); sumar('cabeza', 1); sumar('pata', 4); }
+    const mat = matColor({ roughness: .6 });
+    for (const [p, q] of Object.entries(cuantos) as [Parte, number][]) { const im = new THREE.InstancedMesh(PARTES[p](), mat, q); im.frustumCulled = false; im.castShadow = true; this.g.add(im); this.mallas.set(p, im); }
     const ind: Record<string, number> = {}, col = new THREE.Color(), poner = (p: Parte, c2: string) => { this.mallas.get(p)!.setColorAt(ind[p] = (ind[p] ?? -1) + 1, col.set(c2)); };
-    this.bichos.forEach((b, i) => { if (b.esp === 'maceta') { const c2 = COL_M[(i * 5 + semilla) % COL_M.length]; poner('maceta', c2); poner('brazo', c2); poner('brazo', c2); poner('pierna', '#5b4037'); poner('pierna', '#5b4037'); poner(b.pelo, '#ffffff'); } else { const c2 = COL_C[(i + semilla) % 3]; poner('carpincho', c2); poner('cabeza', c2); for (let j = 0; j < 4; j++) poner('pata', c2); } });
+    todos.forEach((b, i) => { if (b.esp === 'maceta') { const c2 = COL_M[(i * 5 + semilla) % COL_M.length]; poner('maceta', c2); poner('brazo', c2); poner('brazo', c2); poner('pierna', '#4a3340'); poner('pierna', '#4a3340'); if (b.pelo) poner(b.pelo, '#ffffff'); } else { const c2 = COL_C[(i + semilla) % 3]; poner('carpincho', c2); poner('cabeza', c2); for (let q = 0; q < 4; q++) poner('pata', c2); } });
   }
 
-  reaccionar(animo: Animo, dura: number, parte = 1) { for (const b of this.bichos) if (Math.random() < parte && !(b.animo === 'festejo' && animo !== 'festejo' && b.t < b.dura)) { b.animo = animo; b.t = -Math.random() * .25; b.dura = dura * (.8 + Math.random() * .4); } }
+  /** Reaccionan los que están cerca de un punto; la ola sube por cada pila */
+  reaccionar(animo: Animo, dura: number, parte = 1, en?: V3) { for (const p of this.pilas) if ((!en || Math.hypot(p.x - en.x, p.z - en.z) < 22) && Math.random() < parte) for (const b of p.l) if (!(b.animo === 'festejo' && animo !== 'festejo' && b.t < b.dura)) { b.animo = animo; b.t = -b.nivel * .13; b.dura = dura; } }
 
   private poner(p: Parte, i: Record<string, number>, padre: THREE.Matrix4, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s = 1) {
     this.loc.compose(this.a.set(x, y, z), this.q.setFromEuler(this.e.set(rx, ry, rz)), this.b.set(s, s, s)).premultiply(padre); this.mallas.get(p)!.setMatrixAt(i[p] = (i[p] ?? -1) + 1, this.loc);
   }
 
-  actualizar(dt: number, reloj: number, foco: V3, cam: THREE.Vector3) {
-    for (const s of this.islas) s.o.visible = Math.hypot(s.o.position.x - cam.x, s.o.position.z - cam.z) > s.r + 1.2;
+  actualizar(dt: number, reloj: number, foco: V3) {
     const i: Record<string, number> = {}, S = Math.sin, abs = Math.abs;
-    for (const b of this.bichos) {
-      b.t += dt; if (b.animo !== 'quieto' && b.t > b.dura) { b.animo = 'quieto'; b.t = 0; }
-      const an = b.t < 0 ? 'quieto' : b.animo, t = reloj + b.f, k = b.t, ent = clamp(k * 4, 0, 1) * clamp((b.dura - k) * 4, 0, 1);
-      b.yaw = giro(b.yaw, Math.atan2(foco.x - b.x, foco.z - b.z), Math.min(1, dt * 2.2));
-      const oculto = Math.hypot(b.x - cam.x, b.z - cam.z) < 2.2 ? 0 : 1;
-      let y = 0, yaw = b.yaw, rx = 0, rz = S(t * 1.3) * .035, br = .35 + S(t * 1.7) * .08, br2 = br, pi = 0, pelo = S(t * 1.6) * .09, cx = S(t * .9) * .08, sq = 1 + S(t * 2.2) * .015;
-      if (an === 'festejo') { const w = k * 9; y = abs(S(w)) * .42; yaw += Math.floor(k / 1.4) % 2 ? k * 7 : S(w * .5) * .5; rz = S(w) * .22; br = 2.75 + S(w * 2) * .35; br2 = 2.75 - S(w * 2) * .35; pi = S(w) * .7; pelo = S(w * 2) * .3; cx = -.35 + S(w) * .2; sq = 1 + S(w * 2) * .07; }
-      else if (an === 'emocion') { const w = k * 7.5; y = abs(S(w)) * .34 * ent; br = br2 = .35 + 2.2 * ent; pi = S(w) * .35; pelo = S(w * 2) * .2; cx = -.25 * ent; }
-      else if (an === 'lamento') { rx = .3 * ent; br = br2 = .1; cx = .55 * ent; rz = S(k * 5) * .07 * ent; yaw += S(k * 4.5) * .28 * ent; pelo = .45 * ent; sq = 1 - .08 * ent; }
-      const e = b.esc * oculto;
-      if (b.esp === 'maceta') {
-        const B = this.base.compose(this.a.set(b.x, b.y + (.2 + y) * b.esc, b.z), this.q.setFromEuler(this.e.set(rx, yaw, rz, 'YXZ')), this.b.set(e / sq, e * sq, e / sq)); this.e.order = 'XYZ';
-        this.poner('maceta', i, B, 0, 0, 0); this.poner('brazo', i, B, .37, .4, 0, 0, 0, br); this.poner('brazo', i, B, -.37, .4, 0, 0, 0, -br2);
-        this.poner('pierna', i, B, .12, .01, 0, pi); this.poner('pierna', i, B, -.12, .01, 0, -pi); this.poner(b.pelo, i, B, 0, .62, 0, an === 'lamento' ? pelo : 0, 0, an === 'lamento' ? 0 : pelo);
-      } else {
-        const alza = an === 'festejo' ? -.75 : an === 'emocion' ? -.18 * ent : 0;
-        const B = this.base.compose(this.a.set(b.x, b.y + (.5 + y * .8 - alza * .3) * b.esc, b.z), this.q.setFromEuler(this.e.set(alza + rx * .25, yaw, rz, 'YXZ')), this.b.set(e, e, e)); this.e.order = 'XYZ';
-        this.poner('carpincho', i, B, 0, 0, 0, 0, 0, 0, sq); this.poner('cabeza', i, this.cab.copy(B), 0, .2, .42, cx - alza * .6, S(t * .7) * .12, 0);
-        for (const [px, pz, s] of [[.2, .28, 1], [-.2, .28, -1], [.2, -.32, -1], [-.2, -.32, 1]]) this.poner('pata', i, B, px, -.2, pz, (pz > 0 ? alza * -.4 : -alza) + pi * s);
+    for (const P of this.pilas) {
+      P.yaw = giro(P.yaw, Math.atan2(foco.x - P.x, foco.z - P.z), Math.min(1, dt * 1.8)); const w = this.w.set(P.x, P.y, P.z); let inc = 0;
+      for (const b of P.l) {
+        b.t += dt; if (b.animo !== 'quieto' && b.t > b.dura) { b.animo = 'quieto'; b.t = 0; }
+        const an = b.t < 0 ? 'quieto' : b.animo, t = reloj + b.f, k = b.t, ent = clamp(k * 4, 0, 1) * clamp((b.dura - k) * 4, 0, 1);
+        inc += S(reloj * 1.1 + P.f + b.nivel * .55) * .035; let salto = 0, yaw = P.yaw + S(t * .5) * .12, rx = 0, rz = inc, br = .35 + S(t * 1.7) * .1, br2 = br, pi = 0, pelo = S(t * 1.6) * .09, cx = S(t * .9) * .08, sq = 1 + S(t * 2.2) * .02;
+        if (an === 'festejo') { const q = k * 8; salto = abs(S(q)) * .5 * ent; yaw += S(q * .5) * .5; br = 2.75 + S(q * 2) * .35; br2 = 2.75 - S(q * 2) * .35; pi = S(q) * .7; pelo = S(q * 2) * .3; cx = -.3 + S(q) * .2; sq = 1 + S(q * 2) * .08; }
+        else if (an === 'emocion') { const q = k * 7.5; salto = abs(S(q)) * .28 * ent; br = br2 = .35 + 2.2 * ent; pi = S(q) * .35; pelo = S(q * 2) * .2; cx = -.25 * ent; }
+        else if (an === 'lamento') { rx = .14 * ent; br = br2 = .1; cx = .5 * ent; rz += S(k * 5) * .05 * ent; yaw += S(k * 4.5) * .28 * ent; pelo = .45 * ent; sq = 1 - .1 * ent; }
+        const e = P.esc, up = this.a.set(-S(rz) * Math.cos(yaw), Math.cos(rz), S(rz) * S(yaw)); w.addScaledVector(up, salto * e); const wx = w.x, wy = w.y, wz = w.z; let alto: number;
+        if (b.esp === 'maceta') {
+          const B = this.base.compose(this.a.set(wx, wy + .2 * e, wz), this.q.setFromEuler(this.e.set(rx, yaw, rz, 'YXZ')), this.b.set(e / sq, e * sq, e / sq)); this.e.order = 'XYZ'; alto = .2 + .64 * sq;
+          this.poner('maceta', i, B, 0, 0, 0); this.poner('brazo', i, B, .37, .4, 0, 0, 0, br); this.poner('brazo', i, B, -.37, .4, 0, 0, 0, -br2);
+          this.poner('pierna', i, B, .12, .01, 0, pi); this.poner('pierna', i, B, -.12, .01, 0, -pi); if (b.pelo) this.poner(b.pelo, i, B, 0, .62, 0, an === 'lamento' ? pelo : 0, 0, an === 'lamento' ? 0 : pelo);
+        } else {
+          const B = this.base.compose(this.a.set(wx, wy + .5 * e, wz), this.q.setFromEuler(this.e.set(rx * .3, yaw, rz, 'YXZ')), this.b.set(e, e, e)); this.e.order = 'XYZ'; alto = .82;
+          this.poner('carpincho', i, B, 0, 0, 0, 0, 0, 0, sq); this.poner('cabeza', i, this.cab.copy(B), 0, .1, .5, cx, S(t * .7) * .16, 0);
+          for (const [px, pz, s] of [[.2, .28, 1], [-.2, .28, -1], [.2, -.32, -1], [-.2, -.32, 1]]) this.poner('pata', i, B, px, -.2, pz, pi * s);
+        }
+        w.set(wx - S(rz) * Math.cos(yaw) * alto * e, wy + Math.cos(rz) * alto * e, wz + S(rz) * S(yaw) * alto * e);
       }
     }
     for (const im of this.mallas.values()) im.instanceMatrix.needsUpdate = true;
@@ -95,36 +84,30 @@ export class Publico {
 }
 
 /* ------------------------------------------------------------------
-   Ballenas voladoras: una malla chica que se dobla siguiendo su camino.
+   La Serpentina: tira de faroles de papel que vuela haciendo rulos, con
+   bonete, aletas de abanico y un espantasuegras que se desenrolla.
    ------------------------------------------------------------------ */
-export class Ballena {
-  o: THREE.Mesh; private s: Float32Array; private n: number; private dist = 0; private p = new THREE.Vector3(); private tg = new THREE.Vector3(); private r = new THREE.Vector3(); private u = new THREE.Vector3();
-  /** camino(d) → posición tras recorrer d */
-  constructor(private esc: number, private vel: number, private camino: (d: number, v: THREE.Vector3) => void, lomo: string, panza: string, adorno: string) {
-    const pos: number[] = [], col: number[] = [], C = new THREE.Color(), tri = (a: number[], b: number[], c: number[], k: string, d = 0) => { C.set(k).offsetHSL(0, 0, d); pos.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) col.push(C.r, C.g, C.b); };
-    // coordenadas propias: x = distancia desde el hocico hacia atrás, y = arriba, z = costado
-    const per: [number, number, number][] = [[0, .12, 0], [.25, .62, .02], [.8, 1, .05], [1.6, 1.16, .05], [2.5, 1.06, .06], [3.4, .8, .12], [4.2, .5, .2], [4.9, .27, .28], [5.4, .16, .32]], N = 9;
-    const an = per.map(([x, r, y]) => Array.from({ length: N }, (_, i) => { const a = i * TAU / N + TAU / 4 + TAU / N / 2; return [x, y + Math.sin(a) * r * .86, Math.cos(a) * r]; }));
-    for (let k = 0; k < an.length - 1; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = an[k][i], b = an[k][j], c = an[k + 1][i], d = an[k + 1][j], bajo = (a[1] + b[1]) / 2 - per[k][2] < -per[k][1] * .3, q = bajo ? panza : lomo, l = bajo ? (k % 2 ? -.05 : 0) : ((i + k) % 2) * .025; tri(a, c, b, q, l); tri(b, c, d, q, l); }
-    for (let i = 0; i < N; i++) tri(an[0][i], an[0][(i + 1) % N], [-.06, 0, 0], lomo);
-    for (const s of [-1, 1]) {
-      const A = [1.5, -.35, s * .85], B = [2.2, -.35, s * .8], P = [2.5, -.75, s * 2.3]; tri(A, B, P, lomo, -.06); tri(A, P, B, lomo, -.09);          // aletas
-      const c0 = [5.1, .3, 0], c1 = [5.6, .34, s * .15], c2 = [6.25, .4, s * 1.35], c3 = [5.5, .34, s * .7]; tri(c0, c3, c2, lomo, -.05); tri(c0, c2, c1, lomo, -.05); tri(c0, c2, c3, lomo, -.08); tri(c0, c1, c2, lomo, -.08);
-      const ox = .95, oy = .12, oz = s * 1.0, q = .13; for (const [k, m2, z] of [['#ffffff', 1, 0], ['#1c1626', .62, .03]] as [string, number, number][]) for (let i = 0; i < 6; i++) { const a = i * TAU / 6, b = (i + 1) * TAU / 6, w = oz + s * z; tri([ox, oy, w + s * .05], [ox + Math.cos(a) * q * m2, oy + Math.sin(a) * q * m2, w], [ox + Math.cos(b) * q * m2, oy + Math.sin(b) * q * m2, w], k); }
-    }
-    // cola de barrilete: cinta con moños
-    for (let k = 0; k < 9; k++) { const x = 6 + k * .62; tri([x, .36, .03], [x + .62, .36, .03], [x + .62, .36, -.03], '#ffffff'); tri([x, .36, .03], [x + .62, .36, -.03], [x, .36, -.03], '#ffffff'); if (k % 2) { const c = [x, .37, 0], q = k % 4 === 1 ? adorno : '#ffd23f'; for (const s of [-1, 1]) { tri(c, [x - .16, .5, s * .42], [x + .16, .24, s * .42], q); } } }
-    const g = geo(pos, col), m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); this.s = Float32Array.from(pos); this.n = pos.length / 3; this.o = new THREE.Mesh(g, m); this.o.frustumCulled = false;
+const ojosFarol = (): Pieza[] => [-1, 1].flatMap(s => [{ g: new THREE.SphereGeometry(.36, 16, 12), c: '#ffffff', p: [.42, .62, s * .52] as [number, number, number] }, { g: new THREE.SphereGeometry(.17, 12, 10), c: '#17131f', p: [.7, .68, s * .56] as [number, number, number] }, { g: new THREE.SphereGeometry(.06, 8, 6), c: '#ffffff', p: [.84, .76, s * .52] as [number, number, number] }]);
+const farolito = (c: string, c2: string) => { const l: Pieza[] = []; for (let i = 0; i < 5; i++) { const r = [.7, .98, 1.08, .98, .7][i]; l.push({ g: new THREE.TorusGeometry(r * .82, .2, 8, 20), c: i % 2 ? c2 : c, p: [(i - 2) * .27, 0, 0], r: [0, Math.PI / 2, 0] }); } l.push({ g: cil(.8, .8, 1.3, 16), c, p: [0, 0, 0], r: [0, 0, Math.PI / 2] }); return fundir(l, true); };
+const aleta = (c: string, c2: string) => { const l: Pieza[] = []; for (let i = 0; i < 5; i++) { const a = -.7 + i * .35; l.push({ g: caja(.3, .05, 1.5), c: i % 2 ? c2 : c, p: [Math.sin(a) * .85, 0, Math.cos(a) * .85], r: [0, a, 0] }); } return fundir(l); };
+
+export class Serpentina {
+  g = new THREE.Group(); private cuerpo: THREE.InstancedMesh; private alas: THREE.InstancedMesh; private cabeza: THREE.Group; private lengua: THREE.Mesh; private d = 0; private prisa = 1; private N = 15;
+  private o = new THREE.Object3D(); private p = new THREE.Vector3(); private q = new THREE.Vector3(); private m = new THREE.Matrix4(); private ej = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  constructor(private c: V3, private rx: number, private rz: number, [a, b, ac]: [string, string, string]) {
+    const mat = matColor({ roughness: .4 }); this.cuerpo = new THREE.InstancedMesh(farolito('#ffffff', '#d8d8e4'), mat, this.N); this.alas = new THREE.InstancedMesh(aleta(ac, '#ffffff'), mat, this.N); this.cuerpo.frustumCulled = this.alas.frustumCulled = false;
+    const k = new THREE.Color(); for (let i = 0; i < this.N; i++) this.cuerpo.setColorAt(i, k.set(i % 2 ? b : a));
+    const cab = new THREE.Mesh(fundir([{ g: new THREE.SphereGeometry(1.25, 24, 18), c: a, s: [1.1, .95, 1] }, { g: new THREE.TorusGeometry(1.18, .13, 8, 28), c: b, p: [-.5, 0, 0], r: [0, Math.PI / 2, 0] }, ...ojosFarol().map(q => ({ ...q, p: [q.p![0] + .5, q.p![1], q.p![2]] as [number, number, number] })), { g: new THREE.TorusGeometry(.42, .08, 8, 16, Math.PI), c: '#17131f', p: [1.18, -.28, 0], r: [0, Math.PI / 2, Math.PI] }, ...[0, 1, 2, 3].map(i => ({ g: cil(.6 - i * .15, .6 - (i - 1) * .15 - (i ? 0 : .02), .36, 14), c: i % 2 ? '#ffffff' : ac, p: [-.1 - i * .07, 1.25 + i * .35, 0] as [number, number, number], r: [0, 0, .2] as [number, number, number] })), { g: new THREE.SphereGeometry(.2, 12, 10), c: '#ffffff', p: [-.4, 2.62, 0] }], true), mat);
+    this.lengua = new THREE.Mesh(fundir([0, 1, 2, 3, 4, 5].map(i => ({ g: cil(.17, .17, .17, 10), c: i % 2 ? '#ffffff' : ac, p: [i / 6 + .08, 0, 0] as [number, number, number], r: [0, 0, Math.PI / 2] as [number, number, number] })), true), mat); this.lengua.position.set(1.3, -.42, 0);
+    this.cabeza = new THREE.Group(); this.cabeza.add(cab, this.lengua); this.g.add(this.cuerpo, this.alas, this.cabeza); void brillo;
   }
-  avanzar(dt: number, reloj: number, prisa = 1) {
-    this.dist += dt * this.vel * prisa; const a = this.o.geometry.attributes.position as THREE.BufferAttribute, arr = a.array as Float32Array, e = this.esc; let ult = NaN;
-    for (let i = 0; i < this.n; i++) {
-      const x = this.s[i * 3], z = this.s[i * 3 + 2]; let y = this.s[i * 3 + 1];
-      if (x !== ult) { ult = x; const d = this.dist - x * e; this.camino(d + .05 * e, this.tg); this.camino(d - .05 * e, this.p); this.tg.sub(this.p).normalize(); this.camino(d, this.p); this.r.set(-this.tg.z, 0, this.tg.x).normalize(); this.u.crossVectors(this.r, this.tg); this.p.addScaledVector(this.u, Math.sin(reloj * 2.2 * Math.min(2.2, 1 / Math.sqrt(e)) - x * .85) * .07 * x * e); }
-      if (Math.abs(z) > 1.2 && x < 3) y += Math.sin(reloj * 2.4) * .5;
-      arr[i * 3] = this.p.x + (this.r.x * z + this.u.x * y) * e; arr[i * 3 + 1] = this.p.y + (this.r.y * z + this.u.y * y) * e; arr[i * 3 + 2] = this.p.z + (this.r.z * z + this.u.z * y) * e;
-    }
-    a.needsUpdate = true;
+  private camino(d: number, v: THREE.Vector3) { const L = Math.max(this.rx, this.rz), a = d / L, r = Math.sin(a * 5) * 3.6; return v.set(this.c.x + Math.cos(a) * (this.rx + r), this.c.y + 10 + Math.cos(a * 5) * 3.6 + Math.sin(a * 2) * 3, this.c.z + Math.sin(a) * (this.rz + r)); }
+  private marco(d: number, giroX = 0) { const [x, y, z] = this.ej; this.camino(d, this.p); x.copy(this.camino(d + .3, this.q)).sub(this.p).normalize(); z.set(-x.z, 0, x.x).normalize(); y.crossVectors(z, x).normalize(); z.crossVectors(x, y); if (giroX) { const c = Math.cos(giroX), s = Math.sin(giroX), yy = y.clone(); y.multiplyScalar(c).addScaledVector(z, s); z.multiplyScalar(c).addScaledVector(yy, -s); } return this.m.makeBasis(x, y, z).setPosition(this.p); }
+  apurar() { this.prisa = 4; }
+  actualizar(dt: number, t: number) {
+    this.prisa += (1 - this.prisa) * Math.min(1, dt * .8); this.d += dt * 6.5 * this.prisa;
+    for (let i = 0; i < this.N; i++) { const e = 1 - i / this.N * .62, d = this.d - 2.1 - i * 1.62; this.marco(d, Math.sin(t * 2 - i * .5) * .22); this.o.matrix.copy(this.m).scale(this.q.set(e, e, e)); this.cuerpo.setMatrixAt(i, this.o.matrix); const l = i % 2 ? 1 : -1, b = Math.sin(t * 5 - i * .7) * .55; this.m.multiply(this.o.matrix.makeRotationX(l > 0 ? -b : Math.PI + b)); this.o.matrix.copy(this.m).scale(this.q.set(e * .8, e * .8, e * .8)); this.alas.setMatrixAt(i, this.o.matrix); }
+    this.cuerpo.instanceMatrix.needsUpdate = this.alas.instanceMatrix.needsUpdate = true; this.marco(this.d, Math.sin(t * 2) * .15); this.m.decompose(this.cabeza.position, this.cabeza.quaternion, this.cabeza.scale); const k = Math.pow(Math.max(0, Math.sin(t * 1.4)), 3); this.lengua.scale.set(.35 + k * 2.8, 1, 1);
   }
-  soltar() { soltar(this.o); }
+  soltar() { soltar(this.g); }
 }

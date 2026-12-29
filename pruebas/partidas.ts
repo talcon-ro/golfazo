@@ -9,16 +9,16 @@ async function jugar(nombre: string, n: number, turnos: boolean, modo: 'casual' 
   const ms = new Map<string, ReturnType<typeof compilar>>(); let fin = false, errores = 0, pasos = 0;
   const p = new Partida({ modo, canchas, turnos, jugadores: Array.from({ length: n }, (_, i) => ({ nombre: `B${i + 1}`, color: i, tipo: 'bot' as const })) },
     (a: Aviso) => { const k = a.a === 'poder' ? 'poder:' + a.id : a.a === 'fisica' ? 'f:' + a.e.tipo : a.a; cuenta[k] = (cuenta[k] || 0) + 1; if (a.a === 'finHoyo') { if (p.ultimoHoyo && p.ultimaCancha) fin = true; else setImmediate(() => { p.siguienteHoyo(); p.empezar(); }); } },
-    async q => { const k = `${q.cancha}/${q.hoyo}/${q.espejo}`; if (!ms.has(k)) { const d = CANCHAS[q.cancha].hoyos[q.hoyo]; ms.set(k, compilar(q.espejo ? espejar(d) : d)); } return planear(ms.get(k)!, q.bola, q.mods, q.entorno, q.error, q.turbo); });
+    async q => { const k = `${q.cancha}/${q.hoyo}/${q.espejo}`; if (!ms.has(k)) { const d = CANCHAS[q.cancha].hoyos[q.hoyo]; ms.set(k, compilar(q.espejo ? espejar(d) : d)); } return planear(ms.get(k)!, q.bola, q.mods, q.entorno, q.error); });
   p.iniciarHoyo(); p.empezar();
-  while (!fin && pasos < 4e6) {
-    for (let k = 0; k < 60 && !fin; k++) { p.paso(); pasos++; }
+  while (!fin && pasos < 6e6) {
+    for (let k = 0; k < 120 && !fin; k++) { p.paso(); pasos++; }
     for (const j of p.jug) if (j.golpes > MAX_GOLPES || j.poderes.length > 3 || !Number.isFinite(j.bola.p.x + j.bola.p.y + j.bola.v.z)) errores++;
-    if (turnos && p.jug.filter(j => j.fase === 'rueda').length > 1) errores++;
+    if (turnos && p.jug.filter(j => j.fase === 'rueda' && !j.empujado).length > 1) errores++;
     await new Promise(r => setImmediate(r));
   }
   const pos = p.posiciones(), par = p.pares.reduce((a, b) => a + b, 0);
-  console.log(`${fin && !errores ? '✓' : '✗'} ${nombre}: ${p.pares.length} hoyos, par ${par}, ${(pasos / 120 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.j.nombre} ${x.total}`).join(', ')}`);
+  console.log(`${fin && !errores ? '✓' : '✗'} ${nombre}: ${p.pares.length} hoyos, par ${par}, ${(pasos / 240 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.j.nombre} ${x.total}`).join(', ')}`);
   if (!fin || errores) process.exitCode = 1;
 }
 const C = (...l: number[]) => l.map(i => ({ i, espejo: false }));

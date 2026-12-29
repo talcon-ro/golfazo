@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { alturaTerreno, type Mundo } from '../mundo';
+import type { Mundo } from '../mundo';
 import type { V3 } from '../tipos';
 import { clamp, giro, mezcla } from './util';
 
@@ -10,48 +10,52 @@ export function rumbo(m: Mundo, p: { x: number; z: number }): number {
   const n = m.nav, q = (x: number, z: number): [number, number] => [Math.round((x - n.x0) / n.paso), Math.round((z - n.z0) / n.paso)], D = (i: number, j: number) => i < 0 || j < 0 || i >= n.nx || j >= n.nz ? Infinity : n.d[j * n.nx + i];
   let [i, j] = q(p.x, p.z), rec = 0; if (D(i, j) === Infinity) for (let r = 1; r < 5 && D(i, j) === Infinity; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (D(i + a, j + b) < D(i, j)) { i += a; j += b; }
   const i0 = i, j0 = j; let d = D(i, j);
-  while (rec < 8 && d > .1) {
+  while (rec < 7 && d > .1) {
     let bi = i, bj = j, bd = d; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = D(i + a, j + b); if (k < bd) { bd = k; bi = i + a; bj = j + b; } }
     if (bi === i && bj === j) break; rec += Math.hypot(bi - i, bj - j) * n.paso; i = bi; j = bj; d = bd;
   }
-  if (Math.hypot(i - i0, j - j0) * n.paso < .6) { const h = m.hoyos[0]; return Math.atan2(-(h.z - p.z), h.x - p.x); }
+  if (Math.hypot(i - i0, j - j0) * n.paso < .6) {
+    for (const t of m.trampolines) if (Math.hypot(t.x - p.x, t.z - p.z) < 3) return Math.atan2(-(t.destino.z - p.z), t.destino.x - p.x);
+    const h = m.hoyos[0]; return Math.atan2(-(h.z - p.z), h.x - p.x);
+  }
   return Math.atan2(-(j - j0), i - i0);
 }
 
-/** Cámara 1: orbital, sigue la pelota. Cámara 2: panorámica de todo el hoyo. */
+/** Cámara 1: orbital, sigue la pelota. Cámara 2: panorámica del hoyo. Al cambiar de hoyo vuela de una torre a la otra. */
 export class Camara {
-  c = new THREE.PerspectiveCamera(52, 1, .1, 420);
+  c = new THREE.PerspectiveCamera(52, 1, .1, 500);
   modo: 1 | 2 = 1; yaw = Math.PI / 2; pitch = .5; dist = 8.5;
-  yaw2 = Math.PI / 2; pitch2 = 1.12; zoom2 = 1;
+  yaw2 = Math.PI / 2; pitch2 = 1.02; zoom2 = 1;
   private mix = 1; private ob = new THREE.Vector3(); private centro = new THREE.Vector3(); private m!: Mundo; private yawMeta: number | null = null; private yaw2Base = Math.PI / 2;
-  private intro = 0; private sacude = 0; private desde = new THREE.Vector3();
+  private intro = 0; private dur = 1; private vuelo = false; private sacude = 0; private de = new THREE.Vector3(); private yawDe = 0; private pitchDe = .5; private distDe = 8;
   /** franjas de pantalla tapadas por la interfaz, en fracción */
-  margen = { arriba: .12, abajo: .12 };
+  margen = { arriba: .1, abajo: .1 };
 
-  /** Reinicia todo para un hoyo nuevo */
-  nuevoHoyo(m: Mundo, p: V3, conIntro: boolean) {
+  /** Reinicia para un hoyo. corre: cuánto se movió el mundo, para volar desde el hoyo anterior sin cortes */
+  nuevoHoyo(m: Mundo, p: V3, conIntro: boolean, corre?: V3) {
+    this.vuelo = !!corre && conIntro; if (corre) { this.de.copy(this.ob).add(new THREE.Vector3(corre.x, corre.y, corre.z)); this.yawDe = this.yaw; this.pitchDe = this.pitch; this.distDe = this.dist; }
     this.m = m; const c = m.caja; this.centro.set((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, (c.z0 + c.z1) / 2);
-    this.modo = 1; this.yaw = rumbo(m, p); this.yawMeta = null; this.pitch = .48; this.dist = this.distBase(); this.zoom2 = 1; this.pitch2 = 1.12; this.sacude = 0; this.elegirYaw2();
-    this.ob.set(p.x, p.y, p.z); this.desde.copy(this.centro); this.intro = conIntro ? 2.6 : 0; this.mix = conIntro ? 1 : 0;
+    this.modo = 1; this.yaw = rumbo(m, p); this.yawMeta = null; this.pitch = .46; this.dist = this.distBase(); this.zoom2 = 1; this.pitch2 = 1.02; this.sacude = 0; this.elegirYaw2();
+    this.ob.set(p.x, p.y, p.z); this.dur = this.vuelo ? 3 : 2.8; this.intro = conIntro ? this.dur : 0; this.mix = conIntro && !this.vuelo ? 1 : 0;
   }
-  private distBase() { return this.c.aspect < .8 ? 10.5 : 8.5; }
+  private distBase() { return this.c.aspect < .8 ? 10 : 7.6; }
   get enIntro() { return this.intro > 0; }
-  saltarIntro() { this.intro = Math.min(this.intro, .5); }
+  saltarIntro() { this.vuelo = false; this.intro = Math.min(this.intro, .4); }
   /** Elige la orientación en la que el hoyo entra más grande en pantalla */
   private elegirYaw2() { let mejor = Math.PI / 2, d = this.ajuste(mejor, this.pitch2) * .78; for (const y of [0, Math.PI]) { const q = this.ajuste(y, this.pitch2); if (q < d) { d = q; mejor = y; } } if (mejor === Math.PI) mejor = 0; this.yaw2 = this.yaw2Base = mejor; }
   private ajuste(yaw: number, pitch: number) {
-    const c = this.m.caja, tv = Math.tan(this.c.fov * Math.PI / 360) * (1 - this.margen.arriba - this.margen.abajo), th = Math.tan(this.c.fov * Math.PI / 360) * this.c.aspect * .94, f = new THREE.Vector3(Math.cos(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.sin(yaw) * Math.cos(pitch)), r = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), u = new THREE.Vector3().crossVectors(r, f), q = new THREE.Vector3(); let d = 6;
+    const c = this.m.caja, tv = Math.tan(this.c.fov * Math.PI / 360) * (1 - this.margen.arriba - this.margen.abajo), th = Math.tan(this.c.fov * Math.PI / 360) * this.c.aspect * .92, f = new THREE.Vector3(Math.cos(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.sin(yaw) * Math.cos(pitch)), r = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), u = new THREE.Vector3().crossVectors(r, f), q = new THREE.Vector3(); let d = 6;
     for (const x of [c.x0 - .8, c.x1 + .8]) for (const y of [c.y0, c.y1 + 1.4]) for (const z of [c.z0 - .8, c.z1 + .8]) { q.set(x, y, z).sub(this.centro); const k = q.dot(f); d = Math.max(d, Math.abs(q.dot(r)) / th - k, Math.abs(q.dot(u)) / tv - k); }
     return d;
   }
   private w = 1; private h = 1; private corrida = 0;
-  /** Corre la imagen hacia la derecha (en la portada, para que el menú no tape la isla) */
+  /** Corre la imagen hacia la derecha (en la portada, para que el menú no tape las torres) */
   correr(k: number) { this.corrida = k; this.tamano(this.w, this.h); }
   tamano(w: number, h: number) { this.w = w; this.h = h; this.c.aspect = w / h; if (this.corrida) this.c.setViewOffset(w, h, -this.corrida * w, 0, w, h); else this.c.clearViewOffset(); this.c.updateProjectionMatrix(); if (this.m) this.elegirYaw2(); }
-  cambiar(modo: 1 | 2 = this.modo === 1 ? 2 : 1) { this.modo = modo; if (modo === 2) { this.yaw2 = this.yaw2Base; this.zoom2 = 1; this.pitch2 = 1.12; } }
+  cambiar(modo: 1 | 2 = this.modo === 1 ? 2 : 1) { this.modo = modo; if (modo === 2) { this.yaw2 = this.yaw2Base; this.zoom2 = 1; this.pitch2 = 1.02; } }
   get yawActual() { return this.modo === 1 ? this.yaw : this.yaw2; }
-  girar(dx: number, dy: number) { this.yawMeta = null; if (this.modo === 1) { this.yaw -= dx * .0062; this.pitch = clamp(this.pitch + dy * .0046, .13, 1.45); } else { this.yaw2 -= dx * .0055; this.pitch2 = clamp(this.pitch2 + dy * .004, .5, 1.5); } }
-  acercar(k: number) { if (this.modo === 1) this.dist = clamp(this.dist * k, 3.2, 20); else this.zoom2 = clamp(this.zoom2 * k, .4, 1.4); }
+  girar(dx: number, dy: number) { this.yawMeta = null; if (this.modo === 1) { this.yaw -= dx * .0062; this.pitch = clamp(this.pitch + dy * .0046, .08, 1.45); } else { this.yaw2 -= dx * .0055; this.pitch2 = clamp(this.pitch2 + dy * .004, .4, 1.5); } }
+  acercar(k: number) { if (this.modo === 1) this.dist = clamp(this.dist * k, 2.8, 26); else this.zoom2 = clamp(this.zoom2 * k, .35, 1.8); }
   /** Se reacomoda detrás de la pelota mirando hacia donde sigue el camino */
   encarar(p: V3) { this.yawMeta = rumbo(this.m, p); }
   golpe(f: number) { this.sacude = Math.max(this.sacude, f); }
@@ -60,11 +64,11 @@ export class Camara {
     if (this.intro > 0) this.intro = Math.max(0, this.intro - dt);
     if (this.yawMeta !== null) { this.yaw = giro(this.yaw, this.yawMeta, Math.min(1, dt * 3.2)); if (Math.abs(giro(0, this.yawMeta - this.yaw, 1)) < .01) this.yawMeta = null; }
     const k = Math.min(1, dt * (rapida ? 9 : 6)); this.ob.x += (foco.x - this.ob.x) * k; this.ob.y += (foco.y - this.ob.y) * k; this.ob.z += (foco.z - this.ob.z) * k;
-    if (this.intro > 0) this.mix = suave(clamp((this.intro - .1) / 1.5, 0, 1)); else { const m = this.modo === 2 ? 1 : 0; this.mix = clamp(this.mix + Math.sign(m - this.mix) * dt * 2.2, 0, 1); if (Math.abs(this.mix - m) < dt * 2.2) this.mix = m; }
+    if (this.intro > 0) this.mix = this.vuelo ? 0 : suave(clamp((this.intro - .1) / 1.6, 0, 1)); else { const m = this.modo === 2 ? 1 : 0; this.mix = clamp(this.mix + Math.sign(m - this.mix) * dt * 2.2, 0, 1); if (Math.abs(this.mix - m) < dt * 2.2) this.mix = m; }
     const t = this.intro > 0 ? this.mix : suave(this.mix), aj = this.ajuste(this.yaw2, this.pitch2) * this.zoom2;
-    const yaw = giro(this.yaw, this.yaw2, t), pitch = mezcla(this.pitch, this.pitch2, t), d = mezcla(this.dist, aj, t), x = mezcla(this.ob.x, this.centro.x, t), y = mezcla(this.ob.y + .5, this.centro.y, t), z = mezcla(this.ob.z, this.centro.z, t), cp = Math.cos(pitch);
-    const c = this.c.position.set(x - Math.cos(yaw) * cp * d, y + Math.sin(pitch) * d, z + Math.sin(yaw) * cp * d);
-    const s = alturaTerreno(this.m.terreno, c.x, c.z); if (s === s) c.y = Math.max(c.y, s + 1);           // nunca abajo del pasto
+    let yaw = giro(this.yaw, this.yaw2, t), pitch = mezcla(this.pitch, this.pitch2, t), d = mezcla(this.dist, aj, t), x = mezcla(this.ob.x, this.centro.x, t), y = mezcla(this.ob.y + .45, this.centro.y, t), z = mezcla(this.ob.z, this.centro.z, t);
+    if (this.vuelo && this.intro > 0) { const s = suave(clamp(1 - this.intro / this.dur, 0, 1)), g = Math.sin(s * Math.PI); x = mezcla(this.de.x, x, s); y = mezcla(this.de.y + .45, y, s) + g * 1.5; z = mezcla(this.de.z, z, s); yaw = giro(this.yawDe, yaw, s); pitch = mezcla(this.pitchDe, pitch, s) + g * .3; d = mezcla(this.distDe, d, s) + g * 12; }
+    const cp = Math.cos(pitch), c = this.c.position.set(x - Math.cos(yaw) * cp * d, y + Math.sin(pitch) * d, z + Math.sin(yaw) * cp * d);
     if (this.sacude > .01) { const q = this.sacude * .12; c.x += (Math.random() - .5) * q; c.y += (Math.random() - .5) * q; this.sacude *= Math.exp(-dt * 9); }
     this.c.up.set(0, 1, 0); this.c.lookAt(x, y, z); this.c.updateMatrixWorld();
   }

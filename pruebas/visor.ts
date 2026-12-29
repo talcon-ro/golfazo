@@ -1,12 +1,16 @@
-/* Visor de hoyos para revisar los gráficos: solo se usa en desarrollo */
+/* Visor de canchas para revisar los gráficos: solo se usa en desarrollo */
+import '@fontsource/bungee/latin-400.css';
 import { CANCHAS } from '../src/canchas';
-import { compilar, espejar } from '../src/mundo';
+import { compilar, type Mundo } from '../src/mundo';
+import { nuevoEntorno, type Entorno } from '../src/fisica';
 import { Escena } from '../src/escena/escena';
-const e = new Escena(document.querySelector('canvas')!); e.calidad = 'alta';
-Object.assign(window, { visor: (c: number, h: number, modo: 1 | 2, op: { esp?: boolean; moco?: boolean; animo?: 'festejo' | 'lamento'; cuadros?: number; t?: number; yaw?: number; pitch?: number; dist?: number; en?: [number, number, number] } = {}) => {
-  const m = compilar(op.esp ? espejar(CANCHAS[c].hoyos[h]) : CANCHAS[c].hoyos[h]), p = { x: m.salida.x, y: m.salida.y + .2, z: m.salida.z }, foco = op.en ? { x: op.en[0], y: op.en[1], z: op.en[2] } : p; e.cargar(m, CANCHAS[c].id, c * 6 + h + 1); e.cam.nuevoHoyo(m, foco, false); e.cam.modo = modo; if (op.yaw !== undefined) e.cam.yaw = op.yaw; if (op.pitch !== undefined) e.cam.pitch = op.pitch; if (op.dist) e.cam.dist = op.dist;
-  if (op.animo) e.pub.reaccionar(op.animo, 9);
-  const n = op.cuadros ?? 3, bl = m.bloques.map(() => ({ vuelve: 0 })); for (let i = 0; i < n; i++) { e.ponerBolas([{ i: 0, color: 0, p, v: { x: 0, y: 0, z: 0 }, visible: true, rueda: false, fantasma: false, turbo: false, chicle: false, iman: false, mia: true, cae: false, burbuja: false }], .5); if (!op.en) e.flecha.poner(0, p, e.cam.yaw, .7, (x, z) => { void x; void z; return m.salida.y; }); e.isla.actualizar(.4, i * .4 + 1, op.t ?? 1.2, !!op.moco, bl, 9); e.dibujar(.45, foco, true, m.hoyos[0]); }
+import type { Efectos } from '../src/partida';
+await document.fonts.load('40px Bungee'); const e = new Escena(document.querySelector('canvas')!); e.calidad = 'alta'; const ms = new Map<number, Mundo[]>();
+Object.assign(window, { esc: e, visor: (c: number, h: number, op: { modo?: 1 | 2; cuadros?: number; t?: number; yaw?: number; pitch?: number; dist?: number; en?: [number, number, number]; ef?: Efectos; mira?: number; general?: boolean; entorno?: (en: Entorno, m: Mundo) => void; animo?: 'festejo' | 'lamento'; rueda?: boolean; sinBola?: boolean } = {}) => {
+  if (!ms.has(c)) ms.set(c, CANCHAS[c].hoyos.map(d => compilar(d))); const l = ms.get(c)!, m = l[h], p = { x: m.salida.x, y: m.salida.y + .2, z: m.salida.z }; e.cargar(l, h, CANCHAS[c].id, String(c), c + 1); let foco = op.en ? { x: op.en[0], y: op.en[1], z: -op.en[2] } : { ...p };
+  if (op.general) { const k = e.campo, o = k.off(h); foco = { x: k.centro.x - o.x, y: -o.y, z: k.centro.z - o.z }; } e.cam.nuevoHoyo(m, foco, false); e.cam.modo = op.modo ?? 1; if (op.yaw !== undefined) e.cam.yaw = op.yaw; if (op.pitch !== undefined) e.cam.pitch = op.pitch; if (op.dist) e.cam.dist = op.dist; if (op.animo) e.pub.reaccionar(op.animo, 9);
+  const n = op.cuadros ?? 4, en = nuevoEntorno(op.t ?? 1.2), bl = m.bloques.map(() => ({ vuelve: 0 })), dt = 1 / 30; op.entorno?.(en, m); const a = e.cam.yaw;
+  for (let i = 0; i < n; i++) { if (op.rueda) { p.x += Math.cos(a) * dt * 7; p.z -= Math.sin(a) * dt * 7; foco = op.en ? foco : p; } if (!op.sinBola) e.ponerBolas([{ i: 0, color: 0, p, v: op.rueda ? { x: Math.cos(a) * 7, y: 0, z: -Math.sin(a) * 7 } : { x: 0, y: 0, z: 0 }, w: { x: 0, y: 0, z: 0 }, r: op.ef?.super ? .35 : op.ef?.fun ? .11 : .2, visible: true, rueda: !!op.rueda, cae: false, ef: op.ef ?? {}, propia: false, burbuja: false, repele: false, gas: false }], dt); if (op.mira !== undefined) e.mira.poner(p, .2, a, op.mira, op.mira > 0, [a], e.altura, e.reloj); e.entorno(en, i ? dt : 1.5); en.t += dt; if (i === n - 1 || i < 2) e.dibujar(i ? dt : .5, foco, true, en.t, bl, 9); else { e.reloj += dt; } }
   const r = e.r.info.render; return { tri: r.triangles, llamadas: r.calls, geo: e.r.info.memory.geometries, tex: e.r.info.memory.textures };
 } });
 document.title = 'listo';

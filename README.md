@@ -1,6 +1,6 @@
 # Golpe Maestro 3D
 
-Minigolf 3D para el navegador: 6 canchas de islas flotantes, 36 hoyos, poderes, bots, turnos en el mismo equipo y salas en línea. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 6 canchas de torres gigantes, 36 hoyos, 23 poderes, bots, turnos en el mismo equipo y salas en línea. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golpe-maestro-3d/
 
@@ -17,19 +17,25 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 | Acción | Mouse o dedo | Teclado |
 | --- | --- | --- |
 | Apuntar y tirar | Arrastrar hacia atrás desde la pelota y soltar | Flechas para apuntar; mantener y soltar Espacio |
-| Girar la cámara | Arrastrar desde cualquier otro lado | |
+| Cancelar un tiro o un poder | Clic derecho | Esc |
+| Girar la cámara | Arrastrar desde cualquier otro lado, o con el botón derecho | |
 | Acercar | Rueda o pellizco | |
 | Cámara de seguimiento / vista aérea | Botón de cámara | C |
 | Volver detrás de la pelota | Botón de mira | F |
-| Usar poderes | Tocar el poder | 1, 2, 3 |
+| Usar poderes | Doble clic (o doble toque) en el casillero; un solo clic explica qué hace | 1, 2, 3 |
+| Ocultar la interfaz | Botón del ojo | H |
+| Tabla de puntajes | Copa de la tarjeta | T |
 
 ## Reglas
 
-- Gana quien suma menos golpes. Máximo 10 por hoyo.
+- Gana quien suma menos golpes. Máximo 12 por hoyo.
 - Caer al vacío suma 1 golpe y la pelota vuelve a donde estaba.
-- Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota, se anotan 10.
+- Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota, se anotan 12.
 - Los cubos `?` dan un poder al azar. Se llevan hasta 3; con el inventario lleno, el poder se pierde.
-- Los poderes dañinos afectan a todos los rivales, salvo Manotazo, que le saca un poder a quien elijas.
+- La flecha se balancea sola de lado a lado: hay que soltar en el momento justo.
+- Los poderes se usan con la pelota quieta. Los que piden un lugar o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind y Steal Power Up) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos.
+
+Los 23 poderes siguen la lista de https://puttparty.fandom.com/wiki/Power-Up: 7 personales, 1 dirigido, 9 grupales y 6 de entorno. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.
 
 ## Desarrollo
 
@@ -46,24 +52,27 @@ npm test
 ```
 
 ```bash
-npm run build
+npm run publicar
 ```
 
 `npm test` juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, y después corre partidas completas.
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/canchas.ts` | Los 36 hoyos, solo datos |
+| `src/canchas.ts`, `src/trazo.ts` | Los 36 hoyos y el lápiz con que se dibujan |
 | `src/mundo.ts` | Convierte los datos en geometría física, terreno y mapa de caminos |
-| `src/fisica.ts` | Motor propio a 120 pasos por segundo: rampas, saltos, rebotes, viento, aspas, portales |
+| `src/fisica.ts` | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales |
 | `src/bot.ts`, `src/bot.worker.ts` | Bots que prueban tiros con la física real, en un Web Worker |
 | `src/partida.ts` | Reglas, turnos, puntaje y poderes, sin gráficos |
-| `src/escena/` | Todo lo que se ve, con Three.js |
+| `src/poderes.ts` | Los 23 poderes |
+| `src/escena/campo.ts` | Los 6 hoyos de una cancha en una sola escena, con mecanismos instanciados |
+| `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
+| `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado |
 | `src/red.ts` | Salas en línea con PeerJS (WebRTC) |
 
 ## Publicación
 
-El sitio publicado vive en la carpeta `golpe-maestro-3d/` de la raíz del repositorio y sale de `npm run build`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publicar el sitio completo en cada push a `main`.
+El sitio publicado vive en la carpeta `golpe-maestro-3d/` de la raíz del repositorio y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publicar el sitio completo en cada push a `main`.
 
 ## En línea
 

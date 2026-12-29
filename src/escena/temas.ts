@@ -1,38 +1,32 @@
 import type { IdCancha } from '../tipos';
-import { bola, caja, cil, cono, fundir, TAU, type Pieza } from './util';
-import * as THREE from 'three';
 
 export interface Tema {
-  piso: string; pared: string; paredLado: string; pasto: [string, string]; roca: [string, string]; obst: string;
-  cielo: [string, string]; niebla: string; suelo: string; sol: string; fuerzaSol: number; ambiente: number; nube: string; estrellas?: boolean;
-  /** colores de la interfaz */
-  ui: { fondo: string; acento: string; lado: string; tinta: string };
-  deco: (() => THREE.BufferGeometry)[];
+  piso: string; pared: string;
+  /** obstáculos macizos y bandera */
+  obst: string; bandera: string;
+  /** mecanismos: trampolines, bumpers y bloques móviles */
+  mec: [string, string];
+  /** arriba y abajo del vacío: las torres se funden con el segundo */
+  cielo: [string, string];
+  /** bloques gigantes de fondo */
+  mono: [string, string, string];
+  /** cuerpo de la Serpentina, la criatura que vuela */
+  bicho: [string, string, string];
+  sol: string; fuerzaSol: number; ambiente: number; reflejo: number;
+  /** piso oscuro: las estelas brillan más */
+  oscuro?: boolean;
+  ui: { barra: string; barra2: string; acento: string; borde: string };
 }
 
-const arbol = (copa: string, copa2: string) => () => fundir([
-  { g: cil(.13, .2, 1, 6), c: '#8a5a3c', p: [0, .5, 0] }, { g: bola(.78), c: copa, p: [0, 1.55, 0], s: [1, .95, 1] }, { g: bola(.52), c: copa2, p: [.35, 2.15, .1] }]);
-const mata = (c: string, flor: string) => () => fundir([
-  { g: bola(.36), c, p: [0, .2, 0], s: [1, .7, 1] }, { g: bola(.26), c, p: [.32, .14, .1], s: [1, .7, 1] }, ...[[0, .47, .12], [.25, .36, .2], [-.2, .38, -.1]].map(p => ({ g: bola(.075, 0), c: flor, p: p as [number, number, number] }))]);
-const roca = (c: string) => () => fundir([{ g: bola(.42, 0), c, p: [0, .16, 0], s: [1.2, .75, 1], r: [.3, .5, 0] }, { g: bola(.25, 0), c, p: [.45, .08, .2], r: [0, 1, .4] }]);
-const pino = (c: string, c2: string, inc = 0) => () => fundir([{ g: cil(.1, .15, .6, 6), c: '#6d4a3a', p: [0, .3, 0] }, ...[0, 1, 2].map(i => ({ g: cono(.72 - i * .17, .95, 7), c: i % 2 ? c2 : c, p: [inc * (.25 + i * .28), .85 + i * .55, 0] as [number, number, number], r: [0, i * .4, -inc * .35] as [number, number, number] }))]);
-const palma = () => fundir([...[0, 1, 2, 3].map(i => ({ g: cil(.1, .13, .62, 6), c: i % 2 ? '#c99a62' : '#b98650', p: [Math.sin(i * .3) * .25, .3 + i * .58, 0] as [number, number, number], r: [0, 0, -.1 * i] as [number, number, number] })), ...[0, 1, 2, 3, 4, 5].map(i => ({ g: caja(1.25, .06, .32), c: i % 2 ? '#1fae72' : '#2bc585', p: [.2 + Math.cos(i * TAU / 6) * .55, 2.36, Math.sin(i * TAU / 6) * .55] as [number, number, number], r: [0, -i * TAU / 6, -.38] as [number, number, number] })), { g: bola(.14, 0), c: '#7a4a2a', p: [.32, 2.2, .12] }]);
-const sombrilla = () => { const l: Pieza[] = [{ g: cil(.05, .05, 1.9, 6), c: '#ffffff', p: [0, .95, 0] }]; for (let i = 0; i < 8; i++) { const g = new THREE.ConeGeometry(1, .5, 1, 1, false, i * TAU / 8, TAU / 8); l.push({ g, c: i % 2 ? '#ffffff' : '#ff4f86', p: [0, 1.95, 0] }); } l.push({ g: bola(.09, 0), c: '#ff4f86', p: [0, 2.24, 0] }); return fundir(l); };
-const reguilete = () => { const l: Pieza[] = [{ g: cil(.05, .06, 1.9, 6), c: '#fff4dc', p: [0, .95, 0] }]; for (let i = 0; i < 6; i++) l.push({ g: caja(.72, .28, .06), c: ['#ff5d5d', '#ffc93c', '#3ac5a5'][i % 3], p: [Math.cos(i * TAU / 6) * .42, 1.9 + Math.sin(i * TAU / 6) * .42, .1], r: [.35, 0, i * TAU / 6] }); l.push({ g: bola(.12, 0), c: '#ffffff', p: [0, 1.9, .16] }); return fundir(l); };
-const engranaje = (c: string) => () => { const l: Pieza[] = [{ g: cil(.62, .62, .22, 12), c, p: [0, .72, 0], r: [Math.PI / 2, 0, 0] }, { g: cil(.24, .24, .26, 8), c: '#ffe9b8', p: [0, .72, 0], r: [Math.PI / 2, 0, 0] }]; for (let i = 0; i < 8; i++) l.push({ g: caja(.24, .22, .22), c, p: [Math.cos(i * TAU / 8) * .7, .72 + Math.sin(i * TAU / 8) * .7, 0], r: [0, 0, i * TAU / 8] }); return fundir(l); };
-const hongo = (c: string) => () => fundir([{ g: cil(.14, .2, .6, 7), c: '#fff1d8', p: [0, .3, 0] }, { g: new THREE.SphereGeometry(.52, 8, 4, 0, TAU, 0, Math.PI / 2), c, p: [0, .55, 0], s: [1, .85, 1] }, ...[[.2, .88, .2], [-.25, .85, .1], [.05, .9, -.28]].map(p => ({ g: bola(.09, 0), c: '#ffffff', p: p as [number, number, number] }))]);
-const trompito = (a: string, b: string) => () => fundir([{ g: cono(.5, .7, 10), c: a, p: [0, .42, 0], r: [Math.PI, 0, 0] }, { g: cil(.5, .5, .18, 10), c: b, p: [0, .86, 0] }, { g: cil(.32, .48, .16, 10), c: a, p: [0, 1.02, 0] }, { g: cil(.06, .06, .3, 6), c: '#ffffff', p: [0, 1.22, 0] }]);
-const chupetin = (a: string) => () => fundir([{ g: cil(.05, .05, 1.5, 6), c: '#ffffff', p: [0, .75, 0] }, { g: cil(.5, .5, .16, 14), c: a, p: [0, 1.7, 0], r: [Math.PI / 2, 0, 0] }, { g: cil(.32, .32, .19, 12), c: '#ffffff', p: [0, 1.7, 0], r: [Math.PI / 2, 0, 0] }, { g: cil(.18, .18, .22, 10), c: a, p: [0, 1.7, 0], r: [Math.PI / 2, 0, 0] }]);
-const farol = () => fundir([{ g: cil(.16, .22, .16, 8), c: '#22304f', p: [0, .08, 0] }, { g: cil(.05, .07, 1.8, 6), c: '#2d3d63', p: [0, .95, 0] }, { g: bola(.26), c: '#ffdf87', p: [0, 2, 0] }, { g: cono(.32, .2, 8), c: '#22304f', p: [0, 2.28, 0] }]);
-const cristal = (a: string, b: string) => () => fundir([{ g: cono(.24, 1.3, 5), c: a, p: [0, .6, 0], r: [0, 0, .08] }, { g: cono(.17, .85, 5), c: b, p: [.27, .38, .08], r: [0, .5, -.3] }, { g: cono(.14, .6, 5), c: a, p: [-.24, .27, .1], r: [.2, 0, .35] }]);
-
 export const TEMAS: Record<IdCancha, Tema> = {
-  pradera: { piso: '#8be35d', pared: '#fff3d6', paredLado: '#dcb98a', pasto: ['#2fa85c', '#3dba68'], roca: ['#b0805a', '#7d5442'], obst: '#ff8b5c', cielo: ['#2a8df0', '#c9f0ff'], niebla: '#bfe9ff', suelo: '#7ec98a', sol: '#fff2d0', fuerzaSol: 2.7, ambiente: 1.7, nube: '#ffffff', ui: { fondo: '#1c7ed6', acento: '#ffd23f', lado: '#c08a0c', tinta: '#0d2a4a' }, deco: [arbol('#1f9d57', '#35b86c'), mata('#23a55e', '#ff7fb0'), roca('#d8cbb8')] },
-  rebote: { piso: '#25c2b3', pared: '#ffd24a', paredLado: '#d18a1e', pasto: ['#ff8d7a', '#ff9c86'], roca: ['#b5527a', '#7a3560'], obst: '#ff4f6e', cielo: ['#ff6a88', '#ffe2a6'], niebla: '#ffcf9f', suelo: '#e88b7c', sol: '#ffe6bd', fuerzaSol: 2.6, ambiente: 1.75, nube: '#fff2e2', ui: { fondo: '#d8415f', acento: '#ffd24a', lado: '#c4810f', tinta: '#45101f' }, deco: [chupetin('#ff3f6c'), trompito('#2f8df0', '#ffd24a'), chupetin('#1fae9f')] },
-  salto: { piso: '#ffc05a', pared: '#ffffff', paredLado: '#8fd4e0', pasto: ['#f7e3a4', '#f2d88c'], roca: ['#e0a878', '#b0735c'], obst: '#ff4f86', cielo: ['#0fa9c9', '#d3fff3'], niebla: '#c2f6ef', suelo: '#d9d6a0', sol: '#fff4d6', fuerzaSol: 2.7, ambiente: 1.75, nube: '#ffffff', ui: { fondo: '#0d8fae', acento: '#ff6f91', lado: '#b93a60', tinta: '#06364a' }, deco: [palma, sombrilla, roca('#fff6dc')] },
-  ventolera: { piso: '#fbf4df', pared: '#4f7fe0', paredLado: '#2f51a8', pasto: ['#a68be0', '#b69cea'], roca: ['#7a6fa8', '#51487e'], obst: '#ff7a5c', cielo: ['#3f66dd', '#e4e9ff'], niebla: '#d5defc', suelo: '#a99bd6', sol: '#fff3e0', fuerzaSol: 2.5, ambiente: 1.8, nube: '#ffffff', ui: { fondo: '#3b5bcc', acento: '#ffb84a', lado: '#bb7512', tinta: '#161f52' }, deco: [reguilete, pino('#5a7fd0', '#7396e0', 1), mata('#8a6fd0', '#ffd93d')] },
-  molinete: { piso: '#cdea6e', pared: '#e8503f', paredLado: '#a32c28', pasto: ['#d88a4a', '#e0985a'], roca: ['#8a5142', '#5e3436'], obst: '#2f9ea6', cielo: ['#0d7f92', '#c8f5dc'], niebla: '#b6ecd8', suelo: '#c49a6a', sol: '#fff0cc', fuerzaSol: 2.7, ambiente: 1.65, nube: '#fdfff2', ui: { fondo: '#0f7485', acento: '#ffc94a', lado: '#bd8111', tinta: '#0a3039' }, deco: [engranaje('#c9563f'), hongo('#e2463c'), engranaje('#e0a13a')] },
-  puertas: { piso: '#3fa394', pared: '#fbeec6', paredLado: '#b99b67', pasto: ['#2a5a78', '#32678a'], roca: ['#3d4a78', '#28305a'], obst: '#e07a4a', cielo: ['#0c1a45', '#4d86c0'], niebla: '#3f73ad', suelo: '#3b5f86', sol: '#d9e4ff', fuerzaSol: 2.2, ambiente: 1.75, nube: '#8fb0d8', estrellas: true, ui: { fondo: '#17306b', acento: '#ffcf5e', lado: '#b98516', tinta: '#0b1738' }, deco: [farol, cristal('#7fe3ff', '#ff9ad5'), pino('#1f6a72', '#2a7f85')] }
+  plaza: { piso: '#16c4de', pared: '#a02fe8', obst: '#ff5a4a', bandera: '#ff4b45', mec: ['#ff3d3d', '#ffc21f'], cielo: ['#ffffff', '#e2e3ea'], mono: ['#ff6a55', '#f4f4f8', '#8f27d6'], bicho: ['#17c3a0', '#ffd23f', '#ff5fa2'], sol: '#fff6ea', fuerzaSol: 2.42, ambiente: 0.71, reflejo: 0.31, ui: { barra: '#6a1fb0', barra2: '#4b1482', acento: '#3fe0f5', borde: '#3fe0f5' } },
+  rebote: { piso: '#d9512c', pared: '#ffb81c', obst: '#1fa7a0', bandera: '#1fa7a0', mec: ['#2f49d8', '#ffffff'], cielo: ['#fff6da', '#ffe19a'], mono: ['#1fb3a6', '#fff4dc', '#ff8a2a'], bicho: ['#3d5bf0', '#ff5470', '#ffffff'], sol: '#fff1cf', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.28, ui: { barra: '#b8401f', barra2: '#8a2c14', acento: '#ffd34d', borde: '#ffd34d' } },
+  salto: { piso: '#0fc3cc', pared: '#ff9fd0', obst: '#6b4be0', bandera: '#2f7cf0', mec: ['#5b3fe0', '#ffffff'], cielo: ['#ffffff', '#dfe8ee'], mono: ['#38cdb8', '#ffffff', '#ff8cc6'], bicho: ['#ff8a3d', '#ffe066', '#7a5cff'], sol: '#fff8f0', fuerzaSol: 2.34, ambiente: 0.74, reflejo: 0.31, ui: { barra: '#b8387f', barra2: '#862459', acento: '#5ff0ee', borde: '#5ff0ee' } },
+  ventolera: { piso: '#2fa84f', pared: '#1a8df0', obst: '#ff8a1f', bandera: '#ffe23a', mec: ['#ff4b3a', '#ffe23a'], cielo: ['#05030c', '#2b1052'], mono: ['#c4f0a0', '#f2f2f6', '#6a35d0'], bicho: ['#ff6f91', '#ffe23a', '#5fe0ff'], sol: '#f4f2ff', fuerzaSol: 2.26, ambiente: 0.65, reflejo: 0.25, ui: { barra: '#0b5fae', barra2: '#083f78', acento: '#8dff5a', borde: '#8dff5a' } },
+  neon: { piso: '#17151f', pared: '#5a3cc4', obst: '#ff5530', bandera: '#ffdf5a', mec: ['#ff4a35', '#ffffff'], cielo: ['#14e0b0', '#02b48c'], mono: ['#ff5a40', '#f6f6fa', '#4a2fb0'], bicho: ['#ff7a3d', '#ffffff', '#7a4dff'], sol: '#f1ecff', fuerzaSol: 2.34, ambiente: 0.68, reflejo: 0.34, oscuro: true, ui: { barra: '#33207f', barra2: '#231459', acento: '#ff7a5c', borde: '#ff7a5c' } },
+  puertas: { piso: '#ffdca6', pared: '#0f9c94', obst: '#ff6a3d', bandera: '#ff5a3c', mec: ['#ff5a3c', '#ffffff'], cielo: ['#d9c8ff', '#a98cf0'], mono: ['#ff7a45', '#fff3dc', '#0d847d'], bicho: ['#ffcf3f', '#ff5a7a', '#2f49d8'], sol: '#fff4e4', fuerzaSol: 2.26, ambiente: 0.68, reflejo: 0.31, ui: { barra: '#0c6f6a', barra2: '#084d4a', acento: '#ffc766', borde: '#ffc766' } }
 };
-export const COLOR_PORTAL = ['#ff5fa8', '#ffd13f', '#5fe08a', '#5fb8ff'];
-export const COLORES: [string, string][] = [['Rojo', '#ff4538'], ['Azul', '#2f7dff'], ['Amarillo', '#ffd21f'], ['Verde', '#22c55e'], ['Violeta', '#a855f7'], ['Naranja', '#ff8c1a'], ['Rosa', '#ff7ec0'], ['Blanco', '#ffffff']];
+export const COLOR_PORTAL = ['#ff3fa0', '#ffb300', '#35e06a', '#38a6ff'];
+export const COLORES: [string, string][] = [['Rojo', '#ff2e2a'], ['Azul', '#2468ff'], ['Amarillo', '#ffcc0a'], ['Verde', '#14c23f'], ['Violeta', '#a02fff'], ['Naranja', '#ff7a0a'], ['Rosa', '#ff62c4'], ['Blanco', '#f7f7fb']];
+/** Colores vivos para la estela y las partículas de cada jugador */
+export const VIVO = ['#ff3a30', '#2f8cff', '#ffd21f', '#2bff5e', '#b14dff', '#ff8a1f', '#ff6fd0', '#e8f4ff'];

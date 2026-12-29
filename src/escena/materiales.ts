@@ -1,0 +1,73 @@
+import * as THREE from 'three';
+
+/** Datos compartidos por los materiales de la cancha: hoyo activo, reloj, y cuánto moco y hielo hay */
+export const U = { uT: { value: 0 }, uHoyo: { value: 0 }, uMoco: { value: 0 }, uHielo: { value: 0 } };
+
+/* Niebla: además de la distancia, cuenta la altura. Las torres nacen del vacío y se desvanecen hacia abajo. */
+const C = THREE.ShaderChunk as unknown as Record<string, string>;
+C.fog_pars_vertex = `#ifdef USE_FOG
+  varying float vFogDepth; varying float vFogY;
+#endif`;
+C.fog_vertex = `#ifdef USE_FOG
+  vFogDepth = - mvPosition.z; vFogY = dot( viewMatrix[ 1 ].xyz, mvPosition.xyz ) + cameraPosition.y;
+#endif`;
+C.fog_pars_fragment = `#ifdef USE_FOG
+  uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; varying float vFogDepth; varying float vFogY;
+#endif`;
+C.fog_fragment = `#ifdef USE_FOG
+  float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( fogNear, fogFar, vFogDepth ) * .92 ) );
+#endif`;
+
+export const RUIDO = `
+  float h1( vec3 p ){ p = fract( p * vec3( .1031, .11369, .13787 ) ); p += dot( p, p.yzx + 19.19 ); return fract( ( p.x + p.y ) * p.z ); }
+  float h2( vec2 p ){ return h1( vec3( p, 7.3 ) ); }
+  float ruido( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
+
+type Tipo = 'pared' | 'piso';
+/** Material PBR con textura de bloques calculada en el shader, más moco (paredes) o hielo y agujero (piso) */
+export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...op });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aux; varying vec4 vAux; varying vec3 vPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPos = position; vAux = aux;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uT, uHoyo, uMoco, uHielo; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tipo === 'pared' ? `
+        vec3 q = vPos * 1.02 + .013; float a1 = h1( floor( q ) ), a2 = h1( floor( q * .5 ) + 31. );
+        diffuseColor.rgb *= 1. + ( a1 - .5 ) * .1 + step( .84, a2 ) * .1 - step( a2, .1 ) * .08;
+        if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
+          float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
+          float baja = ( .1 + .42 * n * n + .12 * g + .05 * sin( uT * 1.1 + u * 1.9 ) ) * uMoco * 1.25;
+          kEf = vAux.w > 1.5 ? smoothstep( .1, .5, uMoco ) : smoothstep( -.025, .02, vAux.z - ( .5 - baja ) );
+          float bur = smoothstep( .72, .9, ruido( vec2( u * 3.1, vAux.z * 4. + uT * .35 ) ) );
+          diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .13, .62, .02 ), vec3( .5, 1., .1 ), .35 + .4 * n + .4 * bur ), kEf );
+        }` : `
+        if ( distance( vPos.xz, vAux.yz ) < .38 && abs( vPos.y - vAux.w ) < .6 ) discard;
+        vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
+        float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
+        diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca + ( a2 - .5 ) * .05 - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05;
+        if ( uHielo > .001 && abs( vColor.a - uHoyo ) < .5 ) {
+          vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
+          float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, uHielo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
+          diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .42, .78, .98 ), vec3( .86, .97, 1. ), ruido( vPos.xz * 1.4 ) * .6 + grieta * .55 ), kEf * .9 );
+        }`))
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, ' + (tipo === 'pared' ? '.14' : '.05') + ', kEf );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (tipo === 'pared' ? 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .22;' : 'if ( kEf > 0. ) { vec2 g = floor( vPos.xz * 9. ); totalEmissiveRadiance += vec3( .7, .95, 1. ) * step( .985, h2( g ) ) * pow( .5 + .5 * sin( uT * 2.4 + h2( g + 3. ) * 40. ), 12. ) * 3. * kEf; }'));
+    if (tipo === 'piso') { s.vertexShader = s.vertexShader.replace('varying vec3 vPos;', 'varying vec3 vPos; attribute float ih; varying float vIh;').replace('vPos = position;', 'vPos = position; vIh = ih;'); s.fragmentShader = s.fragmentShader.replace('varying vec3 vPos;', 'varying vec3 vPos; varying float vIh;').replace('vColor.a - uHoyo', 'vIh - uHoyo'); }
+  };
+  m.customProgramCacheKey = () => 'cancha-' + tipo; return m;
+}
+
+/** Normales de una pelota de golf: hoyuelos repartidos con la espiral de Fibonacci */
+let hoyuelos: THREE.DataTexture | null = null;
+export function normalesGolf(): THREE.DataTexture {
+  if (hoyuelos) return hoyuelos; const W = 512, H = 256, N = 330, R = .098, d = new Uint8Array(W * H * 4), P: number[][] = [], fil: number[][] = Array.from({ length: 24 }, () => []);
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; P.push([Math.cos(a) * r, y, Math.sin(a) * r]); const f = Math.min(23, Math.acos(y) / Math.PI * 24 | 0); for (const k of [f - 1, f, f + 1]) fil[k]?.push(i); }
+  for (let j = 0; j < H; j++) { const te = (1 - (j + .5) / H) * Math.PI, st = Math.sin(te), y = Math.cos(te), f = fil[Math.min(23, te / Math.PI * 24 | 0)]; for (let i = 0; i < W; i++) {
+    const ph = (i + .5) / W * Math.PI * 2, x = -Math.cos(ph) * st, z = Math.sin(ph) * st; let m = 9, b = -1; for (const k of f) { const q = P[k], e = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (e < m) { m = e; b = k; } }
+    const r = Math.sqrt(m) / R; let nx = 0, ny = 0; if (r < 1 && b >= 0) { const q = P[b], s = Math.sin(Math.min(1, r) * Math.PI) * .62, dx = q[0] - x, dy = q[1] - y, dz = q[2] - z, l = Math.sqrt(m) || 1, tx = Math.sin(ph), tz = Math.cos(ph), bx = Math.cos(ph) * y, by = st, bz = -Math.sin(ph) * y; nx = (dx * tx + dz * tz) / l * s; ny = (dx * bx + dy * by + dz * bz) / l * s; }
+    const o = (j * W + i) * 4, l = 1 / Math.hypot(nx, ny, 1); d[o] = (nx * l * .5 + .5) * 255; d[o + 1] = (ny * l * .5 + .5) * 255; d[o + 2] = (l * .5 + .5) * 255; d[o + 3] = 255;
+  } }
+  hoyuelos = new THREE.DataTexture(d, W, H); hoyuelos.wrapS = THREE.RepeatWrapping; hoyuelos.magFilter = THREE.LinearFilter; hoyuelos.minFilter = THREE.LinearMipmapLinearFilter; hoyuelos.generateMipmaps = true; hoyuelos.anisotropy = 4; hoyuelos.needsUpdate = true; return hoyuelos;
+}

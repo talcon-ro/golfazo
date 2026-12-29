@@ -1,6 +1,8 @@
 /** Tipos compartidos. Los datos de canchas usan (x, v): x a la derecha, v "hacia adelante".
  *  Al compilar, v se convierte en -z del mundo 3D. */
 
+export interface V3 { x: number; y: number; z: number }
+
 export interface Piso {
   /** Contorno: x, v, x, v… */
   p: number[];
@@ -12,10 +14,9 @@ export interface DatosHoyo {
   nombre: string;
   par: number;
   salida: [number, number];
-  /** Uno o más hoyos (rutas bifurcadas) */
   hoyos: [number, number][];
   pisos: Piso[];
-  /** Zonas [x0, v0, x1, v1] donde el borde queda sin pared */
+  /** Segmentos [x0, v0, x1, v1] donde el borde queda sin pared */
   abiertos?: [number, number, number, number][];
   /** Paredes interiores [x0, v0, x1, v1] */
   muros?: [number, number, number, number][];
@@ -30,29 +31,28 @@ export interface DatosHoyo {
   aspas?: [number, number, number, number, number, number][];
   /** Portales [x, v, salida°, x2, v2, salida2°] */
   portales?: [number, number, number, number, number, number][];
+  /** Aceleradores ">>" [x, v, dirección°, largo, ancho] */
+  impulsos?: [number, number, number, number, number][];
+  /** Bloques que se deslizan [x, v, ancho, largo, alto, giro°, recorrido x, recorrido v, período, fase 0..1] */
+  moviles?: [number, number, number, number, number, number, number, number, number, number][];
   /** Bloques sorpresa "?" */
   bloques?: [number, number][];
+  /** Saltos sin trampolín, para que los bots sepan que se puede pasar: [x0, v0, x1, v1] */
+  enlaces?: [number, number, number, number][];
 }
 
-export interface DatosCancha {
-  id: IdCancha;
-  nombre: string;
-  lema: string;
-  hoyos: DatosHoyo[];
-}
-export type IdCancha = 'pradera' | 'rebote' | 'salto' | 'ventolera' | 'molinete' | 'puertas';
-
-export interface V3 { x: number; y: number; z: number }
+export type IdCancha = 'plaza' | 'rebote' | 'salto' | 'ventolera' | 'neon' | 'puertas';
+export interface DatosCancha { id: IdCancha; nombre: string; lema: string; hoyos: DatosHoyo[] }
 
 /** Modificadores de un tiro */
-export interface Mods {
-  fantasma?: boolean;
-  iman?: boolean;
-  chicle?: boolean;
-}
+export interface Mods { ghost?: boolean; magnet?: boolean; chip?: boolean; sticky?: boolean; zany?: boolean }
 
 export interface Bola {
   p: V3; v: V3;
+  /** velocidad angular (rad/s) */
+  w: V3;
+  /** radio: cambia con Super Size y Fun Size */
+  r: number;
   /** segundos desde el golpe */
   t: number;
   enPiso: boolean;
@@ -60,20 +60,27 @@ export interface Bola {
   portal: number;
   saltosPortal: number;
   empujes: number;
+  /** acelerador que está pisando */
+  pad: number;
   /** control de progreso para detectar pelotas trabadas */
   refX: number; refZ: number; refT: number;
   espera: number;
   mods: Mods;
+  /** jugador dueño (-1 = prueba) */
+  de: number;
 }
 
 export type Evento =
   | { tipo: 'rebote'; p: V3; fuerza: number }
   | { tipo: 'bumper'; p: V3; i: number }
+  | { tipo: 'puesto'; p: V3; id: number }
   | { tipo: 'trampolin'; p: V3; i: number }
+  | { tipo: 'impulso'; p: V3; i: number }
   | { tipo: 'aspa'; p: V3; fuerza: number }
   | { tipo: 'portal'; de: number; a: number }
+  | { tipo: 'tornado'; p: V3 }
   | { tipo: 'pique'; p: V3; fuerza: number }
-  | { tipo: 'moco'; p: V3 }
+  | { tipo: 'pegote'; p: V3; pared: boolean }
   | { tipo: 'labio'; p: V3 };
 
 export type Resultado = 'rueda' | 'quieta' | 'hoyo' | 'caida';

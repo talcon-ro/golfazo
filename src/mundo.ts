@@ -2,14 +2,16 @@ import type { DatosHoyo, V3 } from './tipos';
 
 /** Medidas del mundo (1 unidad ≈ 1 baldosa chica) */
 export const M = {
-  RB: 0.2,          // radio de la pelota
+  RB: 0.2,          // radio normal de la pelota
+  RXL: 0.35,        // Super Size: entra justo en el hoyo
+  RXS: 0.11,        // Fun Size
   RH: 0.38,         // radio del hoyo
   PROF: 0.7,        // profundidad del hoyo
-  ALTO_PARED: 0.44, ANCHO_PARED: 0.36, ANCHO_MURO: 0.3,
-  R_BUMPER: 0.5, ALTO_BUMPER: 0.8,
-  R_TRAMPOLIN: 0.68,
-  R_ASPA: 0.16, ALTO_ASPA: 0.24, R_EJE: 0.32,
-  R_PORTAL: 0.62
+  ALTO_PARED: 0.5, ANCHO_PARED: 0.4, ANCHO_MURO: 0.36,
+  R_BUMPER: 0.52, ALTO_BUMPER: 0.8,
+  R_TRAMPOLIN: 0.8,
+  R_ASPA: 0.17, ALTO_ASPA: 0.25, R_EJE: 0.34,
+  R_PORTAL: 0.66
 };
 export const enum Mat { PISO = 0, BORDE = 1, MURO = 2 }
 
@@ -18,13 +20,15 @@ export interface Pared {
   ix: number[]; iz: number[]; ox: number[]; oz: number[]; y: number[];
   cerrada: boolean;
 }
+export interface Costado { a: V3; b: V3; h: number; /** ya lo tapa una pared */ pared: boolean }
 export interface Caja { x: number; z: number; y: number; w: number; d: number; h: number; ang: number; muro: boolean; esq: [number, number][] }
-export interface Bumper { x: number; y: number; z: number }
 export interface Trampolin { x: number; y: number; z: number; destino: V3; arco: number }
 export interface Ventilador { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; fuerza: number }
 export interface Aspa { x: number; y: number; z: number; n: number; largo: number; w: number; fase: number }
 export interface Portal { x: number; y: number; z: number; dx: number; dz: number; par: number; color: number }
-export interface Terreno { x0: number; z0: number; nx: number; nz: number; paso: number; y: Float32Array; d: Float32Array }
+export interface Impulso { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number }
+export interface Movil { x: number; y: number; z: number; w: number; d: number; h: number; ang: number; mx: number; mz: number; om: number; fase: number }
+export interface Nav { x0: number; z0: number; nx: number; nz: number; paso: number; d: Float64Array }
 
 export interface Mundo {
   datos: DatosHoyo;
@@ -33,22 +37,21 @@ export interface Mundo {
   hoyos: V3[];
   /** triángulos físicos: 9 números cada uno */
   tri: Float64Array; mat: Uint8Array; nTri: number;
-  /** triángulos de piso, para consultas de altura y dibujo */
+  /** triángulos de piso, para dibujo */
   piso: number[];
   /** contornos de cada piso, en el mundo */
   polis: V3[][];
-  costados: number[];
+  costados: Costado[];
   paredes: Pared[];
   cajas: Caja[];
-  bumpers: Bumper[]; trampolines: Trampolin[]; ventiladores: Ventilador[]; aspas: Aspa[]; portales: Portal[]; bloques: V3[];
-  /** cada cuántos segundos se repite la posición de las aspas */
+  bumpers: V3[]; trampolines: Trampolin[]; ventiladores: Ventilador[]; aspas: Aspa[]; portales: Portal[]; impulsos: Impulso[]; moviles: Movil[]; bloques: V3[];
+  enlaces: [V3, V3][];
+  /** cada cuántos segundos se repite la posición de todo lo que se mueve */
   ciclo: number;
   caja: { x0: number; z0: number; x1: number; z1: number; y0: number; y1: number };
   celdas: Int32Array[]; cx: number; cz: number; nx: number; nz: number;
-  terreno: Terreno;
-  nav: Nav;
+  readonly nav: Nav;
 }
-export interface Nav { x0: number; z0: number; nx: number; nz: number; paso: number; d: Float64Array }
 
 const area2 = (p: V3[]) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i].x * -q.z - q.x * -p[i].z; } return a; };
 
@@ -71,87 +74,92 @@ export function triangular(p: { x: number; z: number }[]): number[] {
   return res;
 }
 
-/** Altura del triángulo de piso t en (x, z), o NaN si cae afuera */
-function yTri(t: number[], i: number, x: number, z: number): number {
+/** Altura del triángulo que empieza en i en (x, z), o NaN si cae afuera */
+function yTri(t: ArrayLike<number>, i: number, x: number, z: number): number {
   const ax = t[i], ay = t[i + 1], az = t[i + 2], bx = t[i + 3], by = t[i + 4], bz = t[i + 5], cx = t[i + 6], cy = t[i + 7], cz = t[i + 8];
   const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
   const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d, w = 1 - u - v;
   return u >= -1e-6 && v >= -1e-6 && w >= -1e-6 ? u * ay + v * by + w * cy : NaN;
 }
-/** Piso más alto en (x, z), opcionalmente por debajo de yMax */
-export function alturaPiso(piso: number[], x: number, z: number, yMax = Infinity): number {
-  let m = NaN;
-  for (let i = 0; i < piso.length; i += 9) { const y = yTri(piso, i, x, z); if (y <= yMax && !(y <= m)) m = y; }
-  return m;
+function alturaLista(piso: ArrayLike<number>, x: number, z: number): number {
+  let m = NaN; for (let i = 0; i < piso.length; i += 9) { const y = yTri(piso, i, x, z); if (y === y && !(y <= m)) m = y; } return m;
+}
+/** Piso más alto en (x, z), opcionalmente por debajo de yMax. NaN = vacío */
+export function suelo(m: Mundo, x: number, z: number, yMax = Infinity): number {
+  const i = Math.floor(x - m.cx), j = Math.floor(z - m.cz); let r = NaN;
+  if (i < 0 || j < 0 || i >= m.nx || j >= m.nz) return r;
+  for (const k of m.celdas[j * m.nx + i]) if (m.mat[k] === Mat.PISO) { const y = yTri(m.tri, k * 9, x, z); if (y <= yMax && !(y <= r)) r = y; }
+  return r;
 }
 export const distSeg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
   const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz; let t = l ? ((x - ax) * dx + (z - az) * dz) / l : 0;
   t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(x - ax - dx * t, z - az - dz * t);
 };
+/** Punto del mundo en coordenadas propias de una caja (u = ancho, w = largo) */
+export const enCaja = (c: { x: number; z: number; ang: number }, x: number, z: number): [number, number] => {
+  const dx = x - c.x, dz = z - c.z, s = Math.sin(c.ang), k = Math.cos(c.ang); return [dx * k - dz * s, -dx * s - dz * k];
+};
+/** Centro de un bloque móvil en el instante t */
+export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: number; vz: number } => {
+  const a = b.om * t + b.fase, s = Math.sin(a), c = Math.cos(a) * b.om; return { x: b.x + b.mx * s, z: b.z + b.mz * s, vx: b.mx * c, vz: b.mz * c };
+};
 
 /** Versión espejada de un hoyo (para torneos de 9 canchas) */
 export function espejar(d: DatosHoyo): DatosHoyo {
-  const s = <T extends number[]>(l: T[] | undefined, xs: number[], ang: number[] = [], per: number[] = []) =>
-    l?.map(a => a.map((n, i) => xs.includes(i) ? -n : ang.includes(i) ? 180 - n : per.includes(i) ? -n : n) as T);
+  const s = <T extends number[]>(l: T[] | undefined, neg: number[], ang: number[] = []) => l?.map(a => a.map((n, i) => neg.includes(i) ? -n : ang.includes(i) ? 180 - n : n) as T);
   return {
     ...d, salida: [-d.salida[0], d.salida[1]], hoyos: s(d.hoyos, [0])!, pisos: d.pisos.map(p => ({ h: p.h, p: p.p.map((n, i) => i % 2 ? n : -n) })),
     abiertos: s(d.abiertos, [0, 2]), muros: s(d.muros, [0, 2]), cajas: s(d.cajas, [0, 5]), bumpers: s(d.bumpers, [0]),
-    trampolines: s(d.trampolines, [0, 2]), ventiladores: s(d.ventiladores, [0], [2]), aspas: s(d.aspas, [0], [], [4])?.map(a => [a[0], a[1], a[2], a[3], a[4], -a[5]]),
-    portales: s(d.portales, [0, 3], [2, 5]), bloques: s(d.bloques, [0])
+    trampolines: s(d.trampolines, [0, 2]), ventiladores: s(d.ventiladores, [0], [2]), aspas: s(d.aspas, [0, 4])?.map(a => [a[0], a[1], a[2], a[3], a[4], .5 - a[5]]),
+    portales: s(d.portales, [0, 3], [2, 5]), impulsos: s(d.impulsos, [0], [2]), moviles: s(d.moviles, [0, 5, 6]), bloques: s(d.bloques, [0]), enlaces: s(d.enlaces, [0, 2])
   };
 }
 
 export function compilar(d: DatosHoyo): Mundo {
-  const tri: number[] = [], mat: number[] = [];
+  const tri: number[] = [], mat: number[] = [], rad = Math.PI / 180;
   const T = (m: Mat, ...n: number[]) => { tri.push(...n); mat.push(m); };
   const Q = (m: Mat, a: V3, b: V3, c: V3, e: V3) => { T(m, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); T(m, a.x, a.y, a.z, c.x, c.y, c.z, e.x, e.y, e.z); };
 
-  // --- pisos ---
-  const polis = d.pisos.map(q => {
-    const p: V3[] = q.h.map((y, i) => ({ x: q.p[i * 2], y, z: -q.p[i * 2 + 1] }));
-    return area2(p) < 0 ? p.reverse() : p;
-  });
+  // --- pisos: los vértices casi iguales se unen para que no queden rendijas ---
+  const vs: V3[] = [];
+  const unir = (x: number, y: number, z: number): V3 => { const q = vs.find(v => Math.abs(v.x - x) < .03 && Math.abs(v.z - z) < .03 && Math.abs(v.y - y) < .03); if (q) return q; const n = { x, y, z }; vs.push(n); return n; };
+  const polis = d.pisos.map(q => { const p = q.h.map((y, i) => unir(q.p[i * 2], y, -q.p[i * 2 + 1])).filter((v, i, l) => v !== l[(i + 1) % l.length]); return area2(p) < 0 ? p.reverse() : p; });
   const piso: number[] = [], porPoli: number[][] = [];
   for (const p of polis) {
-    const mio: number[] = [];
-    const ix = triangular(p);
-    for (let i = 0; i < ix.length; i += 3) for (let k = 0; k < 3; k++) { const v = p[ix[i + k]]; mio.push(v.x, v.y, v.z); }
+    const mio: number[] = [], ix = triangular(p);
+    for (let i = 0; i < ix.length; i++) { const v = p[ix[i]]; mio.push(v.x, v.y, v.z); }
     porPoli.push(mio); piso.push(...mio);
   }
   for (let i = 0; i < piso.length; i += 9) T(Mat.PISO, ...piso.slice(i, i + 9));
 
   // --- bordes: pared donde no hay otro piso al lado ---
-  const abierto = (x: number, z: number) => (d.abiertos || []).some(a => x >= Math.min(a[0], a[2]) - .01 && x <= Math.max(a[0], a[2]) + .01 && -z >= Math.min(a[1], a[3]) - .01 && -z <= Math.max(a[1], a[3]) + .01);
-  const costados: number[] = [];
-  type Seg = { a: V3; b: V3 };
-  const segs: Seg[] = [];
+  const abierto = (x: number, z: number) => (d.abiertos || []).some(a => distSeg(x, -z, a[0], a[1], a[2], a[3]) < .12);
+  const costados: Costado[] = [], segs: { a: V3; b: V3 }[] = [];
   polis.forEach((p, k) => {
     for (let i = 0; i < p.length; i++) {
-      const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(l / .25));
+      const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(l / .2));
       const nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
-      const en = (t: number): V3 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+      const en = (t: number): V3 => t <= 0 ? a : t >= 1 ? b : ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
       let ini = 0, est = -1, baja = 0;
       const cerrar = (fin: number) => {
         if (est < 0 || fin === ini) return;
         const s = { a: en(ini / n), b: en(fin / n) };
         if (est === 1) segs.push(s);
-        if (est !== 3) {      // cara lateral visible y sólida
-          const h = est === 2 ? Math.max(.5, baja + .2) : .5;
-          const a2 = { ...s.a, y: s.a.y - h }, b2 = { ...s.b, y: s.b.y - h };
-          costados.push(s.a.x, s.a.y, s.a.z, a2.x, a2.y, a2.z, b2.x, b2.y, b2.z, s.a.x, s.a.y, s.a.z, b2.x, b2.y, b2.z, s.b.x, s.b.y, s.b.z);
-          Q(Mat.BORDE, s.a, a2, b2, s.b);
+        if (est !== 3) {      // cara lateral: honda si da al vacío, corta si hay un escalón
+          const h = est === 2 && baja > 0 ? baja + .2 : 40, q = Math.min(h, 7);
+          costados.push({ ...s, h, pared: est === 1 });
+          Q(Mat.BORDE, s.a, { ...s.a, y: s.a.y - q }, { ...s.b, y: s.b.y - q }, s.b);
         }
       };
       for (let j = 0; j <= n; j++) {
         let e = -1, dif = 0;
         if (j < n) {
           const m = en((j + .5) / n), x = m.x + nx * .07, z = m.z + nz * .07; let v = NaN;
-          for (let q = 0; q < polis.length; q++) if (q !== k) { const y = alturaPiso(porPoli[q], x, z); if (!Number.isNaN(y) && (Number.isNaN(v) || Math.abs(y - m.y) < Math.abs(v - m.y))) v = y; }
-          // 1 pared · 2 borde abierto o escalón hacia abajo · 3 piso continuo · 4 al pie de un escalón
-          if (Number.isNaN(v) || v < m.y - 3.2) e = abierto(m.x, m.z) ? 2 : 1;
-          else if (Math.abs(v - m.y) <= .12) e = 3;
-          else if (v < m.y) { e = 2; dif = m.y - v; }
-          else e = 3;
+          for (let q = 0; q < polis.length; q++) if (q !== k) { const y = alturaLista(porPoli[q], x, z); if (y === y && (v !== v || Math.abs(y - m.y) < Math.abs(v - m.y))) v = y; }
+          // 1 pared · 2 borde abierto o escalón hacia abajo · 3 piso continuo o pie de un escalón
+          if (v !== v || v < m.y - 3.2) e = abierto(m.x, m.z) ? 2 : 1;
+          else if (Math.abs(v - m.y) <= .12 || v > m.y) e = 3;
+          else { e = 2; dif = m.y - v; }
         }
         if (e !== est) { cerrar(j); ini = j; est = e; baja = dif; } else baja = Math.max(baja, dif);
       }
@@ -159,43 +167,40 @@ export function compilar(d: DatosHoyo): Mundo {
   });
 
   // --- encadenar segmentos de pared en tiras con ingletes ---
-  const clave = (v: V3) => `${Math.round(v.x * 50)},${Math.round(v.z * 50)},${Math.round(v.y * 8)}`;
-  const desde = new Map<string, Seg[]>(), llega = new Set<string>();
-  for (const s of segs) { const c = clave(s.a); if (!desde.has(c)) desde.set(c, []); desde.get(c)!.push(s); llega.add(clave(s.b)); }
-  const usados = new Set<Seg>(), paredes: Pared[] = [];
-  const cadena = (s0: Seg) => {
-    const pts: V3[] = [s0.a]; let s: Seg | undefined = s0, cerrada = false;
+  const igual = (a: V3, b: V3) => Math.abs(a.x - b.x) < .05 && Math.abs(a.z - b.z) < .05 && Math.abs(a.y - b.y) < .15;
+  const usados = new Set<{ a: V3; b: V3 }>(), paredes: Pared[] = [];
+  const cadena = (s0: { a: V3; b: V3 }) => {
+    const pts: V3[] = [s0.a]; let s: { a: V3; b: V3 } | undefined = s0, cerrada = false;
     while (s) {
-      usados.add(s); pts.push(s.b);
-      if (clave(s.b) === clave(s0.a)) { cerrada = true; pts.pop(); break; }
-      s = desde.get(clave(s.b))?.find(q => !usados.has(q));
+      usados.add(s); pts.push(s.b); const fin: V3 = s.b;
+      if (igual(fin, s0.a)) { cerrada = true; pts.pop(); break; }
+      s = segs.find(q => !usados.has(q) && igual(q.a, fin));
     }
     const n = pts.length, w: Pared = { ix: [], iz: [], ox: [], oz: [], y: [], cerrada };
     const norm = (a: V3, b: V3) => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [-(b.z - a.z) / l, (b.x - a.x) / l]; };
     for (let i = 0; i < n; i++) {
       const pre = i > 0 ? norm(pts[i - 1], pts[i]) : cerrada ? norm(pts[n - 1], pts[0]) : null;
       const sig = i < n - 1 ? norm(pts[i], pts[i + 1]) : cerrada ? norm(pts[n - 1], pts[0]) : null;
-      const a = pre || sig!, b = sig || pre!; const k = Math.max(.35, 1 + a[0] * b[0] + a[1] * b[1]);
+      const a = pre || sig!, b = sig || pre!, k = Math.max(.35, 1 + a[0] * b[0] + a[1] * b[1]);
       w.ix.push(pts[i].x); w.iz.push(pts[i].z); w.y.push(pts[i].y);
       w.ox.push(pts[i].x + (a[0] + b[0]) / k * M.ANCHO_PARED); w.oz.push(pts[i].z + (a[1] + b[1]) / k * M.ANCHO_PARED);
     }
     paredes.push(w);
   };
-  for (const s of segs) if (!usados.has(s) && !llega.has(clave(s.a))) cadena(s);
+  for (const s of segs) if (!usados.has(s) && !segs.some(q => igual(q.b, s.a))) cadena(s);
   for (const s of segs) if (!usados.has(s)) cadena(s);
   for (const w of paredes) {
-    const n = w.ix.length, P = (i: number, o: boolean, y: number): V3 => ({ x: o ? w.ox[i] : w.ix[i], y: w.y[i] + y, z: o ? w.oz[i] : w.iz[i] });
-    const H = M.ALTO_PARED;
+    const n = w.ix.length, P = (i: number, o: boolean, y: number): V3 => ({ x: o ? w.ox[i] : w.ix[i], y: w.y[i] + y, z: o ? w.oz[i] : w.iz[i] }), H = M.ALTO_PARED;
     for (let i = 0; i < (w.cerrada ? n : n - 1); i++) {
       const j = (i + 1) % n;
       Q(Mat.BORDE, P(i, false, -.1), P(j, false, -.1), P(j, false, H), P(i, false, H));
       Q(Mat.BORDE, P(i, false, H), P(j, false, H), P(j, true, H), P(i, true, H));
-      Q(Mat.BORDE, P(j, true, -.3), P(i, true, -.3), P(i, true, H), P(j, true, H));
+      Q(Mat.BORDE, P(j, true, -7), P(i, true, -7), P(i, true, H), P(j, true, H));
     }
     if (!w.cerrada) for (const i of [0, n - 1]) Q(Mat.BORDE, P(i, false, -.1), P(i, true, -.1), P(i, true, H), P(i, false, H));
   }
 
-  const yEn = (x: number, v: number) => { const y = alturaPiso(piso, x, -v); if (Number.isNaN(y)) throw new Error(`${d.nombre}: no hay piso en (${x}, ${v})`); return y; };
+  const yEn = (x: number, v: number) => { const y = alturaLista(piso, x, -v); if (y !== y) throw new Error(`${d.nombre}: no hay piso en (${x.toFixed(1)}, ${v.toFixed(1)})`); return y; };
   const en = (x: number, v: number): V3 => ({ x, y: yEn(x, v), z: -v });
 
   // --- cajas y muros interiores ---
@@ -210,29 +215,29 @@ export function compilar(d: DatosHoyo): Mundo {
     }
     Q(Mat.MURO, ...esq.map(e => ({ x: e[0], y: y + h, z: e[1] })) as [V3, V3, V3, V3]);
   };
-  for (const c of d.cajas || []) agregarCaja(c[0], c[1], c[2], c[3], c[4], c[5] * Math.PI / 180, false);
+  for (const c of d.cajas || []) agregarCaja(c[0], c[1], c[2], c[3], c[4], c[5] * rad, false);
   for (const m of d.muros || []) { const l = Math.hypot(m[2] - m[0], m[3] - m[1]); agregarCaja((m[0] + m[2]) / 2, (m[1] + m[3]) / 2, l, M.ANCHO_MURO, M.ALTO_PARED, Math.atan2(m[3] - m[1], m[2] - m[0]), true); }
 
   // --- mecanismos ---
-  const rad = Math.PI / 180;
   const portales: Portal[] = [];
   (d.portales || []).forEach((p, i) => {
     portales.push({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), par: i * 2 + 1, color: i });
     portales.push({ ...en(p[3], p[4]), dx: Math.cos(p[5] * rad), dz: -Math.sin(p[5] * rad), par: i * 2, color: i });
   });
-  const aspas: Aspa[] = (d.aspas || []).map(a => ({ ...en(a[0], a[1]), n: a[2], largo: a[3], w: Math.PI * 2 / a[4], fase: a[5] * Math.PI * 2 }));
-  let ciclo = 0; for (const a of d.aspas || []) ciclo = Math.max(ciclo, Math.abs(a[4]) / a[2]);
+  const per = [...(d.aspas || []).map(a => Math.abs(a[4]) / a[2]), ...(d.moviles || []).map(a => a[8])]; let ciclo = 0;
+  if (per.length) { const mx = Math.max(...per); ciclo = mx; for (let k = 1; k <= 6; k++) if (per.every(p => Math.abs(mx * k / p - Math.round(mx * k / p)) < .02)) { ciclo = mx * k; break; } }
 
-  // --- límites, celdas de búsqueda ---
+  // --- límites y celdas de búsqueda ---
   const c = { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity, y0: Infinity, y1: -Infinity };
   for (let i = 0; i < piso.length; i += 3) { c.x0 = Math.min(c.x0, piso[i]); c.x1 = Math.max(c.x1, piso[i]); c.y0 = Math.min(c.y0, piso[i + 1]); c.y1 = Math.max(c.y1, piso[i + 1]); c.z0 = Math.min(c.z0, piso[i + 2]); c.z1 = Math.max(c.z1, piso[i + 2]); }
   const cx = Math.floor(c.x0 - 2), cz = Math.floor(c.z0 - 2), nx = Math.ceil(c.x1 + 2) - cx, nz = Math.ceil(c.z1 + 2) - cz;
-  const tmp: number[][] = Array.from({ length: nx * nz }, () => []), g = M.RB + .06;
+  const tmp: number[][] = Array.from({ length: nx * nz }, () => []), g = M.RXL + .06;
   for (let i = 0; i < mat.length; i++) {
     const k = i * 9, xa = Math.min(tri[k], tri[k + 3], tri[k + 6]) - g, xb = Math.max(tri[k], tri[k + 3], tri[k + 6]) + g, za = Math.min(tri[k + 2], tri[k + 5], tri[k + 8]) - g, zb = Math.max(tri[k + 2], tri[k + 5], tri[k + 8]) + g;
     for (let z = Math.max(0, Math.floor(za - cz)); z <= Math.min(nz - 1, Math.floor(zb - cz)); z++) for (let x = Math.max(0, Math.floor(xa - cx)); x <= Math.min(nx - 1, Math.floor(xb - cx)); x++) tmp[z * nx + x].push(i);
   }
 
+  let nav: Nav | null = null;
   const m: Mundo = {
     datos: d, par: d.par, salida: en(...d.salida), hoyos: d.hoyos.map(h => en(...h)),
     tri: Float64Array.from(tri), mat: Uint8Array.from(mat), nTri: mat.length, piso, polis, costados, paredes, cajas,
@@ -240,102 +245,68 @@ export function compilar(d: DatosHoyo): Mundo {
     trampolines: (d.trampolines || []).map(t => ({ ...en(t[0], t[1]), destino: en(t[2], t[3]), arco: t[4] })),
     ventiladores: (d.ventiladores || []).map(f => {
       const dx = Math.cos(f[2] * rad), dz = -Math.sin(f[2] * rad); let y = NaN;
-      for (let k = 0; k < f[3] && Number.isNaN(y); k += .5) y = alturaPiso(piso, f[0] + dx * k, -f[1] + dz * k);
-      return { x: f[0], y: Number.isNaN(y) ? 0 : y, z: -f[1], dx, dz, largo: f[3], ancho: f[4], fuerza: f[5] };
+      for (let k = 0; k < f[3] && y !== y; k += .5) y = alturaLista(piso, f[0] + dx * k, -f[1] + dz * k);
+      return { x: f[0], y: y === y ? y : 0, z: -f[1], dx, dz, largo: f[3], ancho: f[4], fuerza: f[5] };
     }),
-    aspas, portales, bloques: (d.bloques || []).map(b => en(...b)), ciclo, caja: c,
+    aspas: (d.aspas || []).map(a => ({ ...en(a[0], a[1]), n: a[2], largo: a[3], w: Math.PI * 2 / a[4], fase: a[5] * Math.PI * 2 })),
+    portales, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4] })),
+    moviles: (d.moviles || []).map(b => ({ ...en(b[0], b[1]), w: b[2], d: b[3], h: b[4], ang: b[5] * rad, mx: b[6], mz: -b[7], om: Math.PI * 2 / b[8], fase: b[9] * Math.PI * 2 })),
+    bloques: (d.bloques || []).map(b => en(...b)), enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]), ciclo, caja: c,
     celdas: tmp.map(l => Int32Array.from(l)), cx, cz, nx, nz,
-    terreno: null as unknown as Terreno, nav: null as unknown as Nav
+    get nav() { return nav ??= navegar(m, []); }
   };
-  m.terreno = hacerTerreno(m);
-  m.nav = navegar(m, []);
   return m;
 }
 
-/** Terreno de la isla alrededor de la cancha: grilla de alturas y distancia al piso */
-function hacerTerreno(m: Mundo): Terreno {
-  const paso = .7, mar = 3.4, x0 = m.caja.x0 - mar, z0 = m.caja.z0 - mar, nx = Math.ceil((m.caja.x1 + mar - x0) / paso) + 1, nz = Math.ceil((m.caja.z1 + mar - z0) / paso) + 1;
-  const y = new Float32Array(nx * nz).fill(NaN), d = new Float32Array(nx * nz).fill(Infinity), t = m.piso;
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x = x0 + i * paso, z = z0 + j * paso; let cerca = Infinity, alto = Infinity, yc = 0;
-    for (let k = 0; k < t.length; k += 9) {
-      const yi = yTri(t, k, x, z); let dd = Infinity, yy = 0;
-      if (!Number.isNaN(yi)) { dd = 0; yy = yi; }
-      else for (let e = 0; e < 3; e++) {
-        const a = k + e * 3, b = k + (e + 1) % 3 * 3, ex = t[b] - t[a], ez = t[b + 2] - t[a + 2], l = ex * ex + ez * ez;
-        const u = Math.max(0, Math.min(1, ((x - t[a]) * ex + (z - t[a + 2]) * ez) / l)), q = Math.hypot(x - t[a] - ex * u, z - t[a + 2] - ez * u);
-        if (q < dd) { dd = q; yy = t[a + 1] + (t[b + 1] - t[a + 1]) * u; }
-      }
-      if (dd < cerca) { cerca = dd; yc = yy; }
-      if (dd < 1.15) alto = Math.min(alto, yy);
-    }
-    const borde = 1.9 + .55 * Math.sin(x * 1.3 + z * .7) + .45 * Math.sin(z * 1.9 - x * .6);
-    if (cerca > borde) continue;
-    // al lado de un borde abierto no hay pasto: se cae al vacío
-    if (cerca > .05 && (m.datos.abiertos || []).some(q => Math.hypot(Math.max(0, Math.min(q[0], q[2]) - x, x - Math.max(q[0], q[2])), Math.max(0, Math.min(q[1], q[3]) + z, -z - Math.max(q[1], q[3]))) < 2.6)) continue;
-    const copa = m.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < 1.2) ? 1.1 : 0;   // lugar para el hoyo
-    y[j * nx + i] = Math.min(yc, alto) - copa - .34 - (cerca > .5 ? .05 * Math.sin(x * 2.1) * Math.cos(z * 1.7) : 0); d[j * nx + i] = cerca;
-  }
-  return { x0, z0, nx, nz, paso, y, d };
-}
-export function alturaTerreno(t: Terreno, x: number, z: number): number {
-  const i = Math.round((x - t.x0) / t.paso), j = Math.round((z - t.z0) / t.paso);
-  return i < 0 || j < 0 || i >= t.nx || j >= t.nz ? NaN : t.y[j * t.nx + i];
+/* ---------- mapa de distancias al hoyo ---------- */
+interface Rejilla { x0: number; z0: number; nx: number; nz: number; y: Float32Array }
+const PASO = .4, rejillas = new WeakMap<Mundo, Rejilla>();
+/** Celdas donde entra la pelota, con su altura */
+function rejilla(m: Mundo): Rejilla {
+  const ya = rejillas.get(m); if (ya) return ya;
+  const x0 = m.caja.x0, z0 = m.caja.z0, nx = Math.ceil((m.caja.x1 - x0) / PASO) + 1, nz = Math.ceil((m.caja.z1 - z0) / PASO) + 1, y = new Float32Array(nx * nz).fill(NaN), R = M.RB + .04;
+  const cada = (xa: number, za: number, xb: number, zb: number, f: (k: number, x: number, z: number) => void) => {
+    for (let j = Math.max(0, Math.ceil((za - z0) / PASO)); j <= Math.min(nz - 1, Math.floor((zb - z0) / PASO)); j++) for (let i = Math.max(0, Math.ceil((xa - x0) / PASO)); i <= Math.min(nx - 1, Math.floor((xb - x0) / PASO)); i++) f(j * nx + i, x0 + i * PASO, z0 + j * PASO);
+  };
+  const t = m.piso; for (let k = 0; k < t.length; k += 9) cada(Math.min(t[k], t[k + 3], t[k + 6]), Math.min(t[k + 2], t[k + 5], t[k + 8]), Math.max(t[k], t[k + 3], t[k + 6]), Math.max(t[k + 2], t[k + 5], t[k + 8]), (i, x, z) => { const h = yTri(t, k, x, z); if (h === h && !(h <= y[i])) y[i] = h; });
+  for (const w of m.paredes) for (let i = 0; i < w.ix.length - (w.cerrada ? 0 : 1); i++) { const j = (i + 1) % w.ix.length, a = w.ix[i], b = w.iz[i], c = w.ix[j], e = w.iz[j]; cada(Math.min(a, c) - R, Math.min(b, e) - R, Math.max(a, c) + R, Math.max(b, e) + R, (k, x, z) => { if (Math.abs(w.y[i] - y[k]) < 1 && distSeg(x, z, a, b, c, e) < M.RB * .9) y[k] = NaN; }); }
+  for (const c of m.cajas) { const r = Math.hypot(c.w, c.d) / 2 + R; cada(c.x - r, c.z - r, c.x + r, c.z + r, (k, x, z) => { const [u, w] = enCaja(c, x, z); if (Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < R) y[k] = NaN; }); }
+  for (const b of m.bumpers) { const r = M.R_BUMPER + R; cada(b.x - r, b.z - r, b.x + r, b.z + r, (k, x, z) => { if (Math.hypot(x - b.x, z - b.z) < r) y[k] = NaN; }); }
+  const g = { x0, z0, nx, nz, y }; rejillas.set(m, g); return g;
 }
 
-/** ¿Hay lugar para la pelota en (x, z)? (sin paredes interiores ni bumpers encima) */
-function libre(m: Mundo, x: number, z: number, extra: { x: number; z: number }[]): boolean {
-  const r = M.RB + .04;
-  for (const c of m.cajas) {
-    const dx = x - c.x, dz = z - c.z, u = dx * Math.cos(c.ang) - dz * Math.sin(c.ang), w = -dx * Math.sin(c.ang) - dz * Math.cos(c.ang);
-    if (Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < r) return false;
-  }
-  for (const b of m.bumpers) if (Math.hypot(x - b.x, z - b.z) < M.R_BUMPER + r) return false;
-  for (const b of extra) if (Math.hypot(x - b.x, z - b.z) < M.R_BUMPER + r) return false;
-  return true;
-}
-
-/** Distancia de juego de cada celda al hoyo más cercano (Dijkstra inverso, con portales, trampolines y escalones) */
+/** Distancia de juego de cada celda al hoyo (Dijkstra inverso, con portales, trampolines, saltos y escalones) */
 export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
-  const paso = .4, x0 = m.caja.x0, z0 = m.caja.z0, nx = Math.ceil((m.caja.x1 - x0) / paso) + 1, nz = Math.ceil((m.caja.z1 - z0) / paso) + 1, N = nx * nz;
-  const y = new Float32Array(N).fill(NaN), d = new Float64Array(N).fill(Infinity);
-  const X = (i: number) => x0 + (i % nx) * paso, Z = (i: number) => z0 + (i / nx | 0) * paso;
-  const pared: [number, number, number, number, number][] = [];
-  for (const w of m.paredes) for (let i = 0; i < w.ix.length - (w.cerrada ? 0 : 1); i++) { const j = (i + 1) % w.ix.length; pared.push([w.ix[i], w.iz[i], w.ix[j], w.iz[j], w.y[i]]); }
-  for (let i = 0; i < N; i++) {
-    const a = alturaPiso(m.piso, X(i), Z(i));
-    if (Number.isNaN(a) || !libre(m, X(i), Z(i), extra)) continue;
-    if (pared.some(p => Math.abs(p[4] - a) < 1 && distSeg(X(i), Z(i), p[0], p[1], p[2], p[3]) < M.RB * .9)) continue;
-    y[i] = a;
-  }
-  const cel = (x: number, z: number) => Math.max(0, Math.min(nz - 1, Math.round((z - z0) / paso))) * nx + Math.max(0, Math.min(nx - 1, Math.round((x - x0) / paso)));
+  const { x0, z0, nx, nz, y: base } = rejilla(m), N = nx * nz, y = base.slice(), d = new Float64Array(N).fill(Infinity);
+  const X = (i: number) => x0 + (i % nx) * PASO, Z = (i: number) => z0 + (i / nx | 0) * PASO;
+  const cel = (x: number, z: number) => Math.max(0, Math.min(nz - 1, Math.round((z - z0) / PASO))) * nx + Math.max(0, Math.min(nx - 1, Math.round((x - x0) / PASO)));
+  const cercanas = (x: number, z: number, r: number) => { const l: number[] = [], a = Math.ceil(r / PASO) + 1, c = cel(x, z), ci = c % nx, cj = c / nx | 0; for (let j = Math.max(0, cj - a); j <= Math.min(nz - 1, cj + a); j++) for (let i = Math.max(0, ci - a); i <= Math.min(nx - 1, ci + a); i++) { const k = j * nx + i; if (y[k] === y[k] && Math.hypot(X(k) - x, Z(k) - z) < r) l.push(k); } return l; };
+  for (const e of extra) for (const k of cercanas(e.x, e.z, M.R_BUMPER + M.RB + .04)) y[k] = NaN;
   // enlaces especiales: al llegar a "destino" se puede venir de cualquiera de "origen"
-  const enl = new Map<number, [number, number][]>();
+  const enl = new Map<number, [number, number][]>(), bloqueada = new Set<number>();
   const unir = (dest: number, or: number, c: number) => { if (!enl.has(dest)) enl.set(dest, []); enl.get(dest)!.push([or, c]); };
-  const bloqueada = new Set<number>();
-  const cercanas = (x: number, z: number, r: number) => { const l: number[] = []; for (let i = 0; i < N; i++) if (!Number.isNaN(y[i]) && Math.hypot(X(i) - x, Z(i) - z) < r) l.push(i); return l; };
-  const firme = (x: number, z: number) => { const l = cercanas(x, z, 1.2).sort((a, b) => Math.hypot(X(a) - x, Z(a) - z) - Math.hypot(X(b) - x, Z(b) - z)); return l[0] ?? cel(x, z); };
-  for (const t of m.trampolines) { const a = firme(t.destino.x, t.destino.z); for (const o of cercanas(t.x, t.z, M.R_TRAMPOLIN - .1)) { unir(a, o, 2); bloqueada.add(o); } }
-  for (const p of m.portales) { const q = m.portales[p.par], a = firme(q.x + q.dx * .9, q.z + q.dz * .9); for (const o of cercanas(p.x, p.z, M.R_PORTAL - .1)) { unir(a, o, 2); bloqueada.add(o); } }
+  const firme = (x: number, z: number) => { let b = cel(x, z), q = Infinity; for (const k of cercanas(x, z, 1.3)) { const e = Math.hypot(X(k) - x, Z(k) - z); if (e < q) { q = e; b = k; } } return b; };
+  for (const t of m.trampolines) { const a = firme(t.destino.x, t.destino.z); for (const o of cercanas(t.x, t.z, M.R_TRAMPOLIN - .1)) { unir(a, o, 6); bloqueada.add(o); } }
+  for (const p of m.portales) { const q = m.portales[p.par], a = firme(q.x + q.dx * 1, q.z + q.dz * 1); for (const o of cercanas(p.x, p.z, M.R_PORTAL - .1)) { unir(a, o, 6); bloqueada.add(o); } }
+  for (const [o, q] of m.enlaces) { const a = firme(q.x, q.z); for (const k of cercanas(o.x, o.z, 1.3)) unir(a, k, 3); }
   const cola: [number, number][] = [];
   const poner = (i: number, v: number) => { if (v >= d[i]) return; d[i] = v; let k = cola.length; cola.push([v, i]); while (k) { const p = k - 1 >> 1; if (cola[p][0] <= v) break; cola[k] = cola[p]; k = p; } cola[k] = [v, i]; };
   const sacar = () => { const r = cola[0], u = cola.pop()!; if (cola.length) { let k = 0; for (;;) { let h = 2 * k + 1; if (h >= cola.length) break; if (h + 1 < cola.length && cola[h + 1][0] < cola[h][0]) h++; if (cola[h][0] >= u[0]) break; cola[k] = cola[h]; k = h; } cola[k] = u; } return r; };
-  for (const h of m.hoyos) { const i = cel(h.x, h.z); if (Number.isNaN(y[i])) y[i] = h.y; poner(i, 0); }
+  for (const h of m.hoyos) { const i = cel(h.x, h.z); if (y[i] !== y[i]) y[i] = h.y; poner(i, 0); }
   while (cola.length) {
     const [v, i] = sacar(); if (v > d[i]) continue;
     for (const [o, c] of enl.get(i) || []) poner(o, v + c);
     const a = i % nx, b = i / nx | 0;
     for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
       if (!p && !q || a + p < 0 || a + p >= nx || b + q < 0 || b + q >= nz) continue;
-      const j = (b + q) * nx + a + p; if (Number.isNaN(y[j]) || bloqueada.has(j)) continue;   // de un trampolín o portal no se sale caminando
+      const j = (b + q) * nx + a + p; if (y[j] !== y[j] || bloqueada.has(j)) continue;   // de un trampolín o portal no se sale caminando
       const dy = y[i] - y[j];                    // avanzar de j hacia i
       if (dy > .35 || dy < -3.3) continue;
-      if (Math.abs(dy) <= .35 && p && q && (Number.isNaN(y[b * nx + a + p]) || Number.isNaN(y[(b + q) * nx + a]))) continue;
-      poner(j, v + paso * Math.hypot(p, q) * (1 + Math.max(0, dy) * 1.5));
+      if (Math.abs(dy) <= .35 && p && q && (y[b * nx + a + p] !== y[b * nx + a + p] || y[(b + q) * nx + a] !== y[(b + q) * nx + a])) continue;
+      poner(j, v + PASO * Math.hypot(p, q) * (1 + Math.max(0, dy) * 1.5));
     }
   }
-  // las celdas de trampolines y portales ya tienen distancia por su enlace
-  return { x0, z0, nx, nz, paso, d };
+  return { x0, z0, nx, nz, paso: PASO, d };
 }
 export function distNav(n: Nav, x: number, z: number): number {
   const i = Math.round((x - n.x0) / n.paso), j = Math.round((z - n.z0) / n.paso); let m = Infinity;

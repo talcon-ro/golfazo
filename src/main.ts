@@ -1,29 +1,29 @@
-import '@fontsource/shrikhand/latin-400.css';
+import '@fontsource/bungee/latin-400.css';
 import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-700.css';
 import '@fontsource/rubik/latin-900.css';
 import { CANCHAS } from './canchas';
-import { compilar, espejar, alturaPiso, type Mundo } from './mundo';
+import { compilar, espejar, suelo, type Mundo } from './mundo';
 import { F } from './fisica';
 import { planear, type Plan } from './bot';
-import { Partida, nombreGolpe, type Aviso, type AvisoRed, type CanchaElegida, type Config, type Ficha, type Foto, type Jugador, type PedidoPlan } from './partida';
-import { PODERES } from './poderes';
+import { ABANICO, BALANCEO, Partida, RANGO_TELE, nombreGolpe, type Aviso, type AvisoRed, type CanchaElegida, type Config, type Efecto, type Ficha, type Foto, type Jugador, type PedidoPlan } from './partida';
+import { colorDe, PODERES, type IdPoder } from './poderes';
 import { Escena, type Calidad, type VistaBola } from './escena/escena';
-import { COLORES } from './escena/temas';
+import { COLOR_PORTAL, COLORES, VIVO } from './escena/temas';
 import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, temaMusical } from './audio';
-import { $, anuncio, armar, aviso, ayuda, botonCancha, cerrarModal, el, hayModal, hayPantalla, Hud, I, libre, modal, nombreBot, pantalla, podio, selector, tablaPuntos, tema, txt, type Armado } from './ui';
+import { $, anuncio, armar, aviso, botonCancha, cara, cerrarModal, comoSeJuega, el, hayModal, hayPantalla, Hud, I, insignia, libre, manualPoderes, modal, nombreBot, pantalla, podio, selector, tablaPuntos, tema, txt, ventana, type Armado, type Rotulo } from './ui';
 import { Red, type Mensaje, type Persona } from './red';
 import type { V3 } from './tipos';
 
 /* ---------- preferencias ---------- */
 const params = new URLSearchParams(location.search);
-const pref = { nombre: '', color: 0, vol: .7, mudo: false, musica: true, calidad: 'auto' as Calidad, visto: false };
-try { Object.assign(pref, JSON.parse(localStorage.getItem('golpe-maestro-3d') || '{}')); } catch { /* sin almacenamiento */ }
+const pref = { nombre: '', color: 0, vInt: .8, vMun: .8, vMus: .4, calidad: 'auto' as Calidad, visto: false };
+try { const g = JSON.parse(localStorage.getItem('golpe-maestro-3d') || '{}'); for (const k of Object.keys(pref) as (keyof typeof pref)[]) if (typeof g[k] === typeof pref[k]) (pref as Record<string, unknown>)[k] = g[k]; } catch { /* sin almacenamiento */ }
 const guardar = () => { try { localStorage.setItem('golpe-maestro-3d', JSON.stringify(pref)); } catch { /* sin almacenamiento */ } };
 
 const lienzo = $<HTMLCanvasElement>('#lienzo');
 let esc: Escena;
-try { esc = new Escena(lienzo); } catch (e) { pantalla(el('<section class="hoja"><h2>No se pudo iniciar el 3D</h2><p>Este navegador no tiene WebGL disponible. Probá con una versión actual de Chrome, Firefox, Edge o Safari, con la aceleración por hardware activada.</p></section>'), true); throw e; }
+try { esc = new Escena(lienzo); } catch (e) { const { n, cuerpo } = ventana('No se pudo iniciar el 3D', 520); cuerpo.append(el('<p>Este navegador no tiene WebGL disponible. Probá con una versión actual de Chrome, Firefox, Edge o Safari, con la aceleración por hardware activada.</p>')); pantalla(n, true); throw e; }
 esc.ponerCalidad((params.get('calidad') as Calidad) || pref.calidad); ajustarAudio(pref);
 
 /* ---------- bots: piensan en un Worker para no frenar la imagen ---------- */
@@ -31,13 +31,18 @@ let trabajador: Worker | null = null, nPlan = 0; const espera = new Map<number, 
 try { trabajador = new Worker(new URL('./bot.worker.ts', import.meta.url), { type: 'module' }); trabajador.onmessage = e => { espera.get(e.data.n)?.(e.data.plan); espera.delete(e.data.n); }; trabajador.onerror = () => { trabajador = null; }; } catch { trabajador = null; }
 const pedirPlan = (q: PedidoPlan) => new Promise<Plan>(ok => {
   if (trabajador) { const n = ++nPlan; espera.set(n, ok); trabajador.postMessage({ ...q, n }); return; }
-  setTimeout(() => { const d = CANCHAS[q.cancha].hoyos[q.hoyo]; ok(planear(compilar(q.espejo ? espejar(d) : d), q.bola, q.mods, q.entorno, q.error, q.turbo)); });
+  setTimeout(() => ok(planear(mundos({ i: q.cancha, espejo: q.espejo })[q.hoyo], q.bola, q.mods, q.entorno, q.error)));
 });
+/** Los 6 hoyos compilados de una cancha: se ven todos juntos en la escena */
+let ultCancha = '', ultMundos: Mundo[] = [];
+const mundos = (c: CanchaElegida) => { const k = `${c.i}/${c.espejo}`; if (k !== ultCancha) { ultMundos = CANCHAS[c.i].hoyos.map(d => compilar(c.espejo ? espejar(d) : d)); ultCancha = k; } return ultMundos; };
 
 /* ---------- estado ---------- */
-let p: Partida, demo = true, acum = 0, girado = false, seguido: Jugador | null = null, fijo: { p: V3; t: number } | null = null, gt = 0, ultTic = 0, red: Red | null = null, tPos = 0, luego: (() => void) | null = null, tLuego = 0, anterior: Config | null = null;
+let p: Partida, demo = true, acum = 0, girado = false, seguido: Jugador | null = null, fijo: { p: V3; t: number } | null = null, gt = 0, ultTic = 0, red: Red | null = null, tPos = 0, luego: (() => void) | null = null, tLuego = 0, anterior: Config | null = null, conRivales = true;
 const previos = new Map<number, V3>(), vistas = new Map<number, V3>(), remoto = new Map<number, { p: V3; v: V3; t: number }>();
-let apunte: { id: number; x0: number; y0: number; ang: number; f: number } | null = null, tecla: { ang: number; f: number; sube: number; carga: boolean; t: number } | null = null, coloca: { k: number; p: V3 | null; mal: string } | null = null;
+let apunte: { id: number; x0: number; y0: number; ang: number; f: number } | null = null, tecla: { ang: number; f: number; sube: number; carga: boolean; t: number } | null = null;
+/** Poder que se está ubicando o apuntando a un rival. Nada se gasta hasta confirmar */
+let coloca: { id: IdPoder; j: Jugador; p: V3 | null; mal: string; dir: number; fase: 'lugar' | 'dir'; xy: [number, number] | null; cam: { modo: 1 | 2; pitch: number; dist: number }; panel?: HTMLElement } | null = null;
 const color = (j: Jugador) => COLORES[j.color][1];
 /** El jugador que se controla ahora en este equipo */
 const yo = (): Jugador | null => demo ? null : p.cfg.turnos ? (p.turno?.tipo === 'humano' ? p.turno : null) : p.jug.find(j => j.tipo === 'humano') ?? null;
@@ -45,10 +50,10 @@ const espectador = () => !demo && !p.jug.some(j => j.tipo === 'humano');
 const programar = (s: number, f: () => void) => { luego = f; tLuego = s; };
 
 const hud = new Hud({
-  camara: () => { esc.cam.cambiar(); }, centrar: () => { const j = yo(); esc.cam.cambiar(1); if (j) esc.cam.encarar(j.bola.p); }, tabla: verTabla, ajustes,
-  poder: k => { const j = yo(); if (j && j.poderes[k]) hud.abrirPoder(k, j.poderes[k], p.motivoNo(j, j.poderes[k])); }, usar: usarPoder,
-  seguir: () => { const l = p.jug.filter(j => j.fase !== 'listo'); if (l.length) seguido = l[(l.indexOf(seguido!) + 1) % l.length]; }, cancelar: () => terminarColocar()
-});
+  camara: () => esc.cam.cambiar(), centrar, ojo: () => hud.alternarLimpia(), tabla: verTabla, ajustes: () => ajustes(), usar: usarPoder, cancelar: () => terminarColocar(), jugadores: si => { conRivales = si; },
+  seguir: () => { const l = p.jug.filter(j => j.fase !== 'listo'); if (l.length) seguido = l[(l.indexOf(seguido!) + 1) % l.length]; }
+}, i => elegirRival(p.jug[i]));
+function centrar() { const j = yo(); esc.cam.cambiar(1); if (j) esc.cam.encarar(j.bola.p); }
 
 /* ---------- partida ---------- */
 function comenzar(cfg: Config, foto?: Foto) {
@@ -62,99 +67,132 @@ function sortear(modo: 'casual' | 'torneo', cancha: number, cuantas: number): Ca
 }
 function menuDemo() { const c = Math.random() * CANCHAS.length | 0; comenzar({ demo: true, modo: 'casual', canchas: [{ i: c, espejo: false }], turnos: false, jugadores: [0, 1, 2, 3].map(k => ({ nombre: '', color: k, tipo: 'bot' as const })) }); }
 
-const vol = (q: V3, j?: Jugador) => { if (demo) return 0; if (j && j === yo()) return 1; const f = focoActual; return Math.max(.12, 1 - Math.hypot(q.x - f.x, q.z - f.z) / 22) * .8; };
 let focoActual: V3 = { x: 0, y: 0, z: 0 };
+const vol = (q: V3, j?: Jugador) => { if (demo) return 0; if (j && j === yo()) return 1; const f = focoActual; return Math.max(.12, 1 - Math.hypot(q.x - f.x, q.z - f.z) / 22) * .8; };
+/** Centro de la cancha entera, en coordenadas del hoyo actual */
+const centroCancha = (): V3 => { const c = esc.campo, o = c.off(c.act); return { x: c.centro.x - o.x, y: -o.y - 1, z: c.centro.z - o.z }; };
+const EN_RED = ['bumper', 'puesto', 'trampolin', 'portal', 'impulso', 'tornado', 'pegote'];
 
 function alAviso(a: Aviso) {
-  if (red && !demo && 'j' in a && p && (p.propio(a.j) || (red.anfitrion && a.a === 'limite')) && (a.a !== 'fisica' || ['bumper', 'trampolin', 'portal'].includes(a.e.tipo))) red.enviar({ k: 'av', r: p.empacar(a) });
-  const m = p?.m, mio = 'j' in a && a.j.tipo === 'humano';
+  if (red && !demo && 'j' in a && p && (p.propio(a.j) || (red.anfitrion && a.a === 'limite')) && (a.a !== 'fisica' || EN_RED.includes(a.e.tipo))) red.enviar({ k: 'av', r: p.empacar(a) });
+  const m = p?.m, mio = 'j' in a && a.j.tipo === 'humano', H = p ? p.iH + 1 : 1, vivo = 'j' in a ? VIVO[a.j.color] : '#ffffff', E = esc.part, piso = (q: V3) => { const h = esc.altura(q.x, q.z); return h === h ? h : q.y; };
   switch (a.a) {
     case 'hoyo': {
-      const c = p.cfg.canchas[p.iC].i; tema(c); esc.cargar(m, CANCHAS[c].id, c * 6 + p.iH + 1); esc.cam.nuevoHoyo(m, m.salida, !demo); esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(c); previos.clear(); vistas.clear(); remoto.clear(); fijo = null; seguido = null; girado = false; gt = 0; hud.cerrarPoder(); terminarColocar(); acum = 0;
-      if (demo) { p.empezar(); esc.cam.pitch = .42; esc.cam.dist = Math.max(15, (m.caja.z1 - m.caja.z0) * .72); esc.cam.yaw = 1.1; } else anuncio(p.datos.nombre, `Hoyo ${p.iH + 1} de 6 · Par ${m.par}`); break;
+      const c = p.cfg.canchas[p.iC]; tema(c.i); const yaw = esc.cam.yaw, corre = esc.cargar(mundos(c), p.iH, CANCHAS[c.i].id, `${c.i}/${c.espejo}`, c.i + 1); esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(c.i); previos.clear(); vistas.clear(); remoto.clear(); fijo = null; seguido = null; girado = false; gt = 0; terminarColocar(); acum = 0;
+      if (demo) { p.empezar(); esc.cam.nuevoHoyo(m, centroCancha(), false); esc.cam.pitch = .6; esc.cam.dist = esc.campo.radio * (innerWidth < innerHeight ? 1.9 : 1.32); esc.cam.yaw = corre ? yaw : 1.1; } else { esc.cam.nuevoHoyo(m, m.salida, true, corre); anuncio(p.datos.nombre, `Hoyo ${H} de 6 · Par ${m.par}`); } break;
     }
     case 'juego': if (!demo && !p.cfg.turnos) sonar('turno', .7); break;
     case 'turno': girado = false; esc.cam.modo = 1; esc.cam.encarar(a.j.bola.p); fijo = null; if (!demo) { anuncio(`Turno de ${a.j.nombre}`, '', color(a.j)); sonar('turno'); } break;
-    case 'golpe': sonar('golpe', a.fuerza * vol(a.j.bola.p, a.j) + (mio ? .1 : 0)); esc.part.emitir(6 + a.fuerza * 10 | 0, { p: { ...a.j.bola.p, y: a.j.bola.p.y - .12 }, col: ['#ffffff', esc.tema.piso], vel: 1.8, sube: 1.6, vida: .4, tam: .09 }); if (mio) { pref.visto = true; guardar(); girado = false; } break;
+    case 'golpe': {
+      const b = a.j.bola, q = { ...b.p, y: b.p.y - b.r * .7 }; sonar('golpe', a.fuerza * vol(b.p, a.j) + (mio ? .1 : 0)); E.emitir(6 + a.fuerza * 12 | 0, { p: q, col: ['#ffffff', vivo], vel: 1.4 + a.fuerza * 1.6, sube: 1.8, vida: .45, tam: .09, luz: 1.4 }); esc.estela.salpicar(q, .5 + a.fuerza * .5, esc.altura, vivo, .8); if (a.j.tiro.chip) sonar('trampolin', .5 * vol(b.p, a.j)); if (mio) { pref.visto = true; guardar(); girado = false; } break;
+    }
     case 'fisica': {
-      const e = a.e; if (e.tipo === 'portal') { const x = m.portales[e.de], y = m.portales[e.a]; esc.isla.pulsoPortal(e.de); esc.isla.pulsoPortal(e.a); for (const q of [x, y]) esc.part.emitir(14, { p: { x: q.x, y: q.y + .7, z: q.z }, col: ['#ffffff', '#ff9ad5', '#8fe8ff'], vel: 2.6, sube: 2, vida: .5, g: 0, tam: .1 }); sonar('portal', vol(y, a.j)); previos.delete(a.j.i); vistas.delete(a.j.i); break; }
-      const k = vol(e.p, a.j); if (e.tipo === 'rebote') { sonar('rebote', Math.min(1, e.fuerza / 9) * k); if (e.fuerza > 3) esc.part.emitir(4, { p: e.p, col: ['#ffffff'], vel: 1.8, sube: 1.4, vida: .3, tam: .07 }); }
-      else if (e.tipo === 'bumper') { esc.isla.golpeBumper(e.i); sonar('bumper', k); if (mio) esc.cam.golpe(.5); esc.part.emitir(9, { p: e.p, col: ['#ffe14d', '#ffffff', '#ff5f7a'], vel: 3.6, sube: 2.4, vida: .4, tam: .1 }); }
-      else if (e.tipo === 'trampolin') { esc.isla.golpeTrampolin(e.i); sonar('trampolin', k); esc.part.emitir(14, { p: e.p, col: ['#ffffff', '#ff7fae'], vel: 3, sube: 3.5, vida: .5, tam: .11 }); if (mio) esc.pub.reaccionar('emocion', 1.6, .5); }
-      else if (e.tipo === 'aspa') { sonar('aspa', Math.min(1, e.fuerza / 8) * k); if (mio) esc.cam.golpe(.35); } else if (e.tipo === 'pique') { sonar('pique', Math.min(1, e.fuerza / 9) * k); if (e.fuerza > 3) esc.part.emitir(8, { p: e.p, col: ['#ffffff', esc.tema.piso], vel: 2.2, sube: 1.3, vida: .4, tam: .09 }); }
-      else if (e.tipo === 'moco') { sonar('moco', k); esc.part.emitir(9, { p: e.p, col: a.j.tiro.chicle ? ['#ff6fb8', '#ffb3da'] : ['#5fc41f', '#b4ee52'], vel: 1.6, sube: 2, vida: .5, tam: .12 }); } else sonar('labio', k); break;
+      const e = a.e; if (e.tipo === 'portal') { const x = m.portales[e.de], y = m.portales[e.a]; esc.campo.pulsoPortal(e.de); esc.campo.pulsoPortal(e.a); for (const q of [x, y]) E.emitir(20, { p: { x: q.x, y: q.y + .5, z: q.z }, col: ['#ffffff', COLOR_PORTAL[q.color % 4]], vel: 2.6, sube: 3, vida: .55, g: 0, tam: .1, luz: 2.2 }); sonar('portal', vol(y, a.j)); previos.delete(a.j.i); vistas.delete(a.j.i); esc.estela.olvidar(a.j.i); break; }
+      const k = vol(e.p, a.j); switch (e.tipo) {
+        case 'rebote': sonar('rebote', Math.min(1, e.fuerza / 9) * k); if (e.fuerza > 1.5) { E.emitir(3 + Math.min(9, e.fuerza) | 0, { p: e.p, col: ['#ffffff', vivo], vel: 1.4 + e.fuerza * .16, sube: 1.6, vida: .35, tam: .08, luz: 1.8 }); esc.estela.salpicar({ ...e.p, y: piso(e.p) }, .4 + e.fuerza * .04, esc.altura, vivo, .7); } break;
+        case 'bumper': case 'puesto': if (e.tipo === 'bumper') esc.campo.golpeBumper(e.i); else esc.golpePuesto(e.id); sonar('bumper', k); if (mio) esc.cam.golpe(.5); E.emitir(14, { p: e.p, col: [...esc.tema.mec, '#ffffff', vivo], vel: 4, sube: 2.6, vida: .45, tam: .11, luz: 2 }); esc.estela.salpicar({ ...e.p, y: piso(e.p) }, 1.1, esc.altura, vivo, .6); break;
+        case 'trampolin': esc.campo.golpeTrampolin(e.i); sonar('trampolin', k); E.emitir(22, { p: e.p, col: ['#ffffff', ...esc.tema.mec], vel: 3, sube: 5, vida: .6, tam: .12, luz: 1.6 }); esc.estela.salpicar(e.p, 1.4, esc.altura, '#ffffff', .6); if (mio) esc.publico('emocion', 1.6, .5, e.p); break;
+        case 'impulso': sonar('impulso', k); E.emitir(18, { p: { ...e.p, y: e.p.y + .1 }, col: ['#ffe04a', '#ffffff', vivo], vel: 2.6, sube: 2.4, vida: .45, tam: .09, luz: 2.6 }); break;
+        case 'tornado': sonar('tornado', k); E.emitir(16, { p: e.p, col: ['#ffffff', '#9fd8ff'], vel: 4, sube: 5, vida: .7, tam: .12, luz: 1.5 }); break;
+        case 'aspa': sonar('aspa', Math.min(1, e.fuerza / 8) * k); if (mio) esc.cam.golpe(.35); E.emitir(7, { p: e.p, col: ['#ffffff', ...esc.tema.mec], vel: 2.6, sube: 2, vida: .35, tam: .09, luz: 1.5 }); break;
+        case 'pique': sonar('pique', Math.min(1, e.fuerza / 9) * k); if (e.fuerza > 2.5) { E.emitir(9, { p: e.p, col: ['#ffffff', esc.tema.piso], vel: 2.4, sube: 1.5, vida: .4, tam: .09 }); esc.estela.salpicar(e.p, .8, esc.altura, vivo, .6); } break;
+        case 'pegote': sonar('pegote', k); E.emitir(11, { p: e.p, col: e.pared ? ['#6fe01a', '#c6ff5c'] : ['#ffb21a', '#ffe08a'], vel: 1.6, sube: 2.2, vida: .55, tam: .13 }); break;
+        default: sonar('labio', k); if (mio) esc.publico('emocion', 1.2, .5, e.p);
+      } break;
     }
-    case 'quieta': if (mio && !girado && !p.cfg.turnos) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.pub.reaccionar('emocion', 1.8); else if (mio && a.j.golpes > m.par) esc.pub.reaccionar('lamento', 1.7, .6); break;
+    case 'empuje': sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', repele: 'Unlovaball te empujó' }[a.por]); } break;
+    case 'rompe': sonar('rompe', vol(a.p)); E.emitir(26, { p: { ...a.p, y: a.p.y + .4 }, col: ['#ffffff', '#ffe23a', esc.tema.mec[0]], vel: 4, sube: 4, vida: .7, tam: .15, luz: 1.4 }); break;
+    case 'quieta': if (mio && !girado && !p.cfg.turnos && !a.empujado) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.publico('emocion', 1.8, 1, a.j.bola.p); else if (mio && a.j.golpes > m.par) esc.publico('lamento', 1.7, .6, a.j.bola.p); break;
     case 'embocada': {
-      const g = a.j.golpes, h = m.hoyos.reduce((x, y) => Math.hypot(x.x - a.j.bola.p.x, x.z - a.j.bola.p.z) < Math.hypot(y.x - a.j.bola.p.x, y.z - a.j.bola.p.z) ? x : y); esc.confeti(h, g === 1 ? 170 : g <= m.par ? 90 : 45); esc.pub.reaccionar('festejo', g <= m.par ? 4.5 : 2.6); if (demo) break; sonar(g === 1 ? 'uno' : 'hoyo', Math.max(.35, vol(h, a.j)));
-      if (mio) { anuncio(nombreGolpe(g, m.par), `${p.cfg.turnos ? a.j.nombre + ' · ' : ''}${g} ${g === 1 ? 'golpe' : 'golpes'}, par ${m.par}`, g <= m.par ? 'var(--acento)' : '#fff'); fijo = { p: h, t: 1.7 }; esc.cam.golpe(.4); } else aviso(`${a.j.nombre}: ${nombreGolpe(g, m.par).toLowerCase().replace(/[¡!]/g, '')} (${g})`); break;
+      const g = a.j.golpes, h = m.hoyos[0]; esc.confeti(h, g === 1 ? 190 : g <= m.par ? 120 : 70); esc.estela.salpicar(h, 2.2, esc.altura, vivo, .8); esc.publico('festejo', g <= m.par ? 4.5 : 2.6, 1, h); if (demo) break; sonar(g === 1 ? 'uno' : 'hoyo', Math.max(.35, vol(h, a.j))); hud.linea(H, `{a} embocó en ${g}`, a.j);
+      if (mio) { anuncio(nombreGolpe(g, m.par), `${p.cfg.turnos ? a.j.nombre + ' · ' : ''}${g} ${g === 1 ? 'golpe' : 'golpes'}, par ${m.par}`, g <= m.par ? '#ffc83d' : '#fff'); fijo = { p: h, t: 1.9 }; esc.cam.golpe(.4); } break;
     }
-    case 'caida': sonar('caida', vol(a.p, a.j)); esc.pub.reaccionar('lamento', 2, mio ? 1 : .4); if (mio && !demo) aviso('Caíste al vacío: +1 golpe'); break;
-    case 'vuelve': esc.part.emitir(16, { p: a.j.bola.p, col: ['#ffffff', color(a.j)], vel: 1.8, sube: 2.6, vida: .5, tam: .1 }); previos.delete(a.j.i); vistas.delete(a.j.i); break;
-    case 'limite': if (demo) break; if (mio) { anuncio(a.tiempo ? 'Se acabó el tiempo' : 'Límite de golpes', p.cfg.turnos ? `${a.j.nombre} anota ${a.j.golpes}` : `Anotás ${a.j.golpes}`); sonar('malo'); } else aviso(`${a.j.nombre} llegó al límite`); esc.pub.reaccionar('lamento', 2); break;
-    case 'bloque': { const b = m.bloques[a.i]; esc.part.emitir(18, { p: { x: b.x, y: b.y + .6, z: b.z }, col: ['#ffb20f', '#ffe27a', '#ffffff'], vel: 2.8, sube: 3.4, vida: .6, tam: .13 }); if (demo) break; sonar('bloque', vol(b, a.j)); if (mio) aviso(a.poder ? `Conseguiste ${PODERES[a.poder].nombre}` : 'Ya tenés 3 poderes: se perdió', a.poder ?? undefined); break; }
+    case 'caida': sonar('caida', vol(a.p, a.j)); esc.publico('lamento', 2, mio ? 1 : .4, a.p); if (mio && !demo) aviso(a.pena ? 'Caíste al vacío: +1 golpe' : 'Te tiraron al vacío: volvés sin sumar golpes'); break;
+    case 'vuelve': E.emitir(20, { p: a.j.bola.p, col: ['#ffffff', vivo], vel: 1.8, sube: 2.8, vida: .55, tam: .1, luz: 2 }); previos.delete(a.j.i); vistas.delete(a.j.i); esc.estela.olvidar(a.j.i); break;
+    case 'limite': if (demo) break; if (mio) { anuncio(a.tiempo ? 'Se acabó el tiempo' : 'Límite de golpes', p.cfg.turnos ? `${a.j.nombre} anota ${a.j.golpes}` : `Anotás ${a.j.golpes}`); sonar('malo'); } hud.linea(H, `{a} llegó al límite (${a.j.golpes})`, a.j); esc.publico('lamento', 2); break;
+    case 'bloque': { const b = m.bloques[a.i]; if (!b) break; E.emitir(24, { p: { x: b.x, y: b.y + .55, z: b.z }, col: ['#ffffff', '#ffe27a', a.poder ? colorDe(a.poder) : '#b9bfd0'], vel: 3, sube: 3.6, vida: .65, tam: .15, luz: 1.4 }); if (demo) break; sonar('bloque', vol(b, a.j)); if (mio) aviso(a.poder ? `Conseguiste ${PODERES[a.poder].nombre}` : 'Ya tenés 3 poderes: este se perdió'); break; }
     case 'poder': {
-      const P = PODERES[a.id], v = yo(); if (a.id === 'rebotin' && a.p) { const q = p.en.extra[p.en.extra.length - 1]; esc.isla.ponerBumper(q, color(a.j)); esc.part.emitir(16, { p: q, col: [color(a.j), '#ffffff'], vel: 3, sube: 3, vida: .5, tam: .12 }); } if (demo) break;
-      const dano = !P.propio && a.id !== 'rebotin' && !mio && !!v && v.fase !== 'listo' && (a.id !== 'manotazo' || a.otro === v); sonar(dano ? 'malo' : 'poder', mio || dano ? 1 : .5);
-      const uno = !p.cfg.turnos, R = a.robado ? PODERES[a.robado].nombre : 'un poder'; if (a.id === 'manotazo') aviso(uno && mio ? `Le sacaste ${R} a ${a.otro?.nombre}` : uno && a.otro === v ? `${a.j.nombre} te sacó ${R}` : `${a.j.nombre} le sacó ${R} a ${a.otro?.nombre}`, a.id); else aviso(uno && mio ? `Usaste ${P.nombre}` : `${a.j.nombre} usó ${P.nombre}`, a.id); if (dano && !p.cfg.turnos) { esc.cam.golpe(.6); } break;
+      const P = PODERES[a.id], v = yo(), b = a.j.bola.p, c = colorDe(a.id); E.emitir(26, { p: { ...(a.p ?? b), y: (a.p ? piso(a.p) : b.y) + .2 }, col: [c, '#ffffff'], vel: 2.8, sube: 3.6, vida: .7, tam: .12, g: 5, luz: 2 }); esc.estela.salpicar({ ...b, y: piso(b) }, 1.4, esc.altura, c, .7);
+      if (a.id === 'teleport' || a.id === 'rewind') { if (a.de) E.emitir(22, { p: a.de, col: ['#ffffff', vivo], vel: 2, sube: 3, vida: .6, tam: .1, g: 0, luz: 2 }); previos.delete(a.j.i); vistas.delete(a.j.i); esc.estela.olvidar(a.j.i); if (mio) { esc.cam.encarar(b); girado = false; } }
+      if (demo) break; const s = { ice: 'hielo', walls: 'pegote', tornado: 'tornado', wind: 'viento', gas: 'gas', teleport: 'portal', steal: 'quita' }[a.id as string]; sonar('poder', mio ? 1 : .6); if (s) sonar(s as 'hielo', .9);
+      const contra = !mio && !!v && v.fase !== 'listo' && (P.clase === 'grupal' || a.otro === v); if (contra) { sonar('malo', .8); esc.cam.golpe(.5); } insignia(a.id, a.j, contra);
+      if (a.id === 'steal') hud.linea(H, `{a} le sacó un poder a {b} con {p}`, a.j, a.otro, a.id); else hud.linea(H, '{a} activó {p}', a.j, undefined, a.id); if (a.id === 'steal' && a.robado && (mio || a.otro === v)) aviso(mio ? `Le sacaste ${PODERES[a.robado].nombre} a ${a.otro?.nombre}` : `${a.j.nombre} te sacó ${PODERES[a.robado].nombre}`); break;
     }
-    case 'finHoyo': apunte = tecla = null; terminarColocar(); if (demo) programar(2.5, () => { menuDemo(); }); else programar(1.7, resultados); break;
+    case 'finHoyo': apunte = tecla = null; terminarColocar(); if (demo) programar(2.5, () => { if (p.ultimoHoyo) menuDemo(); else p.siguienteHoyo(); }); else programar(1.9, resultados); break;
   }
 }
 
-/* ---------- poderes que piden algo más ---------- */
+/* ---------- poderes: sin paneles. Los que piden lugar o rival se resuelven en la cancha ---------- */
 function usarPoder(k: number) {
-  const j = yo(); if (!j) return; const id = j.poderes[k]; if (!id) return; const no = p.motivoNo(j, id); if (no) { aviso(no); return; }
-  if (id === 'rebotin') { coloca = { k, p: null, mal: '' }; esc.cam.cambiar(2); return; }
-  if (id === 'manotazo') {
-    const n = el('<section class="hoja" style="--an:420px" aria-label="Manotazo"><h2>¿A quién se lo sacás?</h2><div style="display:grid;gap:10px"></div><button class="b s">Cancelar</button></section>'), l = n.querySelector('div')!;
-    for (const q of p.jug) if (q !== j && q.poderes.length) { const b = el(`<button class="b" style="justify-content:flex-start"><i class="bol m" style="--c:${color(q)}"></i>${txt(q.nombre)}<span class="nota" style="margin-left:auto">${q.poderes.length} ${q.poderes.length === 1 ? 'poder' : 'poderes'}</span></button>`); b.onclick = () => { cerrarModal(); if (!p.usar(j, j.poderes.indexOf('manotazo'), { otro: q })) aviso('Ya no se puede usar.'); }; l.append(b); }
-    n.querySelector<HTMLElement>('.s')!.onclick = cerrarModal; modal(n); return;
-  }
-  p.usar(j, k);
+  const j = yo(); if (!j) return; const id = j.poderes[k]; if (!id) return; if (coloca) { const igual = coloca.id === id; terminarColocar(); if (igual) return; }
+  const no = p.motivoNo(j, id); if (no) { aviso(no); return; } apunte = tecla = null; const pide = PODERES[id].pide; if (!pide) { p.usar(j, k); return; }
+  const c = esc.cam; coloca = { id, j, p: null, mal: '', dir: c.yaw, fase: 'lugar', xy: null, cam: { modo: c.modo, pitch: c.pitch, dist: c.dist } }; hud.cerrarGlobo();
+  if (id === 'teleport') { c.modo = 1; c.pitch = Math.max(c.pitch, .95); c.dist = Math.max(c.dist, 15); } else c.cambiar(2);
+  if (id === 'steal') { const { n, cuerpo } = ventana('¿A quién?', 270); n.classList.add('rob'); cuerpo.classList.add('elige'); for (const q of p.jug) if (q !== j && q.poderes.length) { const b = el(`<button class="b s">${cara(q.color, q.i)}${txt(q.nombre)}<span class="nota">${q.poderes.length}</span></button>`); b.onclick = () => elegirRival(q); cuerpo.append(b); } coloca.panel = n; n.style.cssText += ';position:fixed;z-index:14;left:calc(16px + var(--sl));top:calc(84px + var(--st))'; document.body.append(n); }
 }
-function terminarColocar() { if (!coloca) return; coloca = null; esc.fantasmaBumper.visible = false; esc.cam.cambiar(1); }
-function moverFantasma(x: number, y: number) { if (!coloca) return; const q = esc.alPiso(x, y); if (!q) return; const h = alturaPiso(p.m.piso, q.x, q.z); coloca.p = { x: q.x, y: h === h ? h : q.y, z: q.z }; coloca.mal = p.motivoNoBumper(q.x, q.z); const f = esc.fantasmaBumper; f.visible = true; f.position.set(coloca.p.x, coloca.p.y + .4, coloca.p.z); (f.material as unknown as { color: { set(c: string): void } }).color.set(coloca.mal ? '#ff3b4e' : '#35e07a'); }
+function terminarColocar() { if (!coloca) return; const { cam, panel } = coloca; coloca = null; panel?.remove(); esc.previa(null); esc.cam.modo = cam.modo; esc.cam.pitch = cam.pitch; esc.cam.dist = cam.dist; }
+function elegirRival(q?: Jugador) { if (!coloca || coloca.id !== 'steal' || !q) return; if (!q.poderes.length) { aviso(`${q.nombre} ya no tiene poderes`); return; } confirmar({ otro: q }); }
+function confirmar(op: { p?: V3; dir?: number; otro?: Jugador }) { if (!coloca) return; const { id, j } = coloca; terminarColocar(); if (!p.usar(j, j.poderes.indexOf(id), op)) aviso('Ya no se puede usar'); }
+/** Lleva la vista previa al punto bajo el cursor. Se llama una vez por cuadro */
+function moverPrevia() {
+  if (!coloca || coloca.id === 'steal') return; const { id, j } = coloca, b = j.bola.p;
+  if (coloca.xy) { const [x, y] = coloca.xy, q = esc.alPiso(x, y, b.y - j.bola.r); coloca.xy = null; if (coloca.fase === 'lugar') { coloca.p = q; coloca.mal = p.motivoNoLugar(j, id, q.x, q.z); } else if (Math.hypot(q.x - coloca.p!.x, q.z - coloca.p!.z) > .4) coloca.dir = Math.atan2(-(q.z - coloca.p!.z), q.x - coloca.p!.x); }
+  esc.previa(id, coloca.p, { ok: !coloca.mal, dir: coloca.dir, r: j.bola.r, ...(id === 'teleport' ? { centro: { x: b.x, y: b.y - j.bola.r, z: b.z }, rango: RANGO_TELE } : {}) });
+}
+
+/* ---------- puntería ---------- */
+/** Hacia dónde sale el tiro en este instante: balanceo automático y los poderes que la complican */
+function punteria(j: Jugador, base: number): { dirs: number[]; jala: number } {
+  const e = j.prox, t = esc.reloj, d = base + (e.twisted ? gt : e.steady ? 0 : Math.sin(t * BALANCEO.vel) * BALANCEO.amp), r = e.reversi ? Math.PI : 0;
+  return { jala: e.twisted ? base : d, dirs: e.toomany ? [-1, 0, 1].map((o, k) => d + r + o * ABANICO + Math.sin(t * 19 + k * 2.1) * .05) : [d + r] };
+}
+function tirar(base: number, f: number) { const j = yo(); if (!j || !p.puede(j)) return; const { dirs } = punteria(j, base); p.disparar(j, dirs[Math.random() * dirs.length | 0], f); }
 
 /* ---------- entrada ---------- */
-const punteros = new Map<number, { x: number; y: number }>(); let movido = 0, pellizco = 0;
+const punteros = new Map<number, { x: number; y: number; x0: number; y0: number; b: number }>(); let movido = 0, pellizco = 0;
 const alcance = () => Math.min(innerWidth, innerHeight) * .33;
-function tirar(ang: number, f: number) { const j = yo(); if (!j || !p.puede(j)) return; if (j.prox.trompo) ang += gt; if (j.prox.triple) ang += [-.35, 0, .35][Math.random() * 3 | 0]; hud.cerrarPoder(); p.disparar(j, ang, f); }
+/** ¿El cursor está sobre la pelota o sobre el aro de tiro? */
+function sobreBola(j: Jugador, x: number, y: number, raton: boolean) { const b = j.bola.p, a = esc.cam.yawActual, l = j.bola.r + .5, d = raton ? 58 : 74; return [b, { x: b.x - Math.cos(a) * l, y: b.y, z: b.z + Math.sin(a) * l }].some((q, i) => { const s = esc.aPantalla(q); return s.z < 1 && Math.hypot(s.x - x, s.y - y) < (i ? d * .7 : d); }); }
 lienzo.addEventListener('pointerdown', e => {
-  iniciarAudio(); if (demo) return; if (esc.cam.enIntro) { esc.cam.saltarIntro(); return; } lienzo.setPointerCapture(e.pointerId); punteros.set(e.pointerId, { x: e.clientX, y: e.clientY }); movido = 0;
-  if (apunte || e.button === 2) { apunte = null; if (e.button === 2) punteros.delete(e.pointerId); return; }
-  const j = yo(); if (hud.poderAbierto) hud.cerrarPoder(); if (coloca) { moverFantasma(e.clientX, e.clientY); return; }
-  if (punteros.size === 1 && j && p.puede(j)) { const q = esc.aPantalla(j.bola.p); if (q.z < 1 && Math.hypot(q.x - e.clientX, q.y - e.clientY) < (e.pointerType === 'mouse' ? 58 : 74)) { apunte = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ang: esc.cam.yawActual, f: 0 }; tecla = null; } }
+  iniciarAudio(); if (demo) return; if (esc.cam.enIntro) { esc.cam.saltarIntro(); return; }
+  if (e.button === 2 && (coloca || apunte || tecla)) { terminarColocar(); apunte = tecla = null; return; }
+  lienzo.setPointerCapture(e.pointerId); punteros.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, b: e.button }); movido = 0; hud.cerrarGlobo(); if (apunte) { apunte = null; return; }
+  const j = yo(); if (coloca) { coloca.xy = [e.clientX, e.clientY]; moverPrevia(); return; }
+  if (punteros.size === 1 && e.button === 0 && j && p.puede(j) && sobreBola(j, e.clientX, e.clientY, e.pointerType === 'mouse')) { apunte = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ang: esc.cam.yawActual, f: 0 }; tecla = null; }
 });
 lienzo.addEventListener('pointermove', e => {
-  const a = punteros.get(e.pointerId); if (!a) { if (coloca && e.pointerType === 'mouse') moverFantasma(e.clientX, e.clientY); return; } const dx = e.clientX - a.x, dy = e.clientY - a.y; a.x = e.clientX; a.y = e.clientY; movido += Math.hypot(dx, dy);
+  const a = punteros.get(e.pointerId); if (!a) { if (coloca && e.pointerType === 'mouse') coloca.xy = [e.clientX, e.clientY]; return; } const dx = e.clientX - a.x, dy = e.clientY - a.y; a.x = e.clientX; a.y = e.clientY; movido += Math.hypot(dx, dy);
   if (apunte?.id === e.pointerId) { const x = e.clientX - apunte.x0, y = e.clientY - apunte.y0, d = Math.hypot(x, y); apunte.f = Math.min(1, Math.max(0, (d - 12) / alcance())); if (d > 4) apunte.ang = esc.cam.yawActual - Math.atan2(-x, y); return; }
   if (punteros.size === 2) { const [q, r] = [...punteros.values()], d = Math.hypot(q.x - r.x, q.y - r.y); if (pellizco) esc.cam.acercar(pellizco / d); pellizco = d; return; }
+  if (coloca?.id === 'wind' && a.b === 0 && coloca.p && !coloca.mal && movido > 12) { coloca.fase = 'dir'; coloca.xy = [e.clientX, e.clientY]; return; }   // arrastrar desde el punto elige la dirección
+  if (coloca && a.b === 0 && e.pointerType !== 'mouse' && coloca.id !== 'steal') { coloca.xy = [e.clientX, e.clientY]; return; }
   if (punteros.size === 1 && (!coloca || movido > 10)) { esc.cam.girar(dx, dy); girado = true; }
 });
 const suelta = (e: PointerEvent, vale: boolean) => {
-  if (!punteros.delete(e.pointerId)) return; pellizco = 0;
-  if (apunte?.id === e.pointerId) { const a = apunte; apunte = null; if (vale && a.f >= .03) tirar(a.ang, a.f); return; }
-  if (coloca && vale && movido < 12) { moverFantasma(e.clientX, e.clientY); const j = yo(); if (j && coloca.p && !coloca.mal) { const { k, p: q } = coloca; terminarColocar(); if (!p.usar(j, k, { p: q })) aviso('Ya no se puede usar.'); } else if (coloca.mal) aviso(coloca.mal); }
+  const a = punteros.get(e.pointerId); if (!a) return; punteros.delete(e.pointerId); pellizco = 0;
+  if (apunte?.id === e.pointerId) { const q = apunte; apunte = null; if (vale && q.f >= .03) tirar(q.ang, q.f); return; }
+  if (!coloca || !vale || a.b !== 0 || coloca.id === 'steal') return; const quieto = movido < 12, dedo = e.pointerType !== 'mouse'; if (!quieto && !dedo && coloca.fase !== 'dir') return;
+  coloca.xy = [e.clientX, e.clientY]; moverPrevia(); if (!coloca.p || coloca.mal) { if (coloca.mal) aviso(coloca.mal); return; }
+  if (coloca.id === 'wind') { if (coloca.fase === 'lugar') { coloca.fase = 'dir'; return; } confirmar({ p: coloca.p, dir: coloca.dir }); } else confirmar({ p: coloca.p });
 };
-lienzo.addEventListener('pointerup', e => suelta(e, true)); lienzo.addEventListener('pointercancel', e => suelta(e, false)); lienzo.addEventListener('contextmenu', e => e.preventDefault());
+lienzo.addEventListener('pointerup', e => suelta(e, true)); lienzo.addEventListener('pointercancel', e => suelta(e, false)); addEventListener('contextmenu', e => { if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault(); });
 lienzo.addEventListener('wheel', e => { e.preventDefault(); if (!demo) esc.cam.acercar(Math.exp(e.deltaY * .0011)); }, { passive: false });
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (hayModal()) cerrarModal(); else if (coloca) terminarColocar(); else if (apunte || tecla) apunte = tecla = null; else if (hud.poderAbierto) hud.cerrarPoder(); else if (!demo) ajustes(); return; }
-  if (demo || hayModal() || hayPantalla() || (e.target as HTMLElement).tagName === 'INPUT') return; const j = yo(), k = e.key.toLowerCase();
-  if (k === 'c') esc.cam.cambiar(); else if (k === 'f') { esc.cam.cambiar(1); if (j) esc.cam.encarar(j.bola.p); } else if (k === 't') verTabla(); else if (/^[123]$/.test(k)) usarPoder(+k - 1);
-  else if (j && p.puede(j) && ['arrowleft', 'arrowright', ' '].includes(k)) { if (k === ' ' && document.activeElement?.tagName === 'BUTTON' && !tecla) return; e.preventDefault(); tecla ??= { ang: esc.cam.yawActual, f: .45, sube: 1, carga: false, t: 0 }; if (k === ' ') { if (!tecla.carga) { tecla.carga = true; tecla.f = 0; tecla.sube = 1; } } else tecla.ang += (k === 'arrowleft' ? 1 : -1) * (e.shiftKey ? .012 : .045); }
+  if (e.key === 'Escape') { if (hayModal()) cerrarModal(); else if (coloca) terminarColocar(); else if (apunte || tecla) apunte = tecla = null; else if (!demo) ajustes(); return; }
+  if (demo || hayModal() || hayPantalla() || (e.target as HTMLElement).tagName === 'INPUT') return; const j = yo(), k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k === 'c') esc.cam.cambiar(); else if (k === 'f') centrar(); else if (k === 'h') hud.alternarLimpia(); else if (k === 't') verTabla(); else if (/^[123]$/.test(k)) { if (!e.repeat) usarPoder(+k - 1); }
+  else if (j && !coloca && p.puede(j) && ['arrowleft', 'arrowright', ' '].includes(k)) { if (k === ' ' && document.activeElement?.tagName === 'BUTTON' && !tecla) return; e.preventDefault(); tecla ??= { ang: esc.cam.yawActual, f: .35, sube: 1, carga: false, t: 0 }; if (k === ' ') { if (!tecla.carga) { tecla.carga = true; tecla.f = 0; tecla.sube = 1; } } else tecla.ang += (k === 'arrowleft' ? 1 : -1) * (e.shiftKey ? .012 : .045); }
 });
 window.addEventListener('keyup', e => { if (e.key === ' ' && tecla?.carga) { e.preventDefault(); const t = tecla; tecla = null; if (t.f > .03) tirar(t.ang, t.f); } });
 addEventListener('resize', () => esc.tamano()); addEventListener('blur', () => { apunte = null; punteros.clear(); });
 
 /* ---------- pantallas ---------- */
 function inicio() {
-  red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#feed').replaceChildren(); $('#anuncio').replaceChildren();
-  const n = el(`<section class="portada"><h1>Golpe Maestro<i>3D</i></h1><p>Minigolf entre islas flotantes, con poderes para arruinarles el tiro a tus amigos.</p>
-  <div class="menu"><button class="b p g" data-v="bots">${I.bots}<span>Contra bots<small>Todos tiran a la vez</small></span></button><button class="b g" data-v="turnos">${I.turnos}<span>Pasar el turno<small>De 2 a 8 en este equipo</small></span></button><button class="b g" data-v="red">${I.red}<span>En línea<small>Sala con código para compartir</small></span></button><button class="b g" data-v="solo">${I.solo}<span>Solitario<small>Vos contra el par</small></span></button></div>
+  red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
+  const n = el(`<section class="portada"><h1 class="logo"><span>Golpe</span> <span>Maestro</span><i>3D</i></h1><p>Minigolf entre torres gigantes, con 23 poderes para arruinarles el tiro a tus amigos.</p>
+  <div class="menu"><button class="b p" data-v="bots">${I.bots}<span>Contra bots<small>Todos tiran a la vez</small></span></button><button class="b" data-v="turnos">${I.turnos}<span>Pasar el turno<small>De 2 a 8 en este equipo</small></span></button><button class="b" data-v="red">${I.red}<span>En línea<small>Sala con código para compartir</small></span></button><button class="b" data-v="solo">${I.solo}<span>Solitario<small>Vos contra el par</small></span></button></div>
   <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button></div></section>`);
-  const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, ayuda, ajustes }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n);
+  const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, ayuda: () => ajustes('ayuda'), ajustes: () => ajustes() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n);
 }
 function preparar(t: 'solo' | 'bots' | 'turnos') {
   const l: Ficha[] = [{ nombre: pref.nombre || (t === 'turnos' ? 'Jugador 1' : 'Vos'), color: pref.color, tipo: 'humano' }]; if (t === 'bots') for (let i = 0; i < 3; i++) l.push({ nombre: nombreBot(l), color: libre(l), tipo: 'bot' }); if (t === 'turnos') l.push({ nombre: 'Jugador 2', color: libre(l), tipo: 'humano' });
@@ -164,24 +202,22 @@ function preparar(t: 'solo' | 'bots' | 'turnos') {
     comenzar({ modo: st.modo, canchas: sortear(st.modo, st.cancha, st.cuantas), jugadores: st.jugadores.map(j => ({ ...j })), turnos: st.jugadores.filter(j => j.tipo === 'humano').length > 1 }); hud.ver(true);
   }, inicio);
 }
-function verTabla() { if (demo) return; const n = el(`<section class="hoja" style="--an:820px" aria-label="Tabla de puntajes"><div class="fila entre"><h2>Puntajes</h2><button class="b s i" aria-label="Cerrar">${I.x}</button></div></section>`); n.append(tablaPuntos(p, p.estado !== 'finHoyo')); n.querySelector('button')!.onclick = cerrarModal; modal(n); }
-function ajustes() {
-  const n = el(`<section class="hoja" style="--an:480px" aria-label="Ajustes"><div class="fila entre"><h2>Ajustes</h2><button class="b s i" data-c aria-label="Cerrar">${I.x}</button></div><div class="ops">
-  <label class="op">Volumen<input type="range" min="0" max="100" value="${pref.vol * 100 | 0}"></label><div class="op"><span>Sonido</span><div class="seg" data-o="mudo"><button data-x="0">Activado</button><button data-x="1">Silenciado</button></div></div><div class="op"><span>Música</span><div class="seg" data-o="musica"><button data-x="1">Sí</button><button data-x="0">No</button></div></div>
-  <div class="op"><span>Gráficos</span><div class="seg" data-o="calidad"><button data-x="auto">Auto</button><button data-x="alta">Alta</button><button data-x="baja">Baja</button></div></div></div><div class="fila"><button class="b s" data-h>Cómo se juega</button><button class="b s" data-p>Pantalla completa</button>${demo ? '' : '<button class="b s err" data-s>Abandonar partida</button>'}</div></section>`);
-  const pin = () => n.querySelectorAll<HTMLElement>('[data-o]').forEach(s => { const v = pref[s.dataset.o as 'mudo']; s.querySelectorAll<HTMLElement>('button').forEach(b => b.setAttribute('aria-pressed', String(typeof v === 'boolean' ? b.dataset.x === (v ? '1' : '0') : b.dataset.x === v))); });
-  n.querySelectorAll<HTMLElement>('[data-o] button').forEach(b => b.onclick = () => { const k = b.parentElement!.dataset.o as 'mudo' | 'musica' | 'calidad'; if (k === 'calidad') { pref.calidad = b.dataset.x as Calidad; esc.ponerCalidad(pref.calidad); } else pref[k] = b.dataset.x === '1'; ajustarAudio(pref); guardar(); pin(); }); pin();
-  const r = n.querySelector('input')!; r.oninput = () => { pref.vol = +r.value / 100; if (pref.mudo && pref.vol > 0) { pref.mudo = false; pin(); } ajustarAudio(pref); guardar(); }; r.onchange = () => sonar('hoyo', .7);
-  n.querySelector<HTMLElement>('[data-c]')!.onclick = cerrarModal; n.querySelector<HTMLElement>('[data-h]')!.onclick = ayuda; const pc = n.querySelector<HTMLElement>('[data-p]')!; pc.hidden = !document.documentElement.requestFullscreen; pc.onclick = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => aviso('Este navegador no permite pantalla completa.')); };
-  const s = n.querySelector<HTMLElement>('[data-s]'); if (s) s.onclick = () => { if (s.dataset.ok) { cerrarModal(); inicio(); } else { s.dataset.ok = '1'; s.textContent = 'Tocá de nuevo para abandonar'; } }; modal(n);
+function verTabla() { if (demo) return; const { n, cuerpo } = ventana('Puntajes', 820, cerrarModal); cuerpo.append(tablaPuntos(p, p.estado !== 'finHoyo')); modal(n); }
+
+/** Ajustes con pestañas: audio, video, ayuda y poderes */
+function ajustes(abre = 'audio') {
+  const T: [string, string][] = [['audio', 'Audio'], ['video', 'Video'], ['ayuda', 'Cómo jugar'], ['poderes', 'Poderes']], n = el(`<section class="vent ajus" style="--an:800px" aria-label="Ajustes"><header><div class="pest" role="tablist">${T.map(([k, t]) => `<button role="tab" data-t="${k}">${t}</button>`).join('')}</div><button class="cierra" aria-label="Cerrar">${I.x}</button></header><div class="cuerpo" role="tabpanel"></div></section>`), c = n.querySelector<HTMLElement>('.cuerpo')!; n.querySelector<HTMLElement>('.cierra')!.onclick = cerrarModal;
+  const audio = () => { const o = el('<div class="ops"></div>'); for (const [k, t, s] of [['vInt', 'Interfaz', 'voto'], ['vMun', 'Mundo', 'hoyo'], ['vMus', 'Música', '']] as const) { const f = el(`<label class="op vol">${t}<output></output><input type="range" min="0" max="100" step="5" value="${Math.round(pref[k] * 100)}"></label>`), r = f.querySelector('input')!, ver = () => { f.querySelector('output')!.textContent = `${r.value} %`; r.style.setProperty('--v', `${r.value}%`); }; ver(); r.oninput = () => { pref[k] = +r.value / 100; ver(); ajustarAudio(pref); guardar(); }; r.onchange = () => { if (s) sonar(s); }; o.append(f); } return o; };
+  const video = () => { const o = el(`<div class="ops"><div class="op"><span>Gráficos</span><div class="seg">${[['auto', 'Automático'], ['alta', 'Altos'], ['baja', 'Bajos']].map(([v, t]) => `<button data-x="${v}">${t}</button>`).join('')}</div></div><p class="nota">En automático, si el juego se traba baja de a poco la resolución, las sombras y el resplandor.</p></div>`), pin = () => o.querySelectorAll<HTMLElement>('[data-x]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.x === pref.calidad))); pin(); o.querySelectorAll<HTMLElement>('[data-x]').forEach(b => b.onclick = () => { pref.calidad = b.dataset.x as Calidad; esc.ponerCalidad(pref.calidad); guardar(); pin(); }); if (document.documentElement.requestFullscreen) { const b = el('<div><button class="b s">Pantalla completa</button></div>'); b.firstElementChild!.addEventListener('click', () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => aviso('Este navegador no permite pantalla completa.')); }); o.append(b); } return o; };
+  const ver = (k: string) => { n.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === k))); c.replaceChildren({ audio, video, ayuda: comoSeJuega, poderes: manualPoderes }[k]!()); if (!demo && (k === 'audio' || k === 'video')) { const s = el('<div class="fila fin"><button class="b s err">Abandonar partida</button></div>'), b = s.querySelector('button')!; b.onclick = () => { if (b.dataset.ok) { cerrarModal(); inicio(); } else { b.dataset.ok = '1'; b.textContent = 'Tocá de nuevo para abandonar'; } }; c.append(s); } $('#modal').scrollTop = 0; };
+  n.querySelectorAll<HTMLElement>('[data-t]').forEach(b => b.onclick = () => ver(b.dataset.t!)); modal(n); ver(abre);
 }
 
 /** Tabla al terminar cada hoyo */
 function resultados() {
   const fin = p.ultimoHoyo, ult = fin && p.ultimaCancha, manda = !red || red.anfitrion, sig = p.cfg.canchas[p.iC + 1], una = p.jug.filter(j => j.tipo === 'humano');
   const lema = una.length === 1 ? (una[0].embocada ? nombreGolpe(una[0].golpes, p.m.par) : 'Esta se escapó') : p.jug.length > 1 ? (() => { const g = Math.min(...p.jug.map(j => j.golpes)), l = p.jug.filter(j => j.golpes === g); return l.length === 1 ? `${l[0].nombre} ganó el hoyo` : `Empate en ${g}`; })() : '';
-  const n = el(`<section class="hoja" style="--an:820px"><div class="fila entre"><div><h2></h2><p class="lema"></p></div></div><div class="fila entre"><span class="nota"></span><button class="b p g"></button></div></section>`); n.querySelector('h2')!.textContent = lema; n.querySelector('.lema')!.textContent = `${p.datos.nombre} · Hoyo ${p.iH + 1} de 6`;
-  n.insertBefore(tablaPuntos(p, false), n.lastElementChild); const b = n.querySelector<HTMLButtonElement>('.b.p')!; b.textContent = ult ? 'Ver el podio' : fin ? 'Próxima cancha' : 'Siguiente hoyo'; const nota = n.querySelector<HTMLElement>('.nota:last-of-type')!;
+  const { n, cuerpo } = ventana('', 820); n.querySelector('h2')!.textContent = lema || 'Puntajes'; cuerpo.append(el(`<p class="lema">${p.datos.nombre} · Hoyo ${p.iH + 1} de 6</p>`), tablaPuntos(p, false), el('<div class="fila entre"><span class="nota pie"></span><button class="b p g"></button></div>')); const b = n.querySelector<HTMLButtonElement>('.b.p')!; b.textContent = ult ? 'Ver el podio' : fin ? 'Próxima cancha' : 'Siguiente hoyo'; const nota = n.querySelector<HTMLElement>('.pie')!;
   if (fin && sig) nota.textContent = `Sigue ${CANCHAS[sig.i].nombre}${sig.espejo ? ' en espejo' : ''}. Conservás tus poderes.`;
   const ir = () => { luego = null; if (ult) { if (red?.anfitrion) red.enviar({ k: 'fin' }); final(); } else avanzarHoyo(); };
   if (!manda) { b.hidden = true; nota.textContent = 'El anfitrión pasa al siguiente hoyo.'; } else { b.onclick = ir; if (red) { nota.textContent = 'Sigue solo en 12 segundos.'; programar(12, ir); } }
@@ -193,18 +229,23 @@ function avanzarHoyo() { pantalla(null); p.siguienteHoyo(); if (red?.anfitrion) 
 let urna: { ops: number[]; votos: Map<string, number>; pintar(): void } | null = null;
 function final(ops?: number[]) {
   const l = p.posiciones(), casual = p.cfg.modo === 'casual', solo = p.jug.length === 1, manda = !red || red.anfitrion, g = l.filter(x => x.puesto === 1), par = p.pares.reduce((a, b) => a + b, 0);
-  const n = el(`<section class="hoja" style="--an:760px"><h2></h2></section>`); n.querySelector('h2')!.textContent = solo ? `${l[0].total} golpes, par ${par}` : g.length > 1 ? `Empate: ${g.map(x => x.j.nombre).join(' y ')}` : g[0].j.tipo === 'humano' && p.jug.filter(j => j.tipo === 'humano').length === 1 ? (casual ? '¡Ganaste!' : '¡Ganaste el torneo!') : `${casual ? 'Gana' : 'El torneo es de'} ${g[0].j.nombre}`; if (!solo) n.append(podio(p));
+  const { n, cuerpo } = ventana('', 760); n.querySelector('h2')!.textContent = solo ? `${l[0].total} golpes, par ${par}` : g.length > 1 ? `Empate: ${g.map(x => x.j.nombre).join(' y ')}` : g[0].j.tipo === 'humano' && p.jug.filter(j => j.tipo === 'humano').length === 1 ? (casual ? '¡Ganaste!' : '¡Ganaste el torneo!') : `${casual ? 'Gana' : 'El torneo es de'} ${g[0].j.nombre}`; cuerpo.append(solo ? tablaPuntos(p, false) : podio(p));
   const pie = el('<div class="fila entre"><button class="b s" data-i>Salir al inicio</button><button class="b s" data-t>Ver la tabla</button></div>'); pie.querySelector<HTMLElement>('[data-i]')!.onclick = inicio; pie.querySelector<HTMLElement>('[data-t]')!.onclick = verTabla;
-  if (!casual) { const b = el('<button class="b p"></button>'); b.textContent = red ? 'Volver a la sala' : 'Jugar otro torneo'; b.onclick = () => { if (red) { red.enviar({ k: 'sala' }); sala(); } else { const c = anterior!; comenzar({ ...c, canchas: sortear('torneo', 0, c.canchas.length) }); } }; if (manda) pie.append(b); else pie.append(el('<span class="nota">El anfitrión vuelve a la sala cuando quiera.</span>')); n.append(pie); pantalla(n, true); if (red?.anfitrion) return; return; }
+  if (!casual) { const b = el('<button class="b p"></button>'); b.textContent = red ? 'Volver a la sala' : 'Jugar otro torneo'; b.onclick = () => { if (red) { red.enviar({ k: 'sala' }); sala(); } else { const c = anterior!; comenzar({ ...c, canchas: sortear('torneo', 0, c.canchas.length) }); } }; if (manda) pie.append(b); else pie.append(el('<span class="nota">El anfitrión vuelve a la sala cuando quiera.</span>')); cuerpo.append(pie); pantalla(n, true); return; }
+  if (!ops && !red) { const b = el(`<button class="b p g">${solo ? 'Elegir otra cancha' : 'Votar la próxima'}</button>`); b.onclick = () => votar(); pie.append(b); cuerpo.append(pie); pantalla(n, true); } else { cuerpo.append(pie); votar(ops, n); }
+}
+/** Votación de la próxima cancha: cuatro tarjetas sobre una franja, con la cara de quien votó cada una */
+function votar(ops?: number[], podioN?: HTMLElement) {
+  const solo = p.jug.length === 1;
   const act = p.cfg.canchas[0].i; ops ??= [...mezclar(CANCHAS.map((_, i) => i).filter(i => i !== act)).slice(0, 3), act]; if (red?.anfitrion) red.enviar({ k: 'votar', ops });
-  const votan = red ? [] : p.jug.filter(j => j.tipo === 'humano'); let turno = 0, cerrado = false; const tit = el('<p class="lema"></p>'), gr = el('<div class="canchas" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))"></div>'), votos = new Map<string, number>();
-  const bot = ops.map((i, k) => { const b = botonCancha(i, () => { if (cerrado) return; if (red) { if (!red.anfitrion) red.enviar({ k: 'voto', o: k }); votos.set(red.yo, k); if (red.anfitrion) contar(); else pintar(); } else if (turno < votan.length) { votos.set(String(votan[turno].i), k); turno++; if (turno === votan.length) for (const j of p.jug) if (j.tipo === 'bot') votos.set(String(j.i), Math.random() * ops!.length | 0); contar(); } sonar('voto'); }); b.append(el('<span class="votos"></span>')); if (i === act) b.querySelector('small')!.textContent = 'Jugarla de nuevo'; gr.append(b); return b; });
-  const pintar = () => { bot.forEach((b, k) => { b.querySelector('.votos')!.innerHTML = [...votos].filter(([, v]) => v === k).map(([q]) => { const c = red ? red.gente.find(x => x.id === q)?.color : p.jug[+q]?.color; return c === undefined ? '' : `<i class="bol m" style="--c:${COLORES[c][1]}"></i>`; }).join(''); }); if (!cerrado) tit.textContent = red ? 'Votá la próxima cancha' : votan.length > 1 && turno < votan.length ? `Vota ${votan[turno].nombre}: ¿cuál sigue?` : solo ? '¿Cuál jugás ahora?' : '¿Cuál sigue? Votá una cancha'; };
+  const votan = red ? [] : p.jug.filter(j => j.tipo === 'humano'); let turno = 0, cerrado = false; const n = el('<section class="voto"><h2>¡Votá!</h2><p class="dice"></p><div class="franja"><div class="canchas"></div></div><div class="fila"><button class="b s" data-i>Salir al inicio</button><button class="b s" data-t>Ver la tabla</button></div></section>'), tit = n.querySelector<HTMLElement>('.dice')!, gr = n.querySelector<HTMLElement>('.canchas')!, votos = new Map<string, number>();
+  const bot = ops.map((i, k) => { const b = botonCancha(i, () => { if (cerrado) return; if (red) { if (!red.anfitrion) red.enviar({ k: 'voto', o: k }); votos.set(red.yo, k); if (red.anfitrion) contar(); else pintar(); } else if (turno < votan.length) { votos.set(String(votan[turno].i), k); turno++; if (turno === votan.length) for (const j of p.jug) if (j.tipo === 'bot') votos.set(String(j.i), Math.random() * ops!.length | 0); contar(); } sonar('voto'); }); b.append(el('<span class="votos"></span>')); if (i === act) b.querySelector('span')!.firstChild!.textContent += ' otra vez'; gr.append(b); return b; });
+  const pintar = () => { bot.forEach((b, k) => { b.querySelector('.votos')!.innerHTML = [...votos].filter(([, v]) => v === k).map(([q]) => { const k = red ? red.gente.findIndex(x => x.id === q) : +q, c = red ? red.gente[k]?.color : p.jug[k]?.color; return c === undefined ? '' : cara(c, Math.max(0, k)); }).join(''); }); if (!cerrado) tit.textContent = red ? 'Elegí la próxima cancha: gana la más votada' : votan.length > 1 && turno < votan.length ? `Vota ${votan[turno].nombre}: ¿cuál sigue?` : solo ? '¿Cuál jugás ahora?' : 'Elegí la próxima cancha: gana la más votada'; };
   const contar = () => { pintar(); if (cerrado) return; if (red) red.enviar({ k: 'votos', v: [...votos] }); if (red ? red.gente.every(q => votos.has(q.id)) : turno >= votan.length) cerrar(); };
   const cerrar = () => { if (cerrado) return; const c = ops!.map((_, k) => [...votos.values()].filter(v => v === k).length), mx = Math.max(...c), w = mezclar(c.map((v, k) => v === mx ? k : -1).filter(k => k >= 0))[0]; if (red) red.enviar({ k: 'gana', o: w }); ganadora(w, () => { if (red) empezarRed({ modo: 'casual', cancha: ops![w], cuantas: 3 }); else comenzar({ ...anterior!, canchas: [{ i: ops![w], espejo: false }] }); }); };
   const ganadora = (w: number, f: () => void) => { cerrado = true; bot.forEach((b, k) => b.classList.add(k === w ? 'gana' : 'pierde')); tit.textContent = `Sigue ${CANCHAS[ops![w]].nombre}`; sonar('bloque'); programar(solo ? .6 : 1.8, f); };
-  urna = { ops, votos, pintar }; (urna as unknown as { ganadora: typeof ganadora }).ganadora = ganadora; if (red?.anfitrion) { recibirVoto = (id, o) => { votos.set(id, o); contar(); }; programar(20, cerrar); }
-  n.append(tit, gr, pie); pintar(); pantalla(n, true);
+  urna = { ops, votos, pintar }; (urna as unknown as { ganadora: typeof ganadora }).ganadora = ganadora; if (red?.anfitrion) { recibirVoto = (id, o) => { votos.set(id, o); contar(); }; programar(26, cerrar); }
+  n.querySelector<HTMLElement>('[data-i]')!.onclick = inicio; n.querySelector<HTMLElement>('[data-t]')!.onclick = verTabla; pintar(); if (podioN) { pantalla(podioN, true); setTimeout(() => { if (podioN.isConnected) pantalla(n, true); }, 5000); } else pantalla(n, true);
 }
 let recibirVoto: (id: string, o: number) => void = () => { };
 
@@ -212,29 +253,29 @@ let recibirVoto: (id: string, o: number) => void = () => { };
 const estSala = { modo: 'casual' as 'casual' | 'torneo', cancha: 0, cuantas: 3, bots: 0 };
 let enPartida = false;
 function enLinea() {
-  const cod = (params.get('sala') || '').toUpperCase(), n = el(`<section class="hoja" style="--an:520px"><h2>En línea</h2><p class="nota">Se conectan los navegadores directamente entre sí. Quien crea la sala tiene que dejar el juego abierto.</p><label class="op">Tu nombre<input class="codin" style="letter-spacing:0;text-transform:none;font-size:1.1rem;height:48px" maxlength="12" autocomplete="off"></label><button class="b p g" data-c>Crear una sala</button><div class="fila"><input class="codin cre" style="width:auto;min-width:0" maxlength="5" placeholder="CÓDIGO" aria-label="Código de la sala" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b g" data-u>Unirse</button></div><p class="err" role="alert"></p><div><button class="b s" data-v>Volver</button></div></section>`);
+  const cod = (params.get('sala') || '').toUpperCase(), n = el(`<section class="vent" style="--an:520px"><header><h2>En línea</h2></header><div class="cuerpo"><p class="nota">Se conectan los navegadores directamente entre sí. Quien crea la sala tiene que dejar el juego abierto.</p><label class="op">Tu nombre<input class="codin" style="letter-spacing:0;text-transform:none;font-size:1.1rem;height:48px" maxlength="12" autocomplete="off"></label><button class="b p g" data-c>Crear una sala</button><div class="fila"><input class="codin cre" style="width:auto;min-width:0" maxlength="5" placeholder="CÓDIGO" aria-label="Código de la sala" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="b g" data-u>Unirse</button></div><p class="err" role="alert"></p><div><button class="b s" data-v>Volver</button></div></div></section>`);
   const [nom, c] = n.querySelectorAll('input'), err = n.querySelector('.err')!, bs = n.querySelectorAll<HTMLButtonElement>('button'); nom.value = pref.nombre; c.value = cod;
-  const probar = async (f: () => Promise<Red>) => { pref.nombre = nom.value.trim(); guardar(); err.textContent = ''; bs.forEach(b => b.disabled = true); try { red = await f(); conectar(red); if (red.anfitrion) sala(); else pantalla(el('<section class="hoja" style="--an:460px"><h2>Conectado</h2><p>Esperando los datos de la sala…</p></section>'), true); } catch (e) { const t = (e as { type?: string }).type; err.textContent = t === 'network' || t === 'server-error' ? 'No se pudo contactar al servidor de salas. Revisá tu conexión y probá de nuevo.' : (e as Error).message || 'No se pudo conectar.'; bs.forEach(b => b.disabled = false); } };
+  const probar = async (f: () => Promise<Red>) => { pref.nombre = nom.value.trim(); guardar(); err.textContent = ''; bs.forEach(b => b.disabled = true); try { red = await f(); conectar(red); if (red.anfitrion) sala(); else { const w = ventana('Conectado', 460); w.cuerpo.append(el('<p>Esperando los datos de la sala…</p>')); pantalla(w.n, true); }; } catch (e) { const t = (e as { type?: string }).type; err.textContent = t === 'network' || t === 'server-error' ? 'No se pudo contactar al servidor de salas. Revisá tu conexión y probá de nuevo.' : (e as Error).message || 'No se pudo conectar.'; bs.forEach(b => b.disabled = false); } };
   n.querySelector<HTMLElement>('[data-c]')!.onclick = () => probar(() => Red.crear(nom.value || 'Anfitrión', pref.color)); const unir = () => { if (c.value.trim().length < 5) { err.textContent = 'El código tiene 5 letras o números.'; return; } void probar(() => Red.unirse(c.value, nom.value || 'Invitado', pref.color)); };
   n.querySelector<HTMLElement>('[data-u]')!.onclick = unir; c.onkeydown = e => { if (e.key === 'Enter') unir(); }; n.querySelector<HTMLElement>('[data-v]')!.onclick = inicio; pantalla(n, true); if (cod) (nom.value ? n.querySelector<HTMLElement>('[data-u]')! : nom).focus();
 }
 function conectar(r: Red) {
   r.alCerrar = m => { red = null; inicio(); modal(avisoModal(m)); };
   r.alCambio = () => { r.enviar({ k: 'gente', g: r.gente, s: { ...estSala }, j: enPartida }); if (r.anfitrion && !enPartida) sala(); for (const q of r.gente) if (enPartida && q.id !== r.yo && !p.jug.some(j => j.red === q.id)) { if (!avisados.has(q.id)) { avisados.add(q.id); r.a(q.id, { ...paquete(), f: p.foto() }); aviso(`${q.nombre} entró a mirar`); } } };
-  r.alSalir = id => { const j = p.jug.find(q => q.red === id); if (j && enPartida) { aviso(`${j.nombre} se desconectó`); p.retirar(j); } }; r.alMensaje = (m, de) => { try { mensaje(m, de); } catch (e) { console.warn('Mensaje de red descartado', e); } };
+  r.alSalir = id => { const j = p.jug.find(q => q.red === id); if (j && enPartida) { hud.linea(p.iH + 1, '{a} se desconectó', j); p.retirar(j); } }; r.alMensaje = (m, de) => { try { mensaje(m, de); } catch (e) { console.warn('Mensaje de red descartado', e); } };
 }
 const avisados = new Set<string>();
-const avisoModal = (t: string) => { const n = el('<section class="hoja" style="--an:420px"><h2>Fin de la conexión</h2><p></p><button class="b p">Entendido</button></section>'); n.querySelector('p')!.textContent = t; n.querySelector('button')!.onclick = cerrarModal; return n; };
+const avisoModal = (t: string) => { const { n, cuerpo } = ventana('Fin de la conexión', 420); cuerpo.append(el('<p></p>'), el('<button class="b p">Entendido</button>')); n.querySelector('p')!.textContent = t; n.querySelector<HTMLElement>('.b')!.onclick = cerrarModal; return n; };
 const paquete = (): Mensaje => ({ k: 'partida', m: p.cfg.modo, c: p.cfg.canchas, j: p.jug.map(j => ({ nombre: j.nombre, color: j.color, bot: j.tipo === 'bot', red: j.red || '' })) });
 /** Sala de espera */
 function sala() {
   const r = red!; enPartida = false; avisados.clear(); if (!demo) { hud.ver(false); menuDemo(); } const url = `${location.origin}${location.pathname}?sala=${r.codigo}${params.has('broker') ? '&broker=' + params.get('broker') : ''}`;
-  const n = el(`<section class="hoja" style="--an:760px"><div class="fila entre"><div><p class="nota">Código de la sala</p><div class="codigo">${r.codigo}</div></div><button class="b" data-l>Copiar enlace</button></div><div class="fila" data-g></div><div data-c></div><div class="fila entre"><button class="b s" data-v>Salir de la sala</button></div></section>`), g = n.querySelector<HTMLElement>('[data-g]')!, l = n.querySelector<HTMLElement>('[data-l]')!;
-  g.innerHTML = r.gente.map(q => `<span class="fila" style="gap:4px;font-weight:700"><i class="bol m" style="--c:${COLORES[q.color][1]}"></i>${txt(q.nombre)}${q.id === r.yo ? ' (vos)' : ''}</span>`).join('') + (r.gente.length > 8 ? '<span class="nota">Juegan los primeros 8; el resto mira y entra en la próxima ronda.</span>' : '');
+  const n = el(`<section class="vent" style="--an:780px"><header><h2>Sala</h2></header><div class="cuerpo"><div class="fila entre"><div><p class="nota">Código de la sala</p><div class="codigo">${r.codigo}</div></div><button class="b" data-l>Copiar enlace</button></div><div class="fila" data-g></div><div data-c></div><div class="fila entre"><button class="b s" data-v>Salir de la sala</button></div></div></section>`), g = n.querySelector<HTMLElement>('[data-g]')!, l = n.querySelector<HTMLElement>('[data-l]')!;
+  g.innerHTML = r.gente.map((q, i) => `<span class="fila" style="gap:8px;font-weight:700">${cara(q.color, i)}${txt(q.nombre)}${q.id === r.yo ? ' (vos)' : ''}</span>`).join('') + (r.gente.length > 8 ? '<span class="nota">Juegan los primeros 8; el resto mira y entra en la próxima ronda.</span>' : '');
   l.onclick = async () => { try { await navigator.clipboard.writeText(url); l.textContent = 'Enlace copiado'; } catch { const i = el<HTMLInputElement>('<input class="codin" style="font-size:.9rem;letter-spacing:0;text-transform:none" readonly>'); i.value = url; l.replaceWith(i); i.select(); } }; n.querySelector<HTMLElement>('[data-v]')!.onclick = inicio;
   if (r.anfitrion) {
-    const mx = 8 - Math.min(8, r.gente.length); estSala.bots = Math.min(estSala.bots, mx); const f = el(`<div class="fila"><b>Bots</b><button class="b s i" aria-label="Menos bots">−</button><span class="shr" style="font-size:1.5rem;min-width:1em;text-align:center"></span><button class="b s i" aria-label="Más bots">+</button></div>`), [me, ma] = f.querySelectorAll('button'), num = f.querySelector('.shr')!, ver = () => { num.textContent = String(estSala.bots); me.disabled = estSala.bots < 1; ma.disabled = estSala.bots >= mx; }; me.onclick = () => { estSala.bots--; ver(); }; ma.onclick = () => { estSala.bots++; ver(); }; ver();
-    n.querySelector('[data-c]')!.append(f, selector(estSala)); const b = el('<button class="b p g">Empezar</button>'); b.onclick = () => empezarRed(estSala); n.lastElementChild!.append(b);
+    const mx = 8 - Math.min(8, r.gente.length); estSala.bots = Math.min(estSala.bots, mx); const f = el(`<div class="fila"><b>Bots</b><button class="b s i" aria-label="Menos bots">−</button><span class="num" style="font-size:1.4rem;font-weight:900;min-width:1em;text-align:center"></span><button class="b s i" aria-label="Más bots">+</button></div>`), [me, ma] = f.querySelectorAll('button'), num = f.querySelector('.num')!, ver = () => { num.textContent = String(estSala.bots); me.disabled = estSala.bots < 1; ma.disabled = estSala.bots >= mx; }; me.onclick = () => { estSala.bots--; ver(); }; ma.onclick = () => { estSala.bots++; ver(); }; ver();
+    n.querySelector('[data-c]')!.append(f, selector(estSala)); const b = el('<button class="b p g">Empezar</button>'); b.onclick = () => empezarRed(estSala); n.querySelector('.cuerpo')!.lastElementChild!.append(b);
   } else n.querySelector('[data-c]')!.append(el('<p class="lema">Esperando a que el anfitrión empiece la partida.</p>')); pantalla(n, true);
 }
 function empezarRed(s: { modo: 'casual' | 'torneo'; cancha: number; cuantas: number }) {
@@ -242,7 +283,7 @@ function empezarRed(s: { modo: 'casual' | 'torneo'; cancha: number; cuantas: num
   enPartida = true; avisados.clear(); for (const q of r.gente) avisados.add(q.id); comenzar({ modo: s.modo, canchas: sortear(s.modo, s.cancha, s.cuantas), jugadores: l, turnos: false }); hud.ver(true); r.enviar(paquete());
 }
 function mensaje(m: Mensaje, de: string) {
-  const r = red!; 
+  const r = red!;
   if (r.anfitrion) {
     if (m.k === 'av' && enPartida) { const a = m.r as AvisoRed; if (p.jug[a.j]?.red !== de) return; r.enviar(m, de); p.recibir(a); } else if (m.k === 'pos' && enPartida) { const l = (m.l as number[][]).filter(q => p.jug[q[0]]?.red === de); r.enviar({ k: 'pos', l }, de); posiciones(l); } else if (m.k === 'voto') recibirVoto(de, Number(m.o) | 0); return;
   }
@@ -265,33 +306,34 @@ function avanzar(dt: number) {
   if (hayModal() && !red && !demo) return;
   if (!demo && p.estado === 'intro' && !esc.cam.enIntro) p.empezar();
   const hum = p.jug.filter(j => j.tipo === 'humano' || j.tipo === 'remoto'), vel = demo ? 1 : !p.cfg.turnos && !red && hum.length && hum.every(j => j.fase === 'listo') && !fijo ? 3.5 : 1; acum += dt * vel;
-  const j = yo(); if (j?.prox.trompo && p.puede(j)) gt += dt * 3.2; else gt = 0;
+  const j = yo(); if (j?.prox.twisted && p.puede(j)) gt += dt * 3.2; else gt = 0;
   if (tecla?.carga) { tecla.f += tecla.sube * dt * .85; if (tecla.f >= 1) { tecla.f = 1; tecla.sube = -1; } else if (tecla.f <= 0) { tecla.f = 0; tecla.sube = 1; } }
   let n = 0; while (acum >= F.DT && n < 260) { if (acum < F.DT * 2) for (const q of p.jug) previos.set(q.i, { ...q.bola.p }); const e = p.estado; p.paso(); acum -= F.DT; n++; if (p.estado !== e) { acum = 0; break; } }
-  if (j && !demo && j.fase === 'apunta' && p.puede(j)) { const s = Math.ceil(j.reloj); if (s <= 10 && s > 0 && s !== ultTic) { ultTic = s; sonar('tictac', .8); } } mandarPosiciones(dt);
+  if (j && !demo && j.fase === 'apunta' && p.puede(j)) { const s = Math.ceil(j.reloj); if (s <= 10 && s > 0 && s !== ultTic) { ultTic = s; sonar('tictac', .8); } } if (coloca && (coloca.j !== j || !p.puede(coloca.j) || !coloca.j.poderes.includes(coloca.id))) terminarColocar(); mandarPosiciones(dt);
 }
 function vista(j: Jugador, dt: number): V3 {
   const b = j.bola.p; if (!p.propio(j)) { const q = remoto.get(j.i); let o = b; if (q && j.fase === 'rueda') { const e = Math.min(.14, (performance.now() - q.t) / 1000); o = { x: q.p.x + q.v.x * e, y: q.p.y + q.v.y * e, z: q.p.z + q.v.z * e }; } const v = vistas.get(j.i); if (!v || Math.hypot(v.x - o.x, v.z - o.z) > 4) { vistas.set(j.i, { ...o }); return o; } const k = Math.min(1, dt * 16); v.x += (o.x - v.x) * k; v.y += (o.y - v.y) * k; v.z += (o.z - v.z) * k; return v; }
   const a = previos.get(j.i), k = acum / F.DT; if (!a || Math.hypot(a.x - b.x, a.z - b.z) > 1 || k >= 1 || k < 0) return b; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
 }
+const EFECTOS: Efecto[] = ['super', 'fun', 'ghost', 'magnet', 'steady', 'chip', 'zany', 'guess', 'sticky', 'twisted', 'toomany', 'reversi'];
 function dibujar(dt: number) {
   const m: Mundo = p.m, j = yo(), act = p.turno || j, vs = new Map(p.jug.map(q => [q.i, vista(q, dt)])), puede = !!j && p.puede(j) && !esc.cam.enIntro;
   if (fijo) { fijo.t -= dt; if (fijo.t <= 0 && !p.cfg.turnos) { fijo = null; if (p.estado === 'juego') seguido = p.jug.find(q => q.fase !== 'listo') ?? null; } }
   if (seguido?.fase === 'listo') seguido = p.jug.find(q => q.fase !== 'listo') ?? seguido; if (espectador() && !seguido) seguido = p.jug.find(q => q.fase !== 'listo') ?? null;
   // foco de la cámara
-  const q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido; let foco: V3 = demo ? { x: (m.caja.x0 + m.caja.x1) / 2, y: m.caja.y0 + .4, z: (m.caja.z0 + m.caja.z1) / 2 } : fijo ? fijo.p : q ? { ...vs.get(q.i)! } : m.hoyos[0]; if (q && !fijo && !demo) foco.y = Math.max(foco.y, q.previa.p.y - 2.2); if (p.estado === 'finHoyo' && !demo) foco = m.hoyos[0]; focoActual = foco; if (demo) esc.cam.yaw += dt * .07;
-  esc.ponerBolas(p.jug.map((b): VistaBola => { const e = b.fase === 'rueda' ? b.tiro : b.prox; return { i: b.i, color: b.color, p: vs.get(b.i)!, v: b.bola.v, visible: b.fase !== 'listo' && (b.salio || b === act || demo), rueda: b.fase === 'rueda', cae: b.fase === 'cae', fantasma: e.fantasma, turbo: e.turbo, chicle: e.chicle, iman: e.iman, mia: puede && b === j && !apunte, burbuja: b.fase === 'apunta' && b.salio && m.aspas.some(a => Math.hypot(a.x - b.bola.p.x, a.z - b.bola.p.z) < a.largo + .4) }; }), dt);
-  // flecha
-  const ap = puede ? apunte ?? tecla : null, f = ap?.f ?? 0; esc.flecha.ocultar(); lienzo.className = puede && !coloca ? 'apunta' : punteros.size ? 'arrastra' : '';
-  if (j && ap && !j.prox.ciegas && (f >= .03 || tecla)) { const base = ap.ang + (j.prox.trompo ? gt : 0), alt = (x: number, z: number) => alturaPiso(m.piso, x, z), t = esc.reloj; (j.prox.triple ? [-.35, .35, 0] : [0]).forEach((o, k) => esc.flecha.poner(k, vs.get(j.i)!, base + o + (j.prox.triple ? Math.sin(t * 21 + k * 2) * .05 : 0), f, alt)); }
-  if (puede && j && j.prox.trompo && !ap && !j.prox.ciegas) esc.flecha.poner(0, vs.get(j.i)!, esc.cam.yawActual + gt, .3, (x, z) => alturaPiso(m.piso, x, z));
-  const cerca = Math.min(9, ...p.jug.filter(b => b.fase !== 'listo').map(b => Math.min(...m.hoyos.map(h => Math.hypot(h.x - b.bola.p.x, h.z - b.bola.p.z))))), hc = m.hoyos.length > 1 ? m.hoyos.reduce((a, b) => Math.hypot(a.x - foco.x, a.z - foco.z) < Math.hypot(b.x - foco.x, b.z - foco.z) ? a : b) : m.hoyos[0];
-  esc.isla.actualizar(dt, esc.reloj, p.en.t + (p.estado === 'juego' ? acum : 0), p.en.moco, p.bloques, cerca); const vb = q ? Math.hypot(q.bola.v.x, q.bola.v.z) : 0; esc.dibujar(dt, foco, vb > 6, hc);
+  const h = m.hoyos[0], q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido; let foco: V3 = demo ? centroCancha() : fijo ? fijo.p : q ? { ...vs.get(q.i)! } : h; if (q && !fijo && !demo) foco.y = Math.max(foco.y, q.previa.p.y - 2.2); if (p.estado === 'finHoyo' && !demo) foco = h; focoActual = foco; if (demo) esc.cam.yaw += dt * .06;
+  const efec = (b: Jugador) => b.fase === 'rueda' && !b.empujado ? b.tiro : b.prox, seVe = (b: Jugador) => b.fase !== 'listo' && (b.salio || b === act || demo) && (conRivales || demo || b === act || b === q);
+  esc.ponerBolas(p.jug.map((b): VistaBola => ({ i: b.i, color: b.color, p: vs.get(b.i)!, v: b.bola.v, w: b.bola.w, r: b.bola.r, propia: p.propio(b), visible: seVe(b), rueda: b.fase === 'rueda' || b.fase === 'cae', cae: b.fase === 'cae', ef: efec(b), repele: b.repele > 0, gas: b.gas > 0, burbuja: b.fase === 'apunta' && b.salio && m.aspas.some(a => Math.hypot(a.x - b.bola.p.x, a.z - b.bola.p.z) < a.largo + .4) })), dt); esc.entorno(p.en, dt); moverPrevia();
+  // puntería: el aro, el anillo y los chevrones se ven siempre que se puede tirar
+  const ap = puede && !coloca ? apunte ?? tecla : null, f = ap?.f ?? 0; lienzo.className = coloca ? 'pone' : apunte || punteros.size ? 'arrastra' : puede ? 'apunta' : '';
+  if (j && puede && !coloca && !j.prox.guess && esc.cam.modo === 1 || j && ap && !j.prox.guess) { const { dirs, jala } = punteria(j!, ap ? ap.ang : esc.cam.yawActual); esc.mira.poner(vs.get(j!.i)!, j!.bola.r, jala, f, !!ap && f >= .03, dirs, esc.altura, esc.reloj, esc.cam.modo === 2 ? 1.7 : 1); } else esc.mira.ocultar();
+  const cerca = Math.min(9, ...p.jug.filter(b => b.fase !== 'listo' && b.salio).map(b => Math.hypot(h.x - b.bola.p.x, h.z - b.bola.p.z))), vb = q ? Math.hypot(q.bola.v.x, q.bola.v.z) : 0;
+  esc.dibujar(dt, foco, vb > 6, p.en.t + (p.estado === 'juego' ? acum : 0), p.bloques, cerca);
   if (!demo) {
-    hud.actualizar(p, j, espectador()); hud.fuerza(ap ? f : null, !!j?.prox.ciegas);
-    if (coloca) hud.pista(coloca.p && coloca.mal ? coloca.mal : 'Tocá la cancha donde querés el bumper', 'cancelar'); else if (ap || p.estado !== 'juego') hud.pista(''); else if (puede && !pref.visto) hud.pista(matchMedia('(hover:none)').matches ? 'Arrastrá hacia atrás desde tu pelota y soltá' : 'Arrastrá hacia atrás desde tu pelota y soltá. Desde otro lado, girás la cámara'); else if (!p.cfg.turnos && (!act || act.fase === 'listo') && !fijo && seguido && seguido.fase !== 'listo') hud.pista(`Mirando a ${txt(seguido.nombre)}`, 'seguir'); else hud.pista('');
-    hud.rotulos(p.estado === 'finHoyo' ? [] : p.jug.filter(b => b !== act && b.salio && b.fase !== 'listo').map(b => ({ i: b.i, nombre: b.nombre, ...esc.aPantalla({ ...vs.get(b.i)!, y: vs.get(b.i)!.y + .42 }) })).filter(b => b.z < 1));
-  }
+    hud.actualizar(p, j, esc.cam.modo); const tactil = matchMedia('(hover:none)').matches;
+    if (coloca) hud.pista(coloca.id === 'steal' ? 'Tocá la pelota de un rival o elegilo en la lista' : coloca.p && coloca.mal ? coloca.mal : coloca.id === 'wind' ? (coloca.fase === 'dir' ? 'Ahora elegí hacia dónde sopla' : tactil ? 'Tocá el lugar y arrastrá hacia donde sopla' : 'Elegí dónde nace el viento') : `Elegí dónde va ${PODERES[coloca.id].nombre}`, 'cancelar'); else if (ap || p.estado !== 'juego') hud.pista(''); else if (puede && j!.prox.guess) hud.pista('Guess Work: tirás a ciegas'); else if (puede && !pref.visto) hud.pista(tactil ? 'Arrastrá hacia atrás desde tu pelota y soltá' : 'Arrastrá hacia atrás desde tu pelota y soltá. Desde otro lado, girás la cámara'); else if (!p.cfg.turnos && (!act || act.fase === 'listo') && !fijo && seguido && seguido.fase !== 'listo') hud.pista(`Mirando a ${txt(seguido.nombre)}`, 'seguir'); else hud.pista('');
+    const roba = coloca?.id === 'steal' ? coloca.j : null; hud.rotulos(p.estado === 'finHoyo' ? [] : p.jug.filter(b => seVe(b) && (b !== act || b.prox.super || b.prox.fun || b.tiro.super && b.fase === 'rueda')).map((b): Rotulo & { z: number } => { const v = vs.get(b.i)!, e = efec(b); return { i: b.i, j: b, fx: EFECTOS.filter(k => e[k]), blanco: !!roba && b !== roba && b.poderes.length > 0, ...esc.aPantalla({ ...v, y: v.y + b.bola.r + .22 }) }; }).filter(b => b.z < 1));
+  } else hud.rotulos([]);
   musica();
 }
 let ult = performance.now();
@@ -299,5 +341,6 @@ function cuadro(t: number) { requestAnimationFrame(cuadro); const ms = t - ult; 
 // en línea la partida sigue aunque la pestaña quede oculta
 let ultO = 0; setInterval(() => { const t = performance.now(); if (document.hidden && red && !demo) avanzar(Math.min(1.5, (t - ultO) / 1000)); ultO = t; }, 250);
 
-if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, yo, tirar, planear, F, nivelSalida, comenzar, hud, get demo() { return demo; }, avanzar } });
-inicio(); if (params.has('sala')) enLinea(); requestAnimationFrame(cuadro);
+if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, get coloca() { return coloca; }, yo, tirar, punteria, planear, suelo, F, nivelSalida, comenzar, hud, usarPoder, get demo() { return demo; }, avanzar } });
+// las banderas y los "?" se dibujan con la fuente del juego: hay que esperarla
+void Promise.race([document.fonts.load('40px Bungee', '?1'), new Promise(ok => setTimeout(ok, 2500))]).catch(() => { }).then(() => { inicio(); if (params.has('sala')) enLinea(); ult = performance.now(); requestAnimationFrame(cuadro); });

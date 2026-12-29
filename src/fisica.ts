@@ -1,32 +1,49 @@
-import { M, Mat, alturaPiso, alturaTerreno, distNav, type Mundo } from './mundo';
+import { M, Mat, distNav, enCaja, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
 import type { Bola, Evento, Mods, Resultado, V3 } from './tipos';
 
-/** Constantes de juego (unidades/segundo) */
+/** Constantes de juego (unidades y segundos) */
 export const F = {
-  G: 22, VMAX: 19, TURBO: 1.45,
-  MU: 2.1, K: .3,                 // fricción del césped: constante + proporcional
-  REBOTE: .74, PIQUE: .42,
-  VCAP: 8.5,                      // hasta esta velocidad el hoyo la atrapa
-  DT: 1 / 120, AVANCE: .09,       // paso fijo y avance máximo por sub-paso (menos de medio radio)
-  T_FRENO: 8, T_MAX: 14, MAX_PORTALES: 6
+  G: 22, VMAX: 20,
+  MU: 1.9, K: .27,                // rodamiento: una parte constante y otra proporcional a la velocidad
+  PATINA: 8.5,                    // roce mientras desliza sin rodar: es lo que la hace girar
+  GIRO0: .55,                     // giro con el que sale del golpe (1 = ya rodando)
+  REBOTE: .74, PIQUE: .44, TANG: .985,
+  VCAP: 6.4,                      // más rápido que esto, el borde del hoyo la puede escupir
+  DT: 1 / 240,                    // paso fijo; además se subdivide si avanza más de medio radio
+  T_FRENO: 9, T_MAX: 16, MAX_PORTALES: 6,
+  R_NEGRO: 3.2, R_TORNADO: 2.3, R_REPELE: 2.6
 };
 
+/** Bumper puesto por un jugador: desaparece al tercer golpe */
+export interface Puesto { id: number; tipo: 'bumper' | 'negro'; p: V3; golpes: number; de: number }
+export interface Torbellino { p: V3; t0: number; fin: number; de: number }
+export interface Rafaga extends Ventilador { fin: number; de: number }
 export interface Entorno {
-  /** reloj del hoyo, mueve las aspas */
+  /** reloj del hoyo: mueve aspas, bloques y tornados */
   t: number;
-  /** bumpers colocados por jugadores */
-  extra: V3[];
-  /** paredes con moco */
-  moco: boolean;
+  puestos: Puesto[]; tornados: Torbellino[]; rafagas: Rafaga[];
+  /** Sticky Walls y Ice Rink */
+  moco: boolean; hielo: boolean;
+  /** pelotas con Unlovaball activo */
+  repelen: { de: number; p: V3 }[];
 }
+export const nuevoEntorno = (t = 0): Entorno => ({ t, puestos: [], tornados: [], rafagas: [], moco: false, hielo: false, repelen: [] });
+export const copiaEntorno = (e: Entorno): Entorno => ({ ...e, puestos: e.puestos.map(p => ({ ...p })), tornados: [...e.tornados], rafagas: [...e.rafagas], repelen: e.repelen.map(r => ({ de: r.de, p: { ...r.p } })) });
 
-export const nuevaBola = (s: V3): Bola => ({ p: { x: s.x, y: s.y + M.RB, z: s.z }, v: { x: 0, y: 0, z: 0 }, t: 0, enPiso: true, portal: -1, saltosPortal: 0, empujes: 0, refX: 0, refZ: 0, refT: 0, espera: 0, mods: {} });
-export const copiaBola = (b: Bola): Bola => ({ ...b, p: { ...b.p }, v: { ...b.v }, mods: { ...b.mods } });
+export const nuevaBola = (s: V3, de = -1): Bola => ({ p: { x: s.x, y: s.y + M.RB, z: s.z }, v: { x: 0, y: 0, z: 0 }, w: { x: 0, y: 0, z: 0 }, r: M.RB, t: 0, enPiso: true, portal: -1, saltosPortal: 0, empujes: 0, pad: -1, refX: 0, refZ: 0, refT: 0, espera: 0, mods: {}, de });
+export const copiaBola = (b: Bola): Bola => ({ ...b, p: { ...b.p }, v: { ...b.v }, w: { ...b.w }, mods: { ...b.mods } });
 
-export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: Mods, turbo = false) {
-  const v = F.VMAX * fuerza * (turbo ? F.TURBO : 1), l = Math.hypot(dx, dz) || 1;
-  b.v.x = dx / l * v; b.v.y = 0; b.v.z = dz / l * v; b.t = 0; b.saltosPortal = 0; b.empujes = 0; b.mods = mods; b.refX = b.p.x; b.refZ = b.p.z; b.refT = 0; b.espera = 0;
+/** Deja la pelota lista para un movimiento nuevo */
+function preparar(b: Bola, mods: Mods) { b.t = 0; b.saltosPortal = 0; b.empujes = 0; b.pad = -1; b.mods = mods; b.refX = b.p.x; b.refZ = b.p.z; b.refT = 0; b.espera = 0; }
+export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: Mods) {
+  const l = Math.hypot(dx, dz) || 1, v = F.VMAX * fuerza * (mods.zany ? 1.1 + Math.random() * .45 : 1); preparar(b, mods); dx /= l; dz /= l;
+  if (mods.chip) { b.v.x = dx * v * .6; b.v.z = dz * v * .6; b.v.y = v * .7 + 1; b.enPiso = false; b.w.x = -dz * v * .5 / b.r; b.w.z = dx * v * .5 / b.r; b.w.y = 0; return; }   // globo con efecto hacia atrás
+  b.v.x = dx * v; b.v.y = 0; b.v.z = dz * v; b.w.x = b.v.z / b.r * F.GIRO0; b.w.y = 0; b.w.z = -b.v.x / b.r * F.GIRO0;
 }
+/** Empujón que no cuenta como golpe */
+export function empujar(b: Bola, x: number, y: number, z: number) { preparar(b, {}); b.v.x = x; b.v.y = y; b.v.z = z; b.w.x = z / b.r; b.w.y = 0; b.w.z = -x / b.r; if (y > 0) b.enPiso = false; }
+/** Cambia el tamaño sin que la pelota quede hundida en el piso */
+export function cambiarRadio(b: Bola, r: number) { b.p.y += r - b.r; b.r = r; }
 
 // punto más cercano de un triángulo (Ericson), resultado en qx/qy/qz
 let qx = 0, qy = 0, qz = 0;
@@ -53,44 +70,79 @@ export function velocidadSalto(p: V3, d: V3, arco: number): V3 {
   const cima = Math.max(p.y, d.y) + arco, vy = Math.sqrt(2 * F.G * (cima - p.y)), t = vy / F.G + Math.sqrt(2 * (cima - d.y) / F.G);
   return { x: (d.x - p.x) / t, y: vy, z: (d.z - p.z) / t };
 }
+/** Un tornado pasea alrededor de donde lo pusieron */
+export const posTornado = (q: Torbellino, t: number) => { const s = t - q.t0; return { x: q.p.x + Math.sin(s * .8) * 1.1, y: q.p.y, z: q.p.z + Math.sin(s * 1.27) * 1.1 }; };
+
+/** Roce en un contacto de normal n: cambia velocidad y giro hasta que el punto de apoyo deja de resbalar */
+function roce(b: Bola, nx: number, ny: number, nz: number, tope: number) {
+  const { v, w, r } = b, vn = v.x * nx + v.y * ny + v.z * nz;
+  // velocidad del punto de contacto, sin la parte normal
+  const ux = v.x - vn * nx - r * (w.y * nz - w.z * ny), uy = v.y - vn * ny - r * (w.z * nx - w.x * nz), uz = v.z - vn * nz - r * (w.x * ny - w.y * nx), u = Math.hypot(ux, uy, uz);
+  if (u < 1e-7) return; const j = Math.min(tope, u * 2 / 7), k = j / u, g = 2.5 * k / r;
+  v.x -= ux * k; v.y -= uy * k; v.z -= uz * k;
+  w.x += (ny * uz - nz * uy) * g; w.y += (nz * ux - nx * uz) * g; w.z += (nx * uy - ny * ux) * g;
+}
+const rodar = (b: Bola, k = 1) => { b.w.x = b.v.z / b.r * k; b.w.y *= .5; b.w.z = -b.v.x / b.r * k; };
 
 type Aviso = (e: Evento) => void;
 const nada: Aviso = () => { };
+let ax = 0, az = 0;
+
+/** Viento, tornados, agujeros negros, imán y rechazo: suma en ax/az */
+function fuerzas(m: Mundo, b: Bola, en: Entorno) {
+  const p = b.p; ax = az = 0; const liviana = b.r < .15 ? 1.7 : b.r > .3 ? .6 : 1;
+  const sopla = (f: Ventilador) => { const dx = p.x - f.x, dz = p.z - f.z, l = dx * f.dx + dz * f.dz; if (l > 0 && l < f.largo && Math.abs(dx * f.dz - dz * f.dx) < f.ancho / 2 && p.y > f.y - .5 && p.y < f.y + 3.5) { const q = f.fuerza * liviana * (1 - .45 * l / f.largo); ax += f.dx * q; az += f.dz * q; } };
+  for (const f of m.ventiladores) sopla(f);
+  for (const f of en.rafagas) if (en.t < f.fin) sopla(f);
+  for (const q of en.puestos) if (q.tipo === 'negro') { const dx = q.p.x - p.x, dz = q.p.z - p.z, d = Math.hypot(dx, dz); if (d < F.R_NEGRO && d > .01 && Math.abs(p.y - q.p.y) < 1.5) { const k = 19 * (1 - d / F.R_NEGRO) + 3; ax += dx / d * k; az += dz / d * k; } }
+  for (const q of en.repelen) if (q.de !== b.de) { const dx = p.x - q.p.x, dz = p.z - q.p.z, d = Math.hypot(dx, dz); if (d < F.R_REPELE && d > .01 && Math.abs(p.y - q.p.y) < 1.5) { const k = 34 * (1 - d / F.R_REPELE); ax += dx / d * k; az += dz / d * k; } }
+  if (b.mods.magnet) for (const h of m.hoyos) { const dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz); if (d < 4 && d > .01 && Math.abs(p.y - h.y) < 1.2) { const v = b.v, q = 30 * (1 - d / 6), lat = (v.x * dz - v.z * dx) / d, fr = Math.min(1, F.DT * 7); v.x -= dz / d * lat * fr; v.z += dx / d * lat * fr; ax += dx / d * q; az += dz / d * q; } }
+  if (b.t > F.T_FRENO) { const q = Math.max(0, 1 - (b.t - F.T_FRENO) * .5); ax *= q; az *= q; }
+}
 
 /** Avanza una pelota un paso fijo. No conoce turnos, gráficos ni sonido. */
 export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resultado {
-  const p = b.p, v = b.v, RB = M.RB; b.t += F.DT; if (b.espera > 0) b.espera -= F.DT;
-  // --- fuerzas ---
-  let ax = 0, az = 0;
-  for (const f of m.ventiladores) {
-    const dx = p.x - f.x, dz = p.z - f.z, l = dx * f.dx + dz * f.dz;
-    if (l > 0 && l < f.largo && Math.abs(dx * f.dz - dz * f.dx) < f.ancho / 2 && p.y > f.y - .5 && p.y < f.y + 3) { const q = f.fuerza * (1 - .45 * l / f.largo); ax += f.dx * q; az += f.dz * q; }
+  if (b.mods.ghost) return pasoFantasma(m, b, en);
+  const p = b.p, v = b.v, R0 = b.r, mods = b.mods; b.t += F.DT; if (b.espera > 0) b.espera -= F.DT;
+  fuerzas(m, b, en); const fx = ax, fz = az;
+  v.x += fx * F.DT; v.z += fz * F.DT; v.y -= F.G * F.DT;
+
+  // --- tornados: arrastran en espiral y en el centro la revolean ---
+  if (b.espera <= 0) for (const q of en.tornados) {
+    if (q.de === b.de || en.t > q.fin) continue; const c = posTornado(q, en.t), dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > F.R_TORNADO || p.y - c.y > 4 || p.y < c.y - .6) continue;
+    if (d < .85) { const a = en.t * 7 + b.de; v.x = Math.cos(a) * 7.5; v.z = Math.sin(a) * 7.5; v.y = 7; b.enPiso = false; b.espera = 1.1; aviso({ tipo: 'tornado', p: { ...p } }); }
+    else { const k = (1 - d / F.R_TORNADO) * F.DT; v.x += (-dz / d * 34 - dx / d * 24) * k; v.z += (dx / d * 34 - dz / d * 24) * k; }
   }
-  if (b.mods.iman) for (const h of m.hoyos) { const dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz); if (d < 3.6 && d > .01 && Math.abs(p.y - h.y) < 1) { const q = 13 * (1 - d / 5); ax += dx / d * q; az += dz / d * q; } }
-  if (b.t > F.T_FRENO) { const q = Math.max(0, 1 - (b.t - F.T_FRENO) * .5); ax *= q; az *= q; }
-  v.x += ax * F.DT; v.z += az * F.DT; v.y -= F.G * F.DT;
-  let sp = Math.hypot(v.x, v.y, v.z);
-  if (b.enPiso && sp > 0) {
-    let mu = F.MU * (b.mods.chicle ? 3 : 1); if (b.t > F.T_FRENO) mu += (b.t - F.T_FRENO) * 4;
-    const h = Math.hypot(v.x, v.z), n = Math.max(0, h - (mu + F.K * h) * F.DT); if (h > 0) { v.x *= n / h; v.z *= n / h; }
+
+  // --- roce con el piso: primero patina, después rueda y frena de a poco ---
+  if (b.enPiso) {
+    roce(b, 0, 1, 0, F.PATINA * (en.hielo ? .16 : 1) * F.DT);
+    let mu = F.MU * (mods.sticky ? 1.5 : mods.zany ? .65 : 1) * (en.hielo ? .24 : 1), k = F.K * (en.hielo ? .45 : 1); if (b.r < .15) { mu *= 1.35; k *= 1.5; } if (b.t > F.T_FRENO) mu += (b.t - F.T_FRENO) * 4;
+    const h = Math.hypot(v.x, v.z), n = Math.max(0, h - (mu + k * h) * F.DT); if (h > 0) { const q = n / h; v.x *= q; v.z *= q; b.w.x *= q; b.w.z *= q; } b.w.y *= 1 - F.DT * 3;
+    // --- aceleradores ---
+    let pad = -1;
+    if (b.t < F.T_FRENO) for (let i = 0; i < m.impulsos.length; i++) {
+      const c = m.impulsos[i], dx = p.x - c.x, dz = p.z - c.z, l = dx * c.dx + dz * c.dz, w = dx * c.dz - dz * c.dx; if (Math.abs(l) > c.largo / 2 || Math.abs(w) > c.ancho / 2 || Math.abs(p.y - c.y - R0) > .6) continue;
+      pad = i; const s = v.x * c.dx + v.z * c.dz; if (s < 15.5) { const q = Math.min(15.5 - s, 105 * F.DT); v.x += c.dx * q; v.z += c.dz * q; rodar(b); } if (b.pad !== i) aviso({ tipo: 'impulso', p: { x: c.x, y: c.y, z: c.z }, i }); break;
+    }
+    b.pad = pad;
   }
-  sp = Math.hypot(v.x, v.y, v.z);
-  const n = Math.max(1, Math.ceil(sp * F.DT / F.AVANCE)), h = F.DT / n;
+  const sp = Math.hypot(v.x, v.y, v.z), n = Math.max(1, Math.ceil(sp * F.DT / (R0 * .45))), h = F.DT / n;
   let piso = false, pend = 1;
   for (let k = 0; k < n; k++) {
-    p.x += v.x * h; p.y += v.y * h; p.z += v.z * h;
+    p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; const r = b.r;
 
-    // --- hoyo: borde, pared interna y ayuda para que entre ---
+    // --- hoyo: sin piso debajo cae; el borde la frena, la desvía o la escupe ---
     let copa = -1;
     for (let i = 0; i < m.hoyos.length; i++) {
       const c = m.hoyos[i], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), dy = p.y - c.y;
       if (d >= M.RH || dy > 1 || dy < -M.PROF) continue;
-      copa = i; const s = Math.hypot(v.x, v.z);
+      copa = i; const s = Math.hypot(v.x, v.z), vc = mods.magnet ? 30 : F.VCAP;
       if (dy < -.02) return 'hoyo';
-      if (dy < RB + .06 && s < F.VCAP) { v.y -= 60 * h; const q = 1 - 9 * h; v.x = v.x * q - dx * 40 * h; v.z = v.z * q - dz * 40 * h; }
+      if (dy < r + .06 && s < vc) { const f = mods.magnet ? 1 : 1 - Math.pow(s / vc, 4); v.y -= 62 * f * h; const q = 1 - 9 * f * h; v.x = v.x * q - dx * 42 * f * h; v.z = v.z * q - dz * 42 * f * h; if (mods.magnet && s > 5) { v.x *= .97; v.z *= .97; } }
       const hd = M.RH - d, dist = Math.hypot(hd, dy);
-      if (dist < RB && d > 1e-6) {
-        const nx = -dx / d * hd / dist, nz = -dz / d * hd / dist, ny = dy / dist, vn = v.x * nx + v.y * ny + v.z * nz, e = RB - dist;
+      if (dist < r && d > 1e-6) {
+        const nx = -dx / d * hd / dist, nz = -dz / d * hd / dist, ny = dy / dist, vn = v.x * nx + v.y * ny + v.z * nz, e = r - dist;
         p.x += nx * e; p.y += ny * e; p.z += nz * e;
         if (vn < 0) { v.x -= 1.25 * vn * nx; v.y -= 1.25 * vn * ny; v.z -= 1.25 * vn * nz; if (v.y > 2.4) v.y = 2.4;   // salta un poco, sin llegar a pasar las paredes
           if (vn < -2) aviso({ tipo: 'labio', p: { ...p } }); }
@@ -102,77 +154,86 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
     if (ci >= 0 && cj >= 0 && ci < m.nx && cj < m.nz) {
       const lista = m.celdas[cj * m.nx + ci];
       for (let it = 0; it < 4; it++) {
-        let peor = RB * RB, bx = 0, by = 0, bz = 0, bm = -1;
+        let peor = r * r, bx = 0, by = 0, bz = 0, bm = -1;
         for (let q = 0; q < lista.length; q++) {
-          const i = lista[q], mt = m.mat[i];
-          if (mt === Mat.MURO && b.mods.fantasma) continue;
-          cercanoTri(m.tri, i * 9, p.x, p.y, p.z);
+          const i = lista[q], mt = m.mat[i]; cercanoTri(m.tri, i * 9, p.x, p.y, p.z);
           const dx = p.x - qx, dy = p.y - qy, dz = p.z - qz, d = dx * dx + dy * dy + dz * dz;
           if (d >= peor) continue;
           if (mt === Mat.PISO && copa >= 0 && Math.hypot(qx - m.hoyos[copa].x, qz - m.hoyos[copa].z) < M.RH) continue;
           peor = d; bx = qx; by = qy; bz = qz; bm = mt;
         }
         if (bm < 0 || peor < 1e-12) break;
-        const d = Math.sqrt(peor), nx = (p.x - bx) / d, ny = (p.y - by) / d, nz = (p.z - bz) / d, e = RB - d;
+        const d = Math.sqrt(peor), nx = (p.x - bx) / d, ny = (p.y - by) / d, nz = (p.z - bz) / d, e = r - d;
         p.x += nx * e; p.y += ny * e; p.z += nz * e;
         const vn = v.x * nx + v.y * ny + v.z * nz;
         if (bm === Mat.PISO && ny > .4) {
           piso = true; pend = Math.min(pend, ny);
           if (vn < 0) {
             const s = Math.hypot(v.x, v.y, v.z);
-            if (-vn > 1.6 && -vn / s > .42) {         // caída: pica
-              const el = b.mods.chicle ? 0 : F.PIQUE; v.x -= (1 + el) * vn * nx; v.y -= (1 + el) * vn * ny; v.z -= (1 + el) * vn * nz;
-              if (b.mods.chicle) v.x = v.y = v.z = 0;
-              aviso({ tipo: 'pique', p: { x: bx, y: by, z: bz }, fuerza: -vn });
+            if (-vn > 1.6 && -vn / s > .42) {         // caída: pica y el roce le cambia el giro
+              if (b.pad === -2) { b.pad = -1; v.x *= .6; v.z *= .6; b.w.x *= .6; b.w.z *= .6; }   // al aterrizar de un trampolín pierde envión, para no pasarse
+              if (mods.sticky) { v.x = v.y = v.z = 0; aviso({ tipo: 'pegote', p: { x: bx, y: by, z: bz }, pared: false }); }
+              else { const el = mods.zany ? .82 : F.PIQUE; roce(b, nx, ny, nz, .32 * (1 + el) * -vn); const vm = v.x * nx + v.y * ny + v.z * nz; v.x -= vm * nx + vn * el * nx; v.y -= vm * ny + vn * el * ny; v.z -= vm * nz + vn * el * nz; aviso({ tipo: 'pique', p: { x: bx, y: by, z: bz }, fuerza: -vn }); }
             } else {                                  // rueda: acompaña la pendiente sin perder velocidad
               v.x -= vn * nx; v.y -= vn * ny; v.z -= vn * nz;
-              const s2 = Math.hypot(v.x, v.y, v.z); if (s > 2.5 && s2 > 0) { const q = Math.min(1.08, s / s2) * .998; v.x *= q; v.y *= q; v.z *= q; }
+              if (vn < -.3 && s > 2.5) { const s2 = Math.hypot(v.x, v.y, v.z); if (s2 > 0) { const q = Math.min(1.08, s / s2); v.x *= q; v.y *= q; v.z *= q; } }
             }
           }
         } else if (vn < 0) {
-          if (b.mods.chicle) { v.x = v.y = v.z = 0; aviso({ tipo: 'moco', p: { x: bx, y: by, z: bz } }); }
+          if (mods.sticky) { v.x = v.y = v.z = 0; aviso({ tipo: 'pegote', p: { x: bx, y: by, z: bz }, pared: false }); }
+          else if (en.moco && ny < .5) { v.x = (v.x - vn * nx) * .12 - vn * .05 * nx; v.y = 0; v.z = (v.z - vn * nz) * .12 - vn * .05 * nz; if (vn < -.5) aviso({ tipo: 'pegote', p: { x: bx, y: by, z: bz }, pared: true }); rodar(b); }
           else {
-            const g = en.moco && ny < .5, el = g ? .05 : F.REBOTE, tg = g ? .12 : .985;
-            v.x = (v.x - vn * nx) * tg - vn * el * nx; v.y = (v.y - vn * ny) * tg - vn * el * ny; v.z = (v.z - vn * nz) * tg - vn * el * nz;
-            if (vn < -.5) aviso(g ? { tipo: 'moco', p: { x: bx, y: by, z: bz } } : { tipo: 'rebote', p: { x: bx, y: by, z: bz }, fuerza: -vn });
+            let el = F.REBOTE; if (mods.zany) el = b.t < 6 ? .9 + Math.random() * .35 : .5;
+            v.x = (v.x - vn * nx) * F.TANG - vn * el * nx; v.y = (v.y - vn * ny) * F.TANG - vn * el * ny; v.z = (v.z - vn * nz) * F.TANG - vn * el * nz;
+            if (mods.zany && vn < -1) { const a = (Math.random() - .5) * .9, c = Math.cos(a), s = Math.sin(a), x = v.x; v.x = x * c - v.z * s; v.z = x * s + v.z * c; }
+            const q = Math.hypot(v.x, v.z); if (q > 24) { v.x *= 24 / q; v.z *= 24 / q; }
+            if (ny < .5) rodar(b, .92); if (vn < -.5) aviso({ tipo: 'rebote', p: { x: bx, y: by, z: bz }, fuerza: -vn });
           }
-          if (ny > .5) { const s = alturaPiso(m.piso, p.x + .5, p.z), u = Number.isNaN(s) ? -1 : 1; v.x += u * 1.2; }  // no se queda arriba de una pared
+          if (ny > .5) { const s = suelo(m, p.x + .5, p.z), u = s !== s ? -1 : 1; v.x += u * 1.2; }  // no se queda arriba de una pared
         }
       }
     }
 
-    // --- bumpers ---
-    if (!b.mods.fantasma) for (let g = 0; g < 2; g++) {
-      const l = g ? en.extra : m.bumpers;
-      for (let i = 0; i < l.length; i++) {
-        const c = l[i], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), R = M.R_BUMPER + RB;
-        if (d >= R || d < 1e-6 || p.y - c.y > M.ALTO_BUMPER + RB || p.y < c.y - .2) continue;
-        const nx = dx / d, nz = dz / d; p.x = c.x + nx * R; p.z = c.z + nz * R;
-        const vn = v.x * nx + v.z * nz;
-        if (vn < 0) { const sale = b.mods.chicle ? 0 : Math.max(-vn * .95, 8.5 * Math.pow(.84, b.empujes)); v.x += (sale - vn) * nx; v.z += (sale - vn) * nz; if (b.mods.chicle) v.x = v.z = 0; b.empujes++; aviso({ tipo: 'bumper', p: { x: c.x + nx * M.R_BUMPER, y: p.y, z: c.z + nz * M.R_BUMPER }, i: g ? i + m.bumpers.length : i }); }
-      }
-    }
+    // --- bumpers de la cancha y los puestos por jugadores ---
+    const choca = (cx: number, cy: number, cz: number, ev: (p: V3) => Evento) => {
+      const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), R = M.R_BUMPER + r; if (d >= R || d < 1e-6 || p.y - cy > M.ALTO_BUMPER + r || p.y < cy - .2) return;
+      const nx = dx / d, nz = dz / d; p.x = cx + nx * R; p.z = cz + nz * R; const vn = v.x * nx + v.z * nz; if (vn >= 0) return;
+      if (mods.sticky) { v.x = v.y = v.z = 0; aviso({ tipo: 'pegote', p: { ...p }, pared: false }); return; }
+      const sale = Math.max(-vn * .95, 9 * Math.pow(.84, b.empujes)); v.x += (sale - vn) * nx; v.z += (sale - vn) * nz; rodar(b); b.empujes++; aviso(ev({ x: cx + nx * M.R_BUMPER, y: p.y, z: cz + nz * M.R_BUMPER }));
+    };
+    for (let i = 0; i < m.bumpers.length; i++) { const c = m.bumpers[i]; choca(c.x, c.y, c.z, q => ({ tipo: 'bumper', p: q, i })); }
+    for (let i = en.puestos.length - 1; i >= 0; i--) { const c = en.puestos[i]; if (c) choca(c.p.x, c.p.y, c.p.z, q => ({ tipo: 'puesto', p: q, id: c.id })); }
 
     // --- aspas: cápsulas que giran con el reloj del hoyo ---
-    if (!b.mods.fantasma) for (const a of m.aspas) {
-      const dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz); if (d > a.largo + 1 || Math.abs(p.y - a.y - M.ALTO_ASPA) > .5) continue;
-      let R = M.R_EJE + RB;
-      if (d < R && d > 1e-6) { const nx = dx / d, nz = dz / d, vn = v.x * nx + v.z * nz; p.x = a.x + nx * R; p.z = a.z + nz * R; if (vn < 0) { v.x -= 1.7 * vn * nx; v.z -= 1.7 * vn * nz; aviso({ tipo: 'rebote', p: { ...p }, fuerza: -vn }); } }
-      R = M.R_ASPA + RB;
+    const ta = en.t + (k + 1) * h;
+    for (const a of m.aspas) {
+      const dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz); if (d > a.largo + 1 || Math.abs(p.y - a.y - M.ALTO_ASPA) > .55) continue;
+      let R = M.R_EJE + r;
+      if (d < R && d > 1e-6) { const nx = dx / d, nz = dz / d, vn = v.x * nx + v.z * nz; p.x = a.x + nx * R; p.z = a.z + nz * R; if (vn < 0) { v.x -= 1.7 * vn * nx; v.z -= 1.7 * vn * nz; rodar(b); aviso({ tipo: 'rebote', p: { ...p }, fuerza: -vn }); } }
+      R = M.R_ASPA + r;
       for (let i = 0; i < a.n; i++) {
-        const an = a.fase + a.w * (en.t + b_dt(k, h)) + i * Math.PI * 2 / a.n, ux = Math.cos(an), uz = -Math.sin(an), s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));
+        const an = a.fase + a.w * ta + i * Math.PI * 2 / a.n, ux = Math.cos(an), uz = -Math.sin(an), s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));
         const ex = p.x - a.x - ux * s, ez = p.z - a.z - uz * s, dd = Math.hypot(ex, ez); if (dd >= R || dd < 1e-6) continue;
         const nx = ex / dd, nz = ez / dd; p.x += nx * (R - dd); p.z += nz * (R - dd);
         // velocidad del punto de contacto: giro antihorario visto desde arriba
         const sx = -Math.sin(an) * a.w * s, sz = -Math.cos(an) * a.w * s, vn = (v.x - sx) * nx + (v.z - sz) * nz;
-        if (vn < 0) { const q = b.mods.chicle ? 1 : 1.55; v.x -= q * vn * nx; v.z -= q * vn * nz; if (vn < -.8) aviso({ tipo: 'aspa', p: { ...p }, fuerza: -vn }); }
+        if (vn < 0) { const q = mods.sticky ? 1 : 1.6; v.x -= q * vn * nx; v.z -= q * vn * nz; rodar(b); if (vn < -.8) aviso({ tipo: 'aspa', p: { ...p }, fuerza: -vn }); }
       }
+    }
+
+    // --- bloques que se deslizan ---
+    for (const c of m.moviles) {
+      if (p.y - c.y > c.h + r || p.y < c.y - .3) continue; const q = posMovil(c, ta), dx = p.x - q.x, dz = p.z - q.z; if (Math.hypot(dx, dz) > Math.hypot(c.w, c.d) / 2 + r) continue;
+      const co = Math.cos(c.ang), si = Math.sin(c.ang), u = dx * co - dz * si, w = -dx * si - dz * co, cu = Math.max(-c.w / 2, Math.min(c.w / 2, u)), cw = Math.max(-c.d / 2, Math.min(c.d / 2, w)); let nu = u - cu, nw = w - cw, d = Math.hypot(nu, nw), e = r - d; if (d >= r) continue;
+      if (d < 1e-6) { const a = c.w / 2 - Math.abs(u), f = c.d / 2 - Math.abs(w); nu = a < f ? Math.sign(u) || 1 : 0; nw = a < f ? 0 : Math.sign(w) || 1; d = 1; e = r + Math.min(a, f); }
+      nu /= d; nw /= d; const nx = nu * co - nw * si, nz = -nu * si - nw * co; p.x += nx * e; p.z += nz * e;
+      const vn = (v.x - q.vx) * nx + (v.z - q.vz) * nz; if (vn < 0) { const g = mods.sticky ? 1 : 1.66; v.x -= g * vn * nx; v.z -= g * vn * nz; rodar(b); if (vn < -.8) aviso({ tipo: 'aspa', p: { ...p }, fuerza: -vn }); }
     }
 
     // --- trampolines ---
     if (piso && b.espera <= 0) for (let i = 0; i < m.trampolines.length; i++) {
-      const c = m.trampolines[i]; if (Math.hypot(p.x - c.x, p.z - c.z) > M.R_TRAMPOLIN || Math.abs(p.y - c.y - RB) > .3) continue;
-      const w = velocidadSalto(p, { x: c.destino.x, y: c.destino.y + RB, z: c.destino.z }, c.arco); v.x = w.x; v.y = w.y; v.z = w.z; piso = false; b.espera = .35;
+      const c = m.trampolines[i]; if (Math.hypot(p.x - c.x, p.z - c.z) > M.R_TRAMPOLIN || Math.abs(p.y - c.y - r) > .3) continue;
+      const w = velocidadSalto(p, { x: c.destino.x, y: c.destino.y + r, z: c.destino.z }, c.arco); v.x = w.x; v.y = w.y; v.z = w.z; rodar(b, .6); piso = false; b.espera = .35; b.pad = -2;
       aviso({ tipo: 'trampolin', p: { x: c.x, y: c.y, z: c.z }, i }); break;
     }
 
@@ -180,44 +241,65 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
     if (b.portal >= 0) { const c = m.portales[b.portal]; if (Math.hypot(p.x - c.x, p.z - c.z) > M.R_PORTAL + .25) b.portal = -1; }
     if (b.saltosPortal < F.MAX_PORTALES) for (let i = 0; i < m.portales.length; i++) {
       const c = m.portales[i]; if (i === b.portal || Math.hypot(p.x - c.x, p.z - c.z) > M.R_PORTAL - .08 || Math.abs(p.y - c.y) > 1.2) continue;
-      const o = m.portales[c.par], s = Math.max(2.6, Math.hypot(v.x, v.z)); p.x = o.x; p.y = o.y + RB; p.z = o.z; v.x = o.dx * s; v.y = 0; v.z = o.dz * s;
+      const o = m.portales[c.par], s = Math.max(2.8, Math.hypot(v.x, v.z)); p.x = o.x; p.y = o.y + r; p.z = o.z; v.x = o.dx * s; v.y = 0; v.z = o.dz * s; rodar(b);
       b.portal = c.par; b.saltosPortal++; b.refX = p.x; b.refZ = p.z; aviso({ tipo: 'portal', de: i, a: c.par }); break;
     }
   }
   b.enPiso = piso;
 
-  // --- salidas de la cancha ---
-  if (p.y < m.caja.y0 - 7) return 'caida';
-  if (!piso && p.y < m.caja.y1 + 3) { const y = alturaTerreno(m.terreno, p.x, p.z); if (y === y && p.y - RB < y) { const f = alturaPiso(m.piso, p.x, p.z); if (f !== f || p.y < f - .6) return 'caida'; } }
+  if (p.y < m.caja.y0 - 6) return 'caida';
   // --- detenerse: por velocidad, o porque no avanza (viento contra una pared, rincones) ---
-  const s = Math.hypot(v.x, v.y, v.z);
-  if (piso && s < .16 && pend > .995 && ax * ax + az * az < (F.MU * F.MU)) return detener(b);
-  if (b.mods.chicle && s < .3 && b.t > .1) return detener(b);
+  const s = Math.hypot(v.x, v.y, v.z), tope = F.MU * (en.hielo ? .24 : 1);
+  if (piso && s < .11 && pend > .995 && fx * fx + fz * fz < tope * tope) return detener(b);
+  if (mods.sticky && s < .3 && b.t > .1) return detener(b);
   b.refT += F.DT;
-  if (b.refT > .7) { if (piso && Math.hypot(p.x - b.refX, p.z - b.refZ) < .22) return detener(b); b.refT = 0; b.refX = p.x; b.refZ = p.z; }
+  if (b.refT > .8) { if (piso && Math.hypot(p.x - b.refX, p.z - b.refZ) < .2) return detener(b); b.refT = 0; b.refX = p.x; b.refZ = p.z; }
   if (b.t > F.T_MAX) return piso ? detener(b) : 'caida';
   return 'rueda';
 }
-const b_dt = (k: number, h: number) => (k + 1) * h;
-function detener(b: Bola): Resultado { b.v.x = b.v.y = b.v.z = 0; return 'quieta'; }
 
-/** Si la pelota quedó pegada en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano */
-export function acomodar(m: Mundo, b: Bola): boolean {
-  const y = alturaPiso(m.piso, b.p.x, b.p.z, b.p.y + .05), n = m.nav;
-  const ok = !Number.isNaN(y) && b.p.y - y < M.RB + .1 && distNav(n, b.p.x, b.p.z) < Infinity && !m.cajas.some(c => { const dx = b.p.x - c.x, dz = b.p.z - c.z; return Math.abs(dx * Math.cos(c.ang) - dz * Math.sin(c.ang)) < c.w / 2 + M.RB - .03 && Math.abs(dx * Math.sin(c.ang) + dz * Math.cos(c.ang)) < c.d / 2 + M.RB - .03 && b.p.y < c.y + c.h; });
-  if (ok) return false;
-  let d = Infinity, x = m.salida.x, z = m.salida.z;
+/** Ghost Ball: pasa por paredes y obstáculos y flota sobre los huecos. Si frena en el vacío, cae. */
+function pasoFantasma(m: Mundo, b: Bola, en: Entorno): Resultado {
+  const p = b.p, v = b.v; b.t += F.DT; if (b.mods.magnet) { fuerzas(m, b, { ...en, puestos: [], tornados: [], rafagas: [], repelen: [] }); v.x += ax * F.DT; v.z += az * F.DT; }
+  const s = Math.hypot(v.x, v.z), n = Math.max(0, s - (F.MU + F.K * s) * F.DT); if (s > 0) { v.x *= n / s; v.z *= n / s; } rodar(b);
+  p.x += v.x * F.DT; p.z += v.z * F.DT; const y = suelo(m, p.x, p.z);
+  if (y === y) { const q = y + b.r - p.y, k = 9 * F.DT; p.y += Math.max(-k, Math.min(k, q)); }
+  v.y = 0; b.enPiso = y === y;
+  if (m.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < M.RH && Math.abs(p.y - h.y - b.r) < .2) && (s < F.VCAP || b.mods.magnet)) b.mods = { ...b.mods, ghost: false };
+  if (n < .11 || b.t > F.T_MAX) { if (y === y && Math.abs(p.y - y - b.r) < .3) return detener(b); if (y !== y) b.mods = { ...b.mods, ghost: false }; }
+  return 'rueda';
+}
+function detener(b: Bola): Resultado { b.v.x = b.v.y = b.v.z = b.w.x = b.w.y = b.w.z = 0; return 'quieta'; }
+
+/** Punto libre del recorrido más cercano a (x, z) */
+export function lugarLibre(m: Mundo, x: number, z: number): V3 {
+  const n = m.nav; let d = Infinity, bx = m.salida.x, bz = m.salida.z;
   for (let i = 0; i < n.d.length; i++) {
-    if (n.d[i] === Infinity) continue; const px = n.x0 + i % n.nx * n.paso, pz = n.z0 + (i / n.nx | 0) * n.paso, q = Math.hypot(px - b.p.x, pz - b.p.z);
-    if (q < d && !m.trampolines.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_TRAMPOLIN + .1) && !m.portales.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_PORTAL + .1)) { d = q; x = px; z = pz; }
+    if (n.d[i] === Infinity) continue; const px = n.x0 + i % n.nx * n.paso, pz = n.z0 + (i / n.nx | 0) * n.paso, q = Math.hypot(px - x, pz - z);
+    if (q < d && !m.trampolines.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_TRAMPOLIN + .1) && !m.portales.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_PORTAL + .1)) { d = q; bx = px; bz = pz; }
   }
-  b.p.x = x; b.p.z = z; b.p.y = alturaPiso(m.piso, x, z) + M.RB; b.portal = -1; return true;
+  return { x: bx, y: suelo(m, bx, bz), z: bz };
+}
+/** Si la pelota quedó en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano */
+export function acomodar(m: Mundo, b: Bola): boolean {
+  const y = suelo(m, b.p.x, b.p.z, b.p.y + .05);
+  const ok = y === y && b.p.y - y < b.r + .1 && distNav(m.nav, b.p.x, b.p.z) < Infinity && !m.cajas.some(c => { const [u, w] = enCaja(c, b.p.x, b.p.z); return Math.abs(u) < c.w / 2 + M.RB - .03 && Math.abs(w) < c.d / 2 + M.RB - .03 && b.p.y < c.y + c.h; });
+  if (ok) return false; const q = lugarLibre(m, b.p.x, b.p.z); b.p.x = q.x; b.p.z = q.z; b.p.y = q.y + b.r; b.portal = -1; return true;
 }
 
 /** Tiro completo sobre una copia (lo usan los bots y las pruebas) */
-export function simular(m: Mundo, b0: Bola, dx: number, dz: number, fuerza: number, mods: Mods, en: Entorno, turbo = false): { b: Bola; fin: Resultado; aviso: number } {
-  const b = copiaBola(b0), e = { ...en }; golpear(b, dx, dz, fuerza, mods, turbo); let r: Resultado, k = 0;
-  do { r = paso(m, b, e); e.t += F.DT; k++; } while (r === 'rueda' && k < 2400);
-  if (r === 'quieta') acomodar(m, b);
-  return { b, fin: r, aviso: k };
+export function simular(m: Mundo, b0: Bola, dx: number, dz: number, fuerza: number, mods: Mods, en: Entorno): { b: Bola; fin: Resultado } {
+  const b = copiaBola(b0), e = { ...en }; golpear(b, dx, dz, fuerza, { ...mods }); let r: Resultado, k = 0;
+  do { r = paso(m, b, e); e.t += F.DT; k++; } while (r === 'rueda' && k < 5200);
+  if (r === 'quieta') { b.mods = {}; acomodar(m, b); }
+  return { b, fin: r };
+}
+
+/** Saca a una pelota quieta de adentro de paredes y pisos (al crecer con Super Size) */
+export function despegar(m: Mundo, b: Bola) {
+  const p = b.p; for (let it = 0; it < 12; it++) {
+    const i = Math.floor(p.x - m.cx), j = Math.floor(p.z - m.cz); if (i < 0 || j < 0 || i >= m.nx || j >= m.nz) return; let peor = b.r * b.r - 1e-6, x = 0, y = 0, z = 0, hay = false;
+    for (const k of m.celdas[j * m.nx + i]) { cercanoTri(m.tri, k * 9, p.x, p.y, p.z); const d = (p.x - qx) ** 2 + (p.y - qy) ** 2 + (p.z - qz) ** 2; if (d < peor && d > 1e-10) { peor = d; x = qx; y = qy; z = qz; hay = true; } }
+    if (!hay) return; const d = Math.sqrt(peor), e = (b.r - d) / d; p.x += (p.x - x) * e; p.y += (p.y - y) * e; p.z += (p.z - z) * e;
+  }
 }
