@@ -18,7 +18,6 @@ C.fog_pars_fragment = `#ifdef USE_FOG
 #endif`;
 C.fog_fragment = `#ifdef USE_FOG
   float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );
-  if ( DIBUJO ) fogAlto = floor( fogAlto * 7. + .5 ) / 7.;
   gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( DIBUJO ? fogNear - 1000. : fogNear, fogFar, vFogDepth ) * .92 ) );
 #endif`;
 
@@ -28,7 +27,7 @@ export const SENAL = 1000;
 C.opaque_fragment = `#if defined( USE_FOG ) && defined( STANDARD )
   if ( DIBUJO ) {
     vec3 luzT = totalDiffuse / max( vec3( .02 ), diffuseColor.rgb ); float luz = dot( luzT, vec3( .3333 ) ), an = fwidth( luz ) * .7 + .006;
-    vec3 tono = mix( mix( vec3( .6, .56, .76 ), vec3( .83, .81, .9 ), smoothstep( .4 - an, .4 + an, luz ) ), vec3( 1. ), smoothstep( .72 - an, .72 + an, luz ) );
+    vec3 tono = mix( mix( vec3( .68, .65, .8 ), vec3( .85, .83, .91 ), smoothstep( .4 - an, .4 + an, luz ) ), vec3( 1. ), smoothstep( .72 - an, .72 + an, luz ) );
     float bri = dot( reflectedLight.directSpecular, vec3( .3333 ) );
     outgoingLight = diffuseColor.rgb * tono + totalEmissiveRadiance * .25 + vec3( .9 ) * smoothstep( .5, .56, bri ) * step( roughnessFactor, .33 );
   }
@@ -62,7 +61,7 @@ export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters):
         if ( distance( vPos.xz, vAux.yz ) < ${M.RH.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
         vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
         float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
-        if ( DIBUJO ) diffuseColor.rgb *= 1. - smoothstep( .478 - w * .1, .49, max( f4.x, f4.y ) ) * .1 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano con baldosas grandes apenas marcadas
+        if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas
         else diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca + ( a2 - .5 ) * .05 - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05;
         float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) {
           vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }

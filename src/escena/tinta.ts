@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 
 /* ------------------------------------------------------------------
-   Contorno de dibujito. Mira la profundidad de lo ya dibujado y pinta de
-   negro donde la superficie se corta o se quiebra, así que sirve para
-   todo lo que haya en escena: torres, pelotas, mecanismos y público.
+   Contorno de dibujito. Mira la profundidad de lo ya dibujado: la silueta
+   de las cosas lleva línea negra, que de lejos se aclara y toma el color
+   de lo que rodea, y las aristas apenas un tono más oscuro. Los detalles
+   chicos no llevan línea: con todo delineado la vista se cansa.
    ------------------------------------------------------------------ */
 const N = 12, PUNTOS = Array.from({ length: N }, (_, i) => { const a = i * 2.399963, r = Math.sqrt((i + .7) / N); return `vec2( ${(Math.cos(a) * r).toFixed(4)}, ${(Math.sin(a) * r).toFixed(4)} )`; });
 
@@ -17,18 +18,23 @@ export class Tinta extends Pass {
       vec3 en( vec2 u ){ float d = texture2D( tProf, u ).x; vec4 p = inv * vec4( vec3( u, d ) * 2. - 1., 1. ); return p.xyz / p.w; }
       void main(){
         vec4 c = texture2D( tDiffuse, v ); float d0 = texture2D( tProf, v ).x; vec3 p = en( v ); float lejos = d0 >= 1. ? 60. : - p.z;
-        float r = grosor * clamp( 11. / lejos, .5, 1.25 ), px = lejos * inv[ 1 ][ 1 ] * 2. * cor.y;   // tamaño de un píxel a esa distancia
+        float r = grosor * clamp( 13. / lejos, .72, 1.2 ), px = lejos * inv[ 1 ][ 1 ] * 2. * cor.y;   // tamaño de un píxel a esa distancia
         vec3 dx1 = en( v + vec2( cor.x, 0. ) ) - p, dx2 = p - en( v - vec2( cor.x, 0. ) ), dy1 = en( v + vec2( 0., cor.y ) ) - p, dy2 = p - en( v - vec2( 0., cor.y ) );
         vec3 n = normalize( cross( abs( dx1.z ) < abs( dx2.z ) ? dx1 : dx2, abs( dy1.z ) < abs( dy2.z ) ? dy1 : dy2 ) );
-        float s = 0., cerca = d0; vec2 o; vec3 q; float d, dd;
+        // silueta: detrás hay un salto de verdad. Quiebre: la misma cosa cambia de cara. Se cuentan por separado y se pintan distinto
+        float s = 0., k = 0., cerca = d0, salto = max( .075, px * r * 1.5 ); vec2 o; vec3 q; float d, dd;
         ${PUNTOS.map(p => `o = ${p} * r; dd = texture2D( tProf, v + o * cor ).x; cerca = min( cerca, dd );
-        if ( d0 >= 1. ) s += dd < 1. ? 1. : 0.; else if ( dd >= 1. ) s += 1.; else { q = en( v + o * cor ) - p; d = abs( dot( n, q ) ); s += smoothstep( .32, .62, d / ( px * r + .004 ) ); }`).join('\n        ')}
-        float a = smoothstep( ${(N * .1).toFixed(1)}, ${(N * .42).toFixed(1)}, s );
-        if ( a > 0. ) {   // la línea se va con la niebla, igual que las torres
+        if ( d0 >= 1. ) s += dd < 1. ? 1. : 0.; else if ( dd >= 1. ) s += 1.; else { q = en( v + o * cor ) - p; d = abs( dot( n, q ) ); s += smoothstep( salto, salto * 1.6, d ); k += smoothstep( .32, .62, d / ( px * r + .004 ) ); }`).join('\n        ')}
+        float a = smoothstep( ${(N * .06).toFixed(1)}, ${(N * .36).toFixed(1)}, s ), b = smoothstep( ${(N * .12).toFixed(1)}, ${(N * .5).toFixed(1)}, k ) * ( 1. - a );
+        if ( a + b > 0. ) {   // la línea se va con la niebla, igual que las torres
           vec4 pv = inv * vec4( vec3( v, cerca ) * 2. - 1., 1. ); pv /= pv.w; float y = ( mundo * pv ).y, f = 1. - smoothstep( -21., -.8, y ); f = 1. - ( 1. - f ) * ( 1. - f * .35 );
-          a *= 1. - max( f, smoothstep( niebla.x, niebla.y, - pv.z ) * .92 );
+          float lj = - pv.z, ve = 1. - max( f, smoothstep( niebla.x, niebla.y, lj ) * .92 );
+          a *= ve * mix( 1., .5, smoothstep( 14., 46., lj ) ); b *= ve * .75 * ( 1. - smoothstep( 9., 26., lj ) );
+          // como en los dibujos: negro en lo que está cerca, y en el fondo una línea del mismo color, más oscura
+          c.rgb = mix( c.rgb, c.rgb * vec3( .7, .66, .78 ), b );
+          c.rgb = mix( c.rgb, mix( tinta, c.rgb * vec3( .34, .28, .42 ), smoothstep( 8., 30., lj ) * .85 ), a );
         }
-        gl_FragColor = vec4( mix( c.rgb, tinta, a ), c.a );
+        gl_FragColor = c;
       }` }));
   }
   /** La profundidad se guarda en una textura solo mientras hace falta */
