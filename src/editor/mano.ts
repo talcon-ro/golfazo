@@ -13,7 +13,7 @@ const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export type Gesto = 'abre' | 'lista' | 'punta' | 'cierra' | 'tira';
 /** El puntero del mouse. Es un cursor de verdad, así que no se atrasa nunca; la animación es ir cambiándole el dibujo */
 export class Puntero {
-  private u: Record<string, string> = {}; private hay = false; private k = 'abre0'; private g: Gesto = 'abre'; private cola: string[] = []; private t = 0;
+  private u: Record<string, string> = {}; private hay = false; private k = 'abre0'; private g: Gesto = 'abre'; private cola: string[] = []; private t = 0; private toca = 0;
   constructor(private raiz: HTMLElement) {
     if (!matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) return; const im = new Image(); im.onload = () => { try { this.armar(im); } catch (e) { console.warn(e); } }; im.src = hoja;
   }
@@ -28,14 +28,15 @@ export class Puntero {
   /** Cambia de gesto pasando por los del medio */
   poner(g: Gesto) {
     if (!this.hay || g === this.g) return; this.g = g; this.raiz.classList.toggle('agarra', g === 'cierra' || g === 'tira'); const de = +(/^cierra(\d)/.exec(this.k)?.[1] ?? 0), a = g === 'cierra' ? 5 : g === 'tira' ? 3 : g === 'lista' ? 2 : 0, l: string[] = [];
-    for (let i = de; i !== a;) { i += Math.sign(a - i); l.push(i ? 'cierra' + i : 'abre0'); } if (g === 'punta') l.push('punta2'); this.cola = quieto() ? l.slice(-1) : l; clearTimeout(this.t); this.sigue();
+    for (let i = de; i !== a;) { i += Math.sign(a - i); l.push(i ? 'cierra' + i : 'abre0'); } if (g === 'punta') l.push('punta2'); this.cola = quieto() ? l.slice(-1) : l; clearTimeout(this.t); this.toca = performance.now(); this.sigue();
   }
   private sigue = () => {
-    const k = this.cola.shift(); if (k) this.ver(k); if (this.cola.length) { this.t = window.setTimeout(this.sigue, 24); return; } if (quieto()) return;
+    // si la compu viene lenta se saltea cuadros, así nunca queda cerrada de más
+    const tarde = Math.floor((performance.now() - this.toca) / 24); if (tarde > 0 && this.cola.length > 1) this.cola.splice(0, Math.min(tarde, this.cola.length - 1)); const k = this.cola.shift(); if (k) this.ver(k); if (this.cola.length) { this.toca = performance.now() + 24; this.t = window.setTimeout(this.sigue, 24); return; } if (quieto()) return;
     // con vida propia: si está quieta mueve los deditos, y arriba del tacho duda
-    if (this.g === 'abre') { this.cola = ['abre1', 'abre2', 'abre3', 'abre0', 'abre1', 'abre2', 'abre3', 'abre0']; this.t = window.setTimeout(this.lento, 2600 + Math.random() * 2600); } else if (this.g === 'tira') { this.cola = [this.k === 'cierra3' ? 'cierra2' : 'cierra3']; this.t = window.setTimeout(this.sigue, 170); }
+    if (this.g === 'abre') { this.cola = ['abre1', 'abre2', 'abre3', 'abre0', 'abre1', 'abre2', 'abre3', 'abre0']; this.t = window.setTimeout(this.lento, 2600 + Math.random() * 2600); } else if (this.g === 'tira') { this.cola = [this.k === 'cierra3' ? 'cierra2' : 'cierra3']; this.toca = performance.now() + 170; this.t = window.setTimeout(this.sigue, 170); }
   };
-  private lento = () => { const k = this.cola.shift(); if (k) this.ver(k); this.t = window.setTimeout(this.cola.length ? this.lento : this.sigue, 105); };
+  private lento = () => { const k = this.cola.shift(); if (k) this.ver(k); this.toca = performance.now() + 105; this.t = window.setTimeout(this.cola.length ? this.lento : this.sigue, 105); };
   parar() { clearTimeout(this.t); }
 }
 
