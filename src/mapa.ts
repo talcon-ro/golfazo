@@ -31,7 +31,7 @@ export interface Pieza {
   /** adónde manda un trampolín (solo guía a los bots); si falta, se calcula */
   dx?: number; dv?: number;
 }
-export interface HoyoMapa { nombre: string; /** 0 = se calcula */ par: number; piezas: Pieza[]; col?: { piso?: string; pared?: string; obst?: string }; hielo?: boolean; moco?: boolean; poderes?: IdPoder[]; /** segundos; 0 = según el par; -1 = sin límite */ reloj?: number }
+export interface HoyoMapa { nombre: string; /** 0 = se calcula */ par: number; piezas: Pieza[]; col?: { piso?: string; pared?: string; obst?: string }; hielo?: boolean; moco?: boolean; /** dibujo del piso en un mundo de vidrio */ suelo?: number; poderes?: IdPoder[]; /** segundos; 0 = según el par; -1 = sin límite */ reloj?: number }
 export const COLORES_MAPA = { piso: 'Piso', pared: 'Paredes', obst: 'Obstáculos', bandera: 'Bandera', mec1: 'Mecanismos', mec2: 'Mecanismos, detalle', cielo1: 'Cielo, arriba', cielo2: 'Cielo, abajo', mono1: 'Torres del fondo 1', mono2: 'Torres del fondo 2', mono3: 'Torres del fondo 3', bicho1: 'Serpentina 1', bicho2: 'Serpentina 2', bicho3: 'Serpentina 3', sol: 'Luz del sol' };
 export type ClaveColor = keyof typeof COLORES_MAPA;
 export interface Ambiente { /** cancha que da el punto de partida */ tema: string; col: Partial<Record<ClaveColor, string>>; /** dibujito con contorno; si falta, como el tema */ tinta?: boolean; estrellas?: boolean; hora: Hora; luz: number; torres: number; gente: number; bicho: boolean; musica: number; sucesos: string[]; cada: number }
@@ -154,7 +154,7 @@ export function espejo(l: Pieza[], cx: number) { for (const p of l) { p.x = r3(2
 /** Datos del hoyo tal como está. borrador: para verlo mientras se edita, aunque le falten cosas */
 export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
   const d: DatosHoyo = { nombre: h.nombre || 'Sin nombre', par: h.par || 3, salida: [0, 0], hoyos: [], pisos: [], abiertos: [], muros: [], cajas: [], bumpers: [], trampolines: [], ventiladores: [], aspas: [], portales: [], impulsos: [], moviles: [], bloques: [], enlaces: [], negros: [], tornados: [], vientos: [], torres: [], adornos: [], gradas: [], deCubo: [] };
-  if (h.hielo) d.hielo = true; if (h.moco) d.moco = true; if (h.poderes?.length) d.poderes = h.poderes; if (h.reloj) d.reloj = h.reloj; if (h.col && Object.keys(h.col).length) d.colores = { ...h.col };
+  if (h.hielo) d.hielo = true; if (h.moco) d.moco = true; if (h.suelo !== undefined) d.suelo = h.suelo; if (h.poderes?.length) d.poderes = h.poderes; if (h.reloj) d.reloj = h.reloj; if (h.col && Object.keys(h.col).length) d.colores = { ...h.col };
   let sale: Par | null = null; const radios = new Map<Adorno, number>(), po = new Map<number, Pieza[]>();
   for (const z of h.piezas) {
     const p = con(z), { x, v, g } = p;
@@ -218,7 +218,7 @@ export function deDatos(d: DatosHoyo): HoyoMapa {
   for (const q of d.impulsos ?? []) pon({ t: 'impulso', x: q[0], v: q[1], g: giro(q[2]), la: q[3], an: q[4] }); for (const q of d.moviles ?? []) { const [rx, rv] = aHoyo({ x: 0, v: 0, g: -q[5] }, q[6], q[7]); pon({ t: 'movil', x: q[0], v: q[1], an: q[2], la: q[3], al: q[4], g: q[5], rx, rv, per: q[8], fase: q[9], as: q[10] ?? 0 }); }
   (d.bloques ?? []).forEach(([x, v], i) => pon({ t: 'cubo', x, v, ...(d.deCubo?.[i] ? { po: d.deCubo[i] as IdPoder[] } : {}) })); for (const [x, v] of d.negros ?? []) pon({ t: 'negro', x, v }); for (const [x, v] of d.tornados ?? []) pon({ t: 'tornado', x, v }); for (const [a, f] of d.vientos ?? []) pon({ t: 'viento', x: d.salida[0] - 4, v: d.salida[1], g: giro(a), fz: f });
   for (const t of d.torres ?? []) pon({ t: 'torre', x: t[0], v: t[1], an: t[2], la: t[3], h: t[4], g: t[5], c: t[6], ...(t[7] ? { col: t[7] } : {}) }); for (const a of d.adornos ?? []) pon({ t: 'adorno', q: a[0], x: a[1], v: a[2], h: a[3], g: a[4], s: a[5], c: a[6] }); for (const [x, v, y] of d.gradas ?? []) pon({ t: 'gente', x, v, h: y });
-  return { nombre: d.nombre, par: d.par, piezas: P, ...(d.colores ? { col: { ...d.colores } } : {}), ...(d.hielo ? { hielo: true } : {}), ...(d.moco ? { moco: true } : {}), ...(d.poderes ? { poderes: d.poderes as IdPoder[] } : {}), ...(d.reloj ? { reloj: d.reloj } : {}) };
+  return { nombre: d.nombre, par: d.par, piezas: P, ...(d.colores ? { col: { ...d.colores } } : {}), ...(d.hielo ? { hielo: true } : {}), ...(d.moco ? { moco: true } : {}), ...(d.suelo !== undefined ? { suelo: d.suelo } : {}), ...(d.poderes ? { poderes: d.poderes as IdPoder[] } : {}), ...(d.reloj ? { reloj: d.reloj } : {}) };
 }
 /** Hoyo k de un mapa, listo para jugar */
 const listos = new Map<string, DatosHoyo>();
@@ -248,7 +248,7 @@ export const semillaDe = (c: { i: number; m?: Mapa }) => c.m ? [...c.m.id].reduc
 
 /* ---------- mapas nuevos ---------- */
 export const nuevoId = () => Array.from({ length: 10 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join('');
-export const ambienteNuevo = (tema = 'plaza'): Ambiente => ({ tema, col: {}, hora: 'dia', luz: 1, torres: 1, gente: 1, bicho: true, musica: Math.max(0, CANCHAS.findIndex(c => c.id === tema)) % 7, sucesos: [], cada: 40 });
+export const ambienteNuevo = (tema = 'plaza'): Ambiente => ({ tema, col: {}, hora: 'dia', luz: 1, torres: 1, gente: 1, bicho: true, musica: Math.max(0, CANCHAS.findIndex(c => c.id === tema)), sucesos: [], cada: 40 });
 /** Un hoyo ya jugable, para no empezar nunca con la pantalla vacía */
 export const hoyoNuevo = (nombre = ''): HoyoMapa => ({ nombre, par: 0, piezas: [{ i: 1, t: 'recto', x: 0, v: 0, h: 0, g: 0, la: 12 }, { i: 2, t: 'salida', x: 0, v: -4.4, h: 0, g: 0 }, { i: 3, t: 'hoyo', x: 0, v: 4, h: 0, g: 0 }] });
 export const mapaNuevo = (nombre: string, autor = ''): Mapa => ({ id: nuevoId(), rev: Date.now(), nombre, autor, lema: '', amb: ambienteNuevo(), hoyos: [hoyoNuevo('Hoyo 1')], creado: Date.now() });
@@ -299,7 +299,7 @@ export function escribir(m: Mapa): string { const { foto, ...q } = m; return JSO
 const esNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v), num = (v: unknown, d: number, a = -400, b = 400) => esNum(v) ? Math.max(a, Math.min(b, v)) : d, txt = (v: unknown, n: number) => typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) : '', hex = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : undefined;
 /** Hasta dónde llega un hoyo, desde su centro */
 export const LEJOS = 2000;
-const LIM: Record<string, [number, number]> = { an: [.2, 200], la: [.2, 200], al: [.05, 40], su: [-60, 60], r: [.3, 200], ri: [0, 200], gr: [-720, 720], co: [0, 100], n: [1, 200], lado: [-1, 1], per: [-600, 600], fase: [-10, 10], fz: [-200, 200], rx: [-200, 200], rv: [-200, 200], as: [0, 12], c: [0, 99], s: [.05, 30], par: [0, 1e9], gru: [0, 1e9], dx: [-LEJOS, LEJOS], dv: [-LEJOS, LEJOS] };
+const LIM: Record<string, [number, number]> = { an: [.2, 200], la: [.2, 200], al: [.05, 40], su: [-60, 60], r: [.3, 200], ri: [0, 200], gr: [-720, 720], co: [0, 100], n: [1, 200], lado: [-1, 1], per: [-600, 600], fase: [-10, 10], fz: [-200, 200], rx: [-200, 200], rv: [-200, 200], as: [0, 13], c: [0, 99], s: [.05, 30], par: [0, 1e9], gru: [0, 1e9], dx: [-LEJOS, LEJOS], dv: [-LEJOS, LEJOS] };
 /** Una pieza que viene de afuera: se queda solo con lo que se entiende */
 function leerPieza(q: Record<string, unknown>, i: number): Pieza | null {
   if (!q || typeof q !== 'object' || !(String(q.t) in DEF)) return null; const p: Record<string, unknown> = { i, t: q.t, x: num(q.x, 0, -LEJOS, LEJOS), v: num(q.v, 0, -LEJOS, LEJOS), h: num(q.h, 0, -200, 200), g: num(q.g, 0, -1e5, 1e5) };
@@ -314,7 +314,7 @@ export function leer(texto: string | object): Mapa {
   const amb: Ambiente = { ...B, col: Object.fromEntries(Object.keys(COLORES_MAPA).flatMap(k => hex(c[k]) ? [[k, hex(c[k])]] : [])), hora: ['dia', 'tarde', 'noche', 'nublado'].includes(a.hora as string) ? a.hora as Hora : 'dia', luz: num(a.luz, 1, .2, 2.5), torres: num(a.torres, 1, 0, 3), gente: num(a.gente, 1, 0, 3), bicho: a.bicho !== false, musica: num(a.musica, B.musica, -1, 20) | 0, sucesos: Array.isArray(a.sucesos) ? a.sucesos.filter((k): k is string => typeof k === 'string').slice(0, 40) : [], cada: num(a.cada, 40, 5, 600) }; if (typeof a.tinta === 'boolean') amb.tinta = a.tinta; if (typeof a.estrellas === 'boolean') amb.estrellas = a.estrellas;
   const hoyos = (Array.isArray(m.hoyos) ? m.hoyos : []).slice(0, 200).map((q: Record<string, unknown>): HoyoMapa => {
     const vis = new Set<number>(); let sig = 1; const l = (Array.isArray(q?.piezas) ? q.piezas : []).slice(0, 5000), piezas: Pieza[] = []; for (const z of l) { const w = z as Record<string, unknown>; let i = esNum(w?.i) && w.i > 0 && !vis.has(w.i | 0) ? w.i | 0 : 0; if (!i) { while (vis.has(sig)) sig++; i = sig; } const p = leerPieza(w, i); if (p) { vis.add(i); piezas.push(p); } }
-    const h: HoyoMapa = { nombre: txt(q?.nombre, 32), par: num(q?.par, 0, 0, 99) | 0, piezas }, k = (q?.col ?? {}) as Record<string, unknown>, col = Object.fromEntries(['piso', 'pared', 'obst'].flatMap(z => hex(k[z]) ? [[z, hex(k[z])]] : [])); if (Object.keys(col).length) h.col = col; if (q?.hielo === true) h.hielo = true; if (q?.moco === true) h.moco = true; if (Array.isArray(q?.poderes)) { const w = q.poderes.filter((z): z is IdPoder => (IDS as string[]).includes(z as string)); if (w.length) h.poderes = w; } if (esNum(q?.reloj) && q.reloj) h.reloj = q.reloj < 0 ? -1 : num(q.reloj, 0, 5, 36000); return h;
+    const h: HoyoMapa = { nombre: txt(q?.nombre, 32), par: num(q?.par, 0, 0, 99) | 0, piezas }, k = (q?.col ?? {}) as Record<string, unknown>, col = Object.fromEntries(['piso', 'pared', 'obst'].flatMap(z => hex(k[z]) ? [[z, hex(k[z])]] : [])); if (Object.keys(col).length) h.col = col; if (q?.hielo === true) h.hielo = true; if (q?.moco === true) h.moco = true; if (esNum(q?.suelo)) h.suelo = num(q.suelo, 0, 0, 5) | 0; if (Array.isArray(q?.poderes)) { const w = q.poderes.filter((z): z is IdPoder => (IDS as string[]).includes(z as string)); if (w.length) h.poderes = w; } if (esNum(q?.reloj) && q.reloj) h.reloj = q.reloj < 0 ? -1 : num(q.reloj, 0, 5, 36000); return h;
   });
   const foto = typeof m.foto === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.foto) && m.foto.length < 6e5 ? m.foto : undefined;
   return { id: typeof m.id === 'string' && /^[a-z0-9-]{4,40}$/.test(m.id) ? m.id : nuevoId(), rev: num(m.rev, Date.now(), 0, 9e15), nombre: txt(m.nombre, 28) || 'Mapa sin nombre', autor: txt(m.autor, 24), lema: txt(m.lema, 60), amb, hoyos: hoyos.length ? hoyos : [hoyoNuevo('Hoyo 1')], creado: num(m.creado, Date.now(), 0, 9e15), ...(foto ? { foto } : {}) };

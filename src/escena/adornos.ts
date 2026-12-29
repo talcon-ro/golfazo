@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { caja, cil, cono, fundir, TAU, type Pieza } from './util';
+import { aspasMolino, EDIFICIOS, mastil, nenufar, palmera, PECES } from './aero';
 
 /* ------------------------------------------------------------------
    Adornos: todo lo que decora una cancha sin cambiar el juego, más los
@@ -32,7 +33,7 @@ const rosca = (R: number, t: number, bano: string, masa = '#e0a458'): Pieza[] =>
 const BANO = ['#ff86bd', '#a47bea', '#7fdcc0', '#7a4526', '#fff3d6'];
 
 export interface DefAdorno { n: string; g: Grupo; /** cuántas variantes de color */ v: number; f: (v: number) => Pieza[]; /** espacio que ocupa */ r: number; /** va pintado en el piso */ plano?: boolean; anima?: 'vapor' | 'flota' | 'gira' | 'brilla' }
-export type Grupo = 'barrio' | 'casa' | 'escuela' | 'usina' | 'rosquillas' | 'naturaleza' | 'juguetes' | 'piso';
+export type Grupo = 'barrio' | 'casa' | 'escuela' | 'usina' | 'rosquillas' | 'naturaleza' | 'juguetes' | 'bahia' | 'piso';
 
 const CASAS: [string, string, string][] = [['#ff9db0', '#7e57c8', '#3fae6a'], ['#8fe0c4', '#e2564f', '#ffd21f'], ['#c3a4f0', '#3f78d8', '#ff7fb6'], ['#ffe08a', '#c8643a', '#4aa8e8'], ['#8ecbf7', '#d14f8c', '#ffb02e']];
 const AUTOS = ['#ff5b6e', '#4fa8f0', '#ffd21f', '#8a5be0', '#5fc95a'];
@@ -113,6 +114,12 @@ export const ADORNOS: Record<string, DefAdorno> = {
   globos: { n: 'Globos', g: 'juguetes', v: 1, r: .8, anima: 'flota', f: () => [['#ff5b6e', -.35, 2.3, 0], ['#4fa8f0', .35, 2.5, .1], ['#ffd21f', 0, 2.9, -.1]].flatMap(([c, x, y, z]) => [P(esf(.34, 14, 10), c as string, x as number, y as number, z as number, undefined, [1, 1.18, 1]), P(cil(.012, .012, y as number, 4), BLANCO, (x as number) / 2, (y as number) / 2, (z as number) / 2, [0, 0, -(x as number) / (y as number)])]) },
   molino: { n: 'Molino', g: 'juguetes', v: 2, r: 1.6, f: v => { const c = de(['#ff9cc8', '#8ecbf7'], v); return [P(cil(.8, 1.2, 3, 8), c, 0, 1.5, 0), P(cono(1.05, 1, 8), '#8a5be0', 0, 3.5, 0), ...puerta(0, 1.02, '#ffd21f').slice(0, 3), P(cil(.14, .14, .5, 10), NEGRO, 0, 2.7, .9, [Math.PI / 2, 0, 0]), ...vuelta(4, a => P(rb(.42, 1.5, .08, .02), BLANCO, Math.cos(a + .5) * .95, 2.7 + Math.sin(a + .5) * .95, 1.1, [0, 0, a + .5 - Math.PI / 2]))]; } },
 
+  /* ---- bahía: vidrio, agua y pasto brillante ---- */
+  palmerita: { n: 'Palmera brillante', g: 'bahia', v: 1, r: 1.2, f: () => palmera(0, 0, 0, 1.1) },
+  nenufar: { n: 'Nenúfar', g: 'bahia', v: 1, r: 1.5, f: () => nenufar() },
+  eolico: { n: 'Molino de viento', g: 'bahia', v: 1, r: .7, f: () => [...mastil(), ...aspasMolino(1).map(p => ({ ...p, p: [(p.p?.[0] ?? 0), 9.05 + (p.p?.[1] ?? 0), .62 + (p.p?.[2] ?? 0)] as T3 }))] },
+  vidriera: { n: 'Torre de vidrio', g: 'bahia', v: 4, r: 3, f: v => EDIFICIOS()[v] },
+  pez: { n: 'Pez tropical', g: 'bahia', v: 3, r: .8, anima: 'flota', f: v => PECES()[v] },
   /* ---- pintado en el piso ---- */
   alfombra: { n: 'Alfombra', g: 'piso', v: 4, r: 2.6, plano: true, f: v => { const [a, b, c] = de([['#ff6fae', '#ffd21f', '#8a5be0'], ['#4fa8f0', '#ffffff', '#ff9a4d'], ['#5fc95a', '#ffe08a', '#ff7fb6'], ['#8a5be0', '#ff9cc8', '#ffd21f']], v); return [plana(ovalo(2.4, 1.6), a, 0, 40), plana(ovalo(2.05, 1.28), b, 1, 40), plana(ovalo(1.7, .98), a, 2, 40), plana(ovalo(1, .5), c, 3, 30)]; } },
   senda: { n: 'Senda peatonal', g: 'piso', v: 1, r: 2.4, plano: true, f: () => fila(6, .74, x => plana(rect(.44, 1.9, x), BLANCO)) },
@@ -122,17 +129,19 @@ export const ADORNOS: Record<string, DefAdorno> = {
   charco: { n: 'Charco verde', g: 'piso', v: 3, r: 1.1, plano: true, f: v => { const [a, b] = de([['#8dff3a', '#c8ff7a'], ['#7fd8ff', '#c8f0ff'], ['#ff9cc8', '#ffd0e6']], v), s = new THREE.Shape(); for (let i = 0; i <= 40; i++) { const f = i / 40 * TAU, r = .9 + .16 * Math.sin(f * 3 + 1) + .1 * Math.sin(f * 5); i ? s.lineTo(Math.cos(f) * r, Math.sin(f) * r * .8) : s.moveTo(r, 0); } return [plana(s, a), { ...plana(ovalo(.3, .14), b, 1), p: [-.3, .03, -.25] }, { ...plana(ovalo(.12, .08), b, 1), p: [.15, .03, -.36] }]; } },
   estrella: { n: 'Estrella pintada', g: 'piso', v: 4, r: 1.1, plano: true, f: v => { const s = (k: number) => { const q = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + Math.PI / 2, r = (i % 2 ? .45 : 1) * k; i ? q.lineTo(Math.cos(a) * r, Math.sin(a) * r) : q.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return q; }; return [plana(s(1), BLANCO), plana(s(.78), de(['#ffd21f', '#ff5b6e', '#4fa8f0', '#a47bea'], v), 1)]; } },
   flecha: { n: 'Flecha pintada', g: 'piso', v: 4, r: 1.1, plano: true, f: v => { const s = new THREE.Shape(); [[0, 1], [.62, .2], [.24, .2], [.24, -.9], [-.24, -.9], [-.24, .2], [-.62, .2]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); return [plana(s, de([BLANCO, '#ffd21f', '#ff5b6e', '#4fa8f0'], v))]; } },
+  mando: { n: 'Botón de reproductor', g: 'piso', v: 5, r: .8, plano: true, f: v => { const c = '#7fb2cf', tri = (x: number, d: 1 | -1) => { const s = new THREE.Shape(); s.moveTo(x - .3 * d, -.36); s.lineTo(x + .34 * d, 0); s.lineTo(x - .3 * d, .36); s.closePath(); return plana(s, c); }, pal = (x: number, w = .16) => plana(rect(w, .72, x), c); return v === 0 ? [tri(-.42, 1), pal(.22), pal(.5)] : v === 1 ? [tri(-.32, 1), tri(.3, 1), pal(.7, .12)] : v === 2 ? [tri(.32, -1), tri(-.3, -1), pal(-.7, .12)] : v === 3 ? [-.26, 0, .26].map(z => plana(rect(.95, .13, 0, z), c)) : [tri(0, 1)]; } },
   damero: { n: 'Damero', g: 'piso', v: 3, r: 1.6, plano: true, f: v => Array.from({ length: 16 }, (_, i) => plana(rect(.55, .55, (i % 4 - 1.5) * .55, ((i >> 2) - 1.5) * .55), (i + (i >> 2)) % 2 ? BLANCO : de([NEGRO, '#ff86bd', '#4fa8f0'], v))) }
 };
-export const GRUPOS: Record<Grupo, string> = { barrio: 'Barrio', casa: 'Casa', escuela: 'Escuela', usina: 'Usina', rosquillas: 'Rosquillas', naturaleza: 'Naturaleza', juguetes: 'Juguetes', piso: 'En el piso' };
+export const GRUPOS: Record<Grupo, string> = { barrio: 'Barrio', casa: 'Casa', escuela: 'Escuela', usina: 'Usina', rosquillas: 'Rosquillas', naturaleza: 'Naturaleza', juguetes: 'Juguetes', bahia: 'Bahía', piso: 'En el piso' };
 
 /** Aspectos de los obstáculos macizos: adorno, medidas con que fue dibujado [ancho, alto, largo] y giro para que su largo caiga sobre el ancho de la caja */
 export const ASPECTOS: { n: string; a: string; m: T3; v: number; giro?: number }[] = [
   { n: 'Liso', a: '', m: [1, 1, 1], v: 0 }, { n: 'Sofá', a: 'sofa', m: [3.58, 1.15, 1.4], v: 0 }, { n: 'Auto', a: 'auto', m: [2.6, 1.16, 1.32], v: 0 }, { n: 'Mesa', a: 'mesita', m: [1.8, .6, 1], v: 0 }, { n: 'Pupitre', a: 'pupitre', m: [1.2, .84, .8], v: 0 }, { n: 'Colectivo', a: 'colectivo', m: [5, 1.7, 1.7], v: 0 },
-  { n: 'Caja de rosquillas', a: 'cajita', m: [1.9, .6, 1.3], v: 0 }, { n: 'Televisor', a: 'tele', m: [1.7, 1.73, .9], v: 0 }, { n: 'Tablero', a: 'consola', m: [2.4, 1.5, 1], v: 0 }, { n: 'Cerco verde', a: 'ligustro', m: [2.6, .9, .7], v: 0 }, { n: 'Barriles', a: 'barriles', m: [1.84, 1.1, .88], v: 0 }, { n: 'Armarios', a: 'locker', m: [2.4, 2.1, .76], v: 0 }, { n: 'Mostrador', a: 'mostrador', m: [2.4, 1, 1], v: 0 }
+  { n: 'Caja de rosquillas', a: 'cajita', m: [1.9, .6, 1.3], v: 0 }, { n: 'Televisor', a: 'tele', m: [1.7, 1.73, .9], v: 0 }, { n: 'Tablero', a: 'consola', m: [2.4, 1.5, 1], v: 0 }, { n: 'Cerco verde', a: 'ligustro', m: [2.6, .9, .7], v: 0 }, { n: 'Barriles', a: 'barriles', m: [1.84, 1.1, .88], v: 0 }, { n: 'Armarios', a: 'locker', m: [2.4, 2.1, .76], v: 0 }, { n: 'Mostrador', a: 'mostrador', m: [2.4, 1, 1], v: 0 }, { n: 'Pez', a: 'pezote', m: [1.45, .95, .45], v: 0 }
 ];
 // los que solo existen como obstáculo
 ADORNOS.barriles = { n: 'Barriles', g: 'usina', v: 3, r: 1.1, f: v => dos(s => ADORNOS.barril.f(v + (s > 0 ? 1 : 0)).map(p => ({ ...p, p: [(p.p?.[0] ?? 0) + s * .46, p.p?.[1] ?? 0, p.p?.[2] ?? 0] as T3 }))) };
+ADORNOS.pezote = { n: 'Pez', g: 'bahia', v: 3, r: .8, f: v => PECES()[v].map(p => ({ ...p, p: [(p.p?.[0] ?? 0) + .22, (p.p?.[1] ?? 0) + .46, p.p?.[2] ?? 0] as T3 })) };
 ADORNOS.mostrador = { n: 'Mostrador', g: 'rosquillas', v: 2, r: 1.4, f: v => [B(2.4, .86, 1, de(['#7fdcc0', '#c3a4f0'], v), 0, 0, 0, .05), B(2.5, .14, 1.1, BLANCO, 0, .86, 0, .05), ...fila(6, .4, (x, i) => B(.2, .7, .06, i % 2 ? BLANCO : '#ff86bd', x, .08, .5, .02)), ...rosca(.2, .1, '#ff86bd').map(p => ({ ...p, g: p.g.clone().rotateX(-Math.PI / 2), p: [p.p![0] - .6, 1.1 + p.p![2], -p.p![1]] as T3, r: p.r && [0, p.r[2], 0] as T3 }))] };
 
 const hechas = new Map<string, THREE.BufferGeometry>();

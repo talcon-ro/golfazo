@@ -1,4 +1,5 @@
 import './estilos.css';
+import './aero.css';
 import { I, IP } from './iconos';
 import { COLORES, type Tema } from './escena/temas';
 import { CANCHAS } from './canchas';
@@ -20,7 +21,8 @@ export function cara(c: number, i = c): string {
 }
 
 /** Los colores de la cancha pasan a la interfaz: las ventanas, los botones y las torres del HUD se arman con ellos */
-export function tema(t: Tema) { const u = t.ui, s = document.documentElement.style; for (const [k, v] of Object.entries({ ...u, pared: t.pared, piso: t.piso, bandera: t.bandera, mec1: t.mec[0], mec2: t.mec[1] })) s.setProperty('--' + k, v); document.documentElement.classList.toggle('tinta', !!t.tinta); $('meta[name=theme-color]').setAttribute('content', u.barra); }
+/** jugando: la bahía cambia toda la interfaz, pero solo en la partida; el menú queda como siempre */
+export function tema(t: Tema, jugando = true) { const u = t.ui, s = document.documentElement.style; for (const [k, v] of Object.entries({ ...u, pared: t.pared, piso: t.piso, bandera: t.bandera, mec1: t.mec[0], mec2: t.mec[1] })) s.setProperty('--' + k, v); document.documentElement.classList.toggle('tinta', !!t.tinta); document.documentElement.classList.toggle('aero', !!t.aero && jugando); $('meta[name=theme-color]').setAttribute('content', u.barra); }
 
 document.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { iniciarAudio(); if (!b.matches('.ran,[data-id]')) sonar('boton'); } }, true);
 

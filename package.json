@@ -1,6 +1,6 @@
 {
   "name": "golfazo",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "private": true,
   "type": "module",
   "description": "Minigolf party original en 3D para el navegador",
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@fontsource/bungee": "^6.0.1",
+    "@fontsource/hind": "^6.0.0",
     "@fontsource/rubik": "^6.0.0",
     "peerjs": "^1.5.5",
     "three": "^0.188.0"

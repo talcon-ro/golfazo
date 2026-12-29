@@ -3,7 +3,7 @@ import type { DatosHoyo, Piso } from './tipos';
 const G = Math.PI / 180, r3 = (n: number) => Math.round(n * 1000) / 1000;
 type Par = [number, number];
 /** Número de cada aspecto de obstáculo: el orden es el de ASPECTOS, en escena/adornos.ts */
-export const ASPECTO: Record<string, number> = { sofa: 1, auto: 2, mesa: 3, pupitre: 4, colectivo: 5, rosquillas: 6, tele: 7, tablero: 8, cerco: 9, barriles: 10, armarios: 11, mostrador: 12 };
+export const ASPECTO: Record<string, number> = { sofa: 1, auto: 2, mesa: 3, pupitre: 4, colectivo: 5, rosquillas: 6, tele: 7, tablero: 8, cerco: 9, barriles: 10, armarios: 11, mostrador: 12, pez: 13 };
 
 /**
  * Lápiz para dibujar hoyos: avanza por el recorrido y va dejando piso.

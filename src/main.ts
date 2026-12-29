@@ -2,6 +2,9 @@ import '@fontsource/bungee/latin-400.css';
 import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-700.css';
 import '@fontsource/rubik/latin-900.css';
+import '@fontsource/hind/latin-500.css';
+import '@fontsource/hind/latin-600.css';
+import '@fontsource/hind/latin-700.css';
 import { CANCHAS } from './canchas';
 import { avisos, canchaDe, claveDe, leer, semillaDe, temaDe, VERSION, type Mapa } from './mapa';
 import { compilar, copaCerca, espejar, suelo, type Mundo } from './mundo';
@@ -15,7 +18,7 @@ import { PUNTAS, puntas, type Apunte } from './escena/efectos';
 import { COLOR_PORTAL, COLORES, VIVO, temaMenu } from './escena/temas';
 import type { IdFenomeno } from './escena/fenomenos';
 import { DEPORTES, pielDe, sorteo } from './escena/pelotas';
-import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, temaMusical } from './audio';
+import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, sonidoAero, temaMusical } from './audio';
 import { I } from './iconos';
 import { $, anuncio, armar, aviso, botonCancha, cara, cerrarModal, comoSeJuega, el, gala, hayModal, hayPantalla, Hud, insignia, libre, manualPoderes, modal, nombreBot, pantalla, rotulosPodio, selector, tablaFinal, tablaPuntos, tiraPremios, tema, txt, ventana, type Armado, type Rotulo } from './ui';
 import { Red, type Mensaje, type Persona } from './red';
@@ -111,7 +114,7 @@ function alAviso(a: Aviso) {
   const m = p?.m, mio = 'j' in a && a.j.tipo === 'humano', H = p ? p.iH + 1 : 1, vivo = 'j' in a ? VIVO[a.j.color] : '#ffffff', E = esc.part, piso = (q: V3) => { const h = esc.altura(q.x, q.z); return h === h ? h : q.y; };
   switch (a.a) {
     case 'hoyo': {
-      const c = p.cfg.canchas[p.iC]; const ca = demo ? { ...p.cancha, tema: temaMenu(p.cancha.id, temaDe(p.cancha)) } : p.cancha; tema(ca.tema ?? temaDe(ca)); const corre = esc.cargar(mundos(c), p.iH, ca, `${claveDe(c)}/${c.espejo}/${demo}`, semillaDe(c)); prox = ca.clima?.sucesos.length ? 4 + Math.random() * 8 : Infinity; esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(ca.clima?.musica ?? c.i); previos.clear(); vistas.clear(); remoto.clear(); viajes.clear(); dibujada.clear(); hud.soltar(); fijo = null; seguido = null; girado = false; apurar = false; gt = 0; terminarColocar(); acum = 0;
+      const c = p.cfg.canchas[p.iC]; const ca = demo ? { ...p.cancha, tema: temaMenu(p.cancha.id, temaDe(p.cancha)) } : p.cancha; tema(ca.tema ?? temaDe(ca), !demo); const corre = esc.cargar(mundos(c), p.iH, ca, `${claveDe(c)}/${c.espejo}/${demo}`, semillaDe(c)); prox = ca.clima?.sucesos.length ? 4 + Math.random() * 8 : Infinity; esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(ca.clima?.musica ?? c.i); sonidoAero(!demo && !!(ca.tema ?? temaDe(ca)).aero); previos.clear(); vistas.clear(); remoto.clear(); viajes.clear(); dibujada.clear(); hud.soltar(); fijo = null; seguido = null; girado = false; apurar = false; gt = 0; terminarColocar(); acum = 0;
       if (demo) { p.empezar(); if (corre) { esc.cam.mudar(m, corre); menu.mudar(corre); } else { esc.cam.nuevoHoyo(m, centroCancha(), false); menu.nueva(); } } else { esc.cam.nuevoHoyo(m, m.salida, true, corre); anuncio(p.datos.nombre, `Hoyo ${H} de ${ca.hoyos.length} · Par ${m.par}`); const con = p.jug.filter(j => j.tipo === 'humano' && piel(j.i) !== undefined); if (con.length) aviso(p.jug.filter(j => j.tipo === 'humano').length === 1 ? `En este hoyo te tocó una pelota de ${DEPORTES[piel(con[0].i)!].nombre}` : `En este hoyo, ${con.map(j => `${j.nombre} juega con una de ${DEPORTES[piel(j.i)!].nombre}`).join(' y ')}`); } break;
     }
     case 'juego': if (!demo && !p.cfg.turnos) sonar('turno', .7); break;

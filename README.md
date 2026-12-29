@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 6 canchas clásicas y una categoría de canchas especiales (42 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 6 canchas clásicas y una categoría de canchas especiales (48 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
@@ -16,9 +16,11 @@ Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las 
 
 Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado, con colores planos, tres tonos de luz y contorno de tinta en todo lo que se ve. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
 
+**Bahía Burbuja** es el futuro como se lo soñaba a mediados de los 2000 (Frutiger Aero): caminos de vidrio llenos de agua con burbujas, mar turquesa, islas de pasto brillante, una ciudad verde con molinos de viento, peces adentro de burbujas y cintas de aurora. Cada hoyo tiene su piso (hoja con rocío, ciudad, reproductor de música, acuario, globo de vidrio y aurora). Solo ahí cambian también la interfaz (paneles de vidrio, botones de gel, letra Hind), los efectos de sonido (gotas, burbujas y cristal) y la música. El creador tiene el mismo estilo, los seis pisos y sus adornos.
+
 ## Creador de mapas
 
-Se entra desde el menú. Tiene todos los componentes del juego: 26 tipos de pieza y 67 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
+Se entra desde el menú. Tiene todos los componentes del juego: 26 tipos de pieza y 74 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
 
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.

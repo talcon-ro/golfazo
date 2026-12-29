@@ -15,6 +15,7 @@ export interface Piso {
 }
 
 export interface DatosHoyo {
+  /** dibujo del piso en un mundo de vidrio (0–5, ver escena/vidrio.ts); si falta, según el número de hoyo */ suelo?: number;
   nombre: string;
   par: number;
   salida: [number, number];

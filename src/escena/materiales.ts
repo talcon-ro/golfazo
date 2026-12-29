@@ -14,16 +14,19 @@ C.fog_vertex = `#ifdef USE_FOG
 #endif`;
 C.fog_pars_fragment = `#ifdef USE_FOG
   uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; varying float vFogDepth; varying float vFogY;
-  #define DIBUJO ( fogNear > 900. )
+  #define DIBUJO ( fogNear > 900. && fogNear < 1900. )
+  #define AERO ( fogNear > 1900. )
 #endif`;
 C.fog_fragment = `#ifdef USE_FOG
-  float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( DIBUJO ? fogNear - 1000. : fogNear, fogFar, vFogDepth ) * .92 ) );
+  float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = AERO ? 0. : 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );   // en la bahía las torres terminan en el mar, no en el vacío
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( DIBUJO ? fogNear - 1000. : AERO ? fogNear - 2000. : fogNear, fogFar, vFogDepth ) * ( AERO ? .8 : .92 ) ) );
 #endif`;
 
 /* Dibujito: en las canchas con tinta la luz se aplana en tres tonos. La señal viaja en la niebla, que es lo único que
    three ya le pasa a todos los materiales: fogNear lleva 1000 de más. */
-export const SENAL = 1000;
+export const SENAL = 1000, SENAL_AERO = 2000;
+/** Colores del cielo del momento: los comparte el mar de la bahía. e: noche, y ahí auroras */
+export const CIELO = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, e: { value: 0 } };
 C.opaque_fragment = `#if defined( USE_FOG ) && defined( STANDARD )
   if ( DIBUJO ) {
     vec3 luzT = totalDiffuse / max( vec3( .02 ), diffuseColor.rgb ); float luz = dot( luzT, vec3( .3333 ) ), an = fwidth( luz ) * .7 + .006;

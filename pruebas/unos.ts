@@ -14,8 +14,9 @@ for (const c of CANCHAS) if (!solo || c.id === solo) for (const [i, d] of c.hoyo
   for (const esp of [false, true]) {
     const m = compilar(esp ? espejar(d) : d), va = (a: number, f: number, t: number) => { const x = esp ? Math.PI - a : a; return simular(m, nuevaBola(m.salida), Math.cos(x), -Math.sin(x), Math.min(1, f), {}, nuevoEntorno(Math.max(0, t))).fin === 'hoyo'; };
     if (!esp && !va(...u)) { mal.push(`${q}: el tiro guardado ya no entra`); break; }
-    let k = 0; for (let j = 0; j < 200; j++) if (va(u[0] + normal() * .012, u[1] * (1 + normal() * .025), u[2] + normal() * .1)) k++;
-    if (k < 8) mal.push(`${q}${esp ? ' en espejo' : ''}: con pulso humano entra ${k} de 200`); if (k / 200 < peor) { peor = k / 200; cual = q; }
+    const tanda = (n: number) => { let k = 0; for (let j = 0; j < n; j++) if (va(u[0] + normal() * .012, u[1] * (1 + normal() * .025), u[2] + normal() * .1)) k++; return k / n; };
+    let r = tanda(200); if (r < .1) r = tanda(2000);   // cerca del mínimo, 200 tiros no alcanzan para saber: el azar solo da vuelta el resultado
+    if (r < .04) mal.push(`${q}${esp ? ' en espejo' : ''}: con pulso humano entra el ${(r * 100).toFixed(1)} %, y el mínimo es 4 %`); if (r < peor) { peor = r; cual = q; }
   }
 }
 console.log(`${mal.length ? '✗' : '✓'} hoyo en uno: ${n} hoyos, todos con un tiro que entra sin poderes, también en espejo. Sabiendo el tiro, el más difícil es ${cual} (entra ${(peor * 100).toFixed(0)} de cada 100)${mal.length ? ': ' + mal.join('; ') : ''}`);

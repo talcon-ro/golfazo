@@ -88,7 +88,7 @@ export class Menu {
 
   /* ---------------- sucesos al azar ---------------- */
   /** Los del cielo no se enciman; los que lucen de noche aprovechan si ya es de noche */
-  private puede(s: Suceso) { const e = this.m.esc; if (!CIELO.has(s)) return !e.fen.activo(s as IdFenomeno); return !e.fen.l.some(a => CIELO.has(a.id as Suceso)) && (this.clima <= 0 || NOCHE.has(s) && e.climaActual === 'noche'); }
+  private puede(s: Suceso) { const e = this.m.esc; if (e.horaFija && CIELO.has(s)) return false; if (!CIELO.has(s)) return !e.fen.activo(s as IdFenomeno); return !e.fen.l.some(a => CIELO.has(a.id as Suceso)) && (this.clima <= 0 || NOCHE.has(s) && e.climaActual === 'noche'); }
   /** Una bolsa mezclada: no se repite ninguno hasta que salieron todos, aunque se cierre el juego. Si el de arriba no va con el clima, espera su turno */
   private siguiente(vistoso: boolean): Suceso | null {
     const P = this.m.pref; for (let q = 0; q < 2; q++) {

@@ -7,7 +7,7 @@ import { soltar } from '../escena/util';
 import { entornoDe, nuevoEntorno, type Entorno } from '../fisica';
 import { compilar, distSeg, suelo, triangular, type Mundo } from '../mundo';
 import type { DatosCancha } from '../tipos';
-import { musica, sonar, temaMusical } from '../audio';
+import { musica, sonar, sonidoAero, temaMusical } from '../audio';
 import { I } from '../iconos';
 import { aviso, el, hayModal, modal, cerrarModal, tema as ponerTema, txt, ventana } from '../ui';
 import { guardarMapa } from '../guardado';
@@ -59,7 +59,7 @@ export class Editor {
   }
   /** Se esconde mientras se prueba el mapa, y vuelve igual que estaba */
   pausar() { this.guardar(true); this.vivo = false; this.n.hidden = true; this.piso.visible = false; this.casa.esc.cam.libre = null; this.soltarFan(); this.gesto = null; this.dedos.clear(); }
-  volver() { this.vivo = true; this.n.hidden = false; temaMusical(this.mapa.amb.musica); this.previa = false; this.cerrarHoja(); this.armar(); this.ver(); }
+  volver() { this.vivo = true; ponerTema(this.tema, false); sonidoAero(false); this.n.hidden = false; temaMusical(this.mapa.amb.musica); this.previa = false; this.cerrarHoja(); this.armar(); this.ver(); }
   salir() { this.retratar(); this.pausar(); this.casa.salir(); }
   borrar() { this.pausar(); this.casa.esc.s.remove(this.piso); soltar(this.piso); this.n.remove(); removeEventListener('keydown', this.tecla); removeEventListener('keyup', this.sube); removeEventListener('pagehide', this.yaSeVa); }
   private tGuarda = 0; private lleno = false;
@@ -81,7 +81,7 @@ export class Editor {
   /* ---------------- escena ---------------- */
   /** Arma el hoyo en 3D. sin: piezas que se están arrastrando y se dibujan aparte */
   armar(sin?: Set<number>) {
-    const { esc } = this.casa; esc.cam.correr(0); const t = JSON.stringify(this.tema); this.tema = temaDeMapa(this.mapa.amb); if (JSON.stringify(this.tema) !== t || !this.nArm) ponerTema(this.tema);
+    const { esc } = this.casa; esc.cam.correr(0); const t = JSON.stringify(this.tema); this.tema = temaDeMapa(this.mapa.amb); if (JSON.stringify(this.tema) !== t || !this.nArm) ponerTema(this.tema, false);
     if (this.previa) { if (innerWidth >= 700) esc.cam.correr(-.15); const c = canchaDe({ i: 0, m: this.mapa }); esc.cargar(c.hoyos.map(d => compilar(d, true)), this.k, c, 'previa' + ++this.nArm, semillaDe({ i: 0, m: this.mapa })); this.m = esc.m; this.en = entornoDe(this.m, this.en.t); esc.entorno(this.en, 3); this.piso.visible = false; return; }
     const h = this.hoyo, H = sin ? { ...h, piezas: h.piezas.filter(p => !sin.has(p.i)) } : h, d = aDatos(H, true); this.m = compilar(d, true); const { torres, gente, bicho, musica, hora, cada } = this.mapa.amb, ca: DatosCancha = { id: 'editor', nombre: '', lema: '', hoyos: [d], tema: this.tema, clima: { torres, gente, bicho, musica, hora, cada, sucesos: [] } };
     esc.cargar([this.m], 0, ca, 'ed' + ++this.nArm, 1, true); this.en = entornoDe(this.m, this.en.t); esc.entorno(this.en, 3); this.nivel = this.limites().y; this.piso.visible = this.grilla; (this.piso.material as THREE.ShaderMaterial).uniforms.c.value.set(esc.tema.cielo[1]).getHSL(HSL); (this.piso.material as THREE.ShaderMaterial).uniforms.c.value.set(HSL.l > .45 ? '#1d1538' : '#ffffff');
