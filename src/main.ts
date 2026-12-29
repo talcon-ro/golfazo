@@ -124,7 +124,7 @@ function alAviso(a: Aviso) {
         default: sonar('labio', k); if (mio) esc.publico('emocion', 1.2, .5, e.p);
       } break;
     }
-    case 'empuje': if (a.por === 'rampa') break; sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : a.por === 'bumper' ? 'bumper' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', viento: 'El viento se lleva tu pelota', repele: 'Unlovaball te empujó', bumper: 'Un bumper te corrió la pelota' }[a.por]); } break;
+    case 'empuje': if (a.por === 'rampa') break; if (a.por === 'aspa') { if (mio && !demo && performance.now() - tAspa > 4000) { tAspa = performance.now(); aviso('¡Te llevaron por delante!'); } break; } sonar(a.por === 'gas' ? 'gas' : a.por === 'tornado' ? 'tornado' : a.por === 'bumper' ? 'bumper' : 'empuje', vol(a.j.bola.p, a.j)); E.emitir(12, { p: a.j.bola.p, col: a.por === 'gas' ? ['#9bdc3a', '#c9f06a', '#5f9e22'] : a.por === 'tornado' ? ['#ffffff', '#9fd8ff'] : ['#ff5fb0', '#ffd0ea'], vel: 1.8, sube: 1.4, vida: .8, g: 0, tam: .17 }); if (mio && !demo) { esc.cam.golpe(.4); aviso({ gas: 'El gas te movió la pelota', tornado: '¡Te agarró el tornado!', viento: 'El viento se lleva tu pelota', repele: 'Unlovaball te empujó', bumper: 'Un bumper te corrió la pelota' }[a.por]); } break;
     case 'rompe': sonar('rompe', vol(a.p)); E.emitir(26, { p: { ...a.p, y: a.p.y + .4 }, col: ['#ffffff', '#ffe23a', esc.tema.mec[0]], vel: 4, sube: 4, vida: .7, tam: .15, luz: 1.4 }); break;
     case 'quieta': if (mio && !girado && !p.cfg.turnos && !a.empujado) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.publico('emocion', 1.8, 1, a.j.bola.p); else if (mio && a.j.golpes > m.par) esc.publico('lamento', 1.7, .6, a.j.bola.p); break;
     case 'embocada': {
@@ -455,7 +455,7 @@ function dibujar(dt: number) {
 let ult = performance.now();
 function cuadro(t: number) { requestAnimationFrame(cuadro); const ms = t - ult; ult = t; const dt = Math.min(.1, Math.max(0, ms / 1000)); esc.medir(ms); if (ed?.vivo) { ed.cuadro(dt); return; } avanzar(dt); dibujar(dt); }   // medir puede cambiar la resolución y eso borra la imagen: va antes de dibujar
 // en línea la partida sigue aunque la pestaña quede oculta
-let ultO = 0; setInterval(() => { const t = performance.now(); if (document.hidden && red && !demo) avanzar(Math.min(1.5, (t - ultO) / 1000)); ultO = t; }, 250);
+let tAspa = 0; let ultO = 0; setInterval(() => { const t = performance.now(); if (document.hidden && red && !demo) avanzar(Math.min(1.5, (t - ultO) / 1000)); ultO = t; }, 250);
 
 if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, get coloca() { return coloca; }, yo, tirar, punteria, planear, suelo, F, nivelSalida, comenzar, hud, usarPoder, apunte: () => apunte, get demo() { return demo; }, avanzar, menu, final, get ed() { return ed; } } });
 // las banderas y los "?" se dibujan con la fuente del juego: hay que esperarla

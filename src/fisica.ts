@@ -1,4 +1,4 @@
-import { adentro, celdasDe, M, Mat, distNav, enCaja, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
+import { distSeg, adentro, celdasDe, M, Mat, distNav, enCaja, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
 import type { Bola, Evento, Mods, Resultado, V3 } from './tipos';
 
 /** Constantes de juego (unidades y segundos) */
@@ -310,12 +310,13 @@ export function vuelo(m: Mundo, b0: Bola, dx: number, dz: number, fuerza: number
   return l;
 }
 
-/** Punto libre del recorrido más cercano a (x, z) */
-export function lugarLibre(m: Mundo, x: number, z: number): V3 {
+const tranquilo = (m: Mundo, x: number, z: number, y: number) => { const s = suelo(m, x, z, y + .5); return Math.abs(s - y) < .7 && !barrido(m, x, z, s) && !enRampa(m, { x, y: s, z }) && !m.bumpers.some(b => Math.hypot(b.x - x, b.z - z) < M.R_BUMPER + M.RB + .05) && !m.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < M.RH + M.RB) && !m.costados.some(c => !c.pared && distSeg(x, z, c.a.x, c.a.z, c.b.x, c.b.z) < M.RB + .1); };
+/** Punto libre del recorrido más cercano a (x, z). Con la altura y, además queda lejos de aspas, bloques, bumpers y rampas */
+export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
   const n = m.nav; let d = Infinity, bx = m.salida.x, bz = m.salida.z;
   for (let i = 0; i < n.d.length; i++) {
     if (n.d[i] === Infinity) continue; const px = n.x0 + i % n.nx * n.paso, pz = n.z0 + (i / n.nx | 0) * n.paso, q = Math.hypot(px - x, pz - z);
-    if (q < d && !m.trampolines.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_TRAMPOLIN + .1) && !m.portales.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_PORTAL + .1)) { d = q; bx = px; bz = pz; }
+    if (q < d && !m.trampolines.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_TRAMPOLIN + .1) && !m.portales.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_PORTAL + .1) && (y !== y || tranquilo(m, px, pz, y))) { d = q; bx = px; bz = pz; }
   }
   return { x: bx, y: suelo(m, bx, bz), z: bz };
 }
@@ -324,6 +325,25 @@ export function enRampa(m: Mundo, p: V3): boolean {
   const y = suelo(m, p.x, p.z, p.y + .1); if (y !== y) return false; let mx = 0;
   for (const [a, b] of [[.05, 0], [-.05, 0], [0, .05], [0, -.05]]) { const q = suelo(m, p.x + a, p.z + b, p.y + .1); if (q === q && Math.abs(q - y) < .06) mx = Math.max(mx, Math.abs(q - y) / .05); }
   return mx > F.PLANO * 1.5;
+}
+/** ¿Un aspa o un bloque que se desliza está llegando a esta pelota quieta? Es el mismo contacto que resuelve paso(), pero solo si viene hacia ella */
+export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
+  const p = b.p, r = b.r, baja = Math.max(0, r - M.RB);
+  for (const a of m.aspas) {
+    const dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz); if (d > a.largo + M.R_ASPA + r || Math.abs(p.y - baja - a.y - M.ALTO_ASPA) > .55) continue;
+    for (let i = 0; i < a.n; i++) { const an = a.fase + a.w * t + i * Math.PI * 2 / a.n, ux = Math.cos(an), uz = -Math.sin(an), s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz)), ex = dx - ux * s, ez = dz - uz * s; if (Math.hypot(ex, ez) < M.R_ASPA + r && (-Math.sin(an) * ex - Math.cos(an) * ez) * a.w * s > 0) return true; }
+  }
+  for (const c of m.moviles) {
+    if (p.y - c.y > c.h + r || p.y < c.y - .3) continue; const q = posMovil(c, t), dx = p.x - q.x, dz = p.z - q.z; if (Math.hypot(dx, dz) > Math.hypot(c.w, c.d) / 2 + r) continue;
+    const co = Math.cos(c.ang), si = Math.sin(c.ang), u = dx * co - dz * si, w = -dx * si - dz * co, nu = u - Math.max(-c.w / 2, Math.min(c.w / 2, u)), nw = w - Math.max(-c.d / 2, Math.min(c.d / 2, w)), d = Math.hypot(nu, nw); if (d >= r) continue;
+    if (d < 1e-6 || q.vx * (nu * co - nw * si) + q.vz * (-nu * si - nw * co) > 0) return true;
+  }
+  return false;
+}
+/** Hasta dónde llegan las aspas y los bloques: ahí una pelota quieta no puede esperar tranquila */
+export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): boolean {
+  const g = r + M.R_ASPA + .12; if (m.aspas.some(a => Math.abs(y - a.y) < .6 && Math.hypot(a.x - x, a.z - z) < a.largo + g)) return true;
+  return m.moviles.some(c => { if (Math.abs(y - c.y) > .6) return false; const co = Math.cos(c.ang), si = Math.sin(c.ang); for (let k = -6; k <= 6; k++) { const dx = x - c.x - c.mx * k / 6, dz = z - c.z - c.mz * k / 6; if (Math.abs(dx * co - dz * si) < c.w / 2 + g && Math.abs(-dx * si - dz * co) < c.d / 2 + g) return true; } return false; });
 }
 /** ¿El viento se lleva a una pelota quieta en (x, z), o algo la ataja? */
 export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {

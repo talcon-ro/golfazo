@@ -61,6 +61,7 @@ Cada tanto (uno de cada diez mapas nuevos, nunca dos seguidos) cada jugador reci
 - Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
 - Las cajas `?` dan un poder al azar, todos con la misma probabilidad (en solitario salen solo los que sirven sin rivales). Se llevan hasta 3; con el inventario lleno, el poder se pierde.
 - La fuerza se lee en las puntas blancas de la mira: de 0 a 10, una por cada décima. Con menos de una punta no hay tiro.
+- Las aspas y los bloques móviles corren siempre a la pelota quieta que tengan en el camino, sin sumar golpes. Si la tiran al vacío vuelve donde no llegan, y si en 10 segundos no la dejaron tirar, la sueltan al lado.
 - La mira va y viene de lado a lado con un vaivén suave: el tirador dorado marca el centro y las puntas se balancean a los costados. La pelota sale para donde estén las puntas al soltar. Con Chip Shot la mira dibuja el arco por el aire y dónde cae.
 - En una rampa la pelota nunca se queda quieta. Los saltadores no tienen dirección propia: la pelota sigue para donde venía.
 - Los bumpers de la cancha son fijos. Los que pone un jugador tienen 3 vidas, a la vista en tres luces y un contador.
