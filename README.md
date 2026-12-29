@@ -25,7 +25,7 @@ Se entra desde el menú. Tiene todos los componentes del juego: 26 tipos de piez
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.
 
-El botón amarillo **Probar** juega el hoyo en el momento, y también lo puede probar un bot. El botón del robot, al lado, abre **Bots y poderes**: suma hasta 7 bots que juegan con vos y resume qué dan las cajas `?`.
+El botón amarillo **Probar** juega el hoyo en el momento, y también lo puede probar un bot. El botón del robot, al lado, abre **Bots y poderes**: suma hasta 7 bots que juegan con vos y resume qué dan las cajas `?`. Durante la prueba, **Darme poderes** pone en tu mano cualquiera de los 24 al instante, sin buscar cajas y sin tocar el mapa; si elegís uno que necesita un rival y no hay, se suma un bot.
 
 Qué dan las cajas se elige en una sola lista, que es parte del mapa. Se abre desde la sección **Poderes**, tocando una caja (**Qué da**) o con **Cambiar** en **Bots y poderes**, también a mitad de una prueba: en ese caso la prueba empieza de nuevo. Una caja puede dar lo mismo que las demás o tener poderes propios; las que los tienen llevan una chapita amarilla con la cantidad. Al probar sale eso mismo, también los poderes que piden un rival. Si algo impide jugarlo (falta la salida, el camino está cortado, una caja quedó en el aire) el creador lo marca y ofrece arreglarlo, pero nunca prohíbe nada. Cada cambio se guarda solo en el navegador. Los mapas propios aparecen en **Mis mapas** al jugar en solitario, contra bots o por turnos; en línea se juegan solo las canchas del juego.
 
@@ -105,7 +105,7 @@ Todos los hoyos admiten hoyo en uno sin poderes. `pruebas/unos.json` guarda un t
 npm run unos -- plaza 3
 ```
 
-Las miniaturas del creador (`src/editor/piezas.webp`) se regeneran con `node pruebas/fichas.cjs` mientras corre `npm run dev`; hace falta después de sumar una pieza o un adorno.
+Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lugar de cada una) se regeneran con `node pruebas/fichas.cjs` mientras corre `npm run dev`; hace falta después de sumar una pieza o un adorno.
 
 | Archivo | Qué hace |
 | --- | --- |

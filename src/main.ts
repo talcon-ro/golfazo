@@ -11,8 +11,8 @@ import { compilar, copaCerca, espejar, suelo, type Mundo } from './mundo';
 import { F, vuelo } from './fisica';
 import { planear, type Plan } from './bot';
 import { ABANICO, Partida, balanceo, RANGO_TELE, T_COPA, T_TRABA, nombreGolpe, tresMiras, type Aviso, type AvisoRed, type CanchaElegida, type Config, type Efecto, type Ficha, type Foto, type Jugador, type PedidoPlan } from './partida';
-import { colorDe, IDS, PODERES, type IdPoder } from './poderes';
-import { opcionesPrueba, pruebaSana, type Prueba } from './prueba';
+import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './poderes';
+import { opcionesPrueba, pruebaSana, ventanaMano, type Prueba } from './prueba';
 import { Escena, type Calidad, type VistaBola } from './escena/escena';
 import { PUNTAS, puntas, type Apunte } from './escena/efectos';
 import { COLOR_PORTAL, COLORES, VIVO, temaMenu } from './escena/temas';
@@ -292,8 +292,15 @@ function probar(m: Mapa, k: number, bot: boolean) { luego = null; pantalla(null)
 function elegirPrueba(corriendo: boolean, k: number, listo: () => void) { if (ed) opcionesPrueba(pruebaSana(pref.prueba), { corriendo, cajas: ed.cajas(k) }, q => { pref.prueba = q; guardar(); listo(); }); }
 function volverAlCreador() { luego = null; terminarColocar(); apunte = tecla = null; const k = p.iH; p.cfg.prueba = false; vuelta(false); pantalla(null); hud.ver(false); hud.rotulos([]); $('#anuncio').replaceChildren(); if (!ed) { menuDemo(); inicio(); return; } ed.k = Math.min(k, ed.mapa.hoyos.length - 1); ed.volver(); }
 let bVuelta: HTMLElement | null = null;
+/** Al probar un mapa: el poder que quieras, sin buscar cajas. Devuelve false si hubo que empezar de nuevo para sumar un rival */
+function darmePoder(id: IdPoder): boolean {
+  const j = yo()!, l = j.poderes, k = l.indexOf(id); if (k >= 0) { l.splice(k, 1); return true; }
+  if (!PODERES[id].solo && p.jug.length < 2) { const antes = [...l], h = p.iH; pref.prueba = pruebaSana({ bots: 1 }); guardar(); probar(structuredClone(ed!.mapa), h, false); yo()!.poderes = antes; aviso(`${PODERES[id].nombre} necesita un rival: se sumó un bot`); darmePoder(id); return false; }
+  if (l.length >= MAX_PODERES) l.shift(); l.push(id); sonar('poder', .6); const r = p.jug.filter(q => q !== j); if (id === 'steal' && !r.some(q => q.poderes.length)) r[0].poderes.push(mezclar(IDS.filter(q => q !== 'steal'))[0]);   // para robar, alguno tiene que tener
+  return true;
+}
 /** Mientras se prueba un mapa hay un botón para volver a editarlo */
-function vuelta(si: boolean) { bVuelta?.remove(); bVuelta = null; if (!si) return; bVuelta = el(`<div class="volver-ed"><button class="b p">${I.lapiz}<span>Seguir editando</span></button><button class="b s" data-v="prueba">${I.bots}<span>Bots y poderes</span></button></div>`); const [a, b] = bVuelta.querySelectorAll('button'); a.onclick = volverAlCreador; b.onclick = () => { const k = p.iH; elegirPrueba(true, k, () => probar(structuredClone(ed!.mapa), k, false)); }; document.body.append(bVuelta); }
+function vuelta(si: boolean) { bVuelta?.remove(); bVuelta = null; if (!si) return; bVuelta = el(`<div class="volver-ed"><button class="b p">${I.lapiz}<span>Seguir editando</span><span class="co">Editar</span></button><button class="b s" data-v="prueba" aria-label="Bots y poderes">${I.bots}<span>Bots y poderes</span><span class="co">Bots</span></button><button class="b s" data-v="mano" aria-label="Darme poderes">${I.poder}<span>Darme poderes</span><span class="co">Poderes</span></button></div>`); const [a, b, d] = bVuelta.querySelectorAll('button'); d.hidden = !yo(); d.onclick = () => { if (!yo()) return; terminarColocar(); ventanaMano(() => yo()!.poderes, p.jug.length < 2, darmePoder); }; a.onclick = volverAlCreador; b.onclick = () => { const k = p.iH; elegirPrueba(true, k, () => probar(structuredClone(ed!.mapa), k, false)); }; document.body.append(bVuelta); }
 function finPrueba() {
   const j = p.jug[0], bot = j.tipo === 'bot', { n, cuerpo } = ventana(j.embocada ? nombreGolpe(j.golpes, p.m.par) : (bot ? 'No llegó' : 'No llegaste'), 560), hay = !p.ultimoHoyo, m = p.cfg.canchas[0].m!, k = p.iH, otros = p.jug.slice(1); vuelta(false);
   cuerpo.append(el(`<p class="lema">${txt(p.datos.nombre || `Hoyo ${k + 1}`)}: ${j.embocada ? `${bot ? 'el bot embocó' : 'embocaste'} en ${j.golpes}, par ${p.m.par}` : bot ? 'el bot no encontró cómo embocar. Quizás esté muy difícil.' : 'se acabó el tiempo'}.</p>`)); if (otros.length) cuerpo.append(el(`<ul class="rivales">${[...p.jug].sort((a, b) => +b.embocada - +a.embocada || a.golpes - b.golpes).map(q => `<li${q === j ? ' class="yo"' : ''}>${cara(q.color, q.i)}<span>${txt(q.nombre)}</span><b>${q.embocada ? q.golpes : '—'}</b></li>`).join('')}</ul>`)); const f = el('<div class="fila"></div>'), B = (t: string, ic: string, cl: string, g: () => void) => { const b = el(`<button class="b ${cl}">${ic}<span>${t}</span></button>`); b.onclick = g; f.append(b); }; B('Seguir editando', I.lapiz, 'p', volverAlCreador); B('Otra vez', I.turnos, 's', () => probar(m, k, bot)); if (hay) B('Siguiente hoyo', I.bandera, 's', () => probar(m, k + 1, bot)); if (!bot) B('Que lo pruebe un bot', I.bots, 's', () => probar(m, k, true)); else B('Probarlo yo', I.solo, 's', () => probar(m, k, false)); B('Bots y poderes', I.ajustes, 's', () => elegirPrueba(true, k, () => probar(structuredClone(ed!.mapa), k, false))); cuerpo.append(f); pantalla(n, true);

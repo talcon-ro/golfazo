@@ -1,9 +1,10 @@
 import type { Pieza, Tipo } from '../mapa';
 import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
 import { E } from './iconos';
+import orden from './piezas.json';
 import { I } from '../iconos';
 
-/* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, en este mismo orden */
+/* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos los hace pruebas/fichas.cjs) */
 export interface Ficha { id: string; n: string; t: Tipo; p: Partial<Pieza> }
 export interface Cajon { id: string; n: string; ic: string; l: Ficha[] }
 const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({ id, n, t, p });
@@ -19,8 +20,8 @@ export const CAJONES: Cajon[] = [
   { id: 'adorno', n: 'Decorado', ic: E.adorno, l: [f('torre', 'Torre', 'torre', { an: 6, la: 6, c: 0 }), f('pasto', 'Pasto', 'torre', { an: 8, la: 8, c: 3 }), f('gente', 'Público', 'gente'), ...adornos] }
 ];
 export const FICHAS = CAJONES.flatMap(c => c.l);
-export const COLS = 12, LADO = 112;
-/** Pedazo de la imagen que le toca a cada ficha */
-export const dibujo = (id: string) => { const i = FICHAS.findIndex(q => q.id === id), filas = Math.ceil(FICHAS.length / COLS); return `background-position:${i % COLS / (COLS - 1) * 100}% ${filas > 1 ? (i / COLS | 0) / (filas - 1) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`; };
+export const COLS = 12, LADO = 112, ORDEN: string[] = orden;
+/** Pedazo de la imagen que le toca a cada ficha. Manda el orden con que se dibujó la imagen: sumar una pieza no corre a las demás */
+export const dibujo = (id: string) => { const i = ORDEN.indexOf(id), filas = Math.ceil(ORDEN.length / COLS); if (i < 0) return 'background-image:none'; return `background-position:${i % COLS / (COLS - 1) * 100}% ${filas > 1 ? (i / COLS | 0) / (filas - 1) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`; };
 export const NOMBRES: Record<Tipo, string> = { recto: 'Recto', curva: 'Curva', esquina: 'Esquina', disco: 'Redondo', anillo: 'Anillo', escalera: 'Escalones', forma: 'Forma libre', trazo: 'Camino dibujado', salida: 'Salida', hoyo: 'Hoyo', muro: 'Pared', caja: 'Bloque', bumper: 'Bumper', salto: 'Trampolín', ventilador: 'Ventilador', aspa: 'Molino', portal: 'Portal', impulso: 'Acelerador', movil: 'Bloque móvil', cubo: 'Caja de poderes', negro: 'Agujero negro', tornado: 'Tornado', viento: 'Viento', torre: 'Torre', adorno: 'Adorno', gente: 'Público' };
 export const nombreDe = (p: Pieza) => p.t === 'adorno' ? ADORNOS[p.q ?? '']?.n ?? 'Adorno' : p.t === 'caja' && p.as ? ASPECTOS[p.as]?.n ?? 'Bloque' : NOMBRES[p.t];

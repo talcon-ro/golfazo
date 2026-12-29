@@ -1,5 +1,5 @@
 import type { HoyoMapa, Pieza } from './mapa';
-import { colorDe, IDS, PODERES, type IdPoder } from './poderes';
+import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './poderes';
 import { I } from './iconos';
 import { cerrarModal, cubo, el, modal, txt, ventana } from './ui';
 
@@ -29,12 +29,20 @@ export function ventanaCajas(c: Cajas, volver?: () => void) {
   const ver = () => {
     const l = lee(), m = l.length, q = propias(c), f = falta(c); L.querySelectorAll<HTMLElement>('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(l.includes(b.dataset.p as IdPoder)))); seg.querySelectorAll<HTMLElement>('[data-s]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.s === '1') === solo)));
     cual.hidden = solo; cual.setAttribute('aria-pressed', String(!m)); const cuantos = m > 1 ? `solo estos ${m}` : `solo ${resumen(l)}`;
-    nota.textContent = solo ? m ? `${varias ? 'Estas cajas dan' : 'Esta caja da'} ${cuantos}, sin importar lo que den las demás.` : 'Elegí los poderes. Mientras no haya ninguno, da lo mismo que las demás.' : m ? `Las cajas de este hoyo dan ${cuantos}.` : `Las cajas dan cualquier poder${c.bots() ? '' : '. Jugando sin rivales, solo los que no necesitan uno'}.`;
+    nota.textContent = solo ? m ? `${varias ? 'Estas cajas dan' : 'Esta caja da'} ${cuantos}, sin importar lo que den las demás.` : 'Elegí los poderes. Mientras no haya ninguno, da lo mismo que las demás.' : m ? `Las cajas de este hoyo dan ${cuantos}.` : `Las cajas dan cualquier poder${c.bots() ? '' : '. Jugando sin rivales, solo los que no necesitan uno; con un bot salen los ' + IDS.length}.`;
     ojo.hidden = !f; ojo.textContent = f; ap.hidden = !!S.length || !q.length; ap.firstElementChild!.textContent = q.length > 1 ? `${q.length} cajas tienen poderes propios y no siguen esta lista.` : 'Una caja tiene poderes propios y no sigue esta lista.';
   };
   seg.querySelectorAll<HTMLElement>('[data-s]').forEach(b => b.onclick = () => { const v = b.dataset.s === '1'; if (v === solo) return; if (v) { const l = c.hoyo().poderes ?? []; solo = true; if (l.length) pone(l); } else { pone([]); solo = false; } ver(); });
   cual.onclick = () => { pone([]); ver(); }; ap.querySelector('button')!.onclick = () => { c.cambiar(() => { for (const p of propias(c)) delete p.po; }); ver(); }; cab.append(S.length ? seg : cual);
   const pie = el(`<div class="fila fin pegada"><button class="b p g"><span>Listo</span></button></div>`); pie.querySelector('button')!.onclick = cerrarModal; cuerpo.append(cab, ...(S.length ? [cual] : []), nota, ap, ojo, L, pie); ver(); modal(n, volver);
+}
+
+/** Mientras se prueba: poderes a la mano sin buscar cajas. No cambia el mapa. solo: no hay rivales. tocar: da o saca ese poder; si devuelve false hay que cerrar */
+export function ventanaMano(mano: () => IdPoder[], solo: boolean, tocar: (id: IdPoder) => boolean) {
+  const { n, cuerpo } = ventana('Darme poderes', 640, cerrarModal), L = el('<div class="ed-pods"></div>'), ver = () => L.querySelectorAll<HTMLElement>('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(mano().includes(b.dataset.p as IdPoder)))); n.classList.add('v-prueba');
+  for (const id of IDS) { const b = el(`<button data-p="${id}" style="--c:${colorDe(id)}" title="${txt(PODERES[id].desc)}">${cubo(id)}<span>${PODERES[id].nombre}</span></button>`); b.onclick = () => { if (tocar(id)) ver(); else cerrarModal(); }; L.append(b); }
+  const pie = el(`<div class="fila fin pegada"><button class="b p g"><span>Listo</span></button></div>`); pie.querySelector('button')!.onclick = cerrarModal;
+  cuerpo.append(el(`<p class="nota">Tocá los que quieras probar: los tenés al instante, hasta ${MAX_PODERES} a la vez. No cambia lo que dan las cajas.</p>`), ...(solo ? [el('<p class="nota ojo">Estás sin rivales. Si elegís un poder que necesita uno, se suma un bot y el hoyo empieza de nuevo.</p>')] : []), L, pie); ver(); modal(n);
 }
 
 /** Ventana para elegir los bots de la prueba, con un resumen de lo que dan las cajas. listo: hay que empezar (o empezar de nuevo) */

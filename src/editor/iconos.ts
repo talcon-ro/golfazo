@@ -1,4 +1,4 @@
-import { ico } from '../iconos';
+import { I, ico } from '../iconos';
 /* Iconos del creador de mapas, con las mismas reglas que los del juego: macizos, de dos tonos y legibles sin texto */
 const F = (d: string, w = 3) => `<path class="l" style="stroke-width:${w}" d="${d}"/>`;
 export const E = {
@@ -39,7 +39,7 @@ export const E = {
   camino: ico('<path d="M8.700 2h6.600l5.200 20H3.500z"/><path class="d" style="stroke-width:2.200" d="M12 4.500v3M12 10.500v3M12 16.500v3.300"/>'),
   obstaculo: ico('<path d="M2 9.500L9 6l7 3.500-7 3.500z"/><path class="s" d="M2 11.500l6 3v7.500l-6-3zM16 11.500l-6 3V22l6-3z"/><circle cx="19" cy="5.500" r="4"/>'),
   mecanismo: ico('<circle cx="12" cy="12" r="3"/>' + [0, 120, 240].map(g => `<path transform="rotate(${g} 12 12)" d="M10.500 8.500c-3.500-2-3.500-7 1-7.200 4-.1 4.500 4 2.500 7.200z"/>`).join('')),
-  poder: ico('<path d="M13.500 1.300L4 13.200a1 1 0 0 0 .8 1.600h5.400l-1.700 7a.7.7 0 0 0 1.200.6L20 10.600a1 1 0 0 0-.8-1.600h-5.500l1.500-7a.9.9 0 0 0-1.700-.7z"/>'),
+  poder: I.poder,
   adorno: ico('<path d="M12 1.500c3 0 5 2 5 4.300 2.300.3 4 2 4 4.300 0 2.700-2.200 4.600-5 4.600H8c-2.800 0-5-1.900-5-4.600 0-2.300 1.700-4 4-4.300 0-2.300 2-4.300 5-4.300z"/><path class="s" d="M10.300 16h3.400v6.500h-3.400z"/>'),
   hoyos: ico('<path d="M5 2l7 2.700-7 2.700zM14 9l7 2.700-7 2.700z"/>' + F('M4 2.500V15M13 9.500V22', 2.200) + '<ellipse class="s" cx="4.500" cy="16.500" rx="3.500" ry="1.500"/>'),
   luna: ico('<path d="M14.500 2a10.300 10.300 0 1 0 7.300 14.300A8.500 8.500 0 0 1 14.500 2z"/>'), sol: ico('<circle cx="12" cy="12" r="5"/>' + F('M12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.700 1.700M17.700 17.700l1.700 1.700M19.400 4.600l-1.700 1.700M6.300 17.700l-1.700 1.700', 2.600)),

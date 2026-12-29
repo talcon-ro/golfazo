@@ -3,6 +3,7 @@ import { CANCHAS } from '../src/canchas';
 import { compilar, distNav, type Mundo } from '../src/mundo';
 import { aDatos, arreglar, avisos, conectar, DEF, deDatos, escribir, leer, mapaNuevo, type HoyoMapa, type Mapa, type Pieza, type Tipo } from '../src/mapa';
 import { ADORNOS } from '../src/escena/adornos';
+import { FICHAS, ORDEN } from '../src/editor/paleta';
 
 const orden = (o: unknown): unknown => Array.isArray(o) ? o.map(orden) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => [k, orden(v)])) : o, J = (o: unknown) => JSON.stringify(orden(o));
 let mal = 0; const dice = (ok: boolean, t: string) => { if (!ok) mal++; console.log(`${ok ? '✓' : '✗'} ${t}`); }, ida = (m: Mapa) => leer(escribir(m));
@@ -33,5 +34,8 @@ const area = (m: Mundo) => { let s = 0; for (let i = 0; i < m.piso.length; i += 
 { // --- basura: nada de lo que venga en un archivo puede romper el juego ---
   let n = 0, raros = 0; const base = escribir({ ...mapaNuevo('b'), hoyos: [deDatos(CANCHAS[4].hoyos[2])] }); for (let k = 0; k < 400; k++) { let s = base; for (let j = 0; j < 1 + k % 9; j++) { const i = Math.random() * s.length | 0; s = s.slice(0, i) + ['', '9', '-', '"', '1e9', 'null', '{}', '[]', '.'][Math.random() * 9 | 0] + s.slice(i + (Math.random() * 4 | 0)); } try { const m = leer(s); n++; if (k % 8 === 0) for (const h of m.hoyos) conectar(aDatos(h), h); } catch (e) { if (!/mapa/i.test((e as Error).message)) { raros++; console.log((e as Error).message); } } }
   dice(!raros, `400 archivos dañados: ${n} se abren igual con lo que se entiende, el resto avisa`);
+}
+{ // --- los dibujos de la paleta: uno por pieza ---
+  const faltan = FICHAS.filter(f => !ORDEN.includes(f.id)).map(f => f.id), sobran = ORDEN.filter(k => !FICHAS.some(f => f.id === k)); dice(!faltan.length && !sobran.length, `${FICHAS.length} piezas del creador con su dibujo${faltan.length + sobran.length ? ` (faltan ${faltan.join(', ') || 'ninguna'}; sobran ${sobran.join(', ') || 'ninguna'}): correr pruebas/fichas.cjs` : ''}`);
 }
 process.exitCode = mal ? 1 : 0;
