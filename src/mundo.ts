@@ -1,4 +1,4 @@
-import type { DatosHoyo, V3 } from './tipos';
+import type { Adorno, DatosHoyo, V3 } from './tipos';
 
 /** Medidas del mundo (1 unidad ≈ 1 baldosa chica) */
 export const M = {
@@ -22,14 +22,14 @@ export interface Pared {
   cerrada: boolean;
 }
 export interface Costado { a: V3; b: V3; h: number; /** ya lo tapa una pared */ pared: boolean }
-export interface Caja { x: number; z: number; y: number; w: number; d: number; h: number; ang: number; muro: boolean; esq: [number, number][] }
+export interface Caja { x: number; z: number; y: number; w: number; d: number; h: number; ang: number; muro: boolean; esq: [number, number][]; piel: number }
 /** El saltador no tiene dirección: vy es su único impulso. destino: adónde conviene ir, solo para el mapa de los bots */
 export interface Trampolin { x: number; y: number; z: number; destino: V3; arco: number; vy: number }
 export interface Ventilador { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; fuerza: number }
 export interface Aspa { x: number; y: number; z: number; n: number; largo: number; w: number; fase: number }
 export interface Portal { x: number; y: number; z: number; dx: number; dz: number; par: number; color: number }
 export interface Impulso { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number }
-export interface Movil { x: number; y: number; z: number; w: number; d: number; h: number; ang: number; mx: number; mz: number; om: number; fase: number }
+export interface Movil { x: number; y: number; z: number; w: number; d: number; h: number; ang: number; mx: number; mz: number; om: number; fase: number; piel: number }
 export interface Nav { x0: number; z0: number; nx: number; nz: number; paso: number; d: Float64Array }
 
 export interface Mundo {
@@ -108,12 +108,13 @@ export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: numbe
 
 /** Versión espejada de un hoyo (para torneos de 9 canchas) */
 export function espejar(d: DatosHoyo): DatosHoyo {
-  const s = <T extends number[]>(l: T[] | undefined, neg: number[], ang: number[] = []) => l?.map(a => a.map((n, i) => neg.includes(i) ? -n : ang.includes(i) ? 180 - n : n) as T);
+  const s = <T extends (number | undefined)[]>(l: T[] | undefined, neg: number[], ang: number[] = []) => l?.map(a => (a as number[]).map((n, i) => neg.includes(i) ? -n : ang.includes(i) ? 180 - n : n) as T);
   return {
     ...d, salida: [-d.salida[0], d.salida[1]], hoyos: s(d.hoyos, [0])!, pisos: d.pisos.map(p => ({ h: p.h, p: p.p.map((n, i) => i % 2 ? n : -n) })),
     abiertos: s(d.abiertos, [0, 2]), muros: s(d.muros, [0, 2]), cajas: s(d.cajas, [0, 5]), bumpers: s(d.bumpers, [0]),
     trampolines: s(d.trampolines, [0, 2]), ventiladores: s(d.ventiladores, [0], [2]), aspas: s(d.aspas, [0, 4])?.map(a => [a[0], a[1], a[2], a[3], a[4], .5 - a[5]]),
-    portales: s(d.portales, [0, 3], [2, 5]), impulsos: s(d.impulsos, [0], [2]), moviles: s(d.moviles, [0, 5, 6]), bloques: s(d.bloques, [0]), enlaces: s(d.enlaces, [0, 2])
+    portales: s(d.portales, [0, 3], [2, 5]), impulsos: s(d.impulsos, [0], [2]), moviles: s(d.moviles, [0, 5, 6]), bloques: s(d.bloques, [0]), enlaces: s(d.enlaces, [0, 2]),
+    torres: s(d.torres, [0, 5]), adornos: d.adornos?.map(a => [a[0], -a[1], a[2], a[3], -a[4], a[5], a[6]] as Adorno)
   };
 }
 
@@ -207,17 +208,17 @@ export function compilar(d: DatosHoyo): Mundo {
 
   // --- cajas y muros interiores ---
   const cajas: Caja[] = [];
-  const agregarCaja = (x: number, v: number, w: number, l: number, h: number, ang: number, muro: boolean) => {
+  const agregarCaja = (x: number, v: number, w: number, l: number, h: number, ang: number, muro: boolean, piel = 0) => {
     const y = yEn(x, v), c = Math.cos(ang), s = Math.sin(ang);
     const esq = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([a, b]) => { const ex = a * w / 2, ev = b * l / 2; return [x + ex * c - ev * s, -(v + ex * s + ev * c)] as [number, number]; });
-    cajas.push({ x, y, z: -v, w, d: l, h, ang, muro, esq });
+    cajas.push({ x, y, z: -v, w, d: l, h, ang, muro, esq, piel });
     for (let i = 0; i < 4; i++) {
       const a = esq[i], b = esq[(i + 1) % 4];
       Q(Mat.MURO, { x: a[0], y: y - .3, z: a[1] }, { x: b[0], y: y - .3, z: b[1] }, { x: b[0], y: y + h, z: b[1] }, { x: a[0], y: y + h, z: a[1] });
     }
     Q(Mat.MURO, ...esq.map(e => ({ x: e[0], y: y + h, z: e[1] })) as [V3, V3, V3, V3]);
   };
-  for (const c of d.cajas || []) agregarCaja(c[0], c[1], c[2], c[3], c[4], c[5] * rad, false);
+  for (const c of d.cajas || []) agregarCaja(c[0], c[1], c[2], c[3], c[4], c[5] * rad, false, c[6]);
   for (const m of d.muros || []) { const l = Math.hypot(m[2] - m[0], m[3] - m[1]); agregarCaja((m[0] + m[2]) / 2, (m[1] + m[3]) / 2, l, M.ANCHO_MURO, M.ALTO_PARED, Math.atan2(m[3] - m[1], m[2] - m[0]), true); }
 
   // --- mecanismos ---
@@ -252,7 +253,7 @@ export function compilar(d: DatosHoyo): Mundo {
     }),
     aspas: (d.aspas || []).map(a => ({ ...en(a[0], a[1]), n: a[2], largo: a[3], w: Math.PI * 2 / a[4], fase: a[5] * Math.PI * 2 })),
     portales, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4] })),
-    moviles: (d.moviles || []).map(b => ({ ...en(b[0], b[1]), w: b[2], d: b[3], h: b[4], ang: b[5] * rad, mx: b[6], mz: -b[7], om: Math.PI * 2 / b[8], fase: b[9] * Math.PI * 2 })),
+    moviles: (d.moviles || []).map(b => ({ ...en(b[0], b[1]), w: b[2], d: b[3], h: b[4], ang: b[5] * rad, mx: b[6], mz: -b[7], om: Math.PI * 2 / b[8], fase: b[9] * Math.PI * 2, piel: b[10] ?? 0 })),
     bloques: (d.bloques || []).map(b => en(...b)), enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]), ciclo, caja: c,
     celdas: tmp.map(l => Int32Array.from(l)), cx, cz, nx, nz,
     get nav() { return nav ??= navegar(m, []); }

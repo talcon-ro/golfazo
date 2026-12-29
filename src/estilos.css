@@ -111,6 +111,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bor
 .seg button{flex:1;border:0;border-radius:5px;background:none;color:#fff;min-height:42px;font-weight:700;cursor:pointer;padding:0 14px}.seg button[aria-pressed=true]{background:var(--oro);color:var(--tinta);box-shadow:inset 0 4px 0 #fff0b8,0 4px 0 var(--oro2)}
 
 /* canchas y votación: cada una es una torre con sus colores */
+.grupo{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font:400 1.02rem/1.1 Bungee,Rubik,sans-serif;color:var(--barra2)}.grupo .ic{width:30px;height:30px;padding:6px;border-radius:6px;background:var(--oro);color:var(--tinta);box-shadow:var(--dado)}.grupo::after{content:"";flex:1;height:8px;border-radius:3px;background:var(--cuadros),var(--piso);box-shadow:0 0 0 3px var(--tapa)}.canchas+.grupo{margin-top:26px}
 .canchas{display:grid;gap:20px 16px;grid-template-columns:repeat(3,1fr)}
 .cancha{border:0;padding:0;background:none;cursor:pointer;text-align:center;display:grid;align-content:start;position:relative;font-weight:700;transition:transform .12s}
 .cancha img{width:100%;height:auto;aspect-ratio:13/9;object-fit:cover;display:block;border:6px solid var(--tapa);border-radius:8px 8px 3px 3px}
@@ -276,3 +277,10 @@ body:has(.portada) #anuncio{left:min(calc(72px + 390px),48vw);top:auto;bottom:ca
  .ranuras{--l:50px;gap:9px;padding:0 13px calc(27px + var(--sb))}.ranuras::before{height:calc(44px + var(--sb));box-shadow:inset 0 15px 0 var(--piso),inset 0 19px 0 var(--tapa),inset 0 21px 0 #0003}.ran>kbd{bottom:-24px;font-size:.78rem}.globo,.globo.pre,.globo.alto{right:calc(236px + var(--sr));bottom:calc(14px + var(--sb));width:min(330px,calc(100vw - 510px));min-width:250px;font-size:.86rem;line-height:1.3}.globo::after{display:none}.globo>b{padding-top:10px}.globo p{padding-block:7px 8px}.eligiendo .pista{display:none}.ran.pre::before{width:140px;height:140px;margin:-100px 0 0 -70px}.reserva{bottom:calc(92px + var(--sb))}.feed p:nth-last-child(n+4){display:none}.ficha{width:236px}.feed{font-size:.78rem}.tit{min-height:46px}.ver{min-height:38px}.mini{max-height:42vh;overflow:auto}#anuncio{top:16%}.voto{gap:14px}.voto .canchas{width:min(520px,100%)}.voto .cancha img{aspect-ratio:3/2}.voto h2{font-size:1.7rem}.rob{top:calc(66px + var(--st));max-height:calc(100dvh - 150px)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}#avisos div,#anuncio div,.insi{animation:none}}
+
+/* ---- canchas con contorno: la interfaz también se dibuja con tinta ---- */
+.tinta :is(.barra,.b,.cu,.vent,.pista,.globo,.cartel,.placa,.cancha,.torre,.tit){outline:3px solid #1a1226;outline-offset:-1px}
+.tinta :is(.ranuras,.barra)::before{filter:drop-shadow(0 2px 0 #1a1226)}.tinta .ranuras::before{outline:3px solid #1a1226;outline-offset:-1px}
+.tinta :is(.b,.cu,.cancha):focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #1a1226}
+/* una cancha sola en su grupo va a lo ancho */
+.canchas>.cancha:only-child{grid-column:1/-1}.canchas>.cancha:only-child img{aspect-ratio:26/9}

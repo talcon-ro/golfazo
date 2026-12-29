@@ -2,7 +2,7 @@ import '@fontsource/bungee/latin-400.css';
 import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-700.css';
 import '@fontsource/rubik/latin-900.css';
-import { CANCHAS } from './canchas';
+import { CANCHAS, CLASICAS } from './canchas';
 import { compilar, espejar, suelo, type Mundo } from './mundo';
 import { F, vuelo } from './fisica';
 import { planear, type Plan } from './bot';
@@ -75,13 +75,13 @@ let ultPel = false;
 const elegida = (i: number, espejo = false): CanchaElegida => { const pel = params.has('prueba') ? (params.has('pelotas') ? +params.get('pelotas')! || 1 : undefined) : ultPel ? undefined : sorteo(); ultPel = pel !== undefined; return { i, espejo, ...(pel === undefined ? {} : { pel }) }; };
 /** Pelota que usa cada jugador en este mapa; undefined = la de siempre */
 const piel = (i: number) => { const s = p.cfg.canchas[p.iC].pel; return demo || typeof s !== 'number' ? undefined : pielDe(s, i); };
-/** Casual: la cancha elegida. Torneo: al azar sin repetir; con 9, las tres últimas van en espejo. */
+/** Casual: la cancha elegida. Torneo: al azar sin repetir; cuando se acaban las canchas, vuelven en espejo. */
 function sortear(modo: 'casual' | 'torneo', cancha: number, cuantas: number): CanchaElegida[] {
-  if (modo === 'casual') return [elegida(cancha)]; const t = CANCHAS.map((_, i) => i), a = mezclar(t).slice(0, Math.min(6, cuantas)).map(i => elegida(i)); return cuantas > 6 ? [...a, ...mezclar(t.filter(i => i !== a[5].i)).slice(0, cuantas - 6).map(i => elegida(i, true))] : a;
+  if (modo === 'casual') return [elegida(cancha)]; const t = CANCHAS.map((_, i) => i), n = t.length, a = mezclar(t).slice(0, Math.min(n, cuantas)).map(i => elegida(i)); return cuantas > n ? [...a, ...mezclar(t.filter(i => i !== a[n - 1].i)).slice(0, cuantas - n).map(i => elegida(i, true))] : a;
 }
 /** La partida de fondo del menú: cancha, hoyo, pelotas y poderes al azar */
 function menuDemo() {
-  const c = params.has('prueba') && params.has('cancha') ? +params.get('cancha')! : Math.random() * CANCHAS.length | 0, col = mezclar(COLORES.map((_, i) => i)).slice(0, 3 + Math.random() * 4 | 0); hoyoDemo = Math.random() * 6 | 0;
+  const c = params.has('prueba') && params.has('cancha') ? +params.get('cancha')! : mezclar(CLASICAS)[0], col = mezclar(COLORES.map((_, i) => i)).slice(0, 3 + Math.random() * 4 | 0); hoyoDemo = Math.random() * 6 | 0;
   comenzar({ demo: true, modo: 'casual', canchas: [{ i: c, espejo: Math.random() < .3 }], turnos: false, jugadores: col.map(k => ({ nombre: '', color: k, tipo: 'bot' as const })) }); for (const j of p.jug) j.poderes = mezclar(IDS).slice(0, 2);
 }
 let hoyoDemo = 0;

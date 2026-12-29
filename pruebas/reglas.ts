@@ -12,7 +12,7 @@ const ver = (ok: boolean, t: string) => { console.log(`${ok ? '✓' : '✗'} ${t
 const todos = CANCHAS.flatMap(c => c.hoyos.map((d, i) => ({ n: `${c.id} ${i + 1}`, m: compilar(d) })));
 
 /** Está en plena pendiente: baja de un lado, sube del otro y todavía le queda rampa por delante */
-const enPlena = (m: Mundo, x: number, z: number) => { const y = suelo(m, x, z), D = .12, gx = (suelo(m, x + D, z) - suelo(m, x - D, z)) / 2 / D, gz = (suelo(m, x, z + D) - suelo(m, x, z - D)) / 2 / D, g = Math.hypot(gx, gz); if (!(g > .02 && g < 2)) return false; const ux = -gx / g, uz = -gz / g; return suelo(m, x + ux * .25, z + uz * .25) < y - g * .2 && suelo(m, x - ux * .12, z - uz * .12) > y; };
+const enPlena = (m: Mundo, x: number, z: number) => { const y = suelo(m, x, z), D = .12, gx = (suelo(m, x + D, z) - suelo(m, x - D, z)) / 2 / D, gz = (suelo(m, x, z + D) - suelo(m, x, z - D)) / 2 / D, g = Math.hypot(gx, gz); if (!(g > .02 && g < 2)) return false; const ux = -gx / g, uz = -gz / g; return suelo(m, x + ux * .25, z + uz * .25) < y - g * .2 && suelo(m, x - ux * .12, z - uz * .12) > y + g * .03; };   // el filo de arriba no cuenta: ahí todavía es piso plano
 if (va('rampas')) {
   // una pelota apoyada en cualquier punto de cualquier rampa tiene que irse para abajo y terminar en un piso plano, en el hoyo o afuera
   let puntos = 0, lentas = 0; const mal: string[] = [];

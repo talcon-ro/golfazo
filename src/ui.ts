@@ -17,7 +17,7 @@ export function cara(c: number, i = c): string {
 }
 
 /** Los colores de la cancha pasan a la interfaz: las ventanas, los botones y las torres del HUD se arman con ellos */
-export function tema(i: number) { const t = TEMAS[CANCHAS[i].id], u = t.ui, s = document.documentElement.style; for (const [k, v] of Object.entries({ ...u, pared: t.pared, piso: t.piso, bandera: t.bandera, mec1: t.mec[0], mec2: t.mec[1] })) s.setProperty('--' + k, v); $('meta[name=theme-color]').setAttribute('content', u.barra); }
+export function tema(i: number) { const t = TEMAS[CANCHAS[i].id], u = t.ui, s = document.documentElement.style; for (const [k, v] of Object.entries({ ...u, pared: t.pared, piso: t.piso, bandera: t.bandera, mec1: t.mec[0], mec2: t.mec[1] })) s.setProperty('--' + k, v); document.documentElement.classList.toggle('tinta', !!t.tinta); $('meta[name=theme-color]').setAttribute('content', u.barra); }
 
 document.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { iniciarAudio(); if (!b.matches('.ran,[data-id]')) sonar('boton'); } }, true);
 
@@ -56,8 +56,8 @@ export function selector(st: Pick<Armado, 'modo' | 'cancha' | 'cuantas'>): HTMLE
   const ver = () => {
     n.querySelectorAll<HTMLElement>('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === st.modo)));
     n.querySelector('.nota')!.textContent = st.modo === 'casual' ? 'Una cancha de 6 hoyos. Al terminar se vota la próxima y el puntaje arranca de cero.' : 'Varias canchas al azar, 6 hoyos cada una. El puntaje se suma y los poderes se conservan de una a otra.';
-    if (st.modo === 'casual') { const g = el('<div class="canchas"></div>'); CANCHAS.forEach((_, i) => { const b = botonCancha(i, () => { st.cancha = i; tema(i); ver(); }); b.setAttribute('aria-pressed', String(i === st.cancha)); g.append(b); }); caja.replaceChildren(g); }
-    else { const g = el('<div class="seg"></div>'); for (const k of [3, 6, 9]) { const b = el(`<button aria-pressed="${k === st.cuantas}">${k} canchas</button>`); b.onclick = () => { st.cuantas = k; ver(); }; g.append(b); } caja.replaceChildren(g, el(`<p class="nota" style="margin-top:10px">${st.cuantas * 6} hoyos en total.${st.cuantas === 9 ? ' Las últimas tres canchas vienen en espejo.' : ''}</p>`)); }
+    if (st.modo === 'casual') caja.replaceChildren(...[false, true].flatMap(esp => { const g = el('<div class="canchas"></div>'); CANCHAS.forEach((c, i) => { if (!!c.especial !== esp) return; const b = botonCancha(i, () => { st.cancha = i; tema(i); ver(); }); b.setAttribute('aria-pressed', String(i === st.cancha)); g.append(b); }); return [el(`<h3 class="grupo">${esp ? I.estrella + 'Canchas especiales' : I.bandera + 'Canchas clásicas'}</h3>`), g]; }));
+    else { const g = el('<div class="seg"></div>'); for (const k of [3, 6, 9]) { const b = el(`<button aria-pressed="${k === st.cuantas}">${k} canchas</button>`); b.onclick = () => { st.cuantas = k; ver(); }; g.append(b); } caja.replaceChildren(g, el(`<p class="nota" style="margin-top:10px">${st.cuantas * 6} hoyos en total.${st.cuantas > CANCHAS.length ? ` Las últimas ${st.cuantas - CANCHAS.length} canchas vienen en espejo.` : ''}</p>`)); }
   };
   n.querySelectorAll<HTMLElement>('[data-m]').forEach(b => b.onclick = () => { st.modo = b.dataset.m as 'casual'; ver(); }); ver(); return n;
 }

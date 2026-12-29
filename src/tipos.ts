@@ -20,8 +20,8 @@ export interface DatosHoyo {
   abiertos?: [number, number, number, number][];
   /** Paredes interiores [x0, v0, x1, v1] */
   muros?: [number, number, number, number][];
-  /** Obstáculos macizos [x, v, ancho, largo, alto, giro°] */
-  cajas?: [number, number, number, number, number, number][];
+  /** Obstáculos macizos [x, v, ancho, largo, alto, giro°, aspecto (ver ASPECTOS; 0 = liso)] */
+  cajas?: [number, number, number, number, number, number, number?][];
   bumpers?: [number, number][];
   /** Saltadores [x, v, xDestino, vDestino, altura del salto]. El destino solo orienta a los bots: la pelota sale para donde venía */
   trampolines?: [number, number, number, number, number][];
@@ -33,16 +33,24 @@ export interface DatosHoyo {
   portales?: [number, number, number, number, number, number][];
   /** Aceleradores ">>" [x, v, dirección°, largo, ancho] */
   impulsos?: [number, number, number, number, number][];
-  /** Bloques que se deslizan [x, v, ancho, largo, alto, giro°, recorrido x, recorrido v, período, fase 0..1] */
-  moviles?: [number, number, number, number, number, number, number, number, number, number][];
+  /** Bloques que se deslizan [x, v, ancho, largo, alto, giro°, recorrido x, recorrido v, período, fase 0..1, aspecto] */
+  moviles?: [number, number, number, number, number, number, number, number, number, number, number?][];
   /** Bloques sorpresa "?" */
   bloques?: [number, number][];
   /** Saltos sin trampolín, para que los bots sepan que se puede pasar: [x0, v0, x1, v1] */
   enlaces?: [number, number, number, number][];
-}
 
-export type IdCancha = 'plaza' | 'rebote' | 'salto' | 'ventolera' | 'neon' | 'puertas';
-export interface DatosCancha { id: IdCancha; nombre: string; lema: string; hoyos: DatosHoyo[] }
+  /* ---- solo para la vista: no cambian el juego ---- */
+  /** Torres de fondo [x, v, ancho, largo, altura de la tapa, giro°, color (0 a 2 = fondos de la cancha, 3 = pasto, 4 = vereda, 5 = paredes)] */
+  torres?: [number, number, number, number, number, number, number][];
+  /** Adornos [qué es, x, v, altura, giro°, tamaño, variante de color] */
+  adornos?: Adorno[];
+  /** Colores propios del hoyo; lo que falta sale de la cancha */
+  colores?: { piso?: string; pared?: string; obst?: string };
+}
+export type Adorno = [string, number, number, number, number, number, number];
+
+export interface DatosCancha { id: string; nombre: string; lema: string; hoyos: DatosHoyo[]; /** va aparte, con las canchas especiales */ especial?: boolean }
 
 /** Modificadores de un tiro */
 export interface Mods { ghost?: boolean; magnet?: boolean; chip?: boolean; sticky?: boolean; zany?: boolean }

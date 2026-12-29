@@ -7,7 +7,8 @@ import { M, suelo, type Mundo } from '../mundo';
 import { F, posTornado, type Entorno } from '../fisica';
 import { VIDAS, type Efectos } from '../partida';
 import type { IdPoder } from '../poderes';
-import type { IdCancha, V3 } from '../tipos';
+import type { V3 } from '../tipos';
+import { Tinta } from './tinta';
 import { Publico, Serpentina } from './personajes';
 import { Camara } from './camara';
 import { agujeroNegro, Corrientes, Estela, gCorazon, Mira, Particulas, Vidas, Vortice, type Corriente } from './efectos';
@@ -15,7 +16,7 @@ import { Podio3D, type Puesto3D, type Salvas } from './podio';
 import { Logo3D } from './logo';
 import { Fenomenos } from './fenomenos';
 import { Campo, gBumper, repartir } from './campo';
-import { normalesGolf, U } from './materiales';
+import { normalesGolf, U, SENAL } from './materiales';
 import { matDeporte } from './pelotas';
 import { TEMAS, COLORES, VIVO, type Tema } from './temas';
 import { brillo, sinACES, soltar } from './util';
@@ -29,20 +30,20 @@ const EXPO = 1.12;
 
 export class Escena {
   r: THREE.WebGLRenderer; s = new THREE.Scene(); cam = new Camara(); part = new Particulas(); corazones = new Particulas(150, gCorazon()); podio: Podio3D | null = null; /** parte de la pantalla que tapa la tabla del podio */ tapa = { x: 0, y: 0 }; mira = new Mira(); estela = new Estela(); campo!: Campo; pub!: Publico; serp!: Serpentina; tema: Tema = TEMAS.plaza; m!: Mundo; reloj = 0; calidad: Calidad = 'auto';
-  private comp: EffectComposer; private bloom: UnrealBloomPass; private pmrem: THREE.PMREMGenerator; private ent: THREE.WebGLRenderTarget | null = null;
+  private comp: EffectComposer; private tinta: Tinta; private bloom: UnrealBloomPass; private pmrem: THREE.PMREMGenerator; private ent: THREE.WebGLRenderTarget | null = null;
   private cielo: THREE.Mesh; private uC = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, e: { value: 0 }, t: U.uT };
   private sol = new THREE.DirectionalLight('#fff', 3); private hemi = new THREE.HemisphereLight('#fff', '#888', 1); private clave = '';
   private bolas = new Map<number, Bolita>(); private esfera = new THREE.SphereGeometry(1, 48, 32); private puestos = new Map<number, THREE.Group>(); private torn = new Map<number, Vortice>(); private rafagas = new Corrientes(90, true); private nRaf = '';
   private prev = new THREE.Group(); private pBola: THREE.Mesh; private pBumper: THREE.Mesh; private pNegro: THREE.Group; private pTorn: Vortice; private pAire = new Corrientes(90, true); private pFlecha: THREE.Mesh; private pRango: THREE.Mesh; private pBase: THREE.Mesh; private mPrev: THREE.MeshStandardMaterial;
   /** nombre en 3D de la portada: se dibuja encima, con su propia cámara */ logo: Logo3D | null = null; private pLogo: RenderPass | null = null;
   /** cosas que pasan en el menú: globos, ovnis, ballenas… */ fen = new Fenomenos(this);
-  private lento = 0; private cuadros = 0; private escala = 1; private maxPR = 2; private nivel = 0;
+  private satura = { value: 1.17 }; private lento = 0; private cuadros = 0; private escala = 1; private maxPR = 2; private nivel = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = EXPO; this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;   // en esta versión de three, PCFShadowMap es la sombra suave (reemplazó a PCFSoftShadowMap)
     this.r.info.autoReset = false; this.pmrem = new THREE.PMREMGenerator(this.r);
-    this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.comp.addPass(new RenderPass(this.s, this.cam.c)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .2, .42, 1.4); this.comp.addPass(this.bloom); const sal = new OutputPass(); sal.material.fragmentShader = sal.material.fragmentShader.replace('// color space', 'gl_FragColor.rgb = max( vec3( 0. ), mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, 1.17 ) );\n// color space'); this.comp.addPass(sal);   // ACES lava los colores: se recupera saturación
+    this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.comp.addPass(new RenderPass(this.s, this.cam.c)); this.tinta = new Tinta(this.cam.c, this.s); this.comp.addPass(this.tinta); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .2, .42, 1.4); this.comp.addPass(this.bloom); const sal = new OutputPass(); sal.material.fragmentShader = sal.material.fragmentShader.replace('// color space', 'gl_FragColor.rgb = max( vec3( 0. ), mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, satura ) );\n// color space').replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float satura;'); (sal.material as THREE.RawShaderMaterial).uniforms.satura = this.satura; this.comp.addPass(sal);   // ACES lava los colores: se recupera saturación
     this.cielo = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.uC, vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
       fragmentShader: 'varying vec3 d; uniform vec3 a, b; uniform float e, t; float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); } void main(){ vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(-.02, .5, v.y)); if (e > .05 && v.y > .03) { vec3 q = v * 110.; vec3 f = fract(q) - .5; c += step(.991, h(floor(q))) * step(max(abs(f.x), max(abs(f.y), abs(f.z))), .2) * (.5 + .5 * sin(t * 1.6 + h(floor(q) + 3.) * 60.)) * vec3(1.1, 1., 1.4) * smoothstep(.03, .3, v.y) * e; } gl_FragColor = vec4(c, 1.); }' })); this.cielo.frustumCulled = false; this.cielo.renderOrder = -10;
     this.sol.castShadow = true; this.sol.shadow.mapSize.set(4096, 4096); this.sol.shadow.bias = -.0004; this.sol.shadow.normalBias = .04; this.sol.shadow.radius = 2.6;
@@ -57,12 +58,14 @@ export class Escena {
   private sombra(n: number) { const s = this.sol.shadow; this.sol.castShadow = n > 0; if (n && s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } }
 
   /** Pone el hoyo k. Si la cancha ya está armada, solo se corre el mundo y devuelve cuánto se movió */
-  cargar(ms: Mundo[], k: number, id: IdCancha, clave: string, semilla: number): V3 | undefined {
+  cargar(ms: Mundo[], k: number, id: string, clave: string, semilla: number): V3 | undefined {
     this.cerrarPodio(); let corre: V3 | undefined; this.m = ms[k]; this.mira.ocultar(); this.previa(null); this.limpiar();
     if (clave === this.clave) { const a = this.campo.off(this.campo.act), b = this.campo.off(k); corre = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
     else {
       this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const t = this.tema = TEMAS[id]; const c = this.campo = new Campo(repartir(ms), t, semilla); const an = { c: { x: c.centro.x, y: 1, z: c.centro.z }, rx: (c.caja.x1 - c.caja.x0) / 2 + 7, rz: (c.caja.z1 - c.caja.z0) / 2 + 7 }; this.pub = new Publico(c.pilares, c.sitios, semilla, t, an); this.serp = new Serpentina(an.c, an.rx, an.rz, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.s.add(c.raiz);
-      const vac = sinACES(t.cielo[1], EXPO), cen = sinACES(t.cielo[0], EXPO); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20; n.far = c.radio * 3.6 + 90;
+      // dibujito: contorno, tres tonos de luz y los colores tal cual fueron elegidos
+      this.tinta.enabled = !!t.tinta; if (t.tinta) this.tinta.poner(t.tinta); Tinta.profundidad([this.comp.renderTarget1, this.comp.renderTarget2], !!t.tinta); this.r.toneMapping = t.tinta ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; this.satura.value = t.tinta ? 1.02 : 1.17;
+      const vac = this.tono(t.cielo[1]), cen = this.tono(t.cielo[0]); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20 + (t.tinta ? SENAL : 0); n.far = c.radio * 3.6 + 90;
       this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), id === 'ventolera' || id === 'neon' ? .75 : .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
       // reflejos: el mismo cielo con una caja de luz arriba
       const e = new THREE.Scene(), dm = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), (this.cielo.material as THREE.ShaderMaterial).clone()), u = (dm.material as THREE.ShaderMaterial).uniforms; u.e.value = 0; u.a.value.copy(cen).lerp(new THREE.Color(1, 1, 1), t.cielo[0] < '#4' ? .16 : 0); e.add(dm); for (const [x, y, z, w, h, l] of [[14, 24, 10, 16, 16, 9], [-20, 16, -8, 8, 14, 3], [0, 10, -26, 22, 5, 2.4]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(l, l, l), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); e.add(q); }
@@ -70,10 +73,12 @@ export class Escena {
     }
     this.campo.poner(k); const p = this.campo.raiz.position; this.alumbrar(p.x + this.campo.centro.x, p.y, p.z + this.campo.centro.z, this.campo.radio + 6); return corre;
   }
+  /** Color del cielo que, después del procesado final, se ve igual al pedido */
+  private tono(c: string) { return this.tema.tinta ? new THREE.Color(c) : sinACES(c, EXPO); }
   /* ---- hora del día y clima del menú. 'dia' es siempre el aspecto normal de la cancha ---- */
   private base!: Aire; private aire!: Aire; private meta!: Aire; climaActual: Clima = 'dia';
   clima(c: Clima, ya = false) {
-    const b = this.base; if (!b) return; this.climaActual = c; const k = (a: string, d: string, sol: string, f: number, h: number, r: number, e: number): Aire => ({ a: sinACES(a, EXPO), b: sinACES(d, EXPO), sol: new THREE.Color(sol), hc: new THREE.Color(a).lerp(new THREE.Color('#ffffff'), .55), f: b.f * f, h: b.h * h, r: b.r * r, e });
+    const b = this.base; if (!b) return; this.climaActual = c; const k = (a: string, d: string, sol: string, f: number, h: number, r: number, e: number): Aire => ({ a: this.tono(a), b: this.tono(d), sol: new THREE.Color(sol), hc: new THREE.Color(a).lerp(new THREE.Color('#ffffff'), .55), f: b.f * f, h: b.h * h, r: b.r * r, e });
     if (c === 'noche') this.meta = b.e ? k('#7ccfff', '#ffd0b4', '#fff0d8', 1.02, 1.05, 1, 0) : k('#0a0826', '#1d1857', '#b9c8ff', .5, .85, .55, 1);   // en Ventolera siempre es de noche: ahí amanece
     else if (c === 'tarde') this.meta = k('#ffc27a', '#f07f8f', '#ffb070', .98, .9, .9, 0); else if (c === 'nublado') this.meta = k('#76839c', '#8c99b2', '#cfdcf5', .55, 1.05, .8, 0); else this.meta = b;
     if (ya || !this.aire) this.aire = { ...this.meta, a: this.meta.a.clone(), b: this.meta.b.clone(), sol: this.meta.sol.clone(), hc: this.meta.hc.clone() }; this.airear(ya ? 1 : 0);
@@ -89,7 +94,7 @@ export class Escena {
   /** Deja la escena lista para jugar: sin fenómenos ni cambios de clima */
   serio() { this.fen.cortar(); this.logo?.salir(); if (this.climaActual !== 'dia') this.clima('dia', true); if (this.pixel) this.retro(false); }
 
-  conLogo(): Logo3D { if (this.logo) return this.logo; const l = this.logo = new Logo3D(), q = this.pLogo = new RenderPass(l.s, l.cam); q.clear = false; q.clearDepth = true; q.enabled = false; this.comp.insertPass(q, 1); l.tema(this.tema, this.ent?.texture ?? null); return l; }
+  conLogo(): Logo3D { if (this.logo) return this.logo; const l = this.logo = new Logo3D(), q = this.pLogo = new RenderPass(l.s, l.cam); q.clear = false; q.clearDepth = true; q.enabled = false; this.comp.insertPass(q, 2); l.tema(this.tema, this.ent?.texture ?? null); return l; }
   /** Apunta el sol y su sombra a una zona de radio R */
   private alumbrar(x: number, y: number, z: number, R: number) { const h = this.sol.shadow.camera; h.left = h.bottom = -R; h.right = h.top = R; h.near = 5; h.far = R * 2 + 60; h.updateProjectionMatrix(); this.sol.target.position.set(x, y, z); this.sol.position.copy(this.sol.target.position).add(new THREE.Vector3(-.42, .92, .34).normalize().multiplyScalar(R + 30)); this.sol.target.updateMatrixWorld(); }
 

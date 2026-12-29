@@ -2,6 +2,8 @@ import type { DatosHoyo, Piso } from './tipos';
 
 const G = Math.PI / 180, r3 = (n: number) => Math.round(n * 1000) / 1000;
 type Par = [number, number];
+/** Número de cada aspecto de obstáculo: el orden es el de ASPECTOS, en escena/adornos.ts */
+export const ASPECTO: Record<string, number> = { sofa: 1, auto: 2, mesa: 3, pupitre: 4, colectivo: 5, rosquillas: 6, tele: 7, tablero: 8, cerco: 9, barriles: 10, armarios: 11, mostrador: 12 };
 
 /**
  * Lápiz para dibujar hoyos: avanza por el recorrido y va dejando piso.
@@ -55,7 +57,7 @@ export class Trazo {
   hoyo(s: number, l = 0) { this.d.hoyos.push(this.P(s, l)); return this; }
   bloques(...q: Par[]) { for (const [s, l] of q) this.d.bloques!.push(this.P(s, l)); return this; }
   bumper(...q: Par[]) { for (const [s, l] of q) this.d.bumpers!.push(this.P(s, l)); return this; }
-  caja(s: number, l: number, ancho = 1.2, largo = 1.2, alto = .8, gira = 0) { this.d.cajas!.push([...this.P(s, l), ancho, largo, alto, this.a - 90 - gira]); return this; }
+  caja(s: number, l: number, ancho = 1.2, largo = 1.2, alto = .8, gira = 0, piel?: string) { this.d.cajas!.push([...this.P(s, l), ancho, largo, alto, this.a - 90 - gira, ...(piel ? [ASPECTO[piel]] as [number] : [] as [])]); return this; }
   muro(s0: number, l0: number, s1: number, l1: number) { this.d.muros!.push([...this.P(s0, l0), ...this.P(s1, l1)]); return this; }
   tramp(s: number, l: number, s2: number, l2: number, arco = 1.8) { this.d.trampolines!.push([...this.P(s, l), ...this.P(s2, l2), arco]); return this; }
   /** Trampolín al final del tramo, con un portón que obliga a pisarlo */
@@ -65,10 +67,19 @@ export class Trazo {
   aspa(s: number, l: number, n: number, largo: number, per: number, fase = 0) { this.d.aspas!.push([...this.P(s, l), n, largo, per, fase]); return this; }
   impulso(s: number, l = 0, dir = 0, largo = 2.2, ancho = 1.8) { this.d.impulsos!.push([...this.P(s, l), this.a + dir, largo, ancho]); return this; }
   /** Bloque que va y viene: rl = recorrido a los costados, rs = recorrido a lo largo */
-  movil(s: number, l: number, ancho: number, largo: number, rl: number, rs: number, per: number, fase = 0) { const [x, v] = this.P(s, l), [x2, v2] = this.P(s + rs, l + rl); this.d.moviles!.push([x, v, ancho, largo, .8, this.a - 90, r3(x2 - x), r3(v2 - v), per, fase]); return this; }
+  movil(s: number, l: number, ancho: number, largo: number, rl: number, rs: number, per: number, fase = 0, piel?: string) { const [x, v] = this.P(s, l), [x2, v2] = this.P(s + rs, l + rl); this.d.moviles!.push([x, v, ancho, largo, .8, this.a - 90, r3(x2 - x), r3(v2 - v), per, fase, ...(piel ? [ASPECTO[piel]] as [number] : [] as [])]); return this; }
   /** Los portales van de a pares: el primero entra, el segundo sale. dir = hacia dónde despide */
   portal(s: number, l: number, dir = 180) { const q = this.P(s, l), a = this.a + dir; if (!this.medio) this.medio = [...q, a]; else { this.d.portales!.push([...this.medio, ...q, a]); this.medio = null; } return this; }
   enlace(s0: number, l0: number, s1: number, l1: number) { this.d.enlaces!.push([...this.P(s0, l0), ...this.P(s1, l1)]); return this; }
+
+  /* ---- vista: no cambian el juego ---- */
+  colores(piso: string, pared: string, obst?: string) { this.d.colores = { piso, pared, ...(obst ? { obst } : {}) }; return this; }
+  /** Adorno a la altura del lápiz + y. gira: 0 = mira hacia atrás, a quien juega; 90 = hacia la derecha */
+  adorno(que: string, s: number, l: number, gira = 0, y = 0, tam = 1, color = 0) { (this.d.adornos ??= []).push([que, ...this.P(s, l), r3(this.h + y), this.a - 90 + gira, tam, color]); return this; }
+  /** Torre de fondo con la tapa a la altura del lápiz + y, y adornos encima ubicados desde su centro [qué, l, s, gira, tamaño, color] */
+  lote(s: number, l: number, ancho: number, largo: number, y: number, color: number, ...sobre: [string, number, number, number?, number?, number?][]) {
+    (this.d.torres ??= []).push([...this.P(s, l), ancho, largo, r3(this.h + y), this.a - 90, color]); for (const [q, dl, ds, g, t, c] of sobre) this.adorno(q, s + ds, l + dl, g, y, t, c); return this;
+  }
 }
 
 export function hoyo(nombre: string, par: number, f: (t: Trazo) => void, w = 4.4): DatosHoyo { const t = new Trazo(w); f(t); return { ...t.d, nombre, par }; }

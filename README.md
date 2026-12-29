@@ -1,16 +1,20 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 6 canchas de torres gigantes, 36 hoyos, 24 poderes, bots, turnos en el mismo equipo y salas en línea. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 6 canchas clásicas y una categoría de canchas especiales (42 hoyos), 24 poderes, bots, turnos en el mismo equipo y salas en línea. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
 ## Modos
 
 - **Casual:** una cancha de 6 hoyos.
-- **Torneo:** 3, 6 o 9 canchas al azar. El puntaje se suma y los poderes se conservan. Con 9, las tres últimas van en espejo.
+- **Torneo:** 3, 6 o 9 canchas al azar. El puntaje se suma y los poderes se conservan. Cuando se acaban las canchas distintas, las que faltan van en espejo.
 - De 1 a 8 jugadores: solitario, contra bots, pasando el turno o en línea.
 
 Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las pelotas salen disparadas de un hoyo gigante y caen en las torres del podio, del último puesto al primero. Quien gana recibe la corona y levanta la copa. Se puede saltar con un clic, Enter o Esc. Después entra la tarjeta final con la notación del golf (redondel bajo el par, cuadrado sobre el par, doble si fueron dos o más), hasta tres premios de la partida y los botones **Votar siguiente campo**, **Jugar de nuevo** y **Volver al menú**. De ahí en más nada sigue solo.
+
+### Canchas especiales
+
+Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado, con colores planos, tres tonos de luz y contorno de tinta en todo lo que se ve. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
 
 Con una sola persona (y en línea), todos tiran a la vez. Con dos o más personas en el mismo equipo se juega por turnos.
 
@@ -74,7 +78,7 @@ npm run publicar
 
 | Archivo | Qué hace |
 | --- | --- |
-| `src/canchas.ts`, `src/trazo.ts` | Los 36 hoyos y el lápiz con que se dibujan |
+| `src/canchas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las especiales y el lápiz con que se dibujan |
 | `src/mundo.ts` | Convierte los datos en geometría física, terreno y mapa de caminos |
 | `src/fisica.ts` | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales |
 | `src/bot.ts`, `src/bot.worker.ts` | Bots que prueban tiros con la física real, en un Web Worker |
@@ -84,12 +88,23 @@ npm run publicar
 | `src/escena/logo.ts` | El nombre en 3D, hecho con las mismas torres de la cancha |
 | `src/escena/fenomenos.ts` | Lo que pasa en el cielo del menú |
 | `src/escena/campo.ts` | Los 6 hoyos de una cancha en una sola escena, con mecanismos instanciados |
+| `src/escena/adornos.ts` | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos |
+| `src/escena/tinta.ts` | El contorno negro de las canchas con estilo de dibujito |
 | `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
 | `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers |
 | `src/escena/podio.ts` | El hoyo 19: la entrega de premios |
 | `src/escena/modelos.ts`, `src/escena/personajes.ts` | La gente del fondo: las piezas con que se arma y lo que hace cada personaje |
 | `src/escena/pelotas.ts` | Las pelotas de otros deportes, dibujadas por código |
 | `src/red.ts` | Salas en línea con PeerJS (WebRTC) |
+
+## Agregar una cancha especial
+
+1. Dibujá sus hoyos en `src/especiales.ts` con el mismo lápiz de las demás (`T`), y sumala a `ESPECIALES`.
+2. Agregá su tema en `src/escena/temas.ts` con el mismo `id`. Si el tema tiene `tinta`, la cancha se ve con contorno y luz plana.
+3. Poné su foto en `public/canchas/<id>.jpg`.
+4. Sumá el `id` en `pruebas/todo.ts` y corré `npm test`.
+
+Aparece sola en el menú, en los torneos y en la votación. El fondo del menú usa solo las canchas clásicas.
 
 ## Publicación
 

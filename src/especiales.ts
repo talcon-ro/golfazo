@@ -1,0 +1,70 @@
+import type { DatosCancha, DatosHoyo } from './tipos';
+import { hoyo as H } from './trazo';
+
+/* ------------------------------------------------------------------
+   Canchas especiales: mundos con dibujo propio. Para sumar otra:
+   sus hoyos acá, su entrada en ESPECIALES, sus colores en
+   escena/temas.ts y su foto en public/canchas/<id>.jpg.
+   ------------------------------------------------------------------ */
+
+/* Barrio Rosquilla: homenaje a los dibujos animados de los domingos. Colores planos, contorno negro y un paseo por
+   el barrio: la cuadra, el living, la escuela, la usina, la rosquillería y la vuelta a casa. Todo es propio. */
+const rosquilla: DatosHoyo[] = [
+  H('La cuadra', 3, t => t.colores('#8d93b8', '#ffd21f').recto(13).bloques([-4.4, 0])
+    .adorno('raya', -9.4, 0).adorno('senda', -4.4, 0, 90)
+    .lote(-9, -7.4, 7.4, 9, -.2, 3, ['casa', -.6, .2, 90, .82, 0], ['cerca', 3, 3, 90, 1], ['cerca', 3, -3.2, 90, 1], ['buzon', 3, .6, 90, 1, 1])
+    .lote(-7.2, 6.2, 5.6, 9.6, -.2, 3, ['chalet', .5, 1.6, -90, .78, 1], ['arbol', .4, -3, 0, 1], ['cerca', -2.4, 3.2, 90, 1, 1], ['hidrante', -2.2, -.6, 0, 1], ['flores', -2, -2.2, 0, 1, 1])
+    .esquina(1).lote(5, -7.4, 7.4, 9, -.2, 3, ['casa', -.6, .4, 90, .84, 2], ['arbol', 2.4, -3.6, 0, .9, 1], ['buzon', 3.1, -.4, 90, 1], ['cerca', 3.2, 3, 90, 1, 2])
+    .recto(12).movil(-6.4, 0, 2.3, 1.15, 1.25, 0, 3.6, 0, 'auto').adorno('raya', -9.6, 0).bloques([-3.4, 0])
+    .lote(-1.4, 6.8, 7, 7.4, -.2, 3, ['casa', .8, 0, -90, .78, 3], ['ligustro', -3, 2, 90, 1], ['farol', -3, -2.8, 90, 1])
+    .esquina(-1).recto(9).caja(-6.4, 1.2, 1.9, 1.3, .6, 0, 'rosquillas').bloques([-6.4, -1.3])
+    .lote(-3, 7.2, 7, 9, -.2, 3, ['casa', .8, -.6, -90, .8, 4], ['arbol', -2.2, 3.6, 0, .9], ['buzon', -3, .8, -90, 1, 2])
+    .lote(5.2, 0, 8, 5, -.2, 3, ['local', 0, 0, 0, .78, 0]).hoyo(-2), 5),
+
+  H('El living', 3, t => t.colores('#b48ae0', '#ff9cc8').escalon(2.4).recto(8).bloques([-3, 0]).escalon(-.6).recto(1.5).escalon(-.6).recto(1.5).escalon(-.6).recto(1.5).escalon(-.6)
+    .lote(-6, -5.6, 5, 7, -2.4, 0, ['relojpie', .8, 2, 90, 1.3], ['planta', .8, -1, 0, 1.4])
+    .sala(16, 13).adorno('alfombra', -8, 0, 90, 0, 1.45).caja(-10.4, -1.2, 3.6, 1.4, 1.1, 180, 'sofa').caja(-6.6, 1.4, 1.8, 1, .6, 0, 'mesa').caja(-2, 0, 1.9, 1, 1.75, 0, 'tele').caja(-8.4, 4.6, 1.5, 1.5, 1.1, 90, 'sofa')
+    .bumper([-12.6, 3.6], [-5, -4.6]).bloques([-13, -4.6], [-8, -4.4], [-4.4, 3.8])
+    .lote(2.2, 0, 15, 2.6, 0, 1, ['pared', -4.8, -.5, 0, .96, 0], ['pared', 0, -.5, 0, .96, 0], ['pared', 4.8, -.5, 0, .96, 0], ['lampara', -6.6, -.9, 0, 1.2], ['lampara', 6.6, -.9, 0, 1.2, 1])
+    .lote(-8, 8.6, 2.8, 13, 0, 1, ['pared', .3, 3.4, 90, .96, 1], ['biblioteca', .1, -1.4, -90, 1.1], ['planta', -.4, -4.2, 0, 1.3, 1])
+    .hoyo(-4, -2.6), 5),
+
+  H('La escuela', 4, t => t.colores('#ffbf6b', '#4fa8f0').recto(12).bloques([-7, 0]).caja(-4.6, -1.9, 1.2, .8, .84, 0, 'pupitre').caja(-8.6, 1.9, 1.2, .8, .84, 0, 'pupitre')
+    .lote(-7, -5, 3.2, 10, 0, 0, ['locker', .2, 3, 90, 1, 0], ['locker', .2, .4, 90, 1, 1], ['locker', .2, -2.2, 90, 1, 2])
+    .sala(13, 12).caja(-9.6, -3.4, 1.4, .9, .9, 0, 'pupitre').caja(-9.6, 0, 1.4, .9, .9, 0, 'pupitre').caja(-9.6, 3.4, 1.4, .9, .9, 0, 'pupitre').caja(-6, -1.8, 1.4, .9, .9, 0, 'pupitre').caja(-6, 1.8, 1.4, .9, .9, 0, 'pupitre').bloques([-7.8, 0], [-3, -4.6], [-3, 4])
+    .lote(1.8, 0, 13, 2.6, 0, 1, ['pizarron', 0, 0, 0, 1.5], ['globoterraqueo', -4.6, 0, 0, 1.4], ['campana', 4.6, 0, 0, 1.2])
+    .mueve(-2.6, 6, 90).recto(4).impulso(-1.4).recto(8, -2.4).recto(1).sala(13, 11).adorno('rayuela', -8, -3.4, 90, 0, 1).adorno('estrella', -3, 3.4, 0, 0, 1.2).aspa(-7.6, 0, 3, 3.2, 8).bloques([-7.6, -4.4], [-7.6, 4.2], [-11.4, 0])
+    .lote(-6.5, -8.6, 12, 5, 0, 3, ['tobogan', -3, 0, 90, 1.1], ['hamaca', 1.6, -.2, 0, 1.1], ['arbol', 4.6, .6, 0, 1])
+    .lote(-6, 8, 12, 4, 0, 4, ['colectivo', 0, 0, 180, 1.15], ['parada', 4.6, .6, 180, 1])
+    .lote(7, 0, 13, 7, 0, 3, ['escuela', 0, .4, 0, 1, 0]).hoyo(-2), 5),
+
+  H('La usina', 4, t => { t.colores('#a9b4cc', '#7ccb45').recto(10).bloques([-3, 0]).caja(-6, -1.4, 1.84, .9, 1.1, 0, 'barriles')
+    .lote(-3, -9, 9, 9, -1, 4, ['torre', 0, 0, 0, 1, 0], ['vapor', 0, 0, 0, 1.4, 0], ['vapor', .6, .4, 0, 1.1, 0], ['vapor', -.4, -.5, 0, 1.2, 0]).adorno('vapor', -3, -9, 0, 6, 1.5).adorno('vapor', -2.6, -8.4, 0, 6, 1.2).adorno('vapor', -3.6, -9.5, 0, 6, 1.35)
+    .sala(12, 10).aspa(-6, 0, 4, 3.6, 10).adorno('charco', -10.6, 3.6, 0, 0, 1).adorno('charco', -1.6, -3.4, 40, 0, 1.2).bloques([-6, -4.4], [-6, 4.4]).caja(-1, 3.4, 2.4, 1, 1.5, 0, 'tablero')
+    .lote(-6, 8.4, 5, 12, 0, 4, ['usina', 0, 0, -90, .9], ['cano', -1.6, 4.6, 90, 1, 1], ['barril', -1.6, -4.8, 0, 1]);
+    t.recto(6).portal(-1.3, 0); t.ir(12.5, 16, 0, 1.4).recto(12).portal(-10.8, 0, 0).viento(-6, -4.2, -90, 8, 4, 5).bloques([-6, 1.4], [-3, -1.2])
+    .lote(-4, 8.4, 9, 8, -1, 4, ['torre', 0, 0, 0, .95, 1]).adorno('vapor', -4, 8.4, 0, 5.4, 1.4).adorno('vapor', -3.4, 8, 0, 5.4, 1.1)
+    .lote(-9, -6, 4, 4, 0, 4, ['tanque', 0, 0, 0, .95, 1])
+    .esquina(-1).recto(6, -1.4).adorno('charco', 1.4, 1.2, 0, 0, .8, 0).recto(8).caja(-5, .9, 1.84, .9, 1.1, 0, 'barriles').bumper([-5, -1.4]).bloques([-7.4, 0])
+    .lote(-5, 6.6, 6, 6, 0, 4, ['tanque', 0, 0, 0, 1, 2], ['cano', -2.4, -2, 0, .9, 0]).hoyo(-2); }, 5),
+
+  H('La rosquillería', 5, t => { t.colores('#ff86bd', '#e0a458', '#7fdcc0').recto(8.4).bloques([-3, 0]); const n = 32, R0 = 5, R1 = 10.4, cv = 17.2;
+    t.crudo(...Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n, b = (i + 1) * 2 * Math.PI / n, q = (r: number, f: number) => [r * Math.cos(f), cv + r * Math.sin(f)]; return { p: [...q(R0, a), ...q(R1, a), ...q(R1, b), ...q(R0, b)], h: [0, 0, 0, 0] }; }));
+    t.ir(0, cv); for (const [s, l, g] of [[-5.4, -5.4, 0], [-5.4, 5.4, 60], [0, -7.7, 20], [0, 7.7, 100], [5.4, -5.4, 10], [5.4, 5.4, 70]]) t.adorno('granas', s, l, g, 0, 1.25, g % 3 ? 1 : 0);
+    t.bumper([-3.4, -7], [-3.4, 7], [3.2, -6.4], [3.2, 6.4]).bloques([0, -7.7], [0, 7.7], [-7.7, 0]).caja(5.2, -6.2, 2.4, 1, 1, 40, 'mostrador').caja(5.2, 6.2, 2.4, 1, 1, -40, 'mostrador')
+    .lote(0, 0, 4.4, 4.4, -.4, 5, ['rosca', 0, 0, 0, 1.15, 1]).adorno('vaso', -2.2, -14.4, 0, -.4, 1.6).lote(-2.2, -14.4, 4, 4, -.4, 0).lote(1, 14.6, 5, 5, -.4, 1, ['cajita', 0, 0, -90, 1.7], ['taburete', -1.7, 1.8, 0, 1.2], ['taburete', -1.7, -1.8, 0, 1.2, 1]);
+    t.ir(0, cv + 9.9).recto(6.4).largada(7.8, 0, 1.8).hueco(4, .4, 8.4).recto(11).caja(-4.6, -2.9, 1.9, 1.3, .6, 0, 'rosquillas').caja(-4.6, 2.9, 1.9, 1.3, .6, 0, 'rosquillas').bloques([-5.4, 0], [-2.4, -3]).adorno('granas', -4, 1.6, 0, 0, 1)
+    .lote(4.6, 0, 11, 6, 0, 3, ['local', 0, 0, 0, 1, 0], ['farol', 4.6, 1.8, 180, 1], ['auto', -3.6, 2, 0, .9, 0]).hoyo(-2); }, 5),
+
+  H('Vuelta a casa', 5, t => t.colores('#8d93b8', '#8a5be0', '#ff9a4d').escalon(3).recto(9).bloques([-3, 0]).adorno('raya', -5.4, 0).recto(7, -1.6).impulso(-5).recto(6).movil(-3, 0, 2.3, 1.15, 1.25, 0, 3.4, 0, 'auto').bloques([-5, -1.6])
+    .lote(-6, -7.4, 7, 10, -1, 3, ['casa', -.4, 0, 90, .82, 2], ['arbol', 2, 4, 0, 1, 2]).lote(-9, 7.4, 7, 9, -1, 3, ['chalet', .6, 0, -90, .9, 0], ['ligustro', -2.8, 2.6, 90, 1], ['hidrante', -2.6, -1.4, 0, 1, 1])
+    .esquina(1).recto(7).largada(7.4, 0, 2).hueco(4, .2, 9).recto(10).adorno('senda', -4.5, 0, 90, 0, 1.3).movil(-4.5, 0, 4, 1.4, 1.2, 0, 4.4, .25, 'colectivo').bloques([-1.6, 2.6], [-7, -2.4])
+    .lote(-4, -8, 9, 7, 0, 3, ['casa', 0, 0, 0, .84, 1], ['arbol', 4, -1.4, 0, .9, 1], ['cerca', -2.6, -3, 0, 1]).lote(-3, 8.4, 8, 7, 0, 3, ['piletita', -1.4, 1, 0, 1.2], ['parrilla', 1.6, 1, 0, 1.3], ['globos', 2.8, -1.6, 0, 1.2])
+    .ancho(5).esquina(-1).recto(6, -1.2).recto(4).muro(-2, -2.5, -2, -1.15).muro(-2, 2.5, -2, 1.15).sala(13, 12).adorno('alfombra', -5.4, 0, 90, 0, 1.4, 1).caja(-8.8, 0, 3.6, 1.4, 1.1, 0, 'sofa').caja(-5, -3.6, 1.8, 1, .6, 90, 'mesa').caja(-1.4, 0, 1.9, 1, 1.75, 0, 'tele').bumper([-10.6, -4], [-10.6, 4]).bloques([-7, -4.6], [-7, 4.6])
+    .lote(2.2, 0, 14, 2.6, 0, 1, ['pared', -4.8, -.4, 0, .96, 2], ['pared', 0, -.4, 0, .96, 2], ['pared', 4.8, -.4, 0, .96, 2], ['lampara', 6.4, -.9, 0, 1.2, 2], ['planta', -6.4, -.9, 0, 1.4, 1])
+    .lote(-5, 8, 2.8, 11, 0, 1, ['biblioteca', .1, 2.4, -90, 1.1], ['relojpie', .1, -.4, -90, 1.2], ['planta', 0, -3.4, 0, 1.4, 2]).hoyo(-3.6, 0), 5)
+];
+
+export const ESPECIALES: DatosCancha[] = [
+  { id: 'rosquilla', nombre: 'Barrio Rosquilla', lema: 'Un domingo adentro del dibujito', hoyos: rosquilla, especial: true }
+];
