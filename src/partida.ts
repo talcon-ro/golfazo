@@ -61,7 +61,7 @@ export type AvisoRed = Record<string, unknown> & { a: Aviso['a']; j: number; otr
 export interface Foto { iC: number; iH: number; nHoyo: number; pares: number[]; en: Entorno; j: { g: number; p: V3; po: IdPoder[]; f: Jugador['fase']; e: boolean; s: boolean; t: number[]; r: number; x: Efectos; re: number }[] }
 
 export const nombreGolpe = (g: number, par: number): string => {
-  if (g === 1) return '¡Hoyo en uno!';
+  if (g === 1) return '¡Golfazo!';
   const d = g - par; return d <= -3 ? '¡Albatros!' : d === -2 ? '¡Eagle!' : d === -1 ? '¡Birdie!' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Doble bogey' : d === 3 ? 'Triple bogey' : `${d} sobre el par`;
 };
 

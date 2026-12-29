@@ -4,7 +4,7 @@ import type { DataConnection, Peer } from 'peerjs';
    Todos se conectan al anfitrión, que reenvía los mensajes. */
 export interface Persona { id: string; nombre: string; color: number; espera: boolean }
 export type Mensaje = { k: string } & Record<string, unknown>;
-const PRE = 'golpe-maestro-3d-', LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PRE = 'golfazo-', LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const limpio = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 12) || 'Jugador';
 
 export class Red {

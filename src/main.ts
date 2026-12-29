@@ -19,8 +19,8 @@ import type { V3 } from './tipos';
 /* ---------- preferencias ---------- */
 const params = new URLSearchParams(location.search);
 const pref = { nombre: '', color: 0, vInt: .8, vMun: .8, vMus: .4, calidad: 'auto' as Calidad, visto: false };
-try { const g = JSON.parse(localStorage.getItem('golpe-maestro-3d') || '{}'); for (const k of Object.keys(pref) as (keyof typeof pref)[]) if (typeof g[k] === typeof pref[k]) (pref as Record<string, unknown>)[k] = g[k]; } catch { /* sin almacenamiento */ }
-const guardar = () => { try { localStorage.setItem('golpe-maestro-3d', JSON.stringify(pref)); } catch { /* sin almacenamiento */ } };
+try { const g = JSON.parse(localStorage.getItem('golfazo') || localStorage.getItem('golpe-maestro-3d') || '{}'); for (const k of Object.keys(pref) as (keyof typeof pref)[]) if (typeof g[k] === typeof pref[k]) (pref as Record<string, unknown>)[k] = g[k]; } catch { /* sin almacenamiento */ }
+const guardar = () => { try { localStorage.setItem('golfazo', JSON.stringify(pref)); } catch { /* sin almacenamiento */ } };
 
 const lienzo = $<HTMLCanvasElement>('#lienzo');
 let esc: Escena;
@@ -107,7 +107,7 @@ function alAviso(a: Aviso) {
     case 'quieta': if (mio && !girado && !p.cfg.turnos && !a.empujado) esc.cam.encarar(a.j.bola.p); if (a.bueno) esc.publico('emocion', 1.8, 1, a.j.bola.p); else if (mio && a.j.golpes > m.par) esc.publico('lamento', 1.7, .6, a.j.bola.p); break;
     case 'embocada': {
       const g = a.j.golpes, h = m.hoyos[0]; esc.confeti(h, g === 1 ? 150 : g <= m.par ? 70 : 36); esc.estela.salpicar(h, 2.2, esc.pintable, vivo, .8); esc.publico('festejo', g <= m.par ? 4.5 : 2.6, 1, h); if (demo) break; sonar(g === 1 ? 'uno' : 'hoyo', Math.max(.35, vol(h, a.j))); hud.linea(H, `{a} embocó en ${g}`, a.j);
-      if (mio) { anuncio(nombreGolpe(g, m.par), `${p.cfg.turnos ? a.j.nombre + ' · ' : ''}${g} ${g === 1 ? 'golpe' : 'golpes'}, par ${m.par}`, g <= m.par ? '#ffc83d' : '#fff'); fijo = { p: h, t: 1.9 }; esc.cam.golpe(.4); } break;
+      if (mio) { anuncio(nombreGolpe(g, m.par), `${p.cfg.turnos ? a.j.nombre + ' · ' : ''}${g === 1 ? 'Hoyo en uno' : g + ' golpes'}, par ${m.par}`, g <= m.par ? '#ffc83d' : '#fff'); fijo = { p: h, t: 1.9 }; esc.cam.golpe(.4); } break;
     }
     case 'caida': sonar('caida', vol(a.p, a.j)); esc.publico('lamento', 2, mio ? 1 : .4, a.p); if (mio && !demo) aviso(a.pena ? 'Caíste al vacío: +1 golpe' : 'Te tiraron al vacío: volvés sin sumar golpes'); break;
     case 'vuelve': E.emitir(20, { p: a.j.bola.p, col: ['#ffffff', vivo], vel: 1.8, sube: 2.8, vida: .55, tam: .1, luz: 2 }); previos.delete(a.j.i); vistas.delete(a.j.i); esc.estela.olvidar(a.j.i); break;
@@ -201,7 +201,7 @@ addEventListener('resize', () => esc.tamano()); addEventListener('blur', () => {
 /* ---------- pantallas ---------- */
 function inicio() {
   red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
-  const n = el(`<section class="portada"><h1 class="logo"><span>Golpe</span> <span>Maestro</span><i>3D</i></h1><p>Minigolf entre torres gigantes, con 23 poderes para arruinarles el tiro a tus amigos.</p>
+  const n = el(`<section class="portada"><h1 class="logo" aria-label="Golfazo"><span>Golf</span><span>az<i>o<svg viewBox="0 0 40 60" aria-hidden="true"><path class="c" d="M8 2h28l-8 9 8 9H12v38H8z" transform="translate(3 3)"/><path class="a" d="M8 2h4v56H8z"/><path class="b" d="M12 2h24l-8 9 8 9H12z"/></svg></i></span></h1><p>Minigolf entre torres gigantes, con 23 poderes para arruinarles el tiro a tus amigos.</p>
   <div class="menu"><button class="b p" data-v="bots">${I.bots}<span>Contra bots<small>Todos tiran a la vez</small></span></button><button class="b" data-v="turnos">${I.turnos}<span>Pasar el turno<small>De 2 a 8 en este equipo</small></span></button><button class="b" data-v="red">${I.red}<span>En línea<small>Sala con código para compartir</small></span></button><button class="b" data-v="solo">${I.solo}<span>Solitario<small>Vos contra el par</small></span></button></div>
   <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button></div></section>`);
   const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, ayuda: () => ajustes('ayuda'), ajustes: () => ajustes() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n);

@@ -1,8 +1,8 @@
-# Golpe Maestro 3D
+# Golfazo
 
 Minigolf 3D para el navegador: 6 canchas de torres gigantes, 36 hoyos, 23 poderes, bots, turnos en el mismo equipo y salas en línea. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
-**Jugar:** https://talcon-ro.github.io/golpe-maestro-3d/
+**Jugar:** https://talcon-ro.github.io/golfazo/
 
 ## Modos
 
@@ -78,7 +78,9 @@ npm run publicar
 
 ## Publicación
 
-El sitio publicado vive en la carpeta `golpe-maestro-3d/` de la raíz del repositorio y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publicar el sitio completo en cada push a `main`.
+El sitio publicado vive en la carpeta `golfazo/` de la raíz del repositorio y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publicar el sitio completo en cada push a `main`.
+
+El juego antes se llamaba Golpe Maestro 3D. La carpeta `golpe-maestro-3d/` solo redirige a la dirección nueva, para que los enlaces viejos sigan andando.
 
 ## En línea
 
