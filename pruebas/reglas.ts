@@ -1,4 +1,4 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|encima|tapado|paredes] */
+/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes] */
 import { CANCHAS } from '../src/canchas';
 import { compilar, distNav, enCaja, suelo, M, type Mundo } from '../src/mundo';
 import { acomodar, barrido, copiaBola, laEmpujan, empujar, F, golpear, enChorro, laLleva, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
@@ -171,6 +171,24 @@ if (va('lugares')) {
   }
   ver(!no.length, `lugares: ${n} puntos en los ${todos.length} hoyos, ${no.length} rechazados${no.length ? ': ' + no.slice(0, 8).join('; ') : ''}. ${(ms / n).toFixed(2)} ms por punto, el peor ${peor.toFixed(1)}`);
   for (const id of PUNTO) { const l = corr[id].sort((a, b) => a - b); console.log(`  ${id}: justo donde se apunta el ${(l.filter(d => !d).length / l.length * 100).toFixed(0)} %; si no, se corre ${l[l.length * .95 | 0].toFixed(2)} (95 %) y como mucho ${l[l.length - 1].toFixed(2)}. Al lado del hoyo, como mucho ${hoyo[id].toFixed(2)}`); }
+}
+if (va('telehoyo')) {
+  // Teleport vale adentro del hoyo: cae al centro, emboca y no suma golpes; una XL queda trabada hasta achicarse; con un bumper encima, no
+  let n = 0; const mal: string[] = [];
+  for (const [c, C] of CANCHAS.entries()) for (let h = 0; h < C.hoyos.length; h++) for (let k = 0; k < 6; k++) {
+    const { p, l } = nueva(2, { c, h, turnos: k === 1 }), a = p.jug[0], H0 = p.m.hoyos[0], g = k ? 3 : 0, q = `${C.id} ${h + 1}/${k}`; p.jug[1].reloj = a.reloj = 1e6; if (p.cfg.turnos) p.turno = a; a.golpes = g; a.salio = true; a.poderes = ['teleport']; if (k === 2) { a.prox.super = true; a.bola.r = M.RXL; } if (k === 3) { a.prox.fun = true; p.aplicar(p.jug[1], 'fun'); corre(p, .1); }
+    const an = Math.random() * 6.283, d = Math.random() * (M.RH + .04), x = H0.x + Math.cos(an) * d, z = H0.z + Math.sin(an) * d; Object.assign(a.bola.p, { x: H0.x + 3, y: H0.y + a.bola.r, z: H0.z + 2 }); n++;
+    if (k === 4) { p.en.puestos.push({ id: 9, tipo: 'bumper', p: { x: H0.x + .3, y: H0.y, z: H0.z }, golpes: 0, de: 1 } as never); if (!p.motivoNoLugar(a, 'teleport', x, z) || p.usar(a, 0, { p: { x, y: 0, z } }) || a.poderes.length !== 1) mal.push(`${q} entró con un bumper encima`); continue; }
+    if (k === 5) { Object.assign(a.bola.p, { x: H0.x + 9 }); if (!p.motivoNoLugar(a, 'teleport', x, z) || p.usar(a, 0, { p: { x, y: 0, z } })) mal.push(`${q} llegó desde más lejos que el círculo`); continue; }
+    const L = p.lugar(a, 'teleport', { x, y: 0, z }); if (L.mal || Math.hypot(L.p.x - H0.x, L.p.z - H0.z) > .001) mal.push(`${q} no apunta al hoyo: ${L.mal}`); if (!p.usar(a, 0, { p: L.p })) { mal.push(`${q} no se pudo`); continue; }
+    if (k === 2) { corre(p, 1); if (a.embocada || !(a.traba > 0)) mal.push(`${q} la XL no quedó trabada`); corre(p, T_TRABA + 2); } else corre(p, 2); if (!a.embocada || a.golpes !== Math.max(1, g) || a.poderes.length || !l.some(e => e.a === 'embocada')) mal.push(`${q} ${a.fase}, golpes ${a.golpes}`);
+  }
+  { // en línea: el otro equipo la ve embocar con los mismos golpes
+    const cola: AvisoRed[] = [], [A, B] = [0, 1].map(e => { const p: Partida = new Partida({ modo: 'casual', canchas: [{ i: 0, espejo: false }], turnos: false, jugadores: H(2).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' })) }, x => { if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica' && !e) cola.push(JSON.parse(JSON.stringify(p.empacar(x)))); }, () => new Promise(() => { })); return p; });
+    for (const p of [A, B]) { p.iniciarHoyo(0, 0); p.empezar(); for (const j of p.jug) { j.reloj = 1e6; j.golpes = 2; j.salio = true; } } const a = A.jug[0], H0 = A.m.hoyos[0]; a.poderes = ['teleport']; Object.assign(a.bola.p, { x: H0.x + 2, y: H0.y + a.bola.r, z: H0.z }); cola.length = 0; const ok = A.usar(a, 0, { p: { ...H0 } }); corre(A, 2); for (const m of cola) B.recibir(m); corre(B, 1); n++;
+    if (!ok || !B.jug[0].embocada || B.jug[0].golpes !== 2 || B.jug[0].poderes.length) mal.push(`en línea: ${B.jug[0].fase}, golpes ${B.jug[0].golpes}`);
+  }
+  ver(!mal.length, `Teleport al hoyo: ${n} casos en los ${todos.length} hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`);
 }
 if (va('encima')) {
   // un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla

@@ -264,9 +264,9 @@ export class Partida {
     if (id === 'swap') { const q = op.otro!, b = this.lugarDe(q); canje = this.lugarDe(j); this.mudar(j, b); this.mudar(q, canje); }
     const pid = op.id ?? j.i * 1000 + ++this.nPuesto; this.aplicar(j, id, { ...op, id: pid });
     if (id === 'rewind') { const h = j.hist.pop()!; j.bola = nuevaBola({ x: h.p.x, y: h.p.y - M.RB, z: h.p.z }, j.i); j.bola.portal = h.portal; j.golpes = Math.max(0, j.golpes - 1); j.salio = j.golpes > 0; this.medir(j); }
-    if (id === 'teleport') { const y = suelo(this.m, op.p!.x, op.p!.z), r = j.bola.r; j.bola = nuevaBola({ x: op.p!.x, y, z: op.p!.z }, j.i); j.bola.r = r; j.bola.p.y = y + r; j.salio = true; }
+    const copa = id === 'teleport' && this.enCopa(op.p!.x, op.p!.z); if (id === 'teleport') { const q = copa || op.p!, y = copa ? copa.y : suelo(this.m, q.x, q.z), r = j.bola.r; j.bola = nuevaBola({ x: q.x, y, z: q.z }, j.i); j.bola.r = r; j.bola.p.y = !copa ? y + r : r > M.RH ? y + Math.sqrt(r * r - M.RH * M.RH) : y - r; j.salio = true; }   // en el hoyo aparece ya adentro: un aspa que pase por encima no se la lleva
     this.olvidar(j); this.avisar({ a: 'poder', j, id, otro: op.otro, robado, p: op.p, dir: op.dir, de, pid, canje });
-    if (id === 'teleport' && enRampa(this.m, j.bola.p)) { j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + M.RB }, portal: -1 }; j.corrida = 0; j.fase = 'rueda'; j.empujado = true; empujar(j.bola, 0, 0, 0); this.avisar({ a: 'empuje', j, por: 'rampa' }); }   // sobre una rampa no se queda quieta
+    if (copa || id === 'teleport' && enRampa(this.m, j.bola.p)) { j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + M.RB }, portal: -1 }; j.corrida = 0; j.fase = 'rueda'; j.empujado = true; empujar(j.bola, 0, 0, 0); this.avisar({ a: 'empuje', j, por: 'rampa' }); if (copa && enBoca(this.m, j.bola)) { j.traba = T_TRABA; this.avisar({ a: 'trabada', j }); } }   // sobre una rampa no se queda quieta, y en el hoyo cae y cuenta (si está XL, queda trabada en la boca)
     return true;
   }
   /** Efecto sobre el estado compartido (también para poderes que llegan por la red) */
@@ -294,17 +294,20 @@ export class Partida {
   private ocupado(x: number, z: number, y: number, r: number): boolean {
     const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d, m = this.m; return m.bumpers.some(b => l(b, M.R_BUMPER + r)) || this.en.puestos.some(q => l(q.p, M.R_BUMPER + r)) || m.aspas.some(a => l(a, M.R_EJE + r)) || this.pared(x, z, y, r);
   }
+  /** El hoyo que está justo ahí, con un margen en el borde donde una pelota no se podría sostener */
+  private enCopa(x: number, z: number): V3 | undefined { return this.m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) < M.RH + .06); }
   /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, encima, en la salida o arriba de una pelota. Solo hace falta que entre */
   motivoNoLugar(j: Jugador, id: IdPoder, x: number, z: number): string {
     const m = this.m, y = alturaEn(m, x, z), l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d; if (y !== y) return 'Tiene que ir sobre la cancha';
     if (id === 'tornado') return ''; if (id !== 'teleport') return this.ocupado(x, z, y, M.R_BUMPER - .01) ? 'Ahí no entra' : '';
-    if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > RANGO_TELE) return 'Está fuera de tu alcance'; if (m.hoyos.some(h => l(h, M.RH + .06))) return 'Adentro del hoyo no: al lado, sí';
+    if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > RANGO_TELE) return 'Está fuera de tu alcance';
+    const h = this.enCopa(x, z); if (h) return this.en.puestos.some(q => Math.hypot(q.p.x - h.x, q.p.z - h.z) < M.R_BUMPER + j.bola.r) ? 'Hay algo tapando el hoyo' : '';   // adentro del hoyo, sí: va justo al centro
     return this.ocupado(x, z, y, j.bola.r + .04) || m.trampolines.some(t => l(t, M.R_TRAMPOLIN + .1)) || m.portales.some(t => l(t, M.R_PORTAL + .1)) || !(distNav(m.nav, x, z) < Infinity) ? 'Ese lugar está ocupado' : '';
   }
   /** El lugar que vale más cerca de donde se apunta: contra una pared, en el borde del hoyo o en la orilla de la cancha se acomoda solo */
   lugar(j: Jugador, id: IdPoder, q: V3): { p: V3; mal: string } {
     let { x, z } = q; const b = j.bola.p, d = Math.hypot(x - b.x, z - b.z); if (id === 'teleport' && d > RANGO_TELE - .02) { const k = (RANGO_TELE - .02) / d; x = b.x + (x - b.x) * k; z = b.z + (z - b.z) * k; }
-    const mal = this.motivoNoLugar(j, id, x, z); if (!mal) return { p: { x, y: alturaEn(this.m, x, z), z }, mal };
+    const mal = this.motivoNoLugar(j, id, x, z), h = !mal && id === 'teleport' && this.enCopa(x, z); if (h) return { p: { ...h }, mal }; if (!mal) return { p: { x, y: alturaEn(this.m, x, z), z }, mal };
     for (let r = .1; r < 3; r += .1) for (let i = 0, n = Math.max(12, Math.ceil(r * 26)); i < n; i++) { const a = i / n * 2 * Math.PI, u = x + Math.cos(a) * r, w = z + Math.sin(a) * r; if (!this.motivoNoLugar(j, id, u, w)) return { p: { x: u, y: alturaEn(this.m, u, w), z: w }, mal: '' }; }
     return { p: q, mal };
   }

@@ -19,7 +19,7 @@ export const PODERES: Record<IdPoder, Poder> = {
   ghost: P('Ghost Ball', 'personal', '', 'Tu próximo tiro atraviesa paredes y obstáculos y flota sobre los huecos. Si frena en el vacío, cae.', IP.ghost, true),
   magnet: P('Hole Magnet', 'personal', '', 'En tu próximo tiro, el hoyo atrae la pelota si pasa cerca.', IP.magnet, true),
   rewind: P('Rewind', 'personal', '', 'Volvés a donde estabas antes del último tiro y se descuenta ese golpe.', IP.rewind, true),
-  teleport: P('Teleport', 'personal', 'punto', 'Elegís un punto dentro del círculo y tu pelota aparece ahí. No cuenta como golpe.', IP.teleport, true),
+  teleport: P('Teleport', 'personal', 'punto', 'Elegís un punto dentro del círculo y tu pelota aparece ahí. Vale adentro del hoyo. No cuenta como golpe.', IP.teleport, true),
   steady: P('Steady Aim', 'personal', '', 'Tu próxima flecha se queda quieta, sin balanceo.', IP.steady, true),
   unlova: P('Unlovaball', 'personal', '', 'Por 20 segundos tu pelota larga corazones y espanta con mucha fuerza a las rivales que se acercan.', IP.unlova),
   chip: P('Chip Shot', 'personal', '', 'Tu próximo tiro sale por el aire, en globo. La mira se curva y te muestra dónde cae.', IP.chip, true),
