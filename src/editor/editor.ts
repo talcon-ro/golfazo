@@ -15,6 +15,7 @@ import { resumen, ventanaCajas, type Cajas } from '../prueba';
 import { aDatos, aHoyo, aPieza, arreglar, avisos, bordeCerca, bordes, canchaDe, caras, cola, con, conCola, encima, enganchar, esCamino, espejo, esVista, hoyoNuevo, libreId, mover, pegar, pisoCerca, puntaDe, puntas, puntasLibres, semillaDe, temaDeMapa, vaEnPiso, type Aviso, type HoyoMapa, type Mapa, type Pieza } from '../mapa';
 import { CAJONES, dibujo, FICHAS, type Ficha } from './paleta';
 import { E } from './iconos';
+import { Demostracion, Puntero } from './mano';
 import * as hojas from './hojas';
 
 export interface Casa { esc: Escena; probar(m: Mapa, k: number, bot: boolean): void; opciones(listo: () => void): void; /** bots con los que se prueba */ bots(): number; jugar(m: Mapa): void; salir(): void }
@@ -31,7 +32,7 @@ let porta: Pieza[] = [];
 
 export class Editor {
   mapa: Mapa; k = 0; sel = new Set<number>(); vert = -1; facil = true; herr: Herr = 'mano'; paso = .5; iman = true; grilla = true; sigue = true; vivo = false; tema;
-  n: HTMLElement; private lz: HTMLCanvasElement; private cx: CanvasRenderingContext2D; m!: Mundo; private en: Entorno = nuevoEntorno(0); private nArm = 0; private tris = new Map<number, number[]>();
+  n: HTMLElement; private guante: Puntero; private demo: Demostracion; private lz: HTMLCanvasElement; private cx: CanvasRenderingContext2D; m!: Mundo; private en: Entorno = nuevoEntorno(0); private nArm = 0; private tris = new Map<number, number[]>();
   private pasado: string[] = []; private futuro: string[] = []; private ultClave = ''; private ultT = 0; private gesto: Gesto | null = null; private dedos = new Map<number, { x: number; y: number }>(); private pinza: { d: number; a: number; x: number; y: number } | null = null; private cursor: { x: number; y: number } | null = null;
   private cam = { x: 0, y: 0, z: 0, yaw: Math.PI / 2, pitch: 1, dist: 24, fov: 52 }; private meta = { ...this.cam }; private piso: THREE.Mesh; private fan: { c: Campo; g: THREE.Group } | null = null; private avs: Aviso[] = []; private tAv = 0; private tG = 0; private tArm = 0; previa = false; private giro = 0; private nivel = 0; private espacio = false; private cajon = 'camino'; private latido = 0;
 
@@ -41,8 +42,8 @@ export class Editor {
     <div class="ed-lado iz"><button class="cu" data-h="mano" aria-label="Mover y elegir">${E.mano}</button><button class="cu" data-h="dibujo" aria-label="Dibujar un camino">${E.dibujo}</button><button class="cu" data-h="pared" aria-label="Poner y sacar paredes">${E.pared}</button><button class="cu" data-h="goma" aria-label="Borrar">${E.goma}</button><button class="cu exp" data-h="marco" aria-label="Elegir varias">${E.marco}</button></div>
     <div class="ed-lado de"><button class="cu" data-a="vista" aria-label="Ver desde arriba o en 3D"></button><button class="cu" data-a="encuadrar" aria-label="Ver todo">${I.centro}</button><button class="cu" data-a="cerca" aria-label="Acercar">${I.mas}</button><button class="cu" data-a="lejos" aria-label="Alejar">${E.menos}</button><button class="cu exp" data-a="grilla" aria-label="Cuadrícula">${E.grilla}</button><button class="cu exp" data-a="iman" aria-label="Imán">${E.iman}</button><button class="cu exp" data-a="datos" aria-label="Números de lo elegido">${E.perillas}</button><button class="cu" data-a="modo" aria-label="Modo experto" title="Modo experto">${E.llave}</button></div>
     <button class="ed-av" data-a="avisos" hidden></button><div class="ed-sel" role="toolbar" hidden></div><p class="ed-pista" hidden></p>
-    <div class="ed-abajo"><div class="ed-cajones" role="tablist">${CAJONES.map(c => `<button data-c="${c.id}" role="tab" aria-label="${c.n}">${c.ic}<span>${c.n}</span></button>`).join('')}<button data-a="ambiente" role="tab" aria-label="Ambiente">${E.ambiente}<span>Ambiente</span></button></div><div class="ed-estante"><button class="ed-ir iz" data-ir="-1" tabindex="-1" aria-label="Ver las piezas de antes">${E.volver}</button><div class="ed-tira"></div><button class="ed-ir de" data-ir="1" tabindex="-1" aria-label="Ver más piezas"><span class="da-vuelta">${E.volver}</span></button></div><div class="ed-basura" aria-hidden="true">${E.basura}</div></div><aside class="ed-hoja vent" hidden></aside><div class="ed-mano" hidden aria-hidden="true">${E.mano}</div></section>`);
-    this.lz = this.n.querySelector('canvas')!; this.cx = this.lz.getContext('2d')!; document.body.append(this.n);
+    <div class="ed-abajo"><div class="ed-cajones" role="tablist">${CAJONES.map(c => `<button data-c="${c.id}" role="tab" aria-label="${c.n}">${c.ic}<span>${c.n}</span></button>`).join('')}<button data-a="ambiente" role="tab" aria-label="Ambiente">${E.ambiente}<span>Ambiente</span></button></div><div class="ed-estante"><button class="ed-ir iz" data-ir="-1" tabindex="-1" aria-label="Ver las piezas de antes">${E.volver}</button><div class="ed-tira"></div><button class="ed-ir de" data-ir="1" tabindex="-1" aria-label="Ver más piezas"><span class="da-vuelta">${E.volver}</span></button></div><div class="ed-basura" aria-hidden="true">${E.basura}</div></div><aside class="ed-hoja vent" hidden></aside><div class="ed-mano no" hidden aria-hidden="true"></div></section>`);
+    this.lz = this.n.querySelector('canvas')!; this.cx = this.lz.getContext('2d')!; document.body.append(this.n); this.guante = new Puntero(this.n); this.demo = new Demostracion(this.n.querySelector('.ed-mano')!, this.n, () => this.vivo && !this.previa && !this.gesto && !this.hojaAbierta && !hayModal());
     this.piso = new THREE.Mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { c: { value: new THREE.Color('#ffffff') }, k: { value: 1 }, o: { value: new THREE.Vector2() }, R: { value: 40 } }, vertexShader: 'varying vec2 p; void main(){ vec4 q = modelMatrix * vec4(position, 1.); p = q.xz; gl_Position = projectionMatrix * viewMatrix * q; }', fragmentShader: 'uniform vec3 c; uniform float k, R; uniform vec2 o; varying vec2 p; float l(vec2 q, float g){ vec2 f = abs(fract(q - .5) - .5) / fwidth(q); return 1. - min(min(f.x, f.y) / g, 1.); } void main(){ float w = max(fwidth(p.x), fwidth(p.y)); float a = l(p, 1.2) * .16 * (1. - smoothstep(.12, .4, w)) + l(p / 5., 1.6) * .34 * (1. - smoothstep(.6, 2.2, w)); a *= (1. - smoothstep(R * .7, R * 1.6, distance(p, o))) * k; if (a < .004) discard; gl_FragColor = vec4(c, a); }' })); this.piso.renderOrder = 3; casa.esc.s.add(this.piso);
     this.enganchar(); this.abrir(mapa, true);
   }
@@ -55,11 +56,11 @@ export class Editor {
   /* ---------------- entrar, salir y guardar ---------------- */
   abrir(m: Mapa, primera = false) {
     if (!primera) this.guardar(true); this.mapa = m; this.k = 0; this.sel.clear(); this.pasado = []; this.futuro = []; this.previa = false; this.cerrarHoja(); this.vivo = true; this.n.hidden = false; this.casa.esc.logo?.salir(); temaMusical(m.amb.musica); this.herramienta('mano'); this.elegirCajon(this.cajon); this.armar(); this.ver(); this.encuadrar(true); this.guardar();
-    if (this.facil && !localStorage.getItem(PREF + '-visto')) this.demostrar();
+    this.demostrar();
   }
   /** Se esconde mientras se prueba el mapa, y vuelve igual que estaba */
-  pausar() { this.guardar(true); this.vivo = false; this.n.hidden = true; this.piso.visible = false; this.casa.esc.cam.libre = null; this.soltarFan(); this.gesto = null; this.dedos.clear(); }
-  volver() { this.vivo = true; ponerTema(this.tema, false); sonidoAero(false); this.n.hidden = false; temaMusical(this.mapa.amb.musica); this.previa = false; this.cerrarHoja(); this.armar(); this.ver(); }
+  pausar() { this.guardar(true); this.quitarMano(); this.vivo = false; this.n.hidden = true; this.piso.visible = false; this.casa.esc.cam.libre = null; this.soltarFan(); this.gesto = null; this.dedos.clear(); }
+  volver() { this.vivo = true; ponerTema(this.tema, false); sonidoAero(false); this.n.hidden = false; temaMusical(this.mapa.amb.musica); this.previa = false; this.cerrarHoja(); this.armar(); this.ver(); this.demostrar(); }
   salir() { this.retratar(); this.pausar(); this.casa.salir(); }
   borrar() { this.pausar(); this.casa.esc.s.remove(this.piso); soltar(this.piso); this.n.remove(); removeEventListener('keydown', this.tecla); removeEventListener('keyup', this.sube); removeEventListener('pagehide', this.yaSeVa); }
   private tGuarda = 0; private lleno = false;
@@ -196,6 +197,7 @@ export class Editor {
   /* ---------------- gestos ---------------- */
   private enganchar() {
     const l = this.lz; l.addEventListener('pointerdown', e => this.baja(e)); l.addEventListener('pointermove', e => this.mueve(e)); l.addEventListener('pointerup', e => this.fin(e)); l.addEventListener('pointercancel', e => this.fin(e, true)); l.addEventListener('pointerleave', () => { if (!this.gesto) this.cursor = null; }); l.addEventListener('wheel', e => { e.preventDefault(); this.acercar(Math.exp(e.deltaY * .0012), e.clientX, e.clientY); }, { passive: false }); l.addEventListener('dblclick', e => { const p = this.una, a = this.asaBajo(e.clientX, e.clientY); if (p && a?.k[0] === 'v' && a.k !== 'vh' && a.k !== 'va') this.quitarVertice(p, +a.k.slice(1)); });
+    const guia = (e: PointerEvent) => { if (this.vivo) this.mano(e); }; addEventListener('pointerdown', guia); addEventListener('pointermove', guia); addEventListener('pointerup', e => { setTimeout(guia, 0, e); });
     addEventListener('keydown', this.tecla); addEventListener('keyup', this.sube); addEventListener('pagehide', this.yaSeVa);
     this.n.addEventListener('dragover', e => e.preventDefault()); this.n.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer?.files[0]; if (f) void hojas.abrirArchivo(this, f); });
     this.n.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a],[data-h],[data-c],[data-k],[data-m]'); if (!b || b.closest('.ed-hoja')) return; if (b.dataset.h) this.herramienta(b.dataset.h as Herr); else if (b.dataset.c) { if (this.hojaAbierta === 'ambiente') this.cerrarHoja(); this.elegirCajon(b.dataset.c); } else if (b.dataset.k) this.irA(+b.dataset.k); else if (b.dataset.m) { if (this.facil !== (b.dataset.m === '1')) this.accion('modo'); } else this.accion(b.dataset.a!); });
@@ -409,8 +411,13 @@ export class Editor {
     this.decirCajas(); if (conHoja && this.hojaAbierta === 'datos') hojas.propiedades(this, true);
   }
   /** Un dedo que muestra cómo se arrastra una pieza: no hace falta leer nada */
-  private demostrar() { this.n.querySelector<HTMLElement>('.ed-mano')!.hidden = false; }
-  private quitarMano() { this.n.querySelector<HTMLElement>('.ed-mano')!.hidden = true; }
+  private demostrar() { try { if (this.facil && !localStorage.getItem(PREF + '-visto')) this.demo.empezar(); } catch { /* sin permiso */ } }
+  private quitarMano() { this.demo.parar(); }
+  /** Qué hace la mano del mouse según lo que tiene abajo */
+  private mano(e: PointerEvent) {
+    if (e.pointerType !== 'mouse') return; const t = e.target as HTMLElement, g = this.gesto, f = t.closest?.('[data-f]'); if (g?.t === 'mover' && g.basura) { this.guante.poner('tira'); return; }
+    this.guante.poner(g && g.t !== 'dibujo' && g.t !== 'goma' && g.t !== 'pared' && g.t !== 'marco' ? 'cierra' : f ? 'lista' : t === this.lz && this.herr === 'mano' && this.lz.classList.contains('sobre') ? 'punta' : 'abre');
+  }
   private visto() { this.quitarMano(); try { localStorage.setItem(PREF + '-visto', '1'); } catch { /* sin permiso */ } }
 }
 const HSL = { h: 0, s: 0, l: 0 }, CERO = { x: 0, y: 0, z: 0 };

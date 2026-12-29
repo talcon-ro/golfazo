@@ -123,6 +123,7 @@ Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lug
 | `src/mapa.ts` | Los mapas del creador: piezas, formato `.golfazo`, imán, avisos con arreglo y conversión a cancha |
 | `src/guardado.ts` | Los mapas guardados en el navegador |
 | `src/editor/` | El creador: `editor.ts` (lienzo y herramientas), `hojas.ts` (paneles y biblioteca), `paleta.ts` (las fichas) |
+| `src/editor/mano.ts` | El guante del creador: el puntero del mouse y la demostración de la primera vez. Los cuadros se rehacen con `pruebas/mano.cjs` |
 | `src/oficiales/`, `herramientas/oficial.ts` | Las canchas que nacieron en el creador y la herramienta que las convierte |
 | `src/menu.ts` | El director del menú: sorteo, cámara, frases y secretos |
 | `src/escena/logo.ts` | El nombre en 3D, hecho con las mismas torres de la cancha |
