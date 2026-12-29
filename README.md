@@ -28,13 +28,18 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 | Ocultar la interfaz | Botón del ojo | H |
 | Tabla de puntajes | Copa de la tarjeta | T |
 
+## Menú
+
+El menú se sortea cada vez que se abre: cancha, hoyo, pelotas, poderes, hora del día y movimiento de la cámara. Mientras los bots juegan de fondo pasan cosas al azar (globos, un ovni, una avioneta, tormentas, nieve, fuegos artificiales y varias más) sin repetirse hasta que salieron todas. Arrastrar gira la cámara y muchas cosas se pueden tocar. Hay 12 secretos; cuando aparece el primero se suma un botón con la lista y las pistas. Con "reducir movimiento" activado en el sistema, el menú queda tranquilo.
+
 ## Reglas
 
 - Gana quien suma menos golpes. No hay máximo de golpes por hoyo.
 - Caer al vacío suma 1 golpe y la pelota vuelve a donde estaba.
 - Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
 - Los cubos `?` dan un poder al azar. Se llevan hasta 3; con el inventario lleno, el poder se pierde.
-- Las puntas blancas de la mira se balancean solas de lado a lado: hay que soltar en el momento justo. Con Chip Shot la mira dibuja el arco por el aire y dónde cae.
+- La fuerza se lee en las puntas blancas de la mira: de 0 a 10, una por cada décima. Con menos de una punta no hay tiro.
+- La mira tiembla: el tirador dorado marca el centro y las puntas se balancean a los costados. La pelota sale para donde estén las puntas al soltar. Con Chip Shot la mira dibuja el arco por el aire y dónde cae.
 - En una rampa la pelota nunca se queda quieta. Los saltadores no tienen dirección propia: la pelota sigue para donde venía.
 - Los bumpers de la cancha son fijos. Los que pone un jugador tienen 3 vidas, a la vista en tres luces y un contador.
 - Los poderes se usan con la pelota quieta. Después de embocar se pueden seguir usando los grupales, el dirigido y los de entorno, mientras el resto juega.
@@ -69,7 +74,10 @@ npm run publicar
 | `src/fisica.ts` | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales |
 | `src/bot.ts`, `src/bot.worker.ts` | Bots que prueban tiros con la física real, en un Web Worker |
 | `src/partida.ts` | Reglas, turnos, puntaje y poderes, sin gráficos |
-| `src/poderes.ts` | Los 23 poderes |
+| `src/poderes.ts`, `src/iconos.ts` | Los 23 poderes y todos los iconos |
+| `src/menu.ts` | El director del menú: sorteo, cámara, frases y secretos |
+| `src/escena/logo.ts` | El nombre en 3D, hecho con las mismas torres de la cancha |
+| `src/escena/fenomenos.ts` | Lo que pasa en el cielo del menú |
 | `src/escena/campo.ts` | Los 6 hoyos de una cancha en una sola escena, con mecanismos instanciados |
 | `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
 | `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers |

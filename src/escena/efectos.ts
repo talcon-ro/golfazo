@@ -78,21 +78,25 @@ export class Corrientes {
 
 /** Una mira: hacia dónde sale el tiro (dir), hacia dónde apunta el tirador (jala) y, con Chip Shot, el camino por el aire */
 export interface Apunte { dir: number; jala: number; arco?: V3[] }
-/** Puntería 3D: tirador dorado que se estira detrás de la pelota, aro de segmentos en el piso y puntas blancas adelante */
+/** Puntas blancas con la fuerza al máximo. Cada una es una décima: con menos de una entera la pelota no sale */
+export const PUNTAS = 10;
+export const puntas = (f: number): number => Math.floor(f * PUNTAS + 1e-6);
+/** Puntería 3D: tirador dorado que se estira detrás de la pelota, aro de segmentos en el piso y, adelante, una punta blanca por cada escalón de fuerza */
 export class Mira {
-  g = new THREE.Group(); private anillo: THREE.InstancedMesh; private punta: THREE.InstancedMesh; private sombra: THREE.InstancedMesh; private blanco: THREE.InstancedMesh; private puntos: THREE.InstancedMesh; private tiros: { g: THREE.Group; aro: THREE.Mesh; banda: THREE.Mesh; mat: THREE.MeshStandardMaterial; sube: number }[]; private o = new THREE.Object3D(); private c = new THREE.Color(); private k = new THREE.Color();
+  g = new THREE.Group(); private anillo: THREE.InstancedMesh; private punta: THREE.InstancedMesh; private sombra: THREE.InstancedMesh; private blanco: THREE.InstancedMesh; private puntos: THREE.InstancedMesh; private tiros: { g: THREE.Group; aro: THREE.Mesh; banda: THREE.Mesh; mat: THREE.MeshStandardMaterial; sube: number; sale: number }[]; private pop = new Float32Array(PUNTAS); private hechas = 0; private tp = 0; private o = new THREE.Object3D(); private c = new THREE.Color(); private k = new THREE.Color();
   private ex = new THREE.Vector3(); private ey = new THREE.Vector3(); private ez = new THREE.Vector3(); private mt = new THREE.Matrix4(); private NS = 26; private MAX = 96;
   constructor() {
     this.anillo = new THREE.InstancedMesh(new RoundedBoxGeometry(.17, .04, .1, 2, .015), new THREE.MeshBasicMaterial(), this.NS * 2);
     // punta: triángulo macizo con la base hundida, acostado y mirando a +x
-    const s = new THREE.Shape(); s.moveTo(-.13, .25); s.lineTo(.21, 0); s.lineTo(-.13, -.25); s.lineTo(-.045, 0); const geo = new THREE.ExtrudeGeometry(s, { depth: .06, bevelEnabled: true, bevelSize: .025, bevelThickness: .02, bevelSegments: 2 }).rotateX(-Math.PI / 2);
-    this.punta = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), this.MAX); this.sombra = new THREE.InstancedMesh(geo.clone().scale(1.34, .3, 1.3), new THREE.MeshBasicMaterial({ color: '#0b1430', transparent: true, opacity: .34, depthWrite: false }), this.MAX);
+    const s = new THREE.Shape(); s.moveTo(-.1, .23); s.lineTo(.14, 0); s.lineTo(-.1, -.23); s.lineTo(-.055, 0); const geo = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .018, bevelThickness: .015, bevelSegments: 2 }).rotateX(-Math.PI / 2);
+    this.punta = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), this.MAX); this.sombra = new THREE.InstancedMesh(geo.clone().scale(1.5, .3, 1.3), new THREE.MeshBasicMaterial({ color: '#0b1430', transparent: true, opacity: .42, depthWrite: false }), this.MAX);
     this.blanco = new THREE.InstancedMesh(new RoundedBoxGeometry(.2, .05, .09, 2, .015), new THREE.MeshBasicMaterial(), 3 * 14);
     this.puntos = new THREE.InstancedMesh(new THREE.SphereGeometry(.1, 14, 10), new THREE.MeshBasicMaterial(), 3 * 40);
     const an = new THREE.Shape(); an.absarc(0, 0, .37, 0, TAU, false); const hu = new THREE.Path(); hu.absarc(0, 0, .215, 0, TAU, true); an.holes.push(hu); const gA = new THREE.ExtrudeGeometry(an, { depth: .07, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: 40 }).rotateX(-Math.PI / 2).translate(0, -.035, 0);
     // banda de largo 1: angosta en la pelota (x = 1) y ancha en el aro (x = 0)
-    const b = new THREE.Shape(); b.moveTo(0, .2); b.quadraticCurveTo(.3, .1, 1, .085); b.lineTo(1, -.085); b.quadraticCurveTo(.3, -.1, 0, -.2); const gB = new THREE.ExtrudeGeometry(b, { depth: .07, bevelEnabled: false, curveSegments: 14 }).rotateX(-Math.PI / 2).translate(0, -.035, 0);
-    this.tiros = [0, 1, 2].map(() => { const mat = new THREE.MeshStandardMaterial({ roughness: .34, metalness: .05 }), g = new THREE.Group(), aro = new THREE.Mesh(gA, mat), banda = new THREE.Mesh(gB, mat); aro.castShadow = banda.castShadow = true; g.add(aro, banda); this.g.add(g); return { g, aro, banda, mat, sube: 0 }; });
+    const b = new THREE.Shape(); b.moveTo(0, .21); b.quadraticCurveTo(.32, .115, 1, .125); b.lineTo(1, -.125); b.quadraticCurveTo(.32, -.115, 0, -.21); const gB = new THREE.ExtrudeGeometry(b, { depth: .07, bevelEnabled: false, curveSegments: 14 }).rotateX(-Math.PI / 2).translate(0, -.035, 0);
+    this.tiros = [0, 1, 2].map(() => { const mat = new THREE.MeshStandardMaterial({ roughness: .34, metalness: .05 }); mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .04 - gl_Position.w * .96;'); };   // siempre por delante de los muros, como en la mano
+      const g = new THREE.Group(), aro = new THREE.Mesh(gA, mat), banda = new THREE.Mesh(gB, mat); aro.castShadow = banda.castShadow = true; g.add(aro, banda); this.g.add(g); return { g, aro, banda, mat, sube: 0, sale: 0 }; });
     this.g.add(this.anillo, this.sombra, this.punta, this.blanco, this.puntos); for (const m of [this.anillo, this.sombra, this.punta, this.blanco, this.puntos]) m.frustumCulled = false; this.sombra.renderOrder = 3; this.g.visible = false;
   }
   /** Amarillo → naranja → rojo */
@@ -108,26 +112,32 @@ export class Mira {
     if (this.n >= this.MAX) return; const x = this.ex.set(dx, dy, dz).normalize(), z = this.ez, y = this.ey; z.set(-x.z, 0, x.x).normalize(); y.crossVectors(z, x); this.mt.makeBasis(x, y, z).setPosition(p.x, p.y, p.z).scale(this.o.scale.set(e, e, e)); this.punta.setMatrixAt(this.n, this.mt); this.punta.setColorAt(this.n, this.k.setScalar(luz));
     const l = Math.hypot(dx, dz) || 1; this.o.position.set(p.x, sombraY ?? p.y - .03, p.z); this.o.rotation.set(0, Math.atan2(-dz / l, dx / l), 0); this.o.scale.setScalar(sombraY === null ? 1e-4 : e); this.o.updateMatrix(); this.sombra.setMatrixAt(this.n++, this.o.matrix);
   }
-  /** f: fuerza 0..1. tira: ya está estirando. l: una mira, o las tres de One Too Many */
+  /** f: fuerza 0..1. tira: tiene el tirador agarrado; si no, solo queda el aro del piso. l: una mira, o las tres de One Too Many */
   poner(p: V3, r: number, f: number, tira: boolean, l: Apunte[], y: (x: number, z: number) => number, t: number, k = 1) {
-    this.g.visible = true; const c = Mira.color(f, this.c), base = p.y - r, alto = (x: number, z: number) => { const h = y(x, z); return h === h && Math.abs(h - base) < 1.6 ? h : base; };
-    // aro del piso: dos vueltas de baldositas blancas; se van tiñendo con la fuerza
-    const luz = Math.round(f * this.NS); let q = 0; for (let v = 0; v < 2; v++) for (let i = 0; i < this.NS; i++, q++) { const a = (i + v * .5) / this.NS * TAU + t * .22, R = r + .74 + v * .13, x = p.x + Math.cos(a) * R, z = p.z - Math.sin(a) * R, on = tira && i < luz, vis = v === 0 || Math.sin(i * 2.4 + t * 2.2) > .15; this.o.position.set(x, alto(x, z) + .03 + (on ? .015 : 0), z); this.o.rotation.set(0, a + Math.PI / 2, 0); this.o.scale.setScalar(vis ? 1 - v * .28 : 1e-4); this.o.updateMatrix(); this.anillo.setMatrixAt(q, this.o.matrix); this.anillo.setColorAt(q, on ? this.k.copy(c).multiplyScalar(1.1) : this.k.setScalar(v ? .7 : .98)); }
+    this.g.visible = true; const c = Mira.color(f, this.c), base = p.y - r, alto = (x: number, z: number) => { const h = y(x, z); return h === h && Math.abs(h - base) < 1.6 ? h : base; }, sobre = (x: number, z: number) => { const h = y(x, z); return h !== h ? base + .5 : Math.abs(h - base) < 1.6 ? h : base; };
+    const tr = tira ? f * PUNTAS : 0, van = tira ? puntas(f) : 0, dt = Math.max(0, Math.min(.1, t - this.tp)); this.tp = t; for (let i = 0; i < PUNTAS; i++) this.pop[i] = i < van && i >= this.hechas ? 1 : this.pop[i] * Math.exp(-dt * 9); this.hechas = van;
+    // aro del piso: dos vueltas de baldositas blancas; se van tiñendo con cada punta
+    const luz = Math.round(van / PUNTAS * this.NS); let q = 0; for (let v = 0; v < 2; v++) for (let i = 0; i < this.NS; i++, q++) { const a = (i + v * .5) / this.NS * TAU + t * .22, R = r + .74 + v * .13, x = p.x + Math.cos(a) * R, z = p.z - Math.sin(a) * R, on = tira && i < luz, vis = v === 0 || Math.sin(i * 2.4 + t * 2.2) > .15; this.o.position.set(x, alto(x, z) + .03 + (on ? .015 : 0), z); this.o.rotation.set(0, a + Math.PI / 2, 0); this.o.scale.setScalar(vis ? 1 - v * .28 : 1e-4); this.o.updateMatrix(); this.anillo.setMatrixAt(q, this.o.matrix); this.anillo.setColorAt(q, on ? this.k.copy(c).multiplyScalar(1.1) : this.k.setScalar(v ? .7 : .98)); }
     this.anillo.instanceMatrix.needsUpdate = this.anillo.instanceColor!.needsUpdate = true;
-    // puntas blancas: al piso, o por el aire si hay arco
-    this.n = this.np = 0; let nb = 0; const cant = Math.round((3 + f * 5) * (l.length > 1 ? .8 : 1)); for (const { dir, arco } of l) {
+    // puntas blancas: la que está creciendo es gris y chica, y al completarse salta y queda blanca. Con Chip Shot, el arco por el aire
+    this.n = this.np = 0; let nb = 0; if (tr > .15) for (const { dir, arco } of l) {
       if (arco && arco.length > 2) {
         let rec = 0; const tot = arco.reduce((a, v, i) => i ? a + Math.hypot(v.x - arco[i - 1].x, v.y - arco[i - 1].y, v.z - arco[i - 1].z) : 0, 0), paso = Math.max(.55, tot / 24), mov = t * 1.5 % 1; let sig = r + .3 + mov * paso, i0 = 0;
         for (let i = 1; i < arco.length; i++) { const a = arco[i - 1], b = arco[i], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz); while (sig <= rec + d && d > 0) { const u = (sig - rec) / d, P = { x: a.x + dx * u, y: a.y + dy * u, z: a.z + dz * u }, h = y(P.x, P.z); this.punto(P, (.72 + .3 * Math.min(1, sig / tot) + tot * .012) * k * Math.min(1, (i0 ? 1 : mov * 1.4)) * Math.min(1, (tot - sig) / paso + .3), .97, h); i0++; sig += paso; } rec += d; }
         const F = arco[arco.length - 1], h = y(F.x, F.z); if (h === h) this.punto({ x: F.x, y: h + .09, z: F.z }, 1.5 * k, 1, NaN); if (h === h && F.y - h < 1) for (let i = 0; i < 14; i++) { const a = i / 14 * TAU - t * .9, R = (.52 + Math.sin(t * 5) * .05) * Math.min(1.7, 1 + tot * .03); this.o.position.set(F.x + Math.cos(a) * R, h + .04, F.z - Math.sin(a) * R); this.o.rotation.set(0, a + Math.PI / 2, 0); this.o.scale.setScalar(1); this.o.updateMatrix(); this.blanco.setMatrixAt(nb, this.o.matrix); this.blanco.setColorAt(nb++, tira ? this.k.copy(c).multiplyScalar(1.1) : this.k.setScalar(1)); }
-      } else { const dx = Math.cos(dir), dz = -Math.sin(dir); for (let i = 0; i < cant; i++) { const s = r + .46 + i * .6 + (Math.sin(t * 3.4 - i * .7) * .5 + .5) * .07, x = p.x + dx * s, z = p.z + dz * s, h = alto(x, z), h2 = alto(x + dx * .2, z + dz * .2), on = .5 + .5 * Math.sin(t * 5 - i * .9); this.flecha({ x, y: h + .1, z }, dx, (h2 - h) / .2, dz, (1.08 - i / cant * .3) * (1 + f * .12) * k, .9 + on * .14, h + .018); } }
+      } else {
+        const dx = Math.cos(dir), dz = -Math.sin(dir), lleno = van === PUNTAS; for (let i = 0; i < PUNTAS && i < tr; i++) {
+          const e = Math.min(1, tr - i), si = i < van, s = r + .3 + i * .53 * k, tie = Math.sin(t * 34 + i * 2.3) * .014 * f, x = p.x + dx * s - dz * tie, z = p.z + dz * s + dx * tie, h = sobre(x, z), h2 = sobre(x + dx * .2, z + dz * .2);
+          this.flecha({ x, y: h + .1 + this.pop[i] * .12, z }, dx, Math.max(-1, Math.min(1, (h2 - h) / .2)), dz, (si ? 1 + this.pop[i] * .55 + (lleno ? .1 + Math.sin(t * 16 - i * .8) * .08 : 0) : .3 + e * .45) * k * .96, si ? 1 + (lleno ? .25 : this.pop[i] * .3) : .52 + e * .16, h + .018);
+        }
+      }
     }
     for (const m of [this.punta, this.sombra]) { m.count = this.n; m.instanceMatrix.needsUpdate = true; } if (this.punta.instanceColor) this.punta.instanceColor.needsUpdate = true; this.puntos.count = this.np; if (this.np) { this.puntos.instanceMatrix.needsUpdate = true; this.puntos.instanceColor!.needsUpdate = true; } this.blanco.count = nb; if (nb) { this.blanco.instanceMatrix.needsUpdate = true; this.blanco.instanceColor!.needsUpdate = true; }
     // tirador: el aro se aleja al estirar y la banda lo une a la pelota
     this.tiros.forEach((T, i) => {
-      const a = l[i]; T.g.visible = !!a; if (!a) return; T.mat.color.copy(c); T.mat.emissive.copy(c); T.mat.emissiveIntensity = .16 + f * .32 + (f > .97 ? Math.sin(t * 22) * .16 : 0); const L = r + .78 + f * 1.75 + (tira ? 0 : Math.sin(t * 2.6) * .035), ca = Math.cos(a.jala), sa = -Math.sin(a.jala), x = p.x - ca * L, z = p.z - sa * L;
+      const a = l[i]; T.g.visible = !!a; if (!a) return; T.mat.color.copy(c); T.mat.emissive.copy(c); T.mat.emissiveIntensity = .16 + f * .32 + (f > .97 ? Math.sin(t * 22) * .16 : 0); const q0 = T.sale; T.sale += ((tira ? 1 : 0) - q0) * (1 - Math.exp(-dt * 16)); if (!tira) T.sale = 0; T.g.visible = T.sale > .02; const L = r + (.52 + f * 2.05) * T.sale, tens = Math.sin(t * 41 + i * 2) * .007 * f * f, ja = a.jala + tens, ca = Math.cos(ja), sa = -Math.sin(ja), x = p.x - ca * L, z = p.z - sa * L;
       const dentro = [0, .4, -.4].every(d => { const q = y(x - ca * d, z - sa * d); return q === q && Math.abs(q - base) < 1.6; }); T.sube += ((dentro ? 0 : .46) - T.sube) * .16; const h = Math.max(alto(x, z), base - .1) + .13 + T.sube, y0 = p.y - r * .25, D = Math.hypot(L, h - y0), inc = Math.atan2(y0 - h, L);
-      T.g.position.set(x, h, z); T.g.rotation.set(0, a.jala, inc, 'YZX'); T.banda.position.set(.3, 0, 0); T.banda.scale.set(Math.max(.1, D - .3 - r * .5), 1, 1 - f * .2); T.aro.scale.setScalar(1 + f * .1);
+      T.g.position.set(x, h, z); T.g.rotation.set(0, ja, inc, 'YZX'); const g = (.45 + .55 * T.sale) * (1 + f * .1); T.banda.position.set(.3 * g, 0, 0); T.banda.scale.set(Math.max(.05, D - .3 * g - r * .8), 1, 1 - f * .25); T.aro.scale.setScalar(g);
     });
   }
   ocultar() { this.g.visible = false; }

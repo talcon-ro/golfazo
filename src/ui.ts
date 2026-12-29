@@ -1,4 +1,5 @@
 import './estilos.css';
+import { I } from './iconos';
 import { TEMAS, COLORES } from './escena/temas';
 import { CANCHAS } from './canchas';
 import { CLASES, colorDe, PODERES, IDS, type Clase, type IdPoder } from './poderes';
@@ -6,17 +7,6 @@ import { PENA, PISO_TIEMPO, type Efecto, type Ficha, type Jugador, type Partida 
 import { sonar, iniciarAudio } from './audio';
 
 export const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
-const ico = (d: string) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-/** Iconos de píxeles: cada fila es un renglón de una grilla de 12 */
-const pix = (...f: string[]) => `<svg class="ip" viewBox="0 0 12 ${f.length}" aria-hidden="true"><path d="${f.map((r, y) => [...r].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`;
-export const I = {
-  camara: pix('..##..##....', '.####.####..', '..##..##....', '#########..#', '#########.##', '####.########', '###..########', '####.########', '####.####.##', '###...###..#').replaceAll('viewBox="0 0 12 10"', 'viewBox="0 0 13 10"'),
-  ojo: pix('...######...', '.##......##.', '##...##...##', '#...####...#', '#...####...#', '##...##...##', '.##......##.', '...######...'), ojoNo: pix('#..######...', '.##......##.', '#.#..##...##', '#..#.###...#', '#...#.##...#', '##...#....##', '.##...#..##.', '...####.#...', '.........#..'),
-  ajustes: pix('....####....', '.#..####..#.', '###########.', '.##########.', '.####..####.', '####....####', '####....####', '.####..####.', '.##########.', '###########.', '.#..####..#.', '....####....'), centro: pix('.....##.....', '.....##.....', '...######...', '..#......#..', '..#..##..#..', '##...##...##', '##...##...##', '..#..##..#..', '..#......#..', '...######...', '.....##.....', '.....##.....'),
-  copa: pix('..########..', '############', '#.########.#', '#.########.#', '##.######.##', '.#.######.#.', '....####....', '.....##.....', '.....##.....', '...######...', '...######...'), sube: pix('............', '.....##.....', '....####....', '...######...', '..########..', '.##########.', '............'),
-  x: ico('<path d="M6 6l12 12M18 6L6 18"/>'), solo: ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'),
-  bots: ico('<path d="M5 9h14v10H5zM12 9V5M9 13.500v1M15 13.500v1M2 13v3M22 13v3"/><circle cx="12" cy="4" r="1"/>'), turnos: ico('<path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"/>'), red: ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'), mas: ico('<path d="M12 5v14M5 12h14"/>')
-};
 export const txt = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /** Crea un elemento desde HTML propio; los nombres de jugadores pasan siempre por txt() */
 export function el<T extends HTMLElement = HTMLElement>(html: string): T { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as T; }
@@ -42,7 +32,7 @@ export function ventana(titulo: string, ancho: number, cerrar?: () => void): { n
 
 /** Mensaje breve abajo, para lo que solo le importa a quien juega */
 export function aviso(t: string) { const f = $('#avisos'), d = el('<div></div>'); d.textContent = t; f.replaceChildren(d); setTimeout(() => d.remove(), 3200); }
-export function anuncio(t: string, sub = '', color = '#fff') { const d = el('<div></div>'); d.textContent = t; d.style.setProperty('--k', color); if (sub) { const s = document.createElement('small'); s.textContent = sub; d.append(s); } $('#anuncio').replaceChildren(d); setTimeout(() => d.remove(), 2100); }
+export function anuncio(t: string, sub = '', color = '#fff') { const d = el('<div></div>'); d.textContent = t; d.style.setProperty('--k', color); if (sub) { const s = document.createElement('small'); s.textContent = sub; d.append(s); } $('#anuncio').replaceChildren(d); setTimeout(() => d.remove(), 3400); }
 /** Ficha grande con el poder recién activado y la cara de quién lo usó */
 export function insignia(id: IdPoder, j: Jugador, contra: boolean) { const c = $('#insignias'), d = el(`<div class="insi${contra ? ' contra' : ''}" style="--c:${colorDe(id)}"><span class="loza">${PODERES[id].icono}</span>${cara(j.color, j.i)}<b>${PODERES[id].nombre}</b></div>`); c.append(d); while (c.children.length > 3) c.firstChild!.remove(); setTimeout(() => d.remove(), 2600); }
 
@@ -109,7 +99,7 @@ export function rotulosPodio(l: { j: Jugador; total: number; puesto: number; x: 
 export interface AccionesHud { camara(): void; centrar(): void; ojo(): void; tabla(): void; ajustes(): void; usar(k: number, de?: number): void; seguir(): void; apurar(): void; cancelar(): void; jugadores(si: boolean): void }
 export interface Rotulo { i: number; j: Jugador; x: number; y: number; fx: Efecto[]; blanco: boolean }
 /** Contorno de un casillero en cruz, con las esquinas mordidas */
-const CRUZ = '<svg class="cruz" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 3h44v7h7v44h-7v7H10v-7H3V10h7z"/></svg>';
+const CRUZ = '<svg class="cruz" viewBox="0 0 64 64" aria-hidden="true"><path class="fo" d="M10 3h44v7h7v44h-7v7H10v-7H3V10h7z"/><path class="so" d="M3 46h58v8h-7v7H10v-7H3z"/><path class="br" d="M10 3h44v7h7v5H3v-5h7z"/><path class="bo" d="M10 3h44v7h7v44h-7v7H10v-7H3V10h7z"/></svg>';
 const FX: Efecto[] = ['super', 'fun', 'ghost', 'magnet', 'steady', 'chip', 'zany', 'guess', 'sticky', 'twisted', 'toomany', 'reversi'];
 export class Hud {
   private n = $('#hud'); private q = new Map<string, HTMLElement>(); private cache = new Map<string, string>(); private rot = new Map<number, HTMLElement>(); private toque = { k: '', t: 0 }; private globo = 0; private log: string[] = []; private abierta = false; limpia = false;
@@ -162,8 +152,8 @@ const suma = (j: Jugador) => j.tarjeta.reduce((a, b) => a + b, 0);
 
 /* ---- ayuda: textos que usa la ventana de ajustes ---- */
 export function comoSeJuega(): HTMLElement {
-  return el(`<div class="como"><div class="tres"><div>${ico('<circle cx="17" cy="6" r="3.500"/><path d="M14.500 8.500L8 15"/><circle cx="6" cy="17" r="3"/>')}<b>Tirar</b><p>Con el botón izquierdo o un dedo, arrastrá hacia atrás desde cualquier parte de la pantalla y soltá. El tirador se estira y pasa de amarillo a rojo con la fuerza. Clic derecho o Esc cancelan.</p></div><div>${ico('<path d="M4 9h10v8H4zM14 12l5-3v8l-5-3M2 5l2-2M2 5h4M22 5l-2-2M22 5h-4"/>')}<b>Cámara</b><p>Arrastrá con el botón derecho, o con dos dedos. La tecla C alterna entre seguir la pelota y ver todo el hoyo.</p></div><div>${ico('<path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/><circle cx="12" cy="12" r="2.500"/>')}<b>Zoom</b><p>Con la rueda del mouse, o pellizcando la pantalla. F vuelve a centrar la cámara detrás de la pelota.</p></div></div>
-  <ul class="pasos"><li>Las puntas blancas muestran para dónde sale y se balancean solas: soltá en el momento justo.</li><li>Gana quien suma menos golpes en los 6 hoyos. No hay límite de tiros. Si caés al vacío, sumás 1 y volvés a donde estabas.</li><li>Si se te acaba el reloj sin embocar, anotás los golpes que llevabas más ${PENA}, con un mínimo de ${PISO_TIEMPO} sobre el par.</li><li>En las rampas la pelota siempre se va para abajo, y los saltadores la levantan hacia donde venía rodando.</li><li>Los cubos <b>?</b> dan un poder al azar. Podés llevar 3; con las manos llenas, el nuevo se pierde.</li></ul>
+  return el(`<div class="como"><div class="tres"><div>${I.tirar}<b>Tirar</b><p>Con el botón izquierdo o un dedo, arrastrá hacia atrás desde cualquier parte de la pantalla y soltá. Cada punta blanca es un poco más de fuerza: con una la pelota apenas se mueve y con 10 sale al máximo. Si soltás antes de la primera, no tirás. Clic derecho o Esc cancelan.</p></div><div>${I.camara}<b>Cámara</b><p>Arrastrá con el botón derecho, o con dos dedos. La tecla C alterna entre seguir la pelota y ver todo el hoyo.</p></div><div>${I.zoom}<b>Zoom</b><p>Con la rueda del mouse, o pellizcando la pantalla. F vuelve a centrar la cámara detrás de la pelota.</p></div></div>
+  <ul class="pasos"><li>La mira tiembla: el tirador dorado marca el centro y las puntas blancas van y vienen. La pelota sale para donde estén las puntas cuando soltás.</li><li>Gana quien suma menos golpes en los 6 hoyos. No hay límite de tiros. Si caés al vacío, sumás 1 y volvés a donde estabas.</li><li>Si se te acaba el reloj sin embocar, anotás los golpes que llevabas más ${PENA}, con un mínimo de ${PISO_TIEMPO} sobre el par.</li><li>En las rampas la pelota siempre se va para abajo, y los saltadores la levantan hacia donde venía rodando.</li><li>Los cubos <b>?</b> dan un poder al azar. Podés llevar 3; con las manos llenas, el nuevo se pierde.</li></ul>
   <h3>Teclado</h3><p class="teclas"><kbd>←</kbd><kbd>→</kbd> apuntar <kbd>Espacio</kbd> mantené para cargar, soltá para tirar <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> usar un poder <kbd>Q</kbd><kbd>E</kbd> girar la cámara <kbd>C</kbd> cambiarla <kbd>F</kbd> centrarla <kbd>H</kbd> ocultar interfaz <kbd>T</kbd> tabla <kbd>Esc</kbd> cancelar o abrir ajustes</p></div>`);
 }
 export function manualPoderes(): HTMLElement {

@@ -1,5 +1,5 @@
 /* Todos los sonidos se sintetizan con Web Audio: no hay archivos de audio. */
-export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac';
+export type Sfx = 'golpe' | 'rebote' | 'bumper' | 'trampolin' | 'bloque' | 'poder' | 'malo' | 'caida' | 'hoyo' | 'uno' | 'aspa' | 'portal' | 'pegote' | 'impulso' | 'tornado' | 'viento' | 'hielo' | 'gas' | 'empuje' | 'rompe' | 'quita' | 'pique' | 'labio' | 'boton' | 'turno' | 'fin' | 'voto' | 'tictac' | 'tension';
 let ac: AudioContext | null = null, sal: GainNode, fx: GainNode, ui: GainNode, mus: GainNode, sale: GainNode, ruido: AudioBuffer;
 /** Tres volúmenes separados: interfaz, mundo y música */
 const G = { vInt: .8, vMun: .8, vMus: .4 }, UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin']);
@@ -48,6 +48,7 @@ export function sonar(s: Sfx, k = 1) {
     case 'caida': tono(900, 110, .75, .3 * k, 'sine'); soplo(1600, 200, .7, .13 * k, 2); break;
     case 'hoyo': soplo(400, 160, .12, .5 * k); [523, 659, 784, 1047].forEach((f, i) => tono(f, f, .28, .3 * k, 'triangle', .07 + i * .085)); break;
     case 'uno': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tono(f, f, .42, .28, 'triangle', i * .09); tono(f * 2, f * 2, .3, .09, 'square', i * .09); }); for (let i = 0; i < 7; i++) soplo(3000, 6000, .08, .16, 1, .6 + i * .09); break;
+    case 'tension': tono(330 * Math.pow(2, k * 1.25), 330 * Math.pow(2, k * 1.25) * 1.03, .045, .1 + k * .07, 'triangle'); soplo(3200, 1800, .02, .05 + k * .05, .9); break;
     case 'boton': tono(620, 760, .06, .2, 'triangle'); break;
     case 'voto': tono(700, 1050, .12, .24, 'triangle'); break;
     case 'turno': tono(587, 587, .14, .24, 'triangle'); tono(880, 880, .22, .24, 'triangle', .11); break;
@@ -55,6 +56,9 @@ export function sonar(s: Sfx, k = 1) {
     case 'fin': [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { tono(f, f, .34, .28, 'triangle', i * .13); tono(f / 2, f / 2, .34, .15, 'sine', i * .13); }); break;
   }
 }
+
+/** Las letras del nombre suenan como un piano */
+export function nota(i: number) { if (!ac) return; sale = fx; const f = [392, 440, 523.25, 587.33, 659.25, 783.99, 1046.5][i % 7]; tono(f, f, .42, .3, 'triangle'); tono(f * 2, f * 2, .16, .1, 'sine'); }
 
 /* --- música: marimba generativa, distinta en cada cancha --- */
 let sig = 0, pasoM = 0, tema = 0, frase: number[] = [];

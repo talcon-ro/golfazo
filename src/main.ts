@@ -6,20 +6,22 @@ import { CANCHAS } from './canchas';
 import { compilar, espejar, suelo, type Mundo } from './mundo';
 import { F, vuelo } from './fisica';
 import { planear, type Plan } from './bot';
-import { ABANICO, BALANCEO, Partida, RANGO_TELE, T_COPA, nombreGolpe, tresMiras, type Aviso, type AvisoRed, type CanchaElegida, type Config, type Efecto, type Ficha, type Foto, type Jugador, type PedidoPlan } from './partida';
-import { colorDe, PODERES, type IdPoder } from './poderes';
+import { ABANICO, Partida, balanceo, RANGO_TELE, T_COPA, nombreGolpe, tresMiras, type Aviso, type AvisoRed, type CanchaElegida, type Config, type Efecto, type Ficha, type Foto, type Jugador, type PedidoPlan } from './partida';
+import { colorDe, IDS, PODERES, type IdPoder } from './poderes';
 import { Escena, type Calidad, type VistaBola } from './escena/escena';
-import type { Apunte } from './escena/efectos';
+import { PUNTAS, puntas, type Apunte } from './escena/efectos';
 import { COLOR_PORTAL, COLORES, VIVO } from './escena/temas';
 import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, temaMusical } from './audio';
-import { $, anuncio, armar, aviso, botonCancha, cara, cerrarModal, comoSeJuega, el, hayModal, hayPantalla, Hud, I, insignia, libre, manualPoderes, modal, nombreBot, pantalla, rotulosPodio, selector, tablaFinal, tablaPuntos, tema, txt, ventana, type Armado, type Rotulo } from './ui';
+import { I } from './iconos';
+import { $, anuncio, armar, aviso, botonCancha, cara, cerrarModal, comoSeJuega, el, hayModal, hayPantalla, Hud, insignia, libre, manualPoderes, modal, nombreBot, pantalla, rotulosPodio, selector, tablaFinal, tablaPuntos, tema, txt, ventana, type Armado, type Rotulo } from './ui';
 import { Red, type Mensaje, type Persona } from './red';
+import { Menu } from './menu';
 import type { V3 } from './tipos';
 
 /* ---------- preferencias ---------- */
 const params = new URLSearchParams(location.search);
-const pref = { nombre: '', color: 0, vInt: .8, vMun: .8, vMus: .4, calidad: 'auto' as Calidad, visto: false };
-try { const g = JSON.parse(localStorage.getItem('golfazo') || localStorage.getItem('golpe-maestro-3d') || '{}'); for (const k of Object.keys(pref) as (keyof typeof pref)[]) if (typeof g[k] === typeof pref[k]) (pref as Record<string, unknown>)[k] = g[k]; } catch { /* sin almacenamiento */ }
+const pref = { nombre: '', color: 0, vInt: .8, vMun: .8, vMus: .4, calidad: 'auto' as Calidad, visto: false, secretos: [] as string[], bolsa: [] as string[], visitas: 0 };
+try { const g = JSON.parse(localStorage.getItem('golfazo') || localStorage.getItem('golpe-maestro-3d') || '{}'); for (const k of Object.keys(pref) as (keyof typeof pref)[]) if (typeof g[k] === typeof pref[k] && Array.isArray(g[k]) === Array.isArray(pref[k])) (pref as Record<string, unknown>)[k] = g[k]; } catch { /* sin almacenamiento */ }
 const guardar = () => { try { localStorage.setItem('golfazo', JSON.stringify(pref)); } catch { /* sin almacenamiento */ } };
 
 const lienzo = $<HTMLCanvasElement>('#lienzo');
@@ -57,22 +59,29 @@ const hud = new Hud({
 }, i => elegirRival(p.jug[i]));
 function centrar() { const j = yo(); esc.cam.cambiar(1); if (j) esc.cam.encarar(j.bola.p); }
 
+const menu = new Menu({ esc, partida: () => p, pref, guardar, centro: centroCancha, portada: () => menu.abierta });
+
 /* ---------- partida ---------- */
 function comenzar(cfg: Config, foto?: Foto) {
   demo = !!cfg.demo; luego = null; apunte = tecla = null; terminarColocar(); p = new Partida(cfg, alAviso, pedirPlan); p.anfitrion = !!red?.anfitrion; if (!demo) { anterior = cfg; pantalla(null); cerrarModal(); hud.ver(true); }
-  if (foto) p.desdeFoto(foto); else p.iniciarHoyo();
+  if (!demo) esc.serio(); if (foto) p.desdeFoto(foto); else p.iniciarHoyo(0, demo ? hoyoDemo : 0);
 }
 const mezclar = <T>(l: T[]) => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [q[i], q[k]] = [q[k], q[i]]; } return q; };
 /** Casual: la cancha elegida. Torneo: al azar sin repetir; con 9, las tres últimas van en espejo. */
 function sortear(modo: 'casual' | 'torneo', cancha: number, cuantas: number): CanchaElegida[] {
   if (modo === 'casual') return [{ i: cancha, espejo: false }]; const t = CANCHAS.map((_, i) => i), a = mezclar(t).slice(0, Math.min(6, cuantas)).map(i => ({ i, espejo: false })); return cuantas > 6 ? [...a, ...mezclar(t.filter(i => i !== a[5].i)).slice(0, cuantas - 6).map(i => ({ i, espejo: true }))] : a;
 }
-function menuDemo() { const c = Math.random() * CANCHAS.length | 0; comenzar({ demo: true, modo: 'casual', canchas: [{ i: c, espejo: false }], turnos: false, jugadores: [0, 1, 2, 3].map(k => ({ nombre: '', color: k, tipo: 'bot' as const })) }); }
+/** La partida de fondo del menú: cancha, hoyo, pelotas y poderes al azar */
+function menuDemo() {
+  const c = params.has('prueba') && params.has('cancha') ? +params.get('cancha')! : Math.random() * CANCHAS.length | 0, col = mezclar(COLORES.map((_, i) => i)).slice(0, 3 + Math.random() * 4 | 0); hoyoDemo = Math.random() * 6 | 0;
+  comenzar({ demo: true, modo: 'casual', canchas: [{ i: c, espejo: Math.random() < .3 }], turnos: false, jugadores: col.map(k => ({ nombre: '', color: k, tipo: 'bot' as const })) }); for (const j of p.jug) j.poderes = mezclar(IDS).slice(0, 2);
+}
+let hoyoDemo = 0;
 
 let focoActual: V3 = { x: 0, y: 0, z: 0 };
 const vol = (q: V3, j?: Jugador) => { if (demo) return 0; if (j && j === yo()) return 1; const f = focoActual; return Math.max(.12, 1 - Math.hypot(q.x - f.x, q.z - f.z) / 22) * .8; };
 /** Centro de la cancha entera, en coordenadas del hoyo actual */
-const centroCancha = (): V3 => { const c = esc.campo, o = c.off(c.act); return { x: c.centro.x - o.x, y: -o.y - 1, z: c.centro.z - o.z }; };
+function centroCancha(): V3 { const c = esc.campo, o = c.off(c.act); return { x: c.centro.x - o.x, y: -o.y - 1, z: c.centro.z - o.z }; }
 const EN_RED = ['bumper', 'puesto', 'trampolin', 'portal', 'impulso', 'tornado', 'pegote'];
 
 function alAviso(a: Aviso) {
@@ -80,8 +89,8 @@ function alAviso(a: Aviso) {
   const m = p?.m, mio = 'j' in a && a.j.tipo === 'humano', H = p ? p.iH + 1 : 1, vivo = 'j' in a ? VIVO[a.j.color] : '#ffffff', E = esc.part, piso = (q: V3) => { const h = esc.altura(q.x, q.z); return h === h ? h : q.y; };
   switch (a.a) {
     case 'hoyo': {
-      const c = p.cfg.canchas[p.iC]; tema(c.i); const yaw = esc.cam.yaw, corre = esc.cargar(mundos(c), p.iH, CANCHAS[c.i].id, `${c.i}/${c.espejo}`, c.i + 1); esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(c.i); previos.clear(); vistas.clear(); remoto.clear(); fijo = null; seguido = null; girado = false; apurar = false; gt = 0; terminarColocar(); acum = 0;
-      if (demo) { p.empezar(); esc.cam.nuevoHoyo(m, centroCancha(), false); esc.cam.pitch = .6; esc.cam.dist = esc.campo.radio * (innerWidth < innerHeight ? 1.9 : 1.32); esc.cam.yaw = corre ? yaw : 1.1; } else { esc.cam.nuevoHoyo(m, m.salida, true, corre); anuncio(p.datos.nombre, `Hoyo ${H} de 6 · Par ${m.par}`); } break;
+      const c = p.cfg.canchas[p.iC]; tema(c.i); const corre = esc.cargar(mundos(c), p.iH, CANCHAS[c.i].id, `${c.i}/${c.espejo}`, c.i + 1); esc.cam.correr(demo && innerWidth > 820 ? .2 : 0); temaMusical(c.i); previos.clear(); vistas.clear(); remoto.clear(); fijo = null; seguido = null; girado = false; apurar = false; gt = 0; terminarColocar(); acum = 0;
+      if (demo) { p.empezar(); if (corre) { esc.cam.mudar(m, corre); menu.mudar(corre); } else { esc.cam.nuevoHoyo(m, centroCancha(), false); menu.nueva(); } } else { esc.cam.nuevoHoyo(m, m.salida, true, corre); anuncio(p.datos.nombre, `Hoyo ${H} de 6 · Par ${m.par}`); } break;
     }
     case 'juego': if (!demo && !p.cfg.turnos) sonar('turno', .7); break;
     case 'turno': girado = false; esc.cam.modo = 1; esc.cam.encarar(a.j.bola.p); fijo = null; if (!demo) { anuncio(`Turno de ${a.j.nombre}`, '', color(a.j)); sonar('turno'); } break;
@@ -144,21 +153,22 @@ function moverPrevia() {
 }
 
 /* ---------- puntería ---------- */
-/** Las miras de este instante: balanceo suave y los poderes que la complican. dirs: hacia dónde saldría el tiro con cada una */
-function punteria(j: Jugador, base: number): { dirs: number[]; miras: Apunte[] } {
-  const e = j.prox, t = esc.reloj, r = e.reversi ? Math.PI : 0, off = e.toomany ? (e.steady ? [-ABANICO, 0, ABANICO] : tresMiras(t)) : [e.steady ? 0 : Math.sin(t * BALANCEO.vel) * BALANCEO.amp];
-  const miras = off.map(o => ({ dir: base + o + r + (e.twisted ? gt : 0), jala: base + o })); return { dirs: miras.map(m => m.dir), miras };
+let escalon = 0;
+/** Las miras de este instante. El tirador marca el centro y las puntas se balancean a los costados; los poderes lo complican. dirs: hacia dónde saldría el tiro con cada una */
+function punteria(j: Jugador, base: number, f: number): { dirs: number[]; miras: Apunte[] } {
+  const e = j.prox, t = esc.reloj, r = e.reversi ? Math.PI : 0, off = e.toomany ? (e.steady ? [-ABANICO, 0, ABANICO] : tresMiras(t)) : [e.steady ? 0 : balanceo(t, f)];
+  const miras = off.map(o => ({ dir: base + o + r + (e.twisted ? gt : 0), jala: base + (e.toomany ? o : 0) })); return { dirs: miras.map(m => m.dir), miras };
 }
 /** Con One Too Many, la mira verdadera se sortea en cada tiro */
-function tirar(base: number, f: number) { const j = yo(); if (!j || !p.puede(j)) return; const { dirs } = punteria(j, base); p.disparar(j, dirs[Math.random() * dirs.length | 0], f); }
+function tirar(base: number, f: number) { const j = yo(); if (!j || !p.puede(j)) return; const { dirs } = punteria(j, base, f); p.disparar(j, dirs[Math.random() * dirs.length | 0], f); }
 
 /* ---------- entrada ---------- */
 const punteros = new Map<number, { x: number; y: number; b: number }>(); let movido = 0, pellizco = 0;
 const suaviza = (v: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Empieza a estirar desde donde sea que esté el cursor. La cámara queda fija mientras tanto */
 function empezarApunte(e: PointerEvent) {
-  const c = esc.cam, m = Math.min(innerWidth, innerHeight) * .33, abajo = innerHeight - e.clientY - 14; c.quieta(); tecla = null;
-  apunte = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ang: c.yawActual, f: 0, yaw: c.yawActual, sen: Math.max(.42, Math.sin(c.pitchActual)), giro: 0, alcance: e.pointerType === 'mouse' ? m : Math.min(m, Math.max(105, abajo)) };   // con el dedo, el recorrido entra en la pantalla
+  const c = esc.cam, m = Math.min(innerWidth, innerHeight) * (e.pointerType === 'mouse' ? .36 : .42), abajo = innerHeight - e.clientY - 14; c.quieta(); tecla = null;
+  apunte = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ang: c.yawActual, f: 0, yaw: c.yawActual, sen: Math.max(.42, Math.sin(c.pitchActual)), giro: 0, alcance: e.pointerType === 'mouse' ? m : Math.min(m, Math.max(110, abajo)) };   // con el dedo, el recorrido entra en la pantalla
 }
 /** Resortera: el tiro sale para el lado contrario al arrastre, visto desde la cámara. Arranca derecho y gira de a poco, sin saltos */
 function estirar(a: NonNullable<typeof apunte>, x: number, y: number) {
@@ -166,14 +176,17 @@ function estirar(a: NonNullable<typeof apunte>, x: number, y: number) {
   if (d > 7) { const g = Math.atan2(dx, dy / a.sen); a.giro += ((g - a.giro + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }   // dy / sen: corrige la perspectiva para que el tirador siga al cursor
   a.ang = a.yaw + a.giro * suaviza(d, 7, 36);
 }
+/** Dedo o mouse sobre la escena del menú: arrastrar gira, tocar toca */
+let toque: { id: number; x: number; y: number; ux: number; uy: number; t: number; ut: number; lejos: boolean } | null = null;
 lienzo.addEventListener('pointerdown', e => {
-  iniciarAudio(); if (demo || esc.podio) return; if (esc.cam.enIntro) { esc.cam.saltarIntro(); return; }
+  iniciarAudio(); if (demo && !esc.podio) { lienzo.setPointerCapture(e.pointerId); toque = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: e.clientX, uy: e.clientY, t: e.timeStamp, ut: e.timeStamp, lejos: false }; return; } if (esc.podio) return; if (esc.cam.enIntro) { esc.cam.saltarIntro(); return; }
   if (e.button === 2 && (coloca || apunte || tecla)) { terminarColocar(); apunte = tecla = null; return; }
   lienzo.setPointerCapture(e.pointerId); punteros.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); movido = 0; hud.cerrarGlobo(); if (apunte) { apunte = null; return; }   // un segundo dedo cancela el tiro y pasa a mover la cámara
   const j = yo(); if (coloca) { if (e.button === 0) { coloca.xy = [e.clientX, e.clientY]; moverPrevia(); } return; }
   if (punteros.size === 1 && e.button === 0 && j && p.puede(j)) empezarApunte(e);
 });
 lienzo.addEventListener('pointermove', e => {
+  if (demo) { menu.mirar(e.clientX, e.clientY); if (toque?.id === e.pointerId) { if (Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 9) toque.lejos = true; if (toque.lejos) menu.arrastrar(e.clientX - toque.ux, e.clientY - toque.uy, (e.timeStamp - toque.ut) / 1000); toque.ux = e.clientX; toque.uy = e.clientY; toque.ut = e.timeStamp; } return; }
   const a = punteros.get(e.pointerId); if (!a) { if (coloca && e.pointerType === 'mouse') coloca.xy = [e.clientX, e.clientY]; return; } const dx = e.clientX - a.x, dy = e.clientY - a.y; a.x = e.clientX; a.y = e.clientY; movido += Math.hypot(dx, dy);
   if (apunte?.id === e.pointerId) { if (e.pointerType === 'mouse' && e.buttons & 2) apunte = null; else estirar(apunte, e.clientX, e.clientY); return; }   // con el izquierdo apretado, el clic derecho llega como un movimiento
   if (punteros.size === 2) { const [q, r] = [...punteros.values()], d = Math.hypot(q.x - r.x, q.y - r.y); if (pellizco) esc.cam.acercar(pellizco / d); pellizco = d; esc.cam.girar(dx / 2, dy / 2); girado = true; return; }
@@ -182,29 +195,34 @@ lienzo.addEventListener('pointermove', e => {
 });
 const suelta = (e: PointerEvent, vale: boolean) => {
   const a = punteros.get(e.pointerId); if (!a) return; punteros.delete(e.pointerId); pellizco = 0;
-  if (apunte?.id === e.pointerId) { const q = apunte; apunte = null; if (vale && q.f >= .03) tirar(q.ang, q.f); return; }
+  if (apunte?.id === e.pointerId) { const q = apunte; apunte = null; if (vale && puntas(q.f)) tirar(q.ang, q.f); return; }
   if (!coloca || !vale || a.b !== 0 || coloca.id === 'steal') return; if (movido >= 12 && e.pointerType === 'mouse' && coloca.id !== 'wind') return;
   coloca.xy = [e.clientX, e.clientY]; moverPrevia(); if (coloca.id === 'wind') { confirmar({ dir: coloca.dir }); return; }
   if (!coloca.p || coloca.mal) { if (coloca.mal) aviso(coloca.mal); return; } confirmar({ p: coloca.p });
 };
-lienzo.addEventListener('pointerup', e => suelta(e, true)); lienzo.addEventListener('pointercancel', e => suelta(e, false)); addEventListener('contextmenu', e => { if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault(); });
+lienzo.addEventListener('pointerup', e => {
+  if (toque?.id === e.pointerId) { const q = toque, dx = e.clientX - q.x, dy = e.clientY - q.y; toque = null; if (!demo) return; if (!q.lejos) menu.tocar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 26 : 40); else if (e.timeStamp - q.t < 800 && Math.hypot(dx, dy) > 36) menu.codigo(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'); return; }
+  suelta(e, true);
+}); lienzo.addEventListener('pointercancel', e => { toque = null; suelta(e, false); }); addEventListener('contextmenu', e => { if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault(); });
 lienzo.addEventListener('wheel', e => { e.preventDefault(); if (!demo) esc.cam.acercar(Math.exp(e.deltaY * .0011)); }, { passive: false });
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (hayModal()) cerrarModal(); else if (coloca) terminarColocar(); else if (apunte || tecla) apunte = tecla = null; else if (!demo && !esc.podio) ajustes(); return; }
+  if (demo && menu.abierta && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) menu.tecla(e.key);
   if (demo || esc.podio || hayModal() || hayPantalla() || (e.target as HTMLElement).tagName === 'INPUT') return; const j = yo(), k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'c') esc.cam.cambiar(); else if (k === 'f') centrar(); else if (k === 'q' || k === 'e') { esc.cam.girar(k === 'q' ? -16 : 16, 0); girado = true; } else if (k === 'h') hud.alternarLimpia(); else if (k === 't') verTabla(); else if (/^[123]$/.test(k)) { if (!e.repeat) usarPoder(+k - 1); }
-  else if (j && !coloca && p.puede(j) && ['arrowleft', 'arrowright', ' '].includes(k)) { if (k === ' ' && document.activeElement?.tagName === 'BUTTON' && !tecla) return; e.preventDefault(); tecla ??= { ang: esc.cam.yawActual, f: .35, sube: 1, carga: false, t: 0 }; if (k === ' ') { if (!tecla.carga) { tecla.carga = true; tecla.f = 0; tecla.sube = 1; } } else tecla.ang += (k === 'arrowleft' ? 1 : -1) * (e.shiftKey ? .012 : .045); }
+  else if (j && !coloca && p.puede(j) && ['arrowleft', 'arrowright', ' '].includes(k)) { if (k === ' ' && document.activeElement?.tagName === 'BUTTON' && !tecla) return; e.preventDefault(); tecla ??= { ang: esc.cam.yawActual, f: 1 / PUNTAS, sube: 1, carga: false, t: 0 }; if (k === ' ') { if (!tecla.carga) { tecla.carga = true; tecla.f = 0; tecla.sube = 1; } } else tecla.ang += (k === 'arrowleft' ? 1 : -1) * (e.shiftKey ? .012 : .045); }
 });
-window.addEventListener('keyup', e => { if (e.key === ' ' && tecla?.carga) { e.preventDefault(); const t = tecla; tecla = null; if (t.f > .03) tirar(t.ang, t.f); } });
+window.addEventListener('keyup', e => { if (e.key === ' ' && tecla?.carga) { e.preventDefault(); const t = tecla; tecla = null; if (puntas(t.f)) tirar(t.ang, t.f); } });
 addEventListener('resize', () => esc.tamano()); addEventListener('blur', () => { apunte = null; punteros.clear(); });
 
 /* ---------- pantallas ---------- */
 function inicio() {
   red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
-  const n = el(`<section class="portada"><h1 class="logo" aria-label="Golfazo"><span>Golf</span><span>az<i><svg viewBox="0 -60 104 132" aria-hidden="true"><rect class="o" width="84" height="72" rx="34" ry="33"/><ellipse class="r" cx="42" cy="37" rx="27" ry="21"/><clipPath id="cavado"><ellipse cx="42" cy="37" rx="23.5" ry="17.5"/></clipPath><g clip-path="url(#cavado)"><path class="w" d="M0 0h84v72H0z"/><ellipse class="f" cx="42" cy="47" rx="23.5" ry="17.5"/></g><path class="s" d="M45 -56h3.5v101h-3.5z"/><path class="p" d="M39 -58q0-2 2-2h2q2 0 2 2v103q-3 2-6 0z"/><path class="p" d="M44 -58h56l-10.5 20 10.5 20H44z"/><path class="b" d="M45 -54.5h49l-8.7 16.5 8.7 16.5H45z"/><circle class="p" cx="64" cy="-38" r="12.5"/><path class="n" d="M61 -46h6.5v16.5h-6v-10.800l-3.5 1.300v-4.800z"/></svg></i></span></h1><p>Minigolf entre torres gigantes, con 23 poderes para arruinarles el tiro a tus amigos.</p>
-  <div class="menu"><button class="b p" data-v="bots">${I.bots}<span>Contra bots<small>Todos tiran a la vez</small></span></button><button class="b" data-v="turnos">${I.turnos}<span>Pasar el turno<small>De 2 a 8 en este equipo</small></span></button><button class="b" data-v="red">${I.red}<span>En línea<small>Sala con código para compartir</small></span></button><button class="b" data-v="solo">${I.solo}<span>Solitario<small>Vos contra el par</small></span></button></div>
-  <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button></div></section>`);
-  const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, ayuda: () => ajustes('ayuda'), ajustes: () => ajustes() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n);
+  const op = (v: string, i: string, t: string, sub: string, k: number) => `<button class="b${k ? '' : ' p'}" data-v="${v}" style="--i:${k}">${i}<span>${t}<small>${sub}</small></span></button>`;
+  const n = el(`<section class="portada"><h1 class="logo">Golfazo</h1><p class="frase"><span></span></p>
+  <div class="menu">${op('bots', I.bots, 'Contra bots', 'Todos tiran a la vez', 0)}${op('turnos', I.turnos, 'Pasar el turno', 'De 2 a 8 en este equipo', 1)}${op('red', I.red, 'En línea', 'Sala con código para compartir', 2)}${op('solo', I.solo, 'Solitario', 'Vos contra el par', 3)}</div>
+  <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button><button class="b oro" data-v="secretos" hidden></button></div></section>`);
+  const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, ayuda: () => ajustes('ayuda'), ajustes: () => ajustes(), secretos: () => menu.lista() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n); menu.abrir(n);
 }
 function preparar(t: 'solo' | 'bots' | 'turnos') {
   const l: Ficha[] = [{ nombre: pref.nombre || (t === 'turnos' ? 'Jugador 1' : 'Vos'), color: pref.color, tipo: 'humano' }]; if (t === 'bots') for (let i = 0; i < 3; i++) l.push({ nombre: nombreBot(l), color: libre(l), tipo: 'bot' }); if (t === 'turnos') l.push({ nombre: 'Jugador 2', color: libre(l), tipo: 'humano' });
@@ -348,16 +366,18 @@ function dibujar(dt: number) {
   if (fijo) { fijo.t -= dt; if (fijo.t <= 0 && !p.cfg.turnos) { fijo = null; if (p.estado === 'juego') seguido = p.jug.find(q => q.fase !== 'listo') ?? null; } }
   if (seguido?.fase === 'listo') seguido = p.jug.find(q => q.fase !== 'listo') ?? seguido; if (espectador() && !seguido) seguido = p.jug.find(q => q.fase !== 'listo') ?? null;
   // foco de la cámara
-  const h = m.hoyos[0], q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido; let foco: V3 = demo ? centroCancha() : fijo ? fijo.p : q ? { ...vs.get(q.i)! } : h; if (q && !fijo && !demo) foco.y = Math.max(foco.y, q.previa.p.y - 2.2); if (p.estado === 'finHoyo' && !demo) foco = h; focoActual = foco; if (demo) esc.cam.yaw += dt * .06;
+  const h = m.hoyos[0], q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido; let foco: V3 = demo ? menu.camara(dt, i => { const b = p.jug[i]; return b && b.fase !== 'listo' && b.fase !== 'cae' ? vs.get(b.i)! : null; }) : fijo ? fijo.p : q ? { ...vs.get(q.i)! } : h; if (q && !fijo && !demo) foco.y = Math.max(foco.y, q.previa.p.y - 2.2); if (p.estado === 'finHoyo' && !demo) foco = h; focoActual = foco; if (demo) menu.paso(dt);
   const efec = (b: Jugador) => b.fase === 'rueda' && !b.empujado ? b.tiro : b.prox, enCopa = (b: Jugador) => b.embocada && b.tCopa < T_COPA, seVe = (b: Jugador) => (b.fase !== 'listo' || enCopa(b)) && (b.salio || b === act || demo) && (conRivales || demo || b === act || b === q);
   esc.ponerBolas(p.jug.map((b): VistaBola => ({ i: b.i, color: b.color, p: vs.get(b.i)!, v: b.bola.v, w: b.bola.w, r: b.bola.r * (b.embocada ? Math.max(.01, Math.min(1, (T_COPA - b.tCopa) * 3)) : 1), propia: p.propio(b), visible: seVe(b), rueda: b.fase === 'rueda' || b.fase === 'cae' || enCopa(b), cae: b.fase === 'cae', ef: efec(b), repele: b.repele > 0 && b.fase !== 'listo', gas: b.gas > 0, burbuja: b.fase === 'apunta' && b.salio && m.aspas.some(a => Math.hypot(a.x - b.bola.p.x, a.z - b.bola.p.z) < a.largo + .4) })), dt); esc.entorno(p.en, dt); moverPrevia();
-  // puntería: el aro, el anillo y los chevrones se ven siempre que se puede tirar
+  // puntería: el aro del piso avisa que podés tirar; el tirador y las puntas aparecen al estirar
   const ap = puede && !coloca ? apunte ?? tecla : null, f = ap?.f ?? 0; lienzo.className = coloca ? 'pone' : apunte || punteros.size ? 'arrastra' : puede ? 'apunta' : '';
   if (j && puede && !coloca && !j.prox.guess && esc.cam.modo === 1 || j && ap && !j.prox.guess) {
-    const { miras } = punteria(j!, ap ? ap.ang : esc.cam.yawActual), mods = p.mods(j!); if (mods.chip) for (const q of miras) q.arco = vuelo(m, j!.bola, Math.cos(q.dir), -Math.sin(q.dir), Math.max(.03, ap ? f : .45), mods, p.en);   // Chip Shot: el camino por el aire, con la física del tiro
-    esc.mira.poner(vs.get(j!.i)!, j!.bola.r, f, !!ap && f >= .03, miras, esc.altura, esc.reloj, esc.cam.modo === 2 ? 1.7 : 1);
+    const { miras } = punteria(j!, ap ? ap.ang : esc.cam.yawActual, f), mods = p.mods(j!); if (mods.chip && f > 0) for (const q of miras) q.arco = vuelo(m, j!.bola, Math.cos(q.dir), -Math.sin(q.dir), Math.max(.03, f), mods, p.en);   // Chip Shot: el camino por el aire, con la física del tiro
+    esc.mira.poner(vs.get(j!.i)!, j!.bola.r, f, !!ap, miras, esc.altura, esc.reloj, esc.cam.modo === 2 ? 1.7 : 1);
   } else esc.mira.ocultar();
+  const van = ap && !j?.prox.guess ? puntas(f) : 0; if (van !== escalon) { if (van) { sonar('tension', van / PUNTAS); if (van > escalon) navigator.vibrate?.(5); } escalon = van; }   // un tic por cada punta
   const cerca = Math.min(9, ...p.jug.filter(b => b.fase !== 'listo' && b.salio || enCopa(b)).map(b => Math.hypot(h.x - b.bola.p.x, h.z - b.bola.p.z))), vb = q ? Math.hypot(q.bola.v.x, q.bola.v.z) : 0;
+  const h1 = document.querySelector<HTMLElement>('.logo'); if (h1) { const r = h1.getBoundingClientRect(), S = parseFloat(getComputedStyle(h1).fontSize), L = esc.conLogo(); if (!L.visible) L.entrar(); L.ubicar(r.left + r.width / 2, r.bottom - S * .52, S, innerWidth, innerHeight); } else esc.logo?.salir();
   esc.dibujar(dt, foco, vb > 6, p.en.t + (p.estado === 'juego' ? acum : 0), p.bloques, cerca);
   if (!demo) {
     hud.actualizar(p, j, esc.cam.modo); const tactil = matchMedia('(hover:none)').matches;
@@ -371,6 +391,6 @@ function cuadro(t: number) { requestAnimationFrame(cuadro); const ms = t - ult; 
 // en línea la partida sigue aunque la pestaña quede oculta
 let ultO = 0; setInterval(() => { const t = performance.now(); if (document.hidden && red && !demo) avanzar(Math.min(1.5, (t - ultO) / 1000)); ultO = t; }, 250);
 
-if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, get coloca() { return coloca; }, yo, tirar, punteria, planear, suelo, F, nivelSalida, comenzar, hud, usarPoder, apunte: () => apunte, get demo() { return demo; }, avanzar } });
+if (params.has('prueba')) Object.assign(window, { gm: { get p() { return p; }, get esc() { return esc; }, get red() { return red; }, get coloca() { return coloca; }, yo, tirar, punteria, planear, suelo, F, nivelSalida, comenzar, hud, usarPoder, apunte: () => apunte, get demo() { return demo; }, avanzar, menu } });
 // las banderas y los "?" se dibujan con la fuente del juego: hay que esperarla
 void Promise.race([document.fonts.load('40px Bungee', '?1'), new Promise(ok => setTimeout(ok, 2500))]).catch(() => { }).then(() => { inicio(); if (params.has('sala')) enLinea(); ult = performance.now(); requestAnimationFrame(cuadro); });

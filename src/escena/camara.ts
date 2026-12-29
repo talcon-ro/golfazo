@@ -38,6 +38,8 @@ export class Camara {
     this.modo = 1; this.yaw = rumbo(m, p); this.yawMeta = null; this.pitch = .46; this.dist = this.distBase(); this.zoom2 = 1; this.pitch2 = 1.02; this.sacude = 0; this.elegirYaw2();
     this.ob.set(p.x, p.y, p.z); this.dur = this.vuelo ? 3 : 2.8; this.intro = conIntro ? this.dur : 0; this.mix = conIntro && !this.vuelo ? 1 : 0;
   }
+  /** El mundo se corrió (cambió el hoyo de la demo): se corre con él, sin que se note */
+  mudar(m: Mundo, d: V3) { this.m = m; const c = m.caja; this.centro.set((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, (c.z0 + c.z1) / 2); this.ob.x += d.x; this.ob.y += d.y; this.ob.z += d.z; this.intro = 0; this.modo = 1; this.mix = 0; this.elegirYaw2(); }
   private distBase() { return this.c.aspect < .8 ? 10 : 7.6; }
   get enIntro() { return this.intro > 0; }
   saltarIntro() { this.vuelo = false; this.intro = Math.min(this.intro, .4); }

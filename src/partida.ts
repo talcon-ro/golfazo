@@ -10,7 +10,9 @@ export const HOYOS = 6, T_BLOQUE = 12, VIDAS = 3, T_COPA = 2.6;
 export const PENA = 2, PISO_TIEMPO = 3, sinTiempo = (g: number, par: number) => Math.max(g + PENA, par + PISO_TIEMPO);
 export const RANGO_TELE = 8, T_REPELE = 20, T_GAS = 25, T_TORNADO = 30, T_VIENTO = 30, F_VIENTO = 6;
 /** Balanceo de la flecha: amplitud (rad) y velocidad (rad/s) */
-export const BALANCEO = { amp: .1, vel: 2.6 }, ABANICO = .42;
+export const ABANICO = .42;
+/** Balanceo de la mira: un vaivén parejo alrededor de donde apunta el tirador, para poder calcular el medio, más un temblor corto. Con más fuerza cuesta más */
+export const balanceo = (t: number, f: number): number => (.1 + .05 * f) * Math.sin(t * 3.3) + (.012 + .01 * f) * Math.sin(t * 19) + .008 * Math.sin(t * 31.7 + 1);
 /** One Too Many: las tres miras se balancean cada una por su lado, con otro ritmo y otra amplitud */
 export const tresMiras = (t: number): number[] => [-1, 0, 1].map((o, k) => o * ABANICO + (.2 + k * .035) * Math.sin(t * [1.9, 2.7, 2.25][k] + k * 2.4) + .07 * Math.sin(t * [4.3, 3.7, 5.1][k] + k * 1.3));
 export const relojHoyo = (par: number) => 60 + par * 20;

@@ -50,6 +50,10 @@ export class Publico {
   /** Reaccionan los que están cerca de un punto; la ola sube por cada pila */
   reaccionar(animo: Animo, dura: number, parte = 1, en?: V3) { for (const p of this.pilas) if ((!en || Math.hypot(p.x - en.x, p.z - en.z) < 22) && Math.random() < parte) for (const b of p.l) if (!(b.animo === 'festejo' && animo !== 'festejo' && b.t < b.dura)) { b.animo = animo; b.t = -b.nivel * .13; b.dura = dura; } }
 
+  /** La ola de la tribuna: arranca de un lado y va pasando de pila en pila */
+  ola() { const xs = this.pilas.map(p => p.x), a = Math.min(...xs), L = Math.max(1, Math.max(...xs) - a); for (const p of this.pilas) for (const b of p.l) { b.animo = 'festejo'; b.t = -(p.x - a) / L * 2.6 - b.nivel * .08; b.dura = 1.3; } }
+  /** Dónde está cada pila, para poder tocarla */
+  get lugares(): V3[] { return this.pilas.map(p => ({ x: p.x, y: p.y + 1.6 * p.esc, z: p.z })); }
   private poner(p: Parte, i: Record<string, number>, padre: THREE.Matrix4, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s = 1) {
     this.loc.compose(this.a.set(x, y, z), this.q.setFromEuler(this.e.set(rx, ry, rz)), this.b.set(s, s, s)).premultiply(padre); this.mallas.get(p)!.setMatrixAt(i[p] = (i[p] ?? -1) + 1, this.loc);
   }
@@ -96,15 +100,20 @@ export class Serpentina {
   private o = new THREE.Object3D(); private p = new THREE.Vector3(); private q = new THREE.Vector3(); private m = new THREE.Matrix4(); private ej = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   constructor(private c: V3, private rx: number, private rz: number, [a, b, ac]: [string, string, string]) {
     const mat = matColor({ roughness: .4 }); this.cuerpo = new THREE.InstancedMesh(farolito('#ffffff', '#d8d8e4'), mat, this.N); this.alas = new THREE.InstancedMesh(aleta(ac, '#ffffff'), mat, this.N); this.cuerpo.frustumCulled = this.alas.frustumCulled = false;
-    const k = new THREE.Color(); for (let i = 0; i < this.N; i++) this.cuerpo.setColorAt(i, k.set(i % 2 ? b : a));
+    this.cols = [a, b]; const k = new THREE.Color(); for (let i = 0; i < this.N; i++) this.cuerpo.setColorAt(i, k.set(i % 2 ? b : a));
     const cab = new THREE.Mesh(fundir([{ g: new THREE.SphereGeometry(1.25, 24, 18), c: a, s: [1.1, .95, 1] }, { g: new THREE.TorusGeometry(1.18, .13, 8, 28), c: b, p: [-.5, 0, 0], r: [0, Math.PI / 2, 0] }, ...ojosFarol().map(q => ({ ...q, p: [q.p![0] + .5, q.p![1], q.p![2]] as [number, number, number] })), { g: new THREE.TorusGeometry(.42, .08, 8, 16, Math.PI), c: '#17131f', p: [1.18, -.28, 0], r: [0, Math.PI / 2, Math.PI] }, ...[0, 1, 2, 3].map(i => ({ g: cil(.6 - i * .15, .6 - (i - 1) * .15 - (i ? 0 : .02), .36, 14), c: i % 2 ? '#ffffff' : ac, p: [-.1 - i * .07, 1.25 + i * .35, 0] as [number, number, number], r: [0, 0, .2] as [number, number, number] })), { g: new THREE.SphereGeometry(.2, 12, 10), c: '#ffffff', p: [-.4, 2.62, 0] }], true), mat);
     this.lengua = new THREE.Mesh(fundir([0, 1, 2, 3, 4, 5].map(i => ({ g: cil(.17, .17, .17, 10), c: i % 2 ? '#ffffff' : ac, p: [i / 6 + .08, 0, 0] as [number, number, number], r: [0, 0, Math.PI / 2] as [number, number, number] })), true), mat); this.lengua.position.set(1.3, -.42, 0);
     this.cabeza = new THREE.Group(); this.cabeza.add(cab, this.lengua); this.g.add(this.cuerpo, this.alas, this.cabeza); void brillo;
   }
+  private cols: [string, string];
   private camino(d: number, v: THREE.Vector3) { const L = Math.max(this.rx, this.rz), a = d / L, r = Math.sin(a * 5) * 3.6; return v.set(this.c.x + Math.cos(a) * (this.rx + r), this.c.y + 10 + Math.cos(a * 5) * 3.6 + Math.sin(a * 2) * 3, this.c.z + Math.sin(a) * (this.rz + r)); }
   private marco(d: number, giroX = 0) { const [x, y, z] = this.ej; this.camino(d, this.p); x.copy(this.camino(d + .3, this.q)).sub(this.p).normalize(); z.set(-x.z, 0, x.x).normalize(); y.crossVectors(z, x).normalize(); z.crossVectors(x, y); if (giroX) { const c = Math.cos(giroX), s = Math.sin(giroX), yy = y.clone(); y.multiplyScalar(c).addScaledVector(z, s); z.multiplyScalar(c).addScaledVector(yy, -s); } return this.m.makeBasis(x, y, z).setPosition(this.p); }
-  apurar() { this.prisa = 4; }
+  apurar(k = 4) { this.prisa = k; }
+  /** segundos de arcoíris */ loca = 0; private kc = new THREE.Color();
+  /** Posiciones de la cabeza y algunos faroles, para poder tocarla */
+  get puntos(): V3[] { return [0, 4, 8, 12].map(i => { const p = this.camino(this.d - (i ? 2.1 + i * 1.62 : 0), new THREE.Vector3()); return { x: p.x, y: p.y + this.g.position.y, z: p.z }; }); }
   actualizar(dt: number, t: number) {
+    if (this.loca > 0) { this.loca -= dt; this.prisa = Math.max(this.prisa, 3.2); for (let i = 0; i < this.N; i++) this.cuerpo.setColorAt(i, this.loca > 0 ? this.kc.setHSL((i / this.N + t * .7) % 1, .95, .55) : this.kc.set(this.cols[i % 2])); this.cuerpo.instanceColor!.needsUpdate = true; }
     this.prisa += (1 - this.prisa) * Math.min(1, dt * .8); this.d += dt * 6.5 * this.prisa;
     for (let i = 0; i < this.N; i++) { const e = 1 - i / this.N * .62, d = this.d - 2.1 - i * 1.62; this.marco(d, Math.sin(t * 2 - i * .5) * .22); this.o.matrix.copy(this.m).scale(this.q.set(e, e, e)); this.cuerpo.setMatrixAt(i, this.o.matrix); const l = i % 2 ? 1 : -1, b = Math.sin(t * 5 - i * .7) * .55; this.m.multiply(this.o.matrix.makeRotationX(l > 0 ? -b : Math.PI + b)); this.o.matrix.copy(this.m).scale(this.q.set(e * .8, e * .8, e * .8)); this.alas.setMatrixAt(i, this.o.matrix); }
     this.cuerpo.instanceMatrix.needsUpdate = this.alas.instanceMatrix.needsUpdate = true; this.marco(this.d, Math.sin(t * 2) * .15); this.m.decompose(this.cabeza.position, this.cabeza.quaternion, this.cabeza.scale); const k = Math.pow(Math.max(0, Math.sin(t * 1.4)), 3); this.lengua.scale.set(.35 + k * 2.8, 1, 1);

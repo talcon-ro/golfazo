@@ -12,6 +12,8 @@ import { Publico, Serpentina } from './personajes';
 import { Camara } from './camara';
 import { agujeroNegro, Corrientes, Estela, gCorazon, Mira, Particulas, Vidas, Vortice, type Corriente } from './efectos';
 import { Podio3D, type Puesto3D } from './podio';
+import { Logo3D } from './logo';
+import { Fenomenos } from './fenomenos';
 import { Campo, gBumper, repartir } from './campo';
 import { normalesGolf, U } from './materiales';
 import { TEMAS, COLORES, VIVO, type Tema } from './temas';
@@ -20,15 +22,19 @@ import { brillo, sinACES, soltar } from './util';
 export interface VistaBola { i: number; color: number; p: V3; v: V3; w: V3; r: number; visible: boolean; rueda: boolean; cae: boolean; ef: Efectos; propia: boolean; burbuja: boolean; repele: boolean; gas: boolean }
 interface Bolita { g: THREE.Group; m: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; miel: THREE.Mesh; iman: THREE.Mesh; burbuja: THREE.Mesh; escudo: THREE.Mesh; esc: number; r: number; soplo: number }
 export type Calidad = 'auto' | 'alta' | 'baja';
+export type Clima = 'dia' | 'noche' | 'tarde' | 'nublado';
+interface Aire { a: THREE.Color; b: THREE.Color; sol: THREE.Color; hc: THREE.Color; f: number; h: number; r: number; e: number }
 const EXPO = 1.12;
 
 export class Escena {
-  r: THREE.WebGLRenderer; s = new THREE.Scene(); cam = new Camara(); part = new Particulas(); corazones = new Particulas(150, gCorazon()); podio: Podio3D | null = null; /** parte de la pantalla que tapa la tabla del podio */ tapa = { x: 0, y: 0 }; mira = new Mira(); estela = new Estela(); campo!: Campo; pub!: Publico; tema: Tema = TEMAS.plaza; m!: Mundo; reloj = 0; calidad: Calidad = 'auto';
+  r: THREE.WebGLRenderer; s = new THREE.Scene(); cam = new Camara(); part = new Particulas(); corazones = new Particulas(150, gCorazon()); podio: Podio3D | null = null; /** parte de la pantalla que tapa la tabla del podio */ tapa = { x: 0, y: 0 }; mira = new Mira(); estela = new Estela(); campo!: Campo; pub!: Publico; serp!: Serpentina; tema: Tema = TEMAS.plaza; m!: Mundo; reloj = 0; calidad: Calidad = 'auto';
   private comp: EffectComposer; private bloom: UnrealBloomPass; private pmrem: THREE.PMREMGenerator; private ent: THREE.WebGLRenderTarget | null = null;
   private cielo: THREE.Mesh; private uC = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, e: { value: 0 }, t: U.uT };
-  private sol = new THREE.DirectionalLight('#fff', 3); private hemi = new THREE.HemisphereLight('#fff', '#888', 1); private serp!: Serpentina; private clave = '';
+  private sol = new THREE.DirectionalLight('#fff', 3); private hemi = new THREE.HemisphereLight('#fff', '#888', 1); private clave = '';
   private bolas = new Map<number, Bolita>(); private esfera = new THREE.SphereGeometry(1, 48, 32); private puestos = new Map<number, THREE.Group>(); private torn = new Map<number, Vortice>(); private rafagas = new Corrientes(90, true); private nRaf = '';
   private prev = new THREE.Group(); private pBola: THREE.Mesh; private pBumper: THREE.Mesh; private pNegro: THREE.Group; private pTorn: Vortice; private pAire = new Corrientes(90, true); private pFlecha: THREE.Mesh; private pRango: THREE.Mesh; private pBase: THREE.Mesh; private mPrev: THREE.MeshStandardMaterial;
+  /** nombre en 3D de la portada: se dibuja encima, con su propia cámara */ logo: Logo3D | null = null; private pLogo: RenderPass | null = null;
+  /** cosas que pasan en el menú: globos, ovnis, ballenas… */ fen = new Fenomenos(this);
   private lento = 0; private cuadros = 0; private escala = 1; private maxPR = 2; private nivel = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -37,7 +43,7 @@ export class Escena {
     this.r.info.autoReset = false; this.pmrem = new THREE.PMREMGenerator(this.r);
     this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); this.comp.addPass(new RenderPass(this.s, this.cam.c)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .2, .42, 1.4); this.comp.addPass(this.bloom); const sal = new OutputPass(); sal.material.fragmentShader = sal.material.fragmentShader.replace('// color space', 'gl_FragColor.rgb = max( vec3( 0. ), mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, 1.17 ) );\n// color space'); this.comp.addPass(sal);   // ACES lava los colores: se recupera saturación
     this.cielo = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.uC, vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
-      fragmentShader: 'varying vec3 d; uniform vec3 a, b; uniform float e, t; float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); } void main(){ vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(-.02, .5, v.y)); if (e > .5 && v.y > .03) { vec3 q = v * 110.; vec3 f = fract(q) - .5; c += step(.991, h(floor(q))) * step(max(abs(f.x), max(abs(f.y), abs(f.z))), .2) * (.5 + .5 * sin(t * 1.6 + h(floor(q) + 3.) * 60.)) * vec3(1.1, 1., 1.4) * smoothstep(.03, .3, v.y); } gl_FragColor = vec4(c, 1.); }' })); this.cielo.frustumCulled = false; this.cielo.renderOrder = -10;
+      fragmentShader: 'varying vec3 d; uniform vec3 a, b; uniform float e, t; float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); } void main(){ vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(-.02, .5, v.y)); if (e > .05 && v.y > .03) { vec3 q = v * 110.; vec3 f = fract(q) - .5; c += step(.991, h(floor(q))) * step(max(abs(f.x), max(abs(f.y), abs(f.z))), .2) * (.5 + .5 * sin(t * 1.6 + h(floor(q) + 3.) * 60.)) * vec3(1.1, 1., 1.4) * smoothstep(.03, .3, v.y) * e; } gl_FragColor = vec4(c, 1.); }' })); this.cielo.frustumCulled = false; this.cielo.renderOrder = -10;
     this.sol.castShadow = true; this.sol.shadow.mapSize.set(4096, 4096); this.sol.shadow.bias = -.0004; this.sol.shadow.normalBias = .04; this.sol.shadow.radius = 2.6;
     this.mPrev = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .55, emissive: '#35ff8a', emissiveIntensity: .8, depthWrite: false }); this.pBola = new THREE.Mesh(this.esfera, this.mPrev); const gb = gBumper('#ffffff', '#ffffff'); gb.deleteAttribute('color'); this.pBumper = new THREE.Mesh(gb, this.mPrev); this.pNegro = agujeroNegro(F.R_NEGRO); this.pTorn = new Vortice('#1fbf6a', .85);
     const fl = new THREE.Shape(); fl.moveTo(-.5, .11); fl.lineTo(.12, .11); fl.lineTo(.12, .27); fl.lineTo(.5, 0); fl.lineTo(.12, -.27); fl.lineTo(.12, -.11); fl.lineTo(-.5, -.11); this.pFlecha = new THREE.Mesh(new THREE.ShapeGeometry(fl).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
@@ -45,7 +51,7 @@ export class Escena {
     this.pBase = new THREE.Mesh(new THREE.RingGeometry(.62, .72, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, depthTest: false, depthWrite: false })); this.prev.add(this.pBola, this.pBumper, this.pNegro, this.pTorn.g, this.pAire.m, this.pFlecha, this.pRango, this.pBase); this.prev.visible = false; this.prev.renderOrder = 8;
     this.s.add(this.cielo, this.sol, this.sol.target, this.hemi, this.part.m, this.corazones.m, this.bordes, this.mira.g, this.estela.m, this.rafagas.m, this.prev); this.s.fog = new THREE.Fog('#fff', 60, 200); this.rafagas.m.visible = false; this.bordes.frustumCulled = false; this.bordes.count = 0; this.tamano();
   }
-  tamano() { const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio, this.maxPR) * this.escala; this.r.setPixelRatio(k); this.r.setSize(w, h, false); this.comp.setPixelRatio(k); this.comp.setSize(w, h); this.cam.tamano(w, h); }
+  tamano() { const w = innerWidth, h = innerHeight, k = this.pixel ? 150 / Math.min(w, h) : Math.min(devicePixelRatio, this.maxPR) * this.escala; this.r.setPixelRatio(k); this.r.setSize(w, h, false); this.comp.setPixelRatio(k); this.comp.setSize(w, h); this.cam.tamano(w, h); }
   ponerCalidad(c: Calidad) { this.calidad = c; this.nivel = 0; this.lento = this.cuadros = 0; if (c === 'baja') { this.escala = .7; this.bloom.enabled = false; this.sombra(1024); } else { this.escala = 1; this.bloom.enabled = true; this.sombra(4096); } this.tamano(); }
   private sombra(n: number) { const s = this.sol.shadow; this.sol.castShadow = n > 0; if (n && s.mapSize.x !== n) { s.mapSize.set(n, n); s.map?.dispose(); s.map = null; } }
 
@@ -55,14 +61,34 @@ export class Escena {
     if (clave === this.clave) { const a = this.campo.off(this.campo.act), b = this.campo.off(k); corre = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
     else {
       this.clave = clave; this.campo?.soltar(); this.pub?.soltar(); this.serp?.soltar(); const t = this.tema = TEMAS[id]; const c = this.campo = new Campo(repartir(ms), t, semilla); this.pub = new Publico(c.pilares, semilla); this.serp = new Serpentina({ x: c.centro.x, y: 1, z: c.centro.z }, (c.caja.x1 - c.caja.x0) / 2 + 7, (c.caja.z1 - c.caja.z0) / 2 + 7, t.bicho); c.raiz.add(this.pub.g, this.serp.g); this.s.add(c.raiz);
-      const vac = sinACES(t.cielo[1], EXPO), cen = sinACES(t.cielo[0], EXPO); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); this.uC.e.value = id === 'ventolera' ? 1 : 0; const n = this.s.fog as THREE.Fog; n.color.copy(vac); n.near = c.radio * 1.1 + 20; n.far = c.radio * 3.6 + 90;
-      this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), id === 'ventolera' || id === 'neon' ? .75 : .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.sol.intensity = t.fuerzaSol; this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
+      const vac = sinACES(t.cielo[1], EXPO), cen = sinACES(t.cielo[0], EXPO); this.uC.a.value.copy(cen); this.uC.b.value.copy(vac); const n = this.s.fog as THREE.Fog; n.near = c.radio * 1.1 + 20; n.far = c.radio * 3.6 + 90;
+      this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), id === 'ventolera' || id === 'neon' ? .75 : .4); this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), .35); this.hemi.intensity = t.ambiente; this.sol.color.set(t.sol); this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
       // reflejos: el mismo cielo con una caja de luz arriba
       const e = new THREE.Scene(), dm = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), (this.cielo.material as THREE.ShaderMaterial).clone()), u = (dm.material as THREE.ShaderMaterial).uniforms; u.e.value = 0; u.a.value.copy(cen).lerp(new THREE.Color(1, 1, 1), t.cielo[0] < '#4' ? .16 : 0); e.add(dm); for (const [x, y, z, w, h, l] of [[14, 24, 10, 16, 16, 9], [-20, 16, -8, 8, 14, 3], [0, 10, -26, 22, 5, 2.4]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(l, l, l), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); e.add(q); }
-      const viejo = this.ent; this.ent = this.pmrem.fromScene(e, .03); this.s.environment = this.ent.texture; this.s.environmentIntensity = t.reflejo; viejo?.dispose(); e.traverse(o => { const q = o as THREE.Mesh; q.geometry?.dispose(); (q.material as THREE.Material | undefined)?.dispose(); });
+      const viejo = this.ent; this.ent = this.pmrem.fromScene(e, .03); this.s.environment = this.ent.texture; this.base = { a: cen, b: vac, sol: new THREE.Color(t.sol), hc: this.hemi.color.clone(), f: t.fuerzaSol, h: t.ambiente, r: t.reflejo, e: id === 'ventolera' ? 1 : 0 }; this.clima('dia', true); viejo?.dispose(); this.logo?.tema(t, this.ent.texture); e.traverse(o => { const q = o as THREE.Mesh; q.geometry?.dispose(); (q.material as THREE.Material | undefined)?.dispose(); });
     }
     this.campo.poner(k); const p = this.campo.raiz.position; this.alumbrar(p.x + this.campo.centro.x, p.y, p.z + this.campo.centro.z, this.campo.radio + 6); return corre;
   }
+  /* ---- hora del día y clima del menú. 'dia' es siempre el aspecto normal de la cancha ---- */
+  private base!: Aire; private aire!: Aire; private meta!: Aire; climaActual: Clima = 'dia';
+  clima(c: Clima, ya = false) {
+    const b = this.base; if (!b) return; this.climaActual = c; const k = (a: string, d: string, sol: string, f: number, h: number, r: number, e: number): Aire => ({ a: sinACES(a, EXPO), b: sinACES(d, EXPO), sol: new THREE.Color(sol), hc: new THREE.Color(a).lerp(new THREE.Color('#ffffff'), .55), f: b.f * f, h: b.h * h, r: b.r * r, e });
+    if (c === 'noche') this.meta = b.e ? k('#7ccfff', '#ffd0b4', '#fff0d8', 1.02, 1.05, 1, 0) : k('#0a0826', '#1d1857', '#b9c8ff', .5, .85, .55, 1);   // en Ventolera siempre es de noche: ahí amanece
+    else if (c === 'tarde') this.meta = k('#ffc27a', '#f07f8f', '#ffb070', .98, .9, .9, 0); else if (c === 'nublado') this.meta = k('#76839c', '#8c99b2', '#cfdcf5', .55, 1.05, .8, 0); else this.meta = b;
+    if (ya || !this.aire) this.aire = { ...this.meta, a: this.meta.a.clone(), b: this.meta.b.clone(), sol: this.meta.sol.clone(), hc: this.meta.hc.clone() }; this.airear(ya ? 1 : 0);
+  }
+  get siempreNoche() { return this.base?.e === 1; }
+  private airear(k: number) {
+    const x = this.aire, m = this.meta; if (!x) return; x.a.lerp(m.a, k); x.b.lerp(m.b, k); x.sol.lerp(m.sol, k); x.hc.lerp(m.hc, k); for (const q of ['f', 'h', 'r', 'e'] as const) x[q] += (m[q] - x[q]) * k;
+    this.uC.a.value.copy(x.a); this.uC.b.value.copy(x.b); this.uC.e.value = x.e; (this.s.fog as THREE.Fog).color.copy(x.b); this.sol.color.copy(x.sol); this.sol.intensity = x.f; this.hemi.color.copy(x.hc); this.hemi.intensity = x.h; this.s.environmentIntensity = x.r;
+  }
+  /** Todo dibujado con píxeles gigantes */
+  retro(si: boolean) { this.pixel = si; this.r.domElement.style.imageRendering = si ? 'pixelated' : ''; this.tamano(); }
+  private pixel = false;
+  /** Deja la escena lista para jugar: sin fenómenos ni cambios de clima */
+  serio() { this.fen.cortar(); this.logo?.salir(); if (this.climaActual !== 'dia') this.clima('dia', true); if (this.pixel) this.retro(false); }
+
+  conLogo(): Logo3D { if (this.logo) return this.logo; const l = this.logo = new Logo3D(), q = this.pLogo = new RenderPass(l.s, l.cam); q.clear = false; q.clearDepth = true; q.enabled = false; this.comp.insertPass(q, 1); l.tema(this.tema, this.ent?.texture ?? null); return l; }
   /** Apunta el sol y su sombra a una zona de radio R */
   private alumbrar(x: number, y: number, z: number, R: number) { const h = this.sol.shadow.camera; h.left = h.bottom = -R; h.right = h.top = R; h.near = 5; h.far = R * 2 + 60; h.updateProjectionMatrix(); this.sol.target.position.set(x, y, z); this.sol.position.copy(this.sol.target.position).add(new THREE.Vector3(-.42, .92, .34).normalize().multiplyScalar(R + 30)); this.sol.target.updateMatrixWorld(); }
 
@@ -145,7 +171,8 @@ export class Escena {
   }
 
   dibujar(dt: number, foco: V3, rapida: boolean, tHoyo: number, bloques: { vuelve: number }[], cerca: number) {
-    this.reloj += dt; U.uT.value = this.reloj; if (this.podio) { this.podio.actualizar(dt, this.reloj, (p, n, ll) => this.part.emitir(n, { p, col: ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'], vel: ll ? .6 : 2.6, sube: ll ? -.3 : 10, vida: ll ? 4 : 2.6, g: ll ? 2 : 7, tam: ll ? .19 : .2, papel: true, piso: .1 })); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
+    this.reloj += dt; U.uT.value = this.reloj; if (this.logo) { this.logo.actualizar(dt, this.sol.castShadow); this.pLogo!.enabled = this.logo.visible; } if (this.podio) { this.podio.actualizar(dt, this.reloj, (p, n, ll) => this.part.emitir(n, { p, col: ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'], vel: ll ? .6 : 2.6, sube: ll ? -.3 : 10, vida: ll ? 4 : 2.6, g: ll ? 2 : 7, tam: ll ? .19 : .2, papel: true, piso: .1 })); this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa); this.part.actualizar(dt); this.cielo.position.copy(this.cam.c.position); this.r.info.reset(); this.comp.render(dt); return; }
+    if (this.meta !== this.base || this.aire.f !== this.base.f) this.airear(Math.min(1, dt * 1.1)); this.fen.actualizar(dt);
     const o = this.campo.off(this.campo.act); this.cam.actualizar(dt, foco, rapida); this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position); this.pub.actualizar(dt, this.reloj, { x: foco.x + o.x, y: foco.y + o.y, z: foco.z + o.z }); this.serp.actualizar(dt, this.reloj); this.serp.g.position.y += ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5);   // en la vista aérea baja, para no tapar la cancha
     this.part.actualizar(dt); this.corazones.yaw = Math.atan2(this.cam.c.position.x - foco.x, this.cam.c.position.z - foco.z); this.corazones.actualizar(dt); this.cielo.position.copy(this.cam.c.position);
     for (const g of this.puestos.values()) if (g.userData.luz) (g.userData.luz as THREE.Object3D).rotation.y = this.reloj * 1.2;
