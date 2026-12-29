@@ -31,7 +31,19 @@ export interface Trampolin { x: number; y: number; z: number; destino: V3; arco:
 export interface Ventilador { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; fuerza: number }
 export interface Aspa { x: number; y: number; z: number; n: number; largo: number; w: number; fase: number }
 export interface Portal { x: number; y: number; z: number; dx: number; dz: number; par: number; color: number }
-export interface Impulso { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number }
+/** ys: altura del piso debajo, en una malla de LI × AI cuadros (de atrás para adelante, y de un costado al otro). Así se acuesta sobre una rampa, una loma o un quiebre, esté girado como esté */
+export interface Impulso { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; ys: number[] }
+export const LI = 16, AI = 8;
+/** Altura y pendiente hacia adelante de un acelerador, a l del centro (hacia donde empuja) y w de costado */
+export const enImpulso = (q: Impulso, l: number, w: number): [number, number] => {
+  const u = Math.max(0, Math.min(LI - 1e-6, (l / q.largo + .5) * LI)), v = Math.max(0, Math.min(AI - 1e-6, (w / q.ancho + .5) * AI)), i = Math.floor(u), j = Math.floor(v), f = v - j, k = i * (AI + 1) + j, Y = q.ys, a = Y[k] + (Y[k + 1] - Y[k]) * f, b = Y[k + AI + 1] + (Y[k + AI + 2] - Y[k + AI + 1]) * f;
+  return [a + (b - a) * (u - i), (b - a) * LI / q.largo];
+};
+/** Lo apoya sobre el piso que tiene debajo, desde el medio hacia afuera. Donde no hay piso, o hay un escalón, sigue derecho */
+function asentar(m: Mundo, q: Impulso) {
+  const Y: number[] = Array((LI + 1) * (AI + 1)).fill(q.y), recorre = (n: number, paso: number, y0: number, en: (k: number) => [number, number], pon: (k: number, y: number) => void) => { for (const s of [1, -1]) { let y = y0, d = 0; for (let k = 1; k <= n; k++) { const [l, w] = en(s * k), t = paso * 1.6 + .05, h = suelo(m, q.x + (q.dx * l + q.dz * w) * .998, q.z + (q.dz * l - q.dx * w) * .998, y + t); if (Math.abs(h - y) < t) { d = h - y; y = h; } else y += d; pon(s * k, y); } } };
+  const pl = q.largo / LI, pa = q.ancho / AI, c = AI / 2, medio = (k: number) => (k + LI / 2) * (AI + 1) + c; recorre(LI / 2, pl, q.y, k => [k * pl, 0], (k, y) => { Y[medio(k)] = y; }); for (let i = -LI / 2; i <= LI / 2; i++) recorre(c, pa, Y[medio(i)], k => [i * pl, k * pa], (k, y) => { Y[medio(i) + k] = y; }); q.ys = Y;
+}
 export interface Movil { x: number; y: number; z: number; w: number; d: number; h: number; ang: number; mx: number; mz: number; om: number; fase: number; piel: number }
 export interface Nav { x0: number; z0: number; nx: number; nz: number; paso: number; d: Float64Array }
 
@@ -275,12 +287,13 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
       return { x: f[0], y: y === y ? y : 0, z: -f[1], dx, dz, largo: f[3], ancho: f[4], fuerza: f[5] };
     }),
     aspas: (d.aspas || []).map(a => ({ ...en(a[0], a[1]), n: a[2], largo: a[3], w: Math.PI * 2 / a[4], fase: a[5] * Math.PI * 2 })),
-    portales, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4] })),
+    portales, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4], ys: [] })),
     moviles: (d.moviles || []).map(b => ({ ...en(b[0], b[1]), w: b[2], d: b[3], h: b[4], ang: b[5] * rad, mx: b[6], mz: -b[7], om: Math.PI * 2 / b[8], fase: b[9] * Math.PI * 2, piel: b[10] ?? 0 })),
     bloques: (d.bloques || []).map(b => en(...b)), enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]), ciclo, caja: c,
     celdas: repartir(tri, mat.length, cx, cz, nx, nz, M.RB + .06), cx, cz, nx, nz,
     get nav() { return nav ??= navegar(m, []); }
   };
+  for (const q of m.impulsos) asentar(m, q);
   return m;
 }
 

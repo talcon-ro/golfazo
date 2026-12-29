@@ -1,6 +1,7 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes] */
+/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes|aceleradores] */
 import { CANCHAS } from '../src/canchas';
-import { compilar, distNav, enCaja, suelo, M, type Mundo } from '../src/mundo';
+import { compilar, distNav, enCaja, enImpulso, suelo, M, type Mundo } from '../src/mundo';
+import { aDatos, type Pieza } from '../src/mapa';
 import { acomodar, barrido, copiaBola, laEmpujan, empujar, F, golpear, enChorro, laLleva, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
 import { ERROR, normal, planear } from '../src/bot';
 import { balanceo, Partida, sinTiempo, T_TRABA, tresMiras, VIDAS, type Aviso, type AvisoRed, type Ficha, type Jugador } from '../src/partida';
@@ -222,4 +223,17 @@ if (va('paredes')) {
     }
   }
   ver(!cruces && !atrap, `paredes: ${n} tiros entre bumpers pegados a las paredes, ${cruces} las cruzaron y ${atrap} quedaron atrapadas. El más largo, ${tMax.toFixed(1)} s${mal.length ? ' | ' + [...new Set(mal)].slice(0, 8).join('; ') : ''}`);
+}
+
+if (va('aceleradores')) {
+  // un acelerador puesto en una rampa, o en el quiebre entre la rampa y lo plano, se apoya en el piso y empuja siguiendo la pendiente
+  let peor = 0, n = 0, lejos = 0, floja = 99; const mal: string[] = [], P = (i: number, q: Partial<Pieza>) => ({ i, x: 0, v: 0, h: 0, g: 0, ...q }) as Pieza;
+  for (const su of [-3, -1.2, -.4, .4, 1.2, 3]) for (const v of [0, -3, 3]) for (const g of [0, 30, 45, 90, 180]) {
+    const m = compilar(aDatos({ nombre: 'rampa', par: 2, piezas: [P(1, { t: 'recto', v: -7, an: 9, la: 8 }), P(2, { t: 'recto', an: 9, la: 6, su }), P(3, { t: 'recto', v: 7, h: su, an: 9, la: 8 }), P(4, { t: 'salida', v: -10 }), P(5, { t: 'hoyo', v: 10 }), P(6, { t: 'impulso', v, g, la: 2.4, an: 1.8 })] })), q = m.impulsos[0], e = `sube ${su}, en ${v}, a ${g}°`; n++;
+    for (let l = -.48; l <= .481; l += .08) for (let w = -.48; w <= .481; w += .16) { const [y] = enImpulso(q, l * q.largo, w * q.ancho), a = l * q.largo, b = w * q.ancho, d = Math.abs(y - suelo(m, q.x + q.dx * a + q.dz * b, q.z + q.dz * a - q.dx * b)); if (d > peor) peor = d; if (d > .06) mal.push(`${e}: separado del piso ${d.toFixed(2)}`); }
+    // una pelota que apenas entra tiene que salir rápido por donde apunta, sin despegar ni quedarse
+    const b = nuevaBola({ x: q.x - q.dx * 1.1, y: enImpulso(q, -1.1, 0)[0], z: q.z - q.dz * 1.1 }), en = nuevoEntorno(0); golpear(b, q.dx, q.dz, .05, {}); let toco = false, vm = 0; for (let k = 0; k < 120; k++) { paso(m, b, en, a => { if (a.tipo === 'impulso') toco = true; }); en.t += F.DT; const l = (b.p.x - q.x) * q.dx + (b.p.z - q.z) * q.dz; if (l > q.largo / 2) break; vm = Math.max(vm, (b.v.x * q.dx + b.v.z * q.dz) * Math.hypot(1, enImpulso(q, l, 0)[1])); lejos = Math.max(lejos, b.p.y - b.r - enImpulso(q, l, 0)[0]); }
+    floja = Math.min(floja, vm); if (!toco) mal.push(`${e}: no la tomó`); if (vm < 12) mal.push(`${e}: sale a ${vm.toFixed(1)}`);
+  }
+  ver(!mal.length, `aceleradores en pendiente: ${n} casos, separados del piso ${peor.toFixed(3)} como mucho, y la pelota sale por lo menos a ${floja.toFixed(1)} sin levantarse más de ${lejos.toFixed(2)}${mal.length ? ': ' + [...new Set(mal)].slice(0, 6).join('; ') : ''}`);
 }

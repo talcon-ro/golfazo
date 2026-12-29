@@ -1,4 +1,4 @@
-import { distSeg, adentro, celdasDe, M, Mat, distNav, enCaja, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
+import { distSeg, adentro, celdasDe, M, Mat, distNav, enCaja, enImpulso, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
 import type { Bola, Evento, Mods, Resultado, V3 } from './tipos';
 
 /** Constantes de juego (unidades y segundos) */
@@ -135,8 +135,9 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
     // --- aceleradores ---
     let pad = -1;
     if (b.t < F.T_FRENO) for (let i = 0; i < m.impulsos.length; i++) {
-      const c = m.impulsos[i], dx = p.x - c.x, dz = p.z - c.z, l = dx * c.dx + dz * c.dz, w = dx * c.dz - dz * c.dx; if (Math.abs(l) > c.largo / 2 || Math.abs(w) > c.ancho / 2 || Math.abs(p.y - c.y - R0) > .6) continue;
-      pad = i; const s = v.x * c.dx + v.z * c.dz; if (s < 15.5) { const q = Math.min(15.5 - s, 105 * F.DT); v.x += c.dx * q; v.z += c.dz * q; rodar(b); } if (b.pad !== i) aviso({ tipo: 'impulso', p: { x: c.x, y: c.y, z: c.z }, i }); break;
+      const c = m.impulsos[i], dx = p.x - c.x, dz = p.z - c.z, l = dx * c.dx + dz * c.dz, w = dx * c.dz - dz * c.dx; if (Math.abs(l) > c.largo / 2 || Math.abs(w) > c.ancho / 2) continue; const [y, sl] = enImpulso(c, l, w); if (Math.abs(p.y - y - R0) > .6) continue;
+      // empuja a lo largo del piso: en una rampa, cuesta arriba o cuesta abajo
+      pad = i; const e = 1 / Math.hypot(1, sl), s = (v.x * c.dx + v.z * c.dz + v.y * sl) * e; if (s < 15.5) { const q = Math.min(15.5 - s, 105 * F.DT) * e; v.x += c.dx * q; v.z += c.dz * q; v.y += sl * q; rodar(b); } if (b.pad !== i) aviso({ tipo: 'impulso', p: { x: c.x, y: c.y, z: c.z }, i }); break;
     }
     b.pad = pad;
   }
