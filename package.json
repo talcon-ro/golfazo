@@ -1,0 +1,29 @@
+{
+  "name": "golpe-maestro-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minigolf party original en 3D para el navegador",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx pruebas/todo.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "publicar": "tsc --noEmit && vite build --outDir ../golpe-maestro-3d --emptyOutDir"
+  },
+  "dependencies": {
+    "@fontsource/rubik": "^6.0.0",
+    "@fontsource/shrikhand": "^6.0.0",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "peer": "^1.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

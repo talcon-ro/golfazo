@@ -1,0 +1,50 @@
+/* Banco de pruebas: cada hoyo se juega muchas veces con bots y tiros al azar.
+   Uso: npm test            (todos)
+        npm test -- salto 2 30   (cancha, hoyo, repeticiones) */
+import { CANCHAS } from '../src/canchas';
+import { compilar, distNav, alturaPiso, M, espejar } from '../src/mundo';
+import { acomodar, copiaBola, golpear, nuevaBola, paso, simular, F } from '../src/fisica';
+import { ERROR, normal, planear } from '../src/bot';
+
+const [, , soloC, soloH, rep = '12'] = process.argv; let mal = 0;
+for (const c of CANCHAS) {
+  if (soloC && soloC !== c.id) continue;
+  for (const [i, d] of c.hoyos.entries()) {
+    if (soloH && soloH !== 'todos' && +soloH !== i + 1) continue;
+    const prob: string[] = [];
+    for (const esp of [false, true]) {
+      let m; try { m = compilar(esp ? espejar(d) : d); } catch (e) { prob.push(String(e)); break; }
+      const d0 = distNav(m.nav, m.salida.x, m.salida.z); if (!(d0 < Infinity)) { prob.push('sin camino de la salida al hoyo'); break; }
+      for (const b of m.bloques) if (!(distNav(m.nav, b.x, b.z) < Infinity)) prob.push(`bloque inaccesible ${b.x},${-b.z}`);
+      const en = () => ({ t: Math.random() * 16, extra: [], moco: false });
+      // bots, sin poderes
+      const N = esp ? 2 : +rep, golpes: number[] = []; let ok = 0, caidas = 0, tMax = 0, ms = 0, planes = 0;
+      for (let k = 0; k < N; k++) {
+        let b = nuevaBola(m.salida), g = 0, listo = false;
+        while (g < 12 && !listo) {
+          const e = en(), t0 = performance.now(), p = planear(m, b, {}, e); ms += performance.now() - t0; planes++;
+          const a = p.ang + normal() * ERROR.ang, r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, e);
+          g++; tMax = Math.max(tMax, r.b.t); if (r.fin === 'hoyo') listo = true; else if (r.fin === 'caida') { g++; caidas++; } else b = r.b;
+        }
+        if (listo) ok++; golpes.push(g);
+      }
+      // tiros al azar encadenados: atrapes, paredes atravesadas, pelotas perdidas
+      let b = nuevaBola(m.salida), atrap = 0, cruces = 0, caidasAz = 0, acom = 0; const cerrado = !d.abiertos?.length && !d.trampolines?.length;
+      for (let k = 0; k < (esp ? 80 : 400); k++) {
+        const q = copiaBola(b), e = en(), a = Math.random() * 6.283, f = k % 5 === 0; e.moco = k % 11 === 0;
+        golpear(q, Math.cos(a), Math.sin(a), .1 + Math.random() * .9, { fantasma: f, chicle: k % 13 === 0 }); let r;
+        do {
+          const px = q.p.x, pz = q.p.z; r = paso(m, q, e); e.t += F.DT;
+          if (!f && r === 'rueda' && q.p.y < alturaPiso(m.piso, q.p.x, q.p.z) + .35 && Math.hypot(px - q.p.x, pz - q.p.z) < .5) for (const w of m.cajas) { const dx = q.p.x - w.x, dz = q.p.z - w.z; if (Math.abs(dx * Math.cos(w.ang) - dz * Math.sin(w.ang)) < w.w / 2 && Math.abs(dx * Math.sin(w.ang) + dz * Math.cos(w.ang)) < w.d / 2) { cruces++; break; } }
+        } while (r === 'rueda');
+        tMax = Math.max(tMax, q.t);
+        if (r === 'quieta') { if (acomodar(m, q) && !f && k % 13) acom++; if (!(distNav(m.nav, q.p.x, q.p.z) < Infinity)) atrap++; b = q; } else { if (r === 'caida') caidasAz++; b = nuevaBola(m.salida); }
+      }
+      if (ok < N * .9) prob.push(`solo ${ok}/${N} completos${esp ? ' (espejo)' : ''}`); if (atrap) prob.push(`${atrap} atrapadas`); if (cruces) prob.push(`${cruces} cruces de pared`);
+      if (cerrado && caidasAz > 4) prob.push(`${caidasAz} caídas en cancha cerrada`);
+      if (!esp) { golpes.sort((x, y) => x - y); console.log(`${c.id} ${i + 1} ${d.nombre.padEnd(22)} par ${d.par} | media ${(golpes.reduce((x, y) => x + y) / N).toFixed(2)} (${golpes[0]}–${golpes[N - 1]}) | caídas ${caidas} / azar ${caidasAz} | acomodadas ${acom} | t máx ${tMax.toFixed(1)}s | ${(ms / planes).toFixed(0)} ms por plan | d ${d0.toFixed(0)} | tri ${m.nTri}`); }
+    }
+    if (prob.length) { mal++; console.log(`   ✗ ${c.id} ${i + 1}: ${prob.join('; ')}`); }
+  }
+}
+void M; console.log(mal ? `${mal} hoyos con problemas` : 'Todos los hoyos pasan'); process.exitCode = mal ? 1 : 0;
