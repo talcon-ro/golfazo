@@ -1,6 +1,6 @@
 {
   "name": "golfazo",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "private": true,
   "type": "module",
   "description": "Minigolf party original en 3D para el navegador",
@@ -12,7 +12,7 @@
     "unos": "tsx herramientas/unos.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "publicar": "tsc --noEmit && vite build --outDir ../golfazo --emptyOutDir"
+    "publicar": "tsc --noEmit && vite build && tsx herramientas/publicar.ts"
   },
   "dependencies": {
     "@fontsource/bungee": "^6.0.1",

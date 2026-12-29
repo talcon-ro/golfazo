@@ -170,6 +170,8 @@ Aparece sola en el menú, en los torneos y en la votación. El fondo del menú u
 
 El sitio publicado vive en la carpeta `golfazo/` de la raíz del repositorio y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publicar el sitio completo en cada push a `main`.
 
+Los archivos de las últimas 8 versiones se conservan en `golfazo/assets/` (la lista está en `herramientas/versiones.json`): el creador y los bots se bajan recién al usarlos, y quien tenía el juego abierto desde antes sigue pidiendo los de su versión. Si igual falta alguno, el juego avisa, se actualiza y abre el creador solo.
+
 El juego antes se llamaba Golpe Maestro 3D. La carpeta `golpe-maestro-3d/` solo redirige a la dirección nueva, para que los enlaces viejos sigan andando.
 
 ## En línea
