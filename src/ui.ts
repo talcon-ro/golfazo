@@ -49,7 +49,8 @@ const foto = (id: string) => `${import.meta.env.BASE_URL}canchas/${id}.jpg`;
 export function botonCancha(c: DatosCancha, al: () => void): HTMLButtonElement { const t = temaDe(c), src = c.foto ?? foto(c.id), b = el<HTMLButtonElement>(`<button class="cancha" aria-pressed="false" style="--pared:${t.pared};--barra:${t.ui.barra};--barra2:${t.ui.barra2}">${src ? `<img src="${src}" alt="" width="520" height="360">` : `<i class="sinfoto" style="--piso:${t.piso}">${I.bandera}</i>`}<span class="no">${txt(c.nombre)}<small>${txt(c.lema)}</small></span></button>`); b.onclick = al; return b; }
 
 /* ---- armar partida ---- */
-const NOMBRES = ['Mora', 'Tincho', 'Luli', 'Beto', 'Cata', 'Nacho', 'Pili', 'Rama', 'Sofi', 'Dante', 'Juana', 'Fede'];
+/** Nicks de los bots: inventados, como de jugador, nunca nombres de persona. Hasta 9 letras: más largos se cortan en el celular */
+const NOMBRES = ['xBochazo', 'RobaHoyos', 'NoScope18', 'PixelRata', 'Birdie404', 'LagMaster', 'GGolfito', 'Turbito', 'Rebotin_', 'Lagarto77', 'Zorrino64', 'CapiVeloz', 'ChoriXL', 'YerbaMala', 'Empanadix', 'TeclaRota', 'Nube9', 'Tanquito', 'TopoLoco', 'BichoRaro', 'DrRebote', 'SrTrampa', 'HoyoEn99', 'ParONada', 'CriptoGol', 'NeonRana', 'Vortex_7', 'Chispazo', 'Tornillo', 'MedusaZ', 'AFK_Total', 'ModoAvion', 'Cascote3D', 'PatoLaser', 'MoscaTsé', 'Bunkerito', 'RayoPum', 'Glitchón', 'Polenta_X', 'Wasabina', 'CactusPro', 'Fantasmix'];
 export interface Armado { jugadores: Ficha[]; modo: 'casual' | 'torneo'; cancha: number; cuantas: number; /** un mapa propio, en lugar de una cancha del juego */ mapa?: Mapa }
 export const libre = (l: { color: number }[]) => COLORES.findIndex((_, i) => !l.some(j => j.color === i));
 export const nombreBot = (l: { nombre: string }[]) => { const q = NOMBRES.filter(n => !l.some(j => j.nombre === n)); return q[Math.random() * q.length | 0] || 'Bot'; };

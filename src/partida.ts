@@ -60,7 +60,7 @@ export interface Jugador extends Ficha {
 export interface PedidoPlan { cancha: CanchaElegida; hoyo: number; bola: Bola; mods: Mods; entorno: Entorno; error: { ang: number; fuerza: number }; visto: V3[] }
 /** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas.ts) */
 export interface CanchaElegida { i: number; espejo: boolean; pel?: number; /** un mapa hecho con el creador: reemplaza a la cancha i */ m?: Mapa }
-export interface Config { modo: 'casual' | 'torneo'; canchas: CanchaElegida[]; jugadores: Ficha[]; turnos: boolean; demo?: boolean; /** se está probando un mapa: al embocar vuelve al creador */ prueba?: boolean; /** en la prueba, lo que dan las cajas en vez de lo que diga el mapa */ cajas?: IdPoder[] }
+export interface Config { modo: 'casual' | 'torneo'; canchas: CanchaElegida[]; jugadores: Ficha[]; turnos: boolean; demo?: boolean; /** se está probando un mapa: al embocar vuelve al creador */ prueba?: boolean; }
 /** Dónde se apoya una pelota quieta, y el portal que la trajo */
 interface Lugar { p: V3; portal: number }
 /** Datos extra de un poder: dónde, hacia dónde, a quién */
@@ -195,7 +195,7 @@ export class Partida {
     for (let i = 0; i < this.bloques.length; i++) {
       const b = this.bloques[i]; if (b.vuelve > 0 || Math.hypot(b.p.x - p.x, b.p.z - p.z) > .42 + j.bola.r || Math.abs(p.y - b.p.y - .5) > .9) continue;
       b.vuelve = T_BLOQUE; let id: IdPoder | null = null;
-      if (j.poderes.length < MAX_PODERES) { const d = this.m.datos, dice = this.cfg.cajas?.length ? this.cfg.cajas : d.deCubo?.[i] ?? d.poderes, L = ((dice ?? IDS) as IdPoder[]).filter(k => PODERES[k]), s = this.jug.length > 1 || this.cfg.prueba && dice ? L : L.filter(k => PODERES[k].solo), l = s.length ? s : IDS.filter(k => PODERES[k].solo); id = l[Math.random() * l.length | 0]; j.poderes.push(id); }
+      if (j.poderes.length < MAX_PODERES) { const d = this.m.datos, dice = d.deCubo?.[i] ?? d.poderes, L = ((dice ?? IDS) as IdPoder[]).filter(k => PODERES[k]), s = this.jug.length > 1 || this.cfg.prueba && dice ? L : L.filter(k => PODERES[k].solo), l = s.length ? s : IDS.filter(k => PODERES[k].solo); id = l[Math.random() * l.length | 0]; j.poderes.push(id); }
       this.avisar({ a: 'bloque', j, i, poder: id });
     }
     // una XL no entra en el hoyo: queda trabada en la boca. Cuando se le va el efecto se achica, cae y recién ahí cuenta
