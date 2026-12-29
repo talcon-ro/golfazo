@@ -2,13 +2,14 @@ import type { DatosHoyo, V3 } from './tipos';
 
 /** Medidas del mundo (1 unidad ≈ 1 baldosa chica) */
 export const M = {
+  G: 22,            // gravedad
   RB: 0.2,          // radio normal de la pelota
-  RXL: 0.35,        // Super Size: entra justo en el hoyo
+  RXL: 0.38,        // Super Size: entra, pero cuesta más
   RXS: 0.11,        // Fun Size
-  RH: 0.38,         // radio del hoyo
-  PROF: 0.7,        // profundidad del hoyo
+  RH: 0.5,          // radio del hoyo: dos pelotas y media de ancho
+  PROF: 1.5,        // profundidad del hoyo
   ALTO_PARED: 0.5, ANCHO_PARED: 0.4, ANCHO_MURO: 0.36,
-  R_BUMPER: 0.52, ALTO_BUMPER: 0.8,
+  R_BUMPER: 0.56, ALTO_BUMPER: 0.3,
   R_TRAMPOLIN: 0.8,
   R_ASPA: 0.17, ALTO_ASPA: 0.25, R_EJE: 0.34,
   R_PORTAL: 0.66
@@ -22,7 +23,8 @@ export interface Pared {
 }
 export interface Costado { a: V3; b: V3; h: number; /** ya lo tapa una pared */ pared: boolean }
 export interface Caja { x: number; z: number; y: number; w: number; d: number; h: number; ang: number; muro: boolean; esq: [number, number][] }
-export interface Trampolin { x: number; y: number; z: number; destino: V3; arco: number }
+/** El saltador no tiene dirección: vy es su único impulso. destino: adónde conviene ir, solo para el mapa de los bots */
+export interface Trampolin { x: number; y: number; z: number; destino: V3; arco: number; vy: number }
 export interface Ventilador { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; fuerza: number }
 export interface Aspa { x: number; y: number; z: number; n: number; largo: number; w: number; fase: number }
 export interface Portal { x: number; y: number; z: number; dx: number; dz: number; par: number; color: number }
@@ -242,7 +244,7 @@ export function compilar(d: DatosHoyo): Mundo {
     datos: d, par: d.par, salida: en(...d.salida), hoyos: d.hoyos.map(h => en(...h)),
     tri: Float64Array.from(tri), mat: Uint8Array.from(mat), nTri: mat.length, piso, polis, costados, paredes, cajas,
     bumpers: (d.bumpers || []).map(b => en(...b)),
-    trampolines: (d.trampolines || []).map(t => ({ ...en(t[0], t[1]), destino: en(t[2], t[3]), arco: t[4] })),
+    trampolines: (d.trampolines || []).map(t => { const o = en(t[0], t[1]), destino = en(t[2], t[3]); return { ...o, destino, arco: t[4], vy: Math.sqrt(2 * M.G * (Math.max(0, destino.y - o.y) + t[4])) }; }),
     ventiladores: (d.ventiladores || []).map(f => {
       const dx = Math.cos(f[2] * rad), dz = -Math.sin(f[2] * rad); let y = NaN;
       for (let k = 0; k < f[3] && y !== y; k += .5) y = alturaLista(piso, f[0] + dx * k, -f[1] + dz * k);

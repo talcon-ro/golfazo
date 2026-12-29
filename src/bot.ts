@@ -8,7 +8,7 @@ export const normal = (az: () => number = Math.random) => Math.sqrt(-2 * Math.lo
 
 /** Fuerza necesaria para recorrer una distancia en llano y llegar con velocidad vf (cuenta lo que pierde patinando al salir) */
 export function fuerzaPara(d: number, vf: number, hielo = false): number {
-  const mu = F.MU * (hielo ? .24 : 1), k = F.K * (hielo ? .45 : 1); let v = vf, x = 0; while (x < d && v < F.VMAX) { v += (mu + k * v) / 60; x += v / 60; }
+  const mu = F.MU * (hielo ? F.HIELO.mu : 1), k = F.K * (hielo ? F.HIELO.k : 1); let v = vf, x = 0; while (x < d && v < F.VMAX) { v += (mu + k * v) / 60; x += v / 60; }
   return Math.min(1, v / F.VMAX / (5 / 7 + 2 / 7 * F.GIRO0));
 }
 
@@ -26,8 +26,9 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR)
   };
   const cand: [number, number][] = [], P = b.p;
   const hacia = (x: number, z: number, vfs: number[], ds: number[]) => { const a = Math.atan2(-(z - P.z), x - P.x), d = Math.hypot(x - P.x, z - P.z); for (const vf of vfs) for (const o of ds) cand.push([a + o, fuerzaPara(d, vf, en.hielo)]); };
-  for (const h of m.hoyos) { hacia(h.x, h.z, [1.4, 3.6, 5.6], [0, -.04, .04]); if (h.y > P.y) hacia(h.x, h.z, [9, 12], [0]); }
-  for (const t of m.trampolines) if (Math.hypot(t.x - P.x, t.z - P.z) < 18) hacia(t.x, t.z, [1.5, 5], [0, -.04, .04]);
+  for (const h of m.hoyos) { hacia(h.x, h.z, [1.6, 4.4, 7], [0, -.04, .04]); if (h.y > P.y) hacia(h.x, h.z, [9, 12], [0]); }
+  // saltador: la pelota sigue derecho, así que se busca pisarlo en el punto que alinea con el destino y con la velocidad justa para llegar
+  for (const t of m.trampolines) if (Math.hypot(t.x - P.x, t.z - P.z) < 20) { const T = t.vy / F.G + Math.sqrt(Math.max(.01, 2 * (t.vy * t.vy / 2 / F.G - (t.destino.y - t.y)) / F.G)), d = Math.hypot(t.destino.x - t.x, t.destino.z - t.z), a = Math.atan2(-(t.z - P.z), t.x - P.x), b2 = Math.atan2(-(t.destino.z - P.z), t.destino.x - P.x), l = Math.hypot(t.x - P.x, t.z - P.z); for (const an of Math.abs(a - b2) * l < .75 ? [b2, a, (a + b2) / 2] : [a, a + .5 / l, a - .5 / l]) for (const k of [.78, .95, 1.15, 1.4]) cand.push([an, fuerzaPara(l, d * k / T, en.hielo)]); }
   for (const t of m.impulsos) if (Math.hypot(t.x - P.x, t.z - P.z) < 12) hacia(t.x, t.z, [3, 9], [0]);
   for (const [t] of m.enlaces) if (Math.hypot(t.x - P.x, t.z - P.z) < 20) hacia(t.x, t.z, [8, 11, 14], [0, .03, -.03]);
   m.portales.forEach((p, i) => { if (i !== b.portal && Math.hypot(p.x - P.x, p.z - P.z) < 18) hacia(p.x, p.z, [1, 5, 10, 14], [0, .04]); });

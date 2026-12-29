@@ -6,9 +6,11 @@ Minigolf 3D para el navegador: 6 canchas de torres gigantes, 36 hoyos, 23 podere
 
 ## Modos
 
-- **Casual:** una cancha de 6 hoyos. Al terminar se vota la próxima y el puntaje arranca de cero.
+- **Casual:** una cancha de 6 hoyos.
 - **Torneo:** 3, 6 o 9 canchas al azar. El puntaje se suma y los poderes se conservan. Con 9, las tres últimas van en espejo.
 - De 1 a 8 jugadores: solitario, contra bots, pasando el turno o en línea.
+
+Al terminar el último hoyo aparece la ceremonia: un podio 3D con las pelotas festejando, la tabla final y los botones **Votar siguiente campo**, **Jugar de nuevo** y **Volver al menú**. Nada sigue solo.
 
 Con una sola persona (y en línea), todos tiran a la vez. Con dos o más personas en el mismo equipo se juega por turnos.
 
@@ -16,9 +18,9 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 
 | Acción | Mouse o dedo | Teclado |
 | --- | --- | --- |
-| Apuntar y tirar | Arrastrar hacia atrás desde la pelota y soltar | Flechas para apuntar; mantener y soltar Espacio |
-| Cancelar un tiro o un poder | Clic derecho | Esc |
-| Girar la cámara | Arrastrar desde cualquier otro lado, o con el botón derecho | |
+| Apuntar y tirar | Arrastrar hacia atrás con el botón izquierdo o un dedo, desde cualquier parte de la pantalla, y soltar | Flechas para apuntar; mantener y soltar Espacio |
+| Cancelar un tiro o un poder | Clic derecho, o apoyar un segundo dedo | Esc |
+| Girar la cámara | Arrastrar con el botón derecho o con dos dedos | Q, E |
 | Acercar | Rueda o pellizco | |
 | Cámara de seguimiento / vista aérea | Botón de cámara | C |
 | Volver detrás de la pelota | Botón de mira | F |
@@ -28,12 +30,15 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 
 ## Reglas
 
-- Gana quien suma menos golpes. Máximo 12 por hoyo.
+- Gana quien suma menos golpes. No hay máximo de golpes por hoyo.
 - Caer al vacío suma 1 golpe y la pelota vuelve a donde estaba.
-- Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota, se anotan 12.
+- Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
 - Los cubos `?` dan un poder al azar. Se llevan hasta 3; con el inventario lleno, el poder se pierde.
-- La flecha se balancea sola de lado a lado: hay que soltar en el momento justo.
-- Los poderes se usan con la pelota quieta. Los que piden un lugar o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind y Steal Power Up) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos.
+- Las puntas blancas de la mira se balancean solas de lado a lado: hay que soltar en el momento justo. Con Chip Shot la mira dibuja el arco por el aire y dónde cae.
+- En una rampa la pelota nunca se queda quieta. Los saltadores no tienen dirección propia: la pelota sigue para donde venía.
+- Los bumpers de la cancha son fijos. Los que pone un jugador tienen 3 vidas, a la vista en tres luces y un contador.
+- Los poderes se usan con la pelota quieta. Después de embocar se pueden seguir usando los grupales, el dirigido y los de entorno, mientras el resto juega.
+- Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind y Steal Power Up) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos.
 
 Los 23 poderes siguen la lista de https://puttparty.fandom.com/wiki/Power-Up: 7 personales, 1 dirigido, 9 grupales y 6 de entorno. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.
 
@@ -55,7 +60,7 @@ npm test
 npm run publicar
 ```
 
-`npm test` juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, y después corre partidas completas.
+`npm test` juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, corre partidas completas y revisa reglas puntuales: rampas, saltadores y poderes (`pruebas/reglas.ts`).
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -67,7 +72,8 @@ npm run publicar
 | `src/poderes.ts` | Los 23 poderes |
 | `src/escena/campo.ts` | Los 6 hoyos de una cancha en una sola escena, con mecanismos instanciados |
 | `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
-| `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado |
+| `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers |
+| `src/escena/podio.ts` | La ceremonia final |
 | `src/red.ts` | Salas en línea con PeerJS (WebRTC) |
 
 ## Publicación

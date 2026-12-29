@@ -23,7 +23,7 @@ export interface DatosHoyo {
   /** Obstáculos macizos [x, v, ancho, largo, alto, giro°] */
   cajas?: [number, number, number, number, number, number][];
   bumpers?: [number, number][];
-  /** Trampolines [x, v, xDestino, vDestino, altura extra del arco] */
+  /** Saltadores [x, v, xDestino, vDestino, altura del salto]. El destino solo orienta a los bots: la pelota sale para donde venía */
   trampolines?: [number, number, number, number, number][];
   /** Ventiladores [x, v, dirección°, largo, ancho, fuerza] */
   ventiladores?: [number, number, number, number, number, number][];
@@ -62,6 +62,10 @@ export interface Bola {
   empujes: number;
   /** acelerador que está pisando */
   pad: number;
+  /** seno de la pendiente que pisa (0 = plano) y saltos seguidos sin salir del saltador */
+  inc: number; botes: number;
+  /** tocó una pared u obstáculo desde el último control de progreso */
+  toca: boolean;
   /** control de progreso para detectar pelotas trabadas */
   refX: number; refZ: number; refT: number;
   espera: number;

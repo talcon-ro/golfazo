@@ -1,5 +1,5 @@
 /* Partidas completas sin gráficos, para controlar turnos, puntajes y poderes. */
-import { Partida, MAX_GOLPES, type Aviso } from '../src/partida';
+import { Partida, type Aviso } from '../src/partida';
 import { planear } from '../src/bot';
 import { CANCHAS } from '../src/canchas';
 import { compilar, espejar } from '../src/mundo';
@@ -13,7 +13,7 @@ async function jugar(nombre: string, n: number, turnos: boolean, modo: 'casual' 
   p.iniciarHoyo(); p.empezar();
   while (!fin && pasos < 6e6) {
     for (let k = 0; k < 120 && !fin; k++) { p.paso(); pasos++; }
-    for (const j of p.jug) if (j.golpes > MAX_GOLPES || j.poderes.length > 3 || !Number.isFinite(j.bola.p.x + j.bola.p.y + j.bola.v.z)) errores++;
+    for (const j of p.jug) if (j.golpes > 400 || j.poderes.length > 3 || !Number.isFinite(j.bola.p.x + j.bola.p.y + j.bola.v.z)) errores++;
     if (turnos && p.jug.filter(j => j.fase === 'rueda' && !j.empujado).length > 1) errores++;
     await new Promise(r => setImmediate(r));
   }

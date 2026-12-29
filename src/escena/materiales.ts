@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { M } from '../mundo';
 
 /** Datos compartidos por los materiales de la cancha: hoyo activo, reloj, y cuánto moco y hielo hay */
 export const U = { uT: { value: 0 }, uHoyo: { value: 0 }, uMoco: { value: 0 }, uHielo: { value: 0 } };
@@ -43,17 +44,17 @@ export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters):
           float bur = smoothstep( .72, .9, ruido( vec2( u * 3.1, vAux.z * 4. + uT * .35 ) ) );
           diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .13, .62, .02 ), vec3( .5, 1., .1 ), .35 + .4 * n + .4 * bur ), kEf );
         }` : `
-        if ( distance( vPos.xz, vAux.yz ) < .38 && abs( vPos.y - vAux.w ) < .6 ) discard;
+        if ( distance( vPos.xz, vAux.yz ) < ${M.RH.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
         vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
         float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
         diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca + ( a2 - .5 ) * .05 - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05;
         if ( uHielo > .001 && abs( vColor.a - uHoyo ) < .5 ) {
           vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
           float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, uHielo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
-          diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .42, .78, .98 ), vec3( .86, .97, 1. ), ruido( vPos.xz * 1.4 ) * .6 + grieta * .55 ), kEf * .9 );
+          diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .07, .3, .52 ), vec3( .24, .52, .7 ), ruido( vPos.xz * 1.4 ) * .6 + grieta * .6 ), kEf * .88 );
         }`))
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, ' + (tipo === 'pared' ? '.14' : '.05') + ', kEf );')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (tipo === 'pared' ? 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .22;' : 'if ( kEf > 0. ) { vec2 g = floor( vPos.xz * 9. ); totalEmissiveRadiance += vec3( .7, .95, 1. ) * step( .985, h2( g ) ) * pow( .5 + .5 * sin( uT * 2.4 + h2( g + 3. ) * 40. ), 12. ) * 3. * kEf; }'));
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, ' + (tipo === 'pared' ? '.24' : '.4') + ', kEf );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (tipo === 'pared' ? 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .12;' : 'if ( kEf > 0. ) { vec2 g = floor( vPos.xz * 9. ); totalEmissiveRadiance += vec3( .7, .95, 1. ) * step( .985, h2( g ) ) * pow( .5 + .5 * sin( uT * 2.4 + h2( g + 3. ) * 40. ), 12. ) * .45 * kEf; }'));
     if (tipo === 'piso') { s.vertexShader = s.vertexShader.replace('varying vec3 vPos;', 'varying vec3 vPos; attribute float ih; varying float vIh;').replace('vPos = position;', 'vPos = position; vIh = ih;'); s.fragmentShader = s.fragmentShader.replace('varying vec3 vPos;', 'varying vec3 vPos; varying float vIh;').replace('vColor.a - uHoyo', 'vIh - uHoyo'); }
   };
   m.customProgramCacheKey = () => 'cancha-' + tipo; return m;

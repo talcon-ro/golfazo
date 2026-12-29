@@ -58,6 +58,11 @@ export class Camara {
   acercar(k: number) { if (this.modo === 1) this.dist = clamp(this.dist * k, 2.8, 26); else this.zoom2 = clamp(this.zoom2 * k, .35, 1.8); }
   /** Se reacomoda detrás de la pelota mirando hacia donde sigue el camino */
   encarar(p: V3) { this.yawMeta = rumbo(this.m, p); }
+  /** Deja de acomodarse sola: mientras se apunta, la vista queda fija */
+  quieta() { this.yawMeta = null; }
+  get pitchActual() { return this.modo === 1 ? this.pitch : this.pitch2; }
+  /** Se asoma desde arriba al hoyo, para ver caer la pelota hasta el fondo */
+  picado = false; private pic = 0;
   golpe(f: number) { this.sacude = Math.max(this.sacude, f); }
 
   actualizar(dt: number, foco: V3, rapida: boolean) {
@@ -67,6 +72,7 @@ export class Camara {
     if (this.intro > 0) this.mix = this.vuelo ? 0 : suave(clamp((this.intro - .1) / 1.6, 0, 1)); else { const m = this.modo === 2 ? 1 : 0; this.mix = clamp(this.mix + Math.sign(m - this.mix) * dt * 2.2, 0, 1); if (Math.abs(this.mix - m) < dt * 2.2) this.mix = m; }
     const t = this.intro > 0 ? this.mix : suave(this.mix), aj = this.ajuste(this.yaw2, this.pitch2) * this.zoom2;
     let yaw = giro(this.yaw, this.yaw2, t), pitch = mezcla(this.pitch, this.pitch2, t), d = mezcla(this.dist, aj, t), x = mezcla(this.ob.x, this.centro.x, t), y = mezcla(this.ob.y + .45, this.centro.y, t), z = mezcla(this.ob.z, this.centro.z, t);
+    this.pic += ((this.picado ? 1 : 0) - this.pic) * Math.min(1, dt * 4.5); if (this.pic > .001) { const q = this.pic * (1 - t); pitch = mezcla(pitch, 1.3, q); d = mezcla(d, Math.min(d, this.c.aspect < .8 ? 7 : 5.4), q); y -= .45 * q; }
     if (this.vuelo && this.intro > 0) { const s = suave(clamp(1 - this.intro / this.dur, 0, 1)), g = Math.sin(s * Math.PI); x = mezcla(this.de.x, x, s); y = mezcla(this.de.y + .45, y, s) + g * 1.5; z = mezcla(this.de.z, z, s); yaw = giro(this.yawDe, yaw, s); pitch = mezcla(this.pitchDe, pitch, s) + g * .3; d = mezcla(this.distDe, d, s) + g * 12; }
     const cp = Math.cos(pitch), c = this.c.position.set(x - Math.cos(yaw) * cp * d, y + Math.sin(pitch) * d, z + Math.sin(yaw) * cp * d);
     if (this.sacude > .01) { const q = this.sacude * .12; c.x += (Math.random() - .5) * q; c.y += (Math.random() - .5) * q; this.sacude *= Math.exp(-dt * 9); }
