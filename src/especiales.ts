@@ -60,8 +60,8 @@ const rosquilla: DatosHoyo[] = [
     .lote(-6, -8.4, 5, 10, 0, 4, ['usina', 0, 0, 90, .9], ['cano', 1.6, 3.6, -90, 1, 1], ['barril', 1.6, -3.8, 0, 1])
     .mueve(-2.5, 5, 90).recto(8, -1.2).impulso(-6.6, 0, 0).bloques([-2, 1.4]).lote(-2, 8.2, 8, 7.4, -.6, 4, ['torre', 0, 0, 0, .9, 1]).adorno('vapor', -2, 8.2, 0, 5.4, 1.4).adorno('vapor', -1.4, 7.8, 0, 5.4, 1.1)
     .lote(-3, -5.6, 4, 4, 0, 4, ['tanque', 0, 0, 0, .95, 1])
-    .esquina(-1).recto(9).adorno('charco', -7, 1.2, 0, 0, .8, 0).caja(-5.4, 1, 1.84, .9, 1.1, 0, 'barriles').bumper([-5.4, -1.5]).bloques([-3.6, -1.2]).impulso(-7.3, 0)
-    .lote(-5, 6.6, 6, 6, 0, 4, ['tanque', 0, 0, 0, 1, 2], ['cano', -2.4, -2, 0, .9, 0]).hoyo(-1, .1).pon({ abiertos: [[9.6, 15, 12.6, 15], [13, 29, 18, 29]] }), 5)
+    .esquina(-1).recto(9).adorno('charco', -7, 1.2, 0, 0, .8, 0).caja(-5.4, 1.4, 1.84, .9, 1.1, 0, 'barriles').bumper([-5.4, -1.5]).bloques([-3.6, -1.2]).impulso(-7.3, 0)
+    .lote(-5, 6.6, 6, 6, 0, 4, ['tanque', 0, 0, 0, 1, 2], ['cano', -2.4, -2, 0, .9, 0]).hoyo(-1.4, .1).pon({ abiertos: [[9.6, 15, 12.6, 15], [13, 29, 18, 29]] }), 5)
 ];
 
 export const ESPECIALES: DatosCancha[] = [
