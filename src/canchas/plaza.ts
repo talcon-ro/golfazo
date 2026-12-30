@@ -1,4 +1,4 @@
-/* Plaza Prisma: un poco de todo, y se puede elegir camino */
+/* Plaza Surtida: un poco de todo, y se puede elegir camino */
 
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
@@ -11,7 +11,7 @@ import { hoyo as H } from './trazo';
    ------------------------------------------------------------------ */
 
 export const plaza: DatosHoyo[] = [
-  H('Arranque', 2, t =>
+  H('Dos caminos', 2, t =>
     t
       .losa(-2.2, 0, 8, 7, 0, [0, 1.8])
       .losa(-2.2, 7, 1.5, 12)
@@ -34,7 +34,7 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('Barranca', 3, t =>
+  H('Barranca abajo', 3, t =>
     t
       .losa(-2.2, 0, 6, 4.6, 2.6, [1.6])
       .cuesta(-2.2, 4.6, 1.6, 13, 2.6, 0)
@@ -60,7 +60,7 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('La compuerta', 4, t =>
+  H('Las compuertas', 4, t =>
     t
       .losa(-2.2, 0, 2.2, 12)
       .marco(-2.2, 12, 13, 21, [1.8, 14.6, 9.2, 14.6, 9.2, 16.8, 1.8, 16.8], 0, [0, 0, 3, 3])
@@ -91,7 +91,7 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('El circuito', 4, t =>
+  H('Sube y baja', 4, t =>
     t
       .losa(0, 0, 4.4, 7.6)
       .cuesta(0, 7.6, 4.4, 12, 0, 1)
@@ -170,7 +170,7 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('Gran plaza', 5, t =>
+  H('De todo un poco', 5, t =>
     t
       .losa(-2.2, 0, 2.2, 4.2)
       .losa(-7, 4.2, 7.6, 12.4, 0, [1.8, 1.8])

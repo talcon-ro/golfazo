@@ -32,8 +32,8 @@ const gNave = () =>
         ),
         color: '#d9dcec'
       },
-      { forma: new THREE.TorusGeometry(2.06, 0.1, 8, 40), color: '#8f6bff', giro: [Math.PI / 2, 0, 0] },
-      { forma: bola(0.36, 2), color: '#7dff6a', lugar: [0, 0.72, 0], escala: [1, 1.15, 1] },
+      { forma: new THREE.TorusGeometry(2.06, 0.1, 8, 40), color: '#8c7cd4', giro: [Math.PI / 2, 0, 0] },
+      { forma: bola(0.36, 2), color: '#a2e897', lugar: [0, 0.72, 0], escala: [1, 1.15, 1] },
       { forma: bola(0.09, 1), color: '#1c1626', lugar: [0.13, 0.78, 0.31], escala: [1, 1.5, 0.6] },
       { forma: bola(0.09, 1), color: '#1c1626', lugar: [-0.13, 0.78, 0.31], escala: [1, 1.5, 0.6] }
     ],
@@ -88,7 +88,7 @@ const armarBandera = () =>
         { forma: cilindro(0.05, 0.05, 2.2, 8), color: '#ffffff', lugar: [0, 1.1, 0] },
         {
           forma: new THREE.ConeGeometry(0.42, 1.1, 3).rotateZ(-Math.PI / 2).scale(1, 1, 0.16),
-          color: '#ff4242',
+          color: '#d77068',
           lugar: [0.56, 1.72, 0]
         }
       ],
@@ -184,7 +184,7 @@ export function ovni(s: Sorpresas): Sorpresa {
     );
     luces.forEach((luz, i) => {
       const apagada = (i + ((t * 7) | 0)) % 3;
-      luz.material.color.set(apagada ? '#4a3a86' : '#ffe04a').multiplyScalar(apagada ? 1 : 2);
+      luz.material.color.set(apagada ? '#4a3b84' : '#edd773').multiplyScalar(apagada ? 1 : 2);
     });
   };
 
@@ -234,7 +234,7 @@ export function ovni(s: Sorpresas): Sorpresa {
       if (prendido && Math.random() < dt * 14) {
         s.chispas.emitir(1, {
           p: { x: base.x + entre(-1, 1) * escala, y: base.y + 0.3, z: base.z + entre(-1, 1) * escala },
-          colores: ['#9dff8a', '#ffffff'],
+          colores: ['#abed9e', '#ffffff'],
           velocidad: 0.1,
           sube: 3.6 * escala,
           vida: 1.3,

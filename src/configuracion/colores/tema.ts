@@ -25,10 +25,10 @@ export interface Tema {
   oscuro?: boolean;
   /** dibujito: luz plana y contorno de este color en todo lo que se ve */
   tinta?: string;
+  /** abajo de la cancha hay un pueblo, con calles, casas y cerros en el horizonte (Barrio Rosquilla). Va con tinta */
+  pueblo?: boolean;
   /** mundo de vidrio, agua y cielo (Bahía Burbuja): cambia los materiales, el cielo, el mar y los mecanismos */
   aero?: boolean;
-  /** colores, brillos y texturas a pleno: así es el fondo del menú. Jugando va todo más tranquilo, para no cansar la vista */
-  pleno?: boolean;
   /** adornos que aparecen al azar sobre las torres del fondo */
   fondo?: string[];
   interfaz: { barra: string; barra2: string; acento: string; borde: string };

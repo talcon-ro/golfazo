@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
-import { SENAL_DIBUJO } from '../materiales/niebla';
+import { nieblaSinSenal, SENAL_PUEBLO } from '../materiales/niebla';
 import { PANTALLA_ENTERA } from './pantalla';
 
 /* ------------------------------------------------------------------
@@ -23,7 +23,7 @@ const PUNTOS = Array.from({ length: VECINOS }, (_, i) => {
     que en lo opaco no se usa. Así va la pelota: como en la tele, la línea le da toda la vuelta */
 export const MARCA_DE_LINEA = 0.5;
 const PIXELES = `
-  varying vec2 v; uniform sampler2D tDiffuse, tProf; uniform mat4 inv, mundo; uniform vec2 cor, niebla; uniform vec3 tinta; uniform float grosor;
+  varying vec2 v; uniform sampler2D tDiffuse, tProf; uniform mat4 inv, mundo; uniform vec2 cor, niebla; uniform vec3 tinta; uniform float grosor, pueblo;
   vec3 en( vec2 u ){ float d = texture2D( tProf, u ).x; vec4 p = inv * vec4( vec3( u, d ) * 2. - 1., 1. ); return p.xyz / p.w; }
   float marca( vec2 u ){ return clamp( ( 1. - texture2D( tDiffuse, u ).a ) / MARCA, 0., 1. ); }
   void main(){
@@ -41,11 +41,11 @@ const PIXELES = `
     ).join('\n        ')}
     float a = smoothstep( ${(VECINOS * 0.06).toFixed(1)}, ${(VECINOS * 0.36).toFixed(1)}, s ), b = smoothstep( ${(VECINOS * 0.12).toFixed(1)}, ${(VECINOS * 0.5).toFixed(1)}, k ) * ( 1. - a );
     if ( a + b > 0. ) {   // la línea se va con la niebla, igual que las torres
-      vec4 pv = inv * vec4( vec3( v, cerca ) * 2. - 1., 1. ); pv /= pv.w; float y = ( mundo * pv ).y, f = 1. - smoothstep( -21., -.8, y ); f = 1. - ( 1. - f ) * ( 1. - f * .35 );
-      float lj = - pv.z, ve = 1. - max( f, smoothstep( niebla.x, niebla.y, lj ) * .92 );
-      a *= ve * mix( 1., .5, smoothstep( 14., 46., lj ) ); b *= ve * .75 * ( 1. - smoothstep( 9., 26., lj ) );
+      vec4 pv = inv * vec4( vec3( v, cerca ) * 2. - 1., 1. ); pv /= pv.w; float y = ( mundo * pv ).y, f = 1. - smoothstep( -21., -.8, y ); f = pueblo > .5 ? 0. : 1. - ( 1. - f ) * ( 1. - f * .35 );
+      float lj = - pv.z, ve = 1. - max( f, smoothstep( niebla.x, niebla.y, lj ) * ( pueblo > .5 ? .5 : .92 ) );
+      a *= ve * mix( 1., .5, smoothstep( 14., 46., lj ) ); b *= ve * mix( 1., .55, smoothstep( 12., 60., lj ) );
       // como en los dibujos: negro en lo que está cerca, y en el fondo una línea del mismo color, más oscura
-      c.rgb = mix( c.rgb, c.rgb * vec3( .7, .66, .78 ), b );
+      c.rgb = mix( c.rgb, c.rgb * vec3( .3, .26, .3 ), b );
       c.rgb = mix( c.rgb, mix( tinta, c.rgb * vec3( .34, .28, .42 ), smoothstep( 8., 30., lj ) * .85 ), a );
     }
     gl_FragColor = vec4( c.rgb, 1. );
@@ -62,7 +62,9 @@ export class Tinta extends Pass {
     cor: { value: new THREE.Vector2() },
     tinta: { value: new THREE.Color('#1a1226') },
     niebla: { value: new THREE.Vector2(60, 200) },
-    grosor: { value: 1.6 }
+    grosor: { value: 1.6 },
+    /** 1: hay suelo, y las torres no se pierden hacia abajo */
+    pueblo: { value: 0 }
   };
 
   constructor(
@@ -106,8 +108,8 @@ export class Tinta extends Pass {
     datos.inv.value.copy(camara.projectionMatrixInverse);
     datos.mundo.value.copy(camara.matrixWorld);
     datos.cor.value.set(1 / entra.width, 1 / entra.height);
-    // la niebla puede traer la señal del dibujito sumada
-    datos.niebla.value.set(near > 900 ? near - SENAL_DIBUJO : near, far);
+    datos.niebla.value.set(nieblaSinSenal(near), far);
+    datos.pueblo.value = near > SENAL_PUEBLO - 100 ? 1 : 0;
     datos.grosor.value = Math.max(1.05, Math.min(entra.width, entra.height * 1.3) * 0.0027);
     renderer.setRenderTarget(this.renderToScreen ? null : sale);
     this.pantalla.render(renderer);

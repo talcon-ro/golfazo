@@ -118,7 +118,11 @@ export class Sucesos {
   private puede(s: Suceso): boolean {
     const { cielo, sorpresas } = this.mandos.escena;
     if (!DEL_CIELO.has(s)) {
-      return !sorpresas.activa(s as IdFenomeno);
+      return esDePoder(s) || (!sorpresas.activa(s as IdFenomeno) && sorpresas.vaConElEstilo(s));
+    }
+
+    if (s !== 'noche' && s !== 'tarde' && !sorpresas.vaConElEstilo(s)) {
+      return false;
     }
 
     const hayLugar = this.clima <= 0 || (DE_NOCHE.has(s) && cielo.climaActual === 'noche');

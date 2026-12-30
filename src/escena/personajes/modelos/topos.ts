@@ -18,7 +18,7 @@ export const TOPOS = {
   topoDet: () =>
     fundir(
       [
-        { forma: esfera(0.068, 12, 9), color: '#ff7d9c', lugar: [0, 0.545, 0.375], escala: [1.1, 0.85, 0.9] },
+        { forma: esfera(0.068, 12, 9), color: '#ee8ba0', lugar: [0, 0.545, 0.375], escala: [1.1, 0.85, 0.9] },
         { forma: esfera(0.02, 6, 5), color: '#ffd5df', lugar: [0.022, 0.568, 0.425] },
         ...aLosLados(s => [
           {
@@ -57,11 +57,11 @@ export const TOPOS = {
       [
         {
           forma: new THREE.SphereGeometry(0.245, 20, 9, 0, TAU, 0, Math.PI / 2),
-          color: '#ffc21f',
+          color: '#e8bc5d',
           escala: [1, 0.85, 1.05]
         },
-        { forma: cilindro(0.31, 0.315, 0.03, 22), color: '#ffb000', lugar: [0, 0.01, 0.03] },
-        { forma: redondeada(0.07, 0.035, 0.42, 0.015, 1), color: '#ffd95a', lugar: [0, 0.2, 0] },
+        { forma: cilindro(0.31, 0.315, 0.03, 22), color: '#e5ad54', lugar: [0, 0.01, 0.03] },
+        { forma: redondeada(0.07, 0.035, 0.42, 0.015, 1), color: '#efd06f', lugar: [0, 0.2, 0] },
         {
           forma: cilindro(0.055, 0.062, 0.06, 12),
           color: '#d8dbe6',

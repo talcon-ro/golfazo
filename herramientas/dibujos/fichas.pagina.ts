@@ -1,5 +1,6 @@
 /* Dibuja las fichas de la paleta del creador, todas en una sola imagen (la arma fichas.ts) */
 
+import { NIVELES } from '../../src/configuracion/niveles';
 import * as THREE from 'three';
 import { TEMAS } from '../../src/configuracion/colores/canchas';
 import type { Tema } from '../../src/configuracion/colores/tema';
@@ -23,7 +24,7 @@ const CLIMA = { hora: 'dia', torres: 0, gente: 1, bicho: false, musica: 0, suces
 
 await document.fonts.load('40px Bungee');
 const escena = new Escena(document.querySelector('canvas')!);
-escena.imagen.ponerCalidad('alta');
+escena.ponerDetalle(NIVELES.alto);
 /** Corta la torre de abajo de la pieza: en la ficha no hace falta */
 const corte = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 

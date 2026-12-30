@@ -7,7 +7,7 @@ import type { Cuadro } from './tipos';
 import type { Tropa } from './tropa';
 
 const { sin, cos, max, min, PI } = Math;
-const PLUMAS = ['#3fcf5a', '#ff5a5a', '#3f9dff', '#ffcf2f', '#ff7ac0', '#23c9b4'];
+const PLUMAS = ['#6dbb74', '#df7973', '#5f9ee5', '#eac865', '#e084b2', '#2fbdaa'];
 
 interface Lorito {
   /** en qué esquina del pilar se para */

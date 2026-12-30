@@ -44,16 +44,16 @@ export const deFelpa = (colorFelpa: string, colorCostura: string, colorSello?: s
   const sello = colorSello && tinta(colorSello);
   const enSello = (x: number, y: number, z: number) => {
     const r = Math.hypot(x, y);
-    return z > 0.9 && ((r < 0.26 && r > 0.17) || r < 0.09);
+    return Math.abs(z) > 0.9 && ((r < 0.26 && r > 0.18) || r < 0.1);
   };
 
-  return (x, y, z) => {
+  return (x, y, z, liso) => {
     if (sello && enSello(x, y, z)) {
       return [sello[0], sello[1], sello[2], 1];
     }
 
     const k = paso(0.045, 0.075, costuraMasCercana(x, y, z).lejos);
-    const pelo = 0.93 + 0.1 * grano(x, y, z, 46);
+    const pelo = liso ? 1 : 0.95 + 0.07 * grano(x, y, z, 46);
     return mezclar(costura, aclarar(felpa, pelo), k, 0.4 + 0.5 * k + 0.1 * pelo);
   };
 };

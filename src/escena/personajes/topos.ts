@@ -8,7 +8,7 @@ import type { Animo, Cuadro } from './tipos';
 import type { Tropa } from './tropa';
 
 const { sin, min } = Math;
-const COLORES = ['#7a5aa8', '#8a6a5a', '#5f6b9a'];
+const COLORES = ['#7a5ba6', '#8a6a5a', '#5f6b9a'];
 /** Cuánto asoma cuando espía */
 const A_MEDIAS = 0.42;
 

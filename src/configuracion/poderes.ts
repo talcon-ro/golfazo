@@ -40,12 +40,12 @@ export interface Poder {
   /** sirve jugando solo */ solo?: boolean;
 }
 export const CLASES: Record<Clase, { nombre: string; color: string; desc: string }> = {
-  personal: { nombre: 'Personales', color: '#2fb457', desc: 'Te ayudan solo a vos.' },
-  dirigido: { nombre: 'Dirigidos', color: '#e5405e', desc: 'Apuntan a un rival que elegís.' },
-  grupal: { nombre: 'Grupales', color: '#e89a07', desc: 'Complican a todos los rivales.' },
+  personal: { nombre: 'Personales', color: '#4a9c66', desc: 'Te ayudan solo a vos.' },
+  dirigido: { nombre: 'Dirigidos', color: '#c2566a', desc: 'Apuntan a un rival que elegís.' },
+  grupal: { nombre: 'Grupales', color: '#cd953a', desc: 'Complican a todos los rivales.' },
   entorno: {
     nombre: 'De entorno',
-    color: '#4b62ee',
+    color: '#5a6cc0',
     desc: 'Cambian la cancha para todos. Con los grupales y Steal Power Up, también se usan después de embocar.'
   }
 };

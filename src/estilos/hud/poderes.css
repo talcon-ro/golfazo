@@ -85,7 +85,7 @@
   box-shadow: none;
   color: #fff;
   font:
-    400 0.92rem/1 Bungee,
+    var(--grosor) 0.92rem/1 var(--titulos),
     Rubik;
   padding: 0;
   opacity: 0.85;
@@ -243,7 +243,7 @@
   box-shadow: inset 0 5px 0 #ffffff59;
   padding: 12px 14px 5px;
   font:
-    400 1.08rem/1.1 Bungee,
+    var(--grosor) 1.08rem/1.1 var(--titulos),
     Rubik,
     sans-serif;
 }
@@ -274,7 +274,7 @@
 }
 .globo.no small {
   background: #ffe1e6;
-  color: #96112a;
+  color: #7f3340;
   animation: none;
 }
 .globo kbd {
@@ -397,6 +397,6 @@
 
 @keyframes llama {
   50% {
-    background: #ffe08a;
+    background: #ecd9a0;
   }
 }

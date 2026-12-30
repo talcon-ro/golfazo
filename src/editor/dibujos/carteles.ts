@@ -18,7 +18,7 @@ export function dibujarAvisos(ed: Editor) {
     }
 
     const salto = Math.sin(ed.latido * 5) * 3;
-    dibujarRedondel(c, [lugar.x, lugar.y - 14 + salto, 13], mal ? MAL : '#ffa51f', '#fff');
+    dibujarRedondel(c, [lugar.x, lugar.y - 14 + salto, 13], mal ? MAL : '#e5a353', '#fff');
     c.fillStyle = '#fff';
     c.font = '900 17px Rubik';
     c.textAlign = 'center';
@@ -82,7 +82,7 @@ export function dibujarViento(ed: Editor, p: Pieza) {
   c.translate(lugar.x, lugar.y);
   dibujarRedondel(c, [0, 0, 25], ed.seleccion.has(p.i) ? ELEGIDO : BLANCO, TINTA);
   c.rotate(haciaDonde);
-  c.strokeStyle = '#2aa9d8';
+  c.strokeStyle = '#36a9d5';
   c.lineWidth = 4;
   c.lineCap = 'round';
   for (const costado of [-8, 0, 8]) {

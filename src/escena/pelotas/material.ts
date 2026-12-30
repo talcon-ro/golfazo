@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { PELOTA } from '../../configuracion/graficos';
 import { MARCA_DE_LINEA } from '../imagen/tinta';
+import { UNIFORMES } from '../materiales/uniformes';
 import { DEPORTES } from './deportes';
 import { normalesDeDibujito, normalesDeJuguete } from './hoyuelos';
 import { texturaDeEsfera } from './textura';
@@ -11,42 +12,41 @@ interface Texturas {
   color: THREE.DataTexture;
   altura: THREE.DataTexture | null;
 }
-const hechas = new Map<number, Texturas>();
-/** Se dibujan la primera vez que hacen falta */
-function texturasDe(deporte: number): Texturas | null {
+const hechas = new Map<string, Texturas>();
+/** Se dibujan la primera vez que hacen falta. lisa: para las canchas de dibujito */
+function texturasDe(deporte: number, lisa: boolean): Texturas | null {
   const { dibujo, relieve } = DEPORTES[deporte];
   if (!dibujo) {
     return null;
   }
 
-  let texturas = hechas.get(deporte);
+  const clave = `${deporte}/${lisa}`;
+  let texturas = hechas.get(clave);
   if (!texturas) {
     const alturaEn = (x: number, y: number, z: number) => {
       const altura = dibujo(x, y, z)[3] * 255;
       return [altura, altura, altura];
     };
     texturas = {
-      color: texturaDeEsfera(dibujo, { color: true }),
-      altura: relieve ? texturaDeEsfera(alturaEn) : null
+      color: texturaDeEsfera((x, y, z) => dibujo(x, y, z, lisa), { color: true }),
+      altura: relieve && !lisa ? texturaDeEsfera(alturaEn) : null
     };
-    hechas.set(deporte, texturas);
+    hechas.set(clave, texturas);
   }
 
   return texturas;
 }
 
-/** Pinta el borde de la pelota, visto desde la cámara, con el color de quien la usa */
-function pintarBorde(material: THREE.MeshPhysicalMaterial, color: THREE.Color) {
-  material.onBeforeCompile = shader => {
-    shader.uniforms.cBorde = { value: color.clone().multiplyScalar(1.25) };
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 cBorde;')
-      .replace(
-        '#include <opaque_fragment>',
-        'float bor = smoothstep( .5, .86, 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ) ); outgoingLight = mix( outgoingLight, cBorde, bor * .92 );\n#include <opaque_fragment>'
-      );
-  };
-  material.customProgramCacheKey = () => 'deporte';
+/** En los estilos menos cuquis las canchas pierden un poco de color, pero cada pelota tiene que seguir siendo la de alguien */
+function conservarElColor(shader: THREE.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.uViveza = UNIFORMES.uViveza;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uViveza;')
+    .replace(
+      '#include <opaque_fragment>',
+      `#include <opaque_fragment>
+      gl_FragColor.rgb = max( mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, uViveza ), 0. );`
+    );
 }
 
 interface Estilo {
@@ -57,7 +57,7 @@ interface Estilo {
 }
 export function matDePelota(color: THREE.Color, { piel, dibujito }: Estilo = {}): THREE.MeshPhysicalMaterial {
   if (piel !== undefined) {
-    return matDeporte(piel, color);
+    return dibujito ? matDeporteDibujado(piel, color) : matDeporte(piel, color);
   }
 
   return dibujito ? matDibujito(color) : matGolf(color);
@@ -86,6 +86,7 @@ function matDibujito(color: THREE.Color): THREE.MeshPhysicalMaterial {
     roughness: 1
   });
   material.onBeforeCompile = shader => {
+    conservarElColor(shader);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${RAYITAS}`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${PLANA}`);
@@ -111,6 +112,7 @@ function matGolf(color: THREE.Color): THREE.MeshPhysicalMaterial {
     emissiveIntensity: PELOTA.luz
   });
   material.onBeforeCompile = shader => {
+    conservarElColor(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `${VOLUMEN}\n#include <opaque_fragment>`
@@ -120,33 +122,63 @@ function matGolf(color: THREE.Color): THREE.MeshPhysicalMaterial {
   return material;
 }
 
+/** El reflejo del cielo en el borde de una pelota negra */
+const REFLEJO_EN_EL_BORDE = `
+  outgoingLight += vec3( .3, .34, .42 ) * smoothstep( .45, 1., alBorde ) * smoothstep( -.7, .5, arriba );`;
+
 function matDeporte(cual: number, color: THREE.Color): THREE.MeshPhysicalMaterial {
-  const deporte = DEPORTES[cual];
-  const texturas = texturasDe(cual);
+  const { tenida, aspereza, laca, hoyuelos, relieve, perla, negra } = DEPORTES[cual];
+  const texturas = texturasDe(cual, false);
   const material = new THREE.MeshPhysicalMaterial({
-    color: deporte.tenida ? color : '#ffffff',
+    color: tenida ? color : '#ffffff',
     map: texturas?.color ?? null,
-    roughness: Math.max(deporte.aspereza, PELOTA.aspereza),
-    clearcoat: deporte.laca * PELOTA.laca,
+    roughness: negra ? aspereza : Math.max(aspereza, PELOTA.aspereza),
+    clearcoat: Math.min(1, laca * PELOTA.laca),
     clearcoatRoughness: 0.18,
-    emissive: deporte.soloBorde ? '#000000' : color,
+    // la luz propia sale del dibujo: si no, todas se tiñen de un mismo color
+    emissive: tenida ? color : '#ffffff',
+    emissiveMap: texturas?.color ?? null,
     emissiveIntensity: PELOTA.luz
   });
-  if (deporte.hoyuelos) {
+  if (hoyuelos) {
     material.normalMap = normalesDeJuguete();
   }
 
   if (texturas?.altura) {
     material.bumpMap = texturas.altura;
-    material.bumpScale = deporte.relieve!;
+    material.bumpScale = relieve!;
   }
 
-  if (deporte.perla) {
-    material.iridescence = 1;
-    material.iridescenceIOR = 1.7;
-    material.metalness = 0.25;
+  if (perla) {
+    material.iridescence = 0.6;
+    material.iridescenceIOR = 1.5;
   }
 
-  pintarBorde(material, color);
+  material.onBeforeCompile = shader => {
+    conservarElColor(shader);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `${VOLUMEN}${negra ? REFLEJO_EN_EL_BORDE : ''}\n#include <opaque_fragment>`
+    );
+  };
+  material.customProgramCacheKey = () => (negra ? 'deporte negra' : 'deporte');
+  return material;
+}
+
+/** La misma pelota como la pintarían en un dibujito: colores planos y la línea fina de afuera */
+function matDeporteDibujado(cual: number, color: THREE.Color): THREE.MeshPhysicalMaterial {
+  const material = new THREE.MeshPhysicalMaterial({
+    color: DEPORTES[cual].tenida ? color : '#ffffff',
+    map: texturasDe(cual, true)?.color ?? null,
+    roughness: 1
+  });
+  material.onBeforeCompile = shader => {
+    conservarElColor(shader);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `#include <opaque_fragment>\n${PLANA}`
+    );
+  };
+  material.customProgramCacheKey = () => 'deporte de dibujito';
   return material;
 }

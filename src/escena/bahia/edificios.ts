@@ -10,7 +10,7 @@ const { sin, cos, max, pow, PI } = Math;
 const VIDRIO = '#8fdcf8';
 const VIDRIO_OSCURO = '#5cc3f0';
 const BLANCO = '#ffffff';
-const PASTO = '#7ddf2c';
+const PASTO = '#8ace60';
 
 const enSerie = (cuantos: number, armar: (i: number) => Pieza | Pieza[]): Pieza[] =>
   Array.from({ length: cuantos }, (_, i) => armar(i)).flat();
@@ -59,7 +59,7 @@ const discos = (): Pieza[] => [
         const angulo = k * 1.7 + i;
         return {
           forma: esfera(0.34, 12),
-          color: k % 2 ? '#5fd21c' : '#9fea3a',
+          color: k % 2 ? '#75c057' : '#a3da67',
           lugar: [x + cos(angulo) * radio * 0.72, y + 0.6, z + sin(angulo) * radio * 0.72]
         };
       })

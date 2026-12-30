@@ -168,7 +168,7 @@
 }
 #anuncio div {
   display: inline-block;
-  font: 400 clamp(2rem, 6.5vw, 4.4rem)/1 Bungee;
+  font: var(--grosor) clamp(2rem, 6.5vw, 4.4rem)/1 var(--titulos);
   color: var(--k, #fff);
   text-shadow:
     -3px -3px 0 var(--barra2),

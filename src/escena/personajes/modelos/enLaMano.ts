@@ -58,7 +58,7 @@ export const EN_LA_MANO = {
             lugar: trio(s * 0.066, 0, 0.15),
             giro: trio(Math.PI / 2, 0, 0)
           },
-          { forma: aro(0.062, 0.012, TAU, 14, 5), color: '#ffc21f', lugar: trio(s * 0.066, 0, 0.145) }
+          { forma: aro(0.062, 0.012, TAU, 14, 5), color: '#e8bc5d', lugar: trio(s * 0.066, 0, 0.145) }
         ]),
         { forma: caja(0.07, 0.04, 0.08), color: '#3a3252', lugar: [0, 0, 0.04] }
       ],
@@ -80,7 +80,7 @@ export const EN_LA_MANO = {
           lugar: [0, 0, 0.39],
           giro: [Math.PI / 2, 0, 0]
         },
-        { forma: aro(0.13, 0.016, TAU, 18, 5), color: '#ffd23f', lugar: [0, 0, 0.49] },
+        { forma: aro(0.13, 0.016, TAU, 18, 5), color: '#ecca68', lugar: [0, 0, 0.49] },
         { forma: new THREE.CircleGeometry(0.12, 16), color: '#6a3a10', lugar: [0, 0, 0.44] }
       ],
       true

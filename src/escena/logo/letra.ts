@@ -13,7 +13,7 @@ const ESCONDIDA = -3.4;
 const AFUERA = -4.5;
 /** GOLF en blanco y AZO en dorado */
 const PISO_GOLF = '#eceaf6';
-const PISO_AZO = '#ffae0a';
+const PISO_AZO = '#e5ab54';
 
 /** Lo que le pasa a todo el nombre a la vez */
 export interface Animo {

@@ -33,14 +33,15 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 
 ### Canchas
 
-| Qué                                        | Dónde                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| Los hoyos de una cancha                    | `src/canchas/`: un archivo por cancha, por ejemplo `src/canchas/plaza.ts` |
-| El nombre, la frase y el orden en el menú  | `src/canchas/indice.ts`                                                   |
-| Los colores mientras se juega              | `src/configuracion/colores/canchas.ts`                                    |
-| Los colores cuando se ve de fondo del menú | `src/configuracion/colores/menu.ts`                                       |
-| La foto de la tarjeta                      | `public/canchas/`: se llama igual que el `id` de la cancha                |
-| Qué significa cada número de un hoyo       | `src/canchas/tipos.ts`                                                    |
+| Qué                                       | Dónde                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| Los hoyos de una cancha                   | `src/canchas/`: un archivo por cancha, por ejemplo `src/canchas/plaza.ts` |
+| El nombre, la frase y el orden en el menú | `src/canchas/indice.ts`                                                   |
+| Los colores mientras se juega             | `src/configuracion/colores/canchas.ts`                                    |
+| El nivel de gráficos: qué lleva cada uno  | `src/configuracion/niveles.ts`                                            |
+| Los estilos: normal, menos y nada cuqui   | `src/configuracion/estilos.ts` y `src/estilos/menosCuqui.css`             |
+| La foto de la tarjeta                     | `public/canchas/`: se llama igual que el `id` de la cancha                |
+| Qué significa cada número de un hoyo      | `src/canchas/tipos.ts`                                                    |
 
 ### Textos
 
@@ -67,7 +68,9 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | El nombre en 3D                                                                              | `src/escena/logo/`                       |
 | Las pelotas de otros deportes                                                                | `src/escena/pelotas/deportes.ts`         |
 | Los personajes del fondo                                                                     | `src/escena/personajes/`                 |
+| Los vecinos animales de Barrio Rosquilla                                                     | `src/escena/personajes/vecinos.ts`       |
 | Casas, árboles, muebles y demás adornos                                                      | `src/escena/adornos/`                    |
+| El pueblo que se ve abajo de Barrio Rosquilla, y su horizonte                                | `src/escena/barrio/`                     |
 | Globos, ovni, avioneta y las otras sorpresas                                                 | `src/escena/sorpresas/`                  |
 | El podio                                                                                     | `src/escena/podio/`                      |
 

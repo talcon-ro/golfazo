@@ -1,17 +1,13 @@
-/* Lo que suman los gráficos máximos */
-
+/* Efectos que salen de saber a qué distancia está cada cosa ya dibujada: sombra suave donde se tocan, pisos lustrados que
+   reflejan lo que tienen encima, y el fondo lejano apenas fuera de foco. Cada uno se prende por separado.
+   La sombra y el reflejo se calculan a media resolución, se suavizan para que no quede grano, y recién ahí se pegan */
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
+import { RETOQUES } from '../../configuracion/graficos';
+import type { Detalle } from '../../configuracion/niveles';
 import { uBrillo } from '../materiales/brillo';
 import { PANTALLA_ENTERA } from './pantalla';
 
-/* ------------------------------------------------------------------
-   Gráficos máximos. Con la profundidad de lo ya dibujado suma tres cosas:
-   sombra suave donde las cosas se tocan, pisos lustrados que reflejan lo
-   que tienen encima, y el fondo lejano apenas fuera de foco.
-   La sombra y el reflejo se calculan a media resolución, se suavizan para
-   que no quede grano, y recién ahí se pegan.
-   ------------------------------------------------------------------ */
 /** en: el punto de la escena que se ve en un píxel. normalEn: hacia dónde mira la superficie ahí */
 const POSICION = `
   uniform sampler2D tProf; uniform mat4 inv, pro; uniform vec2 cor;
@@ -68,23 +64,23 @@ const SUAVIZAR_REFLEJO = `varying vec2 v; uniform sampler2D tEsp; uniform vec2 e
   void main(){ vec4 s = vec4( 0. ); float t = 0.; for ( int i = -4; i <= 4; i ++ ) { vec4 q = texture2D( tEsp, v + eje * float( i ) ); float w = q.a < 0. ? 0. : exp( - float( i * i ) * .16 ); s += q * w; t += w; } gl_FragColor = t > .01 ? s / t : vec4( 0., 0., 0., -1. ); }`;
 
 /** Pega la sombra y el reflejo sobre el cuadro, y saca de foco lo lejano */
-const JUNTAR = `varying vec2 v; uniform sampler2D tDiffuse, tSom, tEsp; uniform mat4 mundo; uniform vec3 arriba; uniform vec2 foco, medio; ${POSICION}
+const JUNTAR = `varying vec2 v; uniform sampler2D tDiffuse, tSom, tEsp; uniform mat4 mundo; uniform float contacto; uniform bool reflejos; uniform vec3 arriba; uniform vec2 foco, medio; ${POSICION}
   void main(){
     vec4 c = texture2D( tDiffuse, v ); float d0 = texture2D( tProf, v ).x; gl_FragColor = c; if ( d0 >= 1. ) return;
     vec3 p = en( v, d0 ); float lejos = - p.z;
     // la sombra viene a media resolución: de los cuatro vecinos se queda con los que están a la misma distancia
-    float s = 0., t = 1e-4; for ( int i = 0; i < 4; i ++ ) { vec2 q = texture2D( tSom, v + ( vec2( i & 1, i >> 1 ) - .5 ) * medio ).xy; float w = exp( - abs( q.y - lejos ) * 6. / ( .3 + lejos * .05 ) ) + 1e-3; s += q.x * w; t += w; } s /= t;
+    float s = 1.; if ( contacto > 0. ) { s = 0.; float t = 1e-4; for ( int i = 0; i < 4; i ++ ) { vec2 q = texture2D( tSom, v + ( vec2( i & 1, i >> 1 ) - .5 ) * medio ).xy; float w = exp( - abs( q.y - lejos ) * 6. / ( .3 + lejos * .05 ) ) + 1e-3; s += q.x * w; t += w; } s /= t; }
     float niebla = 1. - smoothstep( -16., -1., ( mundo * vec4( p, 1. ) ).y ), le = smoothstep( foco.x, foco.y, lejos );
     // fondo fuera de foco: solo junta con lo que también está lejos, para que nada cercano se derrame
     if ( le > .02 ) { vec3 m = c.rgb; float k = 1.; for ( int i = 0; i < 12; i ++ ) { float f = float( i ), r = sqrt( ( f + .5 ) / 12. ), a = f * 2.399963; vec2 u = v + vec2( cos( a ), sin( a ) ) * r * le * 3.4 * cor * max( 1., .0011 / cor.y ); float w = step( lejos * .7, - en( u ).z ); m += min( texture2D( tDiffuse, u ).rgb, vec3( 3. ) ) * w; k += w; } c.rgb = m / k; }
     s = mix( s, 1., max( niebla, le * .8 ) ); vec3 al = clamp( c.rgb * 1.1, 0., .85 );   // lo claro devuelve luz: ahí la sombra toma el color de la superficie y no ensucia
-    vec3 A = 2.0404 * al - .3324, B = -4.7951 * al + .6417, C = 2.7552 * al + .6903; c.rgb *= mix( vec3( 1. ), max( vec3( s ), ( ( s * A + B ) * s + C ) * s ), .92 );
+    vec3 A = 2.0404 * al - .3324, B = -4.7951 * al + .6417, C = 2.7552 * al + .6903; c.rgb *= mix( vec3( 1. ), max( vec3( s ), ( ( s * A + B ) * s + C ) * s ), contacto );
     // piso lustrado: el reflejo ya viene suavizado, y solo se pega donde de verdad hay piso
-    if ( lejos < 34. ) { float m = smoothstep( .94, .985, dot( normalEn( v, p ), arriba ) ); vec4 e = texture2D( tEsp, v ); if ( e.a > 0. ) c.rgb = mix( c.rgb, c.rgb * ( 1. - e.a ) + e.rgb, m ); }
+    if ( reflejos && lejos < 34. ) { float m = smoothstep( .94, .985, dot( normalEn( v, p ), arriba ) ); vec4 e = texture2D( tEsp, v ); if ( e.a > 0. ) c.rgb = mix( c.rgb, c.rgb * ( 1. - e.a ) + e.rgb, m ); }
     gl_FragColor = c;
   }`;
 
-export class Maximo extends Pass {
+export class Profundidad extends Pass {
   /* a media resolución: uno se pinta mirando al otro */
   private sombraA = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   private sombraB = this.sombraA.clone();
@@ -106,6 +102,9 @@ export class Maximo extends Pass {
     /** hacia dónde borronea */
     eje: { value: new THREE.Vector2() },
     foco: { value: new THREE.Vector2(60, 160) },
+    /** cuánto se nota la sombra, y si hay reflejos */
+    contacto: { value: 0 },
+    reflejos: { value: false },
     uBrillo
   };
   private sombra = this.material(SOMBRA);
@@ -114,6 +113,7 @@ export class Maximo extends Pass {
   private suavizarReflejo = this.material(SUAVIZAR_REFLEJO);
   private juntar = this.material(JUNTAR);
   private pantalla = new FullScreenQuad(this.sombra);
+  private desenfoca = false;
 
   constructor(private camara: THREE.PerspectiveCamera) {
     super();
@@ -145,14 +145,26 @@ export class Maximo extends Pass {
     this.datos.medio.value.set(1 / medioAncho, 1 / medioAlto);
   }
 
+  /** null: nada */
+  prender(detalle: Detalle | null) {
+    const { contacto = false, reflejos = false, desenfoque = false } = detalle ?? {};
+    this.datos.contacto.value = contacto ? RETOQUES.contacto : 0;
+    this.datos.reflejos.value = reflejos;
+    this.desenfoca = desenfoque;
+    this.enabled = contacto || reflejos || desenfoque;
+  }
+
   /** Desde qué distancia el fondo se va de foco */
   enfocar(cerca: number, lejos: number) {
-    this.datos.foco.value.set(cerca, lejos);
+    if (this.desenfoca) {
+      this.datos.foco.value.set(cerca, lejos);
+    } else {
+      this.datos.foco.value.set(900, 2000);
+    }
   }
 
   render(renderer: THREE.WebGLRenderer, sale: THREE.WebGLRenderTarget, entra: THREE.WebGLRenderTarget) {
     const { datos, camara } = this;
-    const { x: pasoX, y: pasoY } = datos.medio.value;
     const pintar = (material: THREE.ShaderMaterial, destino: THREE.WebGLRenderTarget | null) => {
       this.pantalla.material = material;
       renderer.setRenderTarget(destino);
@@ -166,28 +178,39 @@ export class Maximo extends Pass {
     datos.mundo.value.copy(camara.matrixWorld);
     datos.arriba.value.set(0, 1, 0).transformDirection(camara.matrixWorldInverse);
 
-    // la sombra, y después se suaviza a lo ancho y a lo alto
-    pintar(this.sombra, this.sombraA);
-    datos.tSom.value = this.sombraA.texture;
-    datos.eje.value.set(pasoX, 0);
-    pintar(this.suavizarSombra, this.sombraB);
-    datos.tSom.value = this.sombraB.texture;
-    datos.eje.value.set(0, pasoY);
-    pintar(this.suavizarSombra, this.sombraA);
-    datos.tSom.value = this.sombraA.texture;
+    if (datos.contacto.value) {
+      this.pintarSuave(pintar, datos.tSom, [this.sombra, this.suavizarSombra], [this.sombraA, this.sombraB]);
+    }
 
-    // el reflejo, igual
-    pintar(this.reflejo, this.reflejoA);
-    datos.tEsp.value = this.reflejoA.texture;
-    datos.eje.value.set(pasoX, 0);
-    pintar(this.suavizarReflejo, this.reflejoB);
-    datos.tEsp.value = this.reflejoB.texture;
-    datos.eje.value.set(0, pasoY);
-    pintar(this.suavizarReflejo, this.reflejoA);
-    datos.tEsp.value = this.reflejoA.texture;
+    if (datos.reflejos.value) {
+      this.pintarSuave(
+        pintar,
+        datos.tEsp,
+        [this.reflejo, this.suavizarReflejo],
+        [this.reflejoA, this.reflejoB]
+      );
+    }
 
     pintar(this.juntar, this.renderToScreen ? null : sale);
     datos.tSom.value = datos.tEsp.value = null;
+  }
+
+  /** Pinta algo a media resolución y lo borronea, primero a lo ancho y después a lo alto. Queda en `donde` */
+  private pintarSuave(
+    pintar: (material: THREE.ShaderMaterial, destino: THREE.WebGLRenderTarget) => void,
+    donde: { value: THREE.Texture | null },
+    [dibujo, borroneo]: THREE.ShaderMaterial[],
+    [uno, otro]: THREE.WebGLRenderTarget[]
+  ) {
+    const { eje, medio } = this.datos;
+    pintar(dibujo, uno);
+    donde.value = uno.texture;
+    eje.value.set(medio.value.x, 0);
+    pintar(borroneo, otro);
+    donde.value = otro.texture;
+    eje.value.set(0, medio.value.y);
+    pintar(borroneo, uno);
+    donde.value = uno.texture;
   }
 
   dispose() {

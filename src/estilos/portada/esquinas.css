@@ -83,7 +83,7 @@
 }
 .secretos b {
   font:
-    400 1rem Bungee,
+    var(--grosor) 1rem var(--titulos),
     Rubik;
   opacity: 0.5;
 }

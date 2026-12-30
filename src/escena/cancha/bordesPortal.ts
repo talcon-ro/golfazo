@@ -25,10 +25,8 @@ const material = (dibujo: string) =>
     fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ ${dibujo} }`
   });
 
-const flechasQueSalen = (fuerza: string) =>
-  `float n = max(1., floor(vL / .9 + .5)), x = abs(fract(vUv.x * n) - .5) * 2., y = 1. - vUv.y; float s = fract(y * 1.25 + x * .42 - uT * .55), f = smoothstep(.3, .36, s) * (1. - smoothstep(.72, .78, s)); vec3 c = mix(vC * .5, vC * ${fuerza} + .06, f); c = mix(c, vec3(.93), smoothstep(.88, .9, y)); gl_FragColor = vec4(c, smoothstep(0., .22, y)); `;
-const cortinaDeLuz = (fuerza: string) =>
-  `float y = vUv.y, x = vUv.x * vL; float s = .6 + .4 * sin(x * 5.2 + sin(uT * .5 + x) * .8) * sin(x * 2.1 - uT * .7); gl_FragColor = vec4(mix(vec3(1.), vC * ${fuerza}, .35 + y * .65), pow(1. - y, 1.6) * (.18 + .3 * s));`;
+const flechasQueSalen = `float n = max(1., floor(vL / .9 + .5)), x = abs(fract(vUv.x * n) - .5) * 2., y = 1. - vUv.y; float s = fract(y * 1.25 + x * .42 - uT * .55), f = smoothstep(.3, .36, s) * (1. - smoothstep(.72, .78, s)); vec3 c = mix(vC * .5, vC * 1.12 + .06, f); c = mix(c, vec3(.93), smoothstep(.88, .9, y)); gl_FragColor = vec4(c, smoothstep(0., .22, y)); `;
+const cortinaDeLuz = `float y = vUv.y, x = vUv.x * vL; float s = .6 + .4 * sin(x * 5.2 + sin(uT * .5 + x) * .8) * sin(x * 2.1 - uT * .7); gl_FragColor = vec4(mix(vec3(1.), vC * 1.12, .35 + y * .65), pow(1. - y, 1.6) * (.18 + .3 * s));`;
 
 const gFranja = () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
 const gCortina = () => new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
@@ -47,11 +45,10 @@ export class BordesPortal {
   private postes: Serie<Paso>;
   private color = new THREE.Color();
 
-  constructor(lugares: Lugar[], padre: THREE.Group, pleno: boolean) {
+  constructor(lugares: Lugar[], padre: THREE.Group) {
     const bordes = deTodos(lugares, m => m.pasos);
-    const fuerza = pleno ? '1.7' : '1.12';
-    this.franjas = new Serie(gFranja(), material(flechasQueSalen(fuerza)), bordes, padre, false);
-    this.cortinas = new Serie(gCortina(), material(cortinaDeLuz(fuerza)), bordes, padre, false);
+    this.franjas = new Serie(gFranja(), material(flechasQueSalen), bordes, padre, false);
+    this.cortinas = new Serie(gCortina(), material(cortinaDeLuz), bordes, padre, false);
     this.postes = new Serie(
       gPoste(),
       matColor({ roughness: 0.3 }),

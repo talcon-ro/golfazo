@@ -31,7 +31,7 @@ Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las 
 
 ### Canchas especiales
 
-Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado, con colores planos, tres tonos de luz y contorno de tinta en todo lo que se ve. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
+Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado de la tele, que simula ser 2D: colores planos con una sola sombra, línea fina de tinta y, abajo de la cancha, un pueblo entero con sus calles, casas, autos y cerros violetas en el horizonte. En los jardines miran la partida sus vecinos: perros, gatos, una vaca, un elefante y otros animales sentados, dibujados para el juego. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
 
 **Bahía Burbuja** es el futuro como se lo soñaba a mediados de los 2000 (Frutiger Aero): caminos de vidrio llenos de agua con burbujas, mar turquesa, islas de pasto brillante, una ciudad verde con molinos de viento, peces adentro de burbujas y cintas de aurora. Cada hoyo tiene su piso (hoja con rocío, ciudad, reproductor de música, acuario, globo de vidrio y aurora). Solo ahí cambian también la interfaz (paneles de vidrio, botones de gel, letra Hind), los efectos de sonido (gotas, burbujas y cristal) y la música. El creador tiene el mismo estilo, los seis pisos y sus adornos.
 
@@ -76,11 +76,13 @@ El menú se sortea cada vez que se abre: cancha (clásicas, especiales y tus map
 
 Las superficies brillan y reflejan lo justo, y la imagen lleva retoques suaves: esquinas apenas más oscuras, un poco de contraste y blancos que no encandilan. Todos los pisos tienen la misma profundidad de color y todas las pelotas son más claras que ellos: así ninguna se pierde, sea cual sea la cancha.
 
-En **Ajustes → Video**: automático, máximos, altos o bajos. En automático, si el juego se traba, baja de a poco la resolución y el resplandor. **Máximos** suma pisos que reflejan, sombra suave donde las cosas se tocan, el fondo lejano apenas fuera de foco y más nitidez; si se traba mucho afloja solo la resolución. Esos efectos van en la partida y en el podio, no en el menú ni al editar, y las canchas de dibujito conservan su propio acabado. El **sol** se puede prender o apagar: de entrada está apagado, y prendido hace una sombra suave.
+En **Ajustes → Video** hay seis niveles, de **muy bajos** a **muy altos**. De entrada viene **automático**: elige uno según el equipo, baja si el juego se traba y sube entre hoyo y hoyo si sobra. Cada nivel prende un grupo de cosas (resolución, bordes suaves, texturas, gente del fondo, resplandor, sombra donde las cosas se tocan, reflejos y fondo fuera de foco), y cualquiera se puede cambiar por separado: ahí pasa a **personalizados**. La sombra del sol se prende aparte y viene apagada.
+
+Ahí mismo se elige el **estilo**: **normal**; **menos cuqui**, con los mismos colores pero sin personajes ni caritas, con letra derecha y paneles lisos; o **nada cuqui**, que además va sin confeti ni sorpresas en el cielo y con todo más plano. Los tres son coloridos.
 
 ## Pelotas de otros deportes
 
-En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de cada tres veces, y en el mismo hoyo no se repiten): fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. El borde brilla con el color de cada jugador, y en línea todos ven las mismas.
+En cada hoyo hay por lo menos una pelota de otro deporte, y a cada uno de los demás le toca la mitad de las veces, sin repetirse: fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. De quién es cada una lo dicen la estela y el nombre, y en línea todos ven las mismas. En Barrio Rosquilla van dibujadas como en la tele: planas y con una línea fina.
 
 ## Reglas
 

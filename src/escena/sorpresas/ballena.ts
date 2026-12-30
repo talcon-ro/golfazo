@@ -7,11 +7,11 @@ import { soltar } from '../comun/soltar';
 import type { Sorpresas } from './sorpresas';
 import { CONFETI, type Sorpresa } from './tipos';
 
-const AZUL = '#3f7be0';
+const AZUL = '#5578ad';
 const PANZA = '#eaf2ff';
 const CHORRO = ['#bfe8ff', '#ffffff', '#7cc6ff'];
 
-/** Cola, aleta, ojo y cachete de un costado: lado es 1 o -1 */
+/** Cola, aleta y ojo de un costado: lado es 1 o -1 */
 const costado = (lado: number): Pieza[] => [
   {
     forma: new THREE.SphereGeometry(0.7, 16, 10),
@@ -28,23 +28,17 @@ const costado = (lado: number): Pieza[] => [
     giro: [lado * 0.5, lado * -0.35, 0]
   },
   { forma: new THREE.SphereGeometry(0.26, 14, 10), color: '#ffffff', lugar: [2.2, 0.3, lado * 1.42] },
-  { forma: new THREE.SphereGeometry(0.15, 12, 8), color: '#17131f', lugar: [2.33, 0.32, lado * 1.56] },
-  {
-    forma: new THREE.SphereGeometry(0.22, 10, 8),
-    color: '#ff9db8',
-    lugar: [2.35, -0.32, lado * 1.32],
-    escala: [1, 0.6, 0.5]
-  }
+  { forma: new THREE.SphereGeometry(0.15, 12, 8), color: '#17131f', lugar: [2.33, 0.32, lado * 1.56] }
 ];
 
 /** Gorro de fiesta: cuatro pisos a rayas y un pompón */
 const gorro = (): Pieza[] => [
   ...[0, 1, 2, 3].map((i): Pieza => ({
     forma: cilindro(0.6 - i * 0.15, 0.6 - (i - 1) * 0.15 - (i ? 0 : 0.02), 0.36, 14),
-    color: i % 2 ? '#ffffff' : '#ff4b6e',
+    color: i % 2 ? '#ffffff' : '#bf6270',
     lugar: [1.2, 2.02 + i * 0.35, 0]
   })),
-  { forma: bola(0.2, 2), color: '#ffd23f', lugar: [1.2, 3.42, 0] }
+  { forma: bola(0.2, 2), color: '#dcbd62', lugar: [1.2, 3.42, 0] }
 ];
 
 const gBallena = () =>

@@ -4,7 +4,7 @@ import { TAU } from '../../comun/numeros';
 
 const { max, sin, PI } = Math;
 /** Con una vida, con dos y con tres */
-const COLORES = ['#ff3b3b', '#ffb000', '#25d366'];
+const COLORES = ['#d56e65', '#e5ad54', '#68be7c'];
 const APAGADA = '#2a2438';
 const TINTA = '#1b1430';
 /** Separación entre los arcos */

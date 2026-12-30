@@ -1,7 +1,7 @@
 /* El código de la sala */
 
 .codigo {
-  font: 400 clamp(2.1rem, 9vw, 3.2rem)/1.1 Bungee;
+  font: var(--grosor) clamp(2.1rem, 9vw, 3.2rem)/1.1 var(--titulos);
   letter-spacing: 0.08em;
   user-select: all;
   color: #fff;

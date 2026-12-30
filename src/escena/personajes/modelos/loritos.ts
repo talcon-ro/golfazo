@@ -29,8 +29,8 @@ export const LORITOS = {
     fundir(
       [
         { forma: esfera(0.13, 14, 9), color: '#fff4cf', lugar: [0, 0.185, 0.065], escala: [0.85, 1.05, 0.9] },
-        { forma: cono(0.05, 0.12, 8), color: '#ffa51f', lugar: [0, 0.355, 0.195], giro: [2.05, 0, 0] },
-        { forma: esfera(0.05, 9, 6), color: '#ffb83f', lugar: [0, 0.378, 0.165] },
+        { forma: cono(0.05, 0.12, 8), color: '#e5a353', lugar: [0, 0.355, 0.195], giro: [2.05, 0, 0] },
+        { forma: esfera(0.05, 9, 6), color: '#eab25c', lugar: [0, 0.378, 0.165] },
         ...aLosLados(s => [
           {
             forma: esfera(0.04, 9, 7),
@@ -39,8 +39,8 @@ export const LORITOS = {
             escala: trio(0.7, 1, 0.7)
           },
           { forma: esfera(0.023, 7, 6), color: NEGRO, lugar: trio(s * 0.092, 0.417, 0.143) },
-          { forma: cilindro(0.011, 0.011, 0.07, 5), color: '#ff9a3a', lugar: trio(s * 0.06, 0.02, 0.02) },
-          { forma: caja(0.05, 0.014, 0.085), color: '#ff9a3a', lugar: trio(s * 0.06, -0.01, 0.04) }
+          { forma: cilindro(0.011, 0.011, 0.07, 5), color: '#e59957', lugar: trio(s * 0.06, 0.02, 0.02) },
+          { forma: caja(0.05, 0.014, 0.085), color: '#e59957', lugar: trio(s * 0.06, -0.01, 0.04) }
         ])
       ],
       true

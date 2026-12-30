@@ -26,7 +26,7 @@ const paracaidas = (): Pieza[] => [
   { forma: cilindro(0.02, 0.02, 1.7, 5), color: '#ffffff', lugar: [0, 1.1, 0] },
   ...Array.from({ length: 8 }, (_, i): Pieza => ({
     forma: new THREE.SphereGeometry(1.15, 4, 7, (i * TAU) / 8, TAU / 8, 0, Math.PI * 0.42),
-    color: i % 2 ? '#ffffff' : '#ff4b6e',
+    color: i % 2 ? '#ffffff' : '#db737f',
     lugar: [0, 1.05, 0]
   }))
 ];
@@ -35,7 +35,7 @@ const gCarpincho = () =>
   posar(
     [
       { parte: 'capi', color: PELO, lugar: [0, -0.55, 0] },
-      { parte: 'bufanda', color: '#2f8cff', lugar: [0, 0.075, 0.37], giro: [0.85, 0, 0] },
+      { parte: 'bufanda', color: '#5890da', lugar: [0, 0.075, 0.37], giro: [0.85, 0, 0] },
       { parte: 'capiCab', color: PELO, lugar: [0, 0.11, 0.42] },
       { parte: 'capiDet', lugar: [0, 0.11, 0.42] },
       { parte: 'mandarina', lugar: [0, 0.39, 0.44] },

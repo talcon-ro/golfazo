@@ -38,7 +38,7 @@
   background: var(--cuadros), var(--piso);
   color: #fff;
   font:
-    400 1.02rem/1 Bungee,
+    var(--grosor) 1.02rem/1 var(--titulos),
     Rubik,
     sans-serif;
   min-height: 46px;
@@ -75,7 +75,7 @@
   background: #fff;
   color: #2a2440;
   font:
-    400 1.12rem/1 Bungee,
+    var(--grosor) 1.12rem/1 var(--titulos),
     Rubik,
     sans-serif;
   padding: 3px 0 0;
@@ -124,7 +124,7 @@
 }
 [data-a='vista'] b {
   font:
-    400 1.05rem/1 Bungee,
+    var(--grosor) 1.05rem/1 var(--titulos),
     Rubik,
     sans-serif;
   padding-top: 3px;
@@ -167,7 +167,7 @@
   color: #fff;
   padding: 9px 14px 7px;
   font:
-    400 1.1rem/1 Bungee,
+    var(--grosor) 1.1rem/1 var(--titulos),
     Rubik,
     sans-serif;
   box-shadow:

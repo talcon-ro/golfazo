@@ -77,7 +77,7 @@
 }
 .cuerpo h3 {
   font:
-    400 1.05rem Bungee,
+    var(--grosor) 1.05rem var(--titulos),
     Rubik,
     sans-serif;
   display: flex;
@@ -130,7 +130,7 @@
   opacity: 0.86;
 }
 .err {
-  color: #b3172f;
+  color: #9a3f4d;
   font-weight: 700;
 }
 .lema {

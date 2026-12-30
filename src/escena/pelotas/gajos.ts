@@ -6,13 +6,14 @@ const FI = (1 + Math.sqrt(5)) / 2;
 const PENTAGONOS: Direccion[] = [-1, 1].flatMap(a =>
   [-1, 1].flatMap(b => [unitario([0, a, b * FI]), unitario([a, b * FI, 0]), unitario([b * FI, 0, a])])
 );
+/** Cada uno va justo en el medio de tres pentágonos */
 const HEXAGONOS: Direccion[] = [
   ...[-1, 1].flatMap(a => [-1, 1].flatMap(b => [-1, 1].map(c => unitario([a, b, c])))),
   ...[-1, 1].flatMap(a =>
     [-1, 1].flatMap(b => [
-      unitario([0, a / FI, b * FI]),
-      unitario([a / FI, b * FI, 0]),
-      unitario([b * FI, 0, a / FI])
+      unitario([a / FI, 0, b * FI]),
+      unitario([0, b * FI, a / FI]),
+      unitario([b * FI, a / FI, 0])
     ])
   )
 ];
@@ -38,6 +39,9 @@ function gajoEn(x: number, y: number, z: number): { gajo: number; costura: numbe
 
   return { gajo, costura: primero - segundo };
 }
+
+/** Los primeros ocho hexágonos son las puntas de un cubo: quedan repartidos parejo por toda la pelota */
+export const esDePunta = (hexagono: number) => hexagono < 8;
 
 interface Gajos {
   pentagonos: string;

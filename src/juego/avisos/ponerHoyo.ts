@@ -2,7 +2,6 @@
 
 import type { DatosCancha } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
-import { temaMenu } from '../../configuracion/colores/menu';
 import { DEPORTES } from '../../escena/pelotas/deportes';
 import { anuncio, aviso } from '../../interfaz/avisos';
 import { ponerTema } from '../../interfaz/tema';
@@ -13,6 +12,7 @@ import { sonidosDeBahia } from '../../sonido/sonar';
 import { centroDeLaCancha } from '../camara';
 import { terminarColocar } from '../colocar/colocar';
 import { esDeAca, hoyoNuevo, juego } from '../estado';
+import { probarMejoresGraficos } from '../graficos';
 import { olvidarPelotas } from '../pelotas';
 import { empezarSorpresasDelMapa } from '../sorpresasDelMapa';
 import { pelotaDeporteDe } from '../sorteos';
@@ -20,9 +20,10 @@ import { pelotaDeporteDe } from '../sorteos';
 /** Empieza un hoyo: arma la cancha, si no era la misma, y acomoda la cámara */
 export function ponerHoyo() {
   const { partida, demo, hud, alrededor } = juego;
+  const { cancha } = partida;
   const torneo = partida.config.modo === 'torneo';
   const elegida = partida.config.canchas[partida.iCancha];
-  const cancha = canchaParaVer();
+  probarMejoresGraficos();
   const tema = temaDe(cancha);
   ponerTema(tema, !demo);
   const corrido = cargarEscena(cancha);
@@ -43,11 +44,6 @@ export function ponerHoyo() {
   } else {
     presentar(corrido);
   }
-}
-/** En el menú, la misma cancha con colores más tranquilos */
-function canchaParaVer(): DatosCancha {
-  const { cancha } = juego.partida;
-  return juego.demo ? { ...cancha, tema: temaMenu(cancha.id, temaDe(cancha)) } : cancha;
 }
 /** Devuelve cuánto se corrió el mundo si la cancha ya estaba armada */
 function cargarEscena(cancha: DatosCancha): V3 | undefined {

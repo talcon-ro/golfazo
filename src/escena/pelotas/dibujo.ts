@@ -6,7 +6,8 @@ export type Direccion = readonly [number, number, number];
 export type Tinta = readonly number[];
 /** rojo, verde, azul (0 a 255) y altura (0 = hundido, 1 = afuera) */
 export type Punto = [number, number, number, number];
-export type Dibujo = (x: number, y: number, z: number) => Punto;
+/** liso: sin granitos ni pelusa, para las canchas de dibujito */
+export type Dibujo = (x: number, y: number, z: number, liso?: boolean) => Punto;
 
 export const tinta = (hex: string): Tinta => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 

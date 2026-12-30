@@ -4,8 +4,8 @@ import { TAU } from '../../comun/numeros';
 import { cilindro, type Pieza } from '../comun/piezas';
 import { esfera } from './piezas';
 
-const COPAS = ['#5fd21c', '#8be32a', '#2fb52a'];
-const BROTES = ['#8be32a', '#b6f04a', '#5fd21c'];
+const COPAS = ['#75c057', '#94d262', '#56af50'];
+const BROTES = ['#94d262', '#b4e26b', '#75c057'];
 
 export const arbolito = (x: number, y: number, z: number, tamano: number, color: number): Pieza[] => [
   { forma: cilindro(0.09, 0.14, 1, 8), color: '#a8784a', lugar: [x, y + 0.45 * tamano, z], escala: tamano },
@@ -36,7 +36,7 @@ export const palmera = (x: number, y: number, z: number, tamano: number): Pieza[
     const angulo = (i * TAU) / 7;
     return {
       forma: esfera(0.5, 12),
-      color: i % 2 ? '#4cc81e' : '#7ddf2c',
+      color: i % 2 ? '#70c05b' : '#8ace60',
       lugar: [
         x + (0.72 + Math.cos(angulo) * 0.72) * tamano,
         y + 2.72 * tamano,
@@ -59,10 +59,10 @@ export const flor = (x: number, y: number, z: number, color: string, tamano = 1)
     ],
     escala: [tamano, 0.5 * tamano, tamano]
   })),
-  { forma: esfera(0.09, 10), color: '#ffc21a', lugar: [x, y + 0.34 * tamano, z], escala: tamano },
+  { forma: esfera(0.09, 10), color: '#f0ba35', lugar: [x, y + 0.34 * tamano, z], escala: tamano },
   {
     forma: cilindro(0.025, 0.025, 0.3, 6),
-    color: '#4cc81e',
+    color: '#70c05b',
     lugar: [x, y + 0.14 * tamano, z],
     escala: tamano
   }
@@ -83,12 +83,12 @@ const TAJO = 0.44;
 export const nenufar = (): Pieza[] => [
   {
     forma: new THREE.CylinderGeometry(1.5, 1.42, 0.08, 40, 1, false, TAJO / 2, TAU - TAJO),
-    color: '#4fcf2a',
+    color: '#6bbd58',
     lugar: [0, 0.06, 0]
   },
   {
     forma: new THREE.TorusGeometry(1.47, 0.05, 8, 40, TAU - TAJO),
-    color: '#a6ee4e',
+    color: '#a8df6d',
     lugar: [0, 0.1, 0],
     giro: [-Math.PI / 2, 0, -Math.PI / 2 + TAJO / 2]
   },
@@ -111,5 +111,5 @@ export const nenufar = (): Pieza[] => [
       };
     })
   ),
-  { forma: esfera(0.1, 10), color: '#ffc21a', lugar: [-0.55, 0.36, 0.45] }
+  { forma: esfera(0.1, 10), color: '#f0ba35', lugar: [-0.55, 0.36, 0.45] }
 ];

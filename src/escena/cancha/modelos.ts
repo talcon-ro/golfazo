@@ -118,7 +118,7 @@ export const gPalas = () => {
     const a = (i * TAU) / 5;
     return {
       forma: new THREE.SphereGeometry(0.4, 12, 8),
-      color: i % 2 ? '#ffd76a' : '#ffb52e',
+      color: i % 2 ? '#f1ce70' : '#e8b059',
       lugar: [0, Math.sin(a) * 0.58, Math.cos(a) * 0.58],
       giro: [-a, 0, 0.38],
       escala: [0.09, 0.62, 1.22]

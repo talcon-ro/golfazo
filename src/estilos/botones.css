@@ -57,7 +57,7 @@
 }
 .b.g {
   font:
-    400 1.12rem/1.1 Bungee,
+    var(--grosor) 1.12rem/1.1 var(--titulos),
     Rubik,
     sans-serif;
   min-height: 56px;

@@ -82,7 +82,7 @@
   justify-content: flex-start;
   text-align: left;
   font:
-    400 1.1rem/1.15 Bungee,
+    var(--grosor) 1.1rem/1.15 var(--titulos),
     Rubik,
     sans-serif;
   min-height: 62px;

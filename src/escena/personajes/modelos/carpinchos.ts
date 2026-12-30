@@ -103,11 +103,11 @@ export const CARPINCHOS = {
   mandarina: () =>
     fundir(
       [
-        { forma: esfera(0.135, 16, 11), color: '#ff9420', lugar: [0, 0.115, 0], escala: [1, 0.88, 1] },
-        { forma: esfera(0.03, 8, 5), color: '#c96a08', lugar: [0, 0.228, 0], escala: [1, 0.4, 1] },
+        { forma: esfera(0.135, 16, 11), color: '#e29552', lugar: [0, 0.115, 0], escala: [1, 0.88, 1] },
+        { forma: esfera(0.03, 8, 5), color: '#be7135', lugar: [0, 0.228, 0], escala: [1, 0.4, 1] },
         { forma: cilindro(0.012, 0.014, 0.05, 5), color: '#6b4a2a', lugar: [0, 0.25, 0] },
-        hoja(0.5, 0.07, 0.255, [0.075, 0.014, 0.038], '#35a853', 0.25, 8),
-        hoja(3.2, 0.055, 0.25, [0.055, 0.014, 0.03], '#4cc264', 0.3, 8)
+        hoja(0.5, 0.07, 0.255, [0.075, 0.014, 0.038], '#54a363', 0.25, 8),
+        hoja(3.2, 0.055, 0.25, [0.055, 0.014, 0.03], '#6dbb78', 0.3, 8)
       ],
       true
     ),
@@ -123,7 +123,7 @@ export const CARPINCHOS = {
           lugar: [0, 0.222, 0],
           giro: [Math.PI / 2, 0, 0]
         },
-        { forma: esfera(0.084, 12, 6), color: '#6fae3a', lugar: [0, 0.215, 0], escala: [1, 0.35, 1] },
+        { forma: esfera(0.084, 12, 6), color: '#7aaa58', lugar: [0, 0.215, 0], escala: [1, 0.35, 1] },
         {
           forma: cilindro(0.012, 0.012, 0.25, 6),
           color: '#e8ebf2',
@@ -132,7 +132,7 @@ export const CARPINCHOS = {
         },
         {
           forma: cilindro(0.014, 0.014, 0.07, 6),
-          color: '#ffc928',
+          color: '#e9c261',
           lugar: [0.115, 0.43, 0.035],
           giro: [0.1, 0, -0.9]
         }

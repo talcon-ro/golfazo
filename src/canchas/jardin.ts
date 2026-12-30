@@ -1,4 +1,4 @@
-/* Jardín Enredado: un laberinto de paredes */
+/* Jardín Laberinto: un laberinto de paredes */
 
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
@@ -39,7 +39,7 @@ export const linea = (...p: [number, number][]): M4[] =>
       k => Math.round(k * 1000) / 1000
     ) as M4;
   });
-/* Jardín Enredado: un laberinto de paredes, todo a la misma altura y sin pozos. Lo difícil es encontrar la banda justa. */
+/* Jardín Laberinto: un laberinto de paredes, todo a la misma altura y sin pozos. Lo difícil es encontrar la banda justa. */
 export const jardin: DatosHoyo[] = [
   H('La horqueta', 2, t =>
     t.losa(-5, 0, 5, 16.4, 0, [2, 2, 2.4, 2.4]).pon({
@@ -67,7 +67,7 @@ export const jardin: DatosHoyo[] = [
       ]
     })
   ),
-  H('El embudo', 3, t =>
+  H('Dos diagonales', 3, t =>
     t
       .planta([
         -4.6, 0, 4.6, 0, 7, 2.4, 7, 12.6, 4.6, 15, 0.8, 15, 0.8, 18.2, -1.4, 20.4, -5, 20.4, -7, 18.4, -7, 2.4
@@ -90,7 +90,7 @@ export const jardin: DatosHoyo[] = [
         ]
       })
   ),
-  H('Dos salidas', 3, t =>
+  H('Dos banderas', 3, t =>
     t
       .planta([
         -3.2, 0, 3.2, 0, 5, 1.8, 5, 7.6, 7.6, 7.6, 10, 10, 10, 17, 7.6, 19.4, -7.6, 19.4, -10, 17, -10, 10,
@@ -124,7 +124,7 @@ export const jardin: DatosHoyo[] = [
         ]
       })
   ),
-  H('Cerraduras', 4, t =>
+  H('Los pasadizos', 4, t =>
     t.losa(-7, 0, 7, 21, 0, [2.2, 2.2, 2.2, 2.2]).pon({
       salida: [-4.4, 1.9],
       hoyos: [[5.6, 17.4]],
@@ -148,7 +148,7 @@ export const jardin: DatosHoyo[] = [
       ]
     })
   ),
-  H('El corazón', 4, t =>
+  H('El caracol', 4, t =>
     t.losa(-9, 0, 9, 23, 0, [3.6, 3.6, 3.6, 3.6]).pon({
       hoyos: [[0.4, 13]],
       muros: [

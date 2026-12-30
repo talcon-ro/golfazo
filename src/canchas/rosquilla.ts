@@ -17,11 +17,11 @@ export const rosquilla: DatosHoyo[] = [
     3,
     t =>
       t
-        .colores('#8d93b8', '#ffd21f')
+        .colores('#85807d', '#bdbac4')
         .recto(10)
         .impulso(-5.1, -0.2)
         .bloques([-3, 1.2])
-        .adorno('raya', -7.6, 0)
+        .adorno('raya', -7.2, 0)
         .adorno('senda', -2.4, 0, 90)
         .lote(
           -6,
@@ -108,7 +108,7 @@ export const rosquilla: DatosHoyo[] = [
     3,
     t =>
       t
-        .colores('#b48ae0', '#ff9cc8')
+        .colores('#1f8a72', '#d58496')
         .escalon(2.4)
         .recto(8)
         .impulso(-3.4)
@@ -169,7 +169,7 @@ export const rosquilla: DatosHoyo[] = [
     3,
     t =>
       t
-        .colores('#ffbf6b', '#4fa8f0')
+        .colores('#9f7146', '#dba883')
         .recto(8)
         .bloques([-4, 0])
         .caja(-2.4, -1.9, 1.2, 0.8, 0.84, 0, 'pupitre')
@@ -244,11 +244,11 @@ export const rosquilla: DatosHoyo[] = [
     4,
     t =>
       t
-        .colores('#8d93b8', '#8a5be0', '#ff9a4d')
+        .colores('#85807d', '#c28f4a', '#d9763f')
         .escalon(2.6)
         .recto(5)
         .bloques([-1.6, 1.4])
-        .adorno('raya', -3.4, 0)
+        .adorno('raya', -2.2, 0)
         .recto(5, -1.4)
         .impulso(-2.4)
         .recto(3.4)
@@ -338,7 +338,7 @@ export const rosquilla: DatosHoyo[] = [
     'La rosquillería',
     4,
     t => {
-      t.colores('#ff86bd', '#e0a458', '#7fdcc0').recto(6).bloques([-2.6, 0]);
+      t.colores('#99445f', '#d9a35f', '#e58fb5').recto(6).bloques([-2.6, 0]);
       const n = 32;
       const R0 = 4;
       const R1 = 8.6;
@@ -424,7 +424,7 @@ export const rosquilla: DatosHoyo[] = [
     4,
     t =>
       t
-        .colores('#a9b4cc', '#7ccb45')
+        .colores('#6a767a', '#a8b858')
         .recto(8)
         .bloques([-2.4, 0])
         .caja(-4.6, -1.4, 1.84, 0.9, 1.1, 0, 'barriles')

@@ -245,7 +245,7 @@ export const bahia: DatosHoyo[] = [
       })
   ),
 
-  H('Mundo de vidrio', 4, t => {
+  H('Dos burbujas', 4, t => {
     t.colores('#2f9be0', '#c9f2ff', '#ffb02e').losa(-2.122, 0, 2.122, 4);
     const cv = 13.2;
     const R = (a: number, r: number, c: number) => [

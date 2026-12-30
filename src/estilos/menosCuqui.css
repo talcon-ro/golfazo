@@ -1,0 +1,44 @@
+/* Los estilos menos cuquis (Ajustes → Video → Estilo). Los paneles siguen con los colores de cada cancha: lo que cambia es
+   la letra, que va derecha, y las texturas de juguete, que no están */
+
+.menos-cuqui {
+  --ladrillo: linear-gradient(#ffffff14, #0000 60%);
+  --cuadros: linear-gradient(#ffffff1f, #0000 70%);
+  --losa: linear-gradient(#0000, #0000);
+  --dado: inset 0 0 0 1px #c9cdd8;
+  --titulos: Rubik, sans-serif;
+  --grosor: 700;
+}
+.menos-cuqui,
+.menos-cuqui .cancha {
+  --relieve: 0 2px 3px #0007;
+  --relieve2: 0 2px 3px #0007;
+}
+.menos-cuqui :is(h1, h2, h3) {
+  font-weight: 700;
+}
+/* las torres que cuelgan de los paneles */
+.menos-cuqui .barra::before,
+.menos-cuqui .vent::after {
+  display: none;
+}
+/* sin personajes, no hay nada que elegir */
+.menos-cuqui .op.personajes {
+  display: none;
+}
+/* las caritas: queda solo el color de cada jugador */
+.menos-cuqui .cara > :not(rect) {
+  display: none;
+}
+
+/* Nada cuqui: además, todo plano, sin bloques que sobresalen */
+.nada-cuqui {
+  --ladrillo: linear-gradient(#0000, #0000);
+  --cuadros: linear-gradient(#0000, #0000);
+}
+.nada-cuqui :is(.b, .cu, .seg, .seg button[aria-pressed='true'], .barra, .vent, .vent > header, .cierra) {
+  box-shadow: none;
+}
+.nada-cuqui :is(.b, .seg, .seg button, .barra, .vent) {
+  border-radius: 5px;
+}

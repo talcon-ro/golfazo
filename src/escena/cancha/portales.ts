@@ -25,10 +25,8 @@ const material = (dibujo: string) =>
     fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; ${RUIDO} void main(){ ${dibujo} }`
   });
 
-const remolino = (pleno: boolean) =>
-  `vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x), w = uT * ${pleno ? '1.' : '.52'}; float s = .5 + .5 * sin(a * 3. + r * 9. - w * 5.); float n = ruido(vec2(a * 2. + w, r * 5. - w * 2.)); gl_FragColor = vec4(mix(vC * .25, ${pleno ? 'vC * 2.6 + .25' : 'vC * 1.5 + .12'}, pow(s, 2.) * .8 + n * .3) * (1. - r * .3) + vec3(${pleno ? '1.6' : '.7'}) * smoothstep(.32, .0, r), 1.);`;
-const luzQueSube = (pleno: boolean) =>
-  `float y = vUv.y; float s = .55 + .45 * sin(vUv.x * 50.27 + y * 5. - uT * ${pleno ? '4.' : '1.8'}); gl_FragColor = vec4(vC * ${pleno ? '1.9' : '1.25'}, pow(1. - y, 1.7) * (.2 + s * ${pleno ? '.4' : '.3'}));`;
+const remolino = `vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x), w = uT * .52; float s = .5 + .5 * sin(a * 3. + r * 9. - w * 5.); float n = ruido(vec2(a * 2. + w, r * 5. - w * 2.)); gl_FragColor = vec4(mix(vC * .25, vC * 1.5 + .12, pow(s, 2.) * .8 + n * .3) * (1. - r * .3) + vec3(.7) * smoothstep(.32, .0, r), 1.);`;
+const luzQueSube = `float y = vUv.y; float s = .55 + .45 * sin(vUv.x * 50.27 + y * 5. - uT * 1.8); gl_FragColor = vec4(vC * 1.25, pow(1. - y, 1.7) * (.2 + s * .3));`;
 
 /** Aro blanco con seis dados alrededor: se tiñe con el color del par */
 const gAro = () =>
@@ -58,18 +56,17 @@ export class Portales {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    const pleno = !!tema.pleno;
     const portales = deTodos(lugares, m => m.portales);
     const disco = new Serie(
       new THREE.CircleGeometry(0.62, 40).rotateX(-Math.PI / 2),
-      material(aero ? VORTICE : remolino(pleno)),
+      material(aero ? VORTICE : remolino),
       portales,
       padre,
       false
     );
     const luz = new Serie(
       new THREE.CylinderGeometry(0.66, 0.62, 1.5, 32, 1, true).translate(0, 0.75, 0),
-      material(aero ? CHORRO : luzQueSube(pleno)),
+      material(aero ? CHORRO : luzQueSube),
       portales,
       padre,
       false

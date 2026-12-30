@@ -10,7 +10,7 @@ import { copasDe } from './piso';
 import type { Lugar } from './repartir';
 
 /** Verde para el +0, naranja para el +1 y rojo desde el +2 */
-const COLORES = ['#3c9a5f', '#e08a34', '#d24a43'];
+const COLORES = ['#439961', '#d78f4c', '#be5e56'];
 const ANCHO_ARO = 0.11;
 const RADIO_ARO = MEDIDAS.RADIO_HOYO + 0.05;
 /** Del centro de la copa al centro del cartel */

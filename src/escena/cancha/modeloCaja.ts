@@ -33,25 +33,26 @@ const HOYUELOS = [
   [0, 0.034]
 ];
 
+/** El contorno del gancho del "?" */
+const GANCHO: [number, number][] = [
+  [-0.135, 0.19],
+  [0.095, 0.19],
+  [0.135, 0.15],
+  [0.135, 0.015],
+  [0.095, -0.025],
+  [0.05, -0.025],
+  [0.05, -0.07],
+  [-0.05, -0.07],
+  [-0.05, 0.035],
+  [-0.01, 0.075],
+  [0.035, 0.075],
+  [0.035, 0.1],
+  [-0.135, 0.1]
+];
+
 /** El gancho del "?". Con más borde sale más gordo: sirve de contorno */
 function gancho(borde: number) {
-  const s = new THREE.Shape();
-  [
-    [-0.135, 0.19],
-    [0.095, 0.19],
-    [0.135, 0.15],
-    [0.135, 0.015],
-    [0.095, -0.025],
-    [0.05, -0.025],
-    [0.05, -0.07],
-    [-0.05, -0.07],
-    [-0.05, 0.035],
-    [-0.01, 0.075],
-    [0.035, 0.075],
-    [0.035, 0.1],
-    [-0.135, 0.1]
-  ].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
-  s.closePath();
+  const s = new THREE.Shape(GANCHO.map(([x, y]) => new THREE.Vector2(x, y)));
   return new THREE.ExtrudeGeometry(s, {
     depth: 0.02,
     bevelEnabled: true,
@@ -62,33 +63,36 @@ function gancho(borde: number) {
   });
 }
 
-function marco(): Pieza[] {
+/** simple: con cajas comunes, para verlo de lejos */
+function marco(simple = false): Pieza[] {
   const piezas: Pieza[] = [];
+  const barra = (ancho: number, alto: number, largo: number, canto: number) =>
+    simple ? new THREE.BoxGeometry(ancho, alto, largo) : new RoundedBoxGeometry(ancho, alto, largo, 1, canto);
   const largo = LADO - MARCO * 1.6;
   const m = AL_MARCO;
   for (const a of [-1, 1]) {
     for (const b of [-1, 1]) {
       piezas.push(
         {
-          forma: new RoundedBoxGeometry(largo, MARCO, MARCO, 1, 0.025),
+          forma: barra(largo, MARCO, MARCO, 0.025),
           color: '#f6f4fd',
           lugar: [0, a * m, b * m]
         },
         {
-          forma: new RoundedBoxGeometry(MARCO, largo, MARCO, 1, 0.025),
+          forma: barra(MARCO, largo, MARCO, 0.025),
           color: '#f6f4fd',
           lugar: [a * m, 0, b * m]
         },
         {
-          forma: new RoundedBoxGeometry(MARCO, MARCO, largo, 1, 0.025),
+          forma: barra(MARCO, MARCO, largo, 0.025),
           color: '#f6f4fd',
           lugar: [a * m, b * m, 0]
         }
       );
       for (const c of [-1, 1]) {
         piezas.push({
-          forma: new RoundedBoxGeometry(0.15, 0.15, 0.15, 1, 0.03),
-          color: '#ffc21f',
+          forma: barra(0.15, 0.15, 0.15, 0.03),
+          color: '#e8bc5d',
           lugar: [a * (m - 0.005), b * (m - 0.005), c * (m - 0.005)]
         });
       }
@@ -142,5 +146,24 @@ function cara(color: string, giro: Terna): Pieza[] {
   return piezas;
 }
 
+/** La de lejos: los mismos colores y el mismo signo, sin cantos redondeados ni hoyuelos. Tiene diez veces menos triángulos */
+function caraSimple(color: string, giro: Terna): Pieza[] {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...giro));
+  const puesta = (forma: THREE.BufferGeometry, suColor: string, y: number, z: number): Pieza => ({
+    forma,
+    color: suColor,
+    lugar: new THREE.Vector3(0, y, z).applyQuaternion(q).toArray(),
+    giro
+  });
+  const signo = new THREE.Shape(GANCHO.map(([x, y]) => new THREE.Vector2(x * 1.15, y * 1.1)));
+  return [
+    puesta(new THREE.PlaneGeometry(LADO - MARCO, LADO - MARCO), color, 0, A_LA_CARA - 0.015),
+    puesta(new THREE.ShapeGeometry(signo), '#ffffff', 0.035, A_LA_CARA),
+    puesta(new THREE.PlaneGeometry(0.1, 0.1), '#ffffff', -0.135, A_LA_CARA)
+  ];
+}
+
 export const gCaja = () =>
   fundir([...marco(), ...CARAS.flatMap(({ color, giro }) => cara(color, giro))], true);
+export const gCajaDeLejos = () =>
+  fundir([...marco(true), ...CARAS.flatMap(({ color, giro }) => caraSimple(color, giro))], true);

@@ -62,7 +62,7 @@ export const MACETAS = {
         })),
         ...aLosLados(s => ({
           forma: esfera(0.04, 6, 5),
-          color: '#4cb944',
+          color: '#6db167',
           lugar: [s * 0.27, 0.6, -0.05],
           giro: [0, 0, s * 0.5],
           escala: [0.6, 1.4, 0.3]
@@ -86,12 +86,12 @@ export const MACETAS = {
   flor: () =>
     fundir(
       [
-        { forma: cilindro(0.026, 0.034, 0.36, 7), color: '#2f9e55', lugar: [0, 0.18, 0] },
-        hoja(0.3, 0.15, 0.1, [0.15, 0.02, 0.075], '#38b468', 0.45),
-        hoja(3.5, 0.15, 0.15, [0.14, 0.02, 0.07], '#2fa25b', 0.45),
+        { forma: cilindro(0.026, 0.034, 0.36, 7), color: '#479a5f', lugar: [0, 0.18, 0] },
+        hoja(0.3, 0.15, 0.1, [0.15, 0.02, 0.075], '#57af74', 0.45),
+        hoja(3.5, 0.15, 0.15, [0.14, 0.02, 0.07], '#489e64', 0.45),
         ...enRonda(9, a => ({
           forma: esfera(1, 9, 6),
-          color: '#ff7fb5',
+          color: '#e385aa',
           lugar: [Math.cos(a) * 0.2, 0.42 + Math.sin(a) * 0.2, 0.02],
           giro: [0, 0, a],
           escala: [0.115, 0.066, 0.03]
@@ -103,10 +103,10 @@ export const MACETAS = {
           giro: [0, 0, a + 0.35],
           escala: [0.09, 0.05, 0.025]
         })),
-        { forma: esfera(0.1, 12, 8), color: '#ffc928', lugar: [0, 0.42, 0.05], escala: [1, 1, 0.55] },
+        { forma: esfera(0.1, 12, 8), color: '#e9c261', lugar: [0, 0.42, 0.05], escala: [1, 1, 0.55] },
         ...enRonda(6, a => ({
           forma: esfera(0.016, 5, 4),
-          color: '#e08a10',
+          color: '#d49045',
           lugar: [Math.cos(a) * 0.05, 0.42 + Math.sin(a) * 0.05, 0.1]
         }))
       ],
@@ -116,12 +116,12 @@ export const MACETAS = {
   girasol: () =>
     fundir(
       [
-        { forma: cilindro(0.03, 0.04, 0.44, 7), color: '#3a9c46', lugar: [0, 0.22, 0] },
-        hoja(0.2, 0.17, 0.12, [0.17, 0.022, 0.09], '#4cb944', 0.5),
-        hoja(3.4, 0.17, 0.2, [0.17, 0.022, 0.09], '#3fa53c', 0.5),
+        { forma: cilindro(0.03, 0.04, 0.44, 7), color: '#509855', lugar: [0, 0.22, 0] },
+        hoja(0.2, 0.17, 0.12, [0.17, 0.022, 0.09], '#6db167', 0.5),
+        hoja(3.4, 0.17, 0.2, [0.17, 0.022, 0.09], '#5b9f57', 0.5),
         ...enRonda(14, (a, i) => ({
           forma: esfera(1, 8, 5),
-          color: i % 2 ? '#ffc21f' : '#ffd957',
+          color: i % 2 ? '#e8bc5d' : '#eed06f',
           lugar: [Math.cos(a) * 0.225, 0.53 + Math.sin(a) * 0.225, i % 2 ? 0.01 : 0.035],
           giro: [0, 0, a],
           escala: [0.115, 0.046, 0.024]
@@ -138,10 +138,10 @@ export const MACETAS = {
 
   cactus: () => {
     const b = (r: number, h: number, x: number, y: number, k = 8): Pieza[] => [
-      { forma: capsula(r * 0.86, h, 12), color: '#2a9a5b', lugar: [x, y, 0] },
+      { forma: capsula(r * 0.86, h, 12), color: '#3d9761', lugar: [x, y, 0] },
       ...enRonda(k, a => ({
         forma: capsula(r * 0.2, h * 1.02, 5),
-        color: '#3cc079',
+        color: '#5dbb83',
         lugar: trio(x + Math.cos(a) * r * 0.82, y, Math.sin(a) * r * 0.82)
       }))
     ];
@@ -149,11 +149,11 @@ export const MACETAS = {
       [
         ...b(0.16, 0.22, 0, 0.22),
         ...b(0.062, 0.1, 0.285, 0.33, 6),
-        { forma: capsula(0.055, 0.1, 8), color: '#2a9a5b', lugar: [0.21, 0.22, 0], giro: [0, 0, 1.45] },
+        { forma: capsula(0.055, 0.1, 8), color: '#3d9761', lugar: [0.21, 0.22, 0], giro: [0, 0, 1.45] },
         ...b(0.055, 0.06, -0.265, 0.27, 6),
-        { forma: capsula(0.05, 0.08, 8), color: '#2a9a5b', lugar: [-0.2, 0.17, 0], giro: [0, 0, -1.45] },
-        ...enRonda(6, a => hoja(a, 0.06, 0.515, [0.065, 0.022, 0.04], '#ff6f9f', 0.5, 8)),
-        { forma: esfera(0.036, 8, 6), color: '#ffd23f', lugar: [0, 0.53, 0] }
+        { forma: capsula(0.05, 0.08, 8), color: '#3d9761', lugar: [-0.2, 0.17, 0], giro: [0, 0, -1.45] },
+        ...enRonda(6, a => hoja(a, 0.06, 0.515, [0.065, 0.022, 0.04], '#e884a1', 0.5, 8)),
+        { forma: esfera(0.036, 8, 6), color: '#ecca68', lugar: [0, 0.53, 0] }
       ],
       true
     );
@@ -169,13 +169,13 @@ export const MACETAS = {
               0.06 + q * 0.095,
               0.14 + q * 0.1 - q * q * 0.028,
               [0.085, 0.018, 0.055 - q * 0.012],
-              i % 2 ? '#7bd13f' : '#4cb944',
+              i % 2 ? '#89bf6b' : '#6db167',
               0.95 - q * 0.55,
               7
             )
           )
         ),
-        ...enRonda(5, a => hoja(a + 0.3, 0.06, 0.26, [0.13, 0.018, 0.045], '#a2e35a', 1.15, 7))
+        ...enRonda(5, a => hoja(a + 0.3, 0.06, 0.26, [0.13, 0.018, 0.045], '#a6d37b', 1.15, 7))
       ],
       true
     ),
@@ -184,9 +184,9 @@ export const MACETAS = {
     fundir(
       [
         { forma: cilindro(0.035, 0.055, 0.3, 8), color: '#8a5a34', lugar: [0, 0.14, 0] },
-        { forma: esfera(0.23, 16, 12), color: '#39ad4e', lugar: [0, 0.42, 0] },
-        { forma: esfera(0.15, 12, 9), color: '#56c95f', lugar: [0.13, 0.55, 0.06] },
-        { forma: esfera(0.14, 12, 9), color: '#2f9c45', lugar: [-0.15, 0.5, -0.03] },
+        { forma: esfera(0.23, 16, 12), color: '#5ba764', lugar: [0, 0.42, 0] },
+        { forma: esfera(0.15, 12, 9), color: '#77c17a', lugar: [0.13, 0.55, 0.06] },
+        { forma: esfera(0.14, 12, 9), color: '#4c9756', lugar: [-0.15, 0.5, -0.03] },
         ...[
           [0.1, 0.4, 0.2],
           [-0.13, 0.45, 0.17],
@@ -203,11 +203,11 @@ export const MACETAS = {
       [-1, 0, 1].flatMap(i => {
         const x = i * 0.15;
         const h = i ? 0.3 : 0.42;
-        const c = ['#ff5470', '#ffc928', '#b14dff'][i + 1];
+        const c = ['#de7680', '#e9c261', '#9e73ca'][i + 1];
         return [
           {
             forma: cilindro(0.018, 0.024, h, 6),
-            color: '#2f9e55',
+            color: '#479a5f',
             lugar: trio(x * 0.75, h / 2, 0),
             giro: trio(0, 0, -i * 0.22)
           },
@@ -222,7 +222,7 @@ export const MACETAS = {
             color: c,
             lugar: trio(x * 1.05 + Math.cos(a) * 0.035, h + 0.125, Math.sin(a) * 0.035)
           })),
-          hoja(i * 1.1 + 1.5, 0.07, 0.12, [0.05, 0.02, 0.03], '#38b468', 1.2, 7)
+          hoja(i * 1.1 + 1.5, 0.07, 0.12, [0.05, 0.02, 0.03], '#57af74', 1.2, 7)
         ];
       }),
       true
@@ -244,7 +244,7 @@ export const MACETAS = {
             escala: trio(0.12 - n * 0.02, 0.035, 0.07 - n * 0.012)
           }))
         )
-        .concat({ forma: esfera(0.035, 8, 6), color: '#ff9bbd', lugar: [0, 0.24, 0] }),
+        .concat({ forma: esfera(0.035, 8, 6), color: '#f294b4', lugar: [0, 0.24, 0] }),
       true
     )
 };

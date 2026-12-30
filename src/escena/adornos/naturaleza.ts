@@ -1,8 +1,40 @@
 /* Naturaleza: plantas, piedras, nube y sol */
 import * as THREE from 'three';
 import { cilindro, cono, enRonda } from '../comun/piezas';
-import { alternar, BLANCO, bloque, enFila, esfera, pieza } from './piezas';
+import { alternar, BLANCO, bloque, esfera, follaje, pieza, rayita } from './piezas';
 import type { Adorno } from './tipos';
+
+/** Los bollos de la copa de un árbol: muchos y desparejos, para que el borde quede ondulado */
+const COPA: [number, number, number, number][] = [
+  [0, 2.25, 0, 0.82],
+  [0.72, 2.05, 0.1, 0.5],
+  [-0.7, 2.1, -0.05, 0.52],
+  [0.42, 2.72, 0, 0.5],
+  [-0.4, 2.78, 0.05, 0.48],
+  [0.05, 2.98, -0.1, 0.42],
+  [0.1, 2.2, 0.62, 0.46],
+  [-0.45, 1.8, 0.36, 0.4],
+  [0.5, 1.75, 0.38, 0.38],
+  [0, 2.1, -0.62, 0.5],
+  [0.95, 2.4, -0.1, 0.34],
+  [-0.95, 2.45, 0, 0.34]
+];
+
+/** Un piso de ramas de pino: un cono con el borde en puntas */
+const ramas = (radio: number, alto: number): THREE.BufferGeometry => {
+  const forma = new THREE.ConeGeometry(radio, alto, 18).translate(0, alto / 2, 0);
+  const puntos = forma.attributes.position;
+  for (let i = 0; i < puntos.count; i++) {
+    const [x, y, z] = [puntos.getX(i), puntos.getY(i), puntos.getZ(i)];
+    if (y < 0.01 && Math.hypot(x, z) > 0.01) {
+      const punta = Math.round((Math.atan2(x, z) / Math.PI) * 9) % 2 === 0;
+      puntos.setXYZ(i, x * (punta ? 1.1 : 0.74), punta ? -0.14 : 0.1, z * (punta ? 1.1 : 0.74));
+    }
+  }
+
+  forma.computeVertexNormals();
+  return forma;
+};
 
 export const NATURALEZA: Record<string, Adorno> = {
   arbol: {
@@ -10,25 +42,14 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 4,
     radio: 1.3,
-    armar: v => {
-      const [a, b] = alternar(
-        [
-          ['#5fc046', '#86dc5c'],
-          ['#ff9cc8', '#ffc4e0'],
-          ['#ffb02e', '#ffd05a'],
-          ['#3fae8a', '#74d8b4']
-        ],
-        v
-      );
-      return [
-        pieza(cilindro(0.17, 0.25, 1.4, 10), '#9a5c34', 0, 0.7, 0),
-        pieza(esfera(0.85, 14, 10), a, 0, 2, 0),
-        pieza(esfera(0.62, 12, 9), a, 0.68, 1.75, 0.1),
-        pieza(esfera(0.62, 12, 9), a, -0.66, 1.8, -0.1),
-        pieza(esfera(0.6, 12, 9), b, 0.1, 2.6, 0.05),
-        pieza(esfera(0.45, 12, 8), b, -0.35, 2.15, 0.55)
-      ];
-    }
+    armar: v => [
+      pieza(cilindro(0.15, 0.27, 1.5, 8), '#7d5338', 0, 0.75, 0),
+      pieza(cilindro(0.07, 0.11, 0.7, 6), '#7d5338', 0.3, 1.45, 0, [0, 0, -0.7]),
+      pieza(cilindro(0.07, 0.11, 0.7, 6), '#7d5338', -0.28, 1.5, 0.05, [0, 0, 0.65]),
+      rayita(0.4, 0.05, 0.6, 0.23, [0, 0, 1.5]),
+      rayita(0.26, -0.08, 0.95, 0.19, [0, 0, 1.6]),
+      ...follaje(COPA, alternar(['#6b9140', '#8fb53c', '#4a8547', '#9b9440'], v))
+    ]
   },
   pino: {
     nombre: 'Pino',
@@ -36,12 +57,13 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 2,
     radio: 1.1,
     armar: v => {
-      const c = alternar(['#3fa35a', '#5b8fe0'], v);
+      const c = alternar(['#2f7a50', '#3a6f78'], v);
       return [
-        pieza(cilindro(0.15, 0.19, 0.6, 8), '#9a5c34', 0, 0.3, 0),
-        pieza(cono(1, 1.3, 12), c, 0, 1.15, 0),
-        pieza(cono(0.8, 1.15, 12), c, 0, 1.85, 0),
-        pieza(cono(0.56, 1, 12), c, 0, 2.5, 0)
+        pieza(cilindro(0.13, 0.18, 0.6, 7), '#7d5338', 0, 0.3, 0),
+        // las puntas de las ramas salen en estrella, y cada piso va un poco girado
+        ...[0, 1, 2, 3].map(i =>
+          pieza(ramas(1.02 - i * 0.2, 1.15 - i * 0.08), c, 0, 0.5 + i * 0.6, 0, [0, i * 0.35, 0])
+        )
       ];
     }
   },
@@ -50,22 +72,18 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 3,
     radio: 0.9,
-    armar: v => {
-      const c = alternar(['#5fc046', '#3fae8a', '#ff9cc8'], v);
-      return [
-        pieza(esfera(0.5, 12, 8), c, 0, 0.36, 0),
-        pieza(esfera(0.38, 12, 8), c, 0.5, 0.27, 0.05),
-        pieza(esfera(0.4, 12, 8), c, -0.48, 0.28, 0),
-        ...[
-          [0.1, 0.7, 0.3],
-          [-0.4, 0.5, 0.28],
-          [0.5, 0.45, 0.3],
-          [-0.05, 0.4, 0.48]
-        ].map(([x, y, z]) =>
-          pieza(esfera(0.07, 7, 5), alternar(['#ff5b6e', '#ffffff', '#ffd21f'], v), x, y, z)
-        )
-      ];
-    }
+    armar: v =>
+      follaje(
+        [
+          [0, 0.38, 0, 0.46],
+          [0.48, 0.28, 0.06, 0.36],
+          [-0.46, 0.28, 0, 0.38],
+          [0.14, 0.32, 0.34, 0.32],
+          [-0.2, 0.6, 0.02, 0.26],
+          [0.28, 0.62, 0, 0.24]
+        ],
+        alternar(['#86b535', '#3f8a5a', '#a5a043'], v)
+      )
   },
   ligustro: {
     nombre: 'Cerco verde',
@@ -73,8 +91,11 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 1,
     radio: 1.3,
     armar: () => [
-      bloque(2.6, 0.8, 0.7, '#57b840', 0, 0, 0, 0.14),
-      ...enFila(4, 0.62, (x, i) => bloque(0.5, 0.18, 0.5, '#7fd455', x, 0.72 + (i % 2) * 0.03, 0, 0.07))
+      bloque(2.56, 0.74, 0.62, '#4f9444', 0, 0, 0, 0.1),
+      ...follaje(
+        [-1.02, -0.52, 0, 0.5, 1.02].map((x, i) => [x, 0.66 + (i % 2) * 0.04, 0, 0.3]),
+        '#4f9444'
+      )
     ]
   },
   flores: {
@@ -93,18 +114,18 @@ export const NATURALEZA: Record<string, Adorno> = {
         const h = 0.34 + ((i * 7) % 3) * 0.08;
         const c = alternar(
           [
-            ['#ff5b6e', '#ffd21f'],
-            ['#a47bea', '#ffffff'],
-            ['#ff86bd', '#4fa8f0']
+            ['#cf5a52', '#e3c25a'],
+            ['#9a7cc4', '#ffffff'],
+            ['#d98ab0', '#6f9fc9']
           ][v % 3],
           i
         );
         return [
-          pieza(cilindro(0.025, 0.025, h, 5), '#4db04a', x, h / 2, z),
+          pieza(cilindro(0.025, 0.025, h, 5), '#4f9444', x, h / 2, z),
           ...enRonda(5, a =>
             pieza(esfera(0.075, 7, 5), c, x + Math.cos(a) * 0.085, h + 0.02, z + Math.sin(a) * 0.085)
           ),
-          pieza(esfera(0.06, 7, 5), c === '#ffd21f' ? '#ff8a3d' : '#ffd21f', x, h + 0.05, z)
+          pieza(esfera(0.06, 7, 5), c === '#e3c25a' ? '#d9824a' : '#e3c25a', x, h + 0.05, z)
         ];
       })
   },
@@ -114,11 +135,13 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 2,
     radio: 0.8,
     armar: v => {
-      const c = alternar(['#b9b4cc', '#d9a27a'], v);
+      const c = alternar(['#c3bab4', '#c79a74'], v);
       return [
-        pieza(new THREE.DodecahedronGeometry(0.5, 0), c, 0, 0.3, 0, [0.3, 0.5, 0]),
-        pieza(new THREE.DodecahedronGeometry(0.3, 0), c, 0.55, 0.18, 0.15, [0.8, 0.2, 0.4]),
-        pieza(new THREE.DodecahedronGeometry(0.24, 0), c, -0.4, 0.14, 0.35, [0.1, 1, 0.3])
+        pieza(new THREE.IcosahedronGeometry(0.52, 1), c, 0, 0.26, 0, [0.3, 0.5, 0], [1.2, 0.8, 1]),
+        pieza(new THREE.IcosahedronGeometry(0.32, 1), c, 0.62, 0.16, 0.15, [0.8, 0.2, 0.4], [1.2, 0.8, 1]),
+        pieza(new THREE.IcosahedronGeometry(0.24, 1), c, -0.5, 0.12, 0.35, [0.1, 1, 0.3], [1.3, 0.8, 1]),
+        rayita(0.3, 0.1, 0.42, 0.45, [0.4, 0, -0.5]),
+        rayita(0.18, -0.1, 0.34, 0.5, [0.4, 0, -0.4])
       ];
     }
   },
@@ -129,7 +152,7 @@ export const NATURALEZA: Record<string, Adorno> = {
     radio: 3,
     anima: 'flota',
     armar: v => {
-      const c = alternar([BLANCO, '#ffe3f1'], v);
+      const c = alternar([BLANCO, '#e4dcf0'], v);
       return [
         pieza(esfera(1.3, 18, 12), c, 0, 0.3, 0),
         pieza(esfera(1, 16, 10), c, 1.3, 0, 0.1),
@@ -147,9 +170,9 @@ export const NATURALEZA: Record<string, Adorno> = {
     radio: 2.4,
     anima: 'gira',
     armar: () => [
-      pieza(esfera(1.3, 22, 14), '#ffd21f'),
+      pieza(esfera(1.3, 22, 14), '#e3c25a'),
       ...enRonda(10, a =>
-        pieza(cono(0.32, 0.8, 4), '#ffa51f', Math.cos(a) * 1.85, Math.sin(a) * 1.85, 0, [
+        pieza(cono(0.32, 0.8, 4), '#e0a03f', Math.cos(a) * 1.85, Math.sin(a) * 1.85, 0, [
           0,
           0,
           a - Math.PI / 2

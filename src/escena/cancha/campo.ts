@@ -4,6 +4,8 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import type { Ambientacion } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
+import { sentarVecinos } from '../barrio/jardines';
+import { armarPueblo } from '../barrio/pueblo';
 import { matAero, matGel } from '../bahia/materiales';
 import { Paisaje } from '../bahia/paisaje';
 import { fundir } from '../comun/piezas';
@@ -103,6 +105,11 @@ export class Campo {
     const alrededor = mirarAlrededor(obra);
     ponerPilaresConPublico(obra, alrededor, solo ? 0 : (ambiente?.gente ?? 1));
     ponerIslasDeFondo(obra, alrededor, ambiente);
+    if (tema.pueblo) {
+      sentarVecinos(obra, alrededor, solo ? 0 : (ambiente?.gente ?? 1));
+      this.raiz.add(armarPueblo(obra, alrededor, semilla, solo ? 0 : (ambiente?.torres ?? 1)));
+    }
+
     if (obra.aero) {
       this.ponerMar(obra, alrededor, semilla, solo ? 0 : (ambiente?.torres ?? 1));
     }
@@ -113,7 +120,7 @@ export class Campo {
     ponerImpulsos(lugares, tema, this.raiz);
     this.portales = new Portales(lugares, tema, this.raiz);
     if (lugares.some(({ mundo }) => mundo.pasos.length)) {
-      this.bordes = new BordesPortal(lugares, this.raiz, !!tema.pleno);
+      this.bordes = new BordesPortal(lugares, this.raiz);
     }
 
     this.cajas = new Cajas(lugares, tema, this.raiz);
@@ -213,12 +220,12 @@ export class Campo {
     this.bordes?.actualizar(dt);
     this.adornos.actualizar(reloj);
     this.bahia?.actualizar(reloj);
-    this.cajas.actualizar(dt, reloj, (hoyo, i) => hoyo === this.actual && cajas[i]?.vuelve > 0);
     const ojo = {
       x: camara.x - this.raiz.position.x,
-      y: camara.y,
+      y: camara.y - this.raiz.position.y,
       z: camara.z - this.raiz.position.z
     };
+    this.cajas.actualizar(dt, reloj, ojo, (hoyo, i) => hoyo === this.actual && cajas[i]?.vuelve > 0);
     this.banderas.actualizar(dt, reloj, ojo, (hoyo, i) => {
       const sube = hoyo === this.actual ? Math.max(0, 1 - (cerca[i] ?? 9) / 2.6) * 2.4 : 0;
       return sube + (i ? 0 : (this.banderaAlzada[hoyo] ?? 0));

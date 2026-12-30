@@ -4,6 +4,8 @@ import { clamp } from '../../comun/numeros';
 import type { Parte } from './modelos/partes';
 import type { Tropa } from './tropa';
 
+/** Ojos de tamaño medido: muy grandes quedan de peluche */
+const TAMANO_DE_OJOS = 0.84;
 /** Los que no tienen cejas las esconden con esta altura */
 export const SIN_CEJAS = -9;
 
@@ -60,7 +62,7 @@ export function ponerCara(tropa: Tropa, cabeza: THREE.Matrix4, forma: FormaDeCar
       y: forma.y + (elDelMedio ? 0.1 : 0),
       z: forma.z,
       ry: forma.giro * lado,
-      tamano: forma.tamano * gesto.ojos
+      tamano: forma.tamano * gesto.ojos * TAMANO_DE_OJOS
     });
     tropa.poner('ojo', ojo);
     tropa.poner('pupila', ojo, { x: gesto.miraX * 0.03, y: gesto.miraY * 0.036, z: 0.034 });

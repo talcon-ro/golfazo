@@ -52,6 +52,14 @@ export const RETOQUES = {
   contraste: 0.24,
   /** sombras hacia el azul y luces hacia el amarillo, como a la tarde. En la Bahía no va: le sacaría lo fresco */
   calidez: 0.01,
+  /** les baja la fuerza a los colores chillones. A los que ya son tranquilos no los toca */
+  serenar: 0.5,
   /** baja lo casi blanco, para que nada encandile */
-  sinEncandilar: 0.4
+  sinEncandilar: 0.4,
+  /** afina los bordes de las cosas. Se nota más cuando se dibuja a menos resolución */
+  nitidez: 0.35,
+  /** la sombra donde dos cosas se tocan, en los gráficos que la llevan */
+  contacto: 0.55,
+  /** el halo de lo que brilla */
+  resplandor: 0.14
 };

@@ -121,7 +121,7 @@ export const gAroViento = (altoMastil: number): THREE.BufferGeometry =>
       },
       {
         forma: new THREE.TorusGeometry(0.14, 0.03, 8, 24),
-        color: '#8be32a',
+        color: '#94d262',
         lugar: [-0.04, -1.35, 0],
         giro: [PI / 2, 0, 0]
       }

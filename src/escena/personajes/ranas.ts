@@ -8,7 +8,7 @@ import type { Cuadro } from './tipos';
 import type { Tropa } from './tropa';
 
 const { sin, min, sqrt } = Math;
-const COLORES = ['#5cc23a', '#ff9d3a', '#2fb8a0', '#a56bff'];
+const COLORES = ['#7bba6a', '#e69b57', '#31b8a0', '#9c7fd6'];
 
 export interface Rana {
   desde: V3;

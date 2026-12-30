@@ -131,7 +131,7 @@ export const neon: DatosHoyo[] = [
         ]
       })
   ),
-  H('Horquilla', 4, t =>
+  H('La horquilla', 4, t =>
     t
       .losa(0, 0, 4.4, 4.6)
       .cuesta(0, 4.6, 4.4, 10, 0, 1.4)

@@ -11,6 +11,7 @@ import type { Mapa } from '../mapas/tipos';
 import { comenzar } from './comenzar';
 import { juego } from './estado';
 import { direccion, enPrueba } from './preferencias';
+import { pelotasDeEstaPartida } from './sorteos';
 
 /** Los que ya salieron de fondo, para no repetir hasta que hayan salido todos */
 const CLAVE = 'golfazo-fondo';
@@ -32,7 +33,9 @@ export function jugarDeFondo() {
     {
       demo: true,
       modo: 'casual',
-      canchas: [{ i, espejo: Math.random() < 0.3, ...(mapa ? { m: mapa } : {}) }],
+      canchas: [
+        { i, espejo: Math.random() < 0.3, pel: pelotasDeEstaPartida(), ...(mapa ? { m: mapa } : {}) }
+      ],
       turnos: false,
       jugadores: colores.map(color => ({ nombre: '', color, tipo: 'bot' }))
     },

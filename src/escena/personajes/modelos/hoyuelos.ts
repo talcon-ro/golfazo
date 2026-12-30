@@ -22,7 +22,7 @@ export const HOYUELOS = {
           giro: [Math.PI / 2, 0, 0]
         },
         { forma: esfera(0.27, 18, 5), color: '#f2eefa', lugar: [0, 0.735, 0.33], escala: [1, 0.085, 0.8] },
-        { forma: redondeada(0.1, 0.07, 0.02, 0.01, 1), color: '#ffd23f', lugar: [0, 0.775, 0.358] }
+        { forma: redondeada(0.1, 0.07, 0.02, 0.01, 1), color: '#ecca68', lugar: [0, 0.775, 0.358] }
       ],
       true
     )

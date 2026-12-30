@@ -49,7 +49,7 @@ export class Bandera {
   private lienzo = document.createElement('canvas');
   private textura: THREE.CanvasTexture;
   private texto = '1';
-  private color = '#ff3f5a';
+  private color = '#d76f73';
   /** 0 mientras no apareció */
   private crece = 1;
 

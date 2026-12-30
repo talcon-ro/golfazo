@@ -5,7 +5,7 @@ import type { Hora, Momento } from '../../canchas/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
 import { sinACES } from '../comun/colores';
 import { EXPOSICION } from '../imagen/imagen';
-import { SENAL_AERO, SENAL_DIBUJO } from '../materiales/niebla';
+import { SENAL_AERO, SENAL_DIBUJO, SENAL_PUEBLO } from '../materiales/niebla';
 import { CIELO } from '../materiales/uniformes';
 import { Boveda, NUBES_DE } from './boveda';
 import { AMANECE, CLIMAS, MOMENTOS, TARDE_DIBUJITO, type Aspecto } from './horas';
@@ -121,6 +121,10 @@ export class Cielo {
   }
 
   private nubesDe(tema: Tema) {
+    if (tema.pueblo) {
+      return NUBES_DE.pueblo;
+    }
+
     if (tema.tinta) {
       return NUBES_DE.dibujito;
     }
@@ -129,6 +133,10 @@ export class Cielo {
   }
 
   private senal(tema: Tema) {
+    if (tema.pueblo) {
+      return SENAL_PUEBLO;
+    }
+
     if (tema.tinta) {
       return SENAL_DIBUJO;
     }
@@ -157,7 +165,7 @@ export class Cielo {
       sol: new THREE.Color(tema.sol),
       ambiente: luz.color.clone(),
       // jugando, el sol va un poco más bajo
-      fuerzaSol: tema.fuerzaSol * (tema.pleno || tema.tinta ? 1 : 0.92),
+      fuerzaSol: tema.fuerzaSol * (tema.tinta ? 1 : 0.92),
       fuerzaAmbiente: tema.ambiente,
       reflejo: tema.reflejo,
       estrellas: tema.estrellas ? 1 : 0

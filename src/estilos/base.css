@@ -7,18 +7,21 @@
      --piso     el piso de cuadritos (--cuadros)
    Los colores cambian con cada cancha (src/interfaz/tema.ts). */
 :root {
-  --barra: #6a1fb0;
-  --barra2: #4b1482;
-  --acento: #3fe0f5;
-  --borde: #3fe0f5;
-  --pared: #a02fe8;
-  --piso: #16c4de;
-  --bandera: #ff4b45;
-  --mec1: #ff3d3d;
-  --mec2: #ffc21f;
+  --barra: #4c3d73;
+  --barra2: #352a53;
+  --acento: #86c3ce;
+  --borde: #86c3ce;
+  --pared: #6f5b96;
+  --piso: #5fa5b0;
+  --bandera: #d5524a;
+  --mec1: #c24a42;
+  --mec2: #dcb252;
   --tinta: #1d1538;
-  --oro: #ffc83d;
-  --oro2: #c07a08;
+  --oro: #e8bd55;
+  --oro2: #9c6f24;
+  /* la letra de los títulos y los botones */
+  --titulos: Bungee, Rubik, sans-serif;
+  --grosor: 400;
   --sr: env(safe-area-inset-right, 0px);
   --sl: env(safe-area-inset-left, 0px);
   --st: env(safe-area-inset-top, 0px);
@@ -106,7 +109,7 @@ canvas#lienzo.pone {
 }
 h1,
 h2 {
-  font-family: Bungee, Rubik, sans-serif;
+  font-family: var(--titulos);
   font-weight: 400;
   line-height: 1.05;
 }

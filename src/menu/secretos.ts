@@ -50,7 +50,7 @@ export class Secretos {
     const cuantos = this.completos
       ? '¡Los encontraste todos! El nombre ahora es de oro'
       : `Secreto ${secretos.length} de ${TODOS.length}`;
-    anuncio(SECRETOS[id][0], cuantos, '#ffc83d');
+    anuncio(SECRETOS[id][0], cuantos, '#ebc162');
     this.actualizarBoton();
     if (this.completos) {
       this.alCompletar();

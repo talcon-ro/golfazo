@@ -64,6 +64,10 @@ export interface Copia {
   giro?: [number, number, number];
 }
 
+/** Las que son de personajes, y las que son solo el tiempo que hace */
+const CON_PERSONAJES = new Set<string>(['ballena', 'serpentina', 'ola', 'carpinchos']);
+const DEL_TIEMPO = new Set<string>(['luna', 'fugaces', 'nieve', 'lluvia', 'luciernagas']);
+
 export class Sorpresas {
   raiz = new THREE.Group();
   chispas = new Chispas(620);
@@ -163,9 +167,15 @@ export class Sorpresas {
     return this.activas.some(a => a.id === id);
   }
 
+  /** En los estilos menos cuquis no pasan los personajes, y en el nada cuqui no hay fiesta */
+  vaConElEstilo(id: string) {
+    const { personajes, fiesta } = this.escena.estilo;
+    return (personajes || !CON_PERSONAJES.has(id)) && (fiesta || DEL_TIEMPO.has(id));
+  }
+
   /** Empieza una sorpresa. Devuelve false si ya está pasando o no entra */
   lanzar(id: IdFenomeno): boolean {
-    if (this.activa(id) || !this.escena.campo) {
+    if (this.activa(id) || !this.vaConElEstilo(id) || !this.escena.campo) {
       return false;
     }
 

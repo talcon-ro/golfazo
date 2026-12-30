@@ -3,17 +3,26 @@ import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
 import type { Parte } from './modelos/partes';
-import type { Bicho, Especie, Objeto, Pila } from './tipos';
+import type { Bicho, Especie, Objeto, Pila, Sitio } from './tipos';
+import { ANIMALES, esVecino } from './vecinos';
 
 const ESPECIES: Especie[] = ['maceta', 'maceta', 'capi', 'cubo', 'hoyuelo'];
-const COLOR_MACETA = ['#ff6a3d', '#3aa0ff', '#ffc21f', '#b86bff', '#ff6fa8', '#23c9b4'];
+/** En Barrio Rosquilla: animales, y algún carpincho de visita */
+const DEL_BARRIO: Especie[] = ['perro', 'gato', 'vaca', 'mapache', 'ganso', 'chancho', 'mono', 'capi'];
+const POR_TAMANO: Record<NonNullable<Sitio['jardin']>, { especies: Especie[]; tamano: number }> = {
+  grande: { especies: ['elefante', 'caballo', 'vaca'], tamano: 1.75 },
+  mediano: { especies: [...DEL_BARRIO, 'perro', 'caballo'], tamano: 1.25 },
+  chico: { especies: ['perro', 'perro', 'gato', 'ganso', 'mapache', 'mono'], tamano: 0.7 }
+};
+const COLOR_MACETA = ['#b8694e', '#5c86ad', '#c9a653', '#7f6ba3', '#8f8478', '#5a968b'];
 const COLOR_CARPINCHO = ['#c08350', '#d69b68', '#a46a44', '#b98f6a'];
-const COLOR_BALDOSA = ['#ff5a4a', '#8f4bff', '#23b7a0', '#2f7cff', '#ff6fb0', '#3fb54f'];
-const COLOR_HOYUELO = ['#ffffff', '#ffffff', '#ffe9f2', '#e8f4ff', '#fff6d8'];
-const COLOR_ZAPAS = ['#ff4b5e', '#2f6bff', '#22c06a', '#ffb81c', '#8a4bff', '#ff7ac0'];
+const COLOR_BALDOSA = ['#b8645a', '#75639f', '#578f86', '#5779ab', '#a08a70', '#6a9569'];
+const COLOR_HOYUELO = ['#f2f2f0', '#f2f2f0', '#e6e4e0', '#e0e6ec', '#ece6d4'];
+const COLOR_ZAPAS = ['#a8545c', '#4d6da8', '#578f6e', '#c39a4a', '#6f5f9c', '#4a4d58'];
 const PLANTAS: Parte[] = ['flor', 'cactus', 'helecho', 'girasol', 'arbolito', 'tulipanes', 'suculenta'];
 const GORRO_DEL_DE_ARRIBA: Parte[] = ['mandarina', 'mandarina', 'gorra', 'lentes', 'mate'];
 const GORRO_DE_LOS_DEMAS: (Parte | null)[] = ['lentes', 'gorra', null, null];
+const GORRO_DE_VECINO: (Parte | null)[] = ['vePaja', 'gorra', 'mate', null, null, null];
 const EN_LA_MANO: Objeto[] = ['banderin', 'banderin', 'dedo', 'corneta', 'largavista'];
 /** El detalle claro de algunas macetas */
 export const CREMA = '#fff4e2';
@@ -41,18 +50,31 @@ export class Sorteo {
     return { x: lugar.x, y: lugar.y, z: lugar.z, giro, tamano, fase, bichos };
   }
 
-  private bicho(nivel: number, elDeArriba: boolean, elDeAbajo?: Especie): Bicho {
+  /** Uno solo, sentado en un jardín de Barrio Rosquilla */
+  vecino(lugar: V3, tamano: NonNullable<Sitio['jardin']>): Pila {
+    const { especies, tamano: talla } = POR_TAMANO[tamano];
+    const pila = this.pila(lugar, 0, talla * (0.92 + this.azar() * 0.16));
+    pila.bichos.push(this.bicho(0, true, undefined, especies));
+    return pila;
+  }
+
+  private bicho(
+    nivel: number,
+    elDeArriba: boolean,
+    elDeAbajo?: Especie,
+    especies = this.tema.pueblo ? DEL_BARRIO : ESPECIES
+  ): Bicho {
     let especie: Especie;
     do {
-      especie = this.uno(ESPECIES);
+      especie = this.uno(especies);
     } while (especie === elDeAbajo);
 
     return {
       especie,
       ...this.colores(especie),
       gala: this.gala(especie, elDeArriba),
-      bufanda: especie === 'capi' && this.azar() < 0.45,
-      mano: especie !== 'capi' && this.azar() < 0.42 ? this.uno(EN_LA_MANO) : null,
+      bufanda: (especie === 'capi' || esVecino(especie)) && this.azar() < 0.45,
+      mano: especie !== 'capi' && !esVecino(especie) && this.azar() < 0.42 ? this.uno(EN_LA_MANO) : null,
       ojos: especie === 'cubo' ? this.uno([1, 1, 3]) : 2,
       nivel,
       fase: this.azar() * 10,
@@ -74,6 +96,14 @@ export class Sorteo {
     const deBicho = this.uno(tema.bicho);
     const colorZapas = this.uno(COLOR_ZAPAS);
     const clara = this.azar() < 0.6;
+    if (esVecino(especie)) {
+      return {
+        color: this.uno(ANIMALES[especie].colores),
+        colorDetalle: this.uno(['#4f7dab', '#5f9a6b', '#d0a043', '#8a6fb8']),
+        colorZapas
+      };
+    }
+
     switch (especie) {
       case 'maceta':
         return {
@@ -84,7 +114,7 @@ export class Sorteo {
       case 'capi':
         return {
           color: this.uno(COLOR_CARPINCHO),
-          colorDetalle: this.uno([tema.mecanismos[0], deBicho, '#ff4b5e', '#2f8cff']),
+          colorDetalle: this.uno([tema.mecanismos[0], deBicho, '#a8545c', '#4f7dab']),
           colorZapas
         };
       case 'cubo':
@@ -103,6 +133,10 @@ export class Sorteo {
   }
 
   private gala(especie: Especie, elDeArriba: boolean): Parte | null {
+    if (esVecino(especie)) {
+      return elDeArriba && !ANIMALES[especie].sinGorro ? this.uno(GORRO_DE_VECINO) : null;
+    }
+
     if (especie === 'maceta') {
       return elDeArriba ? this.uno(PLANTAS) : null;
     }

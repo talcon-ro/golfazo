@@ -2,6 +2,7 @@
 
 import { cuadroDelEditor } from '../../editor/camara';
 import { juego } from '../estado';
+import { medirCuadro } from '../graficos';
 import { avanzar } from './avanzar';
 import { dibujar } from './dibujar';
 
@@ -11,12 +12,12 @@ const CUADRO_MAXIMO = 0.1;
 let anterior = 0;
 function cuadro(ahora: number) {
   requestAnimationFrame(cuadro);
-  const { escena, editor } = juego;
+  const { editor } = juego;
   const ms = ahora - anterior;
   anterior = ahora;
   const dt = Math.min(CUADRO_MAXIMO, Math.max(0, ms / 1000));
   // puede cambiar la resolución, y eso borra la imagen: va antes de dibujar
-  escena.imagen.medir(ms);
+  medirCuadro(ms);
   if (editor?.vivo) {
     cuadroDelEditor(editor, dt);
     return;
