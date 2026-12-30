@@ -4,7 +4,7 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 /* ------------------------------------------------------------------
-   Las 6 canchas clásicas (36 hoyos). Las especiales están en especiales.ts. Solo datos: nada de lógica ni de dibujo.
+   Solo datos: nada de lógica ni de dibujo.
    Se dibujan por losas (ver trazo.ts), en coordenadas (x, v). Cada cancha va del hoyo más fácil al más difícil y
    tiene su pieza protagonista: Plaza mezcla y da a elegir camino, Rebote bumpers, Salto saltadores y huecos,
    Ventolera viento, Neón cosas que se mueven, Puertas portales. Todos admiten hoyo en uno (ver herramientas/unos.ts).

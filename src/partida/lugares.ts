@@ -49,7 +49,7 @@ export function entradasLibres(partida: Partida): Entradas[] {
 
   return partida.hEntradas.l;
 }
-/** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, en la salida o arriba de una pelota. Solo hace falta que entre y que no tape una copa (ver copa.ts) */
+/** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, en la salida o arriba de una pelota. Solo hace falta que entre y que no tape una copa (ver src/mapas/tapar.ts) */
 export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: number, z: number): string {
   const m = partida.m;
   const y = alturaEn(m, x, z);
