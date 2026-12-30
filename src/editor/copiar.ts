@@ -8,7 +8,7 @@ import { pegar, puntasLibres } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
 import { sonar } from '../sonido/sonar';
 import { altoDePieza } from './armar';
-import { colorDeParLibre, parejaDe } from './arrastrar';
+import { colorDeParLibre, parejaDe } from './acomodar';
 import { mirarLugar, puntoDelHoyo } from './camara';
 import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';

@@ -2,7 +2,7 @@
 
 import { con } from '../../mapas/piezas';
 import type { Editor } from '../editor';
-import { r2, type Manija, type Gesto } from '../tipos';
+import { r2, type Manija, type GestoManija } from '../tipos';
 import { BLANCO, dibujarRedondel, dibujarRotulo, ELEGIDO, TINTA } from './pincel';
 
 const RADIO: Partial<Record<Manija['dibujo'], number>> = { mas: 9, punto: 11 };
@@ -66,13 +66,13 @@ function punta(c: CanvasRenderingContext2D, x: number, y: number, angulo: number
 }
 
 /** Al lado del dedo. En modo fácil no hay números, salvo la altura */
-export function dibujarMedida(ed: Editor, g: Extract<Gesto, { t: 'asa' }>) {
-  const p = ed.pieza(g.i);
-  if (!p || !ed.cursor || (ed.facil && g.k !== 'alza')) {
+export function dibujarMedida(ed: Editor, g: GestoManija) {
+  const p = ed.pieza(g.pieza);
+  if (!p || !ed.cursor || (ed.facil && g.manija !== 'alza')) {
     return;
   }
 
-  const texto = MEDIDA[g.k]?.(con(p));
+  const texto = MEDIDA[g.manija]?.(con(p));
   if (texto) {
     dibujarRotulo(ed, texto, ed.cursor);
   }

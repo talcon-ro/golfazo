@@ -12,7 +12,7 @@ import { avisarCambio, copiaDelHoyo, despejarHoyos, marcarQueNoTapa } from '../c
 import type { Editor } from '../editor';
 import { conSuGrupo, elegirHerramienta, elegirPieza } from '../elegir';
 import { ponerAlDia } from '../paneles';
-import type { Gesto } from '../tipos';
+import type { Gesto, GestoManija, GestoMarco } from '../tipos';
 import { agregarTrazo } from '../trazo';
 
 /** cortado: el navegador interrumpió el gesto, así que no cuenta como soltar */
@@ -40,11 +40,11 @@ export function revisarLuego(ed: Editor) {
 }
 
 function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
-  switch (g.t) {
+  switch (g.tipo) {
     case 'mover':
       soltarPiezas(ed, g, cortado);
       break;
-    case 'asa':
+    case 'manija':
       ed.armadoPendiente = 0;
       if (g.movio) {
         soltarManija(ed, g);
@@ -53,12 +53,12 @@ function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
       break;
     case 'dibujo':
       if (!cortado) {
-        agregarTrazo(ed, g.l, g.h);
+        agregarTrazo(ed, g.puntos, g.altura);
       }
 
       break;
     case 'goma':
-      if (g.n) {
+      if (g.borradas) {
         avisarCambio(ed);
       }
 
@@ -71,9 +71,9 @@ function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
       break;
     case 'toque':
       // tocar una de varias elegidas deja elegida solo esa
-      if (!cortado && g.ya && ed.seleccion.size > 1 && !g.p.gru) {
+      if (!cortado && g.yaElegida && ed.seleccion.size > 1 && !g.pieza.gru) {
         ed.seleccion.clear();
-        elegirPieza(ed, g.p);
+        elegirPieza(ed, g.pieza);
       }
 
       break;
@@ -84,19 +84,19 @@ function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
 }
 
 /** Todo lo que se tiró de la manija cuenta como un solo cambio para deshacer. Si terminó tapando un hoyo, vuelve a lo último que no tapaba */
-function soltarManija(ed: Editor, g: Extract<Gesto, { t: 'asa' }>) {
+function soltarManija(ed: Editor, g: GestoManija) {
   mirarSiTapa(ed, g);
-  if (g.tapa) {
-    ed.hoyo.piezas = JSON.parse(g.ok ?? g.ini);
+  if (g.tapaUnHoyo) {
+    ed.hoyo.piezas = JSON.parse(g.sinTapar ?? g.antes);
     marcarQueNoTapa(ed);
   }
 
-  if (JSON.stringify(ed.hoyo.piezas) !== g.ini) {
+  if (JSON.stringify(ed.hoyo.piezas) !== g.antes) {
     const cambiadas = ed.hoyo.piezas;
-    ed.hoyo.piezas = JSON.parse(g.ini);
+    ed.hoyo.piezas = JSON.parse(g.antes);
     const antes = copiaDelHoyo(ed);
     ed.hoyo.piezas = cambiadas;
-    despejarHoyos(ed, foto(JSON.parse(g.ini)));
+    despejarHoyos(ed, foto(JSON.parse(g.antes)));
     if (ed.pasado.at(-1) !== antes) {
       ed.pasado.push(antes);
     }
@@ -110,7 +110,7 @@ function soltarManija(ed: Editor, g: Extract<Gesto, { t: 'asa' }>) {
 }
 
 /** Elige lo que quedó entero adentro del marco, con el resto de su grupo, y vuelve a la mano */
-function elegirLoDelMarco(ed: Editor, g: Extract<Gesto, { t: 'marco' }>) {
+function elegirLoDelMarco(ed: Editor, g: GestoMarco) {
   const [x0, x1] = [Math.min(g.x, g.x1), Math.max(g.x, g.x1)];
   const [y0, y1] = [Math.min(g.y, g.y1), Math.max(g.y, g.y1)];
   if (!g.suma) {

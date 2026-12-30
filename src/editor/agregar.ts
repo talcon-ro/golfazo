@@ -11,7 +11,7 @@ import type { Par, Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
 import { sonar } from '../sonido/sonar';
 import { altoDePieza, alturaDelPiso, torreDebajo } from './armar';
-import { alturaBase, colorDeParLibre, crearPieza, darleTorre, levantarPolvo, parejaDe } from './arrastrar';
+import { alturaBase, colorDeParLibre, crearPieza, darleTorre, levantarPolvo, parejaDe } from './acomodar';
 import { limitesDelHoyo, mirarLugar, puntoDelHoyo } from './camara';
 import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';

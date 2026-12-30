@@ -160,7 +160,9 @@ export function bots(m: Mundo, N = 16) {
         simular(
           m,
           b,
-          ...((a: number) => [Math.cos(a), -Math.sin(a)] as [number, number])(p.angulo + normal() * ERROR.angulo),
+          ...((a: number) => [Math.cos(a), -Math.sin(a)] as [number, number])(
+            p.angulo + normal() * ERROR.angulo
+          ),
           Math.min(1, Math.max(0.04, p.fuerza * (1 + normal() * ERROR.fuerza))),
           {},
           nuevoEntorno(Math.max(0, e.t + normal() * PULSO.t))

@@ -7,7 +7,7 @@ import { enPantalla } from '../camara';
 import { bordeDebajo } from '../debajo';
 import type { Editor } from '../editor';
 import { asasDeLaPieza } from '../manijas/lugares';
-import type { Gesto } from '../tipos';
+import type { GestoDibujo, GestoMarco, GestoMover } from '../tipos';
 import { trazoAPieza } from '../trazo';
 import { dibujarAvisos, dibujarChapa, dibujarViento } from './carteles';
 import { dibujarContorno } from './contorno';
@@ -31,19 +31,19 @@ export function dibujarAyudas(ed: Editor) {
   }
 
   const g = ed.gesto;
-  const seArrastra = (p: Pieza) => g?.t === 'mover' && g.l.some(q => q.i === p.i);
+  const seArrastra = (p: Pieza) => g?.tipo === 'mover' && g.piezas.some(q => q.i === p.i);
   const quietas = ed.hoyo.piezas.filter(p => !seArrastra(p));
   quietas.filter(p => p.t === 'viento').forEach(p => dibujarViento(ed, p));
-  if (g?.t === 'mover') {
+  if (g?.tipo === 'mover') {
     dibujarArrastre(ed, g);
   } else {
-    const color = g?.t === 'asa' && g.tapa ? MAL : ELEGIDO;
+    const color = g?.tipo === 'manija' && g.tapaUnHoyo ? MAL : ELEGIDO;
     ed.elegidas.forEach(p => dibujarContorno(ed, p, color));
   }
 
-  if (g?.t === 'dibujo' && g.l.length > 1) {
+  if (g?.tipo === 'dibujo' && g.puntos.length > 1) {
     dibujarTrazo(ed, g);
-  } else if (g?.t === 'marco') {
+  } else if (g?.tipo === 'marco') {
     dibujarMarco(ed, g);
   }
 
@@ -74,7 +74,7 @@ function prepararLienzo({ lienzo, pincel: c }: Editor) {
 }
 
 /** Lo que se arrastra ya se ve en 3D: solo se marca lo que no tiene cuerpo, adónde se engancha y si tapa un hoyo */
-function dibujarArrastre(ed: Editor, { d: pieza, tapa, en }: Extract<Gesto, { t: 'mover' }>) {
+function dibujarArrastre(ed: Editor, { ahora: pieza, tapaUnHoyo: tapa, enganche: en }: GestoMover) {
   if (tapa) {
     dibujarContorno(ed, pieza, MAL);
     if (ed.cursor) {
@@ -100,8 +100,8 @@ function dibujarArrastre(ed: Editor, { d: pieza, tapa, en }: Extract<Gesto, { t:
   }
 }
 /** El camino que va a quedar si se suelta ahora */
-function dibujarTrazo(ed: Editor, g: Extract<Gesto, { t: 'dibujo' }>) {
-  const pieza = trazoAPieza(ed, g.l, g.h);
+function dibujarTrazo(ed: Editor, g: GestoDibujo) {
+  const pieza = trazoAPieza(ed, g.puntos, g.altura);
   if (!pieza) {
     return;
   }
@@ -125,7 +125,7 @@ function dibujarTrazo(ed: Editor, g: Extract<Gesto, { t: 'dibujo' }>) {
     dibujarLinea(ed, puntasDelBorde(ed, borde), { color: BLANCO, ancho: 3 });
   }
 }
-function dibujarMarco({ pincel: c }: Editor, { x, y, x1, y1 }: Extract<Gesto, { t: 'marco' }>) {
+function dibujarMarco({ pincel: c }: Editor, { x, y, x1, y1 }: GestoMarco) {
   c.fillStyle = '#ffc83d33';
   c.strokeStyle = ELEGIDO;
   c.lineWidth = 3;
@@ -150,10 +150,10 @@ function dibujarParedes(ed: Editor) {
 }
 /** Mientras se tira de una, las otras no molestan */
 function dibujarManijas(ed: Editor) {
-  const g = ed.gesto?.t === 'asa' ? ed.gesto : null;
+  const g = ed.gesto?.tipo === 'manija' ? ed.gesto : null;
   for (const manija of asasDeLaPieza(ed)) {
-    if (!g || manija.nombre === g.k) {
-      dibujarAsa(ed, manija, manija.nombre === g?.k);
+    if (!g || manija.nombre === g.manija) {
+      dibujarAsa(ed, manija, manija.nombre === g?.manija);
     }
   }
 

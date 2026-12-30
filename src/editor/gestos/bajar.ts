@@ -30,7 +30,7 @@ export function alBajar(ed: Editor, e: PointerEvent) {
   ed.lienzo.setPointerCapture(e.pointerId);
   ed.dedos.set(e.pointerId, { x, y });
   if (ed.previa) {
-    ed.gesto = { t: 'camara', orbita: true };
+    ed.gesto = { tipo: 'camara', orbita: true };
     return;
   }
 
@@ -46,7 +46,7 @@ export function alBajar(ed: Editor, e: PointerEvent) {
 
   const [medio, derecho] = [e.button === 1, e.button === 2];
   if (medio || derecho || ed.espacio) {
-    ed.gesto = { t: 'camara', orbita: derecho };
+    ed.gesto = { tipo: 'camara', orbita: derecho };
   } else if (!e.button) {
     CON_CADA_HERRAMIENTA[ed.herramienta](ed, {
       x,
@@ -62,9 +62,9 @@ export function alBajar(ed: Editor, e: PointerEvent) {
 function empezarPinza(ed: Editor) {
   const g = ed.gesto;
   ed.gesto = null;
-  if (g?.t === 'mover') {
+  if (g?.tipo === 'mover') {
     soltarPiezas(ed, g, true);
-  } else if (g?.t === 'asa') {
+  } else if (g?.tipo === 'manija') {
     armarHoyo(ed);
   }
 
@@ -76,20 +76,20 @@ const CON_CADA_HERRAMIENTA: Record<Herramienta, (ed: Editor, toque: Toque) => vo
     const h = empezarTrazo(ed, x, y);
     const lugar = puntoDelHoyo(ed, x, y, h);
     if (lugar) {
-      ed.gesto = { t: 'dibujo', l: [lugar], h };
+      ed.gesto = { tipo: 'dibujo', puntos: [lugar], altura: h };
     }
   },
   goma: (ed, { x, y, dedo }) => {
-    ed.gesto = { t: 'goma', n: 0 };
+    ed.gesto = { tipo: 'goma', borradas: 0 };
     borrarDebajo(ed, x, y, dedo);
   },
   pared: (ed, { x, y }) => {
     const borde = bordeDebajo(ed, x, y);
     if (borde) {
-      ed.gesto = { t: 'pared', pone: borde.abierto, vistos: new Set() };
+      ed.gesto = { tipo: 'pared', pone: borde.abierto, vistos: new Set() };
       cambiarPared(ed, borde);
     } else {
-      ed.gesto = { t: 'camara', orbita: false };
+      ed.gesto = { tipo: 'camara', orbita: false };
     }
   },
   marco: elegirVarias,
@@ -111,7 +111,7 @@ function elegirVarias(ed: Editor, { x, y, dedo, suma, conTrabadas }: Toque) {
   if (pieza) {
     elegirPieza(ed, pieza, true);
   } else {
-    ed.gesto = { t: 'marco', x, y, x1: x, y1: y, suma };
+    ed.gesto = { tipo: 'marco', x, y, x1: x, y1: y, suma };
   }
 }
 /** Tocar afuera de todo suelta lo elegido y mueve la vista */
@@ -119,7 +119,7 @@ function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
   const pieza = piezaDebajo(ed, x, y, dedo, conTrabadas);
   if (pieza) {
     const ya = ed.seleccion.has(pieza.i);
-    ed.gesto = { t: 'toque', p: pieza, x, y, ya };
+    ed.gesto = { tipo: 'toque', pieza: pieza, x, y, yaElegida: ya };
     if (!ya) {
       elegirPieza(ed, pieza);
     }
@@ -127,7 +127,7 @@ function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
     return;
   }
 
-  ed.gesto = { t: 'camara', orbita: false };
+  ed.gesto = { tipo: 'camara', orbita: false };
   if (ed.seleccion.size) {
     ed.seleccion.clear();
     ed.puntoElegido = -1;
@@ -148,14 +148,14 @@ function agarrarManija(ed: Editor, p: Pieza, manija: Manija, { x, y }: Toque) {
   const unMetroArriba = enPantalla(ed, p.x, p.v, alto + 1);
   const [x0, v0] = puntoDelHoyo(ed, x, y, manija.h) ?? [p.x, p.v];
   ed.gesto = {
-    t: 'asa',
-    k,
-    ini: JSON.stringify(ed.hoyo.piezas),
-    i: p.i,
-    h: manija.h,
+    tipo: 'manija',
+    manija: k,
+    antes: JSON.stringify(ed.hoyo.piezas),
+    pieza: p.i,
+    altura: manija.h,
     y,
-    esc: Math.max(9, Math.hypot(unMetroArriba.x - abajo.x, unMetroArriba.y - abajo.y)),
-    a0: Math.atan2(v0 - p.v, x0 - p.x) / G,
+    pixelesPorMetro: Math.max(9, Math.hypot(unMetroArriba.x - abajo.x, unMetroArriba.y - abajo.y)),
+    anguloInicial: Math.atan2(v0 - p.v, x0 - p.x) / G,
     x0: x,
     movio: esMas
   };

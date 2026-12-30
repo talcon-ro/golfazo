@@ -232,11 +232,11 @@ export function ponerMano(ed: Editor, e: PointerEvent) {
 }
 function gestoPara(ed: Editor, debajo: HTMLElement): GestoDeLaMano {
   const g = ed.gesto;
-  if (g?.t === 'mover' && g.basura) {
+  if (g?.tipo === 'mover' && g.enElTacho) {
     return 'tira';
   }
 
-  if (g && ['camara', 'toque', 'mover', 'asa', 'ficha'].includes(g.t)) {
+  if (g && ['camara', 'toque', 'mover', 'manija', 'ficha'].includes(g.tipo)) {
     return 'cierra';
   }
 

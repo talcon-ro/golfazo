@@ -174,7 +174,7 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   const k = 1 - Math.exp(-dt * 12);
   const c = ed.cam;
   const M = ed.camaraDeseada;
-  if (ed.previa && ed.gesto?.t !== 'camara') {
+  if (ed.previa && ed.gesto?.tipo !== 'camara') {
     ed.giro += dt * 0.07;
   }
 
@@ -228,7 +228,11 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   }
 
   const g = ed.gesto;
-  if ((g?.t === 'mover' || g?.t === 'asa') && g.mira && performance.now() > ed.proximaRevision) {
+  if (
+    (g?.tipo === 'mover' || g?.tipo === 'manija') &&
+    g.faltaMirar &&
+    performance.now() > ed.proximaRevision
+  ) {
     mirarSiTapa(ed, g);
   }
 }

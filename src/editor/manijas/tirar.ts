@@ -6,10 +6,10 @@ import { aHoyo, aPieza, con, esCamino, type PiezaCompleta } from '../../mapas/pi
 import { conCola } from '../../mapas/puntas';
 import type { Pieza } from '../../mapas/tipos';
 import { armarHoyo } from '../armar';
-import { aLaGrilla } from '../arrastrar';
+import { aLaGrilla } from '../acomodar';
 import { puntoDelHoyo } from '../camara';
 import type { Editor } from '../editor';
-import { clamp, G, r2, type Gesto } from '../tipos';
+import { clamp, G, r2, type GestoManija } from '../tipos';
 import { girarSobreElPiso } from './girar';
 
 /** Lo que necesita saber una manija mientras se tira de ella */
@@ -35,18 +35,12 @@ interface Tiron {
   acompanan: boolean;
 }
 
-export function tirarDelAsa(
-  ed: Editor,
-  g: Extract<Gesto, { t: 'asa' }>,
-  x: number,
-  y: number,
-  libre: boolean
-) {
+export function tirarDelAsa(ed: Editor, g: GestoManija, x: number, y: number, libre: boolean) {
   // siempre se parte de cómo estaba todo al empezar: así volver con el dedo deja las cosas como estaban
-  const piezas = JSON.parse(g.ini) as Pieza[];
+  const piezas = JSON.parse(g.antes) as Pieza[];
   ed.hoyo.piezas = piezas;
-  const p = piezas.find(q => q.i === g.i)!;
-  const en = puntoDelHoyo(ed, x, y, g.h);
+  const p = piezas.find(q => q.i === g.pieza)!;
+  const en = puntoDelHoyo(ed, x, y, g.altura);
   if (!en) {
     return;
   }
@@ -61,18 +55,18 @@ export function tirarDelAsa(
     l,
     s,
     costado: x - g.x0,
-    subio: (g.y - y) / g.esc,
-    giro: Math.atan2(en[1] - p.v, en[0] - p.x) / G - g.a0,
+    subio: (g.y - y) / g.pixelesPorMetro,
+    giro: Math.atan2(en[1] - p.v, en[0] - p.x) / G - g.anguloInicial,
     libre,
     acompanan: ed.arrastraLoQueSigue || ed.facil
   };
-  if (g.k in AL_TIRAR) {
-    AL_TIRAR[g.k](tiron);
-  } else if (g.k[0] === 'v') {
-    llevarVertice(tiron, +g.k.slice(1));
+  if (g.manija in AL_TIRAR) {
+    AL_TIRAR[g.manija](tiron);
+  } else if (g.manija[0] === 'v') {
+    llevarVertice(tiron, +g.manija.slice(1));
   }
 
-  g.mira = true;
+  g.faltaMirar = true;
   mostrar(ed);
 }
 /** Rearma el hoyo mientras se tira, pero sin trabar: si tarda, espera un poco antes de volver a hacerlo */

@@ -5,7 +5,7 @@ import { correrVista, girarVista, puntoDelHoyo } from '../camara';
 import { asaDebajo, bordeDebajo, piezaDebajo } from '../debajo';
 import type { Editor } from '../editor';
 import { tirarDelAsa } from '../manijas/tirar';
-import type { Gesto } from '../tipos';
+import type { Gesto, GestoDibujo, GestoToque } from '../tipos';
 import { borrarDebajo, cambiarPared } from '../trazo';
 import { moverPinza } from './pinza';
 
@@ -41,7 +41,7 @@ function marcarSiHayAlgo(ed: Editor, x: number, y: number) {
 function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; y: number }) {
   const { clientX: x, clientY: y, altKey: libre } = e;
   const conElDedo = e.pointerType !== 'mouse';
-  switch (g.t) {
+  switch (g.tipo) {
     case 'camara':
       if (g.orbita) {
         girarVista(ed, x - antes.x, y - antes.y);
@@ -77,33 +77,27 @@ function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; 
     case 'mover':
       arrastrarPiezas(ed, x, y, libre);
       break;
-    case 'asa':
+    case 'manija':
       g.movio = true;
       tirarDelAsa(ed, g, x, y, libre);
       break;
   }
 }
 /** Anota un punto cada 30 cm */
-function seguirDibujo(ed: Editor, g: Extract<Gesto, { t: 'dibujo' }>, x: number, y: number) {
-  const punto = puntoDelHoyo(ed, x, y, g.h);
-  const ultimo = g.l[g.l.length - 1];
+function seguirDibujo(ed: Editor, g: GestoDibujo, x: number, y: number) {
+  const punto = puntoDelHoyo(ed, x, y, g.altura);
+  const ultimo = g.puntos[g.puntos.length - 1];
   if (punto && Math.hypot(punto[0] - ultimo[0], punto[1] - ultimo[1]) > 0.3) {
-    g.l.push(punto);
+    g.puntos.push(punto);
   }
 }
 /** Un toque que se alejó: es un arrastre. Las piezas trabadas no se mueven, salvo con Alt */
-function empezarArrastre(
-  ed: Editor,
-  g: Extract<Gesto, { t: 'toque' }>,
-  x: number,
-  y: number,
-  libre: boolean
-) {
-  if (g.p.fija && !libre) {
+function empezarArrastre(ed: Editor, g: GestoToque, x: number, y: number, libre: boolean) {
+  if (g.pieza.fija && !libre) {
     ed.gesto = null;
     return;
   }
 
-  agarrarPiezas(ed, g.p, g.x, g.y);
+  agarrarPiezas(ed, g.pieza, g.x, g.y);
   arrastrarPiezas(ed, x, y, libre);
 }

@@ -37,16 +37,16 @@ export function escucharEstante(ed: Editor) {
 
 /** Desde que se toca una ficha hasta que se la suelta */
 function seguirFicha(ed: Editor, id: string, { clientX: x, clientY: y, pointerId }: PointerEvent) {
-  ed.gesto = { t: 'ficha', f: FICHAS.find(q => q.id === id)!, x, y };
+  ed.gesto = { tipo: 'ficha', ficha: FICHAS.find(q => q.id === id)!, x, y };
   const alMover = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) {
       return;
     }
 
     const g = ed.gesto;
-    if (g?.t === 'ficha' && saleDelEstante(e, g)) {
-      agarrarFicha(ed, g.f, e.clientX, e.clientY);
-    } else if (g?.t === 'mover') {
+    if (g?.tipo === 'ficha' && saleDelEstante(e, g)) {
+      agarrarFicha(ed, g.ficha, e.clientX, e.clientY);
+    } else if (g?.tipo === 'mover') {
       arrastrarPiezas(ed, e.clientX, e.clientY, e.altKey);
     }
   };
@@ -62,9 +62,9 @@ function seguirFicha(ed: Editor, id: string, { clientX: x, clientY: y, pointerId
     const g = ed.gesto;
     ed.gesto = null;
     const cortado = e.type !== 'pointerup';
-    if (g?.t === 'ficha' && !cortado) {
-      agregarFicha(ed, g.f);
-    } else if (g?.t === 'mover') {
+    if (g?.tipo === 'ficha' && !cortado) {
+      agregarFicha(ed, g.ficha);
+    } else if (g?.tipo === 'mover') {
       soltarPiezas(ed, g, cortado);
     }
   };

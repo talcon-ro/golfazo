@@ -27,7 +27,7 @@ type Manijas = (a: PiezaCompleta, y: number, ed: Editor) => EnLaPieza[];
 /** Las manijas a la vista, con su lugar en la pantalla */
 export function asasDeLaPieza(ed: Editor): Manija[] {
   const p = ed.una;
-  const ocupado = ed.gesto && ed.gesto.t !== 'asa';
+  const ocupado = ed.gesto && ed.gesto.tipo !== 'manija';
   if (!p || ed.herramienta !== 'mano' || p.fija || ed.previa || ocupado) {
     return [];
   }

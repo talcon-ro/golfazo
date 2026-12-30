@@ -10,7 +10,7 @@ import { distSeg } from '../mundo/geometria';
 import { sonar } from '../sonido/sonar';
 import { llevarHoyoALaPunta } from './agregar';
 import { altoDePieza, alturaDelPiso, armarHoyo } from './armar';
-import { alturaBase, levantarPolvo } from './arrastrar';
+import { alturaBase, levantarPolvo } from './acomodar';
 import { enPantalla, puntoDelHoyo } from './camara';
 import { copiaDelHoyo } from './cambios';
 import { piezaDebajo, type BordeDebajo } from './debajo';
@@ -190,7 +190,7 @@ export function agregarTrazo(ed: Editor, l: number[][], h: number) {
 /* ---------------- goma y paredes ---------------- */
 export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
   const g = ed.gesto;
-  if (g?.t !== 'goma') {
+  if (g?.tipo !== 'goma') {
     return;
   }
 
@@ -199,12 +199,12 @@ export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
     return;
   }
 
-  if (!g.n) {
+  if (!g.borradas) {
     ed.pasado.push(copiaDelHoyo(ed));
     ed.futuro = [];
   }
 
-  g.n++;
+  g.borradas++;
   levantarPolvo(ed, p);
   ed.hoyo.piezas = ed.hoyo.piezas.filter(
     q => q !== p && !(p.t === 'portal' && q.t === 'portal' && q.par === p.par)
@@ -214,7 +214,7 @@ export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
 }
 export function cambiarPared(ed: Editor, b: BordeDebajo) {
   const g = ed.gesto;
-  if (g?.t !== 'pared') {
+  if (g?.tipo !== 'pared') {
     return;
   }
 
