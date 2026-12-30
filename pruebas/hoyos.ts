@@ -2,9 +2,19 @@
    Uso: npx tsx pruebas/hoyos.ts salto 2 30   (cancha, hoyo, repeticiones) */
 
 import { ERROR, normal, planear } from '../src/bots/planear';
-import { CANCHAS } from '../src/canchas';
-import { acomodar, copiaBola, F, golpear, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
-import { compilar, copaCerca, distNav, enCaja, espejar, M, suelo } from '../src/mundo';
+import { CANCHAS } from '../src/canchas/indice';
+import { F } from '../src/configuracion/fisica';
+import { M } from '../src/configuracion/medidas';
+import { copiaBola, golpear, nuevaBola } from '../src/fisica/bola';
+import { nuevoEntorno } from '../src/fisica/entorno';
+import { acomodar } from '../src/fisica/lugares';
+import { paso } from '../src/fisica/paso';
+import { simular } from '../src/fisica/simular';
+import { compilar } from '../src/mundo/compilar';
+import { espejar } from '../src/mundo/espejar';
+import { enCaja } from '../src/mundo/geometria';
+import { distNav } from '../src/mundo/navegar';
+import { copaCerca, suelo } from '../src/mundo/suelo';
 
 const [, , soloC, soloH, rep = '12'] = process.argv;
 let mal = 0;

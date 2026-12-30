@@ -2,8 +2,10 @@
 
 import { ERROR, normal } from '../bots/planear';
 import { RANGO_TELE } from '../configuracion/reglas';
-import { copiaBola, copiaEntorno } from '../fisica';
-import { distNav, suelo } from '../mundo';
+import { copiaBola } from '../fisica/bola';
+import { copiaEntorno } from '../fisica/entorno';
+import { distNav } from '../mundo/navegar';
+import { suelo } from '../mundo/suelo';
 import type { V3 } from '../tipos';
 import { distanciaAlHoyo, estorbaMucho, motivoNoLugar } from './lugares';
 import { tresMiras } from './mira';

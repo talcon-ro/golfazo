@@ -6,9 +6,12 @@ import { COLS, FICHAS, LADO } from '../src/editor/paleta';
 import { ADORNOS, geoAdorno } from '../src/escena/adornos';
 import { Escena } from '../src/escena/escena';
 import { TEMAS } from '../src/escena/temas';
-import { entornoDe } from '../src/fisica';
-import { aDatos, bordes, caras, con, esCamino, esVista, type HoyoMapa, type Pieza } from '../src/mapa';
-import { compilar } from '../src/mundo';
+import { entornoDe } from '../src/fisica/entorno';
+import { aDatos } from '../src/mapas/aDatos';
+import { bordes, caras } from '../src/mapas/caras';
+import { con, esCamino, esVista } from '../src/mapas/piezas';
+import type { HoyoMapa, Pieza } from '../src/mapas/tipos';
+import { compilar } from '../src/mundo/compilar';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);

@@ -1,5 +1,8 @@
-import { claveDe, hoyoDe, type Mapa } from '../mapa';
-import { compilar, espejar, type Mundo } from '../mundo';
+import { claveDe, hoyoDe } from '../mapas/cancha';
+import type { Mapa } from '../mapas/tipos';
+import { compilar } from '../mundo/compilar';
+import { espejar } from '../mundo/espejar';
+import type { Mundo } from '../mundo/tipos';
 import type { PedidoPlan } from '../partida/tipos';
 import { planear } from './planear';
 

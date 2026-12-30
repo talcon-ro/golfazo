@@ -8,9 +8,15 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { ERROR, normal, planear } from '../src/bots/planear';
-import { CANCHAS } from '../src/canchas';
-import { copiaBola, F, golpear, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
-import { compilar, copaCerca, type Mundo } from '../src/mundo';
+import { CANCHAS } from '../src/canchas/indice';
+import { F } from '../src/configuracion/fisica';
+import { copiaBola, golpear, nuevaBola } from '../src/fisica/bola';
+import { nuevoEntorno } from '../src/fisica/entorno';
+import { paso } from '../src/fisica/paso';
+import { simular } from '../src/fisica/simular';
+import { compilar } from '../src/mundo/compilar';
+import { copaCerca } from '../src/mundo/suelo';
+import type { Mundo } from '../src/mundo/tipos';
 
 /** El pulso de una persona: a lo que se mueve también le erra, un cuarto de segundo */
 const PULSO = { ...ERROR, t: 0.25 };

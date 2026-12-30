@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { copaCerca, type Mundo } from '../mundo';
+import { copaCerca } from '../mundo/suelo';
+import type { Mundo } from '../mundo/tipos';
 import type { V3 } from '../tipos';
 import { clamp, giro, mezcla } from './util';
 

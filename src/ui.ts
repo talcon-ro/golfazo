@@ -1,13 +1,14 @@
 import './estilos.css';
 import './aero.css';
 import { iniciarAudio, sonar } from './audio';
-import { CANCHAS } from './canchas';
+import { CANCHAS } from './canchas/indice';
 import { CLASES, colorDe, IDS, PODERES, type Clase, type IdPoder } from './configuracion/poderes';
 import { PENA, PISO_TIEMPO, SIN_RELOJ } from './configuracion/reglas';
 import { COLORES, type Tema } from './escena/temas';
-import { misMapas } from './guardado';
 import { I, IP } from './iconos';
-import { canchaDe, temaDe, type Mapa } from './mapa';
+import { canchaDe, temaDe } from './mapas/cancha';
+import { misMapas } from './mapas/guardado';
+import type { Mapa } from './mapas/tipos';
 import type { Partida } from './partida/partida';
 import { motivoNoUsar } from './partida/poderes';
 import { posicionesFinales, premiosDeLaPartida } from './partida/resultados';

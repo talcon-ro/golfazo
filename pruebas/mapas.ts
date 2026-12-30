@@ -1,28 +1,22 @@
 /* El creador de mapas sin gráficos: el archivo no pierde nada, las 7 canchas pasan enteras por el formato y los avisos se arreglan solos. npx tsx pruebas/mapas.ts */
 
-import { CANCHAS } from '../src/canchas';
+import { CANCHAS } from '../src/canchas/indice';
 import { FICHAS, ORDEN } from '../src/editor/paleta';
 import { ADORNOS } from '../src/escena/adornos';
-import {
-  aDatos,
-  arreglar,
-  avisos,
-  conectar,
-  deDatos,
-  DEF,
-  despejar,
-  escribir,
-  foto,
-  leer,
-  mapaNuevo,
-  tapan,
-  tapones,
-  type HoyoMapa,
-  type Mapa,
-  type Pieza,
-  type Tipo
-} from '../src/mapa';
-import { compilar, distNav, suelo, type Mundo } from '../src/mundo';
+import { aDatos } from '../src/mapas/aDatos';
+import { escribir, leer } from '../src/mapas/archivo';
+import { arreglar } from '../src/mapas/arreglar';
+import { avisos } from '../src/mapas/avisos';
+import { conectar } from '../src/mapas/conectar';
+import { deDatos } from '../src/mapas/deDatos';
+import { mapaNuevo } from '../src/mapas/nuevo';
+import { DEF } from '../src/mapas/piezas';
+import { despejar, foto, tapan, tapones } from '../src/mapas/tapar';
+import type { HoyoMapa, Mapa, Pieza, Tipo } from '../src/mapas/tipos';
+import { compilar } from '../src/mundo/compilar';
+import { distNav } from '../src/mundo/navegar';
+import { suelo } from '../src/mundo/suelo';
+import type { Mundo } from '../src/mundo/tipos';
 
 const orden = (o: unknown): unknown => {
   if (Array.isArray(o)) {

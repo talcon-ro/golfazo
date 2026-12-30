@@ -1,35 +1,21 @@
 import { sonar, temaMusical } from '../audio';
-import { CANCHAS } from '../canchas';
+import { CANCHAS } from '../canchas/indice';
 import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
 import type { IdFenomeno } from '../escena/fenomenos';
 import { TEMAS } from '../escena/temas';
-import { borrarMapa, guardarMapa, misMapas, traerMapa } from '../guardado';
 import { I } from '../iconos';
-import {
-  aDatos,
-  ambienteNuevo,
-  bordes,
-  canchaDe,
-  COLORES_MAPA,
-  con,
-  conCola,
-  conectar,
-  deDatos,
-  esCamino,
-  escribir,
-  leer,
-  LEJOS,
-  mapaNuevo,
-  nuevoId,
-  temaDeMapa,
-  type Ambiente,
-  type Aviso,
-  type ClaveColor,
-  type HoyoMapa,
-  type Mapa,
-  type Pieza,
-  type Tipo
-} from '../mapa';
+import { aDatos } from '../mapas/aDatos';
+import { escribir, leer, LEJOS } from '../mapas/archivo';
+import type { Aviso } from '../mapas/avisos';
+import { canchaDe, temaDeMapa } from '../mapas/cancha';
+import { bordes } from '../mapas/caras';
+import { conectar } from '../mapas/conectar';
+import { deDatos } from '../mapas/deDatos';
+import { borrarMapa, guardarMapa, misMapas, traerMapa } from '../mapas/guardado';
+import { ambienteNuevo, mapaNuevo, nuevoId } from '../mapas/nuevo';
+import { COLORES_MAPA, con, esCamino, type ClaveColor } from '../mapas/piezas';
+import { conCola } from '../mapas/puntas';
+import type { Ambiente, HoyoMapa, Mapa, Pieza, Tipo } from '../mapas/tipos';
 import { resumen } from '../prueba';
 import type { Hora } from '../tipos';
 import { aviso, botonCancha, cerrarModal, el, modal, txt, ventana } from '../ui';

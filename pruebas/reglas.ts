@@ -1,38 +1,27 @@
 import { ERROR, normal, planear } from '../src/bots/planear';
-import { CANCHAS } from '../src/canchas';
+import { CANCHAS } from '../src/canchas/indice';
+import { F } from '../src/configuracion/fisica';
+import { M } from '../src/configuracion/medidas';
 import { IDS, PODERES, type IdPoder } from '../src/configuracion/poderes';
 import { sinTiempo, T_TRABA, VIDAS } from '../src/configuracion/reglas';
-import {
-  acomodar,
-  barrido,
-  copiaBola,
-  empujar,
-  enChorro,
-  F,
-  golpear,
-  laEmpujan,
-  laLleva,
-  nuevaBola,
-  nuevoEntorno,
-  paso,
-  simular
-} from '../src/fisica';
+import { copiaBola, empujar, golpear, nuevaBola } from '../src/fisica/bola';
+import { enChorro, nuevoEntorno } from '../src/fisica/entorno';
 import { entradas } from '../src/fisica/entradas';
-import { aDatos, type Pieza } from '../src/mapa';
-import {
-  compilar,
-  copaCerca,
-  cruzar,
-  distNav,
-  enCaja,
-  enImpulso,
-  giroPaso,
-  M,
-  suelo,
-  type Mundo
-} from '../src/mundo';
+import { acomodar, barrido, laEmpujan, laLleva } from '../src/fisica/lugares';
+import { paso } from '../src/fisica/paso';
+import { simular } from '../src/fisica/simular';
+import { aDatos } from '../src/mapas/aDatos';
+import type { Pieza } from '../src/mapas/tipos';
+import { compilar } from '../src/mundo/compilar';
+import { enCaja } from '../src/mundo/geometria';
+import { enImpulso } from '../src/mundo/impulsos';
+import { distNav } from '../src/mundo/navegar';
+import { cruzar, giroPaso } from '../src/mundo/pasos';
+import { copaCerca, suelo } from '../src/mundo/suelo';
+import type { Mundo } from '../src/mundo/tipos';
 import { empacarAviso, recibirAviso } from '../src/partida/enRed';
 import { apuntarLugar, motivoNoLugar } from '../src/partida/lugares';
+import { ajustarTamano } from '../src/partida/movimiento';
 import { balanceo, tresMiras } from '../src/partida/mira';
 import { Partida } from '../src/partida/partida';
 import { aplicarPoder, motivoNoUsar, usarPoder } from '../src/partida/poderes';
@@ -950,7 +939,7 @@ if (va('xl')) {
         p.en.t = k * 1.7;
         Object.assign(j, { bola: b, salio: true, reloj: 1e6, golpes: 2 });
         j.prox.super = true;
-        (p as unknown as { medir(j: Jugador): void }).medir(j);
+        ajustarTamano(p, j);
         if (j.bola.r <= M.RH) {
           mal.push(`${n}: no creció`);
         }
@@ -1083,7 +1072,7 @@ if (va('xl')) {
     const h = P[0].m.hoyos[0];
     Object.assign(j, { bola: nuevaBola({ x: h.x, y: h.y, z: h.z + 1.5 }), salio: true, reloj: 1e6 });
     j.prox.super = true;
-    (P[0] as unknown as { medir(j: Jugador): void }).medir(j);
+    ajustarTamano(P[0], j);
     P[0].disparar(j, Math.PI / 2, 0.24);
     let grande = false;
     for (let i = 0; i < 9 / F.DT && j.fase !== 'listo'; i++) {

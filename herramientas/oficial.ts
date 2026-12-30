@@ -9,14 +9,21 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ERROR, normal, planear } from '../src/bots/planear';
-import { CANCHAS } from '../src/canchas';
-import { entornoDe, nuevaBola, simular } from '../src/fisica';
-import { avisos, canchaDe, leer, type Mapa } from '../src/mapa';
-import { compilar, distNav, espejar } from '../src/mundo';
+import { CANCHAS } from '../src/canchas/indice';
+import { nuevaBola } from '../src/fisica/bola';
+import { entornoDe } from '../src/fisica/entorno';
+import { simular } from '../src/fisica/simular';
+import { leer } from '../src/mapas/archivo';
+import { avisos } from '../src/mapas/avisos';
+import { canchaDe } from '../src/mapas/cancha';
+import type { Mapa } from '../src/mapas/tipos';
+import { compilar } from '../src/mundo/compilar';
+import { espejar } from '../src/mundo/espejar';
+import { distNav } from '../src/mundo/navegar';
 import type { DatosCancha } from '../src/tipos';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
-const DIR = `${RAIZ}src/oficiales/`;
+const DIR = `${RAIZ}src/canchas/oficiales/`;
 const ORIG = `${DIR}mapas/`;
 const FOTOS = `${RAIZ}public/canchas/`;
 mkdirSync(ORIG, { recursive: true });
@@ -158,7 +165,7 @@ function indice() {
   const v = (id: string) => 'c_' + id.replace(/-/g, '_');
   writeFileSync(
     `${DIR}indice.ts`,
-    `/* Lo escribe herramientas/oficial.ts: no lo edites a mano */\nimport type { DatosCancha } from '../tipos';\n${l.map(id => `import ${v(id)} from './${id}.json';\n`).join('')}export const OFICIALES = [${l.map(v).join(', ')}] as unknown as DatosCancha[];\n`
+    `/* Lo escribe herramientas/oficial.ts: no lo edites a mano */\nimport type { DatosCancha } from '../../tipos';\n${l.map(id => `import ${v(id)} from './${id}.json';\n`).join('')}export const OFICIALES = [${l.map(v).join(', ')}] as unknown as DatosCancha[];\n`
   );
 }
 if (op('quitar')) {

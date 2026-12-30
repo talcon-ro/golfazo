@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { suelo } from '../mundo';
+import { suelo } from '../mundo/suelo';
 import type { V3 } from '../tipos';
 import { Particulas } from './efectos';
 import type { Escena } from './escena';

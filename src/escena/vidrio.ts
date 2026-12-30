@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M } from '../mundo';
+import { M } from '../configuracion/medidas';
 import { RUIDO, U } from './materiales';
 
 /* Materiales de la Bahía Burbuja: vidrio, gel y agua. Reflejos baratos (sin segunda pasada): el brillo sale del cielo

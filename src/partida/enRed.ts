@@ -2,7 +2,7 @@
 
 import type { IdPoder } from '../configuracion/poderes';
 import { T_BLOQUE, T_TRABA } from '../configuracion/reglas';
-import { copiaEntorno } from '../fisica';
+import { copiaEntorno } from '../fisica/entorno';
 import type { Evento, V3 } from '../tipos';
 import { ajustarTamano, golpearPuesto, mudar, quedarSinTiempo } from './movimiento';
 import type { Partida } from './partida';

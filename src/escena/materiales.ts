@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M } from '../mundo';
+import { M } from '../configuracion/medidas';
 
 /** Datos compartidos por los materiales de la cancha: hoyo activo, reloj, y cuánto moco y hielo hay */
 export const U = {

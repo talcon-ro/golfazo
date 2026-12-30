@@ -1,4 +1,7 @@
-import { distSeg, enCaja, M, suelo, type Mundo } from '../mundo';
+import { M } from '../configuracion/medidas';
+import { distSeg, enCaja } from '../mundo/geometria';
+import { suelo } from '../mundo/suelo';
+import type { Mundo } from '../mundo/tipos';
 import type { V3 } from '../tipos';
 
 /* Nada puede tapar un hoyo. La misma regla vale para los poderes que se ponen jugando y para las piezas del creador:

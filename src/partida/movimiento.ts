@@ -1,25 +1,16 @@
 /* Lo que le pasa a la pelota: rodar, caerse, embocar, que la empujen o la sople el viento */
 
+import { F } from '../configuracion/fisica';
+import { M } from '../configuracion/medidas';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../configuracion/poderes';
 import { sinTiempo, T_BLOQUE, T_TRABA, VIDAS } from '../configuracion/reglas';
-import {
-  acomodar,
-  barrido,
-  cambiarRadio,
-  despegar,
-  empujar,
-  enBoca,
-  enChorro,
-  enRampa,
-  F,
-  laEmpujan,
-  laLleva,
-  lugarLibre,
-  nuevaBola,
-  paso,
-  posTornado
-} from '../fisica';
-import { copaCerca, distNav, M, suelo } from '../mundo';
+import { cambiarRadio, empujar, nuevaBola } from '../fisica/bola';
+import { enChorro, posTornado } from '../fisica/entorno';
+import { enBoca } from '../fisica/hoyo';
+import { acomodar, barrido, despegar, enRampa, laEmpujan, laLleva, lugarLibre } from '../fisica/lugares';
+import { paso } from '../fisica/paso';
+import { distNav } from '../mundo/navegar';
+import { copaCerca, suelo } from '../mundo/suelo';
 import type { Evento } from '../tipos';
 import { lugarOcupado } from './lugares';
 import type { Partida } from './partida';

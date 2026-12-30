@@ -1,9 +1,13 @@
 /* Usar un poder: cuándo se puede y qué hace */
 
+import { M } from '../configuracion/medidas';
 import { PODERES, type IdPoder } from '../configuracion/poderes';
 import { F_VIENTO, T_GAS, T_REPELE, T_TORNADO, T_TRABA, T_VIENTO } from '../configuracion/reglas';
-import { empujar, enBoca, enRampa, nuevaBola, type Puesto } from '../fisica';
-import { M, suelo } from '../mundo';
+import { empujar, nuevaBola } from '../fisica/bola';
+import type { Puesto } from '../fisica/entorno';
+import { enBoca } from '../fisica/hoyo';
+import { enRampa } from '../fisica/lugares';
+import { suelo } from '../mundo/suelo';
 import { alturaEn, copaEn, motivoNoLugar } from './lugares';
 import { ajustarTamano, lugarDe, mudar, olvidarPlan } from './movimiento';
 import type { Partida } from './partida';

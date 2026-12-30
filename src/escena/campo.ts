@@ -1,8 +1,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { M } from '../configuracion/medidas';
 import { CLASES } from '../configuracion/poderes';
-import { AI, distSeg, enCaja, LI, M, posMovil, suelo, type Impulso, type Mundo, type Paso } from '../mundo';
+import { distSeg, enCaja } from '../mundo/geometria';
+import { AI, LI } from '../mundo/impulsos';
+import { posMovil } from '../mundo/mecanismos';
+import { suelo } from '../mundo/suelo';
+import type { Impulso, Mundo, Paso } from '../mundo/tipos';
 import type { Ambientacion, V3 } from '../tipos';
 import { ADORNOS, ASPECTOS, geoAdorno } from './adornos';
 import { Aero, matBurbuja, NIVEL_MAR } from './aero';

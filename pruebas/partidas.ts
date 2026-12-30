@@ -1,7 +1,8 @@
 import { planear } from '../src/bots/planear';
-import { CANCHAS } from '../src/canchas';
-import { claveDe, hoyoDe } from '../src/mapa';
-import { compilar, espejar } from '../src/mundo';
+import { CANCHAS } from '../src/canchas/indice';
+import { claveDe, hoyoDe } from '../src/mapas/cancha';
+import { compilar } from '../src/mundo/compilar';
+import { espejar } from '../src/mundo/espejar';
 import { Partida } from '../src/partida/partida';
 import { posicionesFinales } from '../src/partida/resultados';
 import type { Aviso } from '../src/partida/tipos';

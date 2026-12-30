@@ -1,7 +1,7 @@
 import orden from './piezas.json';
 import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
 import { I } from '../iconos';
-import type { Pieza, Tipo } from '../mapa';
+import type { Pieza, Tipo } from '../mapas/tipos';
 import { E } from './iconos';
 
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos los hace pruebas/fichas.cjs) */

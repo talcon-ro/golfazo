@@ -1,6 +1,6 @@
 import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './configuracion/poderes';
 import { I } from './iconos';
-import type { HoyoMapa, Pieza } from './mapa';
+import type { HoyoMapa, Pieza } from './mapas/tipos';
 import { cerrarModal, cubo, el, modal, txt, ventana } from './ui';
 
 /** Cómo se prueba un mapa propio: cuántos bots juegan con vos. Lo que dan las cajas no va acá: es parte del mapa */

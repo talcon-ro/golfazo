@@ -2,8 +2,8 @@
 
 import type { Plan } from '../bots/planear';
 import type { IdPoder } from '../configuracion/poderes';
-import type { Entorno } from '../fisica';
-import type { Mapa } from '../mapa';
+import type { Entorno } from '../fisica/entorno';
+import type { Mapa } from '../mapas/tipos';
 import type { Bola, Evento, Mods, V3 } from '../tipos';
 
 export type Tipo = 'humano' | 'bot' | 'remoto';

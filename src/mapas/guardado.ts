@@ -1,4 +1,7 @@
-import { escribir, leer, type Mapa } from './mapa';
+/* Los mapas del jugador, guardados en su navegador */
+
+import { escribir, leer } from './archivo';
+import type { Mapa } from './tipos';
 
 /* Los mapas propios viven en el navegador, cada uno por su cuenta: así guardar uno no toca a los demás */
 const K = 'golfazo-mapa:';

@@ -8,7 +8,8 @@ import '@fontsource/hind/latin-700.css';
 import { Alrededor } from './alrededor';
 import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, sonidoAero, temaMusical } from './audio';
 import { planear, type Plan } from './bots/planear';
-import { CANCHAS } from './canchas';
+import { CANCHAS } from './canchas/indice';
+import { F } from './configuracion/fisica';
 import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './configuracion/poderes';
 import { ABANICO, RANGO_TELE, T_COPA, T_TRABA } from './configuracion/reglas';
 import type { Casa, Editor } from './editor/editor';
@@ -17,12 +18,18 @@ import { Escena, type Calidad, type VistaBola } from './escena/escena';
 import type { IdFenomeno } from './escena/fenomenos';
 import { DEPORTES, pielDe, sorteo } from './escena/pelotas';
 import { COLOR_PORTAL, COLORES, temaMenu, VIVO } from './escena/temas';
-import { F, vuelo } from './fisica';
-import { hayMapas, misMapas } from './guardado';
+import { vuelo } from './fisica/simular';
 import { I } from './iconos';
-import { avisos, canchaDe, claveDe, leer, semillaDe, temaDe, VERSION, type Mapa } from './mapa';
+import { leer } from './mapas/archivo';
+import { avisos } from './mapas/avisos';
+import { canchaDe, claveDe, semillaDe, temaDe } from './mapas/cancha';
+import { hayMapas, misMapas } from './mapas/guardado';
+import { VERSION, type Mapa } from './mapas/tipos';
 import { Menu } from './menu';
-import { compilar, copaCerca, espejar, suelo, type Mundo } from './mundo';
+import { compilar } from './mundo/compilar';
+import { espejar } from './mundo/espejar';
+import { copaCerca, suelo } from './mundo/suelo';
+import type { Mundo } from './mundo/tipos';
 import {
   empacarAviso,
   fotoDeLaPartida,

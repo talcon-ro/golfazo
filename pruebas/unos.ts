@@ -4,9 +4,12 @@
 
 import { enUno, leer } from '../herramientas/unos';
 import { normal } from '../src/bots/planear';
-import { CANCHAS } from '../src/canchas';
-import { nuevaBola, nuevoEntorno, simular } from '../src/fisica';
-import { compilar, espejar } from '../src/mundo';
+import { CANCHAS } from '../src/canchas/indice';
+import { nuevaBola } from '../src/fisica/bola';
+import { nuevoEntorno } from '../src/fisica/entorno';
+import { simular } from '../src/fisica/simular';
+import { compilar } from '../src/mundo/compilar';
+import { espejar } from '../src/mundo/espejar';
 import type { DatosHoyo } from '../src/tipos';
 
 const solo = process.argv[2];

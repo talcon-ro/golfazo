@@ -2,7 +2,7 @@
 
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { CANCHAS } from '../src/canchas';
+import { CANCHAS } from '../src/canchas/indice';
 
 const una = process.argv[2];
 const partes = ['hoyos', 'reglas', 'partidas'];
@@ -53,7 +53,9 @@ const cola =
 let mal = 0;
 const uno = (a: string[]) =>
   new Promise<void>(ok => {
-    const p = spawn(process.execPath, ['--import', 'tsx', ...a]);
+    // la prueba de los pasos usa una cancha que todavía está a medio hacer
+    const env = { ...process.env, OBRAS: a[1] === 'pasos' ? '1' : (process.env.OBRAS ?? '') };
+    const p = spawn(process.execPath, ['--import', 'tsx', ...a], { env });
     let s = '';
     p.stdout.on('data', d => (s += d));
     p.stderr.on('data', d => (s += d));

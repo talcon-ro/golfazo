@@ -6,47 +6,26 @@ import { ADORNOS } from '../escena/adornos';
 import { Campo } from '../escena/campo';
 import type { Escena } from '../escena/escena';
 import { soltar } from '../escena/util';
-import { entornoDe, nuevoEntorno, type Entorno } from '../fisica';
-import { guardarMapa } from '../guardado';
+import { entornoDe, nuevoEntorno, type Entorno } from '../fisica/entorno';
 import { I } from '../iconos';
-import {
-  aDatos,
-  aHoyo,
-  aPieza,
-  arreglar,
-  avisos,
-  bordes,
-  canchaDe,
-  caras,
-  cola,
-  con,
-  conCola,
-  despejar,
-  encima,
-  enganchar,
-  esCamino,
-  espejo,
-  esVista,
-  foto,
-  hoyoNuevo,
-  libreId,
-  mover,
-  pegar,
-  pisoCerca,
-  puntaDe,
-  puntas,
-  puntasLibres,
-  semillaDe,
-  tapones,
-  temaDeMapa,
-  vaEnPiso,
-  type Aviso,
-  type bordeCerca,
-  type HoyoMapa,
-  type Mapa,
-  type Pieza
-} from '../mapa';
-import { compilar, distSeg, suelo, triangular, type Mundo } from '../mundo';
+import { aDatos } from '../mapas/aDatos';
+import { encima } from '../mapas/altura';
+import { arreglar, libreId } from '../mapas/arreglar';
+import { avisos, type Aviso } from '../mapas/avisos';
+import { canchaDe, semillaDe, temaDeMapa } from '../mapas/cancha';
+import { bordes, caras } from '../mapas/caras';
+import { enganchar, type bordeCerca } from '../mapas/enganche';
+import { guardarMapa } from '../mapas/guardado';
+import { espejo, mover } from '../mapas/mover';
+import { hoyoNuevo } from '../mapas/nuevo';
+import { aHoyo, aPieza, con, esCamino, esVista, vaEnPiso } from '../mapas/piezas';
+import { cola, conCola, pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
+import { despejar, foto, pisoCerca, tapones } from '../mapas/tapar';
+import type { HoyoMapa, Mapa, Pieza } from '../mapas/tipos';
+import { compilar } from '../mundo/compilar';
+import { distSeg, triangular } from '../mundo/geometria';
+import { suelo } from '../mundo/suelo';
+import type { Mundo } from '../mundo/tipos';
 import { resumen, ventanaCajas, type Cajas } from '../prueba';
 import type { DatosCancha } from '../tipos';
 import { aviso, cerrarModal, el, hayModal, modal, tema as ponerTema, txt, ventana } from '../ui';

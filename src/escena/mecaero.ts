@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { M } from '../mundo';
+import { M } from '../configuracion/medidas';
 import { NIVEL_MAR } from './aero';
 import { RUIDO, U } from './materiales';
 import { cil, fundir, TAU, type Pieza } from './util';

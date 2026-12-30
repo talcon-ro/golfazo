@@ -1,4 +1,4 @@
-import type { DatosHoyo, Piso } from './tipos';
+import type { DatosHoyo, Piso } from '../tipos';
 
 const G = Math.PI / 180;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
