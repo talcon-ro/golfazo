@@ -7,7 +7,7 @@ Minigolf 3D para el navegador: 8 canchas clásicas y una categoría de canchas e
 ## Modos
 
 - **Casual:** una cancha de 6 hoyos, o un mapa propio con los hoyos que tenga.
-- **Torneo:** 3, 6 o 9 canchas al azar. El puntaje se suma y los poderes se conservan. Cuando se acaban las canchas distintas, las que faltan van en espejo.
+- **Torneo:** 3, 6 o 9 hoyos, cada uno de una cancha distinta al azar y de más fácil a más difícil. El puntaje se suma y los poderes se conservan.
 - De 1 a 8 jugadores: solitario, contra bots, pasando el turno o en línea.
 
 Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las pelotas salen disparadas de un hoyo gigante y caen en las torres del podio, del último puesto al primero. Quien gana recibe la corona y levanta la copa. Se puede saltar con un clic, Enter o Esc. Después entra la tarjeta final con la notación del golf (redondel bajo el par, cuadrado sobre el par, doble si fueron dos o más), hasta tres premios de la partida y los botones **Votar siguiente campo**, **Jugar de nuevo** y **Volver al menú**. De ahí en más nada sigue solo.

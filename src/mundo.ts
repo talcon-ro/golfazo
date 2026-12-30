@@ -134,7 +134,7 @@ export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: numbe
   const a = b.om * t + b.fase, s = Math.sin(a), c = Math.cos(a) * b.om; return { x: b.x + b.mx * s, z: b.z + b.mz * s, vx: b.mx * c, vz: b.mz * c };
 };
 
-/** Versión espejada de un hoyo (para torneos de 9 canchas) */
+/** Versión espejada de un hoyo */
 export function espejar(d: DatosHoyo): DatosHoyo {
   const s = <T extends (number | undefined)[]>(l: T[] | undefined, neg: number[], ang: number[] = []) => l?.map(a => (a as number[]).map((n, i) => neg.includes(i) ? -n : ang.includes(i) ? 180 - n : n) as T);
   return {

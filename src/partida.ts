@@ -3,7 +3,8 @@ import { compilar, copaCerca, distNav, distSeg, enCaja, espejar, navegar, suelo,
 import { barrido, laEmpujan, lugarLibre, acomodar, cambiarRadio, copiaBola, copiaEntorno, despegar, empujar, enBoca, enRampa, golpear, enChorro, laLleva, nuevaBola, entornoDe, nuevoEntorno, paso, pasoCopa, posTornado, F, type Entorno, type Puesto } from './fisica';
 import { ERROR, normal, type Plan } from './bot';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from './poderes';
-import type { Bola, Evento, Mods, V3 } from './tipos';
+import { CANCHAS } from './canchas';
+import type { Bola, DatosHoyo, Evento, Mods, V3 } from './tipos';
 
 export const T_BLOQUE = 12, VIDAS = 3, T_COPA = 2.6;
 /** Lo que tarda en irse Super Size cuando la pelota quedó trabada en la boca del hoyo */
@@ -61,7 +62,12 @@ export interface Jugador extends Ficha {
 }
 export interface PedidoPlan { cancha: CanchaElegida; hoyo: number; bola: Bola; mods: Mods; entorno: Entorno; error: { ang: number; fuerza: number }; visto: V3[] }
 /** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas.ts) */
-export interface CanchaElegida { i: number; espejo: boolean; pel?: number; /** con qué momento del día arranca: igual para todos los que juegan en línea */ hora?: number; /** un mapa hecho con el creador: reemplaza a la cancha i */ m?: Mapa }
+export interface CanchaElegida { i: number; espejo: boolean; /** en Torneo se juega un solo hoyo de cada cancha: cuál */ hoyo?: number; pel?: number; /** con qué momento del día arranca: igual para todos los que juegan en línea */ hora?: number; /** un mapa hecho con el creador: reemplaza a la cancha i */ m?: Mapa }
+/** Los hoyos de un torneo: cada uno de una cancha distinta, y de los fáciles a los difíciles (dentro de cada cancha la dificultad sube hoyo a hoyo) */
+export function hoyosTorneo(n: number, azar = Math.random): { i: number; hoyo: number }[] {
+  const l = CANCHAS.map((_, i) => i); for (let k = l.length - 1; k > 0; k--) { const q = azar() * (k + 1) | 0; [l[k], l[q]] = [l[q], l[k]]; }
+  return l.slice(0, n).map((i, k) => ({ i, hoyo: (k + azar()) / n * CANCHAS[i].hoyos.length | 0 }));
+}
 export interface Config { modo: 'casual' | 'torneo'; canchas: CanchaElegida[]; jugadores: Ficha[]; turnos: boolean; demo?: boolean; /** se está probando un mapa: al embocar vuelve al creador */ prueba?: boolean; }
 /** Dónde se apoya una pelota quieta, y el portal que la trajo */
 interface Lugar { p: V3; portal: number }
@@ -101,24 +107,25 @@ export class Partida {
   /** Todo lo que pasa sale por acá, también lo que llega por la red */
   private avisar(x: Aviso) { if (x.a === 'poder') x.j.usados++; else if (x.a === 'caida' && x.pena) x.j.caidas++; this.alAvisar(x); }
   get cancha() { return canchaDe(this.cfg.canchas[this.iC]); }
-  /** Número de tarjeta donde empieza cada cancha: no todas tienen la misma cantidad de hoyos */
-  desde(iC: number) { let n = 0; for (let k = 0; k < iC; k++) n += canchaDe(this.cfg.canchas[k]).hoyos.length; return n; }
+  /** Todos los hoyos de la partida, en orden: los de la cancha o, en Torneo, uno de cada una */
+  get hoyos(): DatosHoyo[] { return this.cfg.modo === 'torneo' ? this.cfg.canchas.map(c => canchaDe(c).hoyos[c.hoyo ?? 0]) : this.cancha.hoyos; }
+  /** Cuál de esos hoyos se está jugando, desde 0. Es el número de la tarjeta, no el que tiene en su cancha */
+  get iT() { return this.cfg.modo === 'torneo' ? this.iC : this.iH; }
   get datos() { return this.cancha.hoyos[this.iH]; }
-  get ultimoHoyo() { return this.iH === this.cancha.hoyos.length - 1; }
-  get ultimaCancha() { return this.iC === this.cfg.canchas.length - 1; }
+  get ultimoHoyo() { return this.iT === this.hoyos.length - 1; }
   rivales(j: Jugador) { return this.jug.filter(q => q !== j && q.fase !== 'listo'); }
   propio(j: Jugador) { return j.tipo !== 'remoto'; }
 
   iniciarHoyo(iC = this.iC, iH = this.iH) {
-    this.iC = iC; this.iH = iH; this.gen++;
-    const c = this.cfg.canchas[iC], d = canchaDe(c).hoyos[iH]; this.m = compilar(c.espejo ? espejar(d) : d, !!c.m);
+    const c = this.cfg.canchas[iC]; this.iC = iC; this.iH = iH = c.hoyo ?? iH; this.gen++;
+    const d = canchaDe(c).hoyos[iH]; this.m = compilar(c.espejo ? espejar(d) : d, !!c.m);
     this.en = entornoDe(this.m); this.nPuesto = 0; this.bloques = this.m.bloques.map(p => ({ p, vuelve: 0 }));
     for (const j of this.jug) Object.assign(j, { bola: nuevaBola(this.m.salida, j.i), previa: { p: { ...this.m.salida, y: this.m.salida.y + M.RB }, portal: -1 }, hist: [], fase: 'apunta', golpes: 0, reloj: relojDe(this.m), prox: {}, tiro: {}, repele: 0, gas: 0, empujado: false, cadena: 0, libre: 9, aire: 0, soplos: 0, salio: false, embocada: false, tCopa: 0, traba: 0, bot: { plan: null, pide: false, t: 0, pausa: .6 + Math.random() * 2.2 } });
     const n = this.jug.length, k = this.nHoyo % n; this.orden = [...this.jug.slice(k), ...this.jug.slice(0, k)];
     this.turno = null; this.pausa = 0; this.estado = 'intro'; this.avisar({ a: 'hoyo' });
   }
   empezar() { if (this.estado !== 'intro') return; this.estado = 'juego'; this.avisar({ a: 'juego' }); if (this.cfg.turnos) this.pasarTurno(); }
-  siguienteHoyo() { this.nHoyo++; if (this.ultimoHoyo) { this.iC++; this.iH = 0; } else this.iH++; this.iniciarHoyo(); }
+  siguienteHoyo() { this.nHoyo++; if (this.cfg.modo === 'torneo') this.iC++; else this.iH++; this.iniciarHoyo(); }
 
   /** ¿Puede tirar ahora? */
   puede(j: Jugador) { return this.estado === 'juego' && j.fase === 'apunta' && (!this.cfg.turnos || this.turno === j) && this.pausa <= 0; }
@@ -400,7 +407,7 @@ export class Partida {
   premios(): { id: 'uno' | 'reloj' | 'mago' | 'vacio' | 'hoyo'; nombre: string; j: Jugador; dato: string }[] {
     const J = this.jug, r: ReturnType<Partida['premios']> = [], dar = (id: 'uno' | 'reloj' | 'mago' | 'vacio' | 'hoyo', nombre: string, min: number, v: (j: Jugador) => number, dato: (n: number, j: Jugador) => string) => { if (r.length >= 3) return; const l = J.map(j => ({ j, n: v(j) })), mx = Math.max(...l.map(q => q.n)), g = l.filter(q => q.n === mx); if (mx < min || g.length > 1 || r.some(q => q.j === g[0].j)) return; r.push({ id, nombre, j: g[0].j, dato: dato(mx, g[0].j) }); };
     dar('uno', 'De una', 1, j => j.tarjeta.filter(g => g === 1).length, n => n === 1 ? 'un hoyo en 1' : `${n} hoyos en 1`); dar('mago', 'Truquero', 2, j => j.usados, n => `usó ${n} poderes`); dar('vacio', 'Paracaidista', 2, j => j.caidas, n => `${n} caídas al vacío`);
-    dar('reloj', 'Relojito', 3, j => j.tarjeta.filter((g, i) => g <= this.pares[i]).length, n => `${n} hoyos en par o menos`); dar('hoyo', 'Golpe de gracia', 2, j => Math.max(...j.tarjeta.map((g, i) => this.pares[i] - g)), (n, j) => { let i = j.tarjeta.findIndex((g, i) => this.pares[i] - g === n), k = 0; while (k < this.cfg.canchas.length - 1 && i >= canchaDe(this.cfg.canchas[k]).hoyos.length) i -= canchaDe(this.cfg.canchas[k++]).hoyos.length; return `hoyo ${i + 1}, ${n} bajo el par`; }); return r;
+    dar('reloj', 'Relojito', 3, j => j.tarjeta.filter((g, i) => g <= this.pares[i]).length, n => `${n} hoyos en par o menos`); dar('hoyo', 'Golpe de gracia', 2, j => Math.max(...j.tarjeta.map((g, i) => this.pares[i] - g)), (n, j) => `hoyo ${j.tarjeta.findIndex((g, i) => this.pares[i] - g === n) + 1}, ${n} bajo el par`); return r;
   }
   posiciones() {
     const l = this.jug.map(j => ({ j, total: j.tarjeta.reduce((a, b) => a + b, 0), puesto: 1 })).sort((a, b) => a.total - b.total || a.j.i - b.j.i);

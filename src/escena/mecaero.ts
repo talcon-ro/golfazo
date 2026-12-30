@@ -66,9 +66,9 @@ export const matCubo = () => new THREE.ShaderMaterial({ transparent: true, depth
     vec3 c = mix( vec3( .55, .9, 1. ), vec3( 1. ), canto * .6 + brillo * .7 ); gl_FragColor = vec4( c + sol * 2., clamp( .16 + canto * .5 + pow( f, 2. ) * .4 + brillo * .16 + sol, 0., .95 ) ); }` });
 
 /** Bandera de botón brillante con su número */
-export function banderas(col: string, n: number, filas: number): THREE.CanvasTexture {
+export function banderas(col: string, l: number[], filas: number): THREE.CanvasTexture {
   const A = Math.min(192, Math.floor(4096 / filas)), c = document.createElement('canvas'); c.width = 1536; c.height = A * filas; const x = c.getContext('2d')!, k = new THREE.Color(col), t = (f: number, w: number) => '#' + k.clone().lerp(new THREE.Color(w > 0 ? '#ffffff' : '#00264a'), f).getHexString();
-  for (let i = 0; i < n; i++) { const X = i % 6 * 256; x.setTransform(1, 0, 0, A / 192, X, (i / 6 | 0) * A); let g = x.createLinearGradient(0, 0, 0, 192); g.addColorStop(0, t(.35, 1)); g.addColorStop(.5, t(0, 1)); g.addColorStop(.52, t(.16, -1)); g.addColorStop(1, t(.3, 1)); x.fillStyle = g; x.fillRect(0, 0, 256, 192); g = x.createLinearGradient(0, 0, 0, 96); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,.12)'); x.fillStyle = g; x.beginPath(); x.ellipse(128, 0, 210, 92, 0, 0, TAU); x.fill();
-    x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,50,100,.65)'; x.shadowBlur = 10; x.shadowOffsetY = 4; x.font = '700 128px Hind, Rubik, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), 122, 106); x.shadowColor = 'transparent'; }
+  for (let i = 0; i < l.length; i++) { const X = i % 6 * 256; x.setTransform(1, 0, 0, A / 192, X, (i / 6 | 0) * A); let g = x.createLinearGradient(0, 0, 0, 192); g.addColorStop(0, t(.35, 1)); g.addColorStop(.5, t(0, 1)); g.addColorStop(.52, t(.16, -1)); g.addColorStop(1, t(.3, 1)); x.fillStyle = g; x.fillRect(0, 0, 256, 192); g = x.createLinearGradient(0, 0, 0, 96); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,.12)'); x.fillStyle = g; x.beginPath(); x.ellipse(128, 0, 210, 92, 0, 0, TAU); x.fill();
+    x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,50,100,.65)'; x.shadowBlur = 10; x.shadowOffsetY = 4; x.font = '700 128px Hind, Rubik, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(l[i]), 122, 106); x.shadowColor = 'transparent'; }
   const r = new THREE.CanvasTexture(c); r.colorSpace = THREE.SRGBColorSpace; r.anisotropy = 4; return r;
 }
