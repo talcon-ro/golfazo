@@ -144,8 +144,11 @@ const CEJA_MAS_ALTA = 0.35;
 const LADOS = [1, -1] as const;
 const cabeza = new THREE.Matrix4();
 
-/** Cuánto sube a quien tenga arriba */
-export const altoDeVecino = (especie: Vecino) => ANIMALES[especie].talle[1] * 0.8 + 0.32;
+/** Cuánto sube a quien tenga arriba: pasa los ojos, así los pies del otro no se los tapan */
+export const altoDeVecino = (especie: Vecino) => {
+  const { talle, ojos } = ANIMALES[especie];
+  return talle[1] * 0.8 + ojos.y + 0.17;
+};
 
 export function ponerVecino(retrato: Retrato, especie: Vecino) {
   const { tropa, lugar, bicho, cuerpo, gesto, t } = retrato;
@@ -171,7 +174,7 @@ export function ponerVecino(retrato: Retrato, especie: Vecino) {
   tropa.poner(craneo, cabeza, {}, color);
   tropa.poner(detalles, cabeza);
   if (bicho.gala) {
-    ponerGorro(retrato, bicho.gala, especie === 'ganso' ? 0.12 : 0);
+    ponerGorro(retrato, bicho.gala, ojos.y);
   }
 
   const cara: FormaDeCara = {
@@ -215,11 +218,12 @@ function ponerPatas({ tropa, lugar, bicho, cuerpo, t }: Retrato, { talle, adelan
   }
 }
 
-function ponerGorro({ tropa, bicho, cuerpo }: Retrato, gorro: Parte, sube: number) {
+/** Va apoyado justo arriba de los ojos, y la gorra con la visera levantada */
+function ponerGorro({ tropa, bicho, cuerpo }: Retrato, gorro: Parte, ojos: number) {
   if (gorro === 'gorra') {
-    const puesta = { y: 0.215 + sube, z: -0.02, rx: -0.12, tamano: 1.08 };
+    const puesta = { y: ojos + 0.05, z: -0.04, rx: -0.32, tamano: 1.08 };
     tropa.poner('gorra', cabeza, puesta, bicho.colorDetalle);
   } else {
-    tropa.poner(gorro, cabeza, { y: 0.31 + sube, z: -0.03, rx: -0.1, rz: cuerpo.gala * 0.5 });
+    tropa.poner(gorro, cabeza, { y: ojos + 0.11, z: -0.03, rx: -0.1, rz: cuerpo.gala * 0.5 });
   }
 }
