@@ -78,7 +78,7 @@ Las superficies brillan y reflejan lo justo, y la imagen lleva retoques suaves: 
 
 En **Ajustes → Video** hay seis niveles, de **muy bajos** a **muy altos**. De entrada viene **automático**: elige uno según el equipo, baja si el juego se traba y sube entre hoyo y hoyo si sobra. Cada nivel prende un grupo de cosas (resolución, bordes suaves, texturas, gente del fondo, resplandor, sombra donde las cosas se tocan, reflejos y fondo fuera de foco), y cualquiera se puede cambiar por separado: ahí pasa a **personalizados**. La sombra del sol se prende aparte y viene apagada.
 
-Ahí mismo se elige el **estilo**: **normal**; **sobrio**, sin personajes ni caritas, con menos color y paneles lisos; o **muy sobrio**, con las canchas casi grises y sin confeti ni sorpresas en el cielo. En todos, las pelotas conservan su color.
+Ahí mismo se elige el **estilo**: **normal**; **menos cuqui**, con los mismos colores pero sin personajes ni caritas, con letra derecha y paneles lisos; o **nada cuqui**, que además va sin confeti ni sorpresas en el cielo y con todo más plano. Los tres son coloridos.
 
 ## Pelotas de otros deportes
 

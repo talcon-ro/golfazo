@@ -9,11 +9,14 @@ import { detalleActual, elegirGraficos, ponerEstilo, retocarGraficos } from '../
 import { guardarPreferencias, preferencias } from '../preferencias';
 
 const LOS_ESTILOS: Record<Estilo, { titulo: string; nota: string }> = {
-  normal: { titulo: 'Normal', nota: 'Con los personajes del fondo, las caritas y todos los colores.' },
-  sobrio: { titulo: 'Sobrio', nota: 'Sin personajes ni caritas, con menos color y paneles lisos.' },
-  muySobrio: {
-    titulo: 'Muy sobrio',
-    nota: 'Canchas casi grises, sin confeti ni sorpresas en el cielo. Las pelotas conservan su color.'
+  normal: { titulo: 'Normal', nota: 'Con los personajes del fondo, las caritas y el confeti.' },
+  menosCuqui: {
+    titulo: 'Menos cuqui',
+    nota: 'Los mismos colores, sin personajes ni caritas, con letra derecha y paneles lisos.'
+  },
+  nadaCuqui: {
+    titulo: 'Nada cuqui',
+    nota: 'Además, sin confeti ni sorpresas en el cielo, y con todo más plano. Sigue siendo colorido.'
   }
 };
 /** Cómo se llama cada nivel y qué se dice de él */
@@ -102,7 +105,7 @@ export function video() {
         ponerAlDia();
       }
     });
-    // para esconder la que no hace nada en los estilos sobrios
+    // para esconder la que no hace nada en los estilos menos cuquis
     control.n.classList.add(cual);
     return control;
   });

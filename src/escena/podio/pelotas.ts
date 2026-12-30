@@ -19,7 +19,7 @@ export interface Pelota {
   puesto: number;
   conTorre: boolean;
   grupo: THREE.Group;
-  /** la cara, el sombrero y las manos: en los estilos sobrios no están */
+  /** la cara, el sombrero y las manos: en los estilos menos cuquis no están */
   caritas: THREE.Object3D[];
   /** los ojos con sus pupilas: al pestañear se achatan juntos */
   ojos: THREE.Group;

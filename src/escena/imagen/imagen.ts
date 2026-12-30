@@ -141,7 +141,7 @@ export class Imagen {
   ponerColor(cuanto: number) {
     this.color = cuanto;
     this.acabado.saturar(this.saturacion * cuanto);
-    // las pelotas llevan de más lo que el acabado les va a sacar, y un poco extra para despegarse del piso gris
+    // las pelotas llevan de más lo que el acabado les va a sacar, y un poco extra para despegarse del piso
     UNIFORMES.uViveza.value = cuanto ** -1.2;
   }
 

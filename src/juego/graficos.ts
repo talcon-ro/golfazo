@@ -30,8 +30,8 @@ export function ponerEstilo(estilo: Estilo) {
   guardarPreferencias();
   juego.escena.ponerEstilo(ESTILOS[estilo]);
   const { classList } = document.documentElement;
-  classList.toggle('sobrio', estilo !== 'normal');
-  classList.toggle('muy-sobrio', estilo === 'muySobrio');
+  classList.toggle('menos-cuqui', estilo !== 'normal');
+  classList.toggle('nada-cuqui', estilo === 'nadaCuqui');
 }
 
 export function elegirGraficos(graficos: Graficos) {

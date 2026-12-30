@@ -72,7 +72,7 @@ export class Escena {
   mundo!: Mundo;
   private clave = '';
   private conSerpentina = false;
-  /** de lo más juguetón a lo más serio: configuracion/estilos.ts */
+  /** cuán cuqui se ve todo: configuracion/estilos.ts */
   estilo: AspectoDeEstilo = ESTILOS.normal;
 
   /* efectos y pelotas */
@@ -139,7 +139,7 @@ export class Escena {
     this.podio?.ponerEstilo(estilo);
   }
 
-  /** Con gráficos bajos queda la mitad de la gente, y no vuela la serpentina. En los estilos sobrios no hay nadie */
+  /** Con gráficos bajos queda la mitad de la gente, y no vuela la serpentina. En los estilos menos cuquis no hay nadie */
   private ponerGente() {
     const { publico, serpentina, detalle } = this;
     const { personajes } = this.estilo;

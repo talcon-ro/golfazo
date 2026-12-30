@@ -67,7 +67,7 @@ const gCarro = (claro: string, color: string) =>
 
 export class Canones {
   private lista: Canon[];
-  /** en el estilo más sobrio no tiran papelitos */
+  /** en el estilo nada cuqui no tiran papelitos */
   cargados = true;
 
   constructor(raiz: THREE.Object3D, { tema, claro, liso }: Taller) {

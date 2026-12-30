@@ -167,7 +167,7 @@ export class Sorpresas {
     return this.activas.some(a => a.id === id);
   }
 
-  /** En los estilos sobrios no pasan los personajes, y en el más sobrio no hay fiesta */
+  /** En los estilos menos cuquis no pasan los personajes, y en el nada cuqui no hay fiesta */
   vaConElEstilo(id: string) {
     const { personajes, fiesta } = this.escena.estilo;
     return (personajes || !CON_PERSONAJES.has(id)) && (fiesta || DEL_TIEMPO.has(id));

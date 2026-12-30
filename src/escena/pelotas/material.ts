@@ -34,7 +34,7 @@ function texturasDe(deporte: number): Texturas | null {
   return texturas;
 }
 
-/** En los estilos sobrios las canchas pierden color, pero cada pelota tiene que seguir siendo la de alguien */
+/** En los estilos menos cuquis las canchas pierden un poco de color, pero cada pelota tiene que seguir siendo la de alguien */
 function conservarElColor(shader: THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.uViveza = UNIFORMES.uViveza;
   shader.fragmentShader = shader.fragmentShader

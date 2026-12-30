@@ -11,7 +11,7 @@ export const UNIFORMES = {
   uHielo: { value: 0 },
   /** 1: los cantos y el grano de bloques y baldosas. 0: lisos, para los gráficos más bajos */
   uGrano: { value: 1 },
-  /** cuánto más color llevan las pelotas, para compensar lo que les saca el estilo sobrio */
+  /** cuánto más color llevan las pelotas, para compensar lo que les saca el estilo elegido */
   uViveza: { value: 1 }
 };
 
