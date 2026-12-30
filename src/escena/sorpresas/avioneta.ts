@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { entre, uno } from '../../comun/azar';
 import { TAU } from '../../comun/numeros';
-import { COLORES } from '../../configuracion/colores/jugadores';
+import { DE_FIESTA } from '../../configuracion/colores/jugadores';
 import { matColor } from '../comun/colores';
 import { bola, cilindro, fundir, type Pieza } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
@@ -150,7 +150,7 @@ class Cartel {
 
 export function avioneta(s: Sorpresas): Sorpresa {
   const { marco, tamano } = s;
-  const color = uno(COLORES.slice(0, 7))[1];
+  const color = uno(DE_FIESTA.slice(0, 7));
   const avion = new THREE.Group();
   const helice = new THREE.Mesh(gHelice(), matColor());
   helice.position.x = 1.42;

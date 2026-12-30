@@ -1,6 +1,7 @@
 /* Materiales y cuentas de color que se usan en toda la escena */
 
 import * as THREE from 'three';
+import { PISO } from '../../configuracion/graficos';
 
 /** Material que toma el color de cada vértice */
 export const matColor = (opciones: THREE.MeshStandardMaterialParameters = {}) =>
@@ -49,4 +50,16 @@ export function sinACES(hex: string, exposicion: number): THREE.Color {
   }
 
   return new THREE.Color().setRGB(color[0], color[1], color[2], THREE.LinearSRGBColorSpace);
+}
+
+/** Cómo se ve un piso: si es claro, se oscurece. La misma cuenta que PISO_PROFUNDO, de materiales/cancha.ts */
+export function pisoProfundo(piso: THREE.Color): THREE.Color {
+  const { r, g, b } = piso;
+  const claridad = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const lleno = piso.clone().multiplyScalar(1 / Math.max(r, g, b, 0.001));
+  const calidez = Math.max(0, lleno.r - Math.max(lleno.g, lleno.b));
+  const limite = PISO.claridad * (1 - PISO.calidos * calidez);
+  const queda = Math.min(1, limite / Math.max(0.001, claridad));
+  const tinte = new THREE.Color(1, 1, 1).lerp(lleno, (1 - queda) * PISO.llenar);
+  return piso.clone().multiply(tinte).multiplyScalar(queda);
 }

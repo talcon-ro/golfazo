@@ -21,7 +21,7 @@ export interface Tema {
   /** cielo con estrellas, y cuánto se aclara la luz que viene de arriba */
   estrellas?: boolean;
   difuso?: number;
-  /** piso oscuro: las estelas brillan más */
+  /** piso oscuro: va mate, sin reflejos, y las estelas brillan más */
   oscuro?: boolean;
   /** dibujito: luz plana y contorno de este color en todo lo que se ve */
   tinta?: string;

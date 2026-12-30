@@ -154,8 +154,9 @@ export class Campo {
     pared.castShadow = pared.receiveShadow = true;
     const gPiso = piso.geometria();
     gPiso.setAttribute('ih', new THREE.Float32BufferAttribute(hoyoDelPiso, 1));
-    const brillo = tema.oscuro ? { roughness: 0.3, metalness: 0.15 } : { roughness: 0.42, metalness: 0 };
-    const suelo = new THREE.Mesh(gPiso, aero ? matAero('piso') : matCancha('piso', brillo));
+    // en un piso oscuro cualquier reflejo se nota mucho y molesta: ese va mate
+    const matPiso = aero ? matAero('piso') : matCancha('piso', { roughness: 0.42 }, tema.oscuro);
+    const suelo = new THREE.Mesh(gPiso, matPiso);
     suelo.receiveShadow = true;
     const pintado = new THREE.Mesh(
       marcas.geometria(),

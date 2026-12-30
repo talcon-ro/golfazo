@@ -8,6 +8,7 @@
    kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
 
 import * as THREE from 'three';
+import { PISO } from '../../configuracion/graficos';
 import { MEDIDAS } from '../../configuracion/medidas';
 import { RUIDO } from './ruido';
 import { UNIFORMES } from './uniformes';
@@ -26,8 +27,18 @@ const COLOR_PARED = `
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .13, .62, .02 ), vec3( .5, 1., .1 ), .35 + .4 * n + .4 * bur ), kEf );
   }`;
 
+/** Oscurece los pisos claros hasta la claridad de configuracion/graficos.ts. En el dibujito no hay luz que los aclare, y
+    ahí el límite es más alto. La misma cuenta que pisoProfundo(), de comun/colores.ts */
+export const PISO_PROFUNDO = `
+  float limite = DIBUJO ? ${(PISO.claridad * 1.6).toFixed(3)} : ${PISO.claridad.toFixed(3)};
+  vec3 lleno = diffuseColor.rgb / max( .001, max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) );
+  limite *= 1. - ${PISO.calidos.toFixed(2)} * max( 0., lleno.r - max( lleno.g, lleno.b ) );
+  float queda = min( 1., limite / max( .001, dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) ) ) );
+  diffuseColor.rgb *= queda * mix( vec3( 1. ), lleno, ( 1. - queda ) * ${PISO.llenar.toFixed(2)} );`;
+
 /** Pisos: el agujero del hoyo, la cuadrícula que deja leer la distancia, y el hielo con sus grietas */
 const COLOR_PISO = `
+  { ${PISO_PROFUNDO} }
   if ( distance( vPos.xz, vAux.yz ) < ${MEDIDAS.RADIO_HOYO.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
   vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
   float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
@@ -43,6 +54,10 @@ const LUZ_PARED = 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .12;';
 /** Chispitas sobre el hielo */
 const LUZ_PISO =
   'if ( kEf > 0. ) { vec2 g = floor( vPos.xz * 9. ); totalEmissiveRadiance += vec3( .7, .95, 1. ) * step( .985, h2( g ) ) * pow( .5 + .5 * sin( uT * 2.4 + h2( g + 3. ) * 40. ), 12. ) * .45 * kEf; }';
+
+/** Piso mate: ni la luz ni el cielo se reflejan en él. Solo brilla donde está helado */
+const SIN_REFLEJOS =
+  'material.specularColor *= kEf; material.specularColorBlended *= kEf; material.specularF90 *= kEf;';
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 /** Agrega código después de una de las partes con las que three arma sus shaders */
@@ -83,10 +98,12 @@ function sumarHoyo(shader: Shader) {
   );
 }
 
-/** Material de las paredes o los pisos de la cancha: la textura de bloques se calcula en el shader */
+/** Material de las paredes o los pisos de la cancha: la textura de bloques se calcula en el shader.
+    mate: sin nada de brillo */
 export function matCancha(
   tipo: 'pared' | 'piso',
-  opciones: THREE.MeshStandardMaterialParameters
+  opciones: THREE.MeshStandardMaterialParameters,
+  mate = false
 ): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...opciones });
   material.onBeforeCompile = shader => {
@@ -96,7 +113,12 @@ export function matCancha(
       pintarComun(shader, COLOR_PISO, '.4', LUZ_PISO);
       sumarHoyo(shader);
     }
+
+    if (mate) {
+      shader.fragmentShader = despuesDe(shader.fragmentShader, 'lights_physical_fragment', SIN_REFLEJOS);
+    }
   };
-  material.customProgramCacheKey = () => 'cancha-' + tipo;
+  // three reusa el shader de los materiales con la misma clave
+  material.customProgramCacheKey = () => `cancha-${tipo}${mate ? '-mate' : ''}`;
   return material;
 }

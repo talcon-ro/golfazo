@@ -48,21 +48,25 @@ export function ponerArco(raiz: THREE.Object3D, taller: Taller) {
   malla(raiz, fundir(decoracion, true), liso);
 }
 
-const cartel = (color: string): Pieza[] => [
-  { forma: bloque(5.7, 1.72, 0.5, 0.12), color: TINTA, lugar: [0, ALTO + 0.62, Z + 0.74] },
-  { forma: bloque(5.42, 1.44, 0.5, 0.1), color: BLANCO, lugar: [0, ALTO + 0.62, Z + 0.8] },
-  ...relieve('HOYO 19', { alto: 0.86, hondo: 0.12, bisel: 0.035 }).map((g): Pieza => ({
-    forma: g,
-    color: color,
-    lugar: [0, ALTO + 0.62, Z + 1.05]
-  }))
-];
+/** Letras claras sobre fondo oscuro, para que se lean en cualquier cancha. El color de cada una va solo en el marco */
+const cartel = (marco: string): Pieza[] => {
+  const y = ALTO + 0.5;
+  return [
+    { forma: bloque(6.3, 1.76, 0.5, 0.12), color: marco, lugar: [0, y, Z + 0.74] },
+    { forma: bloque(6, 1.46, 0.5, 0.1), color: TINTA, lugar: [0, y, Z + 0.8] },
+    ...relieve('HOYO 19', { alto: 0.9, hondo: 0.1, bisel: 0.02, aire: 0.06 }).map((letra): Pieza => ({
+      forma: letra,
+      color: '#fff6dc',
+      lugar: [0, y, Z + 1.05]
+    }))
+  ];
+};
 
 /** Dónde va cada lamparita: primero las del travesaño y después las de los pilares */
 function lugaresDeLuces(): V3[] {
   const luces: V3[] = [];
   for (let i = 1; i < LUCES_POR_LADO; i++) {
-    luces.push(...LADOS.map(s => ({ x: s * (2.85 + i * 0.44), y: ALTO + 0.5, z: Z + 0.7 })));
+    luces.push(...LADOS.map(s => ({ x: s * (3.1 + i * 0.42), y: ALTO + 0.5, z: Z + 0.7 })));
   }
 
   for (let i = 0; i < LUCES_POR_LADO; i++) {
@@ -113,7 +117,8 @@ const matHaz = () =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    // solo la cara de atrás: la de adelante cortaría en dos a la pelota que está adentro del haz
+    side: THREE.BackSide,
     uniforms: { uC: { value: new THREE.Color('#fff3c4') }, uK: { value: 0 } },
     vertexShader: `
       varying float vA;
@@ -132,7 +137,7 @@ const matHaz = () =>
       varying vec3 vN, vV;
       void main() {
         float b = pow( abs( dot( normalize( vN ), normalize( vV ) ) ), 1.6 );
-        gl_FragColor = vec4( uC, b * ( .1 + .5 * vA * vA ) * smoothstep( 0., .18, vA ) * uK );
+        gl_FragColor = vec4( uC, b * ( .16 + .8 * vA * vA ) * smoothstep( 0., .18, vA ) * uK );
       }`
   });
 

@@ -1,8 +1,10 @@
 /* El material de las pelotas de otros deportes */
 
 import * as THREE from 'three';
+import { PELOTA } from '../../configuracion/graficos';
+import { MARCA_DE_LINEA } from '../imagen/tinta';
 import { DEPORTES } from './deportes';
-import { normalesGolf } from './hoyuelos';
+import { normalesDeDibujito, normalesDeJuguete } from './hoyuelos';
 import { texturaDeEsfera } from './textura';
 
 interface Texturas {
@@ -47,22 +49,91 @@ function pintarBorde(material: THREE.MeshPhysicalMaterial, color: THREE.Color) {
   material.customProgramCacheKey = () => 'deporte';
 }
 
-/** Material de una pelota de otro deporte */
-export function matDeporte(cual: number, color: THREE.Color): THREE.MeshPhysicalMaterial {
+interface Estilo {
+  /** qué pelota de otro deporte es, si no es la de golf */
+  piel?: number;
+  /** para las canchas de dibujito: color plano, sin relieve. La línea negra se la pone imagen/tinta.ts, como a todo */
+  dibujito?: boolean;
+}
+export function matDePelota(color: THREE.Color, { piel, dibujito }: Estilo = {}): THREE.MeshPhysicalMaterial {
+  if (piel !== undefined) {
+    return matDeporte(piel, color);
+  }
+
+  return dibujito ? matDibujito(color) : matGolf(color);
+}
+
+/* Una pelota de golf de dibujos animados: color plano, línea negra fina en todo el borde y, en vez de hoyuelos, unas
+   rayitas curvas solo en la parte de abajo del dibujo. Las rayitas salen del lado de cada hoyuelo que mira para arriba: giran con
+   la pelota, pero siempre quedan acostadas */
+const RAYITAS = `
+  float inclinada = normal.y - nonPerturbedNormal.y, finura = fwidth( inclinada ) + .02;
+  float abajo = 1. - smoothstep( -.4, -.05, nonPerturbedNormal.y );
+  float rayita = smoothstep( .13, .13 + finura, inclinada ) * abajo;
+  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .5, .44, .46 ), rayita );
+  normal = nonPerturbedNormal;`;
+const PLANA = `
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, diffuseColor.rgb, .6 );
+  #ifdef OPAQUE
+    gl_FragColor.a = ${MARCA_DE_LINEA.toFixed(2)};
+  #endif`;
+
+function matDibujito(color: THREE.Color): THREE.MeshPhysicalMaterial {
+  const material = new THREE.MeshPhysicalMaterial({
+    // como en la tele, los colores van más llenos que en el resto de las canchas
+    color: color.clone().offsetHSL(0, PELOTA.viveza, 0),
+    normalMap: normalesDeDibujito(),
+    roughness: 1
+  });
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${RAYITAS}`)
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${PLANA}`);
+  };
+  material.customProgramCacheKey = () => 'golf de dibujito';
+  return material;
+}
+
+/** Más luz arriba y más oscuro hacia el borde: así se ve redonda y se despega del piso, sin dibujarle nada encima */
+const VOLUMEN = `
+  vec3 haciaLaCamara = normalize( vViewPosition ), haciaAfuera = normalize( vNormal );
+  float alBorde = 1. - abs( dot( haciaAfuera, haciaLaCamara ) );
+  float arriba = dot( haciaAfuera, normalize( ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz ) );
+  outgoingLight *= 1. + ${PELOTA.luzDeArriba.toFixed(2)} * smoothstep( .1, 1., arriba );
+  outgoingLight *= mix( vec3( 1. ), vec3( .3, .24, .42 ), smoothstep( .25, 1., alBorde ) * ${PELOTA.volumen.toFixed(2)} );`;
+
+function matGolf(color: THREE.Color): THREE.MeshPhysicalMaterial {
+  const material = new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: PELOTA.aspereza,
+    normalMap: normalesDeJuguete(),
+    emissive: color,
+    emissiveIntensity: PELOTA.luz
+  });
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `${VOLUMEN}\n#include <opaque_fragment>`
+    );
+  };
+  material.customProgramCacheKey = () => 'golf';
+  return material;
+}
+
+function matDeporte(cual: number, color: THREE.Color): THREE.MeshPhysicalMaterial {
   const deporte = DEPORTES[cual];
   const texturas = texturasDe(cual);
   const material = new THREE.MeshPhysicalMaterial({
     color: deporte.tenida ? color : '#ffffff',
     map: texturas?.color ?? null,
-    roughness: deporte.aspereza,
-    clearcoat: deporte.laca,
+    roughness: Math.max(deporte.aspereza, PELOTA.aspereza),
+    clearcoat: deporte.laca * PELOTA.laca,
     clearcoatRoughness: 0.18,
     emissive: deporte.soloBorde ? '#000000' : color,
-    emissiveIntensity: 0.1,
-    envMapIntensity: 1.2
+    emissiveIntensity: PELOTA.luz
   });
   if (deporte.hoyuelos) {
-    material.normalMap = normalesGolf();
+    material.normalMap = normalesDeJuguete();
   }
 
   if (texturas?.altura) {
@@ -74,7 +145,6 @@ export function matDeporte(cual: number, color: THREE.Color): THREE.MeshPhysical
     material.iridescence = 1;
     material.iridescenceIOR = 1.7;
     material.metalness = 0.25;
-    material.envMapIntensity = 2;
   }
 
   pintarBorde(material, color);

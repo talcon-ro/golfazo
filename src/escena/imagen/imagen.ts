@@ -6,7 +6,8 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { Tema } from '../../configuracion/colores/tema';
 import type { Camara } from '../camara/camara';
-import { cuidarLaVista } from '../materiales/brillo';
+import { SOMBRA_DEL_SOL } from '../../configuracion/graficos';
+import '../materiales/brillo';
 import { UNIFORMES } from '../materiales/uniformes';
 import { Acabado } from './acabado';
 import { Maximo } from './maximo';
@@ -24,8 +25,7 @@ interface Ajuste {
 }
 /** En automático, baja de a un escalón lo que más cuesta */
 const ESCALONES: Ajuste[] = [
-  { escala: 0.85 },
-  { sombra: 2048 },
+  { escala: 0.85, sombra: 2048 },
   { escala: 0.7 },
   { resplandor: false },
   { sombra: 1024, escala: 0.58 },
@@ -55,9 +55,11 @@ export class Imagen {
   private fresco = false;
   private sinCancha = false;
   private retro = false;
+  private conSol = false;
 
   /** fracción de la resolución, y cuántos escalones ya se bajaron */
   private escala = 1;
+  private tamanoSombra = 0;
   private bajados = 0;
   private milisegundos = 0;
   private cuadros = 0;
@@ -171,8 +173,7 @@ export class Imagen {
 
   /** Prende lo que le toca a esta cancha con esta calidad. El dibujito ya tiene su propio acabado */
   private prender() {
-    cuidarLaVista(this.jugando || this.sinCancha);
-    this.acabado.retocar(this.jugando && !this.sinCancha && !this.conTinta, this.fresco);
+    this.acabado.retocar(!this.sinCancha && !this.conTinta, this.fresco);
     this.tinta.enabled = this.conTinta;
     this.maximo.enabled = this.calidad === 'maxima' && this.jugando && !this.sinCancha && !this.conTinta;
     Tinta.guardarProfundidad(
@@ -243,9 +244,17 @@ export class Imagen {
     }
   }
 
+  /** Con el sol apagado sigue habiendo luz, pero nada hace sombra */
+  ponerSol(si: boolean) {
+    this.conSol = si;
+    this.ponerSombra(this.tamanoSombra);
+  }
+
   private ponerSombra(tamano: number) {
+    this.tamanoSombra = tamano;
     const { shadow } = this.sol;
-    this.sol.castShadow = tamano > 0;
+    this.sol.castShadow = this.conSol && tamano > 0;
+    shadow.intensity = SOMBRA_DEL_SOL;
     if (tamano && shadow.mapSize.x !== tamano) {
       shadow.mapSize.set(tamano, tamano);
       shadow.map?.dispose();

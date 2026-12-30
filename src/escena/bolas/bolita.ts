@@ -1,10 +1,8 @@
 /* La pelota en 3D, con lo que le agregan los poderes: miel, imán y el aura de Unlovaball */
 import * as THREE from 'three';
-import { COLORES } from '../../configuracion/colores/jugadores';
 import { brillo } from '../comun/colores';
 import { UNIFORMES } from '../materiales/uniformes';
-import { normalesGolf } from '../pelotas/hoyuelos';
-import { matDeporte } from '../pelotas/material';
+import { nuevaSombra } from './sombra';
 
 export interface Bolita {
   raiz: THREE.Group;
@@ -12,6 +10,8 @@ export interface Bolita {
   miel: THREE.Mesh;
   iman: THREE.Mesh;
   aura: THREE.Mesh;
+  /** la mancha del piso, cuando vuela */
+  sombra: ReturnType<typeof nuevaSombra>;
   radio: number;
   /** se achica mientras cae al vacío: 1 = entera */
   entera: number;
@@ -29,19 +29,6 @@ const AURA = {
   pixeles:
     'uniform float uT; varying vec2 v; void main(){ float r = length(v); float o = smoothstep(.55, 1., fract(r * 2. - uT * 1.1)); gl_FragColor = vec4(mix(vec3(1., .22, .55), vec3(1., .55, .75), o), (.16 + .42 * o) * (1. - smoothstep(.5, 1., r))); }'
 };
-
-const matGolf = (color: THREE.Color) =>
-  new THREE.MeshPhysicalMaterial({
-    color,
-    roughness: 0.3,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.16,
-    normalMap: normalesGolf(),
-    normalScale: new THREE.Vector2(1, 1),
-    emissive: color,
-    emissiveIntensity: 0.1,
-    envMapIntensity: 1.5
-  });
 
 const nuevaMiel = () =>
   new THREE.Mesh(
@@ -80,24 +67,21 @@ const nuevaAura = () =>
     })
   );
 
-/** piel: qué pelota de otro deporte es, si no es de golf */
-export function nuevaBolita(jugador: number, color: number, radio: number, piel?: number): Bolita {
-  const tinte = new THREE.Color(COLORES[color][1]);
-  const pelota = new THREE.Mesh(ESFERA, piel === undefined ? matGolf(tinte) : matDeporte(piel, tinte));
+export function nuevaBolita(jugador: number, radio: number, material: THREE.MeshPhysicalMaterial): Bolita {
+  const pelota = new THREE.Mesh(ESFERA, material);
   pelota.castShadow = true;
   pelota.receiveShadow = true;
-  if (piel !== undefined) {
-    // cada una arranca girada distinto
-    pelota.quaternion.setFromEuler(new THREE.Euler(-0.35, 0.5 + jugador, 0.3));
-  }
+  // cada una arranca girada distinto
+  pelota.quaternion.setFromEuler(new THREE.Euler(-0.35, 0.5 + jugador, 0.3));
 
   const miel = nuevaMiel();
   const iman = nuevoIman();
   const aura = nuevaAura();
   miel.visible = iman.visible = aura.visible = false;
+  const sombra = nuevaSombra();
   const raiz = new THREE.Group();
-  raiz.add(pelota, miel, iman, aura);
-  return { raiz, pelota, miel, iman, aura, radio, entera: 1, proxima: 0 };
+  raiz.add(sombra, pelota, miel, iman, aura);
+  return { raiz, pelota, miel, iman, aura, sombra, radio, entera: 1, proxima: 0 };
 }
 
 export function soltarBolita({ raiz }: Bolita) {

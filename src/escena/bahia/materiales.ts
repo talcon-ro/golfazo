@@ -5,6 +5,11 @@ import { RUIDO } from '../materiales/ruido';
 import { UNIFORMES } from '../materiales/uniformes';
 import { PISOS } from './pisos';
 
+/** Lo mismo que el piso de las otras canchas, para que las pelotas resalten, pero de a poco: así se siguen viendo las
+    hojas y las gotas */
+const PASTO_PROFUNDO =
+  'float claro = smoothstep( .1, .5, dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) ) ); diffuseColor.rgb *= 1. - .58 * claro; kLuz *= 1. - .58 * claro;';
+
 /** Vidrio y pisos de la bahía. Conserva el moco, el hielo y el agujero de los materiales de siempre */
 export function matAero(
   tipo: 'pared' | 'piso',
@@ -42,6 +47,7 @@ export function matAero(
             ? `
         if ( distance( vPos.xz, vAux.yz ) < ${MEDIDAS.RADIO_HOYO.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
         diffuseColor.rgb = cPiso( diffuseColor.rgb, vPos.xz, vIh > 900. ? 1. : vAux.x, kLuz, kRug );
+        ${PASTO_PROFUNDO}
         // onda que sale del hoyo, como una gota en el agua
         { float r = distance( vPos.xz, vAux.yz ), o = sin( r * 9. - uT * 3.2 ) * exp( - r * 1.15 ) * smoothstep( .5, .62, r ) * step( abs( vPos.y - vAux.w ), .6 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .9, 1., 1. ), clamp( o, 0., 1. ) * .75 ); kLuz += vec3( .5, .8, .85 ) * max( o, 0. ) * .35; }
         float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) { kEf = smoothstep( 0., .2, yelo * 1.3 - ruido( vPos.xz * .5 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .35, .66, .86 ), vec3( .86, .97, 1. ), ruido( vPos.xz * 1.4 ) * .7 + .3 * ruido( vPos.xz * 7. ) ), kEf * .82 ); kLuz *= 1. - kEf; }`
