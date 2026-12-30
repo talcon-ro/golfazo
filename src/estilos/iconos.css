@@ -1,0 +1,81 @@
+/* Dibujos chicos: iconos, la cara de cada jugador y el cubo de los poderes */
+
+.ic {
+  width: 1.5em;
+  height: 1.5em;
+  fill: currentColor;
+  flex: none;
+  display: block;
+  overflow: visible;
+}
+.ic .l,
+.ic .d {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic .s {
+  opacity: 0.62;
+}
+.ic .c {
+  fill: var(--c, var(--barra));
+}
+.ic .d {
+  stroke: var(--c, var(--barra));
+  stroke-width: 2;
+}
+.cara {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: block;
+  flex: none;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* un poder: el cubo "?" con su color y su dibujo */
+.cubo {
+  --l: 44px;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--l);
+  height: calc(var(--l) * 1.094);
+  color: #fff;
+}
+.cb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cb .ta {
+  fill: #fff;
+}
+.cb .ma {
+  fill: #e4e7f1;
+}
+.cb .ab {
+  fill: #b9bed4;
+}
+.cb .fr {
+  fill: var(--c);
+}
+.cb .so {
+  fill: #0000001f;
+}
+.cb .br {
+  fill: #ffffff42;
+}
+.cubo .ic {
+  position: absolute;
+  left: 50%;
+  top: 54.5%;
+  width: calc(var(--l) * 0.52);
+  height: calc(var(--l) * 0.52);
+  translate: -50% -50%;
+  filter: drop-shadow(0 1.5px 0 #0d08205c);
+}

@@ -62,36 +62,37 @@ export const esCamino = (p: Pieza) => CAMINO.includes(p.t);
 export const esVista = (p: Pieza) => VISTA.includes(p.t);
 /** Va apoyada en el piso, a la altura que tenga ahí */
 export const vaEnPiso = (p: Pieza) => !esCamino(p) && !esVista(p) && p.t !== 'viento' && p.t !== 'ventilador';
+/** Una pieza con todas las medidas que use su tipo */
+export type PiezaCompleta = Pieza &
+  Required<
+    Pick<
+      Pieza,
+      | 'an'
+      | 'la'
+      | 'al'
+      | 'su'
+      | 'r'
+      | 'ri'
+      | 'gr'
+      | 'co'
+      | 'n'
+      | 'lado'
+      | 'pts'
+      | 'per'
+      | 'fase'
+      | 'fz'
+      | 'rx'
+      | 'rv'
+      | 'q'
+      | 'as'
+      | 'c'
+      | 's'
+      | 'par'
+      | 'mas'
+    >
+  >;
 /** La pieza con lo que le falte completado */
-export const con = (p: Pieza) =>
-  ({ ...DEF[p.t], ...p }) as Pieza &
-    Required<
-      Pick<
-        Pieza,
-        | 'an'
-        | 'la'
-        | 'al'
-        | 'su'
-        | 'r'
-        | 'ri'
-        | 'gr'
-        | 'co'
-        | 'n'
-        | 'lado'
-        | 'pts'
-        | 'per'
-        | 'fase'
-        | 'fz'
-        | 'rx'
-        | 'rv'
-        | 'q'
-        | 'as'
-        | 'c'
-        | 's'
-        | 'par'
-        | 'mas'
-      >
-    >;
+export const con = (p: Pieza) => ({ ...DEF[p.t], ...p }) as PiezaCompleta;
 export const G = Math.PI / 180;
 export const r3 = (n: number) => Math.round(n * 1000) / 1000;
 /** De las coordenadas de la pieza (l a la derecha, s adelante) a las del hoyo, y al revés */

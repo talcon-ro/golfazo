@@ -7,7 +7,7 @@ import { Partida } from '../src/partida/partida';
 import { posicionesFinales } from '../src/partida/resultados';
 import type { Aviso } from '../src/partida/tipos';
 import { hoyosTorneo } from '../src/partida/torneo';
-import './azar';
+import './comun/azar';
 
 const caso = process.argv[2] || 'todos';
 const cuenta: Record<string, number> = {};

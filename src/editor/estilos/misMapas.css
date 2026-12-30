@@ -1,0 +1,54 @@
+/* Mis mapas */
+
+.ed-bib {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+}
+.ed-carta {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.ed-acc {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  padding-bottom: 6px;
+}
+.ed-acc .cu {
+  width: 42px;
+  height: 42px;
+  font-size: 0.98rem;
+}
+.ed-acc .rojo {
+  font: 900 0.84rem Rubik;
+}
+.ed-vacio {
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+  background: #fff;
+  color: var(--tinta);
+  border-radius: 8px;
+  padding: 18px 20px;
+  box-shadow:
+    inset 0 0 0 4px var(--oro),
+    0 6px 0 var(--oro2);
+  cursor: pointer;
+  font:
+    400 1.25rem/1.15 Bungee,
+    Rubik,
+    sans-serif;
+}
+.ed-vacio .ic {
+  color: var(--oro2);
+  font-size: 1.5rem;
+}
+.ed-vacio small {
+  display: block;
+  font:
+    500 0.93rem/1.3 Rubik,
+    sans-serif;
+  margin-top: 4px;
+}

@@ -1,0 +1,162 @@
+import { CANCHAS } from '../../src/canchas/indice';
+import { M } from '../../src/configuracion/medidas';
+import { T_TRABA } from '../../src/configuracion/reglas';
+import { empacarAviso, recibirAviso } from '../../src/partida/enRed';
+import { apuntarLugar, motivoNoLugar } from '../../src/partida/lugares';
+import { Partida } from '../../src/partida/partida';
+import { aplicarPoder, usarPoder } from '../../src/partida/poderes';
+import type { AvisoRed } from '../../src/partida/tipos';
+import { comprobar } from '../comun/comprobar';
+import { HOYOS } from '../comun/hoyos';
+import { correr, jugadores, partidaNueva } from '../comun/partida';
+import '../comun/azar';
+
+// Teleport vale adentro del hoyo: cae al centro, emboca y no suma golpes; una XL queda trabada hasta achicarse; con un bumper encima, no
+let n = 0;
+const mal: string[] = [];
+for (const [c, C] of CANCHAS.entries()) {
+  for (let h = 0; h < C.hoyos.length; h++) {
+    for (let k = 0; k < 6; k++) {
+      const { p, l } = partidaNueva(2, { c, h, turnos: k === 1 });
+      const a = p.jug[0];
+      const H0 = p.m.hoyos[0];
+      const g = k ? 3 : 0;
+      const q = `${C.id} ${h + 1}/${k}`;
+      p.jug[1].reloj = a.reloj = 1e6;
+      if (p.cfg.turnos) {
+        p.turno = a;
+      }
+
+      a.golpes = g;
+      a.salio = true;
+      a.poderes = ['teleport'];
+      if (k === 2) {
+        a.prox.super = true;
+        a.bola.r = M.RXL;
+      }
+
+      if (k === 3) {
+        a.prox.fun = true;
+        aplicarPoder(p, p.jug[1], 'fun');
+        correr(p, 0.1);
+      }
+
+      const an = Math.random() * 6.283;
+      const d = Math.random() * (M.RH + 0.04);
+      const x = H0.x + Math.cos(an) * d;
+      const z = H0.z + Math.sin(an) * d;
+      Object.assign(a.bola.p, { x: H0.x + 3, y: H0.y + a.bola.r, z: H0.z + 2 });
+      n++;
+      if (k === 4) {
+        p.en.puestos.push({
+          id: 9,
+          tipo: 'bumper',
+          p: { x: H0.x + 0.3, y: H0.y, z: H0.z },
+          golpes: 0,
+          de: 1
+        } as never);
+        if (
+          !motivoNoLugar(p, a, 'teleport', x, z) ||
+          usarPoder(p, a, 0, { p: { x, y: 0, z } }) ||
+          a.poderes.length !== 1
+        ) {
+          mal.push(`${q} entró con un bumper encima`);
+        }
+
+        continue;
+      }
+
+      if (k === 5) {
+        Object.assign(a.bola.p, { x: H0.x + 9 });
+        if (!motivoNoLugar(p, a, 'teleport', x, z) || usarPoder(p, a, 0, { p: { x, y: 0, z } })) {
+          mal.push(`${q} llegó desde más lejos que el círculo`);
+        }
+
+        continue;
+      }
+
+      const L = apuntarLugar(p, a, 'teleport', { x, y: 0, z });
+      if (L.mal || Math.hypot(L.p.x - H0.x, L.p.z - H0.z) > 0.001) {
+        mal.push(`${q} no apunta al hoyo: ${L.mal}`);
+      }
+
+      if (!usarPoder(p, a, 0, { p: L.p })) {
+        mal.push(`${q} no se pudo`);
+        continue;
+      }
+
+      if (k === 2) {
+        correr(p, 1);
+        if (a.embocada || !(a.traba > 0)) {
+          mal.push(`${q} la XL no quedó trabada`);
+        }
+
+        correr(p, T_TRABA + 2);
+      } else {
+        correr(p, 2);
+      }
+
+      if (
+        !a.embocada ||
+        a.golpes !== Math.max(1, g) ||
+        a.poderes.length ||
+        !l.some(e => e.a === 'embocada')
+      ) {
+        mal.push(`${q} ${a.fase}, golpes ${a.golpes}`);
+      }
+    }
+  }
+}
+
+{
+  // en línea: el otro equipo la ve embocar con los mismos golpes
+  const cola: AvisoRed[] = [];
+  const [A, B] = [0, 1].map(e => {
+    const p: Partida = new Partida(
+      {
+        modo: 'casual',
+        canchas: [{ i: 0, espejo: false }],
+        turnos: false,
+        jugadores: jugadores(2).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' }))
+      },
+      x => {
+        if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica' && !e) {
+          cola.push(JSON.parse(JSON.stringify(empacarAviso(x))));
+        }
+      },
+      () => new Promise(() => {})
+    );
+    return p;
+  });
+  for (const p of [A, B]) {
+    p.iniciarHoyo(0, 0);
+    p.empezar();
+    for (const j of p.jug) {
+      j.reloj = 1e6;
+      j.golpes = 2;
+      j.salio = true;
+    }
+  }
+
+  const a = A.jug[0];
+  const H0 = A.m.hoyos[0];
+  a.poderes = ['teleport'];
+  Object.assign(a.bola.p, { x: H0.x + 2, y: H0.y + a.bola.r, z: H0.z });
+  cola.length = 0;
+  const ok = usarPoder(A, a, 0, { p: { ...H0 } });
+  correr(A, 2);
+  for (const m of cola) {
+    recibirAviso(B, m);
+  }
+
+  correr(B, 1);
+  n++;
+  if (!ok || !B.jug[0].embocada || B.jug[0].golpes !== 2 || B.jug[0].poderes.length) {
+    mal.push(`en línea: ${B.jug[0].fase}, golpes ${B.jug[0].golpes}`);
+  }
+}
+
+comprobar(
+  !mal.length,
+  `Teleport al hoyo: ${n} casos en los ${HOYOS.length} hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`
+);

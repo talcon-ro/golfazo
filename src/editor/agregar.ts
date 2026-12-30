@@ -142,7 +142,7 @@ export function agregarFicha(ed: Editor, f: Ficha) {
                 x + Math.cos((k * Math.PI) / 6) * (r + 1.2) * e,
                 v + Math.sin((k * Math.PI) / 6) * (r + 1.2) * e
               );
-              if (y === y) {
+              if (!Number.isNaN(y)) {
                 return false;
               }
             }

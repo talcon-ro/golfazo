@@ -16,7 +16,8 @@ import { compilar } from '../mundo/compilar';
 import { espejar } from '../mundo/espejar';
 import { copaCerca } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import { pensarBot, usarPoderBot } from './bots';
+import { pensarBot } from './bots';
+import { usarPoderBot } from './poderesDeBot';
 import {
   moverSiLaEmpujan,
   moverSiSoplaWind,
@@ -251,8 +252,7 @@ export class Partida {
   /** Avanza la partida un paso fijo de física */
   paso() {
     const dt = F.DT;
-    const en = this.en;
-    en.t += dt;
+    this.en.t += dt;
     for (const j of this.jug) {
       if (j.embocada && j.tCopa < T_COPA) {
         j.tCopa += dt;
@@ -264,6 +264,32 @@ export class Partida {
       return;
     }
 
+    this.vencerEfectos(dt);
+    if (this.pausa > 0) {
+      this.pausa -= dt;
+      if (this.pausa <= 0 && this.cfg.turnos) {
+        this.pasarTurno();
+      }
+    }
+
+    for (const j of this.jug) {
+      if (j.fase === 'listo') {
+        this.pasoDelQueTermino(j, dt);
+      } else if (this.propio(j)) {
+        this.pasoPropio(j, dt);
+      } else {
+        this.pasoRemoto(j, dt);
+      }
+    }
+
+    if (this.jug.every(j => j.fase === 'listo')) {
+      terminarHoyo(this);
+    }
+  }
+
+  /** Vuelven las cajas, se van los tornados y los vientos, y se les pasa a cada uno lo que tenía */
+  private vencerEfectos(dt: number) {
+    const { en } = this;
     for (const b of this.bloques) {
       if (b.vuelve > 0) {
         b.vuelve -= dt;
@@ -291,71 +317,72 @@ export class Partida {
         }
       }
     }
+  }
 
-    if (this.pausa > 0) {
-      this.pausa -= dt;
-      if (this.pausa <= 0 && this.cfg.turnos) {
-        this.pasarTurno();
-      }
+  /** Un bot que ya terminó sigue molestando con los poderes que le quedaron */
+  private pasoDelQueTermino(j: Jugador, dt: number) {
+    if (j.tipo !== 'bot' || !j.poderes.length) {
+      return;
     }
 
-    for (const j of this.jug) {
-      if (j.fase === 'listo') {
-        if (j.tipo === 'bot' && j.poderes.length && (j.bot.pausa -= dt) <= 0) {
-          j.bot.pausa = 3 + Math.random() * 6;
-          if (Math.random() < 0.5) {
-            usarPoderBot(this, j);
-          }
-        }
-
-        continue;
-      }
-
-      if (!this.propio(j)) {
-        if (j.fase !== 'rueda' || !j.empujado) {
-          j.reloj -= dt;
-        }
-
-        if (this.anfitrion && j.reloj < -8) {
-          quedarSinTiempo(this, j);
-        }
-
-        continue;
-      }
-
-      if (j.fase === 'rueda') {
-        rodarPelota(this, j);
-      } else if (j.fase === 'cae') {
-        j.tCae -= dt;
-        if (j.tCae <= 0) {
-          volverDeLaCaida(this, j);
-        }
-      } else {
-        if (!sacarDeAbajoDelBumper(this, j) && !(j.salio && moverSiLaEmpujan(this, j, dt))) {
-          moverSiSoplaWind(this, j);
-        }
-
-        if (this.puede(j)) {
-          j.reloj -= dt;
-          if (j.reloj <= 0) {
-            quedarSinTiempo(this, j);
-            continue;
-          }
-
-          if (j.tipo === 'bot') {
-            pensarBot(this, j, dt);
-          }
-        }
-      }
-
-      if (j.fase !== 'apunta' && !j.empujado && !this.cfg.turnos) {
-        j.reloj = Math.max(0, j.reloj - dt);
+    j.bot.pausa -= dt;
+    if (j.bot.pausa <= 0) {
+      j.bot.pausa = 3 + Math.random() * 6;
+      if (Math.random() < 0.5) {
+        usarPoderBot(this, j);
       }
     }
+  }
 
-    if (this.jug.every(j => j.fase === 'listo')) {
-      terminarHoyo(this);
+  /** De los que se simulan en otro equipo solo corre el reloj, por si se fueron sin avisar */
+  private pasoRemoto(j: Jugador, dt: number) {
+    if (j.fase !== 'rueda' || !j.empujado) {
+      j.reloj -= dt;
     }
+
+    if (this.anfitrion && j.reloj < -8) {
+      quedarSinTiempo(this, j);
+    }
+  }
+
+  private pasoPropio(j: Jugador, dt: number) {
+    if (j.fase === 'rueda') {
+      rodarPelota(this, j);
+    } else if (j.fase === 'cae') {
+      j.tCae -= dt;
+      if (j.tCae <= 0) {
+        volverDeLaCaida(this, j);
+      }
+    } else if (!this.pasoQuieta(j, dt)) {
+      return;
+    }
+
+    if (j.fase !== 'apunta' && !j.empujado && !this.cfg.turnos) {
+      j.reloj = Math.max(0, j.reloj - dt);
+    }
+  }
+
+  /** Quieta en la cancha: la pueden empujar, le corre el reloj y, si es un bot, piensa. Devuelve si sigue jugando */
+  private pasoQuieta(j: Jugador, dt: number): boolean {
+    if (!sacarDeAbajoDelBumper(this, j) && !(j.salio && moverSiLaEmpujan(this, j, dt))) {
+      moverSiSoplaWind(this, j);
+    }
+
+    if (!this.puede(j)) {
+      return true;
+    }
+
+    j.reloj -= dt;
+    if (j.reloj <= 0) {
+      quedarSinTiempo(this, j);
+      return false;
+    }
+
+    if (j.tipo === 'bot') {
+      pensarBot(this, j, dt);
+    }
+
+    return true;
   }
 
   /* ---- poderes ---- */

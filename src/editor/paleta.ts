@@ -6,7 +6,7 @@ import type { Pieza, Tipo } from '../mapas/tipos';
 import { E } from './iconos';
 import orden from './piezas.json';
 
-/* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos los hace pruebas/fichas.cjs) */
+/* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos se rehacen con npm run dibujar:fichas) */
 export interface Ficha {
   id: string;
   n: string;

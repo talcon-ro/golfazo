@@ -2,15 +2,58 @@
 
 import type { Adorno, DatosHoyo, Piso } from '../canchas/tipos';
 import { alturaDe } from './altura';
-import { caras } from './caras';
+import { caras, type Cara } from './caras';
 import { medio } from './conectar';
-import { aHoyo, BRAZOS, con, esCamino, G, r3 } from './piezas';
-import type { HoyoMapa, Par, Pieza } from './tipos';
+import { aHoyo, BRAZOS, con, esCamino, G, r3, type PiezaCompleta } from './piezas';
+import type { HoyoMapa, Par, Tipo } from './tipos';
 
-/* ---------- de piezas a hoyo ---------- */
+/** Los datos mientras se arman: con todas las listas, aunque después queden vacías */
+type EnArmado = DatosHoyo &
+  Required<
+    Pick<
+      DatosHoyo,
+      | 'suma'
+      | 'abiertos'
+      | 'muros'
+      | 'cajas'
+      | 'bumpers'
+      | 'trampolines'
+      | 'ventiladores'
+      | 'aspas'
+      | 'portales'
+      | 'impulsos'
+      | 'moviles'
+      | 'bloques'
+      | 'negros'
+      | 'tornados'
+      | 'vientos'
+      | 'torres'
+      | 'adornos'
+      | 'gradas'
+      | 'deCubo'
+    >
+  >;
+
 /** Datos del hoyo tal como está. borrador: para verlo mientras se edita, aunque le falten cosas */
 export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
-  const d: DatosHoyo = {
+  const d = enBlanco(h);
+  const piezas = h.piezas.map(con);
+  for (const p of piezas) {
+    if (esCamino(p)) {
+      agregarCamino(d, p);
+    } else {
+      AGREGAR[p.t]?.(d, p);
+    }
+  }
+
+  unirPortales(d, piezas, borrador);
+  apoyarAdornos(d, piezas);
+  completar(d, piezas, borrador);
+  return d;
+}
+
+function enBlanco(h: HoyoMapa): EnArmado {
+  return {
     nombre: h.nombre || 'Sin nombre',
     par: h.par || 3,
     salida: [0, 0],
@@ -35,201 +78,173 @@ export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
     torres: [],
     adornos: [],
     gradas: [],
-    deCubo: []
+    deCubo: [],
+    ...(h.hielo ? { hielo: true } : {}),
+    ...(h.moco ? { moco: true } : {}),
+    ...(h.suelo !== undefined ? { suelo: h.suelo } : {}),
+    ...(h.poderes?.length ? { poderes: h.poderes } : {}),
+    ...(h.reloj ? { reloj: h.reloj } : {}),
+    ...(h.col && Object.keys(h.col).length ? { colores: { ...h.col } } : {})
   };
-  if (h.hielo) {
-    d.hielo = true;
-  }
+}
 
-  if (h.moco) {
-    d.moco = true;
-  }
-
-  if (h.suelo !== undefined) {
-    d.suelo = h.suelo;
-  }
-
-  if (h.poderes?.length) {
-    d.poderes = h.poderes;
-  }
-
-  if (h.reloj) {
-    d.reloj = h.reloj;
-  }
-
-  if (h.col && Object.keys(h.col).length) {
-    d.colores = { ...h.col };
-  }
-
-  let sale: Par | null = null;
-  const radios = new Map<Adorno, number>();
-  const po = new Map<number, Pieza[]>();
-  for (const z of h.piezas) {
-    const p = con(z);
-    const { x, v, g } = p;
-    if (esCamino(p)) {
-      const ab = new Set(p.ab ?? []);
-      for (const c of caras(p)) {
-        let A = 0;
-        c.p.forEach((a, i) => {
-          const b = c.p[(i + 1) % c.p.length];
-          A += a[0] * b[1] - b[0] * a[1];
-        });
-        if (Math.abs(A) < 0.01) {
-          continue;
-        }
-
-        const q: Piso = { p: c.p.flat(), h: c.h };
-        if (p.col) {
-          q.c = p.col;
-        }
-
-        if (p.cw) {
-          q.w = p.cw;
-        }
-
-        if (p.hie) {
-          q.f = true;
-        }
-
-        d.pisos.push(q);
-        c.k.forEach((k, i) => {
-          if (k && ab.has(k)) {
-            d.abiertos!.push([...c.p[i], ...c.p[(i + 1) % c.p.length]]);
-          }
-        });
-      }
-
+/* ---------- los caminos ---------- */
+function agregarCamino(d: EnArmado, p: PiezaCompleta) {
+  const sinPared = new Set(p.ab ?? []);
+  for (const cara of caras(p)) {
+    if (sinSuperficie(cara)) {
       continue;
     }
 
-    switch (p.t) {
-      case 'salida':
-        sale = [x, v];
-        break;
-      case 'hoyo':
-        d.hoyos.push([x, v]);
-        d.suma!.push(p.mas);
-        break;
-      case 'bumper':
-        d.bumpers!.push([x, v]);
-        break;
-      case 'muro': {
-        const r = p.la / 2;
-        const B = BRAZOS[p.as ?? 0];
-        if (!B) {
-          d.muros!.push([...aHoyo(p, -r, 0), ...aHoyo(p, r, 0)]);
-        } else {
-          for (const a of B) {
-            d.muros!.push([x, v, ...aHoyo(p, r * Math.cos(a * G), r * Math.sin(a * G))]);
-          }
-        }
+    const piso: Piso = { p: cara.p.flat(), h: cara.h };
+    if (p.col) {
+      piso.c = p.col;
+    }
 
-        break;
-      }
-      case 'caja':
-        d.cajas!.push([x, v, p.an, p.la, p.al, g, p.as]);
-        break;
-      case 'salto':
-        d.trampolines!.push([
-          x,
-          v,
-          ...(p.dx === undefined ? ([x, v] as Par) : aHoyo(p, p.dx, p.dv ?? 0)),
-          p.al
-        ]);
-        break;
-      case 'ventilador':
-        d.ventiladores!.push([x, v, 90 + g, p.la, p.an, p.fz]);
-        break;
-      case 'impulso':
-        d.impulsos!.push([x, v, 90 + g, p.la, p.an]);
-        break;
-      case 'aspa':
-        d.aspas!.push([x, v, Math.max(1, Math.round(p.n)), p.la, p.per || 6, p.fase + g / 360]);
-        break;
-      case 'movil': {
-        const [a, b] = aHoyo({ x: 0, v: 0, g }, p.rx, p.rv);
-        d.moviles!.push([x, v, p.an, p.la, p.al, g, a, b, Math.max(0.4, Math.abs(p.per)), p.fase, p.as]);
-        break;
-      }
-      case 'cubo':
-        d.bloques!.push([x, v]);
-        d.deCubo!.push(p.po?.length ? p.po : null);
-        break;
-      case 'portal':
-        po.set(p.par, [...(po.get(p.par) ?? []), p]);
-        break;
-      case 'negro':
-        d.negros!.push([x, v]);
-        break;
-      case 'tornado':
-        d.tornados!.push([x, v]);
-        break;
-      case 'viento':
-        d.vientos!.push([90 + g, p.fz]);
-        break;
-      case 'torre':
-        d.torres!.push([x, v, p.an, p.la, p.h, g, p.c, ...(p.col ? ([p.col] as [string]) : ([] as []))]);
-        break;
-      case 'adorno': {
-        const a = [p.q, x, v, p.h, g, p.s, p.c] as Adorno;
-        if (z.r) {
-          radios.set(a, z.r);
-        }
+    if (p.cw) {
+      piso.w = p.cw;
+    }
 
-        d.adornos!.push(a);
-        break;
+    if (p.hie) {
+      piso.f = true;
+    }
+
+    d.pisos.push(piso);
+    cara.k.forEach((borde, i) => {
+      if (borde && sinPared.has(borde)) {
+        d.abiertos.push([...cara.p[i], ...cara.p[(i + 1) % cara.p.length]]);
       }
-      case 'gente':
-        d.gradas!.push([x, v, p.h]);
-        break;
+    });
+  }
+}
+function sinSuperficie({ p }: Cara): boolean {
+  let area = 0;
+  p.forEach((a, i) => {
+    const b = p[(i + 1) % p.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  });
+  return Math.abs(area) < 0.01;
+}
+
+/* ---------- lo demás: cómo se anota cada pieza en los datos del hoyo ---------- */
+const AGREGAR: Partial<Record<Tipo, (d: EnArmado, p: PiezaCompleta) => void>> = {
+  hoyo: (d, { x, v, mas }) => {
+    d.hoyos.push([x, v]);
+    d.suma.push(mas);
+  },
+  bumper: (d, { x, v }) => {
+    d.bumpers.push([x, v]);
+  },
+  muro: (d, p) => {
+    const mitad = p.la / 2;
+    const brazos = BRAZOS[p.as ?? 0];
+    if (!brazos) {
+      d.muros.push([...aHoyo(p, -mitad, 0), ...aHoyo(p, mitad, 0)]);
+      return;
+    }
+
+    for (const a of brazos) {
+      d.muros.push([p.x, p.v, ...aHoyo(p, mitad * Math.cos(a * G), mitad * Math.sin(a * G))]);
+    }
+  },
+  caja: (d, { x, v, an, la, al, g, as }) => {
+    d.cajas.push([x, v, an, la, al, g, as]);
+  },
+  salto: (d, p) => {
+    const destino: Par = p.dx === undefined ? [p.x, p.v] : aHoyo(p, p.dx, p.dv ?? 0);
+    d.trampolines.push([p.x, p.v, ...destino, p.al]);
+  },
+  ventilador: (d, { x, v, g, la, an, fz }) => {
+    d.ventiladores.push([x, v, 90 + g, la, an, fz]);
+  },
+  impulso: (d, { x, v, g, la, an }) => {
+    d.impulsos.push([x, v, 90 + g, la, an]);
+  },
+  aspa: (d, { x, v, g, n, la, per, fase }) => {
+    d.aspas.push([x, v, Math.max(1, Math.round(n)), la, per || 6, fase + g / 360]);
+  },
+  movil: (d, { x, v, an, la, al, g, rx, rv, per, fase, as }) => {
+    const recorrido = aHoyo({ x: 0, v: 0, g }, rx, rv);
+    d.moviles.push([x, v, an, la, al, g, ...recorrido, Math.max(0.4, Math.abs(per)), fase, as]);
+  },
+  cubo: (d, { x, v, po }) => {
+    d.bloques.push([x, v]);
+    d.deCubo.push(po?.length ? po : null);
+  },
+  negro: (d, { x, v }) => {
+    d.negros.push([x, v]);
+  },
+  tornado: (d, { x, v }) => {
+    d.tornados.push([x, v]);
+  },
+  viento: (d, { g, fz }) => {
+    d.vientos.push([90 + g, fz]);
+  },
+  torre: (d, { x, v, an, la, h, g, c, col }) => {
+    d.torres.push(col ? [x, v, an, la, h, g, c, col] : [x, v, an, la, h, g, c]);
+  },
+  adorno: (d, { q, x, v, h, g, s, c }) => {
+    d.adornos.push([q, x, v, h, g, s, c]);
+  },
+  gente: (d, { x, v, h }) => {
+    d.gradas.push([x, v, h]);
+  }
+};
+
+/** De a dos, en el orden en que se pusieron. En el borrador, el que quedó solo se ve igual */
+function unirPortales(d: EnArmado, piezas: PiezaCompleta[], borrador: boolean) {
+  const porPareja = new Map<number, PiezaCompleta[]>();
+  for (const p of piezas) {
+    if (p.t === 'portal') {
+      porPareja.set(p.par, [...(porPareja.get(p.par) ?? []), p]);
     }
   }
 
-  for (const l of po.values()) {
-    for (let i = 0; i < l.length; i += 2) {
-      const a = l[i];
-      const b = l[i + 1] ?? (borrador ? a : null);
+  for (const portales of porPareja.values()) {
+    for (let i = 0; i < portales.length; i += 2) {
+      const a = portales[i];
+      const b = portales[i + 1] ?? (borrador ? a : null);
       if (b) {
-        d.portales!.push([a.x, a.v, 90 + a.g, b.x, b.v, 90 + b.g]);
+        d.portales.push([a.x, a.v, 90 + a.g, b.x, b.v, 90 + b.g]);
       }
     }
   }
-
-  // un adorno apoyado en el camino estorba de verdad: la pelota rebota contra él
-  for (const a of d.adornos!) {
-    const y = alturaDe(d.pisos, a[1], a[2]);
-    if (y !== y) {
-      continue;
+}
+/** Un adorno apoyado en el camino estorba de verdad: la pelota rebota contra él */
+function apoyarAdornos(d: EnArmado, piezas: PiezaCompleta[]) {
+  const radios = piezas.filter(p => p.t === 'adorno').map(p => p.r ?? 0);
+  d.adornos.forEach((adorno: Adorno, i) => {
+    const [, x, v, , giro, tamano] = adorno;
+    const altura = alturaDe(d.pisos, x, v);
+    if (Number.isNaN(altura)) {
+      return;
     }
 
-    a[3] = y;
-    const r = radios.get(a) ?? 0;
-    if (r) {
-      d.cajas!.push([a[1], a[2], r3(r * a[5] * 1.15), r3(r * a[5] * 1.15), 1.4, a[4], -1]);
+    adorno[3] = altura;
+    if (radios[i]) {
+      const lado = r3(radios[i] * tamano * 1.15);
+      d.cajas.push([x, v, lado, lado, 1.4, giro, -1]);
     }
-  }
-
+  });
+}
+/** Lo que todavía no se puso queda en algún lugar razonable, para que el hoyo se pueda armar igual */
+function completar(d: EnArmado, piezas: PiezaCompleta[], borrador: boolean) {
+  const puesta = piezas.filter(p => p.t === 'salida').at(-1);
+  const salida: Par | undefined = puesta && [puesta.x, puesta.v];
   if (borrador) {
-    d.falta = (sale ? '' : 's') + (d.hoyos.length ? '' : 'h');
+    d.falta = (salida ? '' : 's') + (d.hoyos.length ? '' : 'h');
   }
 
   if (!d.pisos.length && !borrador) {
-    const [x, v] = sale ?? d.hoyos[0] ?? [0, 0];
+    const [x, v] = salida ?? d.hoyos[0] ?? [0, 0];
     d.pisos.push({
       p: [x - 2.2, v - 2.2, x + 2.2, v - 2.2, x + 2.2, v + 2.2, x - 2.2, v + 2.2],
       h: [0, 0, 0, 0]
     });
   }
 
-  if (!sale) {
-    sale = medio(d.pisos[0]);
-  }
-
+  d.salida = salida ?? medio(d.pisos[0]);
   if (!d.hoyos.length) {
-    d.hoyos.push(medio(d.pisos[d.pisos.length - 1]));
+    d.hoyos.push(medio(d.pisos.at(-1)));
   }
-
-  d.salida = sale;
-  return d;
 }

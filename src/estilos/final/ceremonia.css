@@ -1,0 +1,158 @@
+/* La placa de abajo durante la entrega de premios */
+
+#pantalla:has(.gala) {
+  pointer-events: none;
+  overflow: hidden;
+  align-content: end;
+  padding: 0 0 calc(34px + var(--sb));
+}
+.gala {
+  display: contents;
+}
+.placa {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 78px;
+  padding: 14px 24px 12px 20px;
+  border-radius: 10px;
+  background: var(--ladrillo), var(--barra);
+  box-shadow:
+    inset 0 6px 0 var(--tapa),
+    0 8px 0 var(--barra2),
+    0 20px 34px #0004;
+  color: #fff;
+  max-width: calc(100vw - 28px);
+  animation: placa 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+.placa .pz {
+  --l: 54px;
+}
+.placa .cs {
+  display: flex;
+}
+.placa .cs .cara {
+  width: 50px;
+  height: 50px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.placa .cs .cara + .cara {
+  margin-left: -12px;
+}
+.placa .tx {
+  display: grid;
+  min-width: 0;
+}
+.placa small {
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.9rem;
+  opacity: 0.92;
+}
+.placa strong {
+  font:
+    400 clamp(1.25rem, 3.4vw, 1.9rem)/1.08 Bungee,
+    Rubik,
+    sans-serif;
+  text-shadow: var(--relieve2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.placa .gs {
+  display: grid;
+  justify-items: center;
+  margin-left: 6px;
+  padding: 8px 12px 5px;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: var(--dado);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.placa .gs b {
+  font:
+    400 1.45rem/1 Bungee,
+    Rubik,
+    sans-serif;
+}
+.placa.aper {
+  text-align: center;
+  padding-inline: 34px;
+}
+.placa.q1 {
+  background: var(--ladrillo), var(--oro);
+  box-shadow:
+    inset 0 6px 0 #fff0b8,
+    0 8px 0 var(--oro2),
+    0 20px 40px #0005;
+  color: var(--tinta);
+}
+.placa.q1 strong {
+  text-shadow: none;
+  font-size: clamp(1.45rem, 4.2vw, 2.5rem);
+}
+.saltar {
+  position: fixed;
+  right: calc(22px + var(--sr));
+  top: calc(20px + var(--st));
+  pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+  .placa.q1 strong {
+    font-size: 1.3rem;
+  }
+  .placa:has(.cara + .cara) strong {
+    font-size: 1.04rem;
+  }
+  .placa {
+    gap: 11px;
+    padding-inline: 14px;
+  }
+  .placa .pz {
+    --l: 44px;
+  }
+  .placa .cs .cara {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-height: 480px) {
+  #pantalla:has(.gala) {
+    padding-bottom: calc(14px + var(--sb));
+  }
+  .placa {
+    min-height: 0;
+    padding-block: 9px 7px;
+    gap: 12px;
+  }
+  .placa .pz {
+    --l: 40px;
+  }
+  .placa .cs .cara {
+    width: 38px;
+    height: 38px;
+  }
+  .placa strong,
+  .placa.q1 strong {
+    font-size: 1.25rem;
+  }
+  .placa small {
+    font-size: 0.8rem;
+  }
+  .placa .gs {
+    padding: 6px 9px 3px;
+  }
+  .placa .gs b {
+    font-size: 1.1rem;
+  }
+}
+
+@keyframes placa {
+  from {
+    transform: translateY(70px) scale(0.86);
+    opacity: 0;
+  }
+}

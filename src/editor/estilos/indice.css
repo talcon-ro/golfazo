@@ -1,0 +1,8 @@
+/* El aspecto del creador de mapas. Se baja recién al abrirlo. El orden importa: gana lo que está más abajo */
+
+@import './base.css';
+@import './barras.css';
+@import './paleta.css';
+@import './mano.css';
+@import './paneles.css';
+@import './misMapas.css';

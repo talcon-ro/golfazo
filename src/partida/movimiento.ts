@@ -1,5 +1,7 @@
 /* Lo que le pasa a la pelota: rodar, caerse, embocar, que la empujen o la sople el viento */
 
+import { uno } from '../comun/azar';
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../configuracion/poderes';
@@ -189,100 +191,121 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
 
   return true; // no hay adónde correrla: se rompe el bumper
 }
+/** Un paso de una pelota en movimiento, y qué pasa si con ese paso se detiene, cae o emboca */
 export function rodarPelota(partida: Partida, j: Jugador) {
+  // trabada en la boca del hoyo: nada la saca de ahí
   if (j.traba > 0) {
-    if ((j.traba -= F.DT) <= 0) {
+    j.traba -= F.DT;
+    if (j.traba <= 0) {
       soltarDeLaBoca(partida, j);
     }
 
     return;
-  } // trabada en la boca del hoyo: nada la saca de ahí
-
-  const r = paso(partida.m, j.bola, partida.en, e => avisarChoque(partida, j, e));
-  const p = j.bola.p;
-  for (let i = 0; i < partida.bloques.length; i++) {
-    const b = partida.bloques[i];
-    if (
-      b.vuelve > 0 ||
-      Math.hypot(b.p.x - p.x, b.p.z - p.z) > 0.42 + j.bola.r ||
-      Math.abs(p.y - b.p.y - 0.5) > 0.9
-    ) {
-      continue;
-    }
-
-    b.vuelve = T_BLOQUE;
-    let id: IdPoder | null = null;
-    if (j.poderes.length < MAX_PODERES) {
-      const d = partida.m.datos;
-      const dice = d.deCubo?.[i] ?? d.poderes;
-      const L = ((dice ?? IDS) as IdPoder[]).filter(k => PODERES[k]);
-      const s = partida.jug.length > 1 || (partida.cfg.prueba && dice) ? L : L.filter(k => PODERES[k].solo);
-      const l = s.length ? s : IDS.filter(k => PODERES[k].solo);
-      id = l[(Math.random() * l.length) | 0];
-      j.poderes.push(id);
-    }
-
-    partida.avisar({ a: 'bloque', j, i, poder: id });
   }
 
-  // una XL no entra en el hoyo: queda trabada en la boca. Cuando se le va el efecto se achica, cae y recién ahí cuenta
-  if (r === 'quieta' && enBoca(partida.m, j.bola)) {
-    j.traba = T_TRABA;
-    partida.avisar({ a: 'trabada', j });
+  const resultado = paso(partida.m, j.bola, partida.en, e => avisarChoque(partida, j, e));
+  juntarCajas(partida, j);
+  if (resultado === 'quieta' && (trabarEnLaBoca(partida, j) || seguirPorLaRampa(partida, j))) {
     return;
   }
 
-  if (r === 'rueda') {
-    return;
-  }
-
-  // terminó en un lugar imposible: se corre al piso libre más cercano, y si es una rampa sigue rodando
-  if (r === 'quieta' && acomodar(partida.m, j.bola)) {
-    j.bola.w = { x: 0, y: 0, z: 0 };
-    if (j.corrida++ < 2 && enRampa(partida.m, p)) {
-      empujar(j.bola, 0, 0, 0);
-      return;
-    }
-  }
-
-  const emp = j.empujado;
-  j.empujado = false;
-  if (r === 'hoyo') {
-    const suma = copaCerca(partida.m, p).suma;
-    j.golpes = Math.max(1, j.golpes) + suma;
-    j.fase = 'listo';
-    j.embocada = true;
-    partida.avisar({ a: 'embocada', j, suma });
-    if (!emp || partida.turno === j) {
-      esperarTrasTiro(partida, 1.3);
-    }
-  } else if (r === 'caida') {
+  const empujada = j.empujado;
+  if (resultado === 'hoyo') {
+    embocar(partida, j, empujada);
+  } else if (resultado === 'caida') {
     j.fase = 'cae';
     j.tCae = 1;
-    partida.avisar({ a: 'caida', j, p: { ...p }, sola: !emp });
-    j.empujado = emp;
-  } else {
-    j.bola.mods = {};
-    j.fase = 'apunta';
-    ajustarTamano(partida, j);
-    j.bot.pausa = 0.7 + Math.random() * 2;
-    const antes = distNav(partida.m.nav, j.previa.p.x, j.previa.p.z);
-    const ahora = distNav(partida.m.nav, p.x, p.z);
-    partida.avisar({
-      a: 'quieta',
-      j,
-      bueno: !emp && ((ahora < 3.2 && antes > 6) || antes - ahora > 14),
-      empujado: emp
-    });
-    if (!emp) {
-      esperarTrasTiro(partida, 0.7);
+    partida.avisar({ a: 'caida', j, p: { ...j.bola.p }, sola: !empujada });
+  } else if (resultado === 'quieta') {
+    frenar(partida, j, empujada);
+  }
+}
+
+function juntarCajas(partida: Partida, j: Jugador) {
+  const { p, r } = j.bola;
+  partida.bloques.forEach((caja, i) => {
+    const laToca =
+      Math.hypot(caja.p.x - p.x, caja.p.z - p.z) <= 0.42 + r && Math.abs(p.y - caja.p.y - 0.5) <= 0.9;
+    if (caja.vuelve > 0 || !laToca) {
+      return;
     }
+
+    caja.vuelve = T_BLOQUE;
+    const poder = j.poderes.length < MAX_PODERES ? sortearPoder(partida, i) : null;
+    if (poder) {
+      j.poderes.push(poder);
+    }
+
+    partida.avisar({ a: 'bloque', j, i, poder });
+  });
+}
+/** Lo que dice el mapa para esa caja o para el hoyo; si no dice nada, cualquiera. Sin rivales, solo los que sirven solo */
+function sortearPoder({ m: { datos }, jug, cfg }: Partida, caja: number): IdPoder {
+  const delMapa = (datos.deCubo?.[caja] ?? datos.poderes) as IdPoder[] | undefined;
+  const sirveSolo = (id: IdPoder) => PODERES[id].solo;
+  const posibles = (delMapa ?? IDS).filter(id => PODERES[id]);
+  const conRivales = jug.length > 1 || (cfg.prueba && delMapa);
+  const ahora = conRivales ? posibles : posibles.filter(sirveSolo);
+  return uno(ahora.length ? ahora : IDS.filter(sirveSolo));
+}
+
+/** Una XL no entra en el hoyo: queda trabada en la boca. Cuando se le va el efecto se achica, cae y recién ahí cuenta */
+function trabarEnLaBoca(partida: Partida, j: Jugador): boolean {
+  if (!enBoca(partida.m, j.bola)) {
+    return false;
+  }
+
+  j.traba = T_TRABA;
+  partida.avisar({ a: 'trabada', j });
+  return true;
+}
+/** Terminó en un lugar imposible: se la corre al piso libre más cercano, y si es una rampa sigue rodando */
+function seguirPorLaRampa({ m }: Partida, j: Jugador): boolean {
+  if (!acomodar(m, j.bola)) {
+    return false;
+  }
+
+  j.bola.w = { x: 0, y: 0, z: 0 };
+  j.corrida++;
+  if (j.corrida > 2 || !enRampa(m, j.bola.p)) {
+    return false;
+  }
+
+  empujar(j.bola, 0, 0, 0);
+  return true;
+}
+
+function embocar(partida: Partida, j: Jugador, empujada: boolean) {
+  const { suma } = copaCerca(partida.m, j.bola.p);
+  j.empujado = false;
+  j.golpes = Math.max(1, j.golpes) + suma;
+  j.fase = 'listo';
+  j.embocada = true;
+  partida.avisar({ a: 'embocada', j, suma });
+  if (!empujada || partida.turno === j) {
+    esperarTrasTiro(partida, 1.3);
+  }
+}
+function frenar(partida: Partida, j: Jugador, empujada: boolean) {
+  j.empujado = false;
+  j.bola.mods = {};
+  j.fase = 'apunta';
+  ajustarTamano(partida, j);
+  j.bot.pausa = 0.7 + Math.random() * 2;
+  const camino = ({ x, z }: V3) => distNav(partida.m.nav, x, z);
+  const antes = camino(j.previa.p);
+  const ahora = camino(j.bola.p);
+  const seAcerco = (ahora < 3.2 && antes > 6) || antes - ahora > 14;
+  partida.avisar({ a: 'quieta', j, bueno: !empujada && seAcerco, empujado: empujada });
+  if (!empujada) {
+    esperarTrasTiro(partida, 0.7);
   }
 }
 /** Se le terminó Super Size arriba del hoyo */
 export function soltarDeLaBoca(partida: Partida, j: Jugador) {
   j.traba = 0;
-  j.tiro.super = j.prox.super = false;
+  j.tiro.super = false;
+  j.prox.super = false;
   ajustarTamano(partida, j);
   partida.avisar({ a: 'suelta', j });
 }

@@ -38,7 +38,7 @@ export function alturaLista(piso: ArrayLike<number>, x: number, z: number): numb
   let m = NaN;
   for (let i = 0; i < piso.length; i += 9) {
     const y = yTri(piso, i, x, z);
-    if (y === y && !(y <= m)) {
+    if (!Number.isNaN(y) && !(y <= m)) {
       m = y;
     }
   }

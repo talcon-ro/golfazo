@@ -10,25 +10,21 @@ import type { Partida } from './partida';
 import { aplicarPoder } from './poderes';
 import type { Aviso, AvisoRed, Foto, Jugador, Lugar } from './tipos';
 
-/* ---- red ---- */
+/** Le agrega al aviso cómo quedó el jugador, y a los jugadores los pone por número */
 export function empacarAviso(a: Aviso & { j: Jugador }): AvisoRed {
-  const o = (a as { otro?: Jugador }).otro;
+  const { j } = a;
+  const { otro } = a as { otro?: Jugador };
   return {
     ...a,
-    j: a.j.i,
-    ...(o ? { otro: o.i } : {}),
-    s: { g: a.j.golpes, p: { ...a.j.bola.p }, po: [...a.j.poderes], ti: { ...a.j.tiro } }
+    j: j.i,
+    ...(otro ? { otro: otro.i } : {}),
+    s: { g: j.golpes, p: { ...j.bola.p }, po: [...j.poderes], ti: { ...j.tiro } }
   } as unknown as AvisoRed;
 }
 /** Aplica lo que hizo un jugador que se simula en otra computadora */
 export function recibirAviso(partida: Partida, r: AvisoRed) {
   const j = partida.jug[r.j];
-  if (
-    !j ||
-    partida.estado === 'finHoyo' ||
-    (partida.propio(j) && r.a !== 'limite') ||
-    (j.fase === 'listo' && r.a !== 'poder')
-  ) {
+  if (!j || !vieneAlCaso(partida, j, r)) {
     return;
   }
 
@@ -36,109 +32,126 @@ export function recibirAviso(partida: Partida, r: AvisoRed) {
     j.traba = 0;
   }
 
-  if ((!partida.propio(j) && j.fase !== 'listo') || r.a === 'poder') {
-    if (j.fase !== 'listo') {
-      j.golpes = r.s.g;
-    }
-
-    j.poderes = r.s.po;
-    j.bola.p = { ...r.s.p };
-  }
-
+  copiarFoto(partida, j, r);
   const otro = r.otro === undefined ? undefined : partida.jug[r.otro];
-  switch (r.a) {
-    case 'golpe':
-      j.fase = 'rueda';
-      j.salio = true;
-      j.empujado = false;
-      j.tiro = r.s.ti;
-      j.prox = {};
-      break;
-    case 'empuje':
-      j.fase = 'rueda';
-      j.empujado = j.salio = true;
-      break;
-    case 'quieta':
-    case 'vuelve':
-    case 'mudada':
-      j.salio ||= r.a === 'mudada';
-      j.fase = 'apunta';
-      j.empujado = false;
-      j.bola.v = { x: 0, y: 0, z: 0 };
-      ajustarTamano(partida, j);
-      break;
-    case 'trabada':
-      j.traba = T_TRABA;
-      break;
-    case 'suelta':
-      j.traba = 0;
-      j.tiro.super = j.prox.super = false;
-      ajustarTamano(partida, j);
-      break;
-    case 'embocada':
-      j.fase = 'listo';
-      j.embocada = true;
-      j.traba = 0;
-      break;
-    case 'caida':
-      j.fase = 'cae';
-      break;
-    case 'limite':
-      j.golpes = r.s.g;
-      j.fase = 'listo';
-      j.salio = false;
-      break;
-    case 'bloque': {
-      const b = partida.bloques[r.i as number];
-      if (b) {
-        b.vuelve = T_BLOQUE;
-      }
+  AL_RECIBIR[r.a]?.(partida, j, r, otro);
+  // que un bumper se rompe ya se contó con el último golpe
+  if (r.a !== 'rompe') {
+    partida.avisar({ ...r, j, otro } as unknown as Aviso);
+  }
+}
+/** De uno mismo solo se acepta que se acabó el tiempo, y de quien ya terminó, que usó un poder */
+function vieneAlCaso(partida: Partida, j: Jugador, { a }: AvisoRed): boolean {
+  if (partida.estado === 'finHoyo') {
+    return false;
+  }
 
-      break;
+  return (!partida.propio(j) || a === 'limite') && (j.fase !== 'listo' || a === 'poder');
+}
+/** Cada aviso trae cómo estaba el jugador: así todos ven lo mismo aunque se haya perdido alguno */
+function copiarFoto(partida: Partida, j: Jugador, { a, s: foto }: AvisoRed) {
+  const sigueJugando = j.fase !== 'listo';
+  if (a !== 'poder' && (partida.propio(j) || !sigueJugando)) {
+    return;
+  }
+
+  if (sigueJugando) {
+    j.golpes = foto.g;
+  }
+
+  j.poderes = foto.po;
+  j.bola.p = { ...foto.p };
+}
+
+type AlRecibir = (partida: Partida, j: Jugador, r: AvisoRed, otro?: Jugador) => void;
+const AL_RECIBIR: Partial<Record<Aviso['a'], AlRecibir>> = {
+  golpe: (_, j, r) => {
+    j.fase = 'rueda';
+    j.salio = true;
+    j.empujado = false;
+    j.tiro = r.s.ti;
+    j.prox = {};
+  },
+  empuje: (_, j) => {
+    j.fase = 'rueda';
+    j.salio = true;
+    j.empujado = true;
+  },
+  quieta: quedarQuieta,
+  vuelve: quedarQuieta,
+  mudada: (partida, j) => {
+    j.salio = true;
+    quedarQuieta(partida, j);
+  },
+  trabada: (_, j) => {
+    j.traba = T_TRABA;
+  },
+  suelta: (partida, j) => {
+    j.tiro.super = false;
+    j.prox.super = false;
+    ajustarTamano(partida, j);
+  },
+  embocada: (_, j) => {
+    j.fase = 'listo';
+    j.embocada = true;
+  },
+  caida: (_, j) => {
+    j.fase = 'cae';
+  },
+  limite: (_, j, r) => {
+    j.golpes = r.s.g;
+    j.fase = 'listo';
+    j.salio = false;
+  },
+  bloque: ({ bloques }, _, { i }) => {
+    const caja = bloques[i as number];
+    if (caja) {
+      caja.vuelve = T_BLOQUE;
     }
-    case 'fisica': {
-      const e = r.e as Evento;
-      if (e.tipo === 'puesto') {
-        golpearPuesto(partida, j, e.id);
-      }
-
-      break;
+  },
+  fisica: (partida, j, { e }) => {
+    const choque = e as Evento;
+    if (choque.tipo === 'puesto') {
+      golpearPuesto(partida, j, choque.id);
     }
-    case 'rompe':
-      return; // ya se rompió al contar el golpe
-    case 'poder': {
-      if (r.robado && otro) {
-        const k = otro.poderes.indexOf(r.robado as IdPoder);
-        if (k >= 0) {
-          otro.poderes.splice(k, 1);
-        }
-      }
-
-      aplicarPoder(partida, j, r.id as IdPoder, {
-        p: r.p as V3 | undefined,
-        dir: r.dir as number | undefined,
-        id: r.pid as number
-      });
-      if (r.id === 'teleport' || r.id === 'swap') {
-        j.salio = true;
-        ajustarTamano(partida, j);
-      }
-
-      if (r.id === 'rewind') {
-        j.salio = j.golpes > 0;
-      }
-
-      if (r.id === 'swap' && otro) {
-        recibirCanje(partida, otro, r.canje as Lugar);
-      }
-
-      break;
+  },
+  poder: recibirPoder
+};
+function quedarQuieta(partida: Partida, j: Jugador) {
+  j.fase = 'apunta';
+  j.empujado = false;
+  j.bola.v = { x: 0, y: 0, z: 0 };
+  ajustarTamano(partida, j);
+}
+function recibirPoder(partida: Partida, j: Jugador, r: AvisoRed, otro?: Jugador) {
+  const id = r.id as IdPoder;
+  if (r.robado && otro) {
+    const casillero = otro.poderes.indexOf(r.robado as IdPoder);
+    if (casillero >= 0) {
+      otro.poderes.splice(casillero, 1);
     }
   }
 
-  partida.avisar({ ...r, j, otro } as unknown as Aviso);
+  aplicarPoder(partida, j, id, {
+    p: r.p as V3 | undefined,
+    dir: r.dir as number | undefined,
+    id: r.pid as number
+  });
+  if (id === 'teleport' || id === 'swap') {
+    j.salio = true;
+    ajustarTamano(partida, j);
+  }
+
+  if (id === 'rewind') {
+    j.salio = j.golpes > 0;
+  }
+
+  if (id === 'swap' && otro) {
+    recibirCanje(partida, otro, r.canje as Lugar);
+  }
 }
-/** Llegó por la red que alguien cambió de lugar con esta pelota. Si es de este equipo y mientras tanto tiró, ese tiro no cuenta: el cambio fue antes. Quien la simula avisa dónde quedó, y así todos ven lo mismo */
+/** Llegó por la red que alguien cambió de lugar con esta pelota. Si es de este equipo y mientras tanto tiró, ese tiro no
+ * cuenta: el cambio fue antes. Quien la simula avisa dónde quedó, y así todos ven lo mismo */
 export function recibirCanje(partida: Partida, q: Jugador, l: Lugar) {
   if (q.fase === 'listo') {
     return;

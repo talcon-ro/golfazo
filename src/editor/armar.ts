@@ -153,7 +153,7 @@ export function altoDePieza(ed: Editor, p: Pieza): number {
   }
 
   const y = alturaDelPiso(ed, p.x, p.v);
-  if (y === y) {
+  if (!Number.isNaN(y)) {
     return y;
   }
 

@@ -1,0 +1,17 @@
+/* El código de la sala */
+
+.codigo {
+  font: 400 clamp(2.1rem, 9vw, 3.2rem)/1.1 Bungee;
+  letter-spacing: 0.08em;
+  user-select: all;
+  color: #fff;
+  text-shadow: var(--relieve);
+  padding: 4px 4px 8px;
+}
+.codin {
+  height: 56px;
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}

@@ -34,7 +34,7 @@ import { cerrarHoja, demostrar, elegirCajon, ponerAlDia, quitarDemostracion } fr
 import { escucharPantalla } from './pantalla';
 import { atajoDeTeclado } from './teclado';
 import { PREF, type Casa, type Gesto, type Herr } from './tipos';
-import './editor.css';
+import './estilos/indice.css';
 
 export class Editor {
   mapa: Mapa;

@@ -10,6 +10,10 @@
     "test": "tsx pruebas/todo.ts",
     "oficial": "tsx herramientas/oficial.ts",
     "unos": "tsx herramientas/unos.ts",
+    "planos": "tsx herramientas/dibujos/planos.ts",
+    "dibujar:fichas": "tsx herramientas/dibujos/fichas.ts",
+    "dibujar:mano": "tsx herramientas/dibujos/mano.ts",
+    "dibujar:tarjetas": "tsx herramientas/dibujos/tarjetas.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "publicar": "tsc --noEmit && vite build && tsx herramientas/publicar.ts"

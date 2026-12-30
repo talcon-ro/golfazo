@@ -1,6 +1,7 @@
 /* Corre todas las pruebas sin gráficos, repartidas en procesos paralelos: npm test. Una parte: npm test -- hoyos, reglas, partidas o el nombre de una cancha */
 
 import { spawn } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { CANCHAS } from '../src/canchas/indice';
 
@@ -18,30 +19,9 @@ const unos = CANCHAS.filter(c => !una || partes.includes(una) || c.id === una).m
   c.id
 ]);
 const partidas = ['casual', 'turnos', 'solo', 'torneo'].map(c => ['pruebas/partidas.ts', c]);
-const reglas = [
-  ['pruebas/mapas.ts'],
-  ...[
-    'rampas',
-    'saltadores',
-    'poderes',
-    'xl',
-    'aspas',
-    'viento',
-    'pegajoso',
-    'canje',
-    'cajas',
-    'lugares',
-    'telehoyo',
-    'encima',
-    'tapado',
-    'paredes',
-    'aceleradores',
-    'suma',
-    'caidas',
-    'cascada',
-    'pasos'
-  ].map(c => ['pruebas/reglas.ts', c])
-];
+/** Una prueba por archivo: agregar uno a la carpeta alcanza para que se corra */
+const archivosDeReglas = readdirSync(new URL('reglas', import.meta.url)).filter(f => f.endsWith('.ts'));
+const reglas = [['pruebas/mapas.ts'], ...archivosDeReglas.map(f => [`pruebas/reglas/${f}`])];
 const cola =
   una === 'reglas'
     ? reglas
@@ -54,7 +34,7 @@ let mal = 0;
 const uno = (a: string[]) =>
   new Promise<void>(ok => {
     // la prueba de los pasos usa una cancha que todavía está a medio hacer
-    const env = { ...process.env, OBRAS: a[1] === 'pasos' ? '1' : (process.env.OBRAS ?? '') };
+    const env = { ...process.env, OBRAS: a[0].endsWith('pasos.ts') ? '1' : (process.env.OBRAS ?? '') };
     const p = spawn(process.execPath, ['--import', 'tsx', ...a], { env });
     let s = '';
     p.stdout.on('data', d => (s += d));

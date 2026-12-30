@@ -1,0 +1,211 @@
+import { CANCHAS } from '../../src/canchas/indice';
+import { F } from '../../src/configuracion/fisica';
+import { M } from '../../src/configuracion/medidas';
+import { T_TRABA } from '../../src/configuracion/reglas';
+import { nuevaBola } from '../../src/fisica/bola';
+import { nuevoEntorno } from '../../src/fisica/entorno';
+import { acomodar } from '../../src/fisica/lugares';
+import { simular } from '../../src/fisica/simular';
+import { distNav } from '../../src/mundo/navegar';
+import { copaCerca, suelo } from '../../src/mundo/suelo';
+import { empacarAviso, recibirAviso } from '../../src/partida/enRed';
+import { ajustarTamano } from '../../src/partida/movimiento';
+import { Partida } from '../../src/partida/partida';
+import type { AvisoRed } from '../../src/partida/tipos';
+import { comprobar } from '../comun/comprobar';
+import { HOYOS } from '../comun/hoyos';
+import { jugadores, partidaNueva } from '../comun/partida';
+import { enPlena } from '../comun/rampas';
+import '../comun/azar';
+
+// Super Size: no entra en el hoyo. Se traba en la boca, espera a que se le vaya el efecto, se achica y recién ahí cae y cuenta, sin sumar golpes
+const mal: string[] = [];
+const sin: string[] = [];
+let traban = 0;
+let menos = 9;
+let mas = 0;
+CANCHAS.forEach((c, ic) =>
+  c.hoyos.forEach((_, ih) => {
+    let aca = 0;
+    for (let k = 0; k < 24 && aca < 3; k++) {
+      const { p, l } = partidaNueva(1, { c: ic, h: ih });
+      const j = p.jug[0];
+      const h = p.m.hoyos[0];
+      const a = k * 2.4;
+      const d = 1.3 + (k % 3) * 0.4;
+      const x = h.x + Math.cos(a) * d;
+      const z = h.z + Math.sin(a) * d;
+      const y = suelo(p.m, x, z);
+      const n = `${c.id} ${ih + 1}`;
+      if (
+        Number.isNaN(y) ||
+        Math.abs(y - h.y) > (enPlena(p.m, x, z) ? 0.5 : 0.1) ||
+        copaCerca(p.m, { x, z }) !== h ||
+        !(distNav(p.m.nav, x, z) < Infinity)
+      ) {
+        continue;
+      }
+
+      const b = nuevaBola({ x, y, z });
+      if (acomodar(p.m, b)) {
+        continue;
+      }
+
+      p.en.t = k * 1.7;
+      Object.assign(j, { bola: b, salio: true, reloj: 1e6, golpes: 2 });
+      j.prox.super = true;
+      ajustarTamano(p, j);
+      if (j.bola.r <= M.RH) {
+        mal.push(`${n}: no creció`);
+      }
+
+      p.disparar(j, Math.atan2(-(h.z - j.bola.p.z), h.x - j.bola.p.x), 0.26);
+      let t = 0;
+      let t0 = -1;
+      for (let i = 0; i < 9 / F.DT && j.fase !== 'listo' && j.fase !== 'apunta'; i++) {
+        p.paso();
+        t += F.DT;
+        const q = l.splice(0).map(e => e.a);
+        if (q.includes('trabada')) {
+          if (t0 >= 0) {
+            mal.push(`${n}: se trabó dos veces`);
+          }
+
+          t0 = t;
+          const h = copaCerca(p.m, j.bola.p);
+          if (
+            j.bola.r <= M.RH ||
+            Math.hypot(j.bola.p.x - h.x, j.bola.p.z - h.z) > 0.3 ||
+            j.bola.p.y - h.y < 0.1
+          ) {
+            mal.push(`${n}: mal apoyada`);
+          }
+        }
+
+        if (q.includes('embocada')) {
+          if (t0 < 0) {
+            mal.push(`${n}: entró siendo XL`);
+          } else {
+            menos = Math.min(menos, t - t0);
+            mas = Math.max(mas, t - t0);
+          }
+
+          if (j.bola.r !== M.RB) {
+            mal.push(`${n}: cayó sin achicarse`);
+          }
+        }
+      }
+
+      if (t0 >= 0) {
+        traban++;
+        aca++;
+        if (j.fase !== 'listo' || !j.embocada || j.golpes !== 3 + copaCerca(p.m, j.bola.p).suma) {
+          mal.push(`${n}: ${j.fase} con ${j.golpes} golpes`);
+        }
+      }
+    }
+
+    if (!aca) {
+      sin.push(`${c.id} ${ih + 1}`);
+    }
+  })
+);
+comprobar(
+  !mal.length && !sin.length && menos >= T_TRABA && mas < T_TRABA + 0.3,
+  `Super Size: ${traban} pelotas trabadas en la boca de los ${HOYOS.length} hoyos; todas caen entre ${menos.toFixed(2)} y ${mas.toFixed(2)} s después, sin sumar golpes${sin.length ? '; en ningún tiro se trabó: ' + sin.join(', ') : ''}${mal.length ? ' | MAL: ' + mal.slice(0, 6).join('; ') : ''}`
+);
+// tirada a cualquier lado: ni se trepa a las paredes ni termina en un lugar imposible (a fondo en las lomas de Neón puede volar, como cualquier pelota)
+let n = 0;
+let raras = 0;
+let afuera = 0;
+const donde = new Map<string, number>();
+for (const { n: q, m } of HOYOS) {
+  for (let i = 0; i < 40; i++) {
+    const b = nuevaBola(m.salida);
+    b.p.y += M.RXL - b.r;
+    b.r = M.RXL;
+    const a = Math.random() * 6.283;
+    const r = simular(
+      m,
+      b,
+      Math.cos(a),
+      Math.sin(a),
+      0.3 + Math.random() * 0.7,
+      {},
+      nuevoEntorno(Math.random() * 30)
+    );
+    n++;
+    const p = r.b.p;
+    if (!Number.isFinite(p.x + p.y + p.z) || r.fin === 'rueda') {
+      raras++;
+    }
+
+    if (r.fin === 'caida' && !m.costados.some(c => !c.pared)) {
+      afuera++;
+      donde.set(q, (donde.get(q) ?? 0) + 1);
+    }
+  }
+}
+
+comprobar(
+  !raras && afuera <= n * 0.003,
+  `Super Size: ${n} tiros a cualquier lado, ${raras} sin terminar y ${afuera} por arriba de una pared${afuera ? ' (' + [...donde].map(d => d.join(' ')).join(', ') + ')' : ''}`
+);
+{
+  // en red: las demás pantallas también la ven achicarse y caer
+  const P: Partida[] = [];
+  const visto: string[] = [];
+  for (let e = 0; e < 2; e++) {
+    const p: Partida = new Partida(
+      {
+        modo: 'casual',
+        canchas: [{ i: 0, espejo: false }],
+        turnos: false,
+        jugadores: jugadores(2).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' }))
+      },
+      x => {
+        if (e && 'j' in x && x.j.i === 0) {
+          visto.push(x.a);
+        }
+
+        if (!e && 'j' in x && p && p.propio(x.j) && P[1]) {
+          recibirAviso(P[1], JSON.parse(JSON.stringify(empacarAviso(x))) as AvisoRed);
+        }
+      },
+      () => new Promise(() => {})
+    );
+    P.push(p);
+  }
+
+  for (const p of P) {
+    p.iniciarHoyo(0, 0);
+    p.empezar();
+  }
+
+  const j = P[0].jug[0];
+  const r = P[1].jug[0];
+  const h = P[0].m.hoyos[0];
+  Object.assign(j, { bola: nuevaBola({ x: h.x, y: h.y, z: h.z + 1.5 }), salio: true, reloj: 1e6 });
+  j.prox.super = true;
+  ajustarTamano(P[0], j);
+  P[0].disparar(j, Math.PI / 2, 0.24);
+  let grande = false;
+  for (let i = 0; i < 9 / F.DT && j.fase !== 'listo'; i++) {
+    P[0].paso();
+    P[1].paso();
+    if (r.traba > 0 && r.tiro.super) {
+      grande = true;
+    }
+  }
+
+  comprobar(
+    grande &&
+      r.fase === 'listo' &&
+      r.embocada &&
+      r.bola.r === M.RB &&
+      r.golpes === j.golpes &&
+      visto.indexOf('trabada') < visto.indexOf('suelta') &&
+      visto.indexOf('suelta') < visto.indexOf('embocada'),
+    `Super Size en red: la otra pantalla vio ${visto.filter(a => a !== 'fisica').join(', ')}`
+  );
+}

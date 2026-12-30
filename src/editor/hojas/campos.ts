@@ -55,7 +55,7 @@ export function numero(
 
   const manda = () => {
     const v = leerNum(i.value);
-    if (v === v) {
+    if (!Number.isNaN(v)) {
       pone(lim(v));
     }
   };

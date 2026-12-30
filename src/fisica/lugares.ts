@@ -41,7 +41,7 @@ export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
       q < d &&
       !m.trampolines.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_TRAMPOLIN + 0.1) &&
       !m.portales.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_PORTAL + 0.1) &&
-      (y !== y || tranquilo(m, px, pz, y))
+      (Number.isNaN(y) || tranquilo(m, px, pz, y))
     ) {
       d = q;
       bx = px;
@@ -54,7 +54,7 @@ export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
 /** ¿Hay pendiente en (x, z)? Una pelota quieta ahí se tiene que ir para abajo */
 export function enRampa(m: Mundo, p: V3): boolean {
   const y = suelo(m, p.x, p.z, p.y + 0.1);
-  if (y !== y) {
+  if (Number.isNaN(y)) {
     return false;
   }
 
@@ -66,7 +66,7 @@ export function enRampa(m: Mundo, p: V3): boolean {
     [0, -0.05]
   ]) {
     const q = suelo(m, p.x + a, p.z + b, p.y + 0.1);
-    if (q === q && Math.abs(q - y) < 0.06) {
+    if (!Number.isNaN(q) && Math.abs(q - y) < 0.06) {
       mx = Math.max(mx, Math.abs(q - y) / 0.05);
     }
   }
@@ -158,7 +158,7 @@ export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): bo
 export function acomodar(m: Mundo, b: Bola): boolean {
   const y = suelo(m, b.p.x, b.p.z, b.p.y + 0.05);
   const ok =
-    y === y &&
+    !Number.isNaN(y) &&
     b.p.y - y < b.r + 0.1 &&
     distNav(m.nav, b.p.x, b.p.z) < Infinity &&
     !m.cajas.some(c => {

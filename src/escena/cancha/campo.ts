@@ -189,6 +189,10 @@ export class Campo {
     this.mecanismos.golpearBumper(this.actual, indice);
   }
 
+  ocultarBanderas() {
+    this.banderas.ocultar();
+  }
+
   golpearSaltador(indice: number) {
     this.mecanismos.golpearSaltador(this.actual, indice);
   }

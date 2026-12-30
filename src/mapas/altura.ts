@@ -20,7 +20,7 @@ export const alturaCara = (c: Cara, x: number, v: number) => {
   }
 
   const y = alturaDe([{ p: c.p.flat(), h: c.h }], x, v);
-  if (y === y) {
+  if (!Number.isNaN(y)) {
     return y;
   }
 
@@ -57,7 +57,7 @@ export function alturaDe(P: Piso[], x: number, v: number): number {
     }
 
     const y = alturaLista(l, x, -v);
-    if (y === y && !(y < r)) {
+    if (!Number.isNaN(y) && !(y < r)) {
       r = y;
     }
   }
@@ -79,7 +79,7 @@ export const encima = (C: Pieza[], l: Pieza[]) => {
     .filter(p => !esCamino(p) && !s.has(p.i) && p.t !== 'viento' && p.t !== 'torre' && p.t !== 'gente')
     .filter(p => {
       const y = pisoEn(C, p.x, p.v);
-      if (y !== y) {
+      if (Number.isNaN(y)) {
         return false;
       }
 

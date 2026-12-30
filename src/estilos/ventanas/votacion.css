@@ -1,0 +1,118 @@
+/* La votación de la próxima cancha */
+
+.voto {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  color: #fff;
+  text-align: center;
+}
+.voto h2 {
+  font-size: clamp(2.4rem, 7.5vw, 4rem);
+  color: var(--oro);
+  text-shadow:
+    var(--relieve),
+    0 7px 0 var(--barra),
+    0 9px 0 var(--barra);
+}
+.voto .dice {
+  background: var(--ladrillo), var(--barra);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 4px 0 var(--tapa),
+    0 5px 0 var(--barra2);
+  padding: 11px 18px 8px;
+  font-weight: 700;
+  margin-top: -12px;
+  font-size: 1.05rem;
+}
+.voto .franja {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  display: grid;
+  justify-items: center;
+  padding: 14px 16px 8px;
+}
+.voto .canchas {
+  grid-template-columns: repeat(4, 1fr);
+  width: min(880px, 100%);
+  gap: clamp(12px, 2.2vw, 26px);
+}
+.voto .cancha {
+  color: #fff;
+}
+.voto .cancha img {
+  aspect-ratio: 1;
+}
+.voto .cancha small {
+  display: none;
+}
+
+@media (hover: hover) {
+  .voto .cancha:hover {
+    transform: translateY(-7px);
+  }
+  .voto .cancha:hover img {
+    border-color: var(--oro);
+  }
+}
+
+.votos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  pointer-events: none;
+}
+.votos .cara {
+  width: 34px;
+  height: 34px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 4px 0 3px #0000003d;
+  animation: nace 0.3s cubic-bezier(0.2, 1.7, 0.5, 1);
+}
+.cancha.gana {
+  animation: late 0.5s 3;
+}
+.cancha.gana img {
+  border-color: var(--oro);
+}
+
+@media (max-width: 640px) {
+  .voto .canchas {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 26px 16px;
+    width: min(360px, 100%);
+  }
+  .voto .cancha img {
+    aspect-ratio: 13/9;
+  }
+}
+
+@media (max-height: 480px) {
+  .voto {
+    gap: 14px;
+  }
+  .voto .canchas {
+    width: min(520px, 100%);
+  }
+  .voto .cancha img {
+    aspect-ratio: 3/2;
+  }
+  .voto h2 {
+    font-size: 1.7rem;
+  }
+}
+
+@keyframes late {
+  50% {
+    transform: scale(1.05);
+  }
+}

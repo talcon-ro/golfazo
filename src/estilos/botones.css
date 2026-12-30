@@ -1,0 +1,84 @@
+/* Botones: bloques que se hunden al apretarlos */
+
+.b {
+  --cs: var(--barra2);
+  --ct: var(--tapa);
+  appearance: none;
+  border: 0;
+  min-height: 48px;
+  padding: 0.62em 1.15em 0.5em;
+  border-radius: 6px;
+  background: var(--ladrillo), var(--barra);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.02rem;
+  box-shadow:
+    inset 0 5px 0 var(--ct),
+    0 6px 0 var(--cs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  transition:
+    transform 0.07s,
+    box-shadow 0.07s;
+}
+.b:active {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 5px 0 var(--ct),
+    0 1px 0 var(--cs);
+}
+.b.p {
+  --c: var(--oro);
+  --cs: var(--oro2);
+  --ct: #fff0b8;
+  background: var(--ladrillo), var(--oro);
+  color: var(--tinta);
+}
+.b.s {
+  --cs: #aeb3ca;
+  --ct: #fff;
+  background: #fff;
+  color: var(--tinta);
+  box-shadow:
+    inset 0 0 0 3px #dde0ec,
+    0 5px 0 var(--cs);
+  min-height: 44px;
+  font-size: 0.95rem;
+  padding-block: 0.45em;
+}
+.b.s:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 0 0 3px #dde0ec,
+    0 1px 0 var(--cs);
+}
+.b.g {
+  font:
+    400 1.12rem/1.1 Bungee,
+    Rubik,
+    sans-serif;
+  min-height: 56px;
+}
+.b.i {
+  width: 48px;
+  padding: 0;
+}
+.b[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .b:not([disabled]):hover,
+  .cu:hover,
+  .mc:hover {
+    filter: brightness(1.1);
+  }
+  .b.s:not([disabled]):hover {
+    filter: none;
+    background: #eef1fa;
+  }
+}

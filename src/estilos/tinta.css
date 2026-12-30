@@ -1,0 +1,13 @@
+/* Canchas con contorno (Barrio Rosquilla): la interfaz también se dibuja con tinta */
+
+.tinta :is(.ranuras, .barra)::before {
+  filter: drop-shadow(0 2px 0 #1a1226);
+}
+.tinta .ranuras::before {
+  outline: 3px solid #1a1226;
+  outline-offset: -1px;
+}
+.tinta :is(.b, .cu, .cancha):focus-visible {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 6px #1a1226;
+}

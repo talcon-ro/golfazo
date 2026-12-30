@@ -25,68 +25,76 @@ function hoyoListo(m: Mapa, k: number): DatosHoyo {
 
   return d;
 }
-/* ---------- de mapa a cancha ---------- */
-const mez = (a: string, b: string, k: number) =>
-  '#' +
-  [1, 3, 5]
-    .map(i =>
-      Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k)
-        .toString(16)
-        .padStart(2, '0')
-    )
-    .join('');
-const luz = (c: string) =>
-  [1, 3, 5].reduce(
-    (s, i, j) => s + Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 2.2) * [0.2126, 0.7152, 0.0722][j],
-    0
-  );
+/* ---------- los colores ---------- */
+/** Cuánto hay de rojo, verde y azul en un '#rrggbb', de 0 a 255 */
+const canales = (color: string) => [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+const mezclarColores = (a: string, b: string, k: number) => {
+  const deB = canales(b);
+  const mezclados = canales(a).map((canal, i) => Math.round(canal * (1 - k) + deB[i] * k));
+  return '#' + mezclados.map(n => n.toString(16).padStart(2, '0')).join('');
+};
+/** Qué tan claro se ve un color: 0 es negro y 1, blanco */
+const claridad = (color: string) => {
+  const [r, g, b] = canales(color).map(canal => Math.pow(canal / 255, 2.2));
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+};
 /** El tema de un mapa: el de una cancha del juego con los colores que se hayan cambiado */
 export function temaDeMapa(a: Ambiente): Tema {
-  const t = TEMAS[a.tema] ?? TEMAS.plaza;
-  const c = a.col;
-  const tinta = a.tinta ?? !!t.tinta;
-  const L = tinta === !!t.tinta ? t : tinta ? TEMAS.rosquilla : TEMAS.plaza;
-  const r: Tema = {
-    ...t,
-    piso: c.piso ?? t.piso,
-    pared: c.pared ?? t.pared,
-    obst: c.obst ?? t.obst,
-    bandera: c.bandera ?? t.bandera,
-    mec: [c.mec1 ?? t.mec[0], c.mec2 ?? t.mec[1]],
-    cielo: [c.cielo1 ?? t.cielo[0], c.cielo2 ?? t.cielo[1]],
-    mono: [c.mono1 ?? t.mono[0], c.mono2 ?? t.mono[1], c.mono3 ?? t.mono[2]],
-    bicho: [c.bicho1 ?? t.bicho[0], c.bicho2 ?? t.bicho[1], c.bicho3 ?? t.bicho[2]],
-    sol: c.sol ?? t.sol,
-    fuerzaSol: L.fuerzaSol * a.luz,
-    ambiente: L.ambiente * Math.sqrt(a.luz),
-    reflejo: L.reflejo,
-    tinta: tinta ? (t.tinta ?? '#1a1226') : undefined,
-    estrellas: a.estrellas ?? t.estrellas
+  const base = TEMAS[a.tema] ?? TEMAS.plaza;
+  const propio = a.col;
+  const conTinta = a.tinta ?? !!base.tinta;
+  const { fuerzaSol, ambiente, reflejo } = luzPara(base, conTinta);
+  const tema: Tema = {
+    ...base,
+    piso: propio.piso ?? base.piso,
+    pared: propio.pared ?? base.pared,
+    obst: propio.obst ?? base.obst,
+    bandera: propio.bandera ?? base.bandera,
+    mec: [propio.mec1 ?? base.mec[0], propio.mec2 ?? base.mec[1]],
+    cielo: [propio.cielo1 ?? base.cielo[0], propio.cielo2 ?? base.cielo[1]],
+    mono: [propio.mono1 ?? base.mono[0], propio.mono2 ?? base.mono[1], propio.mono3 ?? base.mono[2]],
+    bicho: [propio.bicho1 ?? base.bicho[0], propio.bicho2 ?? base.bicho[1], propio.bicho3 ?? base.bicho[2]],
+    sol: propio.sol ?? base.sol,
+    fuerzaSol: fuerzaSol * a.luz,
+    ambiente: ambiente * Math.sqrt(a.luz),
+    reflejo,
+    tinta: conTinta ? (base.tinta ?? '#1a1226') : undefined,
+    estrellas: a.estrellas ?? base.estrellas
   };
-  if (c.piso) {
-    r.oscuro = luz(c.piso) < 0.03;
+  if (propio.piso) {
+    tema.oscuro = claridad(propio.piso) < 0.03;
   }
 
-  if (c.pared || c.piso) {
-    let b = r.pared;
-    while (luz(b) > 0.16) {
-      b = mez(b, '#000000', 0.12);
-    }
-
-    if (luz(b) < 0.012) {
-      b = mez(b, '#5a4a90', 0.35);
-    }
-
-    r.ui = {
-      barra: b,
-      barra2: mez(b, '#000000', 0.3),
-      acento: mez(r.piso, '#ffffff', luz(r.piso) < 0.15 ? 0.45 : 0.12),
-      borde: mez(r.piso, '#ffffff', luz(r.piso) < 0.15 ? 0.45 : 0.12)
-    };
+  if (propio.pared || propio.piso) {
+    tema.ui = coloresDeBotones(tema);
   }
 
-  return r;
+  return tema;
 }
+/** El dibujito con contorno se ilumina distinto. Si el mapa le cambia eso a la cancha, usa la luz de una que sea así */
+function luzPara(base: Tema, conTinta: boolean): Tema {
+  if (conTinta === !!base.tinta) {
+    return base;
+  }
+
+  return conTinta ? TEMAS.rosquilla : TEMAS.plaza;
+}
+/** La barra sale de la pared, ni muy clara (el texto es blanco) ni casi negra; el acento, del piso */
+function coloresDeBotones({ pared, piso }: Tema): Tema['ui'] {
+  let barra = pared;
+  while (claridad(barra) > 0.16) {
+    barra = mezclarColores(barra, '#000000', 0.12);
+  }
+
+  if (claridad(barra) < 0.012) {
+    barra = mezclarColores(barra, '#5a4a90', 0.35);
+  }
+
+  const acento = mezclarColores(piso, '#ffffff', claridad(piso) < 0.15 ? 0.45 : 0.12);
+  return { barra, barra2: mezclarColores(barra, '#000000', 0.3), acento, borde: acento };
+}
+
+/* ---------- de mapa a cancha ---------- */
 const hechas = new Map<string, DatosCancha>();
 /** La cancha que se eligió: una del juego o un mapa del creador */
 export function canchaDe(c: { i: number; m?: Mapa }): DatosCancha {

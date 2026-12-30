@@ -11,7 +11,7 @@ import { nuevoEntorno } from '../src/fisica/entorno';
 import { simular } from '../src/fisica/simular';
 import { compilar } from '../src/mundo/compilar';
 import { espejar } from '../src/mundo/espejar';
-import './azar';
+import './comun/azar';
 
 const solo = process.argv[2];
 const tiros = leer();

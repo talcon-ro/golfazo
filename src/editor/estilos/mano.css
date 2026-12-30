@@ -1,0 +1,93 @@
+/* La mano del creador y los cursores */
+
+.ed-mano {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.25s;
+}
+.ed-mano.no {
+  opacity: 0;
+}
+.ed-mano i {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.ed-mano .gua {
+  width: 92px;
+  height: 92px;
+  background-repeat: no-repeat;
+  transform-origin: 52% 84%;
+  filter: drop-shadow(0 6px 5px #1d153866);
+}
+.ed-mano .pie {
+  width: 86px;
+  height: 86px;
+  margin: -43px 0 0 -43px;
+  border-radius: 11px;
+  border: 4px solid #fff;
+  background: #b4cbf2 url(./piezas.webp) no-repeat;
+  box-shadow:
+    0 5px 0 #1d153833,
+    0 12px 18px #1d153855;
+}
+.ed-mano .som {
+  width: 128px;
+  height: 58px;
+  margin: -29px 0 0 -64px;
+  border-radius: 50%;
+  border: 4px dashed #fff;
+  background: #ffffff2e;
+  box-shadow: 0 0 0 2px #1d153833;
+}
+.ed-cursores {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+#editor.guante > canvas[data-h='mano'],
+#editor.guante > canvas[data-h='mano']:active,
+#editor.guante .ed-tira [data-f] {
+  cursor: var(--g);
+}
+#editor.guante button:not([data-f], [disabled]),
+#editor.guante input[type='range'] {
+  cursor: var(--g-punta);
+}
+#editor.guante button:not([data-f], [disabled]):active {
+  cursor: var(--g-toca);
+}
+#editor.agarra,
+#editor.agarra * {
+  cursor: var(--g) !important;
+}
+.cu[data-h='mano'] .dd {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cu[data-h='mano'][aria-pressed='true'] .dd {
+  animation: eddedo 0.5s cubic-bezier(0.4, 0, 0.3, 1.4);
+}
+.cu[data-h='mano']:active .dd {
+  transform: scaleY(0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cu[data-h='mano'] .dd {
+    animation: none !important;
+  }
+}
+
+@keyframes eddedo {
+  0%,
+  100% {
+    transform: none;
+  }
+  35%,
+  60% {
+    transform: scaleY(0.3);
+  }
+}

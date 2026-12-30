@@ -1,0 +1,339 @@
+/* Abajo a la izquierda: las novedades y la tarjeta, una torre que sube desde el vacío */
+
+.ficha {
+  position: absolute;
+  left: calc(16px + var(--sl));
+  bottom: 0;
+  width: 272px;
+  color: #fff;
+  display: grid;
+  gap: 9px;
+}
+.feed {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.feed p {
+  background: #130d28d1;
+  border-left: 6px solid var(--c);
+  border-radius: 4px;
+  padding: 4px 10px 4px 8px;
+}
+.feed i {
+  font-style: normal;
+  opacity: 0.78;
+  font-weight: 500;
+}
+.feed b {
+  color: color-mix(in srgb, var(--c) 72%, #fff);
+}
+.feed p:last-child {
+  animation: llega 0.3s;
+}
+.torre {
+  position: relative;
+  background: var(--ladrillo), linear-gradient(var(--barra), var(--barra2));
+  border-radius: 9px 9px 0 0;
+  padding-bottom: calc(8px + var(--sb));
+}
+.torre::before,
+.torre::after {
+  content: '';
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  background: var(--barra);
+  box-shadow: inset 0 5px 0 var(--tapa);
+}
+.torre::before {
+  right: -10px;
+  bottom: 16px;
+}
+.torre::after {
+  left: -7px;
+  top: 62px;
+  width: 13px;
+  height: 13px;
+}
+.tit {
+  position: relative;
+  z-index: 1;
+  background: var(--cuadros), var(--piso);
+  border: 6px solid var(--tapa);
+  border-radius: 9px 9px 4px 4px;
+  box-shadow:
+    inset 0 5px 0 var(--barra),
+    0 4px 0 #00000033;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 7px 0 0;
+  min-height: 52px;
+}
+.tit button {
+  border: 0;
+  cursor: pointer;
+}
+.tit button:first-child {
+  flex: 1;
+  background: none;
+  color: #fff;
+  text-align: left;
+  font:
+    400 1.08rem/1 Bungee,
+    Rubik,
+    sans-serif;
+  min-height: 38px;
+  padding: 3px 0 0 11px;
+  letter-spacing: 0.03em;
+  text-shadow: var(--relieve2);
+}
+.mc {
+  --c: #fff;
+  width: 28px;
+  height: 26px;
+  background: #fff;
+  color: var(--barra);
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  padding: 0;
+  position: relative;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 2px #dde0ec,
+    0 3px 0 #aeb3ca;
+}
+.mc::after {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+.mc .ic {
+  width: 1.45em;
+  height: 1.45em;
+}
+.flecha .ic {
+  transition: transform 0.2s;
+}
+.abierta .flecha .ic {
+  transform: rotate(180deg);
+}
+.mini {
+  padding: 8px 11px 2px;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  animation: llega 0.2s;
+}
+.mini .r {
+  display: grid;
+  grid-template-columns: 1fr repeat(var(--n, 6), 19px) 28px;
+  align-items: center;
+  text-align: center;
+  min-height: 29px;
+}
+.mini em {
+  font-style: normal;
+  opacity: 0.88;
+}
+.mini em.act {
+  opacity: 1;
+  background: #ffffff2e;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.mini .cab {
+  min-height: 22px;
+  font-weight: 700;
+}
+.mini .cab .act {
+  border-radius: 4px 4px 0 0;
+}
+.mini .r:last-child .act {
+  border-radius: 0 0 4px 4px;
+}
+.mini strong {
+  font:
+    400 0.95rem Bungee,
+    Rubik;
+}
+.mini .r > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+}
+.mini u {
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.mini .cara {
+  width: 21px;
+  height: 21px;
+}
+.mini .yo {
+  color: var(--oro);
+}
+.ver {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 7px 12px 0 14px;
+  min-height: 42px;
+  cursor: pointer;
+}
+
+/* llave: una calle con una pelota adentro */
+.llave {
+  position: relative;
+  width: 76px;
+  height: 32px;
+  border: 4px solid var(--tapa);
+  border-radius: 9px;
+  background: var(--barra2);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  transition: background 0.18s;
+}
+.llave i {
+  font: 900 0.74rem Rubik;
+  width: 38px;
+  text-align: center;
+}
+.llave::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #fff 0 20%, #0000 21%),
+    radial-gradient(circle, #b9bed4 0 1px, #0000 1.3px) 0 0/5px 5px,
+    #f4f5fb;
+  box-shadow: inset -2px -3px 0 #1d153830;
+  transition: transform 0.22s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.llave i:first-child {
+  opacity: 0;
+}
+.llave i:last-child {
+  opacity: 1;
+  margin-left: -38px;
+  margin-right: auto;
+}
+.llave[aria-checked='true'] {
+  background: #1f9a4a;
+}
+.llave[aria-checked='true']::after {
+  transform: translateX(44px) rotate(300deg);
+}
+.llave[aria-checked='false'] i:first-child {
+  opacity: 1;
+  margin-left: auto;
+}
+.llave[aria-checked='false'] i:last-child {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ficha {
+    width: min(204px, 52vw);
+    left: calc(10px + var(--sl));
+  }
+  .feed {
+    font-size: 0.77rem;
+  }
+  .feed p:nth-last-child(n + 4) {
+    display: none;
+  }
+  .tit {
+    border-width: 5px;
+    min-height: 46px;
+    gap: 7px;
+    padding-right: 5px;
+  }
+  .tit button:first-child {
+    font-size: 0.84rem;
+    padding-left: 7px;
+  }
+  .mc {
+    width: 25px;
+  }
+  .ver {
+    font-size: 0.82rem;
+    padding: 6px 8px 0 10px;
+  }
+  .llave {
+    width: 64px;
+    height: 30px;
+  }
+  .llave::after {
+    width: 20px;
+    height: 20px;
+  }
+  .llave[aria-checked='true']::after {
+    transform: translateX(33px) rotate(300deg);
+  }
+  .mini {
+    font-size: 0.76rem;
+    padding: 7px 7px 1px;
+  }
+  .mini .r {
+    grid-template-columns: 1fr repeat(6, 13px) 20px;
+  }
+  .mini .cara {
+    width: 17px;
+    height: 17px;
+  }
+  .mini strong {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .feed p:nth-last-child(n + 4) {
+    display: none;
+  }
+  .ficha {
+    width: 236px;
+  }
+  .feed {
+    font-size: 0.78rem;
+  }
+  .tit {
+    min-height: 46px;
+  }
+  .ver {
+    min-height: 38px;
+  }
+  .mini {
+    max-height: 42vh;
+    overflow: auto;
+  }
+}
+
+@keyframes llega {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

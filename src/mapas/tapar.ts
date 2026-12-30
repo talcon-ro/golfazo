@@ -21,13 +21,13 @@ export function pisoCerca(
 ): Par | null {
   const vale = (a: number, b: number) => {
     const y = suelo(m, a, -b);
-    if (y !== y || !libre(a, b)) {
+    if (Number.isNaN(y) || !libre(a, b)) {
       return false;
     }
 
     for (let k = 0; k < 8; k++) {
       const q = suelo(m, a + Math.cos((k * Math.PI) / 4) * aire, -(b + Math.sin((k * Math.PI) / 4) * aire));
-      if (q !== q || (plano && Math.abs(q - y) > 0.03)) {
+      if (Number.isNaN(q) || (plano && Math.abs(q - y) > 0.03)) {
         return false;
       }
     }

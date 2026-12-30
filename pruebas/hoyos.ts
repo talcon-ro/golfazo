@@ -15,7 +15,7 @@ import { espejar } from '../src/mundo/espejar';
 import { enCaja } from '../src/mundo/geometria';
 import { distNav } from '../src/mundo/navegar';
 import { copaCerca, suelo } from '../src/mundo/suelo';
-import './azar';
+import './comun/azar';
 
 const [, , soloC, soloH, rep = '12'] = process.argv;
 let mal = 0;

@@ -174,14 +174,14 @@ function pasoFantasma(m: Mundo, b: Bola, en: Entorno): Resultado {
   p.x += v.x * F.DT;
   p.z += v.z * F.DT;
   const y = suelo(m, p.x, p.z);
-  if (y === y) {
+  if (!Number.isNaN(y)) {
     const q = y + b.r - p.y;
     const k = 9 * F.DT;
     p.y += Math.max(-k, Math.min(k, q));
   }
 
   v.y = 0;
-  b.enPiso = y === y;
+  b.enPiso = !Number.isNaN(y);
   if (
     m.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < M.RH && Math.abs(p.y - h.y - b.r) < 0.2) &&
     (s < F.VCAP || b.mods.magnet)
@@ -190,7 +190,7 @@ function pasoFantasma(m: Mundo, b: Bola, en: Entorno): Resultado {
   }
 
   if (n < 0.11 || b.t > F.T_MAX) {
-    if (y === y && Math.abs(p.y - y - b.r) < 0.3) {
+    if (!Number.isNaN(y) && Math.abs(p.y - y - b.r) < 0.3) {
       acomodar(m, b);
       if (!enRampa(m, p)) {
         return detener(b);
@@ -199,7 +199,7 @@ function pasoFantasma(m: Mundo, b: Bola, en: Entorno): Resultado {
       b.mods = { ...b.mods, ghost: false };
     }
 
-    if (y !== y) {
+    if (Number.isNaN(y)) {
       b.mods = { ...b.mods, ghost: false };
     }
   }

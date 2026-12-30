@@ -141,6 +141,12 @@ export class Banderas {
     );
   }
 
+  ocultar() {
+    for (const { dibujo } of this.lista) {
+      dibujo.visible = false;
+    }
+  }
+
   /** alzada: cuánto hay que subir cada una. ojo: dónde está la cámara, en las medidas de la cancha */
   actualizar(dt: number, reloj: number, ojo: V3, alzada: (hoyo: number, indice: number) => number) {
     for (const { dibujo, hoyo, indice, copa, origen } of this.lista) {

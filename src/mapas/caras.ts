@@ -1,7 +1,7 @@
 /* La forma en planta de cada pieza de camino, y sus bordes */
 
-import { aHoyo, con, G, r3 } from './piezas';
-import type { Par, Pieza } from './tipos';
+import { aHoyo, con, G, r3, type PiezaCompleta } from './piezas';
+import type { Par, Pieza, Tipo } from './tipos';
 
 /* ---------- forma de cada pedazo de camino ---------- */
 /** Un polígono de piso. k: nombre de cada borde (para sacarle la pared); null = unión de adentro */
@@ -162,133 +162,116 @@ export function centro(p: Pieza): { q: number[][]; seg: number[] } {
 }
 /** Polígonos de piso de una pieza, en las coordenadas del hoyo */
 export function caras(p: Pieza): Cara[] {
-  const a = con(p);
-  const k = a.an / 2;
-  const m = a.la / 2;
-  const l: Cara[] = [];
-  switch (p.t) {
-    case 'recto':
-      l.push({
-        p: [
-          [-k, -m],
-          [k, -m],
-          [k, m],
-          [-k, m]
-        ],
-        h: [0, 0, a.su, a.su],
-        k: ['a', 'd', 'b', 'i']
-      });
-      break;
-    case 'escalera': {
-      const n = Math.max(2, Math.round(a.n));
-      for (let i = 0; i < n; i++) {
-        const s0 = -m + (a.la * i) / n;
-        const s1 = -m + (a.la * (i + 1)) / n;
-        const h = (a.su * i) / (n - 1);
-        l.push({
-          p: [
-            [-k, s0],
-            [k, s0],
-            [k, s1],
-            [-k, s1]
-          ],
-          h: [h, h, h, h],
-          k: [i ? null : 'a', 'd', i === n - 1 ? 'b' : null, 'i']
-        });
-      }
-
-      break;
-    }
-    case 'curva': {
-      const s = Math.sign(a.gr) || 1;
-      const n = Math.max(2, Math.round(Math.abs(a.gr) / 11.25));
-      const en = (R: number, i: number): Par => {
-        const f = (i / n - 0.5) * Math.abs(a.gr) * G;
-        return [s * (a.r - R * Math.cos(f)), R * Math.sin(f)];
+  const planta = PLANTA[p.t]?.(con(p)) ?? [];
+  return planta.map(c => ({
+    k: c.k,
+    h: c.h.map(y => r3(y + p.h)),
+    p: c.p.map(([l, s]) => aHoyo(p, l, s))
+  }));
+}
+/** La forma de cada tipo de camino en sus propias coordenadas: el centro es (0, 0) y arranca a la altura cero */
+const PLANTA: Partial<Record<Tipo, (a: PiezaCompleta) => Cara[]>> = {
+  recto: ({ an, la, su }) => [
+    { p: rectangulo(an / 2, -la / 2, la / 2), h: [0, 0, su, su], k: ['a', 'd', 'b', 'i'] }
+  ],
+  escalera: ({ an, la, su, n: cuantos }) => {
+    const n = Math.max(2, Math.round(cuantos));
+    return enFila(n, i => {
+      const altura = (su * i) / (n - 1);
+      return {
+        p: rectangulo(an / 2, -la / 2 + (la * i) / n, -la / 2 + (la * (i + 1)) / n),
+        h: [altura, altura, altura, altura],
+        k: [i ? null : 'a', 'd', i === n - 1 ? 'b' : null, 'i']
       };
-
-      const R0 = Math.max(0.01, a.r - k);
-      const R1 = a.r + k;
-      for (let i = 0; i < n; i++) {
-        const h0 = (a.su * i) / n;
-        const h1 = (a.su * (i + 1)) / n;
-        const I = s > 0 ? R1 : R0;
-        const D = s > 0 ? R0 : R1;
-        l.push({
-          p: [en(I, i), en(D, i), en(D, i + 1), en(I, i + 1)],
-          h: [h0, h0, h1, h1],
-          k: [i ? null : 'a', 'd', i === n - 1 ? 'b' : null, 'i']
-        });
-      }
-
-      break;
+    });
+  },
+  curva: plantaDeCurva,
+  esquina: plantaDeEsquina,
+  disco: ({ r, n: lados }) => {
+    const n = Math.max(3, Math.round(lados));
+    const p = enFila(n, (i): Par => {
+      const f = ((i + 0.5) * 2 * Math.PI) / n - Math.PI / 2;
+      return [r * Math.cos(f), r * Math.sin(f)];
+    });
+    return [{ p, h: p.map(() => 0), k: p.map((_, i) => 'e' + i) }];
+  },
+  anillo: plantaDeAnillo,
+  forma: ({ pts }) => {
+    const p: Par[] = [];
+    const h: number[] = [];
+    for (let i = 0; i + 2 < pts.length; i += 3) {
+      p.push([pts[i], pts[i + 1]]);
+      h.push(pts[i + 2]);
     }
-    case 'esquina': {
-      const s = a.lado < 0 ? -1 : 1;
-      const w = a.la;
-      const c = Math.max(0, Math.min(a.co, a.an - 0.4, w - 0.4));
-      const P = (z: number, u: number): Par => [u * s, z - w / 2];
-      const q: Par[] =
-        c > 0
-          ? [P(0, -k), P(0, k), P(w, k), P(w, -k + c), P(w - c, -k)]
-          : [P(0, -k), P(0, k), P(w, k), P(w, -k)];
-      l.push({ p: q, h: q.map(() => 0), k: c > 0 ? ['a', 'b', 'e', 'c', 'i'] : ['a', 'b', 'e', 'i'] });
-      break;
-    }
-    case 'disco': {
-      const n = Math.max(3, Math.round(a.n));
-      const q = Array.from({ length: n }, (_, i): Par => {
-        const f = ((i + 0.5) * 2 * Math.PI) / n - Math.PI / 2;
-        return [a.r * Math.cos(f), a.r * Math.sin(f)];
-      });
-      l.push({ p: q, h: q.map(() => 0), k: q.map((_, i) => 'e' + i) });
-      break;
-    }
-    case 'anillo': {
-      const n = Math.max(3, Math.round(a.n));
-      const T = Math.min(360, Math.max(10, Math.abs(a.gr)));
-      const all = T >= 359.9;
-      const R0 = Math.max(0.05, Math.min(a.ri, a.r - 0.3));
-      const en = (R: number, i: number): Par => {
-        const f = ((i / n) * T - T / 2 - 90) * G;
-        return [R * Math.cos(f), R * Math.sin(f)];
-      };
 
-      for (let i = 0; i < n; i++) {
-        l.push({
-          p: [en(R0, i), en(a.r, i), en(a.r, i + 1), en(R0, i + 1)],
-          h: [0, 0, 0, 0],
-          k: [all || i ? null : 'a', 'e' + i, all || i < n - 1 ? null : 'b', 'n' + i]
-        });
-      }
-
-      break;
-    }
-    case 'forma': {
-      const q: Par[] = [];
-      const h: number[] = [];
-      for (let i = 0; i + 2 < a.pts.length; i += 3) {
-        q.push([a.pts[i], a.pts[i + 1]]);
-        h.push(a.pts[i + 2]);
-      }
-
-      if (q.length > 2) {
-        l.push({ p: q, h, k: q.map((_, i) => 'e' + i) });
-      }
-
-      break;
-    }
-    case 'trazo': {
-      const { q, seg } = centro(p);
-      if (q.length > 1) {
-        l.push(...cinta(q, seg, a.an));
-      }
-
-      break;
-    }
+    return p.length > 2 ? [{ p, h, k: p.map((_, i) => 'e' + i) }] : [];
+  },
+  trazo: a => {
+    const { q, seg } = centro(a);
+    return q.length > 1 ? cinta(q, seg, a.an) : [];
   }
+};
+const enFila = <T>(n: number, hacer: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => hacer(i));
+const rectangulo = (mitad: number, desde: number, hasta: number): Par[] => [
+  [-mitad, desde],
+  [mitad, desde],
+  [mitad, hasta],
+  [-mitad, hasta]
+];
 
-  return l.map(c => ({ k: c.k, h: c.h.map(y => r3(y + p.h)), p: c.p.map(([u, s]) => aHoyo(p, u, s)) }));
+function plantaDeCurva({ an, r, gr, su }: PiezaCompleta): Cara[] {
+  const lado = Math.sign(gr) || 1;
+  const n = Math.max(2, Math.round(Math.abs(gr) / 11.25));
+  const en = (radio: number, i: number): Par => {
+    const f = (i / n - 0.5) * Math.abs(gr) * G;
+    return [lado * (r - radio * Math.cos(f)), radio * Math.sin(f)];
+  };
+
+  const adentro = Math.max(0.01, r - an / 2);
+  const afuera = r + an / 2;
+  const [izquierda, derecha] = lado > 0 ? [afuera, adentro] : [adentro, afuera];
+  return enFila(n, i => {
+    const antes = (su * i) / n;
+    const despues = (su * (i + 1)) / n;
+    return {
+      p: [en(izquierda, i), en(derecha, i), en(derecha, i + 1), en(izquierda, i + 1)],
+      h: [antes, antes, despues, despues],
+      k: [i ? null : 'a', 'd', i === n - 1 ? 'b' : null, 'i']
+    };
+  });
+}
+/** Un cuadrado con la punta de afuera cortada, para que la pelota doble */
+function plantaDeEsquina({ an, la, co, lado }: PiezaCompleta): Cara[] {
+  const s = lado < 0 ? -1 : 1;
+  const mitad = an / 2;
+  const corte = Math.max(0, Math.min(co, an - 0.4, la - 0.4));
+  const en = (adelante: number, costado: number): Par => [costado * s, adelante - la / 2];
+  const base = [en(0, -mitad), en(0, mitad), en(la, mitad)];
+  return [
+    corte > 0
+      ? {
+          p: [...base, en(la, -mitad + corte), en(la - corte, -mitad)],
+          h: [0, 0, 0, 0, 0],
+          k: ['a', 'b', 'e', 'c', 'i']
+        }
+      : { p: [...base, en(la, -mitad)], h: [0, 0, 0, 0], k: ['a', 'b', 'e', 'i'] }
+  ];
+}
+function plantaDeAnillo({ r, ri, gr, n: lados }: PiezaCompleta): Cara[] {
+  const n = Math.max(3, Math.round(lados));
+  const vuelta = Math.min(360, Math.max(10, Math.abs(gr)));
+  const entero = vuelta >= 359.9;
+  const adentro = Math.max(0.05, Math.min(ri, r - 0.3));
+  const en = (radio: number, i: number): Par => {
+    const f = ((i / n) * vuelta - vuelta / 2 - 90) * G;
+    return [radio * Math.cos(f), radio * Math.sin(f)];
+  };
+
+  return enFila(n, i => ({
+    p: [en(adentro, i), en(r, i), en(r, i + 1), en(adentro, i + 1)],
+    h: [0, 0, 0, 0],
+    k: [entero || i ? null : 'a', 'e' + i, entero || i < n - 1 ? null : 'b', 'n' + i]
+  }));
 }
 /** Los bordes de afuera de una pieza: por dónde se le puede enganchar otra */
 export interface Borde {

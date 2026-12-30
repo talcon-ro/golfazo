@@ -1,0 +1,150 @@
+/* Una ventana: marco, título, botón de cerrar y las partes que se repiten */
+
+:is(#pantalla, #modal).hay-mas:has(.pegada)::after {
+  bottom: calc(86px + var(--sb));
+}
+
+/* una ventana es un hoyo visto de arriba: borde de pared, piso de cuadritos y la torre que se pierde hacia abajo */
+.vent {
+  position: relative;
+  width: min(var(--an, 680px), 100%);
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--tapa);
+  box-shadow: inset 0 -3px 0 var(--tapa2);
+  user-select: text;
+}
+.vent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 7px);
+  height: 34px;
+  z-index: -1;
+  border-radius: 0 0 4px 4px;
+  background: var(--ladrillo), var(--barra);
+  -webkit-mask: linear-gradient(#000 35%, #0000);
+  mask: linear-gradient(#000 35%, #0000);
+}
+.vent > header {
+  background: var(--cuadros), var(--piso);
+  color: #fff;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 60px;
+  box-shadow: inset 0 8px 0 var(--barra);
+  border-radius: 5px 5px 0 0;
+}
+.vent > header h2 {
+  font-size: clamp(1.25rem, 3.6vw, 1.75rem);
+  padding: 20px clamp(14px, 2.5vw, 22px) 12px;
+  text-shadow: var(--relieve);
+}
+
+/* para cerrar se le pega a un bumper */
+.cierra {
+  align-self: center;
+  margin: 8px 10px 0;
+  border: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mec1) 0 46%, #fff 47% 58%, var(--mec1) 59%);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 4px 0 #0000004d;
+  font-size: 0.72rem;
+  transition: transform 0.07s;
+}
+.cierra:active {
+  transform: translateY(3px) scale(0.95);
+}
+.cierra:focus-visible {
+  border-radius: 50%;
+}
+.cuerpo {
+  background: var(--losa), var(--papel);
+  border-radius: 0 0 5px 5px;
+  padding: clamp(14px, 2.8vw, 24px);
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cuerpo h3 {
+  font:
+    400 1.05rem Bungee,
+    Rubik,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.cuerpo h3 i {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--c);
+  box-shadow: inset 0 4px 0 #ffffff80;
+}
+.cuerpo h3 small {
+  font: 500 0.9rem Rubik;
+  opacity: 0.8;
+}
+.pegada {
+  position: sticky;
+  bottom: calc(-20px - var(--sb));
+  background: var(--papel);
+  margin: 0 -8px -10px;
+  padding: 10px 8px 16px;
+  z-index: 2;
+}
+.fila {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fila:has(.i) {
+  padding-bottom: 5px;
+}
+.fila > b {
+  white-space: nowrap;
+}
+.entre {
+  justify-content: space-between;
+}
+.fin {
+  justify-content: flex-end;
+}
+.cre {
+  flex: 1;
+}
+.nota {
+  font-size: 0.93rem;
+  opacity: 0.86;
+}
+.err {
+  color: #b3172f;
+  font-weight: 700;
+}
+.lema {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+kbd {
+  font: 700 0.82em/1 Rubik;
+  display: inline-block;
+  background: #fff;
+  color: var(--tinta);
+  padding: 4px 7px 5px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px #dde0ec,
+    0 3px 0 #aeb3ca;
+}

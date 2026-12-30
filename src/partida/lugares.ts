@@ -14,7 +14,7 @@ import type { Jugador } from './tipos';
 /** Altura de la cancha en (x, z), contando la boca del hoyo */
 export const alturaEn = (m: Mundo, x: number, z: number): number => {
   const y = suelo(m, x, z);
-  return y === y ? y : (m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) <= M.RH + 0.05)?.y ?? NaN);
+  return !Number.isNaN(y) ? y : (m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) <= M.RH + 0.05)?.y ?? NaN);
 };
 /** Metros que le faltan por el camino de la cancha */
 export function distanciaAlHoyo(partida: Partida, j: Jugador) {
@@ -54,7 +54,7 @@ export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: numb
   const m = partida.m;
   const y = alturaEn(m, x, z);
   const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d;
-  if (y !== y) {
+  if (Number.isNaN(y)) {
     return 'Tiene que ir sobre la cancha';
   }
 
@@ -107,7 +107,7 @@ export function apuntarLugar(partida: Partida, j: Jugador, id: IdPoder, q: V3): 
   const mal = motivoNoLugar(partida, j, id, x, z);
   const h = !mal && id === 'teleport' && copaEn(partida, x, z);
   const y = alturaEn(partida.m, x, z);
-  return { p: h ? { ...h } : { x, y: y === y ? y : q.y, z }, mal };
+  return { p: h ? { ...h } : { x, y: !Number.isNaN(y) ? y : q.y, z }, mal };
 }
 /** Los bots son más educados: no tapan la salida, el hoyo, un mecanismo ni el único camino */
 export function estorbaMucho(partida: Partida, id: IdPoder, x: number, z: number): boolean {

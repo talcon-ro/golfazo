@@ -1,0 +1,122 @@
+/* Lo que vale para toda la página: medidas, texto y el lienzo del 3D */
+
+/* La interfaz está hecha con las mismas piezas que la cancha:
+     --tapa     el borde grueso y claro de arriba de las paredes
+     --barra    el frente de las torres, con sus bloques (--ladrillo)
+     --barra2   el costado que queda en sombra
+     --piso     el piso de cuadritos (--cuadros)
+   Los colores cambian con cada cancha (src/interfaz/tema.ts). */
+:root {
+  --barra: #6a1fb0;
+  --barra2: #4b1482;
+  --acento: #3fe0f5;
+  --borde: #3fe0f5;
+  --pared: #a02fe8;
+  --piso: #16c4de;
+  --bandera: #ff4b45;
+  --mec1: #ff3d3d;
+  --mec2: #ffc21f;
+  --tinta: #1d1538;
+  --oro: #ffc83d;
+  --oro2: #c07a08;
+  --sr: env(safe-area-inset-right, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --ladrillo:
+    linear-gradient(90deg, #0000 0 62%, #ffffff12 0) 0 0/126px 100%,
+    linear-gradient(90deg, #00000014 0 34%, #0000 0) 46px 0/178px 100%,
+    linear-gradient(#ffffff0f 50%, #0000 0) 0 4px/100% 58px;
+  --cuadros:
+    linear-gradient(#0000 calc(100% - 1.5px), #0000000d 0) 0 0/15px 15px,
+    linear-gradient(90deg, #0000 calc(100% - 1.5px), #0000000d 0) 0 0/15px 15px,
+    conic-gradient(#ffffff14 25%, #0000 0 50%, #ffffff14 0 75%, #0000 0) 0 0/60px 60px;
+  --losa: conic-gradient(#fff9 25%, #0000 0 50%, #fff9 0 75%, #0000 0) 0 0/60px 60px;
+  --dado: inset 0 0 0 3px #dde0ec, 0 4px 0 #aeb3ca;
+}
+:root,
+.cancha {
+  --tapa: color-mix(in srgb, var(--pared) 27%, #fff);
+  --tapa2: color-mix(in srgb, var(--pared) 58%, #fff);
+  --papel: color-mix(in srgb, var(--pared) 6%, #fcfcff);
+  --linea: color-mix(in srgb, var(--barra) 24%, #fff0);
+  --relieve:
+    -2px -2px 0 var(--barra2), 0 -2px 0 var(--barra2), 2px -2px 0 var(--barra2), -2px 0 0 var(--barra2),
+    2px 0 0 var(--barra2), -2px 2px 0 var(--barra2), 2px 2px 0 var(--barra2), -2px 4px 0 var(--barra2),
+    0 4px 0 var(--barra2), 2px 4px 0 var(--barra2), 0 5px 0 var(--barra2);
+  --relieve2:
+    -1.5px -1.5px 0 var(--barra2), 1.5px -1.5px 0 var(--barra2), -1.5px 1.5px 0 var(--barra2),
+    1.5px 1.5px 0 var(--barra2), -1px 3px 0 var(--barra2), 1px 3px 0 var(--barra2);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* las barras de desplazamiento no se ven nunca: lo que no entra se mueve con la rueda, el dedo o las flechas */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--barra2);
+  color: var(--tinta);
+  font:
+    500 16px/1.4 Rubik,
+    system-ui,
+    sans-serif;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  touch-action: manipulation;
+}
+canvas#lienzo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}
+canvas#lienzo.apunta {
+  cursor: grab;
+}
+canvas#lienzo.arrastra {
+  cursor: grabbing;
+}
+canvas#lienzo.pone {
+  cursor: crosshair;
+}
+h1,
+h2 {
+  font-family: Bungee, Rubik, sans-serif;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

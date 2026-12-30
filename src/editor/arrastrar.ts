@@ -12,7 +12,8 @@ import type { Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
 import { suelo } from '../mundo/suelo';
 import { sonar } from '../sonido/sonar';
-import { numeroDeGrupo, quitarPiezas } from './acciones';
+import { numeroDeGrupo } from './copiar';
+import { quitarPiezas } from './quitar';
 import { buscarLugarLibre } from './agregar';
 import {
   altoDePieza,
@@ -156,7 +157,7 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
   const e = alturaDelPiso(ed, d.x, d.v);
   if (d.t === 'adorno') {
     const t = torreDebajo(ed, d.x, d.v, s);
-    d.h = e === e ? e : t ? t.h : t0.h;
+    d.h = !Number.isNaN(e) ? e : t ? t.h : t0.h;
   }
 
   g.mira = true;
@@ -224,7 +225,7 @@ export function ponerPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>) {
   let y = d.h - ini.h;
   if (vaEnPiso(d) || d.t === 'ventilador') {
     const e = alturaDelPiso(ed, d.x, d.v);
-    y = e === e ? e : pisoMasCerca(ed, d.x, d.v);
+    y = !Number.isNaN(e) ? e : pisoMasCerca(ed, d.x, d.v);
   }
 
   ed.fan.g.position.set(x, y, -v);
@@ -321,7 +322,7 @@ export function darleTorre(ed: Editor, p: Pieza) {
   const m = compilar(aDatos({ ...ed.hoyo, piezas: P.filter(esCamino) }, true), true);
   const y = suelo(m, p.x, -p.v);
   const t = torreDebajo(ed, p.x, p.v);
-  if (y === y) {
+  if (!Number.isNaN(y)) {
     p.h = r2(y);
     return;
   }

@@ -1,0 +1,46 @@
+/* La lista para elegir a qué rival se le tira un poder */
+
+.rob {
+  position: fixed;
+  z-index: 14;
+  left: calc(16px + var(--sl));
+  top: calc(84px + var(--st));
+  max-height: calc(100dvh - 250px);
+  display: flex;
+  flex-direction: column;
+}
+.rob > header {
+  min-height: 48px;
+}
+.rob > header h2 {
+  padding: 17px 14px 9px;
+  font-size: 1.2rem;
+}
+.rob .cuerpo {
+  padding: 12px;
+  overflow: auto;
+}
+.elige {
+  display: grid;
+  gap: 12px;
+}
+.elige button {
+  justify-content: flex-start;
+}
+.elige button .nota {
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .rob {
+    top: calc(144px + var(--st));
+    left: calc(10px + var(--sl));
+  }
+}
+
+@media (max-height: 480px) {
+  .rob {
+    top: calc(66px + var(--st));
+    max-height: calc(100dvh - 150px);
+  }
+}

@@ -65,7 +65,7 @@ export const entornoDe = (m: Mundo, t = 0): Entorno => {
   const d = m.datos;
   const y = (x: number, v: number) => {
     const h = suelo(m, x, -v);
-    return h === h ? h : m.salida.y;
+    return !Number.isNaN(h) ? h : m.salida.y;
   };
 
   const l = (q?: [number, number][]) => (q ?? []).map(([x, v]) => ({ x, y: y(x, v), z: -v }));

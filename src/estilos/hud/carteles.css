@@ -1,0 +1,334 @@
+/* Mensajes: ayuda de abajo, avisos, poderes usados y el anuncio grande de cada hoyo */
+
+/* carteles de ayuda */
+.pista {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + var(--sb));
+  transform: translateX(-50%);
+  background: var(--ladrillo), var(--barra);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 5px 0 var(--tapa),
+    0 6px 0 var(--barra2);
+  color: #fff;
+  font-weight: 700;
+  padding: 15px 18px 11px;
+  text-align: center;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 28px));
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-wrap: balance;
+}
+.pista button {
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tinta);
+  font-weight: 700;
+  min-height: 38px;
+  padding: 0 13px;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.93rem;
+  flex: none;
+  box-shadow: var(--dado);
+}
+.pista button:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 3px #dde0ec;
+}
+.pista kbd {
+  font-size: 0.72rem;
+  box-shadow: inset 0 0 0 2px #dde0ec;
+  background: #f1f3fa;
+}
+
+@media (hover: none) {
+  .pista kbd {
+    display: none;
+  }
+}
+
+.males {
+  position: absolute;
+  left: 50%;
+  top: calc(92px + var(--st));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(560px, 60vw);
+}
+.males span {
+  background: var(--c);
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 8px 12px 5px 8px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  box-shadow:
+    inset 0 4px 0 #ffffff66,
+    0 4px 0 color-mix(in srgb, var(--c) 62%, #000);
+  animation: nace 0.35s;
+  text-shadow: 0 1px 1px #0006;
+}
+#insignias {
+  position: fixed;
+  right: calc(26px + var(--sr));
+  top: 24%;
+  z-index: 12;
+  display: grid;
+  gap: 14px;
+  justify-items: end;
+  pointer-events: none;
+}
+.insi {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 120px;
+  animation: insi 2.6s both;
+}
+.insi::before {
+  margin: -108px 0 0 -95px;
+}
+.insi .cubo {
+  --l: 78px;
+}
+.insi .cara {
+  position: absolute;
+  left: calc(50% - 56px);
+  top: -8px;
+  width: 38px;
+  height: 38px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 4px 0 3px #0000003d;
+}
+.insi b {
+  position: relative;
+  background: var(--c);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 3px 0 #ffffff66,
+    0 4px 0 color-mix(in srgb, var(--c) 62%, #000);
+  color: #fff;
+  font-size: 0.9rem;
+  padding: 6px 10px 3px;
+  text-align: center;
+  white-space: nowrap;
+}
+.insi.contra .cubo {
+  animation: late 0.4s 3;
+}
+#avisos {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(112px + var(--sb));
+  z-index: 45;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  padding: 0 14px;
+}
+#avisos div {
+  background: #fff;
+  color: var(--tinta);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 3px #dde0ec,
+    0 5px 0 #aeb3ca;
+  font-weight: 700;
+  padding: 11px 18px;
+  text-align: center;
+  animation: tos 3.2s both;
+}
+
+/* los anuncios tienen el mismo relieve que el nombre del juego */
+#anuncio {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 19%;
+  z-index: 15;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 14px;
+}
+#anuncio div {
+  display: inline-block;
+  font: 400 clamp(2rem, 6.5vw, 4.4rem)/1 Bungee;
+  color: var(--k, #fff);
+  text-shadow:
+    -3px -3px 0 var(--barra2),
+    0 -3px 0 var(--barra2),
+    3px -3px 0 var(--barra2),
+    -3px 0 0 var(--barra2),
+    3px 0 0 var(--barra2),
+    -3px 3px 0 var(--barra2),
+    3px 3px 0 var(--barra2),
+    -3px 6px 0 var(--barra),
+    0 6px 0 var(--barra),
+    3px 6px 0 var(--barra),
+    -3px 9px 0 var(--barra),
+    0 9px 0 var(--barra),
+    3px 9px 0 var(--barra),
+    -3px 11px 0 var(--barra2),
+    0 11px 0 var(--barra2),
+    3px 11px 0 var(--barra2);
+  animation: pum 2.1s both;
+}
+#anuncio small {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  font: 700 clamp(1rem, 2.4vw, 1.25rem)/1.2 Rubik;
+  color: var(--tinta);
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: var(--dado);
+  padding: 8px 15px;
+  margin: 20px auto 0;
+  text-shadow: none;
+}
+
+@media (max-width: 1010px) and (min-width: 641px) {
+  .pista {
+    left: calc(302px + var(--sl));
+    right: calc(264px + var(--sr));
+    transform: none;
+    width: auto;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 13px 10px 9px;
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .males {
+    top: calc(146px + var(--st));
+    width: 92vw;
+  }
+  .pista {
+    bottom: calc(196px + var(--sb));
+  }
+  .abierta .pista {
+    bottom: auto;
+    top: calc(146px + var(--st));
+  }
+  .eligiendo :is(.pista, .feed) {
+    display: none;
+  }
+  #avisos {
+    bottom: calc(200px + var(--sb));
+  }
+  #insignias {
+    right: calc(8px + var(--sr));
+  }
+}
+
+@media (max-height: 480px) {
+  body:has(.rob) .pista {
+    left: auto;
+    right: calc(16px + var(--sr));
+    transform: none;
+    max-width: calc(100vw - 320px);
+  }
+  body:has(.rob) :is(.mini, .males, .feed) {
+    display: none;
+  }
+  .pista {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: auto;
+    top: calc(72px + var(--st));
+    width: max-content;
+    max-width: min(520px, 60vw);
+    flex-wrap: nowrap;
+  }
+  .males {
+    top: calc(72px + var(--st));
+  }
+  .pista:not([hidden]) ~ .males {
+    display: none;
+  }
+  .eligiendo .pista {
+    display: none;
+  }
+  #anuncio {
+    top: 16%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #avisos div,
+  #anuncio div,
+  .insi {
+    animation: none;
+  }
+}
+
+@keyframes insi {
+  0% {
+    opacity: 0;
+    transform: translateX(60px) scale(0.6);
+  }
+  10%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes tos {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  7%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pum {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-6deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.08) rotate(-2deg);
+  }
+  22%,
+  84% {
+    opacity: 1;
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-1.5deg);
+  }
+}

@@ -1,0 +1,71 @@
+/* Dónde van las pantallas y las ventanas, y cómo se marca lo elegido con el teclado */
+
+#pantalla > *:focus,
+#modal > *:focus {
+  outline: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--oro);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* pantallas y ventanas */
+#pantalla {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl));
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  z-index: 20;
+  pointer-events: none;
+}
+#pantalla:empty {
+  display: none;
+}
+#pantalla > * {
+  pointer-events: auto;
+}
+#pantalla.velo {
+  background: #120c2699;
+}
+#modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: safe center;
+  padding: 16px 16px 46px;
+  overflow: auto;
+  background: #120c2699;
+}
+#modal:empty {
+  display: none;
+}
+
+/* queda algo más abajo: en vez de una barra, una flechita que invita a bajar */
+:is(#pantalla, #modal).hay-mas::after {
+  content: '';
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(9px + var(--sb));
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  border-radius: 50%;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1538' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")
+    center 9px/20px no-repeat;
+  box-shadow: 0 4px 0 #1d153840;
+  pointer-events: none;
+  animation: invita 1.5s ease-in-out infinite;
+}
+
+@keyframes invita {
+  50% {
+    translate: 0 5px;
+  }
+}

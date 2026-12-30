@@ -1,0 +1,38 @@
+/* El aspecto de toda la interfaz, un archivo por tema. Lo de pantallas chicas está al final de cada archivo.
+   El orden importa: si dos reglas dicen algo distinto de lo mismo, gana la que está más abajo.
+   Los colores de cada cancha no están acá: están en src/configuracion/colores */
+
+@import './base.css';
+@import './iconos.css';
+@import './botones.css';
+@import './pantallas.css';
+
+@import './portada/portada.css';
+@import './portada/esquinas.css';
+@import './portada/pantallasChicas.css';
+
+@import './ventanas/ventana.css';
+@import './ventanas/controles.css';
+@import './ventanas/jugadores.css';
+@import './ventanas/canchas.css';
+@import './ventanas/votacion.css';
+@import './ventanas/puntajes.css';
+@import './ventanas/rivales.css';
+@import './ventanas/ayuda.css';
+@import './ventanas/enLinea.css';
+
+@import './final/tablaFinal.css';
+@import './final/ceremonia.css';
+
+@import './hud/marcador.css';
+@import './hud/tarjeta.css';
+@import './hud/poderes.css';
+@import './hud/carteles.css';
+@import './hud/rotulos.css';
+
+@import './pruebaDelCreador.css';
+
+/* Aspectos especiales: cambian todo lo anterior mientras se juega en esa cancha */
+@import './tinta.css';
+@import './vidrio/hud.css';
+@import './vidrio/ventanas.css';

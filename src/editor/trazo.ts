@@ -8,7 +8,7 @@ import { puntaDe, puntas } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
 import { distSeg } from '../mundo/geometria';
 import { sonar } from '../sonido/sonar';
-import { sePuedeQuitar } from './acciones';
+import { sePuedeQuitar } from './quitar';
 import { llevarHoyoALaPunta } from './agregar';
 import { altoDePieza, alturaDelPiso, armarHoyo } from './armar';
 import { alturaBase, levantarPolvo } from './arrastrar';
@@ -32,7 +32,7 @@ export function empezarTrazo(ed: Editor, x: number, y: number) {
       }
 
       const n = alturaDelPiso(ed, q[0], q[1]);
-      if (n !== n) {
+      if (Number.isNaN(n)) {
         return h;
       }
 
@@ -80,7 +80,7 @@ export function trazoAPieza(ed: Editor, l: number[][], h: number): Pieza | null 
   const pega = (i: number) => {
     const [x, v] = s[i];
     const y = alturaDelPiso(ed, x, v);
-    if (y === y) {
+    if (!Number.isNaN(y)) {
       if (i) {
         h1 = y;
       }
@@ -212,7 +212,7 @@ export function agregarTrazo(ed: Editor, l: number[][], h: number) {
   ed.hacer(() => {
     ed.hoyo.piezas.push(p);
     const u = puntaDe(p, 0)!;
-    if (base && y !== y && caras(base).some(c => dentroDe(c.p, u.x, u.v))) {
+    if (base && Number.isNaN(y) && caras(base).some(c => dentroDe(c.p, u.x, u.v))) {
       llevarHoyoALaPunta(ed, base, p);
     }
   });

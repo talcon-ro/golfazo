@@ -1,0 +1,110 @@
+import { CANCHAS } from '../../src/canchas/indice';
+import { M } from '../../src/configuracion/medidas';
+import type { IdPoder } from '../../src/configuracion/poderes';
+import { nuevaBola } from '../../src/fisica/bola';
+import { acomodar } from '../../src/fisica/lugares';
+import { suelo } from '../../src/mundo/suelo';
+import { apuntarLugar } from '../../src/partida/lugares';
+import { usarPoder } from '../../src/partida/poderes';
+import { comprobar } from '../comun/comprobar';
+import { correr, partidaNueva } from '../comun/partida';
+import '../comun/azar';
+
+// un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla
+let n = 0;
+let corridas = 0;
+let rotos = 0;
+const mal: string[] = [];
+for (const [c, C] of CANCHAS.entries()) {
+  for (let h = 0; h < C.hoyos.length; h++) {
+    for (let k = 0; k < 6; k++) {
+      const tee = k < 2;
+      const { p, l } = partidaNueva(tee ? 4 : 2, { c, h });
+      const m = p.m;
+      const a = p.jug[0];
+      const b = p.jug[1];
+      for (const j of p.jug) {
+        j.reloj = 1e6;
+      }
+
+      if (!tee) {
+        const x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
+        const z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
+        const q = apuntarLugar(p, b, 'bumper', { x, y: 0, z });
+        if (q.mal) {
+          k--;
+          continue;
+        }
+
+        b.salio = true;
+        const o = Math.random() * 6.3;
+        const d = Math.random() * 0.5;
+        const B = nuevaBola(
+          {
+            x: q.p.x + Math.cos(o) * d,
+            y: suelo(m, q.p.x + Math.cos(o) * d, q.p.z + Math.sin(o) * d),
+            z: q.p.z + Math.sin(o) * d
+          },
+          1
+        );
+        if (Number.isNaN(B.p.y) || acomodar(m, B)) {
+          k--;
+          continue;
+        }
+
+        b.bola = B;
+      }
+
+      const id: IdPoder = k % 2 ? 'negro' : 'bumper';
+      const q = apuntarLugar(p, a, id, { ...b.bola.p });
+      if (q.mal) {
+        k--;
+        continue;
+      }
+
+      n++;
+      a.poderes = [id];
+      if (!usarPoder(p, a, 0, { p: q.p })) {
+        mal.push(`${C.id} ${h + 1} no se pudo`);
+        continue;
+      }
+
+      correr(p, 0.1);
+      if (l.some(x => x.a === 'empuje' && x.por === 'bumper')) {
+        corridas++;
+      }
+
+      if (l.some(x => x.a === 'rompe')) {
+        rotos++;
+      }
+
+      correr(p, 25);
+      for (let i = 0; i < 25 && p.jug.some(j => j.fase === 'rueda' || j.fase === 'cae'); i++) {
+        correr(p, 1);
+      } // un aspa la puede estar corriendo justo ahora
+
+      for (const j of p.jug) {
+        const P = j.bola.p;
+        if (j.fase !== 'apunta' && j.fase !== 'listo') {
+          mal.push(`${C.id} ${h + 1} sigue ${j.fase}`);
+        } else if (j.golpes > 0 && !j.embocada) {
+          mal.push(`${C.id} ${h + 1} sumó ${j.golpes}`);
+        } else if (
+          j.fase === 'apunta' &&
+          p.en.puestos.some(
+            q =>
+              Math.hypot(q.p.x - P.x, q.p.z - P.z) < M.R_BUMPER + j.bola.r - 0.05 &&
+              Math.abs(q.p.y - P.y + j.bola.r) < 0.3
+          )
+        ) {
+          mal.push(`${C.id} ${h + 1} quedó adentro`);
+        }
+      }
+    }
+  }
+}
+
+comprobar(
+  !mal.length,
+  `encima: ${n} bumpers sobre pelotas quietas, ${corridas} las corrieron y ${rotos} se rompieron por falta de lugar${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
+);

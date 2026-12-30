@@ -25,6 +25,9 @@ export function escribir(m: Mapa): string {
     1
   ).replace(/"(\{\\"i\\".*?\})"(,?)$/gm, (_, s: string, c: string) => JSON.parse(`"${s}"`) + c);
 }
+/** Lo que viene de afuera: puede traer cualquier cosa */
+type Crudo = Record<string, unknown>;
+const esPoder = (k: unknown): k is IdPoder => (IDS as unknown[]).includes(k);
 const esNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const num = (v: unknown, d: number, a = -400, b = 400) => (esNum(v) ? Math.max(a, Math.min(b, v)) : d);
 const txt = (v: unknown, n: number) =>
@@ -64,12 +67,12 @@ const LIM: Record<string, [number, number]> = {
   dv: [-LEJOS, LEJOS]
 };
 /** Una pieza que viene de afuera: se queda solo con lo que se entiende */
-function leerPieza(q: Record<string, unknown>, i: number): Pieza | null {
+function leerPieza(q: Crudo, i: number): Pieza | null {
   if (!q || typeof q !== 'object' || !(String(q.t) in DEF)) {
     return null;
   }
 
-  const p: Record<string, unknown> = {
+  const p: Crudo = {
     i,
     t: q.t,
     x: num(q.x, 0, -LEJOS, LEJOS),
@@ -109,130 +112,143 @@ function leerPieza(q: Record<string, unknown>, i: number): Pieza | null {
   }
 
   if (Array.isArray(q.po)) {
-    p.po = q.po.filter(k => (IDS as string[]).includes(k as string));
+    p.po = q.po.filter(esPoder);
   }
 
   return p as unknown as Pieza;
 }
 /** Lee un archivo .golfazo o un mapa guardado. Tira un Error con un texto para mostrar */
 export function leer(texto: string | object): Mapa {
-  let o: Record<string, unknown>;
-  try {
-    o = (typeof texto === 'string' ? JSON.parse(texto) : texto) as Record<string, unknown>;
-  } catch {
-    throw new Error('Ese archivo no es un mapa de Golfazo o está dañado.');
-  }
-
-  if (!o || typeof o !== 'object' || !esNum(o.golfazo) || !o.mapa || typeof o.mapa !== 'object') {
-    throw new Error('Ese archivo no es un mapa de Golfazo.');
-  }
-
-  if (o.golfazo > VERSION) {
-    throw new Error(
-      'Este mapa se hizo con una versión más nueva del juego. Recargá la página y probá de nuevo.'
-    );
-  }
-
-  const m = o.mapa as Record<string, unknown>;
-  const a = (m.amb ?? {}) as Record<string, unknown>;
-  const c = (a.col ?? {}) as Record<string, unknown>;
-  const B = ambienteNuevo(typeof a.tema === 'string' && a.tema in TEMAS ? a.tema : 'plaza');
-  const amb: Ambiente = {
-    ...B,
-    col: Object.fromEntries(Object.keys(COLORES_MAPA).flatMap(k => (hex(c[k]) ? [[k, hex(c[k])]] : []))),
-    hora: ['dia', 'tarde', 'noche', 'nublado'].includes(a.hora as string) ? (a.hora as Hora) : 'dia',
-    luz: num(a.luz, 1, 0.2, 2.5),
-    torres: num(a.torres, 1, 0, 3),
-    gente: num(a.gente, 1, 0, 3),
-    bicho: a.bicho !== false,
-    musica: num(a.musica, B.musica, -1, 20) | 0,
-    sucesos: Array.isArray(a.sucesos)
-      ? a.sucesos.filter((k): k is string => typeof k === 'string').slice(0, 40)
-      : [],
-    cada: num(a.cada, 40, 5, 600)
-  };
-  if (typeof a.tinta === 'boolean') {
-    amb.tinta = a.tinta;
-  }
-
-  if (typeof a.estrellas === 'boolean') {
-    amb.estrellas = a.estrellas;
-  }
-
-  const hoyos = (Array.isArray(m.hoyos) ? m.hoyos : [])
-    .slice(0, 200)
-    .map((q: Record<string, unknown>): HoyoMapa => {
-      const vis = new Set<number>();
-      let sig = 1;
-      const l = (Array.isArray(q?.piezas) ? q.piezas : []).slice(0, 5000);
-      const piezas: Pieza[] = [];
-      for (const z of l) {
-        const w = z as Record<string, unknown>;
-        let i = esNum(w?.i) && w.i > 0 && !vis.has(w.i | 0) ? w.i | 0 : 0;
-        if (!i) {
-          while (vis.has(sig)) {
-            sig++;
-          }
-
-          i = sig;
-        }
-
-        const p = leerPieza(w, i);
-        if (p) {
-          vis.add(i);
-          piezas.push(p);
-        }
-      }
-
-      const h: HoyoMapa = { nombre: txt(q?.nombre, 32), par: num(q?.par, 0, 0, 99) | 0, piezas };
-      const k = (q?.col ?? {}) as Record<string, unknown>;
-      const col = Object.fromEntries(
-        ['piso', 'pared', 'obst'].flatMap(z => (hex(k[z]) ? [[z, hex(k[z])]] : []))
-      );
-      if (Object.keys(col).length) {
-        h.col = col;
-      }
-
-      if (q?.hielo === true) {
-        h.hielo = true;
-      }
-
-      if (q?.moco === true) {
-        h.moco = true;
-      }
-
-      if (esNum(q?.suelo)) {
-        h.suelo = num(q.suelo, 0, 0, 5) | 0;
-      }
-
-      if (Array.isArray(q?.poderes)) {
-        const w = q.poderes.filter((z): z is IdPoder => (IDS as string[]).includes(z as string));
-        if (w.length) {
-          h.poderes = w;
-        }
-      }
-
-      if (esNum(q?.reloj) && q.reloj) {
-        h.reloj = q.reloj < 0 ? -1 : num(q.reloj, 0, 5, 36000);
-      }
-
-      return h;
-    });
-  const foto =
-    typeof m.foto === 'string' &&
-    /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.foto) &&
-    m.foto.length < 6e5
-      ? m.foto
-      : undefined;
+  const m = abrir(texto);
+  const hoyos = (Array.isArray(m.hoyos) ? m.hoyos : []).slice(0, 200).map(leerHoyo);
+  const foto = leerFoto(m.foto);
   return {
     id: typeof m.id === 'string' && /^[a-z0-9-]{4,40}$/.test(m.id) ? m.id : nuevoId(),
     rev: num(m.rev, Date.now(), 0, 9e15),
     nombre: txt(m.nombre, 28) || 'Mapa sin nombre',
     autor: txt(m.autor, 24),
     lema: txt(m.lema, 60),
-    amb,
+    amb: leerAmbiente((m.amb ?? {}) as Crudo),
     hoyos: hoyos.length ? hoyos : [hoyoNuevo('Hoyo 1')],
     creado: num(m.creado, Date.now(), 0, 9e15),
     ...(foto ? { foto } : {})
   };
+}
+/** Lo de adentro del archivo, si es un mapa y de una versión que se entiende */
+function abrir(texto: string | object): Crudo {
+  let archivo: Crudo;
+  try {
+    archivo = (typeof texto === 'string' ? JSON.parse(texto) : texto) as Crudo;
+  } catch {
+    throw new Error('Ese archivo no es un mapa de Golfazo o está dañado.');
+  }
+
+  const { golfazo: version, mapa } = archivo && typeof archivo === 'object' ? archivo : {};
+  if (!esNum(version) || !mapa || typeof mapa !== 'object') {
+    throw new Error('Ese archivo no es un mapa de Golfazo.');
+  }
+
+  if (version > VERSION) {
+    throw new Error(
+      'Este mapa se hizo con una versión más nueva del juego. Recargá la página y probá de nuevo.'
+    );
+  }
+
+  return mapa as Crudo;
+}
+
+const HORAS: Hora[] = ['dia', 'tarde', 'noche', 'nublado'];
+function leerAmbiente(a: Crudo): Ambiente {
+  const base = ambienteNuevo(typeof a.tema === 'string' && a.tema in TEMAS ? a.tema : 'plaza');
+  return {
+    ...base,
+    col: leerColores(a.col, Object.keys(COLORES_MAPA)),
+    hora: HORAS.find(h => h === a.hora) ?? 'dia',
+    luz: num(a.luz, 1, 0.2, 2.5),
+    torres: num(a.torres, 1, 0, 3),
+    gente: num(a.gente, 1, 0, 3),
+    bicho: a.bicho !== false,
+    musica: num(a.musica, base.musica, -1, 20) | 0,
+    sucesos: Array.isArray(a.sucesos)
+      ? a.sucesos.filter((k): k is string => typeof k === 'string').slice(0, 40)
+      : [],
+    cada: num(a.cada, 40, 5, 600),
+    ...(typeof a.tinta === 'boolean' ? { tinta: a.tinta } : {}),
+    ...(typeof a.estrellas === 'boolean' ? { estrellas: a.estrellas } : {})
+  };
+}
+/** De todos los colores que se esperan, los que están bien escritos */
+const leerColores = (colores: unknown, claves: string[]): Record<string, string> =>
+  Object.fromEntries(
+    claves.flatMap(k => {
+      const color = hex(((colores ?? {}) as Crudo)[k]);
+      return color ? [[k, color]] : [];
+    })
+  );
+const leerFoto = (foto: unknown) =>
+  typeof foto === 'string' &&
+  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(foto) &&
+  foto.length < 6e5
+    ? foto
+    : undefined;
+
+function leerHoyo(crudo: unknown): HoyoMapa {
+  const q = (crudo ?? {}) as Crudo;
+  const h: HoyoMapa = {
+    nombre: txt(q.nombre, 32),
+    par: num(q.par, 0, 0, 99) | 0,
+    piezas: leerPiezas(q.piezas)
+  };
+  const col = leerColores(q.col, ['piso', 'pared', 'obst']);
+  if (Object.keys(col).length) {
+    h.col = col;
+  }
+
+  if (q.hielo === true) {
+    h.hielo = true;
+  }
+
+  if (q.moco === true) {
+    h.moco = true;
+  }
+
+  if (esNum(q.suelo)) {
+    h.suelo = num(q.suelo, 0, 0, 5) | 0;
+  }
+
+  const poderes = Array.isArray(q.poderes) ? q.poderes.filter(esPoder) : [];
+  if (poderes.length) {
+    h.poderes = poderes;
+  }
+
+  if (esNum(q.reloj) && q.reloj) {
+    h.reloj = q.reloj < 0 ? -1 : num(q.reloj, 0, 5, 36000);
+  }
+
+  return h;
+}
+/** Cada pieza conserva su número. Si le falta o está repetido, recibe el primero libre */
+function leerPiezas(crudas: unknown): Pieza[] {
+  const usados = new Set<number>();
+  let libre = 1;
+  const piezas: Pieza[] = [];
+  for (const cruda of (Array.isArray(crudas) ? crudas : []).slice(0, 5000) as Crudo[]) {
+    const propio = esNum(cruda?.i) && cruda.i > 0 ? cruda.i | 0 : 0;
+    let numero = propio;
+    if (!propio || usados.has(propio)) {
+      while (usados.has(libre)) {
+        libre++;
+      }
+
+      numero = libre;
+    }
+
+    const pieza = leerPieza(cruda, numero);
+    if (pieza) {
+      usados.add(numero);
+      piezas.push(pieza);
+    }
+  }
+
+  return piezas;
 }

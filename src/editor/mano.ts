@@ -7,7 +7,7 @@ import { dibujo } from './paleta';
 /* ------------------------------------------------------------------
    La mano del creador: un guante que se abre, señala, agarra y suelta.
    Es el puntero del mouse y también la que muestra cómo se arma un mapa
-   la primera vez. Los cuadros los dibuja pruebas/mano.cjs.
+   la primera vez. Los cuadros los dibuja npm run dibujar:mano.
    ------------------------------------------------------------------ */
 const { grande: G, chico: C, cuadros, puntero, yema, palma, agarre } = datos;
 /** en píxeles: la del mouse y la de la demostración */ const LADO = 44;

@@ -17,7 +17,7 @@ import { compilar } from '../src/mundo/compilar';
 import { distNav } from '../src/mundo/navegar';
 import { suelo } from '../src/mundo/suelo';
 import type { Mundo } from '../src/mundo/tipos';
-import './azar';
+import './comun/azar';
 
 const orden = (o: unknown): unknown => {
   if (Array.isArray(o)) {
@@ -355,7 +355,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
       m.push(`${que} queda tapando`);
     }
 
-    if (y !== y && p.t !== 'hoyo') {
+    if (Number.isNaN(y) && p.t !== 'hoyo') {
       m.push(`${que} quedó en el aire`);
     }
   };
@@ -506,7 +506,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
   const sobran = ORDEN.filter(k => !FICHAS.some(f => f.id === k));
   dice(
     !faltan.length && !sobran.length,
-    `${FICHAS.length} piezas del creador con su dibujo${faltan.length + sobran.length ? ` (faltan ${faltan.join(', ') || 'ninguna'}; sobran ${sobran.join(', ') || 'ninguna'}): correr pruebas/fichas.cjs` : ''}`
+    `${FICHAS.length} piezas del creador con su dibujo${faltan.length + sobran.length ? ` (faltan ${faltan.join(', ') || 'ninguna'}; sobran ${sobran.join(', ') || 'ninguna'}): correr npm run dibujar:fichas` : ''}`
   );
 }
 process.exitCode = mal ? 1 : 0;
