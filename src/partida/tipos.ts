@@ -1,10 +1,11 @@
 /* Qué datos tiene una partida, un jugador y cada aviso */
 
 import type { Plan } from '../bots/planear';
+import type { V3 } from '../comun/tipos';
 import type { IdPoder } from '../configuracion/poderes';
 import type { Entorno } from '../fisica/entorno';
+import type { Bola, Evento, Mods } from '../fisica/tipos';
 import type { Mapa } from '../mapas/tipos';
-import type { Bola, Evento, Mods, V3 } from '../tipos';
 
 export type Tipo = 'humano' | 'bot' | 'remoto';
 export interface Ficha {

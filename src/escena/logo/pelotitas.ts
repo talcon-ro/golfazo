@@ -1,8 +1,8 @@
 /* Las pelotas que pasan por arriba del nombre: siguen un recorrido hecho de saltos */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
+import { COLORES } from '../../configuracion/colores/jugadores';
 import { normalesGolf } from '../pelotas/hoyuelos';
-import { COLORES } from '../temas';
 import { RADIO_PELOTA } from './medidas';
 
 const { sin, cos, min, max, hypot, random, PI } = Math;

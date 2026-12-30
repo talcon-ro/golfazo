@@ -1,6 +1,6 @@
 /* Da vuelta un hoyo, como en un espejo */
 
-import type { Adorno, DatosHoyo } from '../tipos';
+import type { Adorno, DatosHoyo } from '../canchas/tipos';
 
 /** Versión espejada de un hoyo */
 export function espejar(d: DatosHoyo): DatosHoyo {

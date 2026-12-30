@@ -1,6 +1,6 @@
 /* Pasos: bordes pintados que llevan a otra isla */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from '../canchas/tipos';
 import { alturaLista } from './suelo';
 import type { Paso } from './tipos';
 

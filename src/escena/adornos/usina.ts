@@ -2,7 +2,19 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { aLosLados, cilindro, enRonda, trasladar } from '../comun/piezas';
-import { alternar, aro, BLANCO, bloque, enFila, esfera, METAL, NEGRO, pieza, redondeada, ventana } from './piezas';
+import {
+  alternar,
+  aro,
+  BLANCO,
+  bloque,
+  enFila,
+  esfera,
+  METAL,
+  NEGRO,
+  pieza,
+  redondeada,
+  ventana
+} from './piezas';
 import type { Adorno } from './tipos';
 
 export const USINA: Record<string, Adorno> = {

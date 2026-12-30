@@ -4,7 +4,16 @@ import { hayModal } from '../interfaz/ventanas';
 import { encima } from '../mapas/altura';
 import { mover } from '../mapas/mover';
 import { esCamino } from '../mapas/piezas';
-import { agruparElegidas, copiarElegidas, duplicarElegidas, girarElegidas, hacerAccion, pegarCopiadas, quitarPiezas, subirElegidas } from './acciones';
+import {
+  agruparElegidas,
+  copiarElegidas,
+  duplicarElegidas,
+  girarElegidas,
+  hacerAccion,
+  pegarCopiadas,
+  quitarPiezas,
+  subirElegidas
+} from './acciones';
 import { quitarVertice } from './asas';
 import { acercarVista, cambiarVista, encuadrar } from './camara';
 import type { Editor } from './editor';

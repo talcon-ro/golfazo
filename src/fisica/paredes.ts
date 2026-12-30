@@ -1,12 +1,13 @@
 /* Choques contra pisos y paredes */
 
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import { enCaja } from '../mundo/geometria';
 import { Mat } from '../mundo/malla';
 import { suelo } from '../mundo/suelo';
-import type { Bola, V3 } from '../tipos';
 import { roce, rodar } from './bola';
+import type { Bola } from './tipos';
 import { girar, parar, type Tramo } from './tramo';
 import { cerca, cercanoTri } from './triangulo';
 

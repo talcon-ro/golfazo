@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import type { Hora, Momento } from '../../tipos';
+import type { Hora, Momento } from '../../canchas/tipos';
+import type { Tema } from '../../configuracion/colores/tema';
 import { sinACES } from '../comun/colores';
 import { EXPOSICION } from '../imagen/imagen';
 import { SENAL_AERO, SENAL_DIBUJO } from '../materiales/niebla';
 import { CIELO } from '../materiales/uniformes';
-import type { Tema } from '../temas';
 import { Boveda, NUBES_DE } from './boveda';
 import { AMANECE, CLIMAS, MOMENTOS, TARDE_DIBUJITO, type Aspecto } from './horas';
 import { reflejosDe } from './reflejos';

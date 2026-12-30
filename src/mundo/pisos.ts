@@ -1,6 +1,7 @@
 /* Une los pisos de un hoyo y los corta en triángulos */
 
-import type { DatosHoyo, V3 } from '../tipos';
+import type { DatosHoyo } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
 import { area2, triangular } from './geometria';
 
 /** Los pisos de un hoyo, ya unidos y cortados en triángulos */

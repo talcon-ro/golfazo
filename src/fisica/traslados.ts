@@ -3,9 +3,9 @@
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import { cruzar, giroPaso } from '../mundo/pasos';
-import type { Bola } from '../tipos';
 import { rodar } from './bola';
 import { posTornado, type Entorno } from './entorno';
+import type { Bola } from './tipos';
 import { girar, type Aviso, type Tramo } from './tramo';
 
 /** Los tornados arrastran en espiral y en el centro la revolean */

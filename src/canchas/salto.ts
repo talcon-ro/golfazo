@@ -1,6 +1,6 @@
 /* Salto Grande: saltadores, rampas y huecos */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const salto: DatosHoyo[] = [

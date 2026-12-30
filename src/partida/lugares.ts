@@ -1,5 +1,6 @@
 /* Dónde se puede poner un bumper, un tornado o un Teleport */
 
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
 import type { IdPoder } from '../configuracion/poderes';
 import { RANGO_TELE } from '../configuracion/reglas';
@@ -7,7 +8,6 @@ import { bumperTapa, entradas, ocupado, pisaTornado, type Entradas } from '../fi
 import { distNav, navegar } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { V3 } from '../tipos';
 import type { Partida } from './partida';
 import type { Jugador } from './tipos';
 

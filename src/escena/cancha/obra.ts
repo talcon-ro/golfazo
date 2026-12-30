@@ -1,11 +1,11 @@
 /* La cancha a medio armar: cada archivo de esta carpeta le agrega su parte */
 import * as THREE from 'three';
 import { azar } from '../../comun/azar';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
+import type { Tema } from '../../configuracion/colores/tema';
 import { NIVEL_MAR } from '../bahia/mar';
 import type { Pieza } from '../comun/piezas';
 import type { Sitio } from '../personajes/tipos';
-import type { Tema } from '../temas';
 import type { Puesto } from './adornos';
 import { Malla } from './malla';
 import type { Lugar } from './repartir';

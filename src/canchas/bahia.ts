@@ -1,6 +1,6 @@
 /* Bahía Burbuja: redonda y de vidrio, como el futuro de 2006 */
 
-import type { DatosHoyo, Piso } from '../tipos';
+import type { DatosHoyo, Piso } from './tipos';
 import { ASPECTO, hoyo as H, type Trazo } from './trazo';
 
 /* Bahía Burbuja: el futuro como se lo imaginaba en 2006. Vidrio, agua, cielo celeste y pasto que brilla. Un mundo por hoyo:

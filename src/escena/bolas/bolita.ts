@@ -1,10 +1,10 @@
 /* La pelota en 3D, con lo que le agregan los poderes: miel, imán y el aura de Unlovaball */
 import * as THREE from 'three';
+import { COLORES } from '../../configuracion/colores/jugadores';
 import { brillo } from '../comun/colores';
 import { UNIFORMES } from '../materiales/uniformes';
 import { normalesGolf } from '../pelotas/hoyuelos';
 import { matDeporte } from '../pelotas/material';
-import { COLORES } from '../temas';
 
 export interface Bolita {
   raiz: THREE.Group;

@@ -1,6 +1,7 @@
 /* Pasa el mapa a la escena 3D, y a qué altura se ve cada pieza */
 
 import * as THREE from 'three';
+import type { DatosCancha } from '../canchas/tipos';
 import { Campo } from '../escena/cancha/campo';
 import { entornoDe } from '../fisica/entorno';
 import { ponerTema } from '../interfaz/tema';
@@ -13,7 +14,6 @@ import type { Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
 import { triangular } from '../mundo/geometria';
 import { suelo } from '../mundo/suelo';
-import type { DatosCancha } from '../tipos';
 import { limitesDelHoyo } from './camara';
 import type { Editor } from './editor';
 import { E } from './iconos';

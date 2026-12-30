@@ -1,6 +1,6 @@
 import { entre, uno } from '../comun/azar';
 import { clamp } from '../comun/numeros';
-import type { V3 } from '../tipos';
+import type { V3 } from '../comun/tipos';
 import type { Mandos } from './tipos';
 
 type Tipo = 'orbita' | 'baja' | 'alta' | 'lejos' | 'sigue';

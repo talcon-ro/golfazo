@@ -1,9 +1,9 @@
 /* Al revés: de los datos de un hoyo a un mapa que se puede editar */
 
+import type { DatosHoyo } from '../canchas/tipos';
 import type { IdPoder } from '../configuracion/poderes';
 import { compilar } from '../mundo/compilar';
 import { distSeg } from '../mundo/geometria';
-import type { DatosHoyo } from '../tipos';
 import { aHoyo, G, r3 } from './piezas';
 import type { HoyoMapa, Pieza, Tipo } from './tipos';
 

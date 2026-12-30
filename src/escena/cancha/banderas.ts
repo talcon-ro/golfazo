@@ -2,12 +2,12 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TAU } from '../../comun/numeros';
+import type { V3 } from '../../comun/tipos';
+import type { Tema } from '../../configuracion/colores/tema';
 import type { Copa } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 import { banderas as numerosDeVidrio } from '../bahia/numeros';
 import { matColor } from '../comun/colores';
 import { fundir } from '../comun/piezas';
-import type { Tema } from '../temas';
 import { copasDe } from './piso';
 import type { Lugar } from './repartir';
 

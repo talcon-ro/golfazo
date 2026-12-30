@@ -1,6 +1,6 @@
 /* Jardín Enredado: un laberinto de paredes */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 /* ------------------------------------------------------------------

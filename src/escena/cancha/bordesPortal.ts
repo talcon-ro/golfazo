@@ -1,12 +1,12 @@
 /* Bordes portal: una franja con flechas que salen, una cortina de luz baja y un poste en cada punta, todo del color del par */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { COLOR_PORTAL } from '../../configuracion/colores/canchas';
 import { suelo } from '../../mundo/suelo';
 import type { Mundo, Paso } from '../../mundo/tipos';
 import { matColor } from '../comun/colores';
 import { fundir } from '../comun/piezas';
 import { UNIFORMES } from '../materiales/uniformes';
-import { COLOR_PORTAL } from '../temas';
 import type { Lugar } from './repartir';
 import { deTodos, Serie, type Repetido } from './repetidos';
 

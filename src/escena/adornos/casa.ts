@@ -2,7 +2,21 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { aLosLados, caja, cilindro, cono, enRonda, type Trio } from '../comun/piezas';
-import { alternar, aro, BLANCO, bloque, enFila, esfera, MADERA, METAL, NEGRO, pieza, rosca, techo, ventana } from './piezas';
+import {
+  alternar,
+  aro,
+  BLANCO,
+  bloque,
+  enFila,
+  esfera,
+  MADERA,
+  METAL,
+  NEGRO,
+  pieza,
+  rosca,
+  techo,
+  ventana
+} from './piezas';
 import type { Adorno } from './tipos';
 
 export const CASA: Record<string, Adorno> = {

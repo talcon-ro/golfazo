@@ -1,7 +1,7 @@
 /* Cascada de la Suerte: cinco copas al fondo, cada una con su puntaje */
 
-import type { DatosHoyo } from '../tipos';
 import { linea, type M4 } from './jardin';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H, type Trazo } from './trazo';
 
 type Caja = [number, number, number, number, number, number];

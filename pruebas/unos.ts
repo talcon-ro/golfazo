@@ -5,12 +5,12 @@
 import { enUno, leer } from '../herramientas/unos';
 import { normal } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
+import type { DatosHoyo } from '../src/canchas/tipos';
 import { nuevaBola } from '../src/fisica/bola';
 import { nuevoEntorno } from '../src/fisica/entorno';
 import { simular } from '../src/fisica/simular';
 import { compilar } from '../src/mundo/compilar';
 import { espejar } from '../src/mundo/espejar';
-import type { DatosHoyo } from '../src/tipos';
 import './azar';
 
 const solo = process.argv[2];

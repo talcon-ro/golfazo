@@ -1,10 +1,10 @@
 /* Dibuja las fichas de la paleta del creador, todas en una sola imagen (la arma fichas.cjs): solo se usa en desarrollo */
 
 import * as THREE from 'three';
+import { TEMAS } from '../src/configuracion/colores/canchas';
 import { COLS, FICHAS, LADO } from '../src/editor/paleta';
 import { ADORNOS, geoAdorno } from '../src/escena/adornos/adornos';
 import { Escena } from '../src/escena/escena';
-import { TEMAS } from '../src/escena/temas';
 import { entornoDe } from '../src/fisica/entorno';
 import { aDatos } from '../src/mapas/aDatos';
 import { bordes, caras } from '../src/mapas/caras';

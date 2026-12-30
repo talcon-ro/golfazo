@@ -1,7 +1,7 @@
 /* Qué guarda un mapa del creador */
 
+import type { Hora } from '../canchas/tipos';
 import type { IdPoder } from '../configuracion/poderes';
-import type { Hora } from '../tipos';
 import type { ClaveColor } from './piezas';
 
 /* Mapas hechos con el creador. Un mapa es una lista de hoyos y cada hoyo una lista de piezas sueltas: el fácil y el experto

@@ -5,7 +5,6 @@ import { M } from '../configuracion/medidas';
 import { celdasDe } from '../mundo/malla';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { Bola, Resultado } from '../tipos';
 import { detener, rodar } from './bola';
 import type { Entorno } from './entorno';
 import { empuje, fuerzas } from './fuerzas';
@@ -14,6 +13,7 @@ import { acomodar, enRampa } from './lugares';
 import { chocarAspas, chocarBloques, chocarBumpers } from './obstaculos';
 import { chocarTriangulos, sacarDeLaPared } from './paredes';
 import { acelerar, frenarConElPiso, frio } from './suelo';
+import type { Bola, Resultado } from './tipos';
 import { nada, type Aviso, type Tramo } from './tramo';
 import { arrastranTornados, cruzarBorde, cruzarPortal, saltar } from './traslados';
 

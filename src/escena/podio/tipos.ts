@@ -1,5 +1,5 @@
 /* Lo que recibe y lo que avisa el podio */
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 
 /** Un jugador en la ceremonia */
 export interface Puesto3D {

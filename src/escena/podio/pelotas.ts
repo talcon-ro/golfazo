@@ -1,10 +1,10 @@
 /* Las pelotas con cara de la ceremonia: salen disparadas del hoyo gigante, caen en su lugar, rebotan, miran, pestañean y mueven las manos */
 import * as THREE from 'three';
 import { clamp, mezcla, TAU } from '../../comun/numeros';
+import { COLORES } from '../../configuracion/colores/jugadores';
 import { matColor } from '../comun/colores';
 import { normalesGolf } from '../pelotas/hoyuelos';
 import { matDeporte } from '../pelotas/material';
-import { COLORES } from '../temas';
 import { VUELO } from './orden';
 import { conRebote, HOYO, suave, type Taller } from './piezas';
 import { cabezaDe, gParpados, gPupilas, rostro } from './rostro';

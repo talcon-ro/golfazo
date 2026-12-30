@@ -1,6 +1,6 @@
 /* Dónde va cada hoyo en la cancha armada: como torres vecinas, en filas que van y vuelven */
+import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 import { ADORNOS } from '../adornos/adornos';
 
 export interface Lugar {

@@ -1,11 +1,11 @@
 /* Copas que suman golpes: un aro de color y, adelante, su cartel pintado en el piso. Todo en una sola malla; la textura tiene un cuadro por puntaje */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
+import type { V3 } from '../../comun/tipos';
 import { M } from '../../configuracion/medidas';
 import { enCaja } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import type { Copa, Mundo } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 import { copasDe } from './piso';
 import type { Lugar } from './repartir';
 

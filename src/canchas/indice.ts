@@ -1,6 +1,5 @@
 /* La lista de canchas, en el orden del menú. Cada una tiene su archivo en esta carpeta, y sus hoyos van del más fácil al más difícil */
 
-import type { DatosCancha } from '../tipos';
 import { bahia } from './bahia';
 import { cascada } from './cascada';
 import { islas } from './islas';
@@ -12,6 +11,7 @@ import { puertas } from './puertas';
 import { rebote } from './rebote';
 import { rosquilla } from './rosquilla';
 import { salto } from './salto';
+import type { DatosCancha } from './tipos';
 import { ventolera } from './ventolera';
 
 /** ¿Se muestran también las que están a medio hacer? */

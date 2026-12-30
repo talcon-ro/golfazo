@@ -1,8 +1,8 @@
 /* Guardar un mapa en un archivo y leerlo, revisando que esté sano */
 
+import type { Hora } from '../canchas/tipos';
+import { TEMAS } from '../configuracion/colores/canchas';
 import { IDS, type IdPoder } from '../configuracion/poderes';
-import { TEMAS } from '../escena/temas';
-import type { Hora } from '../tipos';
 import { ambienteNuevo, hoyoNuevo, nuevoId } from './nuevo';
 import { COLORES_MAPA, DEF } from './piezas';
 import { VERSION, type Ambiente, type HoyoMapa, type Mapa, type Pieza } from './tipos';

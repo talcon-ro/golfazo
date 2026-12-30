@@ -1,5 +1,5 @@
+import type { DatosCancha } from '../canchas/tipos';
 import { temaDe } from '../mapas/cancha';
-import type { DatosCancha } from '../tipos';
 import { el, txt } from './dom';
 import { ICONO } from './iconos';
 

@@ -1,10 +1,10 @@
 /* Lluvia de pelotas de golf que rebotan en los hoyos */
 import * as THREE from 'three';
 import { entre, uno } from '../../comun/azar';
+import { COLORES } from '../../configuracion/colores/jugadores';
 import { suelo } from '../../mundo/suelo';
 import { soltar } from '../comun/soltar';
 import { normalesGolf } from '../pelotas/hoyuelos';
-import { COLORES } from '../temas';
 import type { Sorpresas } from './sorpresas';
 import type { Sorpresa } from './tipos';
 

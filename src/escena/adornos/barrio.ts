@@ -2,7 +2,24 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { aLosLados, caja, cilindro, cono } from '../comun/piezas';
-import { alternar, aro, AUTOS, BLANCO, bloque, enFila, esfera, MADERA, METAL, NEGRO, pieza, puerta, redondeada, techo, ventana, VIDRIO } from './piezas';
+import {
+  alternar,
+  aro,
+  AUTOS,
+  BLANCO,
+  bloque,
+  enFila,
+  esfera,
+  MADERA,
+  METAL,
+  NEGRO,
+  pieza,
+  puerta,
+  redondeada,
+  techo,
+  ventana,
+  VIDRIO
+} from './piezas';
 import type { Adorno } from './tipos';
 
 const CASAS: [string, string, string][] = [

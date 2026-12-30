@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TAU } from '../../../comun/numeros';
-import type { V3 } from '../../../tipos';
+import type { V3 } from '../../../comun/tipos';
 
 const { sin, cos, atan2, hypot, PI } = Math;
 /** Hasta tres miras a la vez */

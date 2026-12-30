@@ -1,8 +1,9 @@
 /* Lo que comparten las partes de un paso, y las cuentas que se repiten */
 
+import type { V3 } from '../comun/tipos';
 import type { Mundo } from '../mundo/tipos';
-import type { Bola, Evento, V3 } from '../tipos';
 import type { Entorno } from './entorno';
+import type { Bola, Evento } from './tipos';
 
 export type Aviso = (e: Evento) => void;
 export const nada: Aviso = () => {};

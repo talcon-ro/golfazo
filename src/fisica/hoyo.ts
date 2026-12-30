@@ -1,10 +1,11 @@
 /* El hoyo: cuándo entra, cómo la escupe el borde y qué hace adentro */
 
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import type { Mundo } from '../mundo/tipos';
-import type { Bola, V3 } from '../tipos';
 import { rodar } from './bola';
+import type { Bola } from './tipos';
 import { parar, type Tramo } from './tramo';
 
 /** Sin piso debajo cae; el borde del hoyo la frena, la desvía o la escupe. Devuelve si ya está adentro */

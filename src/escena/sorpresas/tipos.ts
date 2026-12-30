@@ -1,5 +1,5 @@
 /* Las sorpresas que pasan en el cielo, y lo que comparten todas. Cada una vive unos segundos, se arma y se desarma sola, y algunas se pueden tocar */
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 
 export type IdFenomeno =
   | 'globos'

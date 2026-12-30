@@ -1,0 +1,106 @@
+import type { DatosCancha } from '../../canchas/tipos';
+import type { V3 } from '../../comun/tipos';
+import { temaMenu } from '../../configuracion/colores/menu';
+import { DEPORTES } from '../../escena/pelotas/deportes';
+import { anuncio, aviso } from '../../interfaz/avisos';
+import { ponerTema } from '../../interfaz/tema';
+import { claveDe, semillaDe, temaDe } from '../../mapas/cancha';
+import { mundosDe } from '../../mapas/mundos';
+import { temaMusical } from '../../sonido/musica/musica';
+import { sonidosDeBahia } from '../../sonido/sonar';
+import { centroDeLaCancha } from '../camara';
+import { terminarColocar } from '../colocar/colocar';
+import { esDeAca, hoyoNuevo, juego } from '../estado';
+import { olvidarPelotas } from '../pelotas';
+import { empezarSorpresasDelMapa } from '../sorpresasDelMapa';
+import { pelotaDeporteDe } from '../sorteos';
+
+/** Empieza un hoyo: arma la cancha, si no era la misma, y acomoda la cámara */
+export function ponerHoyo() {
+  const { partida, demo, hud, alrededor } = juego;
+  const torneo = partida.cfg.modo === 'torneo';
+  const elegida = partida.cfg.canchas[partida.iC];
+  const cancha = canchaParaVer();
+  const tema = temaDe(cancha);
+  ponerTema(tema, !demo);
+  const corrido = cargarEscena(cancha);
+  empezarSorpresasDelMapa(cancha.clima);
+  if (!demo) {
+    alrededor.empezarHoyo(elegida.hora ?? 0, torneo ? 0 : partida.iH, cancha.clima);
+  }
+
+  temaMusical(cancha.clima?.musica ?? elegida.i);
+  sonidosDeBahia(!demo && !!tema.aero);
+
+  olvidarPelotas();
+  hud.soltar();
+  terminarColocar();
+  juego.hoyo = hoyoNuevo();
+  if (demo) {
+    mostrarDeFondo(corrido);
+  } else {
+    presentar(corrido);
+  }
+}
+/** En el menú, la misma cancha con colores más tranquilos */
+function canchaParaVer(): DatosCancha {
+  const { cancha } = juego.partida;
+  return juego.demo ? { ...cancha, tema: temaMenu(cancha.id, temaDe(cancha)) } : cancha;
+}
+/** Devuelve cuánto se corrió el mundo si la cancha ya estaba armada */
+function cargarEscena(cancha: DatosCancha): V3 | undefined {
+  const { partida, demo, escena } = juego;
+  const elegida = partida.cfg.canchas[partida.iC];
+  const numero = partida.cfg.modo === 'torneo' ? partida.iT + 1 : undefined;
+  const corrido = escena.cargar({
+    mundos: mundosDe(elegida),
+    hoyo: partida.iH,
+    cancha,
+    clave: `${claveDe(elegida)}/${elegida.espejo}/${demo}/${numero ?? ''}`,
+    semilla: semillaDe(elegida),
+    numero
+  });
+  // en el menú de una pantalla ancha, los botones tapan la izquierda: la cancha se corre a la derecha
+  escena.cam.correr(demo && innerWidth > 820 ? 0.2 : 0);
+  return corrido;
+}
+
+function mostrarDeFondo(corrido: V3 | undefined) {
+  const { partida, escena, menu } = juego;
+  partida.empezar();
+  if (corrido) {
+    escena.cam.mudar(partida.m, corrido);
+    menu.mudar(corrido);
+  } else {
+    escena.cam.nuevoHoyo(partida.m, centroDeLaCancha(), false);
+    menu.nueva();
+  }
+}
+
+/** La cámara recorre el hoyo mientras se anuncia cuál es */
+function presentar(corrido: V3 | undefined) {
+  const { partida, escena } = juego;
+  const { m: mundo, datos, cancha, iT, hoyos, cfg } = partida;
+  escena.cam.nuevoHoyo(mundo, mundo.salida, true, corrido);
+  const nombre = cfg.modo === 'torneo' ? `${cancha.nombre} · ` : '';
+  anuncio(datos.nombre, `Hoyo ${iT + 1} de ${hoyos.length} · ${nombre}Par ${mundo.par}`);
+  avisarPelotasDeDeporte();
+}
+function avisarPelotasDeDeporte() {
+  const personas = juego.partida.jug.filter(esDeAca);
+  const conOtra = personas.flatMap(j => {
+    const cual = pelotaDeporteDe(j.i);
+    return cual === undefined ? [] : [{ j, deporte: DEPORTES[cual].nombre }];
+  });
+  if (!conOtra.length) {
+    return;
+  }
+
+  if (personas.length === 1) {
+    aviso(`En este hoyo te tocó una pelota de ${conOtra[0].deporte}`);
+    return;
+  }
+
+  const quienes = conOtra.map(({ j, deporte }) => `${j.nombre} juega con una de ${deporte}`);
+  aviso(`En este hoyo, ${quienes.join(' y ')}`);
+}

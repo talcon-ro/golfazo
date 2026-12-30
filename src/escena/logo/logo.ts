@@ -1,8 +1,8 @@
 /* El nombre del juego como una cancha más: cada letra es una torre con piso de baldositas y pared del color de la cancha que se ve atrás. La última O es un hoyo de verdad, con su bandera, y cada tanto pasa una pelota saltando de letra en letra. Se dibuja encima de la escena con su propia cámara, en el lugar que le marca el <h1> de la portada */
 import * as THREE from 'three';
 import { clamp } from '../../comun/numeros';
+import type { Tema } from '../../configuracion/colores/tema';
 import { Chispas } from '../efectos/chispas';
-import type { Tema } from '../temas';
 import { Bandera } from './bandera';
 import { HONDO_HOYO, ponerHoyo } from './hoyo';
 import { armarJugada, SORTEO, type Jugada } from './jugadas';

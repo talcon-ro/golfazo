@@ -1,9 +1,10 @@
 /* Partida en línea: lo que se manda, lo que llega y la foto para quien entra a mirar */
 
+import type { V3 } from '../comun/tipos';
 import type { IdPoder } from '../configuracion/poderes';
 import { T_BLOQUE, T_TRABA } from '../configuracion/reglas';
 import { copiaEntorno } from '../fisica/entorno';
-import type { Evento, V3 } from '../tipos';
+import type { Evento } from '../fisica/tipos';
 import { ajustarTamano, golpearPuesto, mudar, quedarSinTiempo } from './movimiento';
 import type { Partida } from './partida';
 import { aplicarPoder } from './poderes';

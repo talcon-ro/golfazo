@@ -1,36 +1,7 @@
-export interface Tema {
-  piso: string;
-  pared: string;
-  /** obstáculos macizos y bandera */
-  obst: string;
-  bandera: string;
-  /** mecanismos: trampolines, bumpers y bloques móviles */
-  mec: [string, string];
-  /** arriba y abajo del vacío: las torres se funden con el segundo */
-  cielo: [string, string];
-  /** bloques gigantes de fondo */
-  mono: [string, string, string];
-  /** cuerpo de la Serpentina, la criatura que vuela */
-  bicho: [string, string, string];
-  sol: string;
-  fuerzaSol: number;
-  ambiente: number;
-  reflejo: number;
-  /** cielo con estrellas, y cuánto se aclara la luz que viene de arriba */
-  estrellas?: boolean;
-  difuso?: number;
-  /** piso oscuro: las estelas brillan más */
-  oscuro?: boolean;
-  /** dibujito: luz plana y contorno de este color en todo lo que se ve */
-  tinta?: string;
-  /** mundo de vidrio, agua y cielo (Bahía Burbuja): cambia los materiales, el cielo, el mar y los mecanismos */
-  aero?: boolean;
-  /** colores, brillos y texturas a pleno: así es el fondo del menú. Jugando va todo más tranquilo, para no cansar la vista */
-  pleno?: boolean;
-  /** adornos que aparecen al azar sobre las torres del fondo */
-  fondo?: string[];
-  ui: { barra: string; barra2: string; acento: string; borde: string };
-}
+/* El aspecto de cada cancha mientras se juega. Para cambiarle los colores a una, es acá */
+
+import type { Tema } from './tema';
+
 /** Los colores para jugar. Pisos, paredes y cielos van apagados, que son lo que más se ve y lo que cansa; lo vivo queda para la pelota, las cajas y los mecanismos */
 export const TEMAS: Record<string, Tema> = {
   plaza: {
@@ -207,83 +178,5 @@ export const TEMAS: Record<string, Tema> = {
     ui: { barra: '#1583cf', barra2: '#0b5c9c', acento: '#8be32a', borde: '#8be32a' }
   }
 };
-/** El fondo del menú lleva los colores a pleno: ahí se mira un rato, no se juega */
-const PLENO: Record<string, Partial<Tema>> = {
-  plaza: {
-    piso: '#16c4de',
-    pared: '#a02fe8',
-    obst: '#ff5a4a',
-    cielo: ['#e6e8ef', '#d2d5de'],
-    mono: ['#ff6a55', '#d4d7e1', '#8f27d6']
-  },
-  rebote: {
-    piso: '#d9512c',
-    pared: '#ffb81c',
-    obst: '#1fa7a0',
-    cielo: ['#f7ebc6', '#f0d48c'],
-    mono: ['#1fb3a6', '#e2d6bb', '#ff8a2a']
-  },
-  salto: {
-    piso: '#0fc3cc',
-    pared: '#ff9fd0',
-    obst: '#6b4be0',
-    cielo: ['#e3e9ee', '#ccd7df'],
-    mono: ['#38cdb8', '#d7dce4', '#ff8cc6']
-  },
-  ventolera: {
-    piso: '#2fa84f',
-    pared: '#1a8df0',
-    obst: '#ff8a1f',
-    cielo: ['#05030c', '#2b1052'],
-    mono: ['#b4dc92', '#cfd1da', '#6a35d0']
-  },
-  neon: {
-    piso: '#17151f',
-    pared: '#5a3cc4',
-    obst: '#ff5530',
-    cielo: ['#14e0b0', '#02b48c'],
-    mono: ['#ff5a40', '#d2d4de', '#4a2fb0']
-  },
-  puertas: {
-    piso: '#f2c78a',
-    pared: '#0f9c94',
-    obst: '#ff6a3d',
-    cielo: ['#d9c8ff', '#a98cf0'],
-    mono: ['#ff7a45', '#e2d5ba', '#0d847d']
-  },
-  jardin: {
-    piso: '#b39cf0',
-    pared: '#25a862',
-    obst: '#ff8a4a',
-    cielo: ['#e6f3e6', '#c2e0cc'],
-    mono: ['#4fbf74', '#ddd6ee', '#ff8fb0']
-  },
-  cascada: {
-    piso: '#ffd23a',
-    pared: '#14b8b4',
-    obst: '#ff4f7a',
-    cielo: ['#8a6be8', '#5a35b8'],
-    mono: ['#9a78f0', '#1fb3ae', '#ffdf7a']
-  },
-  islas: {
-    piso: '#1f3f7a',
-    pared: '#f4ecff',
-    obst: '#ff7d50',
-    cielo: ['#ffc9a8', '#9a7ff0'],
-    mono: ['#6f8cf0', '#ffc2a6', '#b98af5']
-  }
-};
-export const temaMenu = (id: string, t: Tema): Tema => (PLENO[id] ? { ...t, ...PLENO[id], pleno: true } : t);
+/** Los pares de portales y de bordes de isla, en orden */
 export const COLOR_PORTAL = ['#ff3fa0', '#ffb300', '#35e06a', '#38a6ff'];
-export const COLORES: [string, string][] = [
-  ['Rojo', '#ff2e2a'],
-  ['Azul', '#2468ff'],
-  ['Amarillo', '#ffcc0a'],
-  ['Verde', '#14c23f'],
-  ['Violeta', '#a02fff'],
-  ['Naranja', '#ff7a0a'],
-  ['Rosa', '#ff62c4'],
-  ['Blanco', '#e6e8ef']
-];
-/** Colores vivos para la estela y las partículas de cada jugador */
-export const VIVO = ['#ff3a30', '#2f8cff', '#ffd21f', '#2bff5e', '#b14dff', '#ff8a1f', '#ff6fd0', '#e8f4ff'];

@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { entre, uno } from '../../comun/azar';
 import { TAU } from '../../comun/numeros';
+import { COLORES } from '../../configuracion/colores/jugadores';
 import { matColor } from '../comun/colores';
 import { bola, cilindro, fundir, type Pieza } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
-import { COLORES } from '../temas';
 import type { Sorpresas } from './sorpresas';
 import type { Sorpresa } from './tipos';
 

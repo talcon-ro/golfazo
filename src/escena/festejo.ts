@@ -1,8 +1,8 @@
 /* Papelitos, cohetes y polvo: al embocar y en el podio */
-import type { V3 } from '../tipos';
+import type { V3 } from '../comun/tipos';
+import type { Tema } from '../configuracion/colores/tema';
 import type { Chispas } from './efectos/chispas';
 import type { Salvas } from './podio/tipos';
-import type { Tema } from './temas';
 
 const VIVOS = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff'];
 

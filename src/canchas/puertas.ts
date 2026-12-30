@@ -1,6 +1,6 @@
 /* Mil Puertas: portales */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const puertas: DatosHoyo[] = [

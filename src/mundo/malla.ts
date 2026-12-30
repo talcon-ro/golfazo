@@ -1,7 +1,7 @@
 /* Los triángulos con los que choca la pelota */
 
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
-import type { V3 } from '../tipos';
 import type { Mundo } from './tipos';
 
 export const enum Mat {

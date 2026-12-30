@@ -17,7 +17,15 @@ import { temaMusical } from '../sonido/musica/musica';
 import { sonidosDeBahia } from '../sonido/sonar';
 import { armarHoyo, soltarFantasma } from './armar';
 import { encuadrar } from './camara';
-import { avisarCambio, copiaDelHoyo, despejarHoyos, guardarDespues, irAlCambio, marcarQueNoTapa, retratarMapa } from './cambios';
+import {
+  avisarCambio,
+  copiaDelHoyo,
+  despejarHoyos,
+  guardarDespues,
+  irAlCambio,
+  marcarQueNoTapa,
+  retratarMapa
+} from './cambios';
 import { elegirHerramienta } from './elegir';
 import { E } from './iconos';
 import { Demostracion, Puntero } from './mano';

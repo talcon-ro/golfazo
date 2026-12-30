@@ -1,6 +1,6 @@
 /* Los colores del cielo y de la luz a cada hora. Para cambiarle el aspecto a un momento del día, es acá */
 
-import type { Hora, Momento } from '../../tipos';
+import type { Hora, Momento } from '../../canchas/tipos';
 
 /** Los colores son absolutos; las tres fuerzas multiplican las de la cancha */
 export interface Aspecto {

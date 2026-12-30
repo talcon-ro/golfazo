@@ -1,7 +1,7 @@
 /* Saltadores, ventiladores, aspas, bloques que se mueven y portales, en su lugar */
 
+import type { DatosHoyo } from '../canchas/tipos';
 import { M } from '../configuracion/medidas';
-import type { DatosHoyo } from '../tipos';
 import type { EnPiso } from './compilar';
 import { alturaLista } from './suelo';
 import type { Aspa, Movil, Portal, Trampolin, Ventilador } from './tipos';

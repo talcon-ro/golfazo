@@ -1,8 +1,8 @@
 import * as THREE from 'three';
+import type { V3 } from '../../comun/tipos';
+import { VIVO } from '../../configuracion/colores/jugadores';
 import type { Efectos } from '../../partida/tipos';
-import type { V3 } from '../../tipos';
 import type { Escena } from '../escena';
-import { VIVO } from '../temas';
 import { nuevaBolita, soltarBolita, type Bolita } from './bolita';
 import { Corazoncitos } from './corazoncitos';
 import { soltarCorazon, soltarGas, soltarRapidez, soltarVuelo } from './particulas';

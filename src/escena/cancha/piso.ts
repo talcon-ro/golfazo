@@ -1,8 +1,8 @@
 /* El piso de cada hoyo, recortado alrededor de las copas, y la baldosa de salida */
+import type { V3 } from '../../comun/tipos';
 import { M } from '../../configuracion/medidas';
 import { distSeg } from '../../mundo/geometria';
 import type { Mundo } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 import { aclara, enCancha, type HoyoEnObra, type Obra } from './obra';
 
 /** Las copas que se dibujan. En el creador, un mapa a medio hacer puede no tener */

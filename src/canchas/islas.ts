@@ -1,8 +1,8 @@
 /* Islas Vaivén: bordes que llevan a otra isla */
 
-import type { DatosHoyo } from '../tipos';
 import { rombo } from './cascada';
 import { linea } from './jardin';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 /* Islas Vaivén: islas sueltas, sin puentes. Los bordes pintados van de a pares: la pelota que cruza uno sigue de largo por el otro, con la misma velocidad.

@@ -2,7 +2,22 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { acostar, caja, cilindro, trasladar, type Pieza } from '../comun/piezas';
-import { alternar, aro, BANOS, BLANCO, bloque, enFila, esfera, METAL, NEGRO, pieza, puerta, redondeada, rosca, VIDRIO } from './piezas';
+import {
+  alternar,
+  aro,
+  BANOS,
+  BLANCO,
+  bloque,
+  enFila,
+  esfera,
+  METAL,
+  NEGRO,
+  pieza,
+  puerta,
+  redondeada,
+  rosca,
+  VIDRIO
+} from './piezas';
 import type { Adorno } from './tipos';
 
 /** Contra la vidriera quedan más chatas */

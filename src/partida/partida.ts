@@ -1,6 +1,8 @@
 /* Una partida: turnos, golpes y pasos. No dibuja nada: avisa lo que pasa y otros lo muestran. Lo demás de las reglas está en los archivos de al lado */
 
 import type { Plan } from '../bots/planear';
+import type { DatosHoyo } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import { relojHoyo, SIN_RELOJ, T_COPA } from '../configuracion/reglas';
@@ -8,14 +10,22 @@ import { golpear, nuevaBola } from '../fisica/bola';
 import { entornoDe, nuevoEntorno, type Entorno } from '../fisica/entorno';
 import type { Entradas } from '../fisica/entradas';
 import { pasoCopa } from '../fisica/hoyo';
+import type { Mods } from '../fisica/tipos';
 import { canchaDe } from '../mapas/cancha';
 import { compilar } from '../mundo/compilar';
 import { espejar } from '../mundo/espejar';
 import { copaCerca } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { DatosHoyo, Mods, V3 } from '../tipos';
 import { pensarBot, usarPoderBot } from './bots';
-import { moverSiLaEmpujan, moverSiSoplaWind, olvidarPlan, quedarSinTiempo, rodarPelota, sacarDeAbajoDelBumper, volverDeLaCaida } from './movimiento';
+import {
+  moverSiLaEmpujan,
+  moverSiSoplaWind,
+  olvidarPlan,
+  quedarSinTiempo,
+  rodarPelota,
+  sacarDeAbajoDelBumper,
+  volverDeLaCaida
+} from './movimiento';
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
 /** Segundos para un hoyo: lo que diga el mapa o lo que toca por su par */

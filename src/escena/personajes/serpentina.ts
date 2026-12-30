@@ -1,6 +1,6 @@
 /* La Serpentina: tira de faroles de papel que vuela haciendo rulos, con bonete, aletas de abanico y un espantasuegras que se desenrolla */
 import * as THREE from 'three';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import { matColor } from '../comun/colores';
 import { soltar } from '../comun/soltar';
 import { gAleta, gBorla, gCabeza, gCara, gFarol, gLengua, gMono } from './modeloSerpentina';

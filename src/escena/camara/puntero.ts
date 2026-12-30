@@ -1,8 +1,8 @@
 /* De la pantalla al mundo 3D, y al revés */
 import * as THREE from 'three';
+import type { V3 } from '../../comun/tipos';
 import { M } from '../../configuracion/medidas';
 import type { Mundo } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 
 /** Un punto de la pantalla, de -1 a 1 */
 const enLente = (x: number, y: number) =>

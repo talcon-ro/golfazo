@@ -1,5 +1,5 @@
+import type { V3 } from '../comun/tipos';
 import { sonar } from '../sonido/sonar';
-import type { V3 } from '../tipos';
 import type { Secretos } from './secretos';
 import type { Mandos } from './tipos';
 

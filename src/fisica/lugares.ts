@@ -1,5 +1,6 @@
 /* Dónde puede quedarse quieta una pelota, y a dónde se la corre si no puede */
 
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import { distSeg, enCaja } from '../mundo/geometria';
@@ -8,10 +9,7 @@ import { posMovil } from '../mundo/mecanismos';
 import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { Bola, V3 } from '../tipos';
-import { copiaBola, empujar } from './bola';
-import { copiaEntorno, type Entorno } from './entorno';
-import { paso } from './paso';
+import type { Bola } from './tipos';
 import { cerca, cercanoTri } from './triangulo';
 
 const tranquilo = (m: Mundo, x: number, z: number, y: number) => {
@@ -155,29 +153,6 @@ export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): bo
 
     return false;
   });
-}
-/** ¿El viento se lleva a una pelota quieta en (x, z), o algo la ataja? */
-export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {
-  const b = copiaBola(q);
-  const e = copiaEntorno(en);
-  const x = b.p.x;
-  const z = b.p.z;
-  empujar(b, 0, 0, 0);
-  e.tornados = [];
-  e.repelen = [];
-  for (let t = 0; t < 0.8; t += F.DT) {
-    e.t += F.DT;
-    const r = paso(m, b, e);
-    if (r === 'quieta') {
-      break;
-    }
-
-    if (r !== 'rueda') {
-      return true;
-    }
-  }
-
-  return Math.hypot(b.p.x - x, b.p.z - z) > 0.35;
 }
 /** Si la pelota quedó en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano */
 export function acomodar(m: Mundo, b: Bola): boolean {

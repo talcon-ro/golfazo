@@ -1,8 +1,9 @@
 /* Un mapa del creador convertido en cancha: colores, ambiente y hoyos */
 
 import { CANCHAS } from '../canchas/indice';
-import { TEMAS, type Tema } from '../escena/temas';
-import type { Ambientacion, DatosCancha, DatosHoyo } from '../tipos';
+import type { Ambientacion, DatosCancha, DatosHoyo } from '../canchas/tipos';
+import { TEMAS } from '../configuracion/colores/canchas';
+import type { Tema } from '../configuracion/colores/tema';
 import { aDatos } from './aDatos';
 import { conectar } from './conectar';
 import type { Ambiente, Mapa } from './tipos';

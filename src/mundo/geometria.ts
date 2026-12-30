@@ -1,6 +1,6 @@
 /* Cuentas en planta: distancias, lo que está adentro y cortar un polígono en triángulos */
 
-import type { V3 } from '../tipos';
+import type { V3 } from '../comun/tipos';
 
 export const area2 = (p: V3[]) => {
   let a = 0;

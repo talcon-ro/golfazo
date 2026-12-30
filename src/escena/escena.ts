@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import type { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import type { DatosCancha } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
+import { TEMAS } from '../configuracion/colores/canchas';
+import type { Tema } from '../configuracion/colores/tema';
 import { M } from '../configuracion/medidas';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { DatosCancha, V3 } from '../tipos';
 import { Bolas } from './bolas/bolas';
 import { Camara } from './camara/camara';
 import { alPiso, aPantalla, rayo } from './camara/puntero';
@@ -25,7 +28,6 @@ import { Previa } from './poderes/previa';
 import { Podio3D } from './podio/podio';
 import type { Puesto3D, SonidoDePodio } from './podio/tipos';
 import { Sorpresas } from './sorpresas/sorpresas';
-import { TEMAS, type Tema } from './temas';
 
 interface QueCargar {
   mundos: Mundo[];

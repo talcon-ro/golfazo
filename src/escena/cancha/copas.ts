@@ -1,8 +1,8 @@
 /* El hoyo donde se emboca: las paredes de la copa y su aro */
 import * as THREE from 'three';
+import type { Tema } from '../../configuracion/colores/tema';
 import { M } from '../../configuracion/medidas';
 import { fundir } from '../comun/piezas';
-import type { Tema } from '../temas';
 import { matCopa } from './materiales';
 import { oscurece } from './obra';
 import { copasDe } from './piso';

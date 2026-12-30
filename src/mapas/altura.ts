@@ -1,8 +1,8 @@
 /* A qué altura queda lo que se apoya sobre una pieza */
 
+import type { Piso } from '../canchas/tipos';
 import { adentro, triangular } from '../mundo/geometria';
 import { alturaLista } from '../mundo/suelo';
-import type { Piso } from '../tipos';
 import { caras, type Cara } from './caras';
 import { esCamino } from './piezas';
 import type { Pieza } from './tipos';

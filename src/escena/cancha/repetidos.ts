@@ -1,7 +1,7 @@
 /* Un mismo mecanismo repetido en todos los hoyos se dibuja de una sola vez: es lo que mantiene fluido el juego */
 import * as THREE from 'three';
+import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 import type { Lugar } from './repartir';
 
 export interface Repetido<T> {

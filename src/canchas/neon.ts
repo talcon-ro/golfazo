@@ -1,6 +1,6 @@
 /* Noche Neón: cosas que se mueven */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const neon: DatosHoyo[] = [

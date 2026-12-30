@@ -1,6 +1,7 @@
 /* Un hoyo listo para jugar: qué guarda y qué forma tiene cada pieza */
 
-import type { DatosHoyo, V3 } from '../tipos';
+import type { DatosHoyo } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
 
 export interface Pared {
   /** tira continua: puntos internos (sobre el borde del piso) y externos */

@@ -1,6 +1,6 @@
 /* La fuerza del tiro, tal como se ve: cuántas puntas y de qué color */
 import type * as THREE from 'three';
-import type { V3 } from '../../../tipos';
+import type { V3 } from '../../../comun/tipos';
 
 /** Una mira: hacia dónde sale el tiro (dir), hacia dónde apunta el tirador (jala) y, con Chip Shot, el camino por el aire */
 export interface Apunte {

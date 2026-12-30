@@ -1,6 +1,6 @@
 /* Lo que recibe la mira en cada cuadro y lo que comparten sus partes */
 import type * as THREE from 'three';
-import type { V3 } from '../../../tipos';
+import type { V3 } from '../../../comun/tipos';
 import type { Apunte } from './fuerza';
 
 export interface Punteria {

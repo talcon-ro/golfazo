@@ -1,4 +1,4 @@
-import type { Momento } from '../../tipos';
+import type { Momento } from '../../canchas/tipos';
 import { mesa, volumenes } from '../mesa';
 import { brisa, chicharras, grillo, lechuza, pajaro, rana } from './bichos';
 

@@ -1,13 +1,14 @@
 /* Tiros completos sin dibujarlos: para los bots, la mira de Chip Shot y las pruebas */
 
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import type { Mundo } from '../mundo/tipos';
-import type { Bola, Mods, Resultado, V3 } from '../tipos';
-import { copiaBola, golpear } from './bola';
-import type { Entorno } from './entorno';
+import { copiaBola, empujar, golpear } from './bola';
+import { copiaEntorno, type Entorno } from './entorno';
 import { enBoca } from './hoyo';
 import { acomodar } from './lugares';
 import { paso } from './paso';
+import type { Bola, Mods, Resultado } from './tipos';
 import { nada, type Aviso } from './tramo';
 
 /** Camino por el aire de un Chip Shot, con la misma física del tiro: hasta que toca algo. Lo dibuja la mira */
@@ -75,4 +76,27 @@ export function simular(
   }
 
   return { b, fin: r };
+}
+/** ¿El viento se lleva a una pelota quieta en (x, z), o algo la ataja? */
+export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {
+  const b = copiaBola(q);
+  const e = copiaEntorno(en);
+  const x = b.p.x;
+  const z = b.p.z;
+  empujar(b, 0, 0, 0);
+  e.tornados = [];
+  e.repelen = [];
+  for (let t = 0; t < 0.8; t += F.DT) {
+    e.t += F.DT;
+    const r = paso(m, b, e);
+    if (r === 'quieta') {
+      break;
+    }
+
+    if (r !== 'rueda') {
+      return true;
+    }
+  }
+
+  return Math.hypot(b.p.x - x, b.p.z - z) > 0.35;
 }

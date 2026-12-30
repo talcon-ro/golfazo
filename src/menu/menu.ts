@@ -1,6 +1,6 @@
+import type { V3 } from '../comun/tipos';
 import { $ } from '../interfaz/dom';
 import { hayModal } from '../interfaz/ventanas';
-import type { V3 } from '../tipos';
 import { CamaraDelMenu } from './camara';
 import { Frases } from './frases';
 import { Nombre } from './nombre';

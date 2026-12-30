@@ -1,13 +1,22 @@
 /* Convierte los datos de un hoyo (lo que se escribe en canchas/) en un mundo donde la pelota choca */
 
+import type { DatosHoyo } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
-import type { DatosHoyo, V3 } from '../tipos';
 import { armarBordes } from './bordes';
 import { armarCajas } from './cajas';
 import { distSeg } from './geometria';
 import { asentar } from './impulsos';
 import { Malla, Mat, repartir } from './malla';
-import { armarAspas, armarMoviles, armarPortales, armarTrampolines, armarVentiladores, cicloDe, rumbo } from './mecanismos';
+import {
+  armarAspas,
+  armarMoviles,
+  armarPortales,
+  armarTrampolines,
+  armarVentiladores,
+  cicloDe,
+  rumbo
+} from './mecanismos';
 import { navegar } from './navegar';
 import { armarParedes, levantarPared } from './paredes';
 import { armarPasos } from './pasos';

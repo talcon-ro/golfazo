@@ -1,7 +1,7 @@
 /* El camino del tiro: derecho por el piso, con una punta por cada escalón de fuerza, o por el aire con Chip Shot */
 import * as THREE from 'three';
 import { clamp } from '../../../comun/numeros';
-import type { V3 } from '../../../tipos';
+import type { V3 } from '../../../comun/tipos';
 import { alturaCerca, esMismoPiso, type Cuadro } from './cuadro';
 import { PUNTAS } from './fuerza';
 import type { Marcas } from './marcas';

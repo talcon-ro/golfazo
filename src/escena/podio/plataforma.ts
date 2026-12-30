@@ -1,7 +1,7 @@
 /* La plataforma: una torre de la cancha con un hoyo gigante de verdad. Y, atrás, las torres del público */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import { matColor } from '../comun/colores';
 import { caja, fundir, type Pieza } from '../comun/piezas';
 import { BLANCO, bloque, borde, dePista, HOYO, LADOS, malla, tenir, type Taller } from './piezas';

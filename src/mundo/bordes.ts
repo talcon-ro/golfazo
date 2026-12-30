@@ -1,6 +1,7 @@
 /* Recorre el borde de los pisos: dónde va pared, dónde queda abierto y dónde hay un escalón */
 
-import type { DatosHoyo, V3 } from '../tipos';
+import type { DatosHoyo } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
 import { distSeg } from './geometria';
 import { Mat, type Malla } from './malla';
 import type { Pisos } from './pisos';

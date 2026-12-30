@@ -1,13 +1,14 @@
 /* Con la pelota apoyada: roce, hielo y aceleradores */
 
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { adentro } from '../mundo/geometria';
 import { enImpulso } from '../mundo/impulsos';
 import type { Impulso, Mundo } from '../mundo/tipos';
-import type { Bola, V3 } from '../tipos';
 import { roce, rodar } from './bola';
 import type { Entorno } from './entorno';
 import { llegando } from './hoyo';
+import type { Bola } from './tipos';
 import type { Aviso } from './tramo';
 
 /** ¿El piso está helado acá? Todo (Ice Rink) o solo la parte congelada del mapa */

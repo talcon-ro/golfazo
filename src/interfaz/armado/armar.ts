@@ -1,4 +1,4 @@
-import { COLORES } from '../../escena/temas';
+import { COLORES } from '../../configuracion/colores/jugadores';
 import type { Ficha } from '../../partida/tipos';
 import { cara } from '../cara';
 import { el, todos, txt } from '../dom';

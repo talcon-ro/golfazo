@@ -1,10 +1,11 @@
 /* Choques contra bumpers, aspas y bloques que se mueven */
 
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
 import { posMovil } from '../mundo/mecanismos';
 import type { Aspa } from '../mundo/tipos';
-import type { Evento, V3 } from '../tipos';
 import { rodar } from './bola';
+import type { Evento } from './tipos';
 import { parar, rebotar, type Tramo } from './tramo';
 
 /** Bumpers de la cancha y los que pusieron los jugadores */

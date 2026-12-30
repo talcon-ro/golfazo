@@ -1,6 +1,6 @@
 /* Maneja las sorpresas del cielo: cuál está pasando, si entra en lo que se ve y qué pasa al tocarla. Las coordenadas son las de la cancha entera (Campo.raiz) */
 import * as THREE from 'three';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import { Chispas } from '../efectos/chispas';
 import type { Escena } from '../escena';
 import { avioneta } from './avioneta';

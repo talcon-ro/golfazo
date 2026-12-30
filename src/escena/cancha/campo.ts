@@ -1,7 +1,9 @@
 /* La cancha entera en 3D: todos los hoyos armados como torres vecinas. Acá se decide qué va y en qué orden; cada parte está en su archivo */
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { Ambientacion, V3 } from '../../tipos';
+import type { Ambientacion } from '../../canchas/tipos';
+import type { V3 } from '../../comun/tipos';
+import type { Tema } from '../../configuracion/colores/tema';
 import { matAero, matGel } from '../bahia/materiales';
 import { Paisaje } from '../bahia/paisaje';
 import { fundir } from '../comun/piezas';
@@ -9,9 +11,17 @@ import { soltar } from '../comun/soltar';
 import { matCancha } from '../materiales/cancha';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import type { Sitio } from '../personajes/tipos';
-import type { Tema } from '../temas';
 import { AdornosPuestos } from './adornos';
-import { mirarAlrededor, ponerAdornosDelMapa, ponerCubosSalientes, ponerIslasDeFondo, ponerPilaresConPublico, ponerTorres, ponerTribunas, type Alrededor } from './alrededor';
+import {
+  mirarAlrededor,
+  ponerAdornosDelMapa,
+  ponerCubosSalientes,
+  ponerIslasDeFondo,
+  ponerPilaresConPublico,
+  ponerTorres,
+  ponerTribunas,
+  type Alrededor
+} from './alrededor';
 import { Banderas } from './banderas';
 import { BordesPortal } from './bordesPortal';
 import { Cajas } from './cajas';

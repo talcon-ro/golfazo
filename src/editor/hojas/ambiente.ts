@@ -1,15 +1,15 @@
 /* Panel de ambiente: colores, hora, clima y música */
 
 import { CANCHAS } from '../../canchas/indice';
+import type { Hora } from '../../canchas/tipos';
+import { TEMAS } from '../../configuracion/colores/canchas';
 import type { IdFenomeno } from '../../escena/sorpresas/tipos';
-import { TEMAS } from '../../escena/temas';
 import { el, txt } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { temaDeMapa } from '../../mapas/cancha';
 import { COLORES_MAPA, type ClaveColor } from '../../mapas/piezas';
 import type { Ambiente } from '../../mapas/tipos';
 import { temaMusical } from '../../sonido/musica/musica';
-import type { Hora } from '../../tipos';
 import { armarHoyo } from '../armar';
 import type { Editor } from '../editor';
 import { elegirHerramienta } from '../elegir';

@@ -1,7 +1,8 @@
 /* Cajas y muros de adentro de la cancha */
 
+import type { DatosHoyo } from '../canchas/tipos';
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
-import type { DatosHoyo, V3 } from '../tipos';
 import type { EnPiso } from './compilar';
 import { Mat, type Malla } from './malla';
 import { RAD } from './mecanismos';

@@ -1,4 +1,4 @@
-import { COLORES } from '../escena/temas';
+import { COLORES } from '../configuracion/colores/jugadores';
 
 /** Dónde va cada ojo */
 const OJOS = [

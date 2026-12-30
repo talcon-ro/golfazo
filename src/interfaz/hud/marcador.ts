@@ -1,6 +1,6 @@
+import { COLORES } from '../../configuracion/colores/jugadores';
 import { colorDe, PODERES, type IdPoder } from '../../configuracion/poderes';
 import { SIN_RELOJ } from '../../configuracion/reglas';
-import { COLORES } from '../../escena/temas';
 import type { Partida } from '../../partida/partida';
 import type { Efecto, Jugador } from '../../partida/tipos';
 import { caraDe } from '../cara';

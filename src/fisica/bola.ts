@@ -1,8 +1,9 @@
 /* La pelota: crearla, pegarle, empujarla y cambiarle el tamaño */
 
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
-import type { Bola, Mods, Resultado, V3 } from '../tipos';
+import type { Bola, Mods, Resultado } from './tipos';
 
 export const nuevaBola = (s: V3, de = -1): Bola => ({
   p: { x: s.x, y: s.y + M.RB, z: s.z },

@@ -1,8 +1,8 @@
 import { CANCHAS } from '../../canchas/indice';
+import type { DatosCancha } from '../../canchas/tipos';
 import { canchaDe, temaDe } from '../../mapas/cancha';
 import { misMapas } from '../../mapas/guardado';
 import type { Mapa } from '../../mapas/tipos';
-import type { DatosCancha } from '../../tipos';
 import { el, marcar, todos } from '../dom';
 import { ICONO } from '../iconos';
 import { botonCancha } from '../tarjetaCancha';

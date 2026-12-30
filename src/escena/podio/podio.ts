@@ -1,10 +1,10 @@
 /* El hoyo 19: la ceremonia del final. Es una cancha más, con su pared, su borde y su piso de baldosas, y un hoyo gigante adelante. Las pelotas salen disparadas de ese hoyo y caen cada una en su torre, del último puesto al primero. Quien gana recibe la corona y levanta la copa. El público mira hacia -z y la cámara está en +z */
 import * as THREE from 'three';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
+import type { Tema } from '../../configuracion/colores/tema';
 import { soltar } from '../comun/soltar';
 import { Publico } from '../personajes/publico';
 import { Serpentina } from '../personajes/serpentina';
-import type { Tema } from '../temas';
 import { Luces, ponerArco, Reflectores } from './arco';
 import { CamaraDelPodio, type Tapado } from './camara';
 import { Canones } from './canones';

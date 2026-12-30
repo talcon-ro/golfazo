@@ -1,5 +1,5 @@
 /* Lo que van soltando las pelotas */
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import type { Chispas } from '../efectos/chispas';
 
 /** Unlovaball: corazones que se alejan */

@@ -1,10 +1,10 @@
 /* Junta las puntas de los caminos para que no queden escalones ni rendijas */
 
+import type { DatosHoyo, Piso } from '../canchas/tipos';
 import { compilar } from '../mundo/compilar';
 import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { DatosHoyo, Piso } from '../tipos';
 import { r3 } from './piezas';
 import type { HoyoMapa, Par } from './tipos';
 

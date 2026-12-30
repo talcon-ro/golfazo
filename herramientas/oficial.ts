@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { fileURLToPath } from 'node:url';
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
+import type { DatosCancha } from '../src/canchas/tipos';
 import { nuevaBola } from '../src/fisica/bola';
 import { entornoDe } from '../src/fisica/entorno';
 import { simular } from '../src/fisica/simular';
@@ -20,7 +21,6 @@ import type { Mapa } from '../src/mapas/tipos';
 import { compilar } from '../src/mundo/compilar';
 import { espejar } from '../src/mundo/espejar';
 import { distNav } from '../src/mundo/navegar';
-import type { DatosCancha } from '../src/tipos';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 const DIR = `${RAIZ}src/canchas/oficiales/`;

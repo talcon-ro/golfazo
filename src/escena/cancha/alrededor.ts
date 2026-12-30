@@ -1,8 +1,9 @@
 /* Lo que rodea a los hoyos: torres, tribunas, bloques gigantes de fondo y los lugares para el público */
+import type { Ambientacion } from '../../canchas/tipos';
 import { TAU } from '../../comun/numeros';
+import type { V3 } from '../../comun/tipos';
 import { distSeg } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
-import type { Ambientacion, V3 } from '../../tipos';
 import { ADORNOS } from '../adornos/adornos';
 import { rumbo as haciaHoyo } from '../camara/rumbo';
 import type { Sitio } from '../personajes/tipos';

@@ -1,7 +1,7 @@
 /* Mis mapas: abrirlos, copiarlos, bajarlos y borrarlos */
 
 import { CANCHAS } from '../../canchas/indice';
-import { TEMAS } from '../../escena/temas';
+import { TEMAS } from '../../configuracion/colores/canchas';
 import { el, txt } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { botonCancha } from '../../interfaz/tarjetaCancha';

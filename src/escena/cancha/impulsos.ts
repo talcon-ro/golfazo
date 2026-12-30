@@ -1,10 +1,10 @@
 /* Los aceleradores: alfombras con flechas que corren, acostadas sobre el piso que tienen debajo */
 import * as THREE from 'three';
+import type { Tema } from '../../configuracion/colores/tema';
 import { AI as PASOS_ANCHO, LI as PASOS_LARGO } from '../../mundo/impulsos';
 import type { Impulso } from '../../mundo/tipos';
 import { brillo } from '../comun/colores';
 import { UNIFORMES } from '../materiales/uniformes';
-import type { Tema } from '../temas';
 import type { Lugar } from './repartir';
 import { deTodos, type Repetido } from './repetidos';
 

@@ -1,10 +1,10 @@
 /* Un globo que es una pelota de golf, con alguien saludando en la canasta */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
+import type { Tema } from '../../configuracion/colores/tema';
 import { matColor } from '../comun/colores';
 import { caja, cilindro, fundir, type Pieza } from '../comun/piezas';
 import { normalesGolf } from '../pelotas/hoyuelos';
-import type { Tema } from '../temas';
 import type { Anillo, Pila } from './tipos';
 
 const { sin, cos, PI } = Math;

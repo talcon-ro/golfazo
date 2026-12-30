@@ -1,12 +1,12 @@
 /* Barrio Rosquilla: un domingo adentro del dibujito */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 /* ------------------------------------------------------------------
    Canchas especiales: mundos con dibujo propio. Para sumar otra:
    sus hoyos acá, su entrada en ESPECIALES, sus colores en
-   escena/temas.ts y su foto en public/canchas/<id>.jpg.
+   configuracion/colores/canchas.ts y su foto en public/canchas/<id>.jpg.
    ------------------------------------------------------------------ */
 
 /* Barrio Rosquilla: homenaje a los dibujos animados de los domingos. Colores planos, contorno negro y un paseo por

@@ -1,9 +1,9 @@
 /* Lo que cambia mientras se juega: bumpers puestos, tornados, viento, hielo y paredes pegajosas */
 
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { V3 } from '../tipos';
 
 /** Bumper puesto por un jugador: desaparece al tercer golpe */
 export interface Puesto {

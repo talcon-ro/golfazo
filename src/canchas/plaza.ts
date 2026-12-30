@@ -1,6 +1,6 @@
 /* Plaza Prisma: un poco de todo, y se puede elegir camino */
 
-import type { DatosHoyo } from '../tipos';
+import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 /* ------------------------------------------------------------------

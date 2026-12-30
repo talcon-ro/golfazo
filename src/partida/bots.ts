@@ -1,12 +1,12 @@
 /* Los bots: cuándo tiran y qué poder usan. Cómo eligen el tiro está en bots/planear.ts */
 
 import { ERROR, normal } from '../bots/planear';
+import type { V3 } from '../comun/tipos';
 import { RANGO_TELE } from '../configuracion/reglas';
 import { copiaBola } from '../fisica/bola';
 import { copiaEntorno } from '../fisica/entorno';
 import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
-import type { V3 } from '../tipos';
 import { distanciaAlHoyo, estorbaMucho, motivoNoLugar } from './lugares';
 import { tresMiras } from './mira';
 import type { Partida } from './partida';

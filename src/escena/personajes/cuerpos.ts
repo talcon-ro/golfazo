@@ -1,6 +1,6 @@
 /* Arma el cuerpo de cada especie con sus piezas, en la pose que toca */
 import * as THREE from 'three';
-import type { Tema } from '../temas';
+import type { Tema } from '../../configuracion/colores/tema';
 import { ponerCara, SIN_CEJAS, type FormaDeCara, type Gesto } from './cara';
 import { CREMA } from './nacer';
 import type { Cuerpo } from './poses';

@@ -1,5 +1,7 @@
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
+import type { DatosHoyo } from '../src/canchas/tipos';
+import type { V3 } from '../src/comun/tipos';
 import { F } from '../src/configuracion/fisica';
 import { M } from '../src/configuracion/medidas';
 import { IDS, PODERES, type IdPoder } from '../src/configuracion/poderes';
@@ -7,9 +9,9 @@ import { sinTiempo, T_TRABA, VIDAS } from '../src/configuracion/reglas';
 import { copiaBola, empujar, golpear, nuevaBola } from '../src/fisica/bola';
 import { enChorro, nuevoEntorno } from '../src/fisica/entorno';
 import { entradas } from '../src/fisica/entradas';
-import { acomodar, barrido, laEmpujan, laLleva } from '../src/fisica/lugares';
+import { acomodar, barrido, laEmpujan } from '../src/fisica/lugares';
 import { paso } from '../src/fisica/paso';
-import { simular } from '../src/fisica/simular';
+import { laLleva, simular } from '../src/fisica/simular';
 import { aDatos } from '../src/mapas/aDatos';
 import type { Pieza } from '../src/mapas/tipos';
 import { compilar } from '../src/mundo/compilar';
@@ -26,7 +28,6 @@ import { ajustarTamano } from '../src/partida/movimiento';
 import { Partida } from '../src/partida/partida';
 import { aplicarPoder, motivoNoUsar, usarPoder } from '../src/partida/poderes';
 import type { Aviso, AvisoRed, Ficha, Jugador } from '../src/partida/tipos';
-import type { DatosHoyo, V3 } from '../src/tipos';
 import './azar';
 
 const caso = process.argv[2] || 'todos';

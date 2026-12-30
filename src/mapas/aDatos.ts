@@ -1,6 +1,6 @@
 /* Del mapa del creador a los datos de un hoyo que se puede jugar */
 
-import type { Adorno, DatosHoyo, Piso } from '../tipos';
+import type { Adorno, DatosHoyo, Piso } from '../canchas/tipos';
 import { alturaDe } from './altura';
 import { caras } from './caras';
 import { medio } from './conectar';

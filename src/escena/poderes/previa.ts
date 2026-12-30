@@ -1,7 +1,7 @@
 import * as THREE from 'three';
+import type { V3 } from '../../comun/tipos';
 import { F } from '../../configuracion/fisica';
 import type { IdPoder } from '../../configuracion/poderes';
-import type { V3 } from '../../tipos';
 import { ESFERA } from '../bolas/bolita';
 import { gBumper } from '../cancha/modelos';
 import { agujeroNegro } from '../efectos/agujeroNegro';

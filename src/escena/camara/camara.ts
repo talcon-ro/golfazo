@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, giro, mezcla } from '../../comun/numeros';
+import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
-import type { V3 } from '../../tipos';
 import { rumbo } from './rumbo';
 
 const LENTE = 52;

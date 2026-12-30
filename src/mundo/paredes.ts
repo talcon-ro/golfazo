@@ -1,7 +1,7 @@
 /* Las paredes del borde: tiras seguidas con las esquinas en inglete */
 
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
-import type { V3 } from '../tipos';
 import type { TramoPared } from './bordes';
 import { Mat, type Malla } from './malla';
 import type { Pared } from './tipos';

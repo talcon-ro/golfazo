@@ -1,6 +1,6 @@
 /* Los adornos ya ubicados en la cancha: casas, árboles, juguetes. Algunos se mueven */
 import * as THREE from 'three';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import { ADORNOS, geoAdorno } from '../adornos/adornos';
 import { matColor } from '../comun/colores';
 

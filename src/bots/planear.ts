@@ -1,12 +1,13 @@
+import type { V3 } from '../comun/tipos';
 import { F } from '../configuracion/fisica';
 import { GOLPE } from '../configuracion/medidas';
 import type { Entorno } from '../fisica/entorno';
 import { simular } from '../fisica/simular';
+import type { Bola, Mods } from '../fisica/tipos';
 import { distNav, navegar } from '../mundo/navegar';
 import { cruzar } from '../mundo/pasos';
 import { copaCerca } from '../mundo/suelo';
 import type { Mundo, Paso } from '../mundo/tipos';
-import type { Bola, Mods, V3 } from '../tipos';
 
 export interface Plan {
   ang: number;

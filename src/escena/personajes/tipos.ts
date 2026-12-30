@@ -1,5 +1,5 @@
 /* La gente del fondo: quiénes son y qué se recuerda de cada uno */
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import type { Parte } from './modelos/partes';
 
 /** Cómo reaccionan a lo que pasa en la partida */

@@ -1,8 +1,8 @@
+import type { Ambientacion, Momento } from '../canchas/tipos';
 import { entre, uno } from '../comun/azar';
 import type { Escena } from '../escena/escena';
 import type { IdFenomeno } from '../escena/sorpresas/tipos';
 import { actualizarFondo, sonidoDeFondo } from '../sonido/ambiente/ambiente';
-import type { Ambientacion, Momento } from '../tipos';
 
 /** El día, en orden. Cada hoyo que pasa avanza uno */
 const DIA: Momento[] = ['amanecer', 'dia', 'tarde', 'noche'];

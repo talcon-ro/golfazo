@@ -3,9 +3,9 @@
 import { F } from '../configuracion/fisica';
 import { M } from '../configuracion/medidas';
 import type { Mundo } from '../mundo/tipos';
-import type { Bola } from '../tipos';
 import { enChorro, type Entorno } from './entorno';
 import { frio } from './suelo';
+import type { Bola } from './tipos';
 
 /** Fuerza del aire y los poderes sobre la pelota en este paso. La calcula fuerzas() */
 export const empuje = { x: 0, z: 0 };

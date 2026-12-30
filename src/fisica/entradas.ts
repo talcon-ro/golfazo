@@ -1,8 +1,8 @@
+import type { V3 } from '../comun/tipos';
 import { M } from '../configuracion/medidas';
 import { distSeg, enCaja } from '../mundo/geometria';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
-import type { V3 } from '../tipos';
 
 /* Nada puede tapar un hoyo. La misma regla vale para los poderes que se ponen jugando y para las piezas del creador:
    se puede poner bien pegado, para molestar, pero la pelota siempre tiene por dónde entrar. Nada se corre solo: donde no entra, no se puede poner. */

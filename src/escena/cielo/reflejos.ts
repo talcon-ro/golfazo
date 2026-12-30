@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Tema } from '../temas';
+import type { Tema } from '../../configuracion/colores/tema';
 import { NUBES_DE, type Boveda } from './boveda';
 
 /** Cuadros de luz alrededor: [x, y, z, ancho, alto, fuerza] */

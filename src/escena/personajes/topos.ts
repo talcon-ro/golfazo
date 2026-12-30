@@ -1,7 +1,7 @@
 /* Topos con casco que se asoman de su hoyo, espían y se esconden */
 import * as THREE from 'three';
 import { giro } from '../../comun/numeros';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import { GESTO, ponerCara } from './cara';
 import type { Sorteo } from './nacer';
 import type { Animo, Cuadro } from './tipos';

@@ -1,4 +1,4 @@
-import type { Tema } from '../escena/temas';
+import type { Tema } from '../configuracion/colores/tema';
 import { $ } from './dom';
 
 /** Los colores de la cancha pasan a la interfaz: las ventanas, los botones y las torres del HUD se arman con ellos.

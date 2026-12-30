@@ -1,6 +1,6 @@
+import type { V3 } from '../comun/tipos';
 import type { Escena } from '../escena/escena';
 import type { Partida } from '../partida/partida';
-import type { V3 } from '../tipos';
 
 /** Lo que el menú recuerda entre visitas */
 export interface PrefMenu {

@@ -1,7 +1,7 @@
 /* El arco del fondo: dos pilares, un travesaño con luces, el cartel del hoyo 19 y los reflectores que siguen a quien va a caer */
 import * as THREE from 'three';
 import { mezcla } from '../../comun/numeros';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import { cilindro, fundir, type Pieza } from '../comun/piezas';
 import { BLANCO, bloque, borde, dePista, LADOS, malla, TINTA, type Taller } from './piezas';
 import { relieve } from './relieve';

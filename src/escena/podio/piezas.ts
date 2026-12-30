@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { azar } from '../../comun/azar';
 import { clamp } from '../../comun/numeros';
+import type { Tema } from '../../configuracion/colores/tema';
 import { matColor } from '../comun/colores';
 import type { Pieza } from '../comun/piezas';
 import { matCancha } from '../materiales/cancha';
-import type { Tema } from '../temas';
 
 export type Terna = [number, number, number];
 

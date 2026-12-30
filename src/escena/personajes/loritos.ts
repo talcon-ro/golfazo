@@ -1,7 +1,7 @@
 /* Bandadas de loritos: vuelan todos juntos de un pilar a otro y se posan cada uno en su esquina */
 import * as THREE from 'three';
 import { clamp, giro, mezcla } from '../../comun/numeros';
-import type { V3 } from '../../tipos';
+import type { V3 } from '../../comun/tipos';
 import type { Sorteo } from './nacer';
 import type { Cuadro } from './tipos';
 import type { Tropa } from './tropa';
