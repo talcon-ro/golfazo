@@ -1,17 +1,23 @@
 /* El dibujo de cada pelota que no es de gajos ni tiene costura curva */
 import { aclarar, grano, mezclar, paso, tinta, type Dibujo } from './dibujo';
 
-const NARANJA = tinta('#e8701c');
-const GOMA = tinta('#20150f');
-export const basquet: Dibujo = (x, y, z) => {
-  const curvas = Math.abs(Math.hypot(y * 0.82, x - Math.sign(x) * 1.06) - 0.62);
-  const linea = Math.min(Math.abs(y), Math.abs(x), curvas);
-  const picado = 0.94 + 0.1 * grano(x, y, z, 38);
-  const k = paso(0.024, 0.042, linea);
-  const altura = 0.3 + 0.55 * k + 0.15 * picado;
-  // los granitos más claros van hundidos: es el picado de la goma
-  return mezclar(GOMA, aclarar(NARANJA, picado), k, altura >= 256 / 255 ? 0 : altura);
+/** Goma con granitos y ocho gajos: dos líneas que se cruzan y una curva de cada lado */
+const deGoma = (colorGoma: string, colorLinea: string): Dibujo => {
+  const goma = tinta(colorGoma);
+  const color = tinta(colorLinea);
+  return (x, y, z, liso) => {
+    const curvas = Math.abs(Math.hypot(y * 0.82, x - Math.sign(x) * 1.06) - 0.62);
+    const linea = Math.min(Math.abs(y), Math.abs(x), curvas);
+    const granito = liso ? 1 : grano(x, y, z, 44);
+    const k = paso(0.022, 0.04, linea);
+    return mezclar(color, aclarar(goma, 0.96 + 0.05 * granito), k, 0.3 + 0.55 * k + 0.1 * granito);
+  };
 };
+export const basquet = deGoma('#dd7a35', '#2b1c14');
+export const waterpolo = deGoma('#f1cd45', '#2a4a86');
+
+const GOMA_NEGRA = tinta('#33363f');
+const PUNTO_AMARILLO = tinta('#f2cf3e');
 
 /** La esfera como un dado inflado: en qué cara cae, y dónde de la cara (de -45° a 45°) */
 function caraDelDado(x: number, y: number, z: number) {
@@ -28,8 +34,8 @@ function caraDelDado(x: number, y: number, z: number) {
   return { u: Math.atan(x / az), v: Math.atan(y / az), corre: z > 0 ? 2 : 0 };
 }
 
-const BANDAS_VOLEY = ['#ffd21f', '#f7f8ff', '#1d4fd8'].map(tinta);
-const COSTURA_VOLEY = tinta('#4a5578');
+const BANDAS_VOLEY = ['#f0c843', '#f5f5f2', '#3564b4'].map(tinta);
+const COSTURA_VOLEY = tinta('#59627a');
 /** Cada cara del dado lleva tres bandas */
 export const voley: Dibujo = (x, y, z) => {
   const { u, v, corre } = caraDelDado(x, y, z);
@@ -43,15 +49,11 @@ export const voley: Dibujo = (x, y, z) => {
   return mezclar(COSTURA_VOLEY, color, k, 0.35 + 0.65 * k);
 };
 
-/** Negra, con dos puntos amarillos de cada lado */
+/** Negra, con dos puntos amarillos de cada lado: es la de los que saben */
 export const squash: Dibujo = (x, y, z) => {
   const alPunto = Math.min(Math.hypot(x - 0.2, y), Math.hypot(x + 0.2, y));
-  if (Math.abs(z) > 0.6 && alPunto < 0.125) {
-    return [255, 214, 20, 1];
-  }
-
-  const mota = grano(x, y, z, 30) * 8;
-  return [38 + mota, 38 + mota, 48 + mota, 0.9];
+  const enPunto = Math.abs(z) > 0.6 ? paso(0.145, 0.115, alPunto) : 0;
+  return mezclar(GOMA_NEGRA, PUNTO_AMARILLO, enPunto);
 };
 
 const enEstrella = (x: number, y: number, radio: number) => {
@@ -60,32 +62,22 @@ const enEstrella = (x: number, y: number, radio: number) => {
   const enPunta = Math.abs((((angulo % (2 * punta)) + 2 * punta) % (2 * punta)) - punta) / punta;
   return Math.hypot(x, y) < radio * (0.42 + 0.58 * Math.pow(enPunta, 1.6));
 };
-/** Tres estrellas de un lado y la unión de las dos mitades */
+const NARANJA_CLARO = tinta('#f0963c');
+const UNION = tinta('#cf7726');
+/** Naranja, con tres estrellas de cada lado y la unión de las dos mitades */
 export const pingPong: Dibujo = (x, y, z) => {
-  if (z > 0.5 && [-0.3, 0, 0.3].some(corre => enEstrella(x - corre, y, 0.15))) {
-    return [28, 52, 150, 1];
+  if (Math.abs(z) > 0.5 && [-0.36, 0, 0.36].some(corre => enEstrella(x - corre, y, 0.19))) {
+    return [52, 58, 92, 1];
   }
 
-  return Math.abs(y) < 0.008 ? [236, 226, 206, 1] : [255, 249, 236, 1];
+  return mezclar(UNION, NARANJA_CLARO, paso(0.006, 0.02, Math.abs(y - 0.42)));
 };
 
-/** Blanca, con una raya roja para alinear */
-export const golf: Dibujo = (x, y, z) =>
-  Math.abs(z) > 0.55 && Math.abs(y) < 0.035 && Math.abs(x) < 0.45 ? [226, 30, 52, 1] : [250, 250, 253, 1];
-
-const WATERPOLO = { amarillo: tinta('#ffcf14'), azul: tinta('#1766d6'), rosa: tinta('#f0418c') };
-const COSTURA_WATERPOLO = tinta('#15233f');
-/** Ocho gajos en espiral, con los polos amarillos */
-export const waterpolo: Dibujo = (x, y, z) => {
-  const { amarillo, azul, rosa } = WATERPOLO;
-  const vuelta = (Math.atan2(z, x) / Math.PI) * 4 + 4 + y * 0.9;
-  const alBorde = Math.abs((vuelta % 1) - 0.5);
-  const gajo = Math.floor(vuelta) % 8;
-  const alto = Math.abs(y);
-  const enPolo = alto > 0.82;
-  const k = enPolo ? paso(0.82, 0.845, alto) : Math.min(paso(0.44, 0.41, alBorde), paso(0.82, 0.795, alto));
-  const deColor = gajo % 4 === 0 ? azul : rosa;
-  return mezclar(COSTURA_WATERPOLO, enPolo || gajo % 2 ? amarillo : deColor, k, 0.4 + 0.6 * k);
+/** Blanca, con la flecha para alinear de los dos lados */
+export const golf: Dibujo = (x, y, z) => {
+  const enLinea = Math.abs(y) < 0.03 && Math.abs(x) < 0.42;
+  const enPunta = Math.abs(x) > 0.42 && Math.abs(x) < 0.62 && Math.abs(y) < (0.62 - Math.abs(x)) * 0.6;
+  return Math.abs(z) > 0.55 && (enLinea || enPunta) ? [196, 62, 72, 1] : [250, 250, 250, 1];
 };
 
 const NEGRO = [14, 14, 18] as const;
@@ -106,7 +98,16 @@ export const bola8: Dibujo = (x, y, z) => {
   return mezclar(conNumero, NEGRO, paso(0.47, 0.495, alCentro));
 };
 
-/** Anillos en relieve, en grises: el color lo pone el jugador */
+/** Las que siguen van en grises: el color lo pone el jugador */
+
+/** Vetas nacaradas que dan la vuelta, como las de gimnasia */
+export const nacarada: Dibujo = (x, y, z) => {
+  const veta = Math.sin(y * 7 + 1.6 * Math.sin(x * 3.1 + 1) + 1.6 * Math.sin(z * 2.7));
+  const gris = 255 * (0.9 + 0.1 * veta);
+  return [gris, gris, gris, 1];
+};
+
+/** Anillos en relieve, y el tapón en los polos */
 export const fitball: Dibujo = (_x, y) => {
   const alto = Math.abs(y);
   const alAnillo = alto < 0.86 ? Math.abs(((alto * 7) % 1) - 0.5) : 0.5;

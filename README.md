@@ -82,7 +82,7 @@ Ahí mismo se elige el **estilo**: **normal**; **menos cuqui**, con los mismos c
 
 ## Pelotas de otros deportes
 
-En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de cada tres veces, y en el mismo hoyo no se repiten): fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. El borde brilla con el color de cada jugador, y en línea todos ven las mismas.
+En cada hoyo hay por lo menos una pelota de otro deporte, y a cada uno de los demás le toca la mitad de las veces, sin repetirse: fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. De quién es cada una lo dicen la estela y el nombre, y en línea todos ven las mismas. En Barrio Rosquilla van dibujadas como en la tele: planas y con una línea fina.
 
 ## Reglas
 

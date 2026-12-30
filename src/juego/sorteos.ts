@@ -1,4 +1,4 @@
-import { pielDe, sorteo } from '../escena/pelotas/sorteo';
+import { repartirPelotas, sorteo } from '../escena/pelotas/sorteo';
 import type { QueJugar } from '../interfaz/armado/tipos';
 import type { Mapa } from '../mapas/tipos';
 import type { CanchaElegida } from '../partida/tipos';
@@ -22,7 +22,7 @@ export function elegirCancha(
   };
 }
 /** Con esta semilla se sortea, hoyo por hoyo, a quién le toca una pelota de otro deporte */
-function pelotasDeEstaPartida(): number | undefined {
+export function pelotasDeEstaPartida(): number | undefined {
   if (enPrueba) {
     return direccion.has('pelotas') ? Number(direccion.get('pelotas')) || 1 : undefined;
   }
@@ -32,9 +32,11 @@ function pelotasDeEstaPartida(): number | undefined {
 
 /** Qué pelota de otro deporte le tocó a un jugador en este hoyo. undefined: la de siempre */
 export function pelotaDeporteDe(jugador: number): number | undefined {
-  const { partida, demo } = juego;
+  const { partida } = juego;
   const { pel: semilla } = partida.cfg.canchas[partida.iC];
-  return demo || semilla === undefined ? undefined : pielDe(semilla, partida.iH, jugador);
+  return semilla === undefined
+    ? undefined
+    : repartirPelotas(semilla, partida.iH, partida.jug.length)[jugador];
 }
 
 /** Casual: la cancha elegida. Torneo: tantos hoyos como se pidan, cada uno de una cancha distinta */

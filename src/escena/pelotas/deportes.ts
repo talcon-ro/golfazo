@@ -1,9 +1,9 @@
 /* Pelotas de otros deportes. A alguien se le mezclaron los bolsos en el vestuario, y en cada hoyo a cada jugador le puede
-   tocar una. Es solo el aspecto: pesan, miden y ruedan igual que siempre. El borde brilla con el color del jugador */
+   tocar una. Es solo el aspecto: pesan, miden y ruedan igual que siempre. De quién es cada una lo dicen la estela y el nombre */
 import { deCuero, deFelpa } from './costura';
 import type { Dibujo } from './dibujo';
-import { basquet, bola8, fitball, golf, pingPong, squash, voley, waterpolo } from './dibujos';
-import { deGajos } from './gajos';
+import { basquet, bola8, fitball, golf, nacarada, pingPong, squash, voley, waterpolo } from './dibujos';
+import { deGajos, esDePunta } from './gajos';
 
 export interface Deporte {
   nombre: string;
@@ -17,8 +17,8 @@ export interface Deporte {
   relieve?: number;
   /** el dibujo es en grises y toma el color del jugador */
   tenida?: boolean;
-  /** el color del jugador va solo en el borde */
-  soloBorde?: boolean;
+  /** negra: lleva una luz en el borde, para que no se pierda en los pisos oscuros */
+  negra?: boolean;
   /** con los hoyuelos de la de golf */
   hoyuelos?: boolean;
   /** tornasolada */
@@ -28,46 +28,41 @@ export interface Deporte {
 export const DEPORTES: Deporte[] = [
   {
     nombre: 'fútbol',
-    dibujo: deGajos({ pentagonos: '#1b1d2a', hexagonos: () => '#fbfbff', costura: '#8d92a6' }),
-    aspereza: 0.34,
+    dibujo: deGajos({ pentagonos: '#23252f', hexagonos: () => '#f6f6f4', costura: '#9a9dab' }),
+    aspereza: 0.4,
     laca: 0.6,
-    relieve: 2
+    relieve: 1.6
   },
   {
     nombre: 'futsal',
-    dibujo: deGajos({
-      pentagonos: '#1f3fd6',
-      hexagonos: i => (i % 5 ? '#ff7a1a' : '#fff3df'),
-      costura: '#7a2c00',
-      ancho: 0.028
-    }),
-    aspereza: 0.42,
+    dibujo: deGajos({ pentagonos: '#26355c', hexagonos: () => '#ee9147', costura: '#8f4a1c', ancho: 0.026 }),
+    aspereza: 0.5,
     laca: 0.4,
-    relieve: 2
+    relieve: 1.6
   },
-  { nombre: 'básquet', dibujo: basquet, aspereza: 0.62, laca: 0.15, relieve: 3 },
-  { nombre: 'vóley', dibujo: voley, aspereza: 0.4, laca: 0.45, relieve: 2 },
+  { nombre: 'básquet', dibujo: basquet, aspereza: 0.72, laca: 0, relieve: 1.6 },
+  { nombre: 'vóley', dibujo: voley, aspereza: 0.5, laca: 0.45, relieve: 1.6 },
   {
     nombre: 'handball',
     dibujo: deGajos({
-      pentagonos: '#ffffff',
-      hexagonos: i => ['#e3203a', '#2540c9', '#ffffff'][i % 3],
-      costura: '#262a40',
-      ancho: 0.03
+      pentagonos: '#c4525c',
+      hexagonos: i => (esDePunta(i) ? '#5d8fce' : '#f3f1ea'),
+      costura: '#4a5068',
+      ancho: 0.026
     }),
-    aspereza: 0.5,
-    laca: 0.3,
-    relieve: 2.5
+    aspereza: 0.6,
+    laca: 0.2,
+    relieve: 1.8
   },
-  { nombre: 'tenis', dibujo: deFelpa('#d9f03a', '#fbfff0'), aspereza: 0.95, laca: 0, relieve: 2 },
-  { nombre: 'pádel', dibujo: deFelpa('#a9e034', '#ffffff', '#1c4fd0'), aspereza: 0.95, laca: 0, relieve: 2 },
-  { nombre: 'squash', dibujo: squash, aspereza: 0.7, laca: 0.08 },
-  { nombre: 'ping-pong', dibujo: pingPong, aspereza: 0.58, laca: 0.1 },
-  { nombre: 'golf', dibujo: golf, aspereza: 0.24, laca: 1, hoyuelos: true },
-  { nombre: 'béisbol', dibujo: deCuero('#fbf8ee', '#d3172d'), aspereza: 0.6, laca: 0.15, relieve: 3 },
-  { nombre: 'sóftbol', dibujo: deCuero('#e6f72e', '#d3172d'), aspereza: 0.6, laca: 0.15, relieve: 3 },
-  { nombre: 'waterpolo', dibujo: waterpolo, aspereza: 0.5, laca: 0.3, relieve: 2 },
-  { nombre: 'pool, ¡la bola 8!', dibujo: bola8, aspereza: 0.08, laca: 1, soloBorde: true },
-  { nombre: 'gimnasia rítmica', aspereza: 0.1, laca: 1, perla: true, tenida: true },
-  { nombre: 'fitball', dibujo: fitball, aspereza: 0.55, laca: 0.35, relieve: 5, tenida: true }
+  { nombre: 'tenis', dibujo: deFelpa('#d6e253', '#fafaf2'), aspereza: 1, laca: 0, relieve: 1 },
+  { nombre: 'pádel', dibujo: deFelpa('#b7d74f', '#fafaf2', '#2f5aa8'), aspereza: 1, laca: 0, relieve: 1 },
+  { nombre: 'squash', dibujo: squash, aspereza: 0.8, laca: 0, negra: true },
+  { nombre: 'ping-pong', dibujo: pingPong, aspereza: 0.7, laca: 0 },
+  { nombre: 'golf', dibujo: golf, aspereza: 0.4, laca: 1, hoyuelos: true },
+  { nombre: 'béisbol', dibujo: deCuero('#f6f2e6', '#c23a45'), aspereza: 0.7, laca: 0.1, relieve: 2 },
+  { nombre: 'sóftbol', dibujo: deCuero('#e3ea55', '#c23a45'), aspereza: 0.7, laca: 0.1, relieve: 2 },
+  { nombre: 'waterpolo', dibujo: waterpolo, aspereza: 0.65, laca: 0.1, relieve: 1.6 },
+  { nombre: 'pool, ¡la bola 8!', dibujo: bola8, aspereza: 0.1, laca: 4, negra: true },
+  { nombre: 'gimnasia rítmica', dibujo: nacarada, aspereza: 0.3, laca: 2, perla: true, tenida: true },
+  { nombre: 'fitball', dibujo: fitball, aspereza: 0.65, laca: 0.2, relieve: 3, tenida: true }
 ];
