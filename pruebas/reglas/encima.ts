@@ -108,8 +108,11 @@ function comoQuedo({ entorno }: Partida, { fase, golpes, embocada, bola }: Jugad
 
 for (const { iCancha, iHoyo, nombre } of HOYOS) {
   for (let caso = 0; caso < 6; caso++) {
+    let hecho = false;
     // si ahí no se podía, se busca otro lugar
-    while (!ponerEncima(iCancha, iHoyo, caso, nombre));
+    while (!hecho) {
+      hecho = ponerEncima(iCancha, iHoyo, caso, nombre);
+    }
   }
 }
 

@@ -1,5 +1,6 @@
 /* El botón que arregla un aviso */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 import { compilar } from '../mundo/compilar';
@@ -9,7 +10,7 @@ import type { Mundo } from '../mundo/tipos';
 import { aDatos } from './aDatos';
 import type { Aviso } from './avisos';
 import { conectar } from './conectar';
-import { aHoyo, esCamino, G, r3 } from './piezas';
+import { aHoyo, esCamino, r3 } from './piezas';
 import { puntas } from './puntas';
 import { destapar, pisoCerca, tapado } from './tapar';
 import type { HoyoMapa, Par, Pieza, Tipo } from './tipos';
@@ -148,7 +149,7 @@ function tenderPuente(h: HoyoMapa): number | undefined {
     x: r3((a.x + b.x) / 2),
     v: r3(-(a.z + b.z) / 2),
     h: r3(a.y),
-    g: r3(Math.atan2(-dz, dx) / G - 90),
+    g: r3(Math.atan2(-dz, dx) / GRADO - 90),
     an: 3,
     la: r3(largo + apoyo * 2),
     su: r3(b.y - a.y)

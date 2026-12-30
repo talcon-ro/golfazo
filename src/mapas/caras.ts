@@ -2,7 +2,8 @@
    Las medidas de adentro de una pieza son l (hacia la derecha) y s (hacia adelante), con el (0, 0) en su centro.
    Las del hoyo son x (a la derecha) y v (hacia adelante). `aHoyo` pasa de unas a otras. */
 
-import { aHoyo, con, G, r3, type PiezaCompleta } from './piezas';
+import { GRADO } from '../comun/numeros';
+import { aHoyo, con, r3, type PiezaCompleta } from './piezas';
 import type { Par, Pieza, Tipo } from './tipos';
 
 /** Un pedazo plano de piso: sus puntas, la altura de cada una y el nombre del borde que sale de cada una.
@@ -248,7 +249,7 @@ function plantaDeCurva({ an, r, gr, su }: PiezaCompleta): Cara[] {
   const lado = Math.sign(gr) || 1;
   const n = Math.max(2, Math.round(Math.abs(gr) / 11.25));
   const en = (radio: number, i: number): Par => {
-    const angulo = (i / n - 0.5) * Math.abs(gr) * G;
+    const angulo = (i / n - 0.5) * Math.abs(gr) * GRADO;
     return [lado * (r - radio * Math.cos(angulo)), radio * Math.sin(angulo)];
   };
 
@@ -291,7 +292,7 @@ function plantaDeAnillo({ r, ri, gr, n: lados }: PiezaCompleta): Cara[] {
   const entero = vuelta >= 359.9;
   const adentro = Math.max(0.05, Math.min(ri, r - 0.3));
   const en = (radio: number, i: number): Par => {
-    const angulo = ((i / n) * vuelta - vuelta / 2 - 90) * G;
+    const angulo = ((i / n) * vuelta - vuelta / 2 - 90) * GRADO;
     return [radio * Math.cos(angulo), radio * Math.sin(angulo)];
   };
 

@@ -1,5 +1,6 @@
 /* Que en un mapa hecho en el creador ninguna pieza tape un hoyo. La regla es la misma que jugando: fisica/entradas.ts */
 
+import { GRADO } from '../comun/numeros';
 import { MEDIDAS } from '../configuracion/medidas';
 import { AIRE_MURO, entradas, ocupado, pisaCopa, pisaTornado } from '../fisica/entradas';
 import { compilar } from '../mundo/compilar';
@@ -7,7 +8,7 @@ import { distanciaACaja, distSeg } from '../mundo/geometria';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { aDatos } from './aDatos';
-import { con, esCamino, G, r3, vaEnPiso } from './piezas';
+import { con, esCamino, r3, vaEnPiso } from './piezas';
 import type { HoyoMapa, Par, Pieza, Tipo } from './tipos';
 
 /** Si un punto del hoyo sirve o no. En los mapas la segunda coordenada es v, que crece al revés que la z del mundo */
@@ -101,7 +102,7 @@ function pisa(pieza: Pieza, hoyo: { x: number; v: number }): boolean {
 
   const medidas = con(pieza);
   const pisaCaja = (ancho: number, largo: number) =>
-    distanciaACaja({ x, z: -v, giro: pieza.g * G, ancho, largo }, copa.x, copa.z) < AIRE_MURO;
+    distanciaACaja({ x, z: -v, giro: pieza.g * GRADO, ancho, largo }, copa.x, copa.z) < AIRE_MURO;
   switch (pieza.t) {
     case 'tornado':
       return pisaTornado(copa, x, -v);

@@ -1,5 +1,6 @@
 /* Pasar de un hoyo a otro, agregar y probar */
 
+import { clamp } from '../comun/numeros';
 import { el, txt } from '../interfaz/dom';
 import { cerrarModal, modal, ventana } from '../interfaz/ventanas';
 import { arreglar } from '../mapas/arreglar';
@@ -15,7 +16,6 @@ import { panelHoyos } from './hojas/hoyos';
 import type { Cajas } from './hojas/poderes/resumen';
 import { E } from './iconos';
 import { ponerAlDia } from './paneles';
-import { clamp } from './tipos';
 
 /* ---------------- hoyos ---------------- */
 /** Pasa a otro hoyo. Tocar el que ya se está editando abre sus opciones */

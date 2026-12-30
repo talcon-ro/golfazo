@@ -1,5 +1,6 @@
 /* La cámara del creador: moverla, acercarla, girarla y encuadrar el hoyo */
 
+import { GRADO, clamp } from '../comun/numeros';
 import type * as THREE from 'three';
 import { caras } from '../mapas/caras';
 import { esCamino, esVista } from '../mapas/piezas';
@@ -9,7 +10,7 @@ import { mirarSiTapa } from './arrastrar';
 import { dibujarAyudas } from './dibujos/ayudas';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
-import { CERO, clamp, G } from './tipos';
+import { CERO } from './tipos';
 
 /** Dónde empieza y termina el hoyo en la cancha, y a qué altura está en promedio */
 export function limitesDelHoyo(ed: Editor) {
@@ -88,7 +89,7 @@ export function encuadrar(ed: Editor, ya = false) {
   const libre = lugarLibre(ed);
   const camara = ed.camaraDeseada;
   camara.yaw = Math.PI / 2;
-  const apertura = Math.tan((camara.fov * G) / 2);
+  const apertura = Math.tan((camara.fov * GRADO) / 2);
   const seno = Math.sin(camara.pitch);
   const coseno = Math.cos(camara.pitch);
   const masCerca = (9 * 0.62) / apertura;
@@ -131,10 +132,10 @@ export function encuadrar(ed: Editor, ya = false) {
 /** Pasa de la vista en 3D al plano visto de arriba, y al revés, sin que el hoyo cambie de tamaño */
 export function cambiarVista(ed: Editor, arriba = !ed.arriba) {
   const camara = ed.camaraDeseada;
-  const mitadDelAlto = Math.tan((camara.fov * G) / 2) * camara.dist;
+  const mitadDelAlto = Math.tan((camara.fov * GRADO) / 2) * camara.dist;
   camara.pitch = arriba ? 1.5698 : 0.98;
   camara.fov = arriba ? 24 : 52;
-  camara.dist = (mitadDelAlto / Math.tan((camara.fov * G) / 2)) * (arriba ? 1 : 1.05);
+  camara.dist = (mitadDelAlto / Math.tan((camara.fov * GRADO) / 2)) * (arriba ? 1 : 1.05);
   ponerAlDia(ed);
 }
 
@@ -282,7 +283,7 @@ function moverCuadricula({ piso, nivel, cam: camara }: Editor) {
   piso.position.set(camara.x, nivel - 0.03, camara.z);
   const { uniforms } = piso.material as THREE.ShaderMaterial;
   uniforms.o.value.set(camara.x, camara.z);
-  uniforms.R.value = 14 + Math.tan((camara.fov * G) / 2) * camara.dist * 1.5;
+  uniforms.R.value = 14 + Math.tan((camara.fov * GRADO) / 2) * camara.dist * 1.5;
 }
 
 /** Lo que un arrastre deja para después, porque hacerlo en cada movimiento lo trabaría */

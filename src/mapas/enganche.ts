@@ -1,9 +1,10 @@
 /* El imán del creador: a qué se pega una pieza de camino cuando se la acerca a otra */
 
+import { GRADO } from '../comun/numeros';
 import { distSeg } from '../mundo/geometria';
 import { alturaCara, enCara } from './altura';
 import { bordes, caras, type Borde, type Cara } from './caras';
-import { aHoyo, esCamino, G, r3 } from './piezas';
+import { aHoyo, esCamino, r3 } from './piezas';
 import { puntaDe, puntas, type Punta } from './puntas';
 import type { Par, Pieza } from './tipos';
 
@@ -104,7 +105,7 @@ function acomodada(p: Pieza, punta: Punta, libre: BordeLibre, metros: number): O
   const { afueraX, afueraV, alturaA, alturaB } = borde;
   const [x, v] = puntoDelBorde(libre, metros);
   const seMete = cuantoSeMete(libre, punta, [x, v]);
-  const giro = Math.atan2(-afueraV, -afueraX) / G - 90 - punta.hacia;
+  const giro = Math.atan2(-afueraV, -afueraX) / GRADO - 90 - punta.hacia;
   // el mismo giro, pero contado desde el que ya tiene, para que no dé una vuelta entera
   const g = ((((giro - p.g + 180) % 360) + 360) % 360) - 180 + p.g;
   const [dx, dv] = aHoyo({ x: 0, v: 0, g }, punta.l, punta.s);

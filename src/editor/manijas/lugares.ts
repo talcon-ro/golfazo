@@ -1,5 +1,6 @@
 /* Qué manijas tiene la pieza elegida y dónde va cada una */
 
+import { GRADO } from '../../comun/numeros';
 import { ADORNOS } from '../../escena/adornos/adornos';
 import { aHoyo, con, esCamino, type PiezaCompleta } from '../../mapas/piezas';
 import { puntas } from '../../mapas/puntas';
@@ -7,7 +8,7 @@ import type { Pieza, Tipo } from '../../mapas/tipos';
 import { altoDePieza, alturaDelPiso } from '../armar';
 import { enPantalla } from '../camara';
 import type { Editor } from '../editor';
-import { G, type Manija } from '../tipos';
+import { type Manija } from '../tipos';
 
 /** Una manija, en las medidas de la pieza: l a la derecha, s adelante y h la altura en el hoyo */
 interface EnLaPieza {
@@ -57,7 +58,7 @@ export function asasDeLaPieza(ed: Editor): Manija[] {
 export function anguloEnPantalla(ed: Editor, p: Pieza, a: number) {
   const [x, v] = [p.x, p.v];
   const y = altoDePieza(ed, p);
-  const e = (p.g + a + 90) * G;
+  const e = (p.g + a + 90) * GRADO;
   const q = enPantalla(ed, x, v, y);
   const w = enPantalla(ed, x + Math.cos(e), v + Math.sin(e), y);
   return Math.atan2(w.y - q.y, w.x - q.x);

@@ -1,10 +1,11 @@
 /* Del mapa del creador a los datos de un hoyo que se puede jugar */
 
+import { GRADO } from '../comun/numeros';
 import type { Adorno, DatosHoyo, Piso } from '../canchas/tipos';
 import { alturaDe } from './altura';
 import { caras, type Cara } from './caras';
 import { medio } from './conectar';
-import { aHoyo, BRAZOS, con, esCamino, G, r3, type PiezaCompleta } from './piezas';
+import { aHoyo, BRAZOS, con, esCamino, r3, type PiezaCompleta } from './piezas';
 import type { HoyoMapa, Par, Tipo } from './tipos';
 
 /** Los datos mientras se arman: con todas las listas, aunque después queden vacías */
@@ -144,7 +145,7 @@ const AGREGAR: Partial<Record<Tipo, (d: EnArmado, p: PiezaCompleta) => void>> = 
     }
 
     for (const a of brazos) {
-      d.muros.push([p.x, p.v, ...aHoyo(p, mitad * Math.cos(a * G), mitad * Math.sin(a * G))]);
+      d.muros.push([p.x, p.v, ...aHoyo(p, mitad * Math.cos(a * GRADO), mitad * Math.sin(a * GRADO))]);
     }
   },
   caja: (d, { x, v, an, la, al, g, as }) => {

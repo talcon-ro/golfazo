@@ -1,10 +1,11 @@
 /* Las piezas de camino como vías de tren: por dónde se enganchan entre sí, y que al cambiar una lo que sigue la acompañe */
 
+import { GRADO } from '../comun/numeros';
 import { distSeg } from '../mundo/geometria';
 import { alturaCara, enCara, encima } from './altura';
 import { bordes, caras, centro } from './caras';
 import { mover } from './mover';
-import { aHoyo, con, esCamino, G, r3 } from './piezas';
+import { aHoyo, con, esCamino, r3 } from './piezas';
 import type { Pieza } from './tipos';
 
 /** El final de un camino, visto desde el centro de su pieza */
@@ -42,8 +43,8 @@ export function puntas(p: Pieza): Punta[] {
     case 'curva': {
       const paraQueLado = Math.sign(gr) || 1;
       const medioGiro = Math.abs(gr) / 2;
-      const l = paraQueLado * radio * (1 - Math.cos(medioGiro * G));
-      const s = radio * Math.sin(medioGiro * G);
+      const l = paraQueLado * radio * (1 - Math.cos(medioGiro * GRADO));
+      const s = radio * Math.sin(medioGiro * GRADO);
       return [
         { l, s: -s, h: 0, hacia: 180 + paraQueLado * medioGiro, ancho },
         { l, s, h: sube, hacia: -paraQueLado * medioGiro, ancho }
@@ -68,7 +69,7 @@ export function puntas(p: Pieza): Punta[] {
       const punta = (final: number, anterior: number): Punta => {
         const [l, s, h] = puntos[final];
         const [desdeL, desdeS] = puntos[anterior];
-        return { l, s, h, hacia: Math.atan2(s - desdeS, l - desdeL) / G - 90, ancho };
+        return { l, s, h, hacia: Math.atan2(s - desdeS, l - desdeL) / GRADO - 90, ancho };
       };
       return [punta(0, 1), punta(total - 1, total - 2)];
     }
@@ -77,8 +78,8 @@ export function puntas(p: Pieza): Punta[] {
     case 'anillo':
       // por cualquier lado: una cada 45 grados
       return Array.from({ length: 8 }, (_, i) => ({
-        l: Math.sin(i * 45 * G) * radio * 0.96,
-        s: Math.cos(i * 45 * G) * radio * 0.96,
+        l: Math.sin(i * 45 * GRADO) * radio * 0.96,
+        s: Math.cos(i * 45 * GRADO) * radio * 0.96,
         h: 0,
         hacia: -i * 45,
         ancho: Math.min(4.4, radio)
@@ -90,7 +91,7 @@ export function puntas(p: Pieza): Punta[] {
         l: (a[0] + b[0]) / 2,
         s: (a[1] + b[1]) / 2,
         h: (alturaA + alturaB) / 2,
-        hacia: Math.atan2(afueraV, afueraX) / G - 90,
+        hacia: Math.atan2(afueraV, afueraX) / GRADO - 90,
         ancho: Math.hypot(b[0] - a[0], b[1] - a[1])
       }));
   }
@@ -110,7 +111,7 @@ export const puntaDe = (p: Pieza, cual: number): PuntaEnElHoyo | null => {
 
 /** El punto que está tantos metros para afuera de la punta (negativo: para adentro) */
 export function haciaAfuera({ x, v, hacia }: PuntaEnElHoyo, metros: number): [x: number, v: number] {
-  const angulo = (hacia + 90) * G;
+  const angulo = (hacia + 90) * GRADO;
   return [x + Math.cos(angulo) * metros, v + Math.sin(angulo) * metros];
 }
 /** ¿El camino de esta pieza pasa por ahí, más o menos a esa altura? */
@@ -148,7 +149,7 @@ export function pegar(p: Pieza, suya: number, base: Pieza, cual: number) {
   // contra algo redondo se mete un poco, para que no quede una rendija
   const hayRedonda = [base, p].some(({ t }) => t === 'disco' || t === 'anillo');
   const seMete = hayRedonda ? 0.3 : 0;
-  const angulo = (donde.hacia + 90) * G;
+  const angulo = (donde.hacia + 90) * GRADO;
   p.x = r3(donde.x - dx - Math.cos(angulo) * seMete);
   p.v = r3(donde.v - dv - Math.sin(angulo) * seMete);
   p.h = r3(donde.h - punta.h);

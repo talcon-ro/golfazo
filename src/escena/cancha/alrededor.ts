@@ -1,7 +1,7 @@
 /* Lo que rodea a los hoyos: torres, tribunas, bloques gigantes de fondo y los lugares para el público */
 import * as THREE from 'three';
 import type { Ambientacion } from '../../canchas/tipos';
-import { TAU } from '../../comun/numeros';
+import { GRADO, TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { distSeg } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
@@ -42,7 +42,7 @@ export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObr
         pueblo && color === 3 && !propio ? new THREE.Color(PASTO) : aclara(lado, color === 3 ? 0.12 : 0.25),
       canto: 0.08,
       ventanas: pueblo && color !== 3 && color !== 5,
-      giro: (grados * Math.PI) / 180
+      giro: grados * GRADO
     });
     obra.ocupado.push({
       x: x + origen.x,
@@ -66,7 +66,7 @@ export function ponerAdornosDelMapa(obra: Obra, { mundo, origen }: HoyoEnObra) {
       id,
       variante,
       ...lugar,
-      giro: (grados * Math.PI) / 180,
+      giro: grados * GRADO,
       escala: [tamano, tamano, tamano]
     });
     if (!adorno.plano) {

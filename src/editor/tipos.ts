@@ -1,5 +1,6 @@
 /* Las manijas y los gestos del creador */
 
+import { GRADO } from '../comun/numeros';
 import type { Escena } from '../escena/escena';
 import type { Mapa, Pieza } from '../mapas/tipos';
 import type { Ficha } from './paleta';
@@ -140,11 +141,8 @@ export type Gesto =
   | GestoMover
   | GestoManija;
 
-/** De grados a radianes */
-export const G = Math.PI / 180;
 /** Redondea a dos decimales */
 export const r2 = (n: number) => Math.round(n * 100) / 100;
-export const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
 /** Con qué nombre se guardan las preferencias del creador en el navegador */
 export const PREF = 'golfazo-creador';
 /** Una copia de la pieza, con sus listas también copiadas */
@@ -159,7 +157,7 @@ export const HSL = { h: 0, s: 0, l: 0 };
 export const CERO = { x: 0, y: 0, z: 0 };
 /** Gira (x, v) tantos grados alrededor del (0, 0) */
 export const giro = (x: number, v: number, g: number) => {
-  const c = Math.cos(g * G);
-  const s = Math.sin(g * G);
+  const c = Math.cos(g * GRADO);
+  const s = Math.sin(g * GRADO);
   return [x * c + v * s, -x * s + v * c];
 };

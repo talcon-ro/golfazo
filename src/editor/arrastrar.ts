@@ -2,6 +2,7 @@
    Mientras se arrastran, el hoyo no cambia: lo que se ve moverse es una copia (el fantasma). Recién al soltar
    se mueven las piezas de verdad. Así se puede cortar a la mitad sin que quede nada a medio hacer. */
 
+import { GRADO } from '../comun/numeros';
 import { encima } from '../mapas/altura';
 import { enganchar } from '../mapas/enganche';
 import { mover } from '../mapas/mover';
@@ -33,7 +34,7 @@ import { elegirHerramienta } from './elegir';
 import type { Ficha } from './paleta';
 import { quitarDemostracion, yaVioLaMano } from './mano/ayuda';
 import { quitarPiezas } from './quitar';
-import { G, hechas, r2, type GestoManija, type GestoMover } from './tipos';
+import { hechas, r2, type GestoManija, type GestoMover } from './tipos';
 
 const numeros = (piezas: Pieza[]) => new Set(piezas.map(p => p.i));
 
@@ -180,7 +181,7 @@ export function ponerPiezas(ed: Editor, { antes, ahora }: GestoMover) {
   }
 
   // la copia está armada en el lugar de antes: se la gira alrededor del origen y después se la corre
-  const giro = (ahora.g - antes.g) * G;
+  const giro = (ahora.g - antes.g) * GRADO;
   const coseno = Math.cos(giro);
   const seno = Math.sin(giro);
   const x = ahora.x - (antes.x * coseno - antes.v * seno);

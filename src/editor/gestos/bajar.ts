@@ -1,5 +1,6 @@
 /* Al apoyar el dedo o el botón del mouse sobre el hoyo: qué gesto empieza */
 
+import { GRADO } from '../../comun/numeros';
 import type { Pieza } from '../../mapas/tipos';
 import { altoDePieza, armarHoyo } from '../armar';
 import { soltarPiezas } from '../arrastrar';
@@ -10,7 +11,7 @@ import type { Editor } from '../editor';
 import { elegirPieza } from '../elegir';
 import { ponerVertice } from '../manijas/vertices';
 import { ponerAlDia } from '../paneles';
-import { G, type Manija, type Herramienta } from '../tipos';
+import { type Manija, type Herramienta } from '../tipos';
 import { borrarDebajo, cambiarPared, empezarTrazo } from '../trazo';
 import { medirPinza } from './pinza';
 
@@ -155,7 +156,7 @@ function agarrarManija(ed: Editor, p: Pieza, manija: Manija, { x, y }: Toque) {
     altura: manija.h,
     y,
     pixelesPorMetro: Math.max(9, Math.hypot(unMetroArriba.x - abajo.x, unMetroArriba.y - abajo.y)),
-    anguloInicial: Math.atan2(v0 - p.v, x0 - p.x) / G,
+    anguloInicial: Math.atan2(v0 - p.v, x0 - p.x) / GRADO,
     x0: x,
     movio: esMas
   };

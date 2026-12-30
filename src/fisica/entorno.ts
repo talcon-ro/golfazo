@@ -1,5 +1,6 @@
 /* Lo que cambia mientras se juega: bumpers puestos, tornados, viento, hielo y paredes pegajosas */
 
+import { GRADO } from '../comun/numeros';
 import type { V3 } from '../comun/tipos';
 import { MEDIDAS } from '../configuracion/medidas';
 import { suelo } from '../mundo/suelo';
@@ -94,8 +95,8 @@ export const entornoDe = (mundo: Mundo, t = 0): Entorno => {
     })),
     tornados: enElPiso(datos.tornados).map((p, i) => ({ p, t0: -7.3 * (i + 1), fin: SIEMPRE, de: -9 })),
     rafagas: (datos.vientos ?? []).map(([a, f]) => ({
-      dx: Math.cos((a * Math.PI) / 180),
-      dz: -Math.sin((a * Math.PI) / 180),
+      dx: Math.cos(a * GRADO),
+      dz: -Math.sin(a * GRADO),
       fuerza: f,
       fin: SIEMPRE,
       de: -9

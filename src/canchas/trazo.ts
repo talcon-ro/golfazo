@@ -8,11 +8,11 @@
 
      hoyo('Mi hoyo', 3, t => t.losa(-2, 0, 2, 10).pon({ hoyos: [[0, 8]] })) */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo, Piso } from './tipos';
 
 type Punto = [x: number, v: number];
 
-const RADIANES = Math.PI / 180;
 /** Tres decimales alcanzan, y así los datos quedan cortos */
 const redondear = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -73,8 +73,8 @@ export class Trazo {
 
   /** Pasa un lugar visto desde el lápiz (s, l) a coordenadas de la cancha (x, v) */
   lugar(s: number, l: number): Punto {
-    const coseno = Math.cos(this.rumbo * RADIANES);
-    const seno = Math.sin(this.rumbo * RADIANES);
+    const coseno = Math.cos(this.rumbo * GRADO);
+    const seno = Math.sin(this.rumbo * GRADO);
     return [redondear(this.x + coseno * s + seno * l), redondear(this.v + seno * s - coseno * l)];
   }
 
@@ -138,7 +138,7 @@ export class Trazo {
     const [centroX, centroV] = this.lugar(0, lado * radio);
     const inicio = this.rumbo + lado * 90;
     const enElArco = (distancia: number, gajo: number): Punto => {
-      const angulo = (inicio - (grados * gajo) / gajos) * RADIANES;
+      const angulo = (inicio - (grados * gajo) / gajos) * GRADO;
       return [
         redondear(centroX + distancia * Math.cos(angulo)),
         redondear(centroV + distancia * Math.sin(angulo))

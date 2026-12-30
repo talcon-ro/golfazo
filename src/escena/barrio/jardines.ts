@@ -1,5 +1,6 @@
 /* Sienta a los vecinos en los jardines y las veredas que hay al lado de cada hoyo, donde quede lugar entre la casa, el
    árbol y lo demás. Nunca adentro de la cancha ni entre la cámara y la pelota */
+import { GRADO } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { ADORNOS } from '../adornos/adornos';
 import { bordeCerca, type Alrededor } from '../cancha/alrededor';
@@ -19,7 +20,7 @@ export function sentarVecinos(obra: Obra, { estorba }: Alrededor, gente: number)
   const { azar } = obra;
   for (const { mundo, origen } of obra.lugares) {
     for (const [x, v, ancho, largo, alto, grados] of mundo.datos.torres ?? []) {
-      const giro = (grados * Math.PI) / 180;
+      const giro = grados * GRADO;
       const sentar = (jardin: NonNullable<Sitio['jardin']>): boolean => {
         const radio = RADIO[jardin];
         for (let intento = 0; intento < INTENTOS; intento++) {

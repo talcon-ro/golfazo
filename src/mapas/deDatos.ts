@@ -1,10 +1,11 @@
 /* Al revés: de los datos de un hoyo a un mapa que se puede editar */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo, Piso } from '../canchas/tipos';
 import type { IdPoder } from '../configuracion/poderes';
 import { compilar } from '../mundo/compilar';
 import { distSeg } from '../mundo/geometria';
-import { aHoyo, G, r3 } from './piezas';
+import { aHoyo, r3 } from './piezas';
 import type { HoyoMapa, Pieza, Tipo } from './tipos';
 
 /** Una pieza sin número. Lo que no se diga de x, v, h y g es cero */
@@ -109,7 +110,7 @@ const obstaculos = ({ muros = [], cajas = [], bumpers = [], trampolines = [] }: 
     x: r3((a + c) / 2),
     v: r3((b + e) / 2),
     la: r3(Math.hypot(c - a, e - b)),
-    g: r3(Math.atan2(e - b, c - a) / G)
+    g: r3(Math.atan2(e - b, c - a) / GRADO)
   })),
   ...cajas.map(([x, v, an, la, al, g, as]): Suelta => ({ t: 'caja', x, v, an, la, al, g, as: as ?? 0 })),
   ...bumpers.map(([x, v]): Suelta => ({ t: 'bumper', x, v })),

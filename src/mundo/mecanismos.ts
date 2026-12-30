@@ -1,5 +1,6 @@
 /* Saltadores, ventiladores, aspas, bloques que se mueven y portales, en su lugar */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo } from '../canchas/tipos';
 import { MEDIDAS } from '../configuracion/medidas';
 import type { EnPiso } from './compilar';
@@ -18,10 +19,8 @@ export const posMovil = (movil: Movil, t: number): { x: number; z: number; vx: n
     vz: movil.recorridoZ * c
   };
 };
-/** De grados a radianes */
-export const RAD = Math.PI / 180;
 /** Hacia dónde mira algo girado `grados` */
-export const rumbo = (grados: number) => ({ dx: Math.cos(grados * RAD), dz: -Math.sin(grados * RAD) });
+export const rumbo = (grados: number) => ({ dx: Math.cos(grados * GRADO), dz: -Math.sin(grados * GRADO) });
 /** De a dos: cada uno sabe cuál es su pareja */
 export const armarPortales = (datos: DatosHoyo, en: EnPiso): Portal[] =>
   (datos.portales || []).flatMap((p, i) => [
@@ -77,7 +76,7 @@ export const armarMoviles = (datos: DatosHoyo, en: EnPiso): Movil[] =>
     ancho: b[2],
     largo: b[3],
     alto: b[4],
-    giro: b[5] * RAD,
+    giro: b[5] * GRADO,
     recorridoX: b[6],
     recorridoZ: -b[7],
     ritmo: (Math.PI * 2) / b[8],

@@ -1,5 +1,6 @@
 /* Jardín Laberinto: un laberinto de paredes */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -14,8 +15,8 @@ const brazos = (x: number, v: number, ...l: [number, number][]): M4[] =>
   l.map(([a, r]) => [
     x,
     v,
-    +(x + Math.cos((a * Math.PI) / 180) * r).toFixed(3),
-    +(v + Math.sin((a * Math.PI) / 180) * r).toFixed(3)
+    +(x + Math.cos(a * GRADO) * r).toFixed(3),
+    +(v + Math.sin(a * GRADO) * r).toFixed(3)
   ]);
 const Y = (x: number, v: number, r: number, gira = 0) =>
   brazos(x, v, [90 + gira, r], [210 + gira, r], [330 + gira, r]);

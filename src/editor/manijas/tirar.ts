@@ -1,5 +1,6 @@
 /* Qué cambia al tirar de cada manija */
 
+import { GRADO, clamp } from '../../comun/numeros';
 import { ADORNOS } from '../../escena/adornos/adornos';
 import { mover } from '../../mapas/mover';
 import { aHoyo, aPieza, con, esCamino, type PiezaCompleta } from '../../mapas/piezas';
@@ -9,7 +10,7 @@ import { armarHoyo } from '../armar';
 import { aLaGrilla } from '../acomodar';
 import { puntoDelHoyo } from '../camara';
 import type { Editor } from '../editor';
-import { clamp, G, r2, type GestoManija } from '../tipos';
+import { r2, type GestoManija } from '../tipos';
 import { girarSobreElPiso } from './girar';
 
 /** Lo que necesita saber una manija mientras se tira de ella */
@@ -56,7 +57,7 @@ export function tirarDelAsa(ed: Editor, g: GestoManija, x: number, y: number, li
     s,
     costado: x - g.x0,
     subio: (g.y - y) / g.pixelesPorMetro,
-    giro: Math.atan2(en[1] - p.v, en[0] - p.x) / G - g.anguloInicial,
+    giro: Math.atan2(en[1] - p.v, en[0] - p.x) / GRADO - g.anguloInicial,
     libre,
     acompanan: ed.arrastraLoQueSigue || ed.facil
   };
@@ -146,7 +147,7 @@ const AL_TIRAR: Record<string, (t: Tiron) => void> = {
   arco: t => {
     const { pieza: p, antes, l, s, libre } = t;
     const lado = Math.sign(antes.gr) || 1;
-    const grados = Math.atan2(s, antes.r - l * lado) / G + Math.abs(antes.gr) / 2;
+    const grados = Math.atan2(s, antes.r - l * lado) / GRADO + Math.abs(antes.gr) / 2;
     const deA15 = Math.round((grados < -60 ? grados + 360 : grados) / 15) * 15;
     conLoQueSigue(t, () => {
       p.gr = r2(clamp(libre ? grados : deA15, 5, 345) * lado);
@@ -228,7 +229,7 @@ function llevarPuntaDelMuro({ ed, pieza: p, antes, en, libre }: Tiron, lado: 1 |
   p.x = r2((desde[0] + hasta[0]) / 2);
   p.v = r2((desde[1] + hasta[1]) / 2);
   p.la = r2(largo);
-  p.g = r2(Math.atan2(hasta[1] - desde[1], hasta[0] - desde[0]) / G);
+  p.g = r2(Math.atan2(hasta[1] - desde[1], hasta[0] - desde[0]) / GRADO);
 }
 /** De a 15 grados y derecho a la grilla. Un camino suelto en modo experto, de a 5 desde donde esté */
 function gradosRedondos({ pieza: p, giro, libre, acompanan }: Tiron): number {

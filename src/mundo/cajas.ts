@@ -1,17 +1,17 @@
 /* Cajas y muros de adentro de la cancha */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 import { MEDIDAS } from '../configuracion/medidas';
 import type { EnPiso } from './compilar';
 import { Mat, type Malla } from './malla';
-import { RAD } from './mecanismos';
 import type { Caja } from './tipos';
 
 /** Cajas y muros interiores */
 export function armarCajas(datos: DatosHoyo, en: EnPiso, malla: Malla): Caja[] {
   const cajas = (datos.cajas || []).map(c =>
-    nuevaCaja(en(c[0], c[1]), c[2], c[3], c[4], c[5] * RAD, false, c[6] ?? 0)
+    nuevaCaja(en(c[0], c[1]), c[2], c[3], c[4], c[5] * GRADO, false, c[6] ?? 0)
   );
   const muros = (datos.muros || []).map(m => {
     const largo = Math.hypot(m[2] - m[0], m[3] - m[1]);

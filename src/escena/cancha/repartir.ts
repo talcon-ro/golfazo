@@ -1,4 +1,5 @@
 /* Dónde va cada hoyo en la cancha armada: como torres vecinas, en filas que van y vuelven */
+import { GRADO } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
 import { ADORNOS } from '../adornos/adornos';
@@ -33,8 +34,8 @@ function marcoDelHoyo(mundo: Mundo, aire: boolean) {
   if (aire) {
     const { torres, adornos, gradas } = mundo.datos;
     for (const [x, v, ancho, largo, , grados] of torres ?? []) {
-      const c = Math.abs(Math.cos((grados * Math.PI) / 180)) / 2;
-      const s = Math.abs(Math.sin((grados * Math.PI) / 180)) / 2;
+      const c = Math.abs(Math.cos(grados * GRADO)) / 2;
+      const s = Math.abs(Math.sin(grados * GRADO)) / 2;
       sumar(x, -v, ancho * c + largo * s, ancho * s + largo * c);
     }
 

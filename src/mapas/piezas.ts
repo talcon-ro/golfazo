@@ -1,5 +1,6 @@
 /* Las piezas del creador: medidas de fábrica y de qué clase es cada una */
 
+import { GRADO } from '../comun/numeros';
 import type { Par, Pieza, Tipo } from './tipos';
 
 /** Los colores que se pueden cambiar en un mapa, y cómo se llaman en el panel */
@@ -96,20 +97,18 @@ export type PiezaCompleta = Pieza &
   >;
 /** La pieza con lo que le falte completado */
 export const con = (p: Pieza) => ({ ...DEF[p.t], ...p }) as PiezaCompleta;
-/** De grados a radianes */
-export const G = Math.PI / 180;
 /** Redondea a tres decimales, así los mapas guardados ocupan poco */
 export const r3 = (n: number) => Math.round(n * 1000) / 1000;
 /** De las coordenadas de la pieza (l a la derecha, s adelante) a las del hoyo, y al revés */
 export const aHoyo = (p: { x: number; v: number; g: number }, l: number, s: number): Par => {
-  const c = Math.cos(p.g * G);
-  const n = Math.sin(p.g * G);
+  const c = Math.cos(p.g * GRADO);
+  const n = Math.sin(p.g * GRADO);
   return [r3(p.x + l * c - s * n), r3(p.v + l * n + s * c)];
 };
 /** Al revés que aHoyo: de las coordenadas del hoyo a las de la pieza */
 export const aPieza = (p: { x: number; v: number; g: number }, x: number, v: number): Par => {
-  const c = Math.cos(p.g * G);
-  const n = Math.sin(p.g * G);
+  const c = Math.cos(p.g * GRADO);
+  const n = Math.sin(p.g * GRADO);
   const a = x - p.x;
   const b = v - p.v;
   return [r3(a * c + b * n), r3(-a * n + b * c)];

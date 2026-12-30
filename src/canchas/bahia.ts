@@ -1,5 +1,6 @@
 /* Bahía Burbuja: redonda y de vidrio, como el futuro de 2006 */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo, Piso } from './tipos';
 import { ASPECTO, hoyo as H, type Trazo } from './trazo';
 
@@ -250,8 +251,8 @@ export const bahia: DatosHoyo[] = [
     trazo.colores('#2f9be0', '#c9f2ff', '#ffb02e').losa(-2.122, 0, 2.122, 4);
     const cv = 13.2;
     const R = (a: number, r: number, c: number) => [
-      r3(r * Math.cos((a * Math.PI) / 180)),
-      r3(c + r * Math.sin((a * Math.PI) / 180))
+      r3(r * Math.cos(a * GRADO)),
+      r3(c + r * Math.sin(a * GRADO))
     ];
     trazo.crudo(
       ...cuello(0, cv, 8.2, 4, 17, 19),

@@ -1,5 +1,6 @@
 /* Girar, agrandar y subir lo elegido con los botones y las teclas */
 
+import { clamp } from '../comun/numeros';
 import { encima } from '../mapas/altura';
 import { mover } from '../mapas/mover';
 import { con, esCamino, type PiezaCompleta } from '../mapas/piezas';
@@ -8,7 +9,7 @@ import type { Pieza, Tipo } from '../mapas/tipos';
 import { sonar } from '../sonido/sonar';
 import { girarSobreElPiso } from './manijas/girar';
 import type { Editor } from './editor';
-import { clamp, r2 } from './tipos';
+import { r2 } from './tipos';
 
 /** Gira lo elegido `d` grados: una pieza, sobre sí misma; varias, alrededor de su centro */
 export function girarElegidas(ed: Editor, d: number) {
