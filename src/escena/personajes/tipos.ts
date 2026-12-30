@@ -6,8 +6,11 @@ import type { Parte } from './modelos/partes';
 export type Animo = 'quieto' | 'festejo' | 'emocion' | 'lamento';
 /** Lo que hacen mientras no pasa nada */
 export type Acto = 'nada' | 'saluda' | 'mira' | 'baila' | 'aplaude' | 'charla' | 'duerme';
-/** Macetas (con planta en la cabeza), carpinchos, Baldosas (bichos de bloque con la bandera de un hoyo) y Hoyuelos (pelotas de golf con visera) */
-export type Especie = 'maceta' | 'capi' | 'cubo' | 'hoyuelo';
+/** Los animales de Barrio Rosquilla (vecinos.ts) */
+export type Vecino =
+  'perro' | 'gato' | 'vaca' | 'mapache' | 'ganso' | 'chancho' | 'caballo' | 'mono' | 'elefante';
+/** Macetas (con planta en la cabeza), carpinchos, Baldosas (bichos de bloque con la bandera de un hoyo) y Hoyuelos (pelotas de golf con visera). En Barrio Rosquilla, los vecinos */
+export type Especie = 'maceta' | 'capi' | 'cubo' | 'hoyuelo' | Vecino;
 export type Objeto = 'banderin' | 'dedo' | 'corneta' | 'largavista';
 
 export interface Bicho {
@@ -51,6 +54,8 @@ export interface Pila extends V3 {
 export interface Sitio extends V3 {
   isla: number;
   lejos: boolean;
+  /** en Barrio Rosquilla, un vecino solo en un jardín, y de qué tamaño entra */
+  jardin?: 'grande' | 'mediano' | 'chico';
 }
 
 /** Anillo por donde pasa lo que vuela */

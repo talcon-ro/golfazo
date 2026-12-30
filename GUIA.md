@@ -68,6 +68,7 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | El nombre en 3D                                                                              | `src/escena/logo/`                       |
 | Las pelotas de otros deportes                                                                | `src/escena/pelotas/deportes.ts`         |
 | Los personajes del fondo                                                                     | `src/escena/personajes/`                 |
+| Los vecinos animales de Barrio Rosquilla                                                     | `src/escena/personajes/vecinos.ts`       |
 | Casas, árboles, muebles y demás adornos                                                      | `src/escena/adornos/`                    |
 | El pueblo que se ve abajo de Barrio Rosquilla, y su horizonte                                | `src/escena/barrio/`                     |
 | Globos, ovni, avioneta y las otras sorpresas                                                 | `src/escena/sorpresas/`                  |

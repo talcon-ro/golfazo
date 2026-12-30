@@ -16,7 +16,7 @@ const VERDE = '#86bb67';
 const GRIS = '#d3d0e2';
 
 /** ¿Hay algún borde de la cancha a menos de esa distancia? */
-const bordeCerca = (poligonos: V3[][], x: number, z: number, distancia: number) =>
+export const bordeCerca = (poligonos: V3[][], x: number, z: number, distancia: number) =>
   poligonos.some(p =>
     p.some((a, i) => {
       const b = p[(i + 1) % p.length];

@@ -10,12 +10,14 @@ import { MACETAS } from './macetas';
 import { OVEJAS } from './ovejas';
 import { RANAS } from './ranas';
 import { TOPOS } from './topos';
+import { VECINOS } from './vecinos';
 
 export const PARTES = {
   ...CARAS,
   ...CUERPO,
   ...MACETAS,
   ...CARPINCHOS,
+  ...VECINOS,
   ...BALDOSAS,
   ...HOYUELOS,
   ...TOPOS,

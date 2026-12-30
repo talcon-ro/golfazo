@@ -26,8 +26,8 @@ export interface Vista {
 const ORIGEN: V3 = { x: 0, y: 0, z: 0 };
 
 export class Publico {
-  private tropa = new Tropa();
-  readonly raiz = this.tropa.raiz;
+  private tropa: Tropa;
+  readonly raiz: THREE.Group;
   /** cuánto baja lo que vuela, para no tapar la cancha en la vista aérea */
   baja = 0;
   /** con gráficos bajos se ve uno de cada dos */
@@ -48,9 +48,12 @@ export class Publico {
     private tema: Tema,
     private anillo: Anillo | null = null
   ) {
+    this.tropa = new Tropa(tema.pueblo);
+    this.raiz = this.tropa.raiz;
     const sorteo = new Sorteo(azar(semilla * 311 + 7), tema);
     for (const pilar of pilares) {
-      const cuantos = 2 + ((sorteo.azar() * 2.6) | 0);
+      // los vecinos del barrio son más altos: van de a menos
+      const cuantos = 2 + ((sorteo.azar() * (tema.pueblo ? 1.6 : 2.6)) | 0);
       this.pilas.push(sorteo.pila(pilar, cuantos, 1.3 + sorteo.azar() * 0.4));
     }
 
@@ -74,6 +77,11 @@ export class Publico {
   private poblarIslas(sitios: Sitio[], sorteo: Sorteo): V3[] {
     const islas = new Map<number, Sitio[]>();
     for (const sitio of sitios) {
+      if (sitio.jardin) {
+        this.pilas.push(sorteo.vecino(sitio, sitio.jardin));
+        continue;
+      }
+
       islas.set(sitio.isla, [...(islas.get(sitio.isla) ?? []), sitio]);
     }
 

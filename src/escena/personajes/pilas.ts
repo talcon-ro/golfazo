@@ -4,15 +4,17 @@ import { clamp, giro } from '../../comun/numeros';
 import type { Tema } from '../../configuracion/colores/tema';
 import { cierreDeOjos, contarPestaneo } from '../comun/pestaneo';
 import { SIN_CEJAS, type Gesto } from './cara';
-import { ALTO, ponerBicho } from './cuerpos';
+import { altoDe, ponerBicho } from './cuerpos';
 import { POSES_DE_ACTO, POSES_DE_ANIMO, sostener, type Cuerpo } from './poses';
-import type { Acto, Animo, Bicho, Cuadro, Especie, Pila } from './tipos';
+import type { Acto, Animo, Bicho, Cuadro, Especie, Pila, Vecino } from './tipos';
 import type { Tropa } from './tropa';
+import { esVecino } from './vecinos';
 
 const { sin, max, min, sqrt } = Math;
 
 /** Lo que hace cada especie cuando no pasa nada: lo repetido sale más seguido */
-const ACTOS: Record<Especie, Acto[]> = {
+const DE_VECINO: Acto[] = ['nada', 'nada', 'saluda', 'mira', 'mira', 'aplaude', 'charla', 'duerme'];
+const ACTOS: Record<Exclude<Especie, Vecino>, Acto[]> = {
   maceta: ['nada', 'nada', 'saluda', 'mira', 'baila', 'aplaude', 'charla', 'duerme'],
   capi: ['nada', 'nada', 'nada', 'mira', 'mira', 'charla', 'duerme', 'duerme'],
   cubo: ['nada', 'nada', 'saluda', 'mira', 'baila', 'baila', 'charla'],
@@ -45,7 +47,7 @@ export function actualizarPila(pila: Pila, tropa: Tropa, tema: Tema, { dt, reloj
     const { cuerpo, gesto } = posar(bicho, { animo, acto, t, giro: pila.giro, ladeo });
     ubicar(cuerpo, pila.tamano);
     ponerBicho({ tropa, tema, bicho, lugar, cuerpo, gesto, t, animo, acto });
-    base.set(0, ALTO[bicho.especie], bicho.especie === 'capi' ? -0.06 : 0).applyMatrix4(lugar);
+    base.set(0, altoDe(bicho.especie), bicho.especie === 'capi' ? -0.06 : 0).applyMatrix4(lugar);
   }
 }
 
@@ -80,7 +82,7 @@ function elegirActo(b: Bicho, dt: number, puedeDormir: boolean, acompanado: bool
     return;
   }
 
-  const actos = ACTOS[b.especie];
+  const actos = esVecino(b.especie) ? DE_VECINO : ACTOS[b.especie];
   b.acto = b.acto === 'nada' ? actos[(Math.random() * actos.length) | 0] : 'nada';
   if ((b.acto === 'duerme' && !puedeDormir) || (b.acto === 'charla' && !acompanado)) {
     b.acto = 'mira';
@@ -126,6 +128,12 @@ function posar(
   if (esCarpincho) {
     gesto.pena = 0.3;
     gesto.cejas = bicho.gala === 'gorra' || bicho.gala === 'lentes' ? SIN_CEJAS : -0.7;
+  }
+
+  if (esVecino(bicho.especie)) {
+    // cara de "¿qué hiciste?", y ni quieren mirar los dos para el mismo lado
+    gesto.pena = 0.22;
+    gesto.cejas = 0.5;
   }
 
   const momento = {

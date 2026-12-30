@@ -5,6 +5,7 @@ import { soltar } from '../comun/soltar';
 import { normalesGolf } from '../pelotas/hoyuelos';
 import { PARTES, type Parte } from './modelos/partes';
 import { conDetalle } from './modelos/piezas';
+import { CARAS_DE_TELE } from './modelos/vecinos';
 
 type Terna = [number, number, number];
 
@@ -36,12 +37,14 @@ const CON_SOMBRA: Parte[] = [
   'topo',
   'rana',
   'nube',
+  'veCuerpo',
   'brazo',
   'capiPata',
   'loro',
-  'zapa'
+  'zapa',
+  'vePata'
 ];
-const GRANDES = CON_SOMBRA.slice(0, 9);
+const GRANDES = CON_SOMBRA.slice(0, 10);
 const RECIBEN_SOMBRA: Parte[] = ['capi', 'labio', 'tierra'];
 const BOCAS: Parte[] = ['bSon', 'bRie', 'bMal', 'bAy'];
 
@@ -63,6 +66,12 @@ export class Tropa {
   private angulos = new THREE.Euler();
   private posicion = new THREE.Vector3();
   private tamano = new THREE.Vector3();
+  private partes: Record<Parte, () => THREE.BufferGeometry>;
+
+  /** deTele: con las caras de los dibujitos, para la cancha que simula serlo */
+  constructor(deTele = false) {
+    this.partes = deTele ? { ...PARTES, ...CARAS_DE_TELE } : PARTES;
+  }
 
   /** Deja en `destino` la matriz de algo puesto adentro de otra cosa */
   ubicar(
@@ -154,7 +163,7 @@ export class Tropa {
   }
 
   private malla(parte: Parte, cabe: number, material: THREE.Material, completa: boolean): Malla {
-    const geometria = conDetalle(completa ? 1 : 0.5, () => PARTES[parte]());
+    const geometria = conDetalle(completa ? 1 : 0.5, () => this.partes[parte]());
     const dibujo = new THREE.InstancedMesh(geometria, material, cabe);
     if (this.tintas.has(parte)) {
       dibujo.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cabe * 3), 3);

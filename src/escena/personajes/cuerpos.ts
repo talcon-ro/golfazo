@@ -4,8 +4,9 @@ import type { Tema } from '../../configuracion/colores/tema';
 import { ponerCara, SIN_CEJAS, type FormaDeCara, type Gesto } from './cara';
 import { CREMA } from './nacer';
 import type { Cuerpo } from './poses';
-import type { Acto, Animo, Bicho, Especie } from './tipos';
+import type { Acto, Animo, Bicho, Especie, Vecino } from './tipos';
 import type { Tropa } from './tropa';
+import { altoDeVecino, esVecino, ponerVecino } from './vecinos';
 
 const { sin } = Math;
 
@@ -31,25 +32,35 @@ const claro = (color: string, cuanto: number) =>
   '#' + new THREE.Color(color).lerp(new THREE.Color('#ffffff'), cuanto).getHexString();
 
 /** Cuánto sube cada especie al que tiene arriba */
-export const ALTO: Record<Especie, number> = { maceta: 0.82, capi: 0.93, cubo: 0.92, hoyuelo: 0.93 };
+export const altoDe = (especie: Especie) => (esVecino(especie) ? altoDeVecino(especie) : ALTO[especie]);
+const ALTO = { maceta: 0.82, capi: 0.93, cubo: 0.92, hoyuelo: 0.93 };
 
 /** De dónde salen los brazos */
 const HOMBRO = { maceta: { x: 0.35, y: 0.6 }, cubo: { x: 0.36, y: 0.56 }, hoyuelo: { x: 0.35, y: 0.6 } };
 
 /** Dibuja a uno entero */
 export function ponerBicho(r: Retrato) {
-  if (r.bicho.especie === 'capi') {
+  const { especie } = r.bicho;
+  if (especie === 'capi') {
     ponerCarpincho(r);
     return;
   }
 
-  ponerBrazosYPiernas(r, r.bicho.especie);
-  const cara = { maceta: ponerMaceta, cubo: ponerBaldosa, hoyuelo: ponerHoyuelo }[r.bicho.especie](r);
+  if (esVecino(especie)) {
+    ponerVecino(r, especie);
+    return;
+  }
+
+  ponerBrazosYPiernas(r, especie);
+  const cara = { maceta: ponerMaceta, cubo: ponerBaldosa, hoyuelo: ponerHoyuelo }[especie](r);
   ponerCara(r.tropa, r.lugar, cara, r.gesto);
   ponerEnLaBoca(r, cara);
 }
 
-function ponerBrazosYPiernas({ tropa, bicho, lugar, cuerpo }: Retrato, especie: Exclude<Especie, 'capi'>) {
+function ponerBrazosYPiernas(
+  { tropa, bicho, lugar, cuerpo }: Retrato,
+  especie: Exclude<Especie, 'capi' | Vecino>
+) {
   const { color, colorZapas } = bicho;
   const cadera = especie === 'cubo' ? 0.15 : 0.12;
   const hombro = HOMBRO[especie];
