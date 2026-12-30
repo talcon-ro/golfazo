@@ -65,7 +65,7 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('Esquina ventosa', 3, t =>
+  H('Esquinas ventosas', 3, t =>
     t
       .losa(0, 0, 4.6, 11, 0, [0, 0, 0, 2.8])
       .losa(4.6, 6.4, 13.2, 11, 0, [0, 2.8])
@@ -159,7 +159,7 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('Dientes', 4, t =>
+  H('Reloj de arena', 4, t =>
     t
       .losa(-2.2, 0, 2.2, 4.4)
       .marco(

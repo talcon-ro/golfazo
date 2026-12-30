@@ -4,7 +4,7 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const salto: DatosHoyo[] = [
-  H('Primer brinco', 2, t =>
+  H('Primer salto', 2, t =>
     t
       .losa(-2.4, 0, 2.4, 8.6)
       .losa(1.2, 8.6, 2.4, 12.4)
@@ -51,7 +51,7 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Cañón', 4, t =>
+  H('El cañón', 4, t =>
     t
       .losa(-5, 0, 5, 6, 2, [1.6, 1.6])
       .cuesta(-5, 6, -3.2, 15, 2, 0)
@@ -84,7 +84,7 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Terrazas', 3, t =>
+  H('Las terrazas', 3, t =>
     t
       .losa(-4, 0, 6.6, 6, 0, [1.4, 1.4])
       .losa(-4, 6, 4, 12, 1.2)
@@ -116,7 +116,7 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Dos orillas', 4, t =>
+  H('De isla en isla', 4, t =>
     t
       .losa(-2.4, 0, 2.4, 9)
       .losa(-4.4, 13, 6, 20.4, 0.6, [0, 0, 0, 3.4])
@@ -148,7 +148,7 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Gran salto', 5, t =>
+  H('Cinco trampolines', 5, t =>
     t
       .losa(-2.2, 0, 2.2, 5)
       .losa(-7, 5, 7, 11, 0, [1.6, 1.6])

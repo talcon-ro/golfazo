@@ -145,7 +145,7 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('La alfombra', 2, t =>
+  H('Los aceleradores', 2, t =>
     caida(t.losa(-3.9, 0, 3.9, 9, 2.4, [1.4, 1.4]), 9, 20, 2.4, 0.25).pon({
       salida: [-2.4, 1.4],
       muros: [
@@ -169,7 +169,7 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('La cadena', 2, t =>
+  H('Salto al vacío', 2, t =>
     caida(
       t
         .losa(-3.9, 0, 3.9, 4, 5.2, [1.4, 1.4])

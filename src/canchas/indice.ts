@@ -21,12 +21,12 @@ const OBRAS =
     : /[?&]obras\b/.test(location.search);
 /** Todas las canchas, en el orden del menú. El nombre y la frase de cada una se cambian acá; los hoyos, en su archivo */
 const TODAS: DatosCancha[] = [
-  { id: 'plaza', nombre: 'Plaza Prisma', lema: 'Un poco de todo para entrar en calor', hoyos: plaza },
+  { id: 'plaza', nombre: 'Plaza Surtida', lema: 'Un poco de todo para entrar en calor', hoyos: plaza },
   { id: 'rebote', nombre: 'Villa Rebote', lema: 'Bumpers por todos lados', hoyos: rebote },
   { id: 'salto', nombre: 'Salto Grande', lema: 'Trampolines, rampas y huecos', hoyos: salto },
   { id: 'ventolera', nombre: 'Ventolera', lema: 'Ventiladores que te corren el tiro', hoyos: ventolera },
   { id: 'neon', nombre: 'Noche Neón', lema: 'Bloques y aspas en movimiento', hoyos: neon },
-  { id: 'puertas', nombre: 'Mil Puertas', lema: 'Portales que cortan camino', hoyos: puertas },
+  { id: 'puertas', nombre: 'Mil Portales', lema: 'Portales que cortan camino', hoyos: puertas },
   {
     id: 'rosquilla',
     nombre: 'Barrio Rosquilla',
@@ -44,7 +44,7 @@ const TODAS: DatosCancha[] = [
   },
   {
     id: 'jardin',
-    nombre: 'Jardín Enredado',
+    nombre: 'Jardín Laberinto',
     lema: 'Paredes por todos lados: siempre hay otra salida',
     hoyos: jardin
   },
