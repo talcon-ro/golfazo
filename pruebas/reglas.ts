@@ -1,12 +1,12 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes|aceleradores|suma|caidas|cascada] */
+/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes|aceleradores|suma|caidas|cascada|pasos] */
 import { entradas } from '../src/copa';
 import { CANCHAS } from '../src/canchas';
-import { compilar, copaCerca, distNav, enCaja, enImpulso, suelo, M, type Mundo } from '../src/mundo';
+import { compilar, copaCerca, cruzar, distNav, giroPaso, enCaja, enImpulso, suelo, M, type Mundo } from '../src/mundo';
 import { aDatos, type Pieza } from '../src/mapa';
 import { acomodar, barrido, copiaBola, laEmpujan, empujar, F, golpear, enChorro, laLleva, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
 import { ERROR, normal, planear } from '../src/bot';
 import { balanceo, Partida, sinTiempo, T_TRABA, tresMiras, VIDAS, type Aviso, type AvisoRed, type Ficha, type Jugador } from '../src/partida';
-import type { V3 } from '../src/tipos';
+import type { DatosHoyo, V3 } from '../src/tipos';
 import { IDS, PODERES, type IdPoder } from '../src/poderes';
 
 const caso = process.argv[2] || 'todos', va = (k: string) => caso === 'todos' || caso === k;
@@ -270,6 +270,22 @@ if (va('cascada')) {
     if (medio > Math.max(3, bajan * .03)) mal.push(`${i + 1}: ${medio} de ${bajan} quedaron antes de las copas`); if (copas[0] > bajan * .45) mal.push(`${i + 1}: caen demasiadas en el 0 (${copas[0]} de ${bajan})`); if (cae > (bajan + cae) * .015 && !d.abiertos?.length && !d.enlaces?.length) mal.push(`${i + 1}: ${cae} saltaron afuera`); res.push(`${i + 1}: ${copas.join('/')} y ${medio} a mitad`);
   }
   ver(!mal.length, `cascada, copas 0/+1/+2 por hoyo: ${res.join(' · ')}${mal.length ? ' | MAL ' + mal.join('; ') : ''}`);
+}
+
+if (va('pasos')) {
+  // bordes que llevan a otra isla: se sale con el mismo rumbo respecto del borde, la misma velocidad y del mismo lado; volviendo sobre los pasos se llega a donde se empezó
+  const mal: string[] = []; let n = 0; const isla = (x: number, v: number): NonNullable<DatosHoyo['pisos']>[number] => ({ p: [x - 6, v - 6, x + 6, v - 6, x + 6, v + 6, x - 6, v + 6], h: [0, 0, 0, 0] }), lado = (x: number, v: number, g: number, l: number) => { const a = g * Math.PI / 2, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return [x + c * 6 - s * l, v + s * 6 + c * l, x + c * 6 + s * l, v + s * 6 - c * l]; };
+  for (const esp of [false, true]) for (const ga of [0, 1, 2, 3]) for (const gb of [0, 1, 2, 3]) for (const rev of [false, true]) for (const xl of [false, true]) {
+    const A = lado(0, 6, ga, 3), B0 = lado(30, 6, gb, 3), B = rev ? [B0[2], B0[3], B0[0], B0[1]] : B0; let m = compilar({ nombre: 'x', par: 2, salida: [0, 6], hoyos: [[34, 10]], pisos: [isla(0, 6), isla(30, 6)], pasos: [[...A, ...B] as never] }, esp);
+    for (const d of [-.3, 0, .3]) { const p = m.pasos[0], q = m.pasos[p.par], x = p.x - p.nx * 5, z = p.z - p.nz * 5, b = nuevaBola({ x, y: 0, z }), e = nuevoEntorno(0), dx = p.nx * Math.cos(d) - p.nz * Math.sin(d), dz = p.nz * Math.cos(d) + p.nx * Math.sin(d); let cr: { p: V3; q: V3 } | null = null; if (xl) { b.p.y += M.RXL - b.r; b.r = M.RXL; } golpear(b, dx, dz, .5, {}); let v0 = 0; n++;
+      for (let k = 0; k < 900 && !cr; k++) { v0 = Math.hypot(b.v.x, b.v.z); if (paso(m, b, e, a => { if (a.tipo === 'paso') cr = { p: a.p, q: a.q }; }) !== 'rueda') break; } const c = cr as { p: V3; q: V3 } | null, id = `${ga}→${gb}${rev ? ' al revés' : ''}${esp ? ' en espejo' : ''}${xl ? ' XL' : ''} a ${d}`; if (!c) { mal.push(id + ': no cruzó'); continue; }
+      const v = Math.hypot(b.v.x, b.v.z), sale = Math.atan2(-(b.v.x * -q.nz + b.v.z * q.nx), -(b.v.x * q.nx + b.v.z * q.nz)), sp = (c.p.x - p.x) * p.tx + (c.p.z - p.z) * p.tz, sq = (c.q.x - q.x) * q.tx + (c.q.z - q.z) * q.tz; if (Math.abs(v - v0) > .2) mal.push(`${id}: ${v0.toFixed(1)} → ${v.toFixed(1)}`); if (Math.abs(sale - d) > .02) mal.push(`${id}: sale a ${sale.toFixed(2)}`); if (Math.abs(sp + sq) > .02) mal.push(`${id}: entra por ${sp.toFixed(2)} y sale por ${sq.toFixed(2)}`);
+      const [co, si] = giroPaso(q, p), l = cruzar(q, p, sq, 0), u = b.v.x * co - b.v.z * si, w = b.v.x * si + b.v.z * co; if (Math.hypot(l.x - c.p.x, l.z - c.p.z) > .1 || Math.hypot(u / v - dx, w / v - dz) > .02) mal.push(id + ': ida y vuelta no coincide'); } }
+  ver(!mal.length, `pasos: ${n} cruces entre bordes en todas las direcciones, derecho, en espejo y XL, salen con el mismo rumbo, velocidad y lugar${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 6).join('; ') : ''}`);
+  // en las canchas de verdad: tiros al azar encadenados. Nadie se cae por un borde pintado ni queda en un lugar sin salida
+  const m2: string[] = []; const pasan = [0, 0]; let tiros = 0, caen = 0, largo = 0; for (const { n: id, m } of todos.filter(q => q.m.pasos.length)) for (const xl of [false, true]) { const sale = () => { const b = nuevaBola(m.salida); if (xl) { b.p.y += M.RXL - b.r; b.r = M.RXL; } return b; }; let b = sale(); for (let k = 0; k < 260; k++) { const q = copiaBola(b), e = nuevoEntorno(Math.random() * 20), a = Math.random() * 6.283; golpear(q, Math.cos(a), Math.sin(a), .15 + Math.random() * .85, {}); let r = 'rueda', x = q.p, T = 0; tiros++;
+    while (r === 'rueda') { x = { ...q.p }; r = paso(m, q, e, v => { if (v.tipo === 'paso') pasan[+xl]++; }); T += F.DT; if (T > 60) break; } largo = Math.max(largo, T); if (r === 'rueda') m2.push(id + ' no termina'); if (r === 'afuera') { caen++; if (q.p.y < -1 && m.pasos.some(p => Math.abs((q.p.x - p.x) * p.tx + (q.p.z - p.z) * p.tz) < p.largo / 2 - .3 && Math.abs((x.x - p.x) * p.nx + (x.z - p.z) * p.nz) < .6)) m2.push(`${id} se cayó por un borde pintado`); } if (r === 'quieta') { acomodar(m, q); if (!(distNav(m.nav, q.p.x, q.p.z) < Infinity)) m2.push(`${id} quedó sin salida en ${q.p.x.toFixed(1)}, ${q.p.z.toFixed(1)}`); const h = copaCerca(m, q.p); b = Math.hypot(h.x - q.p.x, h.z - q.p.z) < 1 ? sale() : q; } else b = sale(); } }
+  ver(!m2.length && Math.min(...pasan) > tiros * .06, `pasos: ${tiros} tiros en las islas, ${pasan[0]} cruces con la pelota común y ${pasan[1]} con la XL, ${caen} caídas afuera, el tiro más largo ${largo.toFixed(1)} s${m2.length ? ' | MAL ' + [...new Set(m2)].slice(0, 6).join('; ') : ''}`);
 }
 
 if (va('aceleradores')) {

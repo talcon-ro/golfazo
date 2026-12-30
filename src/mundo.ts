@@ -24,12 +24,14 @@ export interface Pared {
   /** color propio de cada tramo */
   col: (string | undefined)[];
 }
-export interface Costado { a: V3; b: V3; h: number; w?: string; /** ya lo tapa una pared */ pared: boolean }
+export interface Costado { a: V3; b: V3; h: number; w?: string; /** ya lo tapa una pared */ pared: boolean; /** lleva a otra isla: no es un hueco */ paso?: true }
 export interface Caja { x: number; z: number; y: number; w: number; d: number; h: number; ang: number; muro: boolean; esq: [number, number][]; piel: number }
 /** El saltador no tiene dirección: vy es su único impulso. destino: adónde conviene ir, solo para el mapa de los bots */
 export interface Trampolin { x: number; y: number; z: number; destino: V3; arco: number; vy: number }
 export interface Ventilador { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; fuerza: number }
 export interface Aspa { x: number; y: number; z: number; n: number; largo: number; w: number; fase: number }
+/** Medio paso: un borde de isla. a → b es el borde, (nx, nz) mira para afuera y (tx, tz) lo recorre; par = el índice del otro borde */
+export interface Paso { a: V3; b: V3; x: number; y: number; z: number; nx: number; nz: number; tx: number; tz: number; largo: number; sube: number; par: number; color: number }
 export interface Portal { x: number; y: number; z: number; dx: number; dz: number; par: number; color: number }
 /** ys: altura del piso debajo, en una malla de LI × AI cuadros (de atrás para adelante, y de un costado al otro). Así se acuesta sobre una rampa, una loma o un quiebre, esté girado como esté */
 export interface Impulso { x: number; y: number; z: number; dx: number; dz: number; largo: number; ancho: number; ys: number[] }
@@ -68,7 +70,7 @@ export interface Mundo {
   costados: Costado[];
   paredes: Pared[];
   cajas: Caja[];
-  bumpers: V3[]; trampolines: Trampolin[]; ventiladores: Ventilador[]; aspas: Aspa[]; portales: Portal[]; impulsos: Impulso[]; moviles: Movil[]; bloques: V3[];
+  bumpers: V3[]; trampolines: Trampolin[]; ventiladores: Ventilador[]; aspas: Aspa[]; portales: Portal[]; pasos: Paso[]; impulsos: Impulso[]; moviles: Movil[]; bloques: V3[];
   enlaces: [V3, V3][];
   /** cada cuántos segundos se repite la posición de todo lo que se mueve */
   ciclo: number;
@@ -141,7 +143,7 @@ export function espejar(d: DatosHoyo): DatosHoyo {
     ...d, salida: [-d.salida[0], d.salida[1]], hoyos: s(d.hoyos, [0])!, pisos: d.pisos.map(p => ({ ...p, p: p.p.map((n, i) => i % 2 ? n : -n) })),
     abiertos: s(d.abiertos, [0, 2]), muros: s(d.muros, [0, 2]), cajas: s(d.cajas, [0, 5]), bumpers: s(d.bumpers, [0]),
     trampolines: s(d.trampolines, [0, 2]), ventiladores: s(d.ventiladores, [0], [2]), aspas: s(d.aspas, [0, 4])?.map(a => [a[0], a[1], a[2], a[3], a[4], .5 - a[5]]),
-    portales: s(d.portales, [0, 3], [2, 5]), impulsos: s(d.impulsos, [0], [2]), moviles: s(d.moviles, [0, 5, 6]), bloques: s(d.bloques, [0]), enlaces: s(d.enlaces, [0, 2]),
+    portales: s(d.portales, [0, 3], [2, 5]), pasos: s(d.pasos, [0, 2, 4, 6]), impulsos: s(d.impulsos, [0], [2]), moviles: s(d.moviles, [0, 5, 6]), bloques: s(d.bloques, [0]), enlaces: s(d.enlaces, [0, 2]),
     negros: s(d.negros, [0]), tornados: s(d.tornados, [0]), vientos: s(d.vientos, [], [0]), gradas: s(d.gradas, [0]),
     torres: d.torres?.map(a => [-a[0], a[1], a[2], a[3], a[4], -a[5], a[6], a[7]] as NonNullable<DatosHoyo['torres']>[0]), adornos: d.adornos?.map(a => [a[0], -a[1], a[2], a[3], -a[4], a[5], a[6]] as Adorno)
   };
@@ -178,7 +180,15 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
   }
   for (let i = 0; i < piso.length; i += 9) T(Mat.PISO, ...piso.slice(i, i + 9));
 
+  // --- pasos: los bordes pintados no llevan pared ---
+  const pasos: Paso[] = [], alBorde = (x0: number, v0: number, x1: number, v1: number): Paso | null => {
+    const l = Math.hypot(x1 - x0, v1 - v0), x = (x0 + x1) / 2, z = -(v0 + v1) / 2; if (l < .3) return null; const tx = (x1 - x0) / l, tz = -(v1 - v0) / l, Y = (s: number, n: number) => alturaLista(piso, x + tx * s + -tz * n, z + tz * s + tx * n), y1 = Y(0, .1), y2 = Y(0, -.1), k = y1 === y1 && !(y2 >= y1 - 3.2) ? -1 : y2 === y2 && !(y1 >= y2 - 3.2) ? 1 : 0; if (!k) return null;
+    const nx = -tz * k, nz = tx * k, q = l / 2 - .08, a = Y(-q, -.06 * k), b = Y(q, -.06 * k), y = Y(0, -.06 * k); if (y !== y) return null; const A = a === a ? a : y, B = b === b ? b : y, p = { a: { x: x0, y: A, z: -v0 }, b: { x: x1, y: B, z: -v1 }, x, y: (A + B) / 2, z, nx, nz, tx: -nz, tz: nx, largo: l, sube: 0, par: 0, color: 0 }; p.sube = (B - A) / l * (p.tx * tx + p.tz * tz); return p;
+  };
+  (d.pasos || []).forEach((q, i) => { const a = alBorde(q[0], q[1], q[2], q[3]), b = alBorde(q[4], q[5], q[6], q[7]); if (a && b) { a.par = pasos.length + 1; b.par = pasos.length; a.color = b.color = q[8] ?? i; pasos.push(a, b); } else if (!blando) throw new Error(`${d.nombre}: el paso ${i + 1} no está sobre un borde`); });
+
   // --- bordes: pared donde no hay otro piso al lado ---
+  const dePaso = (x: number, z: number) => pasos.some(p => distSeg(x, z, p.a.x, p.a.z, p.b.x, p.b.z) < .12);
   const abierto = (x: number, z: number) => (d.abiertos || []).some(a => distSeg(x, -z, a[0], a[1], a[2], a[3]) < .12);
   const marcos = polis.map(p => [Math.min(...p.map(v => v.x)) - .01, Math.max(...p.map(v => v.x)) + .01, Math.min(...p.map(v => v.z)) - .01, Math.max(...p.map(v => v.z)) + .01]);
   const costados: Costado[] = [], segs: { a: V3; b: V3; w?: string }[] = [];
@@ -194,7 +204,7 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
         if (est === 1) segs.push(s);
         if (est !== 3) {      // cara lateral: honda si da al vacío, corta si hay un escalón
           const h = est === 2 && baja > 0 ? baja + .2 : 40, q = Math.min(h, 7);
-          costados.push({ a: s.a, b: s.b, h, pared: est === 1, w: s.w });
+          costados.push({ a: s.a, b: s.b, h, pared: est === 1, w: s.w, ...(est === 4 ? { paso: true } : {}) });
           Q(Mat.BORDE, s.a, { ...s.a, y: s.a.y - q }, { ...s.b, y: s.b.y - q }, s.b);
         }
       };
@@ -203,8 +213,8 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
         if (j < n) {
           const m = en((j + .5) / n), x = m.x + nx * .07, z = m.z + nz * .07; let v = NaN;
           for (let q = 0; q < polis.length; q++) if (q !== k && x > marcos[q][0] && x < marcos[q][1] && z > marcos[q][2] && z < marcos[q][3]) { const y = alturaLista(porPoli[q], x, z); if (y === y && (v !== v || Math.abs(y - m.y) < Math.abs(v - m.y))) v = y; }
-          // 1 pared · 2 borde abierto o escalón hacia abajo · 3 piso continuo o pie de un escalón
-          if (v !== v || v < m.y - 3.2) e = abierto(m.x, m.z) ? 2 : 1;
+          // 1 pared · 2 borde abierto o escalón hacia abajo · 3 piso continuo o pie de un escalón · 4 paso a otra isla
+          if (v !== v || v < m.y - 3.2) e = dePaso(m.x, m.z) ? 4 : abierto(m.x, m.z) ? 2 : 1;
           else if (Math.abs(v - m.y) <= .12 || v > m.y) e = 3;
           else { e = 2; dif = m.y - v; }
         }
@@ -292,7 +302,7 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
       return { x: f[0], y: y === y ? y : 0, z: -f[1], dx, dz, largo: f[3], ancho: f[4], fuerza: f[5] };
     }),
     aspas: (d.aspas || []).map(a => ({ ...en(a[0], a[1]), n: a[2], largo: a[3], w: Math.PI * 2 / a[4], fase: a[5] * Math.PI * 2 })),
-    portales, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4], ys: [] })),
+    portales, pasos, impulsos: (d.impulsos || []).map(p => ({ ...en(p[0], p[1]), dx: Math.cos(p[2] * rad), dz: -Math.sin(p[2] * rad), largo: p[3], ancho: p[4], ys: [] })),
     moviles: (d.moviles || []).map(b => ({ ...en(b[0], b[1]), w: b[2], d: b[3], h: b[4], ang: b[5] * rad, mx: b[6], mz: -b[7], om: Math.PI * 2 / b[8], fase: b[9] * Math.PI * 2, piel: b[10] ?? 0 })),
     bloques: (d.bloques || []).map(b => en(...b)), enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]), ciclo, caja: c,
     celdas: repartir(tri, mat.length, cx, cz, nx, nz, M.RB + .06), cx, cz, nx, nz,
@@ -301,6 +311,11 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
   for (const q of m.impulsos) asentar(m, q);
   return m;
 }
+
+/** Dónde aparece del lado de q lo que cruzó el borde p a la altura s y ya entró n: se gira como un cuerpo rígido, para que salir de frente sea entrar de frente */
+export const cruzar = (p: Paso, q: Paso, s: number, n: number) => { const k = -s * q.largo / p.largo; return { x: q.x + q.tx * k - q.nx * n, z: q.z + q.tz * k - q.nz * n }; };
+/** Cuánto gira la dirección al pasar de p a q: coseno y seno sobre (x, z) */
+export const giroPaso = (p: Paso, q: Paso): [number, number] => [-(p.nx * q.nx + p.nz * q.nz), -(p.nx * q.nz - p.nz * q.nx)];
 
 /* ---------- mapa de distancias al hoyo ---------- */
 interface Rejilla { x0: number; z0: number; nx: number; nz: number; y: Float32Array }
@@ -332,6 +347,7 @@ export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
   const firme = (x: number, z: number) => { let b = cel(x, z), q = Infinity; for (const k of cercanas(x, z, 1.3)) { const e = Math.hypot(X(k) - x, Z(k) - z); if (e < q) { q = e; b = k; } } return b; };
   for (const t of m.trampolines) { const a = firme(t.destino.x, t.destino.z); for (const o of cercanas(t.x, t.z, M.R_TRAMPOLIN - .1)) { unir(a, o, 6); bloqueada.add(o); } }
   for (const p of m.portales) { const q = m.portales[p.par], a = firme(q.x + q.dx * 1, q.z + q.dz * 1); for (const o of cercanas(p.x, p.z, M.R_PORTAL - .1)) { unir(a, o, 6); bloqueada.add(o); } }
+  for (const p of m.pasos) { const q = m.pasos[p.par]; for (let s = -p.largo / 2 + .3; s <= p.largo / 2 - .25; s += PASO) { const o = firme(p.x + p.tx * s - p.nx * .3, p.z + p.tz * s - p.nz * .3), r = cruzar(p, q, s, .3); unir(firme(r.x, r.z), o, .6); } }
   for (const [o, q] of m.enlaces) { const a = firme(q.x, q.z); for (const k of cercanas(o.x, o.z, 1.3)) unir(a, k, 3); }
   const cola: [number, number][] = [];
   const poner = (i: number, v: number) => { if (v >= d[i]) return; d[i] = v; let k = cola.length; cola.push([v, i]); while (k) { const p = k - 1 >> 1; if (cola[p][0] <= v) break; cola[k] = cola[p]; k = p; } cola[k] = [v, i]; };

@@ -197,7 +197,7 @@ export function conectar(d: DatosHoyo, h: HoyoMapa): Mundo {
       if (q) { mejor[i] = b; d.trampolines![i][2] = q[0]; d.trampolines![i][3] = q[1]; cambio = true; }
     });
     for (const c of m.costados) {
-      if (c.pared || c.h < 5) continue; const L = Math.hypot(c.b.x - c.a.x, c.b.z - c.a.z), nx = -(c.b.z - c.a.z) / L, nz = (c.b.x - c.a.x) / L; let b = 2, e: [number, number, number, number] | null = null;
+      if (c.pared || c.paso || c.h < 5) continue; const L = Math.hypot(c.b.x - c.a.x, c.b.z - c.a.z), nx = -(c.b.z - c.a.z) / L, nz = (c.b.x - c.a.x) / L; let b = 2, e: [number, number, number, number] | null = null;
       for (let t = Math.min(.6, L / 2); t < L; t += 1.1) { const x = c.a.x + (c.b.x - c.a.x) * t / L, z = c.a.z + (c.b.z - c.a.z) * t / L, y = c.a.y + (c.b.y - c.a.y) * t / L, D0 = distNav(N, x - nx * .8, z - nz * .8); for (let r = .7; r < 9; r += .4) { const u = x + nx * r, w = z + nz * r, k = S(u, w); if (!(k <= y + .35)) continue; const D = distNav(N, u + nx * .6, w + nz * .6) + 3 + r, g = (D0 === Infinity ? 1e6 : D0) - D; if (D < Infinity && g > b) { b = g; e = [r3(x - nx * .8), r3(-(z - nz * .8)), r3(u + nx * .5), r3(-(w + nz * .5))]; } break; } }
       if (e && suelo(m, e[2], -e[3]) === suelo(m, e[2], -e[3]) && suelo(m, e[0], -e[1]) === suelo(m, e[0], -e[1])) { d.enlaces!.push(e); cambio = true; }
     }

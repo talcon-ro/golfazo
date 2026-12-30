@@ -38,6 +38,9 @@ export interface DatosHoyo {
   aspas?: [number, number, number, number, number, number][];
   /** Portales [x, v, salida°, x2, v2, salida2°] */
   portales?: [number, number, number, number, number, number][];
+  /** Bordes de isla pintados de un color, de a pares: la pelota que cruza uno para afuera entra por el otro, a la misma altura del borde y con la misma velocidad.
+   *  [x0, v0, x1, v1 (un borde), x0, v0, x1, v1 (el otro), color (ver COLOR_PORTAL)] */
+  pasos?: [number, number, number, number, number, number, number, number, number?][];
   /** Aceleradores ">>" [x, v, dirección°, largo, ancho] */
   impulsos?: [number, number, number, number, number][];
   /** Bloques que se deslizan [x, v, ancho, largo, alto, giro°, recorrido x, recorrido v, período, fase 0..1, aspecto] */
@@ -110,6 +113,8 @@ export type Evento =
   | { tipo: 'impulso'; p: V3; i: number }
   | { tipo: 'aspa'; p: V3; fuerza: number }
   | { tipo: 'portal'; de: number; a: number }
+  /** cruzó el borde de afuera en p y entró por el otro en q */
+  | { tipo: 'paso'; de: number; a: number; p: V3; q: V3 }
   | { tipo: 'tornado'; p: V3 }
   | { tipo: 'pique'; p: V3; fuerza: number }
   | { tipo: 'pegote'; p: V3; pared: boolean }
