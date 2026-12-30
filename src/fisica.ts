@@ -1,4 +1,4 @@
-import { distSeg, adentro, celdasDe, M, Mat, distNav, enCaja, enImpulso, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
+import { distSeg, adentro, celdasDe, cruzar, giroPaso, M, Mat, distNav, enCaja, enImpulso, posMovil, suelo, type Mundo, type Ventilador } from './mundo';
 import type { Bola, Evento, Mods, Resultado, V3 } from './tipos';
 
 /** Constantes de juego (unidades y segundos) */
@@ -175,8 +175,8 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
         let peor = r * r, bx = 0, by = 0, bz = 0, bm = -1, py = p.y;
         for (let q = 0; q < lista.length; q++) {
           const i = lista[q], mt = m.mat[i]; let y = p.y;
-          // el centro de una XL queda más alto que las paredes: contra ellas choca a la altura de una pelota normal, así no se les trepa
-          if (xl && mt !== Mat.PISO) { cercanoTri(m.tri, i * 9, p.x, p.y - baja, p.z); if (p.y - baja - qy < r * .5) y = p.y - baja; else cercanoTri(m.tri, i * 9, p.x, p.y, p.z); } else cercanoTri(m.tri, i * 9, p.x, p.y, p.z);
+          // el centro de una XL queda más alto que las paredes: contra ellas choca a la altura de una pelota normal, así no se les trepa. El costado de un borde abierto queda todo debajo de la pelota: ese no la frena
+          if (xl && mt !== Mat.PISO) { cercanoTri(m.tri, i * 9, p.x, p.y - baja, p.z); if (p.y - baja - qy < r * .5 && qy > p.y - r + .06) y = p.y - baja; else cercanoTri(m.tri, i * 9, p.x, p.y, p.z); } else cercanoTri(m.tri, i * 9, p.x, p.y, p.z);
           const dx = p.x - qx, dy = y - qy, dz = p.z - qz, d = dx * dx + dy * dy + dz * dz;
           if (d >= peor) continue;
           if (mt === Mat.PISO && copa >= 0 && Math.hypot(qx - m.hoyos[copa].x, qz - m.hoyos[copa].z) < M.RH) continue;
@@ -263,6 +263,12 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
       const c = m.trampolines[i]; if (Math.abs(p.x - c.x) > M.R_TRAMPOLIN || Math.abs(p.z - c.z) > M.R_TRAMPOLIN || Math.abs(p.y - c.y - r) > .3) continue;
       if (b.botes >= 4) break; v.x *= 1.06; v.z *= 1.06; v.y = c.vy * Math.pow(.74, b.botes); b.botes++; rodar(b, .6); piso = false; b.espera = .12; b.pad = -2;
       aviso({ tipo: 'trampolin', p: { x: c.x, y: c.y, z: c.z }, i }); break;
+    }
+
+    // --- pasos: el que cruza un borde pintado sigue de largo por el borde gemelo ---
+    for (let i = 0; i < m.pasos.length; i++) {
+      const c = m.pasos[i], dx = p.x - c.x, dz = p.z - c.z, n = dx * c.nx + dz * c.nz; if (n <= 0 || n > 1 || (x0 - c.x) * c.nx + (z0 - c.z) * c.nz > .02) continue; const s = dx * c.tx + dz * c.tz, y = c.y + c.sube * s; if (Math.abs(s) > c.largo / 2 + .1 || p.y - y < -.4 || p.y - y > 4) continue;
+      const q = m.pasos[c.par], a = { ...p }, l = cruzar(c, q, Math.max(-c.largo / 2, Math.min(c.largo / 2, s)), n + .005), [co, si] = giroPaso(c, q), g = (u: V3) => { const x = u.x; u.x = x * co - u.z * si; u.z = x * si + u.z * co; }; p.x = l.x; p.z = l.z; p.y += q.y + q.sube * ((l.x - q.x) * q.tx + (l.z - q.z) * q.tz) - y; g(v); g(b.w); b.portal = -1; b.saltosPortal++; b.refX = p.x; b.refZ = p.z; b.refT = 0; aviso({ tipo: 'paso', de: i, a: c.par, p: a, q: { ...p } }); break;
     }
 
     // --- portales ---

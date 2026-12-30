@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { AI, distSeg, enCaja, LI, M, posMovil, suelo, type Impulso, type Mundo } from '../mundo';
+import { AI, distSeg, enCaja, LI, M, posMovil, suelo, type Impulso, type Mundo, type Paso } from '../mundo';
 import type { Ambientacion, V3 } from '../tipos';
 import { CIELO, matCancha, RUIDO, U } from './materiales';
 import { Corrientes } from './efectos';
@@ -54,6 +54,25 @@ class Serie<T> {
 }
 const aclara = (c: string, k: number) => new THREE.Color(c).lerp(new THREE.Color('#ffffff'), k), oscurece = (c: string, k: number) => new THREE.Color(c).multiplyScalar(1 - k);
 const rumbo = (d: { dx: number; dz: number }) => Math.atan2(-d.dz, d.dx);
+/** Un borde que lleva a otra isla: lo que mide se saca de la matriz, así las flechas no se estiran */
+const BORDE = (cuerpo: string) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { uT: U.uT }, vertexShader: 'varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ vUv = uv; vC = instanceColor; vL = length(instanceMatrix[0].xyz); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }', fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ ${cuerpo} }` });
+/** Bordes portal: una franja con flechas que salen, una cortina de luz baja y un poste en cada punta, todo del color del par */
+class Bordes {
+  private s: Serie<Paso>[]; private c = new THREE.Color();
+  constructor(l: { k: number; i: number; d: Paso; o: V3 }[], ms: { m: Mundo; o: V3 }[], padre: THREE.Group, pleno: boolean) {
+    const piso = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -.5), cort = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), poste = fundir([{ g: new RoundedBoxGeometry(.24, .86, .24, 2, .06), c: '#ffffff', p: [0, .2, 0] }, { g: new THREE.SphereGeometry(.13, 14, 10), c: '#ffffff', p: [0, .7, 0] }], true), k = pleno ? '1.7' : '1.12';
+    this.s = [new Serie(piso, BORDE(`float n = max(1., floor(vL / .9 + .5)), x = abs(fract(vUv.x * n) - .5) * 2., y = 1. - vUv.y; float s = fract(y * 1.25 + x * .42 - uT * .55), f = smoothstep(.3, .36, s) * (1. - smoothstep(.72, .78, s)); vec3 c = mix(vC * .5, vC * ${k} + .06, f); c = mix(c, vec3(.93), smoothstep(.88, .9, y)); gl_FragColor = vec4(c, smoothstep(0., .22, y)); `), l, padre, false),
+      new Serie(cort, BORDE(`float y = vUv.y, x = vUv.x * vL; float s = .6 + .4 * sin(x * 5.2 + sin(uT * .5 + x) * .8) * sin(x * 2.1 - uT * .7); gl_FragColor = vec4(mix(vec3(1.), vC * ${k}, .35 + y * .65), pow(1. - y, 1.6) * (.18 + .3 * s));`), l, padre, false), new Serie(poste, matColor({ roughness: .3 }), l.flatMap(q => [q, q]), padre)];
+    const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), B = new THREE.Matrix4(), Q = new THREE.Quaternion();
+    l.forEach(({ k, d, o }, i) => {
+      const m = ms[k].m, dir = d.a.x * d.nz - d.a.z * d.nx < d.b.x * d.nz - d.b.z * d.nx ? 1 : -1, a = dir > 0 ? d.a : d.b, b = dir > 0 ? d.b : d.a, h = suelo(m, d.x - d.nx * .55, d.z - d.nz * .55); X.set(b.x - a.x, b.y - a.y, b.z - a.z); const L = X.length(); X.normalize(); Z.set(d.nx, h === h && Math.abs(h - d.y) < .6 ? (d.y - h) / .55 : 0, d.nz); Z.addScaledVector(X, -Z.dot(X)).normalize(); Y.crossVectors(Z, X); B.makeBasis(X, Y, Z); Q.setFromRotationMatrix(B);
+      const en = (e: THREE.Object3D, y = 0) => { e.position.set(d.x + o.x, d.y + o.y + y, d.z + o.z); e.quaternion.copy(Q); }; this.s[0].poner(i, e => { en(e, .016); e.scale.set(L, 1, .62); }); this.s[1].poner(i, e => { en(e); e.scale.set(L, 1.25, 1); }); [a, b].forEach((q, j) => this.s[2].poner(i * 2 + j, e => { e.position.set(q.x + o.x + X.x * (j ? .1 : -.1) + d.nx * .06, q.y + o.y, q.z + o.z + X.z * (j ? .1 : -.1) + d.nz * .06); e.rotation.y = Math.atan2(-X.z, X.x); })); this.pinta(i, 0);
+    });
+  }
+  private pinta(i: number, p: number) { this.c.set(COLOR_PORTAL[this.s[0].l[i].d.color % COLOR_PORTAL.length]).multiplyScalar(1 + p * 1.4); this.s[0].im.setColorAt(i, this.c); this.s[1].im.setColorAt(i, this.c); for (const j of [0, 1]) this.s[2].im.setColorAt(i * 2 + j, this.c); for (const s of this.s) s.im.instanceColor!.needsUpdate = true; }
+  golpe(k: number, i: number) { this.s[0].golpe(k, i); }
+  mover(dt: number) { const P = this.s[0].pulso; P.forEach((p, i) => { if (p > 0) { P[i] = Math.max(0, p - dt * 2); this.pinta(i, P[i]); } }); }
+}
 /** Copas que suman golpes: un aro de color y, adelante, su cartel pintado en el piso. Todo en una sola malla; la textura tiene un cuadro por puntaje */
 const SUMAN = ['#3c9a5f', '#e08a34', '#d24a43'];
 function puntajes(l: { m: Mundo; o: V3 }[], padre: THREE.Group) {
@@ -125,7 +144,7 @@ export class Campo {
         if (!p.cerrada) for (const [i, s] of [[0, 1], [n - 1, 0]]) { const q = [V(i, 0, -42), V(i, 0, H - B), V(i, 1, H), V(i, R - 1, H), V(i, R, H - B), V(i, R, -42)]; for (let a = 1; a < 5; a++) if (!s) w.tri(q[0], q[a], q[a + 1], p.col[Math.min(i, n - 2)] ?? fuera0, [[-1, 0, 0, 0]]); else w.tri(q[0], q[a + 1], q[a], p.col[Math.min(i, n - 2)] ?? fuera0, [[-1, 0, 0, 0]]); }
       }
       // costados sin pared, con una franja de aviso en el borde
-      for (const s of m.costados) if (!s.pared) { const a = E(s.a.x, s.a.y, s.a.z), b = E(s.b.x, s.b.y, s.b.z), l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, hv = aero && s.h > 5 ? a[1] - FONDO : s.h, q = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? a[0] : a[2], X = (d: number, y: number) => [k, q + d, y, 3]; w.inv(a, b, [b[0], b[1] - hv, b[2]], [a[0], a[1] - hv, a[2]], s.w ?? fuera0, aero ? [X(0, .4), X(l, .4), X(l, .4 - hv), X(0, .4 - hv)] : undefined); const nx = (b[2] - a[2]) / l * .13, nz = -(b[0] - a[0]) / l * .13; if (s.h > 5) mk.cuad([a[0], a[1] + .014, a[2]], [a[0] + nx, a[1] + .014, a[2] + nz], [b[0] + nx, b[1] + .014, b[2] + nz], [b[0], b[1] + .014, b[2]], t.mec[0]); }
+      for (const s of m.costados) if (!s.pared) { const a = E(s.a.x, s.a.y, s.a.z), b = E(s.b.x, s.b.y, s.b.z), l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, hv = aero && s.h > 5 ? a[1] - FONDO : s.h, q = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? a[0] : a[2], X = (d: number, y: number) => [k, q + d, y, 3]; w.inv(a, b, [b[0], b[1] - hv, b[2]], [a[0], a[1] - hv, a[2]], s.w ?? fuera0, aero ? [X(0, .4), X(l, .4), X(l, .4 - hv), X(0, .4 - hv)] : undefined); const nx = (b[2] - a[2]) / l * .13, nz = -(b[0] - a[0]) / l * .13; if (s.h > 5 && !s.paso) mk.cuad([a[0], a[1] + .014, a[2]], [a[0] + nx, a[1] + .014, a[2] + nz], [b[0] + nx, b[1] + .014, b[2] + nz], [b[0], b[1] + .014, b[2]], t.mec[0]); }
       for (const b of m.cajas) if (b.piel < 0) continue; else if (b.piel) { const q = ASPECTOS[b.piel]; sobre.push({ id: q.a, v: k, x: b.x + o.x, y: b.y + o.y, z: b.z + o.z, g: b.ang, s: [b.w / q.m[0], b.h / q.m[1], b.d / q.m[2]] }); } else if (aero && !b.muro) gel.push({ g: new RoundedBoxGeometry(b.w, b.h + .1, b.d, 5, Math.min(.16, b.w / 3, b.d / 3)), c: T.obst, p: [b.x + o.x, b.y + b.h / 2 - .05 + o.y, b.z + o.z], r: [0, b.ang, 0] }); else w.prisma(b.esq.map(q => [q[0] + o.x, q[1] + o.z]), b.y - .1 + o.y, b.y + b.h + o.y, aero ? .13 : .06, b.muro ? dent0 : T.obst, b.muro ? tapa0 : oTapa);
       // torres y adornos puestos a mano
       for (const [x, v, a, b, y, g, c, propio] of m.datos.torres ?? []) { const cl = propio ? propio : c < 3 ? t.mono[c] : c === 3 ? '#7ccb45' : c === 4 ? '#d3d0e2' : T.pared; w.cubo(x + o.x, -v + o.z, a, b, y + o.y - 42, y + o.y, cl, aclara(cl, c === 3 ? .12 : .25), .08, g * Math.PI / 180); this.ocup.push({ x: x + o.x, z: -v + o.z, r: Math.hypot(a, b) / 2 + .4, y: y + o.y }); }
@@ -166,6 +185,7 @@ export class Campo {
     const po = todos(m => m.portales), disco = new Serie(new THREE.CircleGeometry(.62, 40).rotateX(-Math.PI / 2), REMOLINO(aero ? VORTICE : `vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x), w = uT * ${t.pleno ? '1.' : '.52'}; float s = .5 + .5 * sin(a * 3. + r * 9. - w * 5.); float n = ruido(vec2(a * 2. + w, r * 5. - w * 2.)); gl_FragColor = vec4(mix(vC * .25, ${t.pleno ? 'vC * 2.6 + .25' : 'vC * 1.5 + .12'}, pow(s, 2.) * .8 + n * .3) * (1. - r * .3) + vec3(${t.pleno ? '1.6' : '.7'}) * smoothstep(.32, .0, r), 1.);`), po, this.raiz, false), tubo = new THREE.CylinderGeometry(.66, .62, 1.5, 32, 1, true).translate(0, .75, 0), luz = new Serie(tubo, REMOLINO(aero ? CHORRO : `float y = vUv.y; float s = .55 + .45 * sin(vUv.x * 50.27 + y * 5. - uT * ${t.pleno ? '4.' : '1.8'}); gl_FragColor = vec4(vC * ${t.pleno ? '1.9' : '1.25'}, pow(1. - y, 1.7) * (.2 + s * ${t.pleno ? '.4' : '.3'}));`), po, this.raiz, false);
     this.aros = new Serie(aero ? gAroPortal() : fundir([{ g: new THREE.TorusGeometry(.72, .1, 10, 40), c: '#ffffff', r: [Math.PI / 2, 0, 0], p: [0, .05, 0] }, ...[0, 1, 2, 3, 4, 5].map(i => ({ g: new RoundedBoxGeometry(.17, .17, .26, 2, .04), c: '#ffffff', p: [Math.cos(i * TAU / 6) * .74, .08, Math.sin(i * TAU / 6) * .74] as [number, number, number], r: [0, -i * TAU / 6, 0] as [number, number, number] }))], true), aero ? matGel() : matColor({ roughness: .25 }), po, this.raiz);
     po.forEach(({ d, o }, i) => { const cl = this.rk.set(COLOR_PORTAL[d.color % 4]); for (const s of [disco, luz, this.aros]) { s.im.setColorAt(i, cl); s.poner(i, q => q.position.set(d.x + o.x, d.y + o.y + (s === disco ? .03 : 0), d.z + o.z)); } });
+    const pas = todos(m => m.pasos); if (pas.length) this.bordes = new Bordes(pas, this.lugares, this.raiz, !!t.pleno);
     // bloques "?"
     this.bloq = new Serie(aero ? gSignoGel('#ff8a1f') : gCaja(), aero ? mg : matColor({ roughness: .3 }), todos(m => m.bloques), this.raiz); if (aero) { const q = new THREE.InstancedMesh(gCubo(), matCubo(), Math.max(1, this.bloq.l.length)); q.instanceMatrix = this.bloq.im.instanceMatrix; q.count = this.bloq.l.length; q.frustumCulled = false; q.renderOrder = 3; this.raiz.add(q); } this.crece = this.bloq.l.map(() => 1); const orb = this.bloq.l.length * 4; this.chispas = new THREE.InstancedMesh(aero ? new THREE.SphereGeometry(.062, 14, 10) : new RoundedBoxGeometry(.085, .085, .085, 1, .018), aero ? matBurbuja('#ffffff', .25) : new THREE.MeshStandardMaterial({ roughness: .3 }), Math.max(1, orb)); this.chispas.count = orb; this.chispas.frustumCulled = false; for (let i = 0; i < orb; i++) this.chispas.setColorAt(i, this.rk.set(ORBITA[i % 4]).multiplyScalar(t.pleno ? 1.5 : 1)); this.raiz.add(this.chispas);
     // hoyos y banderas
@@ -205,11 +225,12 @@ export class Campo {
   }
   poner(k: number) { this.act = k; const o = this.lugares[k].o; this.raiz.position.set(-o.x, -o.y, -o.z); U.uHoyo.value = k; }
   off(k: number): V3 { return this.lugares[k].o; }
-  golpeBumper(i: number) { this.bumpers.golpe(this.act, i); } golpeTrampolin(i: number) { this.tramps.golpe(this.act, i); } pulsoPortal(i: number) { this.aros.golpe(this.act, i); }
+  golpeBumper(i: number) { this.bumpers.golpe(this.act, i); } golpeTrampolin(i: number) { this.tramps.golpe(this.act, i); } pulsoPortal(i: number) { this.aros.golpe(this.act, i); } pulsoPaso(i: number) { this.bordes?.golpe(this.act, i); }
+  private bordes: Bordes | null = null;
 
   /** tj: reloj del hoyo en juego. cerca: distancia de la pelota más próxima al hoyo */
   actualizar(dt: number, reloj: number, tj: number, bloques: { vuelve: number }[], cerca: number[], ojo: THREE.Vector3) {
-    const baja = (s: Serie<unknown>, v = 3) => { for (let i = 0; i < s.pulso.length; i++) if (s.pulso[i] > 0) s.pulso[i] = Math.max(0, s.pulso[i] - dt * v); }, T = (k: number) => k === this.act ? tj : reloj; baja(this.bumpers); baja(this.tramps, 2.2); baja(this.aros, 2);
+    const baja = (s: Serie<unknown>, v = 3) => { for (let i = 0; i < s.pulso.length; i++) if (s.pulso[i] > 0) s.pulso[i] = Math.max(0, s.pulso[i] - dt * v); }, T = (k: number) => k === this.act ? tj : reloj; baja(this.bumpers); baja(this.tramps, 2.2); baja(this.aros, 2); this.bordes?.mover(dt);
     this.bumpers.l.forEach(({ d, o }, i) => { const p = this.bumpers.pulso[i], e = Math.sin(p * 14) * p * .16; this.bumpers.poner(i, q => { q.position.set(d.x + o.x, d.y + o.y, d.z + o.z); q.scale.set(1 + p * .22 + e, 1 - e, 1 + p * .22 + e); }); this.bumpers.im.setColorAt(i, this.rk.setScalar(1 + p * 3)); }); if (this.bumpers.im.instanceColor) this.bumpers.im.instanceColor.needsUpdate = true;
     this.tramps.l.forEach(({ d, o }, i) => { const p = this.tramps.pulso[i]; this.tramps.poner(i, q => { q.position.set(d.x + o.x, d.y + o.y, d.z + o.z); q.scale.set(1 + p * .1, 1 + Math.max(0, Math.sin(p * 10)) * p * 5, 1 + p * .1); }); });
     this.aros.l.forEach(({ d, o }, i) => { const p = this.aros.pulso[i]; this.aros.poner(i, q => { q.position.set(d.x + o.x, d.y + o.y, d.z + o.z); q.rotation.y = reloj * .7 * (d.color % 2 ? 1 : -1); q.scale.setScalar(1 + p * .25); }); });

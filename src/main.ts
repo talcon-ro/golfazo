@@ -109,7 +109,7 @@ let focoActual: V3 = { x: 0, y: 0, z: 0 };
 const vol = (q: V3, j?: Jugador) => { if (demo) return 0; if (j && j === yo()) return 1; const f = focoActual; return Math.max(.12, 1 - Math.hypot(q.x - f.x, q.z - f.z) / 22) * .8; };
 /** Centro de la cancha entera, en coordenadas del hoyo actual */
 function centroCancha(): V3 { const c = esc.campo, o = c.off(c.act); return { x: c.centro.x - o.x, y: -o.y - 1, z: c.centro.z - o.z }; }
-const EN_RED = ['bumper', 'puesto', 'trampolin', 'portal', 'impulso', 'tornado', 'pegote'];
+const EN_RED = ['bumper', 'puesto', 'trampolin', 'portal', 'paso', 'impulso', 'tornado', 'pegote'];
 
 function alAviso(a: Aviso) {
   if (red && !demo && 'j' in a && p && (p.propio(a.j) || (red.anfitrion && a.a === 'limite')) && (a.a !== 'fisica' || EN_RED.includes(a.e.tipo))) red.enviar({ k: 'av', r: p.empacar(a) });
@@ -126,6 +126,7 @@ function alAviso(a: Aviso) {
     }
     case 'fisica': {
       const e = a.e; if (e.tipo === 'portal') { const x = m.portales[e.de], y = m.portales[e.a]; esc.campo.pulsoPortal(e.de); esc.campo.pulsoPortal(e.a); for (const q of [x, y]) E.emitir(20, { p: { x: q.x, y: q.y + .5, z: q.z }, col: ['#ffffff', COLOR_PORTAL[q.color % 4]], vel: 2.6, sube: 3, vida: .55, g: 0, tam: .1, luz: 2.2 }); sonar('portal', vol(y, a.j)); previos.delete(a.j.i); vistas.delete(a.j.i); esc.estela.olvidar(a.j.i); break; }
+      if (e.tipo === 'paso') { const col = ['#ffffff', COLOR_PORTAL[m.pasos[e.de].color % COLOR_PORTAL.length]]; for (const [i, q] of [[e.de, e.p], [e.a, e.q]] as const) { esc.campo.pulsoPaso(i); E.emitir(14, { p: q, col, vel: 2.2, sube: 2.4, vida: .5, g: 0, tam: .09, luz: 2 }); } sonar('portal', .75 * vol(e.q, a.j)); previos.delete(a.j.i); vistas.delete(a.j.i); esc.estela.olvidar(a.j.i); break; }
       const k = vol(e.p, a.j); switch (e.tipo) {
         case 'rebote': sonar('rebote', Math.min(1, e.fuerza / 9) * k); if (e.fuerza > 1.5) { E.emitir(3 + Math.min(9, e.fuerza) | 0, { p: e.p, col: ['#ffffff', vivo], vel: 1.4 + e.fuerza * .16, sube: 1.6, vida: .35, tam: .08, luz: 1.8 }); esc.estela.salpicar({ ...e.p, y: piso(e.p) }, .4 + e.fuerza * .04, esc.pintable, vivo, .7); } break;
         case 'bumper': case 'puesto': if (e.tipo === 'bumper') esc.campo.golpeBumper(e.i); else esc.golpePuesto(e.id); sonar('bumper', k); if (mio) esc.cam.golpe(.5); E.emitir(14, { p: e.p, col: [...esc.tema.mec, '#ffffff', vivo], vel: 4, sube: 2.6, vida: .45, tam: .11, luz: 2 }); esc.estela.salpicar({ ...e.p, y: piso(e.p) }, 1.1, esc.pintable, vivo, .6); break;

@@ -1,5 +1,5 @@
 import { F, simular, type Entorno } from './fisica';
-import { copaCerca, distNav, GOLPE, navegar, type Mundo } from './mundo';
+import { cruzar, copaCerca, distNav, GOLPE, navegar, type Mundo, type Paso } from './mundo';
 import type { Bola, Mods, V3 } from './tipos';
 
 export interface Plan { ang: number; fuerza: number }
@@ -36,6 +36,9 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
   for (const t of m.trampolines) if (Math.hypot(t.x - P.x, t.z - P.z) < 20) { const T = t.vy / F.G + Math.sqrt(Math.max(.01, 2 * (t.vy * t.vy / 2 / F.G - (t.destino.y - t.y)) / F.G)), d = Math.hypot(t.destino.x - t.x, t.destino.z - t.z), a = Math.atan2(-(t.z - P.z), t.x - P.x), b2 = Math.atan2(-(t.destino.z - P.z), t.destino.x - P.x), l = Math.hypot(t.x - P.x, t.z - P.z); for (const an of Math.abs(a - b2) * l < .75 ? [b2, a, (a + b2) / 2] : [a, a + .5 / l, a - .5 / l]) for (const k of [.78, .95, 1.15, 1.4]) cand.push([an, fuerzaPara(l, d * k / T, en.hielo)]); }
   for (const t of m.impulsos) if (Math.hypot(t.x - P.x, t.z - P.z) < 12) hacia(t.x, t.z, [3, 9], [0]);
   for (const [t] of m.enlaces) if (Math.hypot(t.x - P.x, t.z - P.z) < 20) hacia(t.x, t.z, [8, 11, 14], [0, .03, -.03]);
+  // pasos: al borde de frente, y al hoyo como se vería a través de uno o dos bordes seguidos
+  if (m.pasos.length) { const ve = (x: number, z: number, cad: Paso[]) => { for (let i = cad.length - 1; i >= 0; i--) { const q = cad[i], o = m.pasos[q.par], dx = x - o.x, dz = z - o.z, r = cruzar(o, q, dx * o.tx + dz * o.tz, dx * o.nx + dz * o.nz); x = r.x; z = r.z; } return [x, z] as const; };
+    for (const p of m.pasos) { if (Math.hypot(p.x - P.x, p.z - P.z) > 24 || (P.x - p.x) * p.nx + (P.z - p.z) * p.nz > 0) continue; hacia(p.x, p.z, [2, 6, 10, 14], [0]); for (const c of [[p], ...m.pasos.filter(q => q !== m.pasos[p.par] && Math.hypot(q.x - m.pasos[p.par].x, q.z - m.pasos[p.par].z) < 20).map(q => [p, q])]) { const f = m.pasos[c[c.length - 1].par]; for (const h of m.hoyos) if (Math.hypot(h.x - f.x, h.z - f.z) < 22) hacia(...ve(h.x, h.z, c), [1.6, 4.4, 7], [0]); } } }
   m.portales.forEach((p, i) => { if (i !== b.portal && Math.hypot(p.x - P.x, p.z - P.z) < 18) hacia(p.x, p.z, [1, 5, 10, 14], [0, .04]); });
   const g = Math.random() * .17; for (let i = 0; i < 30; i++) for (const f of [.2, .4, .65, .97]) cand.push([g + i * Math.PI / 15, f]);
   const res = cand.map(([a, f]) => [nota(a, f), a, f]).sort((x, y) => x[0] - y[0]).slice(0, 7);
