@@ -1,6 +1,7 @@
 import { CANCHAS } from './canchas';
 import { TEMAS, type Tema } from './escena/temas';
-import { adentro, alturaLista, compilar, distNav, distSeg, suelo, triangular, M, type Mundo } from './mundo';
+import { AIRE_MURO, entradas, ocupado, pisaCopa, pisaTornado } from './copa';
+import { adentro, alturaLista, compilar, distNav, distSeg, enCaja, suelo, triangular, M, type Mundo } from './mundo';
 import { IDS, type IdPoder } from './poderes';
 import type { Adorno, Ambientacion, DatosCancha, DatosHoyo, Hora, Piso } from './tipos';
 
@@ -266,6 +267,37 @@ export function pisoCerca(m: Mundo, x: number, v: number, aire = .7, plano = fal
 }
 /** Algo macizo en (x, v) que no deja lugar para un radio r */
 const tapado = (m: Mundo, x: number, v: number, r: number, salvo?: Par) => m.cajas.some(c => { const s = Math.sin(c.ang), k = Math.cos(c.ang), a = x - c.x, b = -v - c.z; return Math.hypot(Math.max(0, Math.abs(a * k - b * s) - c.w / 2), Math.max(0, Math.abs(-a * s - b * k) - c.d / 2)) < r; }) || m.bumpers.some(b => Math.hypot(b.x - x, -b.z - v) < M.R_BUMPER + r) || m.portales.some(b => Math.hypot(b.x - x, -b.z - v) < M.R_PORTAL + r) || m.trampolines.some(b => Math.hypot(b.x - x, -b.z - v) < M.R_TRAMPOLIN + r) || !!salvo && m.hoyos.some(b => Math.hypot(b.x - salvo[0], -b.z - salvo[1]) > .01 && Math.hypot(b.x - x, -b.z - v) < M.RH * 2);
+/* ---------- nada tapa un hoyo ---------- */
+/** Medio ancho de lo redondo y macizo */
+const REDONDO: Partial<Record<Tipo, number>> = { bumper: M.R_BUMPER, negro: M.R_BUMPER, salto: M.R_TRAMPOLIN, portal: M.R_PORTAL, aspa: M.R_EJE };
+/** La pieza q pisa el hoyo o no deja que la pelota pase entre ella y el borde. Un bloque que va y viene lo destapa solo, así que no cuenta */
+function pisa(q: Pieza, h: { x: number; v: number }): boolean {
+  const c = { x: h.x, z: -h.v }, R = REDONDO[q.t]; if (R) return pisaCopa(c, q.x, -q.v, R); if (q.t === 'tornado') return pisaTornado(c, q.x, -q.v); if (!['muro', 'caja', 'movil', 'adorno'].includes(q.t)) return false;
+  const p = con(q), d = aDatos({ nombre: '', par: 0, piezas: [q] }, true), fuera = (x: number, v: number, w: number, l: number, g: number) => { const [a, b] = enCaja({ x, z: -v, ang: g * G }, c.x, c.z); return Math.hypot(Math.max(0, Math.abs(a) - w / 2), Math.max(0, Math.abs(b) - l / 2)) < AIRE_MURO; };
+  if (q.t === 'muro') return d.muros!.some(m => distSeg(h.x, h.v, m[0], m[1], m[2], m[3]) < AIRE_MURO + M.ANCHO_MURO / 2); if (q.t === 'adorno') { const l = (q.r ?? 0) * p.s * 1.15; return l > 0 && fuera(q.x, q.v, l, l, q.g); }
+  return !(q.t === 'movil' && Math.hypot(p.rx, p.rv) > .3) && fuera(q.x, q.v, p.an, p.la, q.g);
+}
+/** Qué pieza tapa qué hoyo: lo pisa, o entre todas le cierran la última entrada (y ahí la culpa es de cualquiera que, sacándola, la abra) */
+export function tapan(h: HoyoMapa, solo?: Set<number>): { p: Pieza; h: Pieza }[] {
+  const H = h.piezas.filter(p => p.t === 'hoyo'), C = h.piezas.filter(p => vaEnPiso(p) || p.t === 'adorno' && p.r).filter(p => p.t !== 'hoyo' && p.t !== 'salida' && p.t !== 'cubo' && p.t !== 'impulso'), l: { p: Pieza; h: Pieza }[] = []; if (!H.length) return l;
+  for (const q of H) for (const p of C) if (pisa(p, q)) l.push({ p, h: q });
+  const abre = (P: Pieza[]) => { const d = aDatos({ ...h, piezas: P }, true), m = compilar(d, true), n = [...d.negros!, ...d.trampolines!, ...d.portales!.flatMap(o => [[o[0], o[1]], [o[3], o[4]]])].map(o => ({ x: o[0], z: -o[1] })); return entradas(m, n).map(e => e.l.length); };
+  const cerca = C.filter(p => (!solo || solo.has(p.i)) && !['tornado'].includes(p.t) && H.some(q => Math.hypot(p.x - q.x, p.v - q.v) < 4.5 + Math.max(con(p).la ?? 0, con(p).an ?? 0) / 2)); if (!cerca.length || !h.piezas.some(esCamino)) return l;
+  const T = abre(h.piezas); H.forEach((q, k) => { if (T[k] === 0) for (const p of cerca) if (!l.some(a => a.p === p && a.h === q) && abre(h.piezas.filter(o => o !== p))[k] > 0) l.push({ p, h: q }); }); return l;
+}
+/** Corre la pieza al lugar más cercano donde no tape ningún hoyo (o, si es un hoyo, donde nada lo tape), sin encimarla con otra. false = no hay dónde */
+export function destapar(h: HoyoMapa, p: Pieza): boolean {
+  const otras = h.piezas.filter(q => q !== p), H = otras.filter(q => q.t === 'hoyo'), m = compilar(aDatos({ ...h, piezas: otras }, true), true), R = REDONDO[p.t] ?? .3, hoyo = p.t === 'hoyo', de: Par = [p.x, p.v];
+  const lejos = (x: number, v: number) => hoyo ? !otras.some(q => pisa(q, { x, v })) : !H.some(q => pisa({ ...p, x, v }, q)), suelta = (x: number, v: number) => lejos(x, v) && (hoyo || !ocupado(m, [], x, -v, suelo(m, x, -v), R)), abierta = (x: number, v: number) => { [p.x, p.v] = [x, v]; const ok = !tapan(h, new Set([hoyo ? -1 : p.i])).some(a => a.p === p || a.h === p); [p.x, p.v] = de; return ok; };
+  const q = pisoCerca(m, ...de, hoyo ? .95 : .3, hoyo, (x, v) => suelta(x, v) && abierta(x, v)) ?? pisoCerca(m, ...de, .1, false, (x, v) => lejos(x, v) && abierta(x, v)); if (!q) return false; [p.x, p.v] = q; return true;
+}
+/** Cómo estaba cada pieza antes de un cambio, para saber cuáles se tocaron */
+export const foto = (P: Pieza[]) => new Map(P.map(p => [p.i, JSON.stringify(p)]));
+/** Después de un cambio: lo que se puso, se movió o se agrandó y quedó tapando un hoyo se corre; si no hay dónde, vuelve a como estaba. Lo que ya tapaba de antes no se toca. Devuelve cuántas piezas corrió */
+export function despejar(h: HoyoMapa, antes: Map<number, string>): number {
+  const S = new Set(h.piezas.filter(p => !esCamino(p) && antes.get(p.i) !== JSON.stringify(p)).map(p => p.i)); if (!S.size) return 0; const k = (a: { p: Pieza; h: Pieza }) => `${a.p.i}-${a.h.i}`, queda = () => tapan(h).filter(a => S.has(a.p.i) || S.has(a.h.i)); let T = queda(); if (!T.length) return 0;
+  const ya = new Set(tapan({ ...h, piezas: [...antes.values()].map(j => JSON.parse(j) as Pieza) }).map(k)), n = new Set<number>(); for (let v = 0; v < 12; v++, T = queda()) { const a = T.find(a => !ya.has(k(a))); if (!a) break; const q = S.has(a.p.i) ? a.p : a.h; n.add(q.i); if (destapar(h, q)) continue; const j = antes.get(q.i); S.delete(q.i); if (j) Object.assign(q, JSON.parse(j)); } return n.size;
+}
 const NOMBRE: Partial<Record<Tipo, string>> = { muro: 'Un muro', caja: 'Un obstáculo', bumper: 'Un bumper', salto: 'Un trampolín', aspa: 'Un molino', portal: 'Un portal', impulso: 'Un acelerador', movil: 'Un bloque móvil', cubo: 'Un cubo "?"', negro: 'Un agujero negro', tornado: 'Un tornado' };
 export function avisos(h: HoyoMapa): Aviso[] {
   const l: Aviso[] = [], P = h.piezas, caminos = P.filter(esCamino); if (!caminos.some(p => caras(p).length)) return [{ id: 'sinpiso', mal: true, t: 'Todavía no hay camino: la pelota no tiene por dónde rodar.', arreglo: 'Poner un camino' }];
@@ -276,6 +308,7 @@ export function avisos(h: HoyoMapa): Aviso[] {
   for (const p of P) { if (vaEnPiso(p) && p.t !== 'salida' && p.t !== 'hoyo' && !hay(p)) l.push({ id: 'aire', mal: false, p: p.i, t: `${NOMBRE[p.t] ?? 'Algo'} quedó en el aire.`, arreglo: 'Llevarlo al camino' }); if (p.t === 'portal' && P.filter(q => q.t === 'portal' && q.par === p.par).length % 2) l.push({ id: 'portalsolo', mal: false, p: p.i, t: 'Este portal no tiene pareja: no lleva a ningún lado.', arreglo: 'Ponerle pareja' }); }
   for (const p of caminos) if (p.t === 'forma') { const q = caras(p)[0]?.p ?? [], n = q.length; let cruza = false; for (let i = 0; i < n && !cruza; i++) for (let j = i + 2; j < n; j++) if ((j + 1) % n !== i && corta(q[i], q[(i + 1) % n], q[j], q[(j + 1) % n])) { cruza = true; break; } if (cruza) l.push({ id: 'cruzada', mal: false, p: p.i, t: 'Los bordes de esta forma se cruzan: una parte queda sin piso.', arreglo: 'Desenredarla' }); }
   if (!l.some(a => a.mal) && !(distNav(m.nav, m.salida.x, m.salida.z) < Infinity)) l.push({ id: 'sincamino', mal: false, t: 'No encuentro cómo llegar de la salida al hoyo. Quizás se pueda con un poder, pero los bots se van a perder.', arreglo: 'Tender un puente' });
+  for (const { p, h: q } of tapan(h)) if (!l.some(a => a.id === 'tapado' && a.p === q.i || a.id === 'estrecho' && a.p === p.i)) l.push({ id: 'estrecho', mal: false, p: p.i, t: `${NOMBRE[p.t] ?? 'Algo'} ${p.t === 'tornado' ? 'pasa por arriba del' : 'no deja entrar bien la pelota al'} hoyo.`, arreglo: 'Correrlo' });
   // dos pedazos encimados a distinta altura: el de abajo queda tapado por la torre del de arriba
   const C = caminos.map(p => ({ p, c: caras(p) })); let choque = 0; for (let i = 0; i < C.length && choque < 3; i++) for (let j = i + 1; j < C.length && choque < 3; j++) { let d = 0; for (const a of C[i].c) { for (const b of C[j].c) { const x = a.p.reduce((s, q) => s + q[0], 0) / a.p.length, v = a.p.reduce((s, q) => s + q[1], 0) / a.p.length, y = b.p.reduce((s, q) => s + q[0], 0) / b.p.length, w = b.p.reduce((s, q) => s + q[1], 0) / b.p.length; if (enCara(b, x, v)) d = Math.max(d, Math.abs(alturaCara(a, x, v) - alturaCara(b, x, v))); if (enCara(a, y, w)) d = Math.max(d, Math.abs(alturaCara(a, y, w) - alturaCara(b, y, w))); } } if (d > .5) { choque++; l.push({ id: 'encimados', mal: false, p: C[i].p.i, t: 'Dos pedazos de camino se enciman a distinta altura: el más alto tapa al de abajo.' }); } }
   if (P.length > 260 || m.caja.x1 - m.caja.x0 > 130 || m.caja.z1 - m.caja.z0 > 130) l.push({ id: 'enorme', mal: false, t: 'Este hoyo es enorme. Se puede jugar igual, pero en un celular viejo puede ir lento.' }); return l;
@@ -288,6 +321,7 @@ export function arreglar(h: HoyoMapa, a: Aviso): number | undefined {
     case 'sinpiso': { const s = P.find(q => q.t === 'salida') ?? { x: 0, v: 0 }; return nueva({ t: 'recto', x: s.x, v: s.v + 4, la: 12 }); }
     case 'sinsalida': case 'sinhoyo': { const c = P.filter(esCamino), z = a.id === 'sinsalida' ? c[0] : c[c.length - 1], u = puntas(z), e = u[a.id === 'sinsalida' ? 0 : Math.min(1, u.length - 1)], [x, v] = e ? aHoyo(z, e.l * .75, e.s * .75) : [z.x, z.v], m = mundo(), q = pisoCerca(m, x, v, .9, true, (x, v) => !tapado(m, x, v, .6) && (a.id === 'sinsalida' || Math.hypot(x - m.salida.x, v + m.salida.z) > 2)) ?? [x, v]; return nueva({ t: a.id === 'sinsalida' ? 'salida' : 'hoyo', x: q[0], v: q[1] }); }
     case 'aire': case 'tapado': case 'chueco': { if (!p) return; const m = mundo(), g = p.t === 'salida' || p.t === 'hoyo', q = pisoCerca(m, p.x, p.v, p.t === 'hoyo' ? .95 : .7, g, (x, v) => !g || !tapado(m, x, v, p.t === 'hoyo' ? .55 : .3, p.t === 'hoyo' ? [p.x, p.v] : undefined)); if (q) [p.x, p.v] = q; return p.i; }
+    case 'estrecho': return p && destapar(h, p) ? p.i : undefined;
     case 'portalsolo': { if (!p) return; const m = mundo(), q = pisoCerca(m, p.x, p.v, .9, true, (x, v) => Math.hypot(x - p.x, v - p.v) > 5 && !tapado(m, x, v, .8)) ?? pisoCerca(m, p.x + 2, p.v, .7) ?? [p.x + 3, p.v]; return nueva({ t: 'portal', x: q[0], v: q[1], g: p.g, par: p.par }); }
     case 'cruzada': { if (!p?.pts) return; const q: number[][] = []; for (let i = 0; i + 2 < p.pts.length; i += 3) q.push(p.pts.slice(i, i + 3)); const cx = q.reduce((s, z) => s + z[0], 0) / q.length, cy = q.reduce((s, z) => s + z[1], 0) / q.length; p.pts = q.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx)).flat(); return p.i; }
     case 'sincamino': {   // el tramo más corto entre lo que se alcanza desde la salida y lo que llega al hoyo

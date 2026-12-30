@@ -1,5 +1,6 @@
 import { canchaDe, type Mapa } from './mapa';
-import { compilar, copaCerca, distNav, distSeg, enCaja, espejar, navegar, suelo, M, type Mundo } from './mundo';
+import { compilar, copaCerca, distNav, espejar, navegar, suelo, M, type Mundo } from './mundo';
+import { bumperTapa, entradas, ocupado, pisaTornado, type Entradas } from './copa';
 import { barrido, laEmpujan, lugarLibre, acomodar, cambiarRadio, copiaBola, copiaEntorno, despegar, empujar, enBoca, enRampa, golpear, enChorro, laLleva, nuevaBola, entornoDe, nuevoEntorno, paso, pasoCopa, posTornado, F, type Entorno, type Puesto } from './fisica';
 import { ERROR, normal, type Plan } from './bot';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from './poderes';
@@ -76,7 +77,7 @@ export interface OpPoder { p?: V3; dir?: number; otro?: Jugador; id?: number }
 
 export type Aviso =
   | { a: 'hoyo' } | { a: 'juego' } | { a: 'turno'; j: Jugador } | { a: 'golpe'; j: Jugador; fuerza: number }
-  | { a: 'fisica'; j: Jugador; e: Evento } | { a: 'quieta'; j: Jugador; bueno: boolean; empujado: boolean } | { a: 'embocada'; j: Jugador; suma: number } | { a: 'caida'; j: Jugador; p: V3; pena: boolean } | { a: 'vuelve'; j: Jugador }
+  | { a: 'fisica'; j: Jugador; e: Evento } | { a: 'quieta'; j: Jugador; bueno: boolean; empujado: boolean } | { a: 'embocada'; j: Jugador; suma: number } | { a: 'caida'; j: Jugador; p: V3; /** se cayó por su propio tiro, no la tiró nadie */ sola: boolean } | { a: 'vuelve'; j: Jugador }
   | { a: 'empuje'; j: Jugador; por: 'gas' | 'tornado' | 'repele' | 'rampa' | 'bumper' | 'viento' | 'aspa' } | { a: 'rompe'; j: Jugador; p: V3; id: number }
   | { a: 'trabada'; j: Jugador } | { a: 'suelta'; j: Jugador }   // Super Size en la boca del hoyo: no entra hasta que se le va el efecto
   | { a: 'limite'; j: Jugador } | { a: 'bloque'; j: Jugador; i: number; poder: IdPoder | null }
@@ -105,7 +106,7 @@ export class Partida {
     this.jug = cfg.jugadores.map((f, i) => ({ ...f, i, bola: nuevaBola({ x: 0, y: 0, z: 0 }, i), previa: { p: { x: 0, y: 0, z: 0 }, portal: -1 }, hist: [], fase: 'apunta', golpes: 0, tarjeta: [], usados: 0, caidas: 0, reloj: 0, poderes: [], prox: {}, tiro: {}, repele: 0, gas: 0, tGas: 0, empujado: false, cadena: 0, libre: 9, aire: 0, soplos: 0, corrida: 0, salio: false, embocada: false, tCae: 0, tCopa: 0, traba: 0, mano: 1.1 + Math.random() * .9, bot: { plan: null, pide: false, t: 0, pausa: 0 } }));
   }
   /** Todo lo que pasa sale por acá, también lo que llega por la red */
-  private avisar(x: Aviso) { if (x.a === 'poder') x.j.usados++; else if (x.a === 'caida' && x.pena) x.j.caidas++; this.alAvisar(x); }
+  private avisar(x: Aviso) { if (x.a === 'poder') x.j.usados++; else if (x.a === 'caida' && x.sola) x.j.caidas++; this.alAvisar(x); }
   get cancha() { return canchaDe(this.cfg.canchas[this.iC]); }
   /** Todos los hoyos de la partida, en orden: los de la cancha o, en Torneo, uno de cada una */
   get hoyos(): DatosHoyo[] { return this.cfg.modo === 'torneo' ? this.cfg.canchas.map(c => canchaDe(c).hoyos[c.hoyo ?? 0]) : this.cancha.hoyos; }
@@ -218,7 +219,7 @@ export class Partida {
     if (r === 'quieta' && acomodar(this.m, j.bola)) { j.bola.w = { x: 0, y: 0, z: 0 }; if (j.corrida++ < 2 && enRampa(this.m, p)) { empujar(j.bola, 0, 0, 0); return; } }
     const emp = j.empujado; j.empujado = false;
     if (r === 'hoyo') { const suma = copaCerca(this.m, p).suma; j.golpes = Math.max(1, j.golpes) + suma; j.fase = 'listo'; j.embocada = true; this.avisar({ a: 'embocada', j, suma }); if (!emp || this.turno === j) this.trasTiro(1.3); }
-    else if (r === 'caida') { j.fase = 'cae'; j.tCae = 1; if (!emp) j.golpes++; this.avisar({ a: 'caida', j, p: { ...p }, pena: !emp }); j.empujado = emp; }
+    else if (r === 'caida') { j.fase = 'cae'; j.tCae = 1; this.avisar({ a: 'caida', j, p: { ...p }, sola: !emp }); j.empujado = emp; }
     else {
       j.bola.mods = {}; j.fase = 'apunta'; this.medir(j); j.bot.pausa = .7 + Math.random() * 2;
       const antes = distNav(this.m.nav, j.previa.p.x, j.previa.p.z), ahora = distNav(this.m.nav, p.x, p.z);
@@ -293,20 +294,16 @@ export class Partida {
     }
     for (const q of this.jug) if (q.fase === 'apunta') this.olvidar(q);
   }
-  /** ¿Hay una pared a menos de d? */
-  private pared(x: number, z: number, y: number, d: number): boolean {
-    return this.m.cajas.some(c => { const [u, w] = enCaja(c, x, z); return Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < d; }) || this.m.paredes.some(w => w.ix.some((_, i) => { const k = (i + 1) % w.ix.length; return (k || w.cerrada) && Math.abs(w.y[i] - y) < 1 && distSeg(x, z, w.ix[i], w.iz[i], w.ix[k], w.iz[k]) < d; }));
-  }
-  /** Algo redondo de radio r no entra en (x, z) porque se mete en una pared, en otro bumper o en el eje de un molino */
-  private ocupado(x: number, z: number, y: number, r: number): boolean {
-    const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d, m = this.m; return m.bumpers.some(b => l(b, M.R_BUMPER + r)) || this.en.puestos.some(q => l(q.p, M.R_BUMPER + r)) || m.aspas.some(a => l(a, M.R_EJE + r)) || this.pared(x, z, y, r);
-  }
+  private ocupado(x: number, z: number, y: number, r: number) { return ocupado(this.m, this.en.puestos.map(q => q.p), x, z, y, r); }
   /** El hoyo que está justo ahí, con un margen en el borde donde una pelota no se podría sostener */
   private enCopa(x: number, z: number): V3 | undefined { return this.m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) < M.RH + .06); }
-  /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, encima, en la salida o arriba de una pelota. Solo hace falta que entre */
+  /** Por dónde se llega derecho a cada copa. Se rehace cuando se pone o se rompe un bumper */
+  private entradas(): Entradas[] { const k = `${this.gen}/${this.en.puestos.map(q => q.id).join()}`; if (this.hEntradas?.k !== k) this.hEntradas = { k, l: entradas(this.m, this.en.puestos.map(q => q.p)) }; return this.hEntradas.l; }
+  private hEntradas: { k: string; l: Entradas[] } | null = null;
+  /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, en la salida o arriba de una pelota. Solo hace falta que entre y que no tape una copa (ver copa.ts) */
   motivoNoLugar(j: Jugador, id: IdPoder, x: number, z: number): string {
     const m = this.m, y = alturaEn(m, x, z), l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d; if (y !== y) return 'Tiene que ir sobre la cancha';
-    if (id === 'tornado') return ''; if (id !== 'teleport') return this.ocupado(x, z, y, M.R_BUMPER - .01) ? 'Ahí no entra' : '';
+    if (id === 'tornado') return m.hoyos.some(h => pisaTornado(h, x, z)) ? 'Taparía el hoyo' : ''; if (id !== 'teleport') return this.ocupado(x, z, y, M.R_BUMPER - .01) ? 'Ahí no entra' : bumperTapa(this.entradas(), x, z) ? 'Taparía el hoyo' : '';
     if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > RANGO_TELE) return 'Está fuera de tu alcance';
     const h = this.enCopa(x, z); if (h) return this.en.puestos.some(q => Math.hypot(q.p.x - h.x, q.p.z - h.z) < M.R_BUMPER + j.bola.r) ? 'Hay algo tapando el hoyo' : '';   // adentro del hoyo, sí: va justo al centro
     return this.ocupado(x, z, y, j.bola.r + .04) || m.trampolines.some(t => l(t, M.R_TRAMPOLIN + .1)) || m.portales.some(t => l(t, M.R_PORTAL + .1)) || !(distNav(m.nav, x, z) < Infinity) ? 'Ese lugar está ocupado' : '';
@@ -315,7 +312,7 @@ export class Partida {
   lugar(j: Jugador, id: IdPoder, q: V3): { p: V3; mal: string } {
     let { x, z } = q; const b = j.bola.p, d = Math.hypot(x - b.x, z - b.z); if (id === 'teleport' && d > RANGO_TELE - .02) { const k = (RANGO_TELE - .02) / d; x = b.x + (x - b.x) * k; z = b.z + (z - b.z) * k; }
     const mal = this.motivoNoLugar(j, id, x, z), h = !mal && id === 'teleport' && this.enCopa(x, z); if (h) return { p: { ...h }, mal }; if (!mal) return { p: { x, y: alturaEn(this.m, x, z), z }, mal };
-    for (let r = .1; r < 3; r += .1) for (let i = 0, n = Math.max(12, Math.ceil(r * 26)); i < n; i++) { const a = i / n * 2 * Math.PI, u = x + Math.cos(a) * r, w = z + Math.sin(a) * r; if (!this.motivoNoLugar(j, id, u, w)) return { p: { x: u, y: alturaEn(this.m, u, w), z: w }, mal: '' }; }
+    for (let r = .1; r < 5; r += .1) for (let i = 0, n = Math.max(12, Math.ceil(r * 26)); i < n; i++) { const a = i / n * 2 * Math.PI, u = x + Math.cos(a) * r, w = z + Math.sin(a) * r; if (!this.motivoNoLugar(j, id, u, w)) return { p: { x: u, y: alturaEn(this.m, u, w), z: w }, mal: '' }; }
     return { p: q, mal };
   }
   /** Los bots son más educados: no tapan la salida, el hoyo, un mecanismo ni el único camino */

@@ -67,7 +67,7 @@ En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de c
 
 - En cada cancha los hoyos van del más fácil al más difícil.
 - Gana quien suma menos golpes. No hay máximo de golpes por hoyo.
-- Caer al vacío suma 1 golpe y la pelota vuelve a donde estaba.
+- Caer al vacío no suma golpes: la pelota vuelve a donde estaba y solo cuenta el tiro.
 - Una copa puede sumar golpes (`suma` en el hoyo, o **Copa +1** y **Copa +2** en el creador): lleva un aro de color y su número en el piso. La bandera queda en la que menos suma, y solo esa cuenta para el hoyo en uno.
 - Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
 - Las cajas `?` dan un poder al azar, todos con la misma probabilidad (en solitario salen solo los que sirven sin rivales). Se llevan hasta 3; con el inventario lleno, el poder se pierde.
@@ -80,6 +80,7 @@ En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de c
 - Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind, Steal Power Up y Swap Places) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos. Valen en cualquier parte de la cancha, también pegados al hoyo, encima o en la salida; contra una pared o fuera del borde se acomodan solos en el lugar más cercano. Teleport también vale adentro del hoyo: la pelota emboca ahí mismo.
 - Wind es una ráfaga fina: nace donde elijas y llega hasta el final del mapa, para el lado que marques. Mide lo mismo que el chorro de un ventilador (2,2, el ancho de la hélice) y se lleva a las pelotas que toca, también a las quietas y a las que esperan en la salida, hasta que algo las frene. A las de al lado no las mueve. Mientras el viento la arrastra no corre el reloj, y si la tira al vacío no suma golpe: vuelve y se queda firme hasta el próximo tiro.
 - Si un bumper cae encima de una pelota quieta, la corre sin sumar golpes.
+- Nada puede tapar un hoyo (`src/copa.ts`): bumpers, agujeros negros y tornados se ponen casi pegados, pero siempre queda lugar para que pase la pelota y al menos una entrada derecha. Si se apunta más cerca, se acomodan solos. En el creador vale para todas las piezas macizas.
 - Con Super Size la pelota es más grande que el hoyo y no entra: queda trabada en la boca hasta que se le va el efecto. Ahí se achica, cae y cuenta, con los mismos golpes.
 
 Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen la lista de https://puttparty.fandom.com/wiki/Power-Up; Swap Places, que cambia tu pelota de lugar con la de un rival, es propio. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.

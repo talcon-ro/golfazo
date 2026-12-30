@@ -113,6 +113,8 @@ function fuerzas(m: Mundo, b: Bola, en: Entorno) {
 }
 
 /** Avanza una pelota un paso fijo. No conoce turnos, gráficos ni sonido. */
+/** A un paso de una copa: ahí no se la frena por más que venga rodando hace rato */
+const llegando = (m: Mundo, p: V3) => m.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1.2);
 export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resultado {
   if (b.mods.ghost) return pasoFantasma(m, b, en);
   const p = b.p, v = b.v, R0 = b.r, mods = b.mods; b.t += F.DT; if (b.espera > 0) b.espera -= F.DT;
@@ -129,7 +131,7 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
   // --- roce con el piso: primero patina, después rueda y frena de a poco ---
   if (b.enPiso) {
     const hi = frio(m, b, en); roce(b, 0, 1, 0, F.PATINA * (hi ? F.HIELO.patina : 1) * F.DT);
-    let mu = F.MU * (mods.sticky ? 1.5 : mods.zany ? .65 : 1) * (hi ? F.HIELO.mu : 1), k = F.K * (hi ? F.HIELO.k : 1); if (b.r < .15) { mu *= 1.35; k *= 1.5; } if (b.t > F.T_FRENO) mu += (b.t - F.T_FRENO) * 4;
+    let mu = F.MU * (mods.sticky ? 1.5 : mods.zany ? .65 : 1) * (hi ? F.HIELO.mu : 1), k = F.K * (hi ? F.HIELO.k : 1); if (b.r < .15) { mu *= 1.35; k *= 1.5; } if (b.t > F.T_FRENO && !llegando(m, p)) mu += (b.t - F.T_FRENO) * 4;
     if (b.inc > F.PLANO) mu = Math.min(mu, .3 * F.G * b.inc);   // en una rampa el roce frena, pero nunca sostiene: siempre termina cayendo hacia abajo
     const h = Math.hypot(v.x, v.z), n = Math.max(0, h - (mu + k * h) * F.DT); if (h > 0) { const q = n / h; v.x *= q; v.z *= q; b.w.x *= q; b.w.z *= q; } b.w.y *= 1 - F.DT * 3;
     // --- aceleradores ---
@@ -279,8 +281,8 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
   if (piso && s < .11 && llano && fx * fx + fz * fz < tope * tope) return detener(b);
   if (mods.sticky && s < .3 && b.t > .1 && llano) return detener(b);
   b.refT += F.DT;
-  if (b.refT > .8) { const d = Math.hypot(p.x - b.refX, p.z - b.refZ); if (piso && (llano ? d < .2 : d < .06 && b.toca)) return detener(b); b.refT = 0; b.refX = p.x; b.refZ = p.z; b.toca = false; }   // en una rampa solo se queda si algo la traba
-  if (b.t > F.T_MAX && (llano || b.t > F.T_MAX * 2)) return piso ? detener(b) : 'caida';
+  if (b.refT > .8) { const d = Math.hypot(p.x - b.refX, p.z - b.refZ); if (piso && (llano ? d < .2 : d < .06 && b.toca && s < .25)) return detener(b); b.refT = 0; b.refX = p.x; b.refZ = p.z; b.toca = false; }   // en una rampa solo se queda si algo la traba
+  if (b.t > F.T_MAX && (llano || b.t > F.T_MAX * 2) && !llegando(m, p)) { if (piso) return detener(b); if (b.t > F.T_MAX * 3) return 'caida'; }   // en el aire se espera a que apoye, y llegando a la copa se la deja entrar
   return 'rueda';
 }
 

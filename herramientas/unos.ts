@@ -18,7 +18,7 @@ const ARCHIVO = new URL('../pruebas/unos.json', import.meta.url).pathname;
 export const leer = (): Record<string, Uno[]> => existsSync(ARCHIVO) ? JSON.parse(readFileSync(ARCHIVO, 'utf8')) : {};
 /** En un solo golpe: las copas que suman no cuentan */
 export const enUno = (m: Mundo, r: { fin: string; b: { p: { x: number; z: number } } }) => r.fin === 'hoyo' && !copaCerca(m, r.b.p).suma;
-const tiro = (m: Mundo, a: number, f: number, t: number) => enUno(m, simular(m, nuevaBola(m.salida), Math.cos(a), -Math.sin(a), Math.min(1, Math.max(.1, f)), {}, nuevoEntorno(((t % 60) + 60) % 60)));
+export const tiro = (m: Mundo, a: number, f: number, t: number) => enUno(m, simular(m, nuevaBola(m.salida), Math.cos(a), -Math.sin(a), Math.min(1, Math.max(.1, f)), {}, nuevoEntorno(((t % 60) + 60) % 60)));
 
 /** Cuán cerca pasó del hoyo: 0 = entró */
 function cerca(m: Mundo, a: number, f: number, t: number): number {
@@ -38,7 +38,7 @@ export function buscar(m: Mundo, seg = 14): { uno: Uno; firme: number } | null {
 /** Partidas de bots, sin poderes y con el pulso de una persona: golpes de media, caídas y cada cuántas salidas hacen hoyo en uno */
 export function bots(m: Mundo, N = 16) {
   let g = 0, cae = 0, peor = 0, listos = 0, unos = 0, sal = 0; for (let k = 0; k < N; k++) {
-    let b = nuevaBola(m.salida), n = 0, fin = false; const visto = []; while (n < 18 && !fin) { const e = nuevoEntorno(Math.random() * 30), p = planear(m, b, {}, e, PULSO, visto), va = () => simular(m, b, ...((a: number) => [Math.cos(a), -Math.sin(a)] as [number, number])(p.ang + normal() * ERROR.ang), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, nuevoEntorno(Math.max(0, e.t + normal() * PULSO.t))); if (!n) for (let i = 0; i < 30; i++) { sal++; if (enUno(m, va())) unos++; } const r = va(); visto.push({ ...b.p }); n++; if (r.fin === 'hoyo') { fin = true; n += copaCerca(m, r.b.p).suma; } else if (r.fin === 'caida') { n++; cae++; } else b = r.b; }
+    let b = nuevaBola(m.salida), n = 0, fin = false; const visto = []; while (n < 18 && !fin) { const e = nuevoEntorno(Math.random() * 30), p = planear(m, b, {}, e, PULSO, visto), va = () => simular(m, b, ...((a: number) => [Math.cos(a), -Math.sin(a)] as [number, number])(p.ang + normal() * ERROR.ang), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, nuevoEntorno(Math.max(0, e.t + normal() * PULSO.t))); if (!n) for (let i = 0; i < 30; i++) { sal++; if (enUno(m, va())) unos++; } const r = va(); visto.push({ ...b.p }); n++; if (r.fin === 'hoyo') { fin = true; n += copaCerca(m, r.b.p).suma; } else if (r.fin === 'caida') cae++; else b = r.b; }
     g += n; peor = Math.max(peor, n); if (fin) listos++;
   } return { media: g / N, cae: cae / N, peor, listos: listos / N, unos: unos / sal };
 }

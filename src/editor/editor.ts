@@ -12,7 +12,7 @@ import { I } from '../iconos';
 import { aviso, el, hayModal, modal, cerrarModal, tema as ponerTema, txt, ventana } from '../ui';
 import { guardarMapa } from '../guardado';
 import { resumen, ventanaCajas, type Cajas } from '../prueba';
-import { aDatos, aHoyo, aPieza, arreglar, avisos, bordeCerca, bordes, canchaDe, caras, cola, con, conCola, encima, enganchar, esCamino, espejo, esVista, hoyoNuevo, libreId, mover, pegar, pisoCerca, puntaDe, puntas, puntasLibres, semillaDe, temaDeMapa, vaEnPiso, type Aviso, type HoyoMapa, type Mapa, type Pieza } from '../mapa';
+import { aDatos, aHoyo, aPieza, arreglar, avisos, bordeCerca, bordes, canchaDe, caras, cola, con, conCola, despejar, encima, enganchar, esCamino, espejo, esVista, foto, hoyoNuevo, libreId, mover, pegar, pisoCerca, puntaDe, puntas, puntasLibres, semillaDe, temaDeMapa, vaEnPiso, type Aviso, type HoyoMapa, type Mapa, type Pieza } from '../mapa';
 import { CAJONES, dibujo, FICHAS, type Ficha } from './paleta';
 import { E } from './iconos';
 import { Demostracion, Puntero } from './mano';
@@ -74,7 +74,9 @@ export class Editor {
   /* ---------------- cambios, deshacer y rehacer ---------------- */
   private copia() { const { foto: _, ...m } = this.mapa; return JSON.stringify(m); }
   /** Todo cambio pasa por acá. clave: cambios seguidos del mismo tipo cuentan como uno solo para deshacer */
-  hacer(f: () => void, clave = '') { const t = performance.now(), q = this.copia(); f(); if (this.copia() === q) return; if (!clave || clave !== this.ultClave || t - this.ultT > 1400) { this.pasado.push(q); if (this.pasado.length > 300) this.pasado.shift(); } this.ultClave = clave; this.ultT = t; this.futuro = []; this.cambio(); }
+  hacer(f: () => void, clave = '') { const t = performance.now(), q = this.copia(), P = foto(this.hoyo.piezas), h = this.hoyo; f(); if (this.hoyo === h) this.despejar(P); if (this.copia() === q) return; if (!clave || clave !== this.ultClave || t - this.ultT > 1400) { this.pasado.push(q); if (this.pasado.length > 300) this.pasado.shift(); } this.ultClave = clave; this.ultT = t; this.futuro = []; this.cambio(); }
+  /** Nada se queda tapando un hoyo: lo que se acaba de tocar se corre al lugar libre más cercano */
+  private despejar(antes: Map<number, string>) { const n = despejar(this.hoyo, antes); if (n && performance.now() - this.avisado > 1500) { this.avisado = performance.now(); aviso(n > 1 ? 'Los corrí un poquito: tapaban el hoyo.' : 'Lo corrí un poquito para que la pelota pueda entrar al hoyo.'); } }
   private cambio() { this.mapa.rev = Math.max(this.mapa.rev + 1, Date.now()); for (const i of this.sel) if (!this.pieza(i)) this.sel.delete(i); if (this.vivo) { this.armar(); this.ver(); } this.guardar(); }   // mientras se prueba también se pueden cambiar los poderes: se rearma al volver
   private ir(de: string[], a: string[]) { const q = de.pop(); if (!q) return; a.push(this.copia()); const foto = this.mapa.foto, rev = this.mapa.rev; this.mapa = { ...JSON.parse(q), rev, ...(foto ? { foto } : {}) }; this.k = Math.min(this.k, this.mapa.hoyos.length - 1); this.ultClave = ''; this.vert = -1; this.cambio(); sonar('voto'); }
   deshacer() { this.ir(this.pasado, this.futuro); } rehacer() { this.ir(this.futuro, this.pasado); }
@@ -230,7 +232,7 @@ export class Editor {
   }
   private fin(e: PointerEvent, corte = false) {
     this.dedos.delete(e.pointerId); if (this.dedos.size < 2) this.pinza = null; if (e.pointerType !== 'mouse') this.cursor = null; if (this.dedos.size) { this.gesto = null; return; } const g = this.gesto; this.gesto = null; if (!g) return; switch (g.t) {
-      case 'mover': this.dejar(g, corte); break; case 'asa': this.tArm = 0; if (g.movio) { const l = JSON.stringify(this.hoyo.piezas); if (l !== g.ini && g.k[0] !== 'm') { const f = this.hoyo.piezas; this.hoyo.piezas = JSON.parse(g.ini); const antes = this.copia(); this.hoyo.piezas = f; if (this.pasado[this.pasado.length - 1] !== antes) this.pasado.push(antes); this.futuro = []; this.ultClave = ''; } this.cambio(); sonar('bloque', .5); } break;
+      case 'mover': this.dejar(g, corte); break; case 'asa': this.tArm = 0; if (g.movio) { const l = JSON.stringify(this.hoyo.piezas); if (l !== g.ini && g.k[0] !== 'm') { const f = this.hoyo.piezas; this.hoyo.piezas = JSON.parse(g.ini); const antes = this.copia(); this.hoyo.piezas = f; this.despejar(foto(JSON.parse(g.ini))); if (this.pasado[this.pasado.length - 1] !== antes) this.pasado.push(antes); this.futuro = []; this.ultClave = ''; } this.cambio(); sonar('bloque', .5); } break;
       case 'dibujo': if (!corte) this.trazar(g.l, g.h); break; case 'goma': if (g.n) this.cambio(); break; case 'pared': if (g.vistos.size) this.cambio(); break; case 'toque': if (!corte && g.ya && this.sel.size > 1 && !g.p.gru) { this.sel.clear(); this.elegir(g.p); } break;
       case 'marco': { const x0 = Math.min(g.x, g.x1), x1 = Math.max(g.x, g.x1), y0 = Math.min(g.y, g.y1), y1 = Math.max(g.y, g.y1); if (!g.suma) this.sel.clear(); if (x1 - x0 > 5) for (const p of this.hoyo.piezas) if (!p.fija) { const l = esCamino(p) ? caras(p).flatMap(c => c.p.map((q, i) => this.P(q[0], q[1], c.h[i]))) : [this.P(p.x, p.v, this.alto(p))]; if (l.every(s => s.z < 1 && s.x > x0 && s.x < x1 && s.y > y0 && s.y < y1)) for (const q of this.conGrupo(p)) this.sel.add(q.i); } if (this.sel.size) { const s = new Set(this.sel); this.herramienta('mano'); this.sel = s; } this.ver(); break; }
     }

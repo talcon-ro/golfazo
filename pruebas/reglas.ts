@@ -1,4 +1,5 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes|aceleradores|suma] */
+/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes|aceleradores|suma|caidas|cascada] */
+import { entradas } from '../src/copa';
 import { CANCHAS } from '../src/canchas';
 import { compilar, copaCerca, distNav, enCaja, enImpulso, suelo, M, type Mundo } from '../src/mundo';
 import { aDatos, type Pieza } from '../src/mapa';
@@ -114,7 +115,7 @@ if (va('aspas')) {
       if (p.estado !== 'juego') { ({ p, l } = nueva(1, { c: ic, h: ih })); j = p.jug[0]; } const y = suelo(m, x, z); p.en.t = k * 1.31; const hondo = (b: { p: V3; r: number }, f: number) => m.aspas.some(a => { const dx = b.p.x - a.x, dz = b.p.z - a.z; if (Math.abs(b.p.y - a.y - M.ALTO_ASPA) > .3) return false; for (let i = 0; i < a.n; i++) { const an = a.fase + a.w * p.en.t + i * Math.PI * 2 / a.n, ux = Math.cos(an), uz = -Math.sin(an), s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz)); if (Math.hypot(dx - ux * s, dz - uz * s) < M.R_ASPA + b.r - f) return true; } return false; });
       for (let i = 0; i < 400; i++) { if (!laEmpujan(m, nuevaBola({ x, y, z }), p.en.t) && !hondo(nuevaBola({ x, y, z }), 0)) break; p.en.t += .05; }   // la dejamos cuando no hay nada encima
       Object.assign(j, { bola: nuevaBola({ x, y, z }), salio: true, reloj: 1e6, golpes: 2, fase: 'apunta', empujado: false }); l.length = 0; n++; let t = 0, t0 = -1, dentro = 0, peor = 0, cae = false, vuelve = false; const T = 9;
-      for (; t < T; t += F.DT) { p.paso(); const L = l.splice(0); if (t0 < 0 && L.some(e => e.a === 'empuje' && e.por === 'aspa')) t0 = t; if (L.some(e => e.a === 'caida' && e.pena)) mal.push(`${c.id} ${ih + 1}: sumó golpe`); if (L.some(e => e.a === 'caida')) cae = true; if (L.some(e => e.a === 'vuelve')) { vuelve = true; if (barrido(m, j.bola.p.x, j.bola.p.z, j.bola.p.y - j.bola.r)) mal.push(`${c.id} ${ih + 1}: vuelve donde la alcanza`); }
+      for (; t < T; t += F.DT) { p.paso(); const L = l.splice(0); if (t0 < 0 && L.some(e => e.a === 'empuje' && e.por === 'aspa')) t0 = t; if (L.some(e => e.a === 'caida') && j.golpes > 2) mal.push(`${c.id} ${ih + 1}: sumó golpe`); if (L.some(e => e.a === 'caida')) cae = true; if (L.some(e => e.a === 'vuelve')) { vuelve = true; if (barrido(m, j.bola.p.x, j.bola.p.z, j.bola.p.y - j.bola.r)) mal.push(`${c.id} ${ih + 1}: vuelve donde la alcanza`); }
         const b = j.bola; if (j.fase !== 'cae' && j.fase !== 'listo') { dentro = hondo(b, .09) ? dentro + F.DT : 0; peor = Math.max(peor, dentro); } if (j.embocada) break; }
       if (t0 >= 0) { corridas++; espera = Math.max(espera, t0); } else mal.push(`${c.id} ${ih + 1} (${x.toFixed(1)}, ${(-z).toFixed(1)}): no la corrió`); if (cae) { cayeron++; if (!vuelve && t > T - 1.5) cayeron--; } largo = Math.max(largo, peor); if (peor > .12) mal.push(`${c.id} ${ih + 1} (${x.toFixed(1)}, ${(-z).toFixed(1)}): el brazo le pasó por adentro ${peor.toFixed(2)} s`);
     } }));
@@ -124,10 +125,10 @@ if (va('xl')) {
   // Super Size: no entra en el hoyo. Se traba en la boca, espera a que se le vaya el efecto, se achica y recién ahí cae y cuenta, sin sumar golpes
   const mal: string[] = [], sin: string[] = []; let traban = 0, menos = 9, mas = 0;
   CANCHAS.forEach((c, ic) => c.hoyos.forEach((_, ih) => { let aca = 0; for (let k = 0; k < 24 && aca < 3; k++) {
-    const { p, l } = nueva(1, { c: ic, h: ih }), j = p.jug[0], h = p.m.hoyos[0], a = k * 2.4, d = 1.3 + k % 3 * .4, x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d, y = suelo(p.m, x, z), n = `${c.id} ${ih + 1}`; if (y !== y || Math.abs(y - h.y) > .1 || copaCerca(p.m, { x, z }) !== h || !(distNav(p.m.nav, x, z) < Infinity)) continue; const b = nuevaBola({ x, y, z }); if (acomodar(p.m, b)) continue;
+    const { p, l } = nueva(1, { c: ic, h: ih }), j = p.jug[0], h = p.m.hoyos[0], a = k * 2.4, d = 1.3 + k % 3 * .4, x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d, y = suelo(p.m, x, z), n = `${c.id} ${ih + 1}`; if (y !== y || Math.abs(y - h.y) > (enPlena(p.m, x, z) ? .5 : .1) || copaCerca(p.m, { x, z }) !== h || !(distNav(p.m.nav, x, z) < Infinity)) continue; const b = nuevaBola({ x, y, z }); if (acomodar(p.m, b)) continue;
     p.en.t = k * 1.7; Object.assign(j, { bola: b, salio: true, reloj: 1e6, golpes: 2 }); j.prox.super = true; (p as unknown as { medir(j: Jugador): void }).medir(j); if (j.bola.r <= M.RH) mal.push(`${n}: no creció`);
-    p.disparar(j, Math.atan2(-(h.z - j.bola.p.z), h.x - j.bola.p.x), .26); let t = 0, t0 = -1; for (let i = 0; i < 9 / F.DT && j.fase !== 'listo' && j.fase !== 'apunta'; i++) { p.paso(); t += F.DT; const q = l.splice(0).map(e => e.a); if (q.includes('trabada')) { if (t0 >= 0) mal.push(`${n}: se trabó dos veces`); t0 = t; if (j.bola.r <= M.RH || Math.hypot(j.bola.p.x - h.x, j.bola.p.z - h.z) > .3 || j.bola.p.y - h.y < .1) mal.push(`${n}: mal apoyada`); } if (q.includes('embocada')) { if (t0 < 0) mal.push(`${n}: entró siendo XL`); else { menos = Math.min(menos, t - t0); mas = Math.max(mas, t - t0); } if (j.bola.r !== M.RB) mal.push(`${n}: cayó sin achicarse`); } }
-    if (t0 >= 0) { traban++; aca++; if (j.fase !== 'listo' || !j.embocada || j.golpes !== 3) mal.push(`${n}: ${j.fase} con ${j.golpes} golpes`); }
+    p.disparar(j, Math.atan2(-(h.z - j.bola.p.z), h.x - j.bola.p.x), .26); let t = 0, t0 = -1; for (let i = 0; i < 9 / F.DT && j.fase !== 'listo' && j.fase !== 'apunta'; i++) { p.paso(); t += F.DT; const q = l.splice(0).map(e => e.a); if (q.includes('trabada')) { if (t0 >= 0) mal.push(`${n}: se trabó dos veces`); t0 = t; const h = copaCerca(p.m, j.bola.p); if (j.bola.r <= M.RH || Math.hypot(j.bola.p.x - h.x, j.bola.p.z - h.z) > .3 || j.bola.p.y - h.y < .1) mal.push(`${n}: mal apoyada`); } if (q.includes('embocada')) { if (t0 < 0) mal.push(`${n}: entró siendo XL`); else { menos = Math.min(menos, t - t0); mas = Math.max(mas, t - t0); } if (j.bola.r !== M.RB) mal.push(`${n}: cayó sin achicarse`); } }
+    if (t0 >= 0) { traban++; aca++; if (j.fase !== 'listo' || !j.embocada || j.golpes !== 3 + copaCerca(p.m, j.bola.p).suma) mal.push(`${n}: ${j.fase} con ${j.golpes} golpes`); }
   } if (!aca) sin.push(`${c.id} ${ih + 1}`); }));
   ver(!mal.length && !sin.length && menos >= T_TRABA && mas < T_TRABA + .3, `Super Size: ${traban} pelotas trabadas en la boca de los ${todos.length} hoyos; todas caen entre ${menos.toFixed(2)} y ${mas.toFixed(2)} s después, sin sumar golpes${sin.length ? '; en ningún tiro se trabó: ' + sin.join(', ') : ''}${mal.length ? ' | MAL: ' + mal.slice(0, 6).join('; ') : ''}`);
   // tirada a cualquier lado: ni se trepa a las paredes ni termina en un lugar imposible (a fondo en las lomas de Neón puede volar, como cualquier pelota)
@@ -162,7 +163,7 @@ if (va('canje')) {
 const PUNTO: IdPoder[] = ['bumper', 'negro', 'tornado', 'teleport'];
 if (va('lugares')) {
   // los poderes se pueden tirar en cualquier parte: si justo ahí no entran, se acomodan al lado
-  const no: string[] = [], corr: Record<string, number[]> = {}, hoyo: Record<string, number> = {}; let n = 0, ms = 0, peor = 0;
+  const no: string[] = [], corr: Record<string, number[]> = {}, hoyo: Record<string, number> = {}; let n = 0, ms = 0, peor = 0, cerca = 0;
   for (const [c, C] of CANCHAS.entries()) for (let h = 0; h < C.hoyos.length; h++) {
     const { p } = nueva(1, { c, h }), j = p.jug[0], m = p.m, H0 = m.hoyos[0]; j.salio = true;
     const prueba = (id: IdPoder, x: number, z: number, donde: string) => { if (id === 'teleport') { const y = suelo(m, x + .9, z); Object.assign(j.bola.p, { x: x + .9, y: y === y ? y + M.RB : H0.y + M.RB, z }); } const t0 = performance.now(), l = p.lugar(j, id, { x, y: 0, z }), t = performance.now() - t0; ms += t; peor = Math.max(peor, t); n++; const d = Math.hypot(l.p.x - x, l.p.z - z); if (l.mal || p.motivoNoLugar(j, id, l.p.x, l.p.z) || l.p.y !== l.p.y) no.push(`${C.id} ${h + 1} ${id} ${donde}: ${l.mal}`); (corr[id] ??= []).push(d); return d; };
@@ -171,8 +172,10 @@ if (va('lugares')) {
       for (let x = m.caja.x0; x < m.caja.x1; x += 1.13) for (let z = m.caja.z0; z < m.caja.z1; z += 1.13) if (suelo(m, x, z) === suelo(m, x, z) && (!C.amb || distNav(m.nav, x, z) < Infinity)) prueba(id, x, z, `en ${x.toFixed(1)}, ${z.toFixed(1)}`);
       prueba(id, m.salida.x, m.salida.z, 'en la salida');
     }
+    // siete bumpers tirados a propósito contra cada hoyo: siempre queda una pelota de lugar al borde y alguna entrada
+    for (const id of ['bumper', 'negro', 'tornado'] as IdPoder[]) { p.en.puestos = []; for (let k = 0; k < 7; k++) { const an = k * 2.4 + h, l = p.lugar(j, id, { x: H0.x + Math.cos(an) * k * .25, y: 0, z: H0.z + Math.sin(an) * k * .25 }); if (l.mal) continue; for (const H of m.hoyos) { const d = Math.hypot(l.p.x - H.x, l.p.z - H.z); cerca++; if (d < M.RH + (id === 'tornado' ? .85 : M.R_BUMPER + M.RB * 2)) no.push(`${C.id} ${h + 1} ${id} a ${d.toFixed(2)} del hoyo`); } if (id !== 'tornado') p.en.puestos.push({ id: 50 + k, tipo: id as 'bumper', p: l.p, golpes: 0, de: 0 }); } const E0 = entradas(m, []), E = entradas(m, p.en.puestos.map(q => q.p)); E.forEach((e, k) => { if (E0[k].l.length && !e.l.length) no.push(`${C.id} ${h + 1}: siete ${id} cerraron la copa ${k + 1}`); }); } p.en.puestos = [];
   }
-  ver(!no.length, `lugares: ${n} puntos en los ${todos.length} hoyos, ${no.length} rechazados${no.length ? ': ' + no.slice(0, 8).join('; ') : ''}. ${(ms / n).toFixed(2)} ms por punto, el peor ${peor.toFixed(1)}`);
+  ver(!no.length, `lugares: ${n} puntos en los ${todos.length} hoyos y ${cerca} pegados a una copa, ${no.length} mal${no.length ? ': ' + no.slice(0, 8).join('; ') : ''}. ${(ms / n).toFixed(2)} ms por punto, el peor ${peor.toFixed(1)}`);
   for (const id of PUNTO) { const l = corr[id].sort((a, b) => a - b); console.log(`  ${id}: justo donde se apunta el ${(l.filter(d => !d).length / l.length * 100).toFixed(0)} %; si no, se corre ${l[l.length * .95 | 0].toFixed(2)} (95 %) y como mucho ${l[l.length - 1].toFixed(2)}. Al lado del hoyo, como mucho ${hoyo[id].toFixed(2)}`); }
 }
 if (va('telehoyo')) {
@@ -241,6 +244,28 @@ if (va('suma')) {
   if (m.hoyos[0].suma) mal.push('la primera copa no es la que menos suma'); if (bien < N * .9) mal.push(`los bots fueron a la del medio ${bien} de ${N}`);
   const M2 = aDatos({ nombre: 'x', par: 2, piezas: [{ i: 1, t: 'recto', x: 0, v: 0, h: 0, g: 0, an: 9, la: 12 }, { i: 2, t: 'salida', x: 0, v: -4, h: 0, g: 0 }, { i: 3, t: 'hoyo', x: -2, v: 3, h: 0, g: 0, mas: 2 }, { i: 4, t: 'hoyo', x: 2, v: 3, h: 0, g: 0 }] as Pieza[] }); if (compilar(M2).hoyos.map(q => q.suma).join() !== '0,2') mal.push('el creador no guarda lo que suma cada copa');
   ver(!mal.length, `copas que suman: ${n} embocadas en las cinco copas, derecho y en espejo, rodando y con Teleport, iguales en las dos pantallas; los bots eligen la del medio ${bien} de ${N}${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 6).join('; ') : ''}`);
+}
+
+if (va('caidas')) {
+  // caerse no suma golpes: cuenta el tiro y nada más, y la pelota vuelve a donde estaba
+  let n = 0; const mal: string[] = []; for (const [ic, c] of CANCHAS.entries()) for (const h of c.hoyos.keys()) {
+    const l: Aviso[] = [], p = new Partida({ modo: 'casual', canchas: [{ i: ic, espejo: false }], turnos: false, jugadores: H(1) }, a => l.push(a), () => new Promise(() => { })); p.iniciarHoyo(0, h); p.empezar(); const j = p.jug[0], en = { ...j.bola.p }; if (!p.m.costados.some(q => !q.pared)) continue;
+    for (let k = 0; k < 40 && n < 400; k++) { p.iniciarHoyo(0, h); p.empezar(); l.length = 0; p.disparar(j, Math.random() * 6.283, .5 + Math.random() * .5); let t = 0; for (; t < 30 && !l.some(a => a.a === 'vuelve' || a.a === 'quieta' || a.a === 'embocada'); t += F.DT) p.paso(); if (!l.some(a => a.a === 'vuelve')) continue; n++; if (j.golpes !== 1) mal.push(`${c.id} ${h + 1}: quedó en ${j.golpes}`); if (Math.hypot(j.bola.p.x - en.x, j.bola.p.z - en.z) > .5) mal.push(`${c.id} ${h + 1}: volvió a otro lado`); break; }
+  }
+  ver(!mal.length && n > 12, `caídas: en ${n} hoyos la pelota se fue al vacío, volvió a donde estaba y quedó con 1 golpe, el del tiro${mal.length ? ': ' + mal.slice(0, 6).join('; ') : ''}`);
+  // embocar vale aunque la pelota venga rebotando hace rato: antes, pasados los 16 s, la copa contaba como caída
+  let tarde = 0; const m = compilar(CANCHAS[0].hoyos[0]), q = m.hoyos[0]; for (const t of [1, 15, 17, 31, 33, 47]) { const b = nuevaBola({ x: q.x, y: q.y, z: q.z + .9 }), e = nuevoEntorno(0); golpear(b, 0, -1, .25, {}); b.t = t; let r = 'rueda'; for (let k = 0; r === 'rueda' && k < 2400; k++) r = paso(m, b, e); if (r === 'hoyo') tarde++; } ver(tarde === 6, `caídas: la copa cuenta a cualquier altura del tiro (${tarde} de 6 tiros de 1 a 47 s)`);
+}
+
+if (va('cascada')) {
+  // Cascada de la Suerte: después de la salida es todo bajada hasta las copas. Si hubiera un descanso antes, alcanzaría con frenar ahí y apuntarle al 0
+  const mal: string[] = [], res: string[] = []; for (const [i, d] of CANCHAS.find(c => c.id === 'cascada')!.hoyos.entries()) {
+    const m = compilar(d), alto = m.salida.y - .02, copas = [0, 0, 0]; let medio = 0, bajan = 0, cae = 0; const vf = m.hoyos[0].z, N = 500;
+    // tiros al azar desde la salida y pelotas soltadas en la última rampa
+    for (let k = 0; k < N; k++) { const suelta = k % 2 > 0, z = vf + 1.5 + Math.random() * 7, x = (Math.random() - .5) * 7, s = suelta ? { x, y: suelo(m, x, z), z } : m.salida; if (suelta && m.cajas.some(c => { const [u, w] = enCaja(c, x, z); return Math.abs(u) < c.w / 2 + .25 && Math.abs(w) < c.d / 2 + .25; })) continue; const b = nuevaBola(s), e = nuevoEntorno(Math.random() * 20), a = Math.PI / 2 + (Math.random() - .5) * 1.3; if (suelta) empujar(b, 0, 0, 0); else golpear(b, Math.cos(a), -Math.sin(a), .25 + Math.random() * .75, {}); let r = 'rueda', t = 0; while (r === 'rueda' && t < 60) { r = paso(m, b, e); e.t += F.DT; t += F.DT; } if (r === 'hoyo') { copas[copaCerca(m, b.p).suma]++; bajan++; } else if (r === 'caida') cae++; else if (suelo(m, b.p.x, b.p.z) < alto) { medio++; bajan++; } }
+    if (medio > Math.max(3, bajan * .03)) mal.push(`${i + 1}: ${medio} de ${bajan} quedaron antes de las copas`); if (copas[0] > bajan * .45) mal.push(`${i + 1}: caen demasiadas en el 0 (${copas[0]} de ${bajan})`); if (cae > (bajan + cae) * .015 && !d.abiertos?.length && !d.enlaces?.length) mal.push(`${i + 1}: ${cae} saltaron afuera`); res.push(`${i + 1}: ${copas.join('/')} y ${medio} a mitad`);
+  }
+  ver(!mal.length, `cascada, copas 0/+1/+2 por hoyo: ${res.join(' · ')}${mal.length ? ' | MAL ' + mal.join('; ') : ''}`);
 }
 
 if (va('aceleradores')) {

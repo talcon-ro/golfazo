@@ -23,7 +23,7 @@ for (const c of CANCHAS) {
         while (g < 14 && !listo) {
           const e = en(), t0 = performance.now(), p = planear(m, b, {}, e); ms += performance.now() - t0; planes++;
           const a = p.ang + normal() * ERROR.ang, r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, e);
-          g++; tMax = Math.max(tMax, r.b.t); if (r.fin === 'hoyo') { listo = true; g += copaCerca(m, r.b.p).suma; } else if (r.fin === 'caida') { g++; caidas++; } else b = r.b;
+          g++; tMax = Math.max(tMax, r.b.t); if (r.fin === 'hoyo') { listo = true; g += copaCerca(m, r.b.p).suma; } else if (r.fin === 'caida') caidas++; else b = r.b;
         }
         if (listo) ok++; golpes.push(g);
         if (k === N - 1 && ok < N * .9 && N < 20) N = 20;   // quedó justo: con una muestra más grande se sabe si es azar o es el hoyo
