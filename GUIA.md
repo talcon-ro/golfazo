@@ -69,6 +69,7 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Las pelotas de otros deportes                                                                | `src/escena/pelotas/deportes.ts`         |
 | Los personajes del fondo                                                                     | `src/escena/personajes/`                 |
 | Casas, árboles, muebles y demás adornos                                                      | `src/escena/adornos/`                    |
+| El pueblo que se ve abajo de Barrio Rosquilla, y su horizonte                                | `src/escena/barrio/`                     |
 | Globos, ovni, avioneta y las otras sorpresas                                                 | `src/escena/sorpresas/`                  |
 | El podio                                                                                     | `src/escena/podio/`                      |
 

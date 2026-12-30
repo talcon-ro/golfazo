@@ -1,33 +1,43 @@
 /* Barrio: casas, autos y lo que hay en la vereda */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
-import { aLosLados, caja, cilindro, cono } from '../comun/piezas';
+import { aLosLados, caja, cilindro, cono, enRonda, girar, trasladar } from '../comun/piezas';
 import {
   alternar,
   aro,
   AUTOS,
   BLANCO,
   bloque,
+  chimenea,
   enFila,
   esfera,
-  MADERA,
+  follaje,
+  MARCO,
   METAL,
   NEGRO,
   pieza,
   puerta,
-  redondeada,
-  techo,
+  rayita,
+  tejado,
   ventana,
   VIDRIO
 } from './piezas';
 import type { Adorno } from './tipos';
 
+/** pared, tejas y puerta */
 const CASAS: [string, string, string][] = [
-  ['#ff9db0', '#7e57c8', '#3fae6a'],
-  ['#8fe0c4', '#e2564f', '#ffd21f'],
-  ['#c3a4f0', '#3f78d8', '#ff7fb6'],
-  ['#ffe08a', '#c8643a', '#4aa8e8'],
-  ['#8ecbf7', '#d14f8c', '#ffb02e']
+  ['#dca681', '#a05a40', '#5f9a8c'],
+  ['#cf9cc6', '#6f4a35', '#8a6fb8'],
+  ['#e2d09a', '#855230', '#cd6b60'],
+  ['#b8a4d8', '#7d5238', '#d9b04e'],
+  ['#a9c3a0', '#6a5a86', '#c9655a']
+];
+
+/** El arbustito que va junto a la puerta */
+const MATITA: [number, number, number, number][] = [
+  [0, 0.3, 0, 0.42],
+  [0.42, 0.24, 0.05, 0.32],
+  [-0.38, 0.22, 0.08, 0.3]
 ];
 
 export const BARRIO: Record<string, Adorno> = {
@@ -37,23 +47,39 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 5,
     radio: 4.4,
     armar: v => {
-      const [c, t, p] = alternar(CASAS, v);
+      const [pared, tejas, hoja] = alternar(CASAS, v);
       return [
-        bloque(5.4, 3.3, 4.6, c, -0.5, 0, 0, 0.08),
-        bloque(5.6, 0.3, 4.8, BLANCO, -0.5, 0, 0, 0.05),
-        techo(6.3, 2.3, 5.2, t, -0.5, 3.2, 0),
-        bloque(6.4, 0.22, 5.3, BLANCO, -0.5, 3.12, 0, 0.05),
-        bloque(0.9, 2.1, 0.9, '#d9705a', -2.1, 4, -0.8, 0.05),
-        bloque(1.1, 0.26, 1.1, BLANCO, -2.1, 6, -0.8, 0.05),
-        bloque(2.5, 2.3, 3.8, c, 3.2, 0, 0.1, 0.08),
-        bloque(2.9, 0.34, 4.3, t, 3.2, 2.3, 0.1, 0.06),
-        bloque(1.9, 1.75, 0.14, BLANCO, 3.2, 0, 2, 0.04),
-        ...[0.35, 0.75, 1.15, 1.55].map(y => pieza(caja(1.7, 0.05, 0.06), '#c9c5da', 3.2, y, 2.08)),
-        ...puerta(-0.5, 2.32, p),
-        ...ventana(-2.15, 1.75, 2.32),
-        ...ventana(1.15, 1.75, 2.32),
-        ...ventana(-0.5, 4.15, 2.62, 0.8, 0.8),
-        ...ventana(-3.22, 1.8, 0.2, 1.2, 1.1, '#ffd84f', [0, -Math.PI / 2, 0])
+        pieza(caja(5.4, 3.5, 4.4), pared, -0.7, 1.75, 0),
+        ...tejado({ ancho: 5.4, alto: 1.7, fondo: 4.4 }, tejas, pared, [-0.7, 3.5, 0]),
+        ...chimenea(1, 4, -0.9, 1.9),
+        // el garaje, más bajo y con el techo de frente
+        pieza(caja(2.7, 2.3, 4), pared, 3.2, 1.15, 0.2),
+        ...trasladar(
+          girar(tejado({ ancho: 4, alto: 0.95, fondo: 2.7 }, tejas, pared, [0, 0, 0]), Math.PI / 2),
+          3.2,
+          2.3,
+          0.2
+        ),
+        pieza(caja(2.1, 1.75, 0.1), '#ecdcc8', 3.2, 0.88, 2.22),
+        ...[0.45, 0.88, 1.31].map(y => pieza(caja(2.1, 0.04, 0.04), MARCO, 3.2, y, 2.28)),
+        ...puerta(0.2, 2.22, hoja),
+        // el ventanal que sale de la pared, con su techito
+        pieza(cilindro(1.05, 1.05, 1.5, 6), pared, -2.1, 0.95, 2),
+        pieza(cilindro(1.08, 1.08, 1, 6), VIDRIO, -2.1, 1.35, 2),
+        ...enRonda(6, angulo =>
+          pieza(
+            caja(0.1, 1.02, 0.1),
+            MARCO,
+            -2.1 + Math.sin(angulo) * 1.06,
+            1.35,
+            2 + Math.cos(angulo) * 1.06
+          )
+        ),
+        pieza(cono(1.35, 0.65, 6), tejas, -2.1, 2.18, 2),
+        ...ventana(-2.1, 3, 2.24, 1.5, 0.6),
+        ...ventana(0.6, 3, 2.24, 1.5, 0.6),
+        ...ventana(-3.42, 2, -0.2, 1.3, 1.1, undefined, [0, -Math.PI / 2, 0]),
+        ...trasladar(follaje(MATITA, '#7fae35'), 1.35, 0, 2.7)
       ];
     }
   },
@@ -63,20 +89,28 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 5,
     radio: 3.4,
     armar: v => {
-      const [c, t, p] = alternar(CASAS, v + 2);
+      const [pared, tejas, hoja] = alternar(CASAS, v + 1);
       return [
-        bloque(3.8, 5.2, 3.8, c, 0, 0, 0, 0.08),
-        bloque(4, 0.3, 4, BLANCO, 0, 0, 0, 0.05),
-        bloque(4, 0.24, 4, BLANCO, 0, 2.65, 0, 0.05),
-        pieza(new THREE.CylinderGeometry(0, 3.1, 2.4, 4, 1).rotateY(Math.PI / 4), t, 0, 6.4, 0),
-        pieza(cilindro(0.06, 0.06, 0.9, 6), METAL, 0, 7.8, 0),
-        pieza(cono(0.16, 0.5, 4), '#ffd21f', 0.2, 8.1, 0, [0, 0, -Math.PI / 2]),
-        ...puerta(0, 1.92, p),
-        ...ventana(-1.2, 1.6, 1.92, 0.7, 0.9),
-        ...ventana(1.2, 1.6, 1.92, 0.7, 0.9),
-        ...ventana(-0.9, 4, 1.92, 0.9, 1),
-        ...ventana(0.9, 4, 1.92, 0.9, 1),
-        ...aLosLados(s => ventana(s * 1.92, 4, 0, 1, 1, '#ffd84f', [0, (s * Math.PI) / 2, 0]))
+        pieza(caja(3.9, 5.4, 3.8), pared, 0, 2.7, 0),
+        pieza(caja(4.05, 0.14, 3.95), MARCO, 0, 2.8, 0),
+        ...trasladar(
+          girar(tejado({ ancho: 3.8, alto: 2.2, fondo: 3.9 }, tejas, pared, [0, 0, 0]), Math.PI / 2),
+          0,
+          5.4,
+          0
+        ),
+        ...chimenea(1.1, 5.7, -1, 2.1),
+        // el alero de la entrada, con sus dos postes
+        pieza(caja(2.4, 0.16, 1.3), tejas, 0, 2.62, 2.4, [0.22, 0, 0]),
+        ...aLosLados(lado => pieza(caja(0.14, 2.5, 0.14), BLANCO, lado * 1.05, 1.25, 2.9)),
+        ...puerta(0, 1.92, hoja),
+        ...aLosLados(lado => [
+          ...ventana(lado * 1.35, 1.5, 1.94, 0.7, 1),
+          ...ventana(lado * 1, 4.1, 1.94, 1, 1.1),
+          ...ventana(lado * 1.97, 4.1, 0, 1.1, 1.1, undefined, [0, (lado * Math.PI) / 2, 0])
+        ]),
+        pieza(cilindro(0.34, 0.34, 0.08, 16), MARCO, 0, 6.2, 1.96, [Math.PI / 2, 0, 0]),
+        pieza(cilindro(0.26, 0.26, 0.1, 16), VIDRIO, 0, 6.2, 1.98, [Math.PI / 2, 0, 0])
       ];
     }
   },
@@ -86,21 +120,14 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 3,
     radio: 1.3,
     armar: v => {
-      const c = alternar([BLANCO, '#ffd21f', '#ff9cc8'], v);
+      const c = alternar(['#c28f4a', BLANCO, '#a5663a'], v);
       return [
-        ...enFila(6, 0.46, x => [
-          bloque(0.28, 0.8, 0.12, c, x, 0, 0, 0.03),
-          pieza(
-            new THREE.CylinderGeometry(0, 0.2, 0.2, 4, 1).rotateY(Math.PI / 4),
-            c,
-            x,
-            0.89,
-            0,
-            undefined,
-            [1, 1, 0.45]
-          )
+        ...enFila(7, 0.39, (x, i) => [
+          // tablas desparejas, como clavadas a mano
+          pieza(caja(0.33, 0.86 + ((i * 5) % 3) * 0.05, 0.08), c, x, 0.45, 0, [0, 0, ((i % 3) - 1) * 0.025]),
+          rayita(0.16, x + 0.04, 0.3 + ((i * 3) % 4) * 0.13, 0.05, [0, 0, 1.45])
         ]),
-        ...[0.24, 0.56].map(y => pieza(redondeada(2.76, 0.11, 0.1, 0.03), c, 0, y, -0.08))
+        ...[0.24, 0.62].map(y => pieza(caja(2.76, 0.1, 0.07), c, 0, y, -0.08))
       ];
     }
   },
@@ -109,23 +136,29 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 3,
     radio: 0.5,
-    armar: v => [
-      bloque(0.14, 0.95, 0.14, MADERA, 0, 0, 0, 0.03),
-      bloque(0.44, 0.22, 0.74, alternar(AUTOS, v + 1), 0, 0.9, 0, 0.03),
-      pieza(
-        new THREE.CylinderGeometry(0.22, 0.22, 0.74, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(
-          Math.PI / 2
+    armar: v => {
+      const c = alternar(['#5f719c', '#b84f47', '#8f8a9c'], v);
+      return [
+        bloque(0.14, 0.95, 0.14, '#c28f4a', 0, 0, 0, 0.01, [0, 0, 0.04]),
+        bloque(0.44, 0.22, 0.74, c, 0, 0.9, 0, 0.02),
+        pieza(
+          new THREE.CylinderGeometry(0.22, 0.22, 0.74, 14, 1, false, -Math.PI / 2, Math.PI).rotateX(
+            Math.PI / 2
+          ),
+          c,
+          0,
+          1.12,
+          0
         ),
-        alternar(AUTOS, v + 1),
-        0,
-        1.12,
-        0,
-        [0, 0, 0]
-      ),
-      pieza(cilindro(0.22, 0.22, 0.02, 16), BLANCO, 0, 1.12, 0.37, [Math.PI / 2, 0, 0]),
-      bloque(0.05, 0.34, 0.05, '#ff4040', 0.26, 1.1, -0.1, 0.01),
-      bloque(0.05, 0.15, 0.2, '#ff4040', 0.26, 1.36, -0.02, 0.01)
-    ]
+        pieza(cilindro(0.19, 0.19, 0.02, 14), new THREE.Color(c).multiplyScalar(0.6), 0, 1.12, 0.37, [
+          Math.PI / 2,
+          0,
+          0
+        ]),
+        bloque(0.04, 0.34, 0.05, '#c9433d', 0.26, 1.1, -0.1, 0.01),
+        bloque(0.04, 0.14, 0.2, '#c9433d', 0.26, 1.34, -0.02, 0.01)
+      ];
+    }
   },
   hidrante: {
     nombre: 'Hidrante',
@@ -133,7 +166,7 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 2,
     radio: 0.5,
     armar: v => {
-      const c = alternar(['#ff4a4a', '#ffd21f'], v);
+      const c = alternar(['#c9433d', '#d9b64a'], v);
       return [
         pieza(cilindro(0.26, 0.3, 0.12, 16), c, 0, 0.06, 0),
         pieza(cilindro(0.19, 0.21, 0.62, 16), c, 0, 0.4, 0),
@@ -153,11 +186,11 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 1,
     radio: 0.6,
     armar: () => [
-      pieza(cilindro(0.2, 0.28, 0.3, 12), '#5a4d86', 0, 0.15, 0),
-      pieza(cilindro(0.07, 0.09, 3.3, 10), '#5a4d86', 0, 1.8, 0),
-      pieza(aro(0.4, 0.06, Math.PI / 2, 10, 8), '#5a4d86', 0.4, 3.4, 0, [0, 0, Math.PI / 2]),
-      bloque(0.62, 0.16, 0.4, '#5a4d86', 0.72, 3.72, 0, 0.05),
-      pieza(esfera(0.2, 12, 8), '#fff2a0', 0.74, 3.7, 0, undefined, [1.2, 0.7, 0.9])
+      pieza(cilindro(0.16, 0.22, 0.3, 10), '#7d7f8c', 0, 0.15, 0),
+      pieza(cilindro(0.06, 0.08, 3.5, 8), '#8f919e', 0, 1.9, 0),
+      pieza(aro(0.4, 0.05, Math.PI / 2, 8, 6), '#8f919e', 0.4, 3.6, 0, [0, 0, Math.PI / 2]),
+      bloque(0.66, 0.14, 0.36, '#7d7f8c', 0.74, 3.92, 0, 0.04),
+      pieza(esfera(0.18, 10, 6), '#f3e3a0', 0.76, 3.92, 0, undefined, [1.3, 0.6, 0.9])
     ]
   },
   auto: {
@@ -167,24 +200,27 @@ export const BARRIO: Record<string, Adorno> = {
     radio: 1.5,
     armar: v => {
       const c = alternar(AUTOS, v);
+      const sombra = new THREE.Color(c).multiplyScalar(0.72);
       return [
-        bloque(2.5, 0.5, 1.2, c, 0, 0.22, 0, 0.14),
-        bloque(1.4, 0.5, 1.06, c, -0.12, 0.66, 0, 0.16),
-        bloque(1.42, 0.34, 0.94, VIDRIO, -0.12, 0.72, 0, 0.06),
-        ...aLosLados(s => pieza(caja(1.16, 0.34, 0.03), VIDRIO, -0.12, 0.89, s * 0.53)),
-        pieza(caja(0.09, 0.4, 1.1), c, -0.1, 0.88, 0),
-        ...aLosLados(s =>
-          [-0.78, 0.78].flatMap(x => [
-            pieza(cilindro(0.27, 0.27, 0.2, 16), NEGRO, x, 0.27, s * 0.56, [Math.PI / 2, 0, 0]),
-            pieza(cilindro(0.13, 0.13, 0.22, 12), '#e6e3f2', x, 0.27, s * 0.56, [Math.PI / 2, 0, 0])
-          ])
-        ),
-        ...aLosLados(s => [
-          pieza(esfera(0.1, 10, 7), '#fff2a0', 1.22, 0.52, s * 0.38),
-          bloque(0.08, 0.12, 0.22, '#ff4a4a', -1.24, 0.42, s * 0.38, 0.02)
+        // un sedán largo y cuadradón, con la trompa y la cola planas
+        bloque(2.56, 0.42, 1.2, c, 0, 0.26, 0, 0.05),
+        pieza(caja(2.58, 0.06, 1.22), sombra, 0, 0.42, 0),
+        pieza(new THREE.CylinderGeometry(0.62, 0.92, 0.46, 4, 1).rotateY(Math.PI / 4), VIDRIO, -0.16, 0.9, 0),
+        pieza(caja(0.92, 0.07, 0.94), c, -0.16, 1.13, 0),
+        ...aLosLados(lado => [
+          pieza(caja(0.07, 0.46, 0.05), c, -0.16, 0.9, lado * 0.54, [lado * -0.42, 0, 0]),
+          pieza(caja(0.16, 0.04, 0.03), sombra, 0.16, 0.6, lado * 0.61),
+          pieza(caja(0.16, 0.04, 0.03), sombra, -0.6, 0.6, lado * 0.61),
+          ...[-0.8, 0.8].flatMap(x => [
+            pieza(cilindro(0.27, 0.27, 0.18, 14), NEGRO, x, 0.27, lado * 0.56, [Math.PI / 2, 0, 0]),
+            pieza(cilindro(0.14, 0.14, 0.2, 10), '#d5d3da', x, 0.27, lado * 0.56, [Math.PI / 2, 0, 0])
+          ]),
+          pieza(cilindro(0.1, 0.1, 0.06, 10), '#f3e3a0', 1.29, 0.52, lado * 0.42, [0, 0, Math.PI / 2]),
+          pieza(caja(0.05, 0.26, 0.14), '#d9663a', -1.29, 0.5, lado * 0.5)
         ]),
-        bloque(0.12, 0.14, 1.16, '#e6e3f2', 1.24, 0.24, 0, 0.03),
-        bloque(0.12, 0.14, 1.16, '#e6e3f2', -1.24, 0.24, 0, 0.03)
+        pieza(caja(0.1, 0.12, 1.24), '#c3c1cb', 1.28, 0.3, 0),
+        pieza(caja(0.1, 0.12, 1.24), '#c3c1cb', -1.28, 0.3, 0),
+        pieza(caja(0.03, 0.13, 0.34), '#4f86a8', -1.34, 0.34, 0)
       ];
     }
   },
@@ -196,7 +232,7 @@ export const BARRIO: Record<string, Adorno> = {
     armar: () => [
       pieza(cilindro(0.05, 0.05, 1.8, 8), METAL, 0, 0.9, 0),
       pieza(cilindro(0.44, 0.44, 0.07, 8).rotateY(Math.PI / 8), BLANCO, 0, 1.95, 0, [Math.PI / 2, 0, 0]),
-      pieza(cilindro(0.38, 0.38, 0.09, 8).rotateY(Math.PI / 8), '#ff3b3b', 0, 1.95, 0.005, [
+      pieza(cilindro(0.38, 0.38, 0.09, 8).rotateY(Math.PI / 8), '#c0392f', 0, 1.95, 0.005, [
         Math.PI / 2,
         0,
         0
@@ -214,14 +250,14 @@ export const BARRIO: Record<string, Adorno> = {
         pieza(cilindro(0.035, 0.035, 0.8, 6), METAL, s * 0.28, 0.38, 0.16, [0.12, 0, s * -0.12]),
         pieza(cilindro(0.035, 0.035, 0.8, 6), METAL, s * 0.28, 0.38, -0.16, [-0.12, 0, s * -0.12])
       ]),
-      pieza(new THREE.SphereGeometry(0.46, 18, 8, 0, TAU, Math.PI / 2, Math.PI / 2), '#ff4a4a', 0, 0.98, 0),
+      pieza(new THREE.SphereGeometry(0.46, 18, 8, 0, TAU, Math.PI / 2, Math.PI / 2), '#c9433d', 0, 0.98, 0),
       pieza(cilindro(0.44, 0.44, 0.05, 18), NEGRO, 0, 0.97, 0),
       ...enFila(3, 0.24, x =>
-        pieza(new THREE.CapsuleGeometry(0.055, 0.24, 2, 8), '#c2512e', x, 1.03, 0, [Math.PI / 2, 0, 0])
+        pieza(new THREE.CapsuleGeometry(0.055, 0.24, 2, 8), '#a5522e', x, 1.03, 0, [Math.PI / 2, 0, 0])
       ),
       pieza(
         new THREE.SphereGeometry(0.46, 18, 8, 0, TAU, 0, Math.PI / 2),
-        '#ff4a4a',
+        '#c9433d',
         0,
         1.1,
         -0.42,
@@ -235,11 +271,11 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 2,
     radio: 1.5,
     armar: v => [
-      pieza(cilindro(1.35, 1.35, 0.5, 24), alternar(['#4fa8f0', '#ff86bd'], v), 0, 0.25, 0),
+      pieza(cilindro(1.35, 1.35, 0.5, 24), alternar(['#6f9fc9', '#d98a9e'], v), 0, 0.25, 0),
       pieza(aro(1.32, 0.1, TAU, 28), BLANCO, 0, 0.5, 0, [Math.PI / 2, 0, 0]),
-      pieza(cilindro(1.24, 1.24, 0.02, 24), '#7fe3ff', 0, 0.47, 0),
-      pieza(aro(0.26, 0.1, TAU, 18), '#ffd21f', 0.4, 0.52, 0.3, [Math.PI / 2, 0, 0]),
-      pieza(esfera(0.2, 12, 8), '#ff5b6e', -0.5, 0.6, -0.3)
+      pieza(cilindro(1.24, 1.24, 0.02, 24), '#7ccbd6', 0, 0.47, 0),
+      pieza(aro(0.26, 0.1, TAU, 18), '#e3b84a', 0.4, 0.52, 0.3, [Math.PI / 2, 0, 0]),
+      pieza(esfera(0.2, 12, 8), '#cf5a52', -0.5, 0.6, -0.3)
     ]
   }
 };

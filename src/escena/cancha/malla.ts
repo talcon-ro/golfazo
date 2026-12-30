@@ -12,6 +12,8 @@ export interface Prisma {
   canto: number;
   lado: Color;
   tapa: Color;
+  /** es un edificio: en Barrio Rosquilla el shader le dibuja ventanas a los costados */
+  ventanas?: boolean;
 }
 export interface Cubo extends Omit<Prisma, 'canto'> {
   x: number;
@@ -22,6 +24,10 @@ export interface Cubo extends Omit<Prisma, 'canto'> {
   /** en radianes */
   giro?: number;
 }
+
+/** El cuarto dato de una cara con ventanas. En ellas los otros son: el ancho de la cara, el lugar a lo ancho y cuánto falta
+    para llegar arriba */
+export const CON_VENTANAS = 4;
 
 /** Lo que lleva un triángulo que no necesita datos extra */
 const SIN_DATOS = [[-1, 0, 0, 0]];
@@ -55,7 +61,7 @@ export class Malla {
   }
 
   /** Prisma con el canto de arriba biselado. Las esquinas van en planta, [x, z], en cualquier sentido */
-  prisma(esquinas: Punto[], { abajo, arriba, canto, lado, tapa }: Prisma) {
+  prisma(esquinas: Punto[], { abajo, arriba, canto, lado, tapa, ventanas }: Prisma) {
     const bisel = canto * this.bisel;
     const n = esquinas.length;
     let area = 0;
@@ -75,12 +81,15 @@ export class Malla {
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const hombro = arriba - bisel;
+      const ancho = Math.hypot(borde[j][0] - borde[i][0], borde[j][1] - borde[i][1]);
+      const dato = (x: number, y: number) => [ancho, x, y - arriba, CON_VENTANAS];
       this.cuadrado(
         en(borde[i], abajo),
         en(borde[j], abajo),
         en(borde[j], hombro),
         en(borde[i], hombro),
-        lado
+        lado,
+        ventanas ? [dato(0, abajo), dato(ancho, abajo), dato(ancho, hombro), dato(0, hombro)] : undefined
       );
       this.cuadrado(
         en(borde[i], hombro),

@@ -31,7 +31,7 @@ Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las 
 
 ### Canchas especiales
 
-Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado, con colores planos, tres tonos de luz y contorno de tinta en todo lo que se ve. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
+Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio Rosquilla**: un domingo adentro de un dibujito animado de la tele, que simula ser 2D: colores planos con una sola sombra, línea fina de tinta y, abajo de la cancha, un pueblo entero con sus calles, casas, autos y cerros violetas en el horizonte. Son diseños propios inspirados en el género; no usan personajes, nombres, logos ni música de ninguna serie.
 
 **Bahía Burbuja** es el futuro como se lo soñaba a mediados de los 2000 (Frutiger Aero): caminos de vidrio llenos de agua con burbujas, mar turquesa, islas de pasto brillante, una ciudad verde con molinos de viento, peces adentro de burbujas y cintas de aurora. Cada hoyo tiene su piso (hoja con rocío, ciudad, reproductor de música, acuario, globo de vidrio y aurora). Solo ahí cambian también la interfaz (paneles de vidrio, botones de gel, letra Hind), los efectos de sonido (gotas, burbujas y cristal) y la música. El creador tiene el mismo estilo, los seis pisos y sus adornos.
 

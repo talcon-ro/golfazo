@@ -154,7 +154,7 @@ export const JUGUETES: Record<string, Adorno> = {
     variantes: 2,
     radio: 1.6,
     armar: v => {
-      const c = alternar(['#f196be', '#8ecbf7'], v);
+      const c = alternar(['#d98ab0', '#8fb8d6'], v);
       return [
         pieza(cilindro(0.8, 1.2, 3, 8), c, 0, 1.5, 0),
         pieza(cono(1.05, 1, 8), '#846bbf', 0, 3.5, 0),

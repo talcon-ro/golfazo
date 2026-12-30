@@ -47,15 +47,15 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     variantes: 2,
     radio: 4.6,
     armar: v => {
-      const c = alternar(['#8fe0c4', '#c3a4f0'], v);
-      const t = '#ff7fb6';
+      const c = alternar(['#e6d3a4', '#c9a9d6'], v);
+      const t = '#c9655a';
       return [
         bloque(6.4, 3.2, 4.2, c, 0, 0, 0, 0.08),
         bloque(6.6, 0.3, 4.4, BLANCO, 0, 0, 0, 0.05),
         bloque(6.7, 0.4, 4.5, t, 0, 3.1, 0, 0.06),
         bloque(3.6, 1.6, 0.16, BLANCO, -1.1, 0.95, 2.08, 0.05),
         bloque(3.3, 1.35, 0.12, VIDRIO, -1.1, 1.08, 2.14, 0.03),
-        ...puerta(2.1, 2.12, '#ff7fb6'),
+        ...puerta(2.1, 2.12, '#8a5fa8'),
         ...enFila(9, 0.75, (x, i) =>
           pieza(
             new THREE.CylinderGeometry(0.375, 0.375, 1.1, 12, 1, false, 0, Math.PI)
@@ -73,7 +73,7 @@ export const ROSQUILLAS: Record<string, Adorno> = {
           trasladar(rosca(0.24, 0.13, alternar(BANOS, i)).map(aplastar), x - 1.1, 1.5, 2.22)
         ),
         bloque(0.4, 1, 0.4, BLANCO, 0, 3.4, 0, 0.04),
-        ...trasladar(rosca(1.3, 0.62, '#ff86bd'), 0, 5.9, 0)
+        ...trasladar(rosca(1.3, 0.62, '#e58fb5'), 0, 5.9, 0)
       ];
     }
   },
@@ -86,15 +86,15 @@ export const ROSQUILLAS: Record<string, Adorno> = {
       pieza(new THREE.CylinderGeometry(0.62, 0.46, 1.5, 24), BLANCO, 0, 0.75, 0),
       pieza(
         new THREE.CylinderGeometry(0.6, 0.53, 0.6, 24),
-        alternar(['#ff7fb6', '#8a5be0'], v),
+        alternar(['#c9655a', '#8a5fa8'], v),
         0,
         0.8,
         0,
         undefined,
         [1.02, 1, 1.02]
       ),
-      pieza(cilindro(0.68, 0.68, 0.14, 24), '#7a4526', 0, 1.56, 0),
-      pieza(cilindro(0.56, 0.6, 0.14, 24), '#7a4526', 0, 1.68, 0),
+      pieza(cilindro(0.68, 0.68, 0.14, 24), '#74432a', 0, 1.56, 0),
+      pieza(cilindro(0.56, 0.6, 0.14, 24), '#74432a', 0, 1.68, 0),
       pieza(esfera(0.07, 8, 6), NEGRO, 0.3, 1.75, 0.2, undefined, [1, 0.3, 1])
     ]
   },
@@ -104,9 +104,9 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     variantes: 1,
     radio: 1.1,
     armar: () => [
-      bloque(1.9, 0.5, 1.3, '#ff9cc8', 0, 0, 0, 0.04),
-      pieza(caja(1.76, 0.04, 1.16), '#fff3d6', 0, 0.49, 0),
-      pieza(redondeada(1.9, 0.1, 1.3, 0.03), '#ff9cc8', 0, 1.06, -0.86, [-1.2, 0, 0]),
+      bloque(1.9, 0.5, 1.3, '#e3a0b6', 0, 0, 0, 0.04),
+      pieza(caja(1.76, 0.04, 1.16), '#f3e6c6', 0, 0.49, 0),
+      pieza(redondeada(1.9, 0.1, 1.3, 0.03), '#e3a0b6', 0, 1.06, -0.86, [-1.2, 0, 0]),
       ...[0, 1, 2, 3, 4, 5].flatMap(i =>
         trasladar(
           acostar(rosca(0.2, 0.1, alternar(BANOS, i))),
@@ -125,7 +125,7 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     armar: v => [
       pieza(cilindro(0.3, 0.34, 0.08, 18), METAL, 0, 0.04, 0),
       pieza(cilindro(0.06, 0.06, 0.8, 8), METAL, 0, 0.45, 0),
-      pieza(cilindro(0.36, 0.36, 0.2, 20), alternar(['#ff5b6e', '#ff86bd', '#7fdcc0'], v), 0, 0.94, 0),
+      pieza(cilindro(0.36, 0.36, 0.2, 20), alternar(['#c9655a', '#8a5fa8', '#5f9a8c'], v), 0, 0.94, 0),
       pieza(aro(0.36, 0.04, TAU, 22, 6), BLANCO, 0, 0.86, 0, [Math.PI / 2, 0, 0])
     ]
   },
@@ -136,10 +136,10 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     variantes: 2,
     radio: 1.4,
     armar: v => [
-      bloque(2.4, 0.86, 1, alternar(['#7fdcc0', '#c3a4f0'], v), 0, 0, 0, 0.05),
+      bloque(2.4, 0.86, 1, alternar(['#7fb5a6', '#b9a0d0'], v), 0, 0, 0, 0.05),
       bloque(2.5, 0.14, 1.1, BLANCO, 0, 0.86, 0, 0.05),
-      ...enFila(6, 0.4, (x, i) => bloque(0.2, 0.7, 0.06, i % 2 ? BLANCO : '#ff86bd', x, 0.08, 0.5, 0.02)),
-      ...trasladar(acostar(rosca(0.2, 0.1, '#ff86bd')), -0.6, 1.1, 0)
+      ...enFila(6, 0.4, (x, i) => bloque(0.2, 0.7, 0.06, i % 2 ? BLANCO : '#e58fb5', x, 0.08, 0.5, 0.02)),
+      ...trasladar(acostar(rosca(0.2, 0.1, '#e58fb5')), -0.6, 1.1, 0)
     ]
   }
 };

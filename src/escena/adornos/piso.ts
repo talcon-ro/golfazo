@@ -5,6 +5,8 @@ import type { Trio } from '../comun/piezas';
 import { alternar, BLANCO, enFila, NEGRO, ovalo, pintura, rectangulo } from './piezas';
 import type { Adorno } from './tipos';
 
+const LINEA_DE_ALFOMBRA = '#5e3a44';
+
 export const PISO: Record<string, Adorno> = {
   alfombra: {
     nombre: 'Alfombra',
@@ -13,20 +15,18 @@ export const PISO: Record<string, Adorno> = {
     radio: 2.6,
     plano: true,
     armar: v => {
-      const [a, b, c] = alternar(
+      const vueltas = alternar(
         [
-          ['#e786ac', '#e9cb66', '#846bbf'],
-          ['#5ca8e7', '#ffffff', '#e8975e'],
-          ['#7cc277', '#ffe08a', '#e385ab'],
-          ['#846bbf', '#f196be', '#e9cb66']
+          ['#c8566a', '#8a4f9e', '#c98ad0', '#c8566a', '#5a9fc9', '#d9803f'],
+          ['#5a7fa8', '#d9c08a', '#5a7fa8', '#c9655a', '#d9c08a', '#5a7fa8'],
+          ['#4f9460', '#d9c08a', '#a55a20', '#4f9460', '#d9c08a', '#a55a20'],
+          ['#7a5aa0', '#d58496', '#e3c25a', '#7a5aa0', '#d58496', '#e3c25a']
         ],
         v
       );
       return [
-        pintura(ovalo(2.4, 1.6), a, 0, 40),
-        pintura(ovalo(2.05, 1.28), b, 1, 40),
-        pintura(ovalo(1.7, 0.98), a, 2, 40),
-        pintura(ovalo(1, 0.5), c, 3, 30)
+        pintura(ovalo(2.44, 1.64), LINEA_DE_ALFOMBRA, 0, 40),
+        ...vueltas.map((color, i) => pintura(ovalo(2.4 - i * 0.36, 1.6 - i * 0.25), color, 1 + i * 0.6, 36))
       ];
     }
   },
@@ -44,7 +44,7 @@ export const PISO: Record<string, Adorno> = {
     variantes: 2,
     radio: 3,
     plano: true,
-    armar: v => enFila(3, 2, x => pintura(rectangulo(0.22, 1.2, 0, x), alternar(['#e9cb66', BLANCO], v)))
+    armar: v => enFila(3, 2, x => pintura(rectangulo(0.22, 1.2, 0, x), alternar(['#d9b64a', BLANCO], v)))
   },
   rayuela: {
     nombre: 'Rayuela',
@@ -103,9 +103,9 @@ export const PISO: Record<string, Adorno> = {
     armar: v => {
       const [a, b] = alternar(
         [
-          ['#ace78e', '#c8f095'],
-          ['#7fd8ff', '#c8f0ff'],
-          ['#f196be', '#ffd0e6']
+          ['#a6cf3f', '#c9e27a'],
+          ['#7ccbd6', '#c4e6ea'],
+          ['#d98ab0', '#edbcd2']
         ],
         v
       );

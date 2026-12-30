@@ -59,6 +59,7 @@ export function temaDeMapa(a: Ambiente): Tema {
     ambiente: ambiente * Math.sqrt(a.luz),
     reflejo,
     tinta: conTinta ? (base.tinta ?? '#1a1226') : undefined,
+    pueblo: conTinta && base.pueblo,
     estrellas: a.estrellas ?? base.estrellas
   };
   if (propio.piso) {

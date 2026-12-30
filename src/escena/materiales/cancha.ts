@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PISO } from '../../configuracion/graficos';
 import { M } from '../../configuracion/medidas';
 import { RUIDO } from './ruido';
+import { enShader, TRAZOS } from './trazos';
 import { UNIFORMES } from './uniformes';
 import './brillo';
 import './niebla';
@@ -21,6 +22,30 @@ const CANTO = `
     return ( smoothstep( ancho + borron, 0., enBloque ) - smoothstep( 1. - ancho - borron, 1., enBloque ) ) * nitido * step( borron, .5 );
   }`;
 
+/** Barrio Rosquilla: el pasto lleva matas, lo gris es vereda, con sus juntas, y los bloques altos son edificios con ventanas */
+const COLOR_PUEBLO = `
+  vec3 k = diffuseColor.rgb; float arriba = step( .8, abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ).y ) );
+  if ( k.g > max( k.r, k.b ) * 1.35 ) diffuseColor.rgb = mix( k, k * .5, matas( vPos.xz, 1.25 ) * arriba );
+  if ( vAux.w > 1.5 && vAux.w < 2.5 && max( k.r, max( k.g, k.b ) ) - min( k.r, min( k.g, k.b ) ) < .1 ) {
+    // hacia dónde corre la pared, derecho o en diagonal: las juntas van cruzadas
+    vec2 corre = dFdx( vPos.xz ) * dFdx( vAux.y ) + dFdy( vPos.xz ) * dFdy( vAux.y );
+    corre = abs( corre.x ) > abs( corre.y ) * 2. ? vec2( 1., 0. ) : abs( corre.y ) > abs( corre.x ) * 2. ? vec2( 0., 1. ) : sign( corre ) * .7071;
+    float metros = dot( vPos.xz, corre ), junta = abs( fract( metros / 1.6 ) - .5 ) * 1.6, w = fwidth( metros );
+    diffuseColor.rgb = mix( k, k * .3, ( 1. - smoothstep( .012, .012 + w * 1.3, junta ) ) * ( 1. - smoothstep( .08, .4, w ) ) );
+  }
+  if ( vAux.w > 3.5 ) {
+    float columnas = floor( ( vAux.x - .5 ) / 1.5 ), paso = vAux.x / max( 1., columnas ), baja = - vAux.z - .55;
+    vec2 v = vec2( ( abs( fract( vAux.y / paso ) - .5 ) ) * paso - .38, abs( mod( baja, 2.2 ) - 1.1 ) - .55 );
+    float d = max( v.x, v.y ), w = fwidth( vAux.y ) + fwidth( vAux.z ), hoja = abs( v.x + .38 );
+    if ( columnas > .5 && baja > 0. ) {
+      // de noche, algunas tienen la luz prendida
+      float prendida = step( .45, h2( vec2( floor( vAux.y / paso ) + floor( vAux.x * 7. ), floor( baja / 2.2 ) + 40. ) ) ) * ( 1. - smoothstep( .02, .2, dot( fogColor, vec3( .3333 ) ) ) );
+      vec3 vidrio = mix( mix( ${enShader('#82c6cb')}, vec3( 1.9, 1.5, .5 ), prendida ), k * .3, 1. - smoothstep( .02, .02 + w, hoja ) );
+      diffuseColor.rgb = mix( mix( k, k * .35, 1. - smoothstep( .07, .07 + w, d ) ), vidrio, 1. - smoothstep( - w * .5, w * .5, d ) );
+    }
+    diffuseColor.rgb = mix( diffuseColor.rgb, k * .3, ( 1. - smoothstep( .015, .015 + w, abs( baja + .15 ) ) ) * .9 );
+  }`;
+
 /** Paredes: bloques de distinto tono, y el moco que chorrea desde arriba */
 const COLOR_PARED = `
   vec3 q = vPos * 1.02 + .013; float a1 = h1( floor( q ) ), a2 = h1( floor( q * .5 ) + 31. );
@@ -31,6 +56,7 @@ const COLOR_PARED = `
     float c = canto( b.x, .035 ) * lleva.x - canto( b.y, .035 ) * lleva.y + canto( b.z, .035 ) * lleva.z;
     diffuseColor.rgb *= 1. + clamp( c, -1., 1. ) * .1;
   }
+  if ( PUEBLO ) { ${COLOR_PUEBLO} }
   if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
     float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
     float baja = ( .1 + .42 * n * n + .12 * g + .05 * sin( uT * 1.1 + u * 1.9 ) ) * uMoco * 1.25;
@@ -92,7 +118,7 @@ function pintarComun(shader: Shader, color: string, aspereza: string, luz: strin
   pixeles = despuesDe(
     pixeles,
     'common',
-    `uniform float uT, uHoyo, uMoco, uHielo, uGrano; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO} ${CANTO}`
+    `uniform float uT, uHoyo, uMoco, uHielo, uGrano; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO} ${CANTO} ${TRAZOS}`
   );
   pixeles = despuesDe(pixeles, 'color_fragment', color);
   pixeles = despuesDe(

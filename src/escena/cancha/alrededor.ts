@@ -1,10 +1,12 @@
 /* Lo que rodea a los hoyos: torres, tribunas, bloques gigantes de fondo y los lugares para el público */
+import * as THREE from 'three';
 import type { Ambientacion } from '../../canchas/tipos';
 import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { distSeg } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import { ADORNOS } from '../adornos/adornos';
+import { PASTO, PASTO_OSCURO, VEREDA } from '../barrio/colores';
 import { rumbo as haciaHoyo } from '../camara/rumbo';
 import type { Sitio } from '../personajes/tipos';
 import { aclara, ALTO_TORRE, oscurece, type HoyoEnObra, type Obra } from './obra';
@@ -24,8 +26,8 @@ const bordeCerca = (poligonos: V3[][], x: number, z: number, distancia: number) 
 
 /** Torres puestas a mano en el mapa. Su color es un número: 0 a 2 los de la cancha, 3 verde, 4 gris, 5 el de la pared */
 export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObra) {
-  const { mono } = obra.tema;
-  const COLORES = [mono[0], mono[1], mono[2], VERDE, GRIS];
+  const { mono, pueblo } = obra.tema;
+  const COLORES = [...mono, pueblo ? PASTO_OSCURO : VERDE, pueblo ? VEREDA : GRIS];
   for (const [x, v, ancho, largo, y, grados, color, propio] of mundo.datos.torres ?? []) {
     const lado = propio || (COLORES[color] ?? colorPared);
     obra.macizo.cubo({
@@ -36,8 +38,10 @@ export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObr
       abajo: y + origen.y - ALTO_TORRE,
       arriba: y + origen.y,
       lado,
-      tapa: aclara(lado, color === 3 ? 0.12 : 0.25),
+      tapa:
+        pueblo && color === 3 && !propio ? new THREE.Color(PASTO) : aclara(lado, color === 3 ? 0.12 : 0.25),
       canto: 0.08,
+      ventanas: pueblo && color !== 3 && color !== 5,
       giro: (grados * Math.PI) / 180
     });
     obra.ocupado.push({
@@ -83,7 +87,8 @@ function ponerPilar(obra: Obra, { x, y, z }: V3, lado: string, canto: number) {
     arriba: y,
     lado,
     tapa: aclara(lado, 0.25),
-    canto
+    canto,
+    ventanas: obra.tema.pueblo
   });
   obra.pilares.push({ x, y, z });
   obra.ocupado.push({ x, z, r: 1.5, y: y + 2.4 });
@@ -275,7 +280,7 @@ function ponerSalientesDeIsla(obra: Obra, { x, y, z, ancho, largo }: Isla, lado:
 
 /** Bloques gigantes de fondo: los primeros cerca de la cancha, los demás lejos. Arriba llevan un edificio o gente */
 export function ponerIslasDeFondo(obra: Obra, { libre, estorba }: Alrededor, am?: Ambientacion) {
-  if (obra.solo || obra.aero) {
+  if (obra.solo || obra.aero || obra.tema.pueblo) {
     return;
   }
 

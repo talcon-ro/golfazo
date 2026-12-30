@@ -4,6 +4,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import type { Ambientacion } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
+import { armarPueblo } from '../barrio/pueblo';
 import { matAero, matGel } from '../bahia/materiales';
 import { Paisaje } from '../bahia/paisaje';
 import { fundir } from '../comun/piezas';
@@ -103,6 +104,10 @@ export class Campo {
     const alrededor = mirarAlrededor(obra);
     ponerPilaresConPublico(obra, alrededor, solo ? 0 : (ambiente?.gente ?? 1));
     ponerIslasDeFondo(obra, alrededor, ambiente);
+    if (tema.pueblo) {
+      this.raiz.add(armarPueblo(obra, alrededor, semilla, solo ? 0 : (ambiente?.torres ?? 1)));
+    }
+
     if (obra.aero) {
       this.ponerMar(obra, alrededor, semilla, solo ? 0 : (ambiente?.torres ?? 1));
     }

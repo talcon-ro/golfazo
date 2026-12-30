@@ -10,9 +10,9 @@ import {
   enFila,
   esfera,
   MADERA,
-  METAL,
   NEGRO,
   pieza,
+  rayita,
   rosca,
   techo,
   ventana
@@ -26,25 +26,25 @@ export const CASA: Record<string, Adorno> = {
     variantes: 4,
     radio: 1.9,
     armar: v => {
-      const [c, k] = alternar(
-        [
-          ['#ff8a3d', '#ffb169'],
-          ['#4fa8f0', '#86c8ff'],
-          ['#8a5be0', '#b28cf2'],
-          ['#ff6fae', '#ffa3cd']
-        ],
-        v
-      );
+      const c = alternar(['#a55a20', '#7a5aa0', '#a8453f', '#5a7fa8'], v);
+      const costura = new THREE.Color(c).multiplyScalar(0.45);
       return [
-        bloque(3.4, 0.42, 1.3, c, 0, 0.08, 0, 0.1),
-        bloque(3.4, 1.05, 0.42, c, 0, 0.1, -0.5, 0.16),
-        ...aLosLados(s => bloque(0.46, 0.78, 1.36, c, s * 1.56, 0.08, 0.02, 0.18)),
-        ...aLosLados(s => [
-          bloque(1.28, 0.24, 0.92, k, s * 0.66, 0.46, 0.12, 0.1),
-          bloque(1.24, 0.56, 0.24, k, s * 0.66, 0.58, -0.26, 0.1)
+        bloque(3.4, 0.42, 1.3, c, 0, 0.08, 0, 0.08),
+        // el respaldo es más alto en el medio
+        pieza(caja(3.3, 0.7, 0.36), c, 0, 0.55, -0.5),
+        pieza(cilindro(1.72, 1.72, 0.36, 28), c, 0, 0.75, -0.5, [Math.PI / 2, 0, 0], [1, 1, 0.24]),
+        ...aLosLados(lado => [
+          bloque(0.42, 0.62, 1.34, c, lado * 1.55, 0.08, 0.02, 0.06),
+          pieza(cilindro(0.25, 0.25, 1.36, 14), c, lado * 1.55, 0.7, 0.02, [Math.PI / 2, 0, 0]),
+          pieza(aro(0.13, 0.018, TAU, 14, 4), costura, lado * 1.55, 0.7, 0.71)
+        ]),
+        ...enFila(3, 0.9, x => bloque(0.88, 0.2, 0.96, c, x, 0.46, 0.12, 0.07)),
+        ...enFila(3, 0.9, x => [
+          rayita(0.13, x, 0.9, -0.305, [0, 0, 0.8], '#4a2a14'),
+          rayita(0.13, x, 0.9, -0.305, [0, 0, -0.8], '#4a2a14')
         ]),
         ...aLosLados(s =>
-          aLosLados(q => pieza(cilindro(0.07, 0.05, 0.12, 8), MADERA, s * 1.5, 0.06, q * 0.5))
+          aLosLados(q => pieza(cilindro(0.07, 0.05, 0.12, 8), '#4a2a14', s * 1.5, 0.06, q * 0.5))
         )
       ];
     }
@@ -54,42 +54,50 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 2,
     radio: 1,
-    armar: v => [
-      bloque(1.7, 0.3, 0.9, MADERA, 0, 0.28, 0, 0.05),
-      ...aLosLados(s =>
-        aLosLados(q => pieza(cilindro(0.06, 0.04, 0.32, 8), '#7a4526', s * 0.7, 0.15, q * 0.32))
-      ),
-      bloque(1.5, 1.15, 0.8, alternar(['#b48ae8', '#ff9a4d'], v), 0, 0.58, 0, 0.12),
-      bloque(1.02, 0.86, 0.1, NEGRO, -0.16, 0.72, 0.38, 0.08),
-      bloque(0.92, 0.76, 0.1, '#8fe8ff', -0.16, 0.77, 0.4, 0.1),
-      pieza(cilindro(0.09, 0.09, 0.08, 12), '#ffd21f', 0.56, 1.42, 0.4, [Math.PI / 2, 0, 0]),
-      pieza(cilindro(0.09, 0.09, 0.08, 12), '#ffd21f', 0.56, 1.16, 0.4, [Math.PI / 2, 0, 0]),
-      ...[0.9, 0.98, 1.06].map(y => pieza(caja(0.2, 0.03, 0.04), NEGRO, 0.56, y - 0.06, 0.41)),
-      pieza(esfera(0.14, 12, 6), NEGRO, 0, 1.74, 0, undefined, [1, 0.6, 1]),
-      ...aLosLados(s => [
-        pieza(cilindro(0.018, 0.018, 0.9, 6), METAL, s * 0.28, 2.1, 0, [0, 0, s * -0.6]),
-        pieza(esfera(0.05, 8, 6), '#ff4a4a', s * 0.53, 2.47, 0)
-      ])
-    ]
+    armar: v => {
+      const c = alternar(['#6d64a0', '#a9682f'], v);
+      const oscuro = new THREE.Color(c).multiplyScalar(0.55);
+      return [
+        bloque(1.7, 0.3, 0.9, '#7f4f8c', 0, 0.28, 0, 0.02),
+        ...aLosLados(s => aLosLados(q => pieza(caja(0.1, 0.3, 0.1), '#7f4f8c', s * 0.74, 0.15, q * 0.36))),
+        bloque(1.5, 1.15, 0.8, c, 0, 0.58, 0, 0.05),
+        bloque(1.04, 0.9, 0.1, oscuro, -0.16, 0.7, 0.38, 0.1),
+        bloque(0.9, 0.76, 0.1, '#9fd4d6', -0.16, 0.77, 0.4, 0.14),
+        rayita(0.3, -0.34, 1.3, 0.46, [0, 0, 0.8], BLANCO),
+        rayita(0.16, -0.22, 1.22, 0.46, [0, 0, 0.8], BLANCO),
+        ...[1.42, 1.16].map(y =>
+          pieza(cilindro(0.09, 0.09, 0.08, 10), '#d9c08a', 0.56, y, 0.4, [Math.PI / 2, 0, 0])
+        ),
+        ...[0.84, 0.92, 1].map(y => pieza(caja(0.2, 0.03, 0.04), oscuro, 0.56, y, 0.41)),
+        // la antena, una patita más larga que la otra
+        pieza(esfera(0.17, 12, 6), '#5a5f78', 0, 1.74, 0, undefined, [1, 0.7, 1]),
+        pieza(cilindro(0.018, 0.018, 1, 5), NEGRO, 0.3, 2.12, 0, [0, 0, -0.6]),
+        pieza(cilindro(0.018, 0.018, 0.8, 5), NEGRO, -0.26, 2.05, 0, [0, 0, 0.62])
+      ];
+    }
   },
   lampara: {
     nombre: 'Lámpara',
     grupo: 'casa',
     variantes: 3,
     radio: 0.6,
-    armar: v => [
-      pieza(cilindro(0.32, 0.36, 0.1, 18), MADERA, 0, 0.05, 0),
-      pieza(cilindro(0.045, 0.045, 1.9, 8), '#ffd21f', 0, 1, 0),
-      pieza(
-        new THREE.CylinderGeometry(0.3, 0.55, 0.62, 20, 1),
-        alternar(['#ff86bd', '#7fdcc0', '#ffe08a'], v),
-        0,
-        2.1,
-        0
-      ),
-      pieza(aro(0.55, 0.03, TAU, 22, 6), BLANCO, 0, 1.8, 0, [Math.PI / 2, 0, 0]),
-      pieza(aro(0.3, 0.025, TAU, 18, 6), BLANCO, 0, 2.41, 0, [Math.PI / 2, 0, 0])
-    ]
+    armar: v => {
+      const pantalla = alternar(['#c96a3f', '#9a5fb0', '#d9b65a'], v);
+      const pliegue = new THREE.Color(pantalla).multiplyScalar(0.6);
+      return [
+        pieza(cilindro(0.3, 0.36, 0.1, 16), '#8a5fa8', 0, 0.05, 0),
+        pieza(cilindro(0.045, 0.045, 1.9, 8), '#8a5fa8', 0, 1, 0),
+        pieza(new THREE.CylinderGeometry(0.27, 0.56, 0.66, 18, 1), pantalla, 0, 2.1, 0),
+        ...enRonda(12, angulo =>
+          pieza(caja(0.02, 0.66, 0.02), pliegue, Math.sin(angulo) * 0.425, 2.1, Math.cos(angulo) * 0.425, [
+            -Math.cos(angulo) * 0.41,
+            0,
+            Math.sin(angulo) * 0.41
+          ])
+        ),
+        pieza(esfera(0.09, 8, 6), '#8a5fa8', 0, 2.48, 0)
+      ];
+    }
   },
   mesita: {
     nombre: 'Mesa ratona',
@@ -97,18 +105,30 @@ export const CASA: Record<string, Adorno> = {
     variantes: 2,
     radio: 1,
     armar: v => {
-      const c = alternar([MADERA, '#8a5be0'], v);
+      const c = alternar(['#8a5596', '#a9682f'], v);
       return [
-        bloque(1.8, 0.16, 1, c, 0, 0.44, 0, 0.06),
-        ...aLosLados(s => aLosLados(q => bloque(0.14, 0.44, 0.14, c, s * 0.74, 0, q * 0.36, 0.03))),
-        bloque(1.5, 0.1, 0.7, c, 0, 0.16, 0, 0.04),
+        bloque(1.8, 0.14, 1, c, 0, 0.46, 0, 0.02),
+        ...aLosLados(s => aLosLados(q => bloque(0.13, 0.46, 0.13, c, s * 0.78, 0, q * 0.4, 0.02))),
+        bloque(1.56, 0.08, 0.76, c, 0, 0.14, 0, 0.02),
+        ...enFila(4, 0.13, (x, i) =>
+          bloque(
+            0.1,
+            0.24,
+            0.3,
+            alternar(['#c9655a', '#6f9fc9', '#d9b65a', '#7fae6a'], i),
+            x - 0.3,
+            0.22,
+            0,
+            0.01
+          )
+        ),
         pieza(cilindro(0.1, 0.08, 0.2, 12), BLANCO, 0.5, 0.7, 0.1),
-        ...rosca(0.13, 0.06, '#ff86bd').map(p => ({
+        ...rosca(0.13, 0.06, '#e58fb5').map(p => ({
           ...p,
           forma: p.forma.clone().rotateX(-Math.PI / 2),
           lugar: [p.lugar![0] - 0.3, 0.66 + p.lugar![2], -p.lugar![1] - 0.05] as Trio
         })),
-        bloque(0.44, 0.07, 0.32, '#4fa8f0', -0.35, 0.6, 0.3, 0.02)
+        bloque(0.44, 0.05, 0.32, '#e3dccb', -0.35, 0.6, 0.3, 0.01, [0, 0.3, 0])
       ];
     }
   },
@@ -118,9 +138,9 @@ export const CASA: Record<string, Adorno> = {
     variantes: 1,
     radio: 1,
     armar: () => [
-      bloque(1.9, 2.5, 0.5, '#8f5630', 0, 0, 0, 0.05),
+      bloque(1.9, 2.5, 0.5, '#8a5630', 0, 0, 0, 0.05),
       ...[0.22, 0.96, 1.7].flatMap((y, k) => [
-        pieza(caja(1.66, 0.6, 0.3), '#5b3520', 0, y + 0.3, 0.13),
+        pieza(caja(1.66, 0.6, 0.3), '#5e3a24', 0, y + 0.3, 0.13),
         ...enFila(7, 0.22, (x, i) =>
           i === (k * 3 + 2) % 7
             ? []
@@ -128,7 +148,7 @@ export const CASA: Record<string, Adorno> = {
                 0.17,
                 0.4 + ((i * 7 + k * 3) % 4) * 0.05,
                 0.26,
-                alternar(['#ff5b6e', '#4fa8f0', '#ffd21f', '#5fc95a', '#a47bea', '#ffffff'], i * 2 + k),
+                alternar(['#c9655a', '#6f9fc9', '#d9b65a', '#7fae6a', '#9a7cc4', '#e3dccb'], i * 2 + k),
                 x,
                 y + 0.02,
                 0.18,
@@ -144,17 +164,22 @@ export const CASA: Record<string, Adorno> = {
     variantes: 3,
     radio: 2.6,
     armar: v => {
-      const c = alternar(['#ff9cc8', '#a9d8ff', '#c9b0f5'], v);
+      const c = alternar(['#d58496', '#a9c7a0', '#b9a0d0'], v);
+      const zocalo = new THREE.Color(c).multiplyScalar(0.72);
+      // el cuadro cuelga de un clavo, y nunca está derecho
+      const ladeado = 0.09;
       return [
-        bloque(5, 3.4, 0.34, c, 0, 0, 0, 0.04),
-        bloque(5.1, 0.34, 0.46, BLANCO, 0, 0, 0.02, 0.04),
-        bloque(5.1, 0.2, 0.46, BLANCO, 0, 3.3, 0.02, 0.04),
-        ...ventana(-1.2, 1.95, 0.2, 1.4, 1.3),
-        bloque(1.15, 0.95, 0.1, '#ffd21f', 1.35, 1.55, 0.2, 0.04),
-        bloque(0.95, 0.75, 0.1, '#8fe0ff', 1.35, 1.65, 0.23, 0.02),
-        pieza(cilindro(0.02, 0.02, 0.5, 6), BLANCO, 1.35, 1.98, 0.3),
-        pieza(cono(0.15, 0.3, 3), '#ff4a4a', 1.49, 2.13, 0.3, [0, 0, -Math.PI / 2]),
-        bloque(0.95, 0.22, 0.06, '#5fc95a', 1.35, 1.65, 0.27, 0.02)
+        pieza(caja(5, 3.4, 0.3), c, 0, 1.7, 0),
+        pieza(caja(5.04, 0.28, 0.4), zocalo, 0, 0.14, 0.02),
+        pieza(caja(5.04, 0.06, 0.36), zocalo, 0, 3.1, 0.01),
+        ...ventana(-1.2, 1.95, 0.17, 1.4, 1.3, '#e3c25a'),
+        pieza(caja(1.3, 0.95, 0.08), '#c28f4a', 1.35, 1.95, 0.19, [0, 0, ladeado]),
+        pieza(caja(1.1, 0.75, 0.08), '#8fc6dc', 1.35, 1.95, 0.21, [0, 0, ladeado]),
+        pieza(caja(1.1, 0.24, 0.05), '#4fae74', 1.375, 1.69, 0.24, [0, 0, ladeado]),
+        pieza(cilindro(0.015, 0.015, 0.42, 6), NEGRO, 1.45, 1.96, 0.27, [0, 0, ladeado]),
+        pieza(cono(0.1, 0.22, 3), '#c9433d', 1.54, 2.1, 0.27, [0, 0, -Math.PI / 2 + ladeado]),
+        ...aLosLados(lado => rayita(0.56, 1.33 + lado * 0.24, 2.6, 0.17, [0, 0, lado * -0.55 + ladeado])),
+        pieza(esfera(0.05, 8, 6), '#8f919e', 1.3, 2.75, 0.17)
       ];
     }
   },
@@ -171,9 +196,9 @@ export const CASA: Record<string, Adorno> = {
       bloque(0.05, 0.24, 0.04, NEGRO, 0, 2.33, 0.33, 0.01),
       bloque(0.17, 0.05, 0.04, NEGRO, 0.07, 2.31, 0.33, 0.01),
       techo(1.1, 0.45, 0.6, MADERA, 0, 2.75, 0),
-      bloque(0.4, 1.25, 0.06, '#5b3520', 0, 0.5, 0.22, 0.02),
-      pieza(cilindro(0.12, 0.12, 0.04, 14), '#ffd21f', 0.04, 0.8, 0.27, [Math.PI / 2, 0, 0]),
-      pieza(caja(0.03, 0.8, 0.02), '#ffd21f', 0.02, 1.2, 0.27)
+      bloque(0.4, 1.25, 0.06, '#5e3a24', 0, 0.5, 0.22, 0.02),
+      pieza(cilindro(0.12, 0.12, 0.04, 14), '#d9b65a', 0.04, 0.8, 0.27, [Math.PI / 2, 0, 0]),
+      pieza(caja(0.03, 0.8, 0.02), '#d9b65a', 0.02, 1.2, 0.27)
     ]
   },
   planta: {
@@ -182,8 +207,8 @@ export const CASA: Record<string, Adorno> = {
     variantes: 3,
     radio: 0.5,
     armar: v => [
-      pieza(cilindro(0.34, 0.24, 0.5, 16), alternar(['#ff8a3d', '#8a5be0', '#4fa8f0'], v), 0, 0.25, 0),
-      pieza(aro(0.33, 0.06, TAU, 18), alternar(['#ffb169', '#b28cf2', '#86c8ff'], v), 0, 0.5, 0, [
+      pieza(cilindro(0.34, 0.24, 0.5, 16), alternar(['#c9743f', '#8a5fa8', '#6f9fc9'], v), 0, 0.25, 0),
+      pieza(aro(0.33, 0.06, TAU, 18), alternar(['#d98a55', '#9d75ba', '#86b2d6'], v), 0, 0.5, 0, [
         Math.PI / 2,
         0,
         0
@@ -191,7 +216,7 @@ export const CASA: Record<string, Adorno> = {
       ...enRonda(7, (a, i) =>
         pieza(
           esfera(1, 8, 6),
-          i % 2 ? '#4db04a' : '#7ccf4a',
+          i % 2 ? '#3f8a45' : '#6ba53c',
           Math.cos(a) * 0.24,
           0.95 + (i % 3) * 0.12,
           Math.sin(a) * 0.24,

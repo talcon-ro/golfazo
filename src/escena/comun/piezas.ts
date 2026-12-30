@@ -54,6 +54,20 @@ export const acostar = (piezas: Pieza[]): Pieza[] =>
 
 /* ---- fundir ---- */
 
+const matrizDe = ({ lugar = [0, 0, 0], giro = [0, 0, 0], escala = 1 }: Pieza) =>
+  new THREE.Matrix4().compose(
+    new THREE.Vector3(...lugar),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(...giro)),
+    typeof escala === 'number' ? new THREE.Vector3(escala, escala, escala) : new THREE.Vector3(...escala)
+  );
+
+/** Gira todo el grupo alrededor del eje vertical */
+export const girar = (piezas: Pieza[], angulo: number): Pieza[] =>
+  piezas.map(pieza => ({
+    forma: pieza.forma.clone().applyMatrix4(matrizDe(pieza)).rotateY(angulo),
+    color: pieza.color
+  }));
+
 /** Una geometría a partir de sus listas de puntos y colores, de a tres números */
 export function geometriaDe(puntos: number[], colores: number[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -62,13 +76,6 @@ export function geometriaDe(puntos: number[], colores: number[]): THREE.BufferGe
   g.computeVertexNormals();
   return g;
 }
-
-const matrizDe = ({ lugar = [0, 0, 0], giro = [0, 0, 0], escala = 1 }: Pieza) =>
-  new THREE.Matrix4().compose(
-    new THREE.Vector3(...lugar),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...giro)),
-    typeof escala === 'number' ? new THREE.Vector3(escala, escala, escala) : new THREE.Vector3(...escala)
-  );
 
 /** Une piezas en una sola geometría con color por vértice. liso: conserva las normales redondeadas de cada pieza */
 export function fundir(piezas: Pieza[], liso = false): THREE.BufferGeometry {
