@@ -15,10 +15,10 @@ export const PISO: Record<string, Adorno> = {
     armar: v => {
       const [a, b, c] = alternar(
         [
-          ['#ff6fae', '#ffd21f', '#8a5be0'],
-          ['#4fa8f0', '#ffffff', '#ff9a4d'],
-          ['#5fc95a', '#ffe08a', '#ff7fb6'],
-          ['#8a5be0', '#ff9cc8', '#ffd21f']
+          ['#e786ac', '#e9cb66', '#846bbf'],
+          ['#5ca8e7', '#ffffff', '#e8975e'],
+          ['#7cc277', '#ffe08a', '#e385ab'],
+          ['#846bbf', '#f196be', '#e9cb66']
         ],
         v
       );
@@ -44,7 +44,7 @@ export const PISO: Record<string, Adorno> = {
     variantes: 2,
     radio: 3,
     plano: true,
-    armar: v => enFila(3, 2, x => pintura(rectangulo(0.22, 1.2, 0, x), alternar(['#ffd21f', BLANCO], v)))
+    armar: v => enFila(3, 2, x => pintura(rectangulo(0.22, 1.2, 0, x), alternar(['#e9cb66', BLANCO], v)))
   },
   rayuela: {
     nombre: 'Rayuela',
@@ -66,7 +66,7 @@ export const PISO: Record<string, Adorno> = {
         pintura(rectangulo(0.86, 0.86, x * 0.45, 2.2 - z * 0.88), BLANCO),
         pintura(
           rectangulo(0.7, 0.7, x * 0.45, 2.2 - z * 0.88),
-          alternar(['#ff86bd', '#ffd21f', '#7fdcc0', '#a47bea'], i),
+          alternar(['#e689b2', '#e9cb66', '#7fdcc0', '#a083d6'], i),
           1
         )
       ])
@@ -86,7 +86,7 @@ export const PISO: Record<string, Adorno> = {
         const w = 0.06;
         s.absarc(L, 0, w, -Math.PI / 2, Math.PI / 2, false);
         s.absarc(-L, 0, w, Math.PI / 2, Math.PI * 1.5, false);
-        const grana = pintura(s, alternar(['#ffffff', '#ffd21f', '#4fc3f7', '#7ddc5a', '#a06bff'], i), 0, 6);
+        const grana = pintura(s, alternar(['#ffffff', '#e9cb66', '#4eb9e9', '#8dca79', '#997ed5'], i), 0, 6);
         return {
           ...grana,
           lugar: [Math.cos(a) * r, 0.014, Math.sin(a) * r] as Trio,
@@ -103,9 +103,9 @@ export const PISO: Record<string, Adorno> = {
     armar: v => {
       const [a, b] = alternar(
         [
-          ['#8dff3a', '#c8ff7a'],
+          ['#ace78e', '#c8f095'],
           ['#7fd8ff', '#c8f0ff'],
-          ['#ff9cc8', '#ffd0e6']
+          ['#f196be', '#ffd0e6']
         ],
         v
       );
@@ -151,7 +151,7 @@ export const PISO: Record<string, Adorno> = {
 
       return [
         pintura(s(1), BLANCO),
-        pintura(s(0.78), alternar(['#ffd21f', '#ff5b6e', '#4fa8f0', '#a47bea'], v), 1)
+        pintura(s(0.78), alternar(['#e9cb66', '#e0797f', '#5ca8e7', '#a083d6'], v), 1)
       ];
     }
   },
@@ -172,7 +172,7 @@ export const PISO: Record<string, Adorno> = {
         [-0.24, 0.2],
         [-0.62, 0.2]
       ].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
-      return [pintura(s, alternar([BLANCO, '#ffd21f', '#ff5b6e', '#4fa8f0'], v))];
+      return [pintura(s, alternar([BLANCO, '#e9cb66', '#e0797f', '#5ca8e7'], v))];
     }
   },
   mando: {
@@ -222,7 +222,7 @@ export const PISO: Record<string, Adorno> = {
       Array.from({ length: 16 }, (_, i) =>
         pintura(
           rectangulo(0.55, 0.55, ((i % 4) - 1.5) * 0.55, ((i >> 2) - 1.5) * 0.55),
-          (i + (i >> 2)) % 2 ? BLANCO : alternar([NEGRO, '#ff86bd', '#4fa8f0'], v)
+          (i + (i >> 2)) % 2 ? BLANCO : alternar([NEGRO, '#e689b2', '#5ca8e7'], v)
         )
       )
   }

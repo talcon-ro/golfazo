@@ -15,7 +15,7 @@ export function luciernagas(s: Sorpresas): Sorpresa {
   const vaiven = marco ? marco.media * 0.045 : 3;
   const malla = s.copias(
     bola(marco ? marco.media * 0.0062 : 0.055 * s.tamano, 1),
-    new THREE.MeshBasicMaterial({ color: brillo('#d8ff6a', 1.7) }),
+    new THREE.MeshBasicMaterial({ color: brillo('#d4f090', 1.7) }),
     cuantas,
     false
   );

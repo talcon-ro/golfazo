@@ -11,13 +11,13 @@ export const RANAS = {
           { forma: esfera(0.125, 12, 9), color: BLANCO, lugar: trio(s * 0.175, 0.54, 0.1) },
           {
             forma: esfera(0.035, 7, 5),
-            color: '#b7e08a',
+            color: '#aed682',
             lugar: trio(s * 0.2, 0.46, -0.2),
             escala: trio(1, 0.6, 1)
           },
           {
             forma: esfera(0.028, 7, 5),
-            color: '#b7e08a',
+            color: '#aed682',
             lugar: trio(s * 0.09, 0.53, -0.2),
             escala: trio(1, 0.6, 1)
           }

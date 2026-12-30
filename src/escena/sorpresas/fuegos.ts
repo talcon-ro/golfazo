@@ -5,7 +5,7 @@ import { TAU } from '../../comun/numeros';
 import type { Sorpresas } from './sorpresas';
 import type { Sorpresa } from './tipos';
 
-const COLORES = ['#ff3d5e', '#ffd21f', '#22e06a', '#39a8ff', '#c24dff', '#ff8a1f'];
+const COLORES = ['#d76e75', '#e9cb66', '#72ca85', '#5ca8ea', '#ab77cc', '#ea975b'];
 const CHISPAS = 52;
 
 interface Cohete {

@@ -6,11 +6,11 @@ import type { Parte } from './modelos/partes';
 import type { Bicho, Especie, Objeto, Pila } from './tipos';
 
 const ESPECIES: Especie[] = ['maceta', 'maceta', 'capi', 'cubo', 'hoyuelo'];
-const COLOR_MACETA = ['#ff6a3d', '#3aa0ff', '#ffc21f', '#b86bff', '#ff6fa8', '#23c9b4'];
+const COLOR_MACETA = ['#b8694e', '#5c86ad', '#c9a653', '#7f6ba3', '#8f8478', '#5a968b'];
 const COLOR_CARPINCHO = ['#c08350', '#d69b68', '#a46a44', '#b98f6a'];
-const COLOR_BALDOSA = ['#ff5a4a', '#8f4bff', '#23b7a0', '#2f7cff', '#ff6fb0', '#3fb54f'];
-const COLOR_HOYUELO = ['#ffffff', '#ffffff', '#ffe9f2', '#e8f4ff', '#fff6d8'];
-const COLOR_ZAPAS = ['#ff4b5e', '#2f6bff', '#22c06a', '#ffb81c', '#8a4bff', '#ff7ac0'];
+const COLOR_BALDOSA = ['#b8645a', '#75639f', '#578f86', '#5779ab', '#a08a70', '#6a9569'];
+const COLOR_HOYUELO = ['#f2f2f0', '#f2f2f0', '#e6e4e0', '#e0e6ec', '#ece6d4'];
+const COLOR_ZAPAS = ['#a8545c', '#4d6da8', '#578f6e', '#c39a4a', '#6f5f9c', '#4a4d58'];
 const PLANTAS: Parte[] = ['flor', 'cactus', 'helecho', 'girasol', 'arbolito', 'tulipanes', 'suculenta'];
 const GORRO_DEL_DE_ARRIBA: Parte[] = ['mandarina', 'mandarina', 'gorra', 'lentes', 'mate'];
 const GORRO_DE_LOS_DEMAS: (Parte | null)[] = ['lentes', 'gorra', null, null];
@@ -84,7 +84,7 @@ export class Sorteo {
       case 'capi':
         return {
           color: this.uno(COLOR_CARPINCHO),
-          colorDetalle: this.uno([tema.mec[0], deBicho, '#ff4b5e', '#2f8cff']),
+          colorDetalle: this.uno([tema.mec[0], deBicho, '#a8545c', '#4f7dab']),
           colorZapas
         };
       case 'cubo':

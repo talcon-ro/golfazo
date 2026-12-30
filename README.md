@@ -76,7 +76,9 @@ El menú se sortea cada vez que se abre: cancha (clásicas, especiales y tus map
 
 Las superficies brillan y reflejan lo justo, y la imagen lleva retoques suaves: esquinas apenas más oscuras, un poco de contraste y blancos que no encandilan. Todos los pisos tienen la misma profundidad de color y todas las pelotas son más claras que ellos: así ninguna se pierde, sea cual sea la cancha.
 
-En **Ajustes → Video**: automático, máximos, altos o bajos. En automático, si el juego se traba, baja de a poco la resolución y el resplandor. **Máximos** suma pisos que reflejan, sombra suave donde las cosas se tocan, el fondo lejano apenas fuera de foco y más nitidez; si se traba mucho afloja solo la resolución. Esos efectos van en la partida y en el podio, no en el menú ni al editar, y las canchas de dibujito conservan su propio acabado. El **sol** se puede prender o apagar: de entrada está apagado, y prendido hace una sombra suave.
+En **Ajustes → Video** hay seis niveles, de **muy bajos** a **muy altos**. De entrada viene **automático**: elige uno según el equipo, baja si el juego se traba y sube entre hoyo y hoyo si sobra. Cada nivel prende un grupo de cosas (resolución, bordes suaves, texturas, gente del fondo, resplandor, sombra donde las cosas se tocan, reflejos y fondo fuera de foco), y cualquiera se puede cambiar por separado: ahí pasa a **personalizados**. La sombra del sol se prende aparte y viene apagada.
+
+Ahí mismo se elige el **estilo**: **normal**; **sobrio**, sin personajes ni caritas, con menos color y paneles lisos; o **muy sobrio**, con las canchas casi grises y sin confeti ni sorpresas en el cielo. En todos, las pelotas conservan su color.
 
 ## Pelotas de otros deportes
 

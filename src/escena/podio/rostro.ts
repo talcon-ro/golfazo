@@ -26,7 +26,7 @@ const ADORNO: Record<(typeof CABEZAS)[number], (oscuro: string, claro: string) =
       },
       {
         forma: cono(0.17, 0.38, 4),
-        color: '#ff9db0',
+        color: '#f494a7',
         lugar: [s * 0.515, 0.96, 0.09],
         giro: [0.06, PI / 4, -s * 0.38],
         escala: [1, 1, 0.62]
@@ -89,21 +89,13 @@ export function rostro(jugador: number, color: string, puesto: number): THREE.Bu
   const sonrisa = enPodio ? 2.8 : 2.9;
   return posar(
     [
-      ...LADOS.flatMap(s => [
-        {
-          parte: 'ceja' as const,
-          color: oscuro,
-          lugar: enLaPelota(s * 0.37, y + (gana ? 0.43 : 0.39), 1.005),
-          giro: [-y - 0.3, s * SEPARACION, s * (gana ? -0.16 : -0.05)] as Terna,
-          escala: 2.7
-        },
-        {
-          parte: 'cachete' as const,
-          lugar: enLaPelota(s * 0.66, -0.17, 0.975),
-          giro: [0.17, s * 0.66, 0] as Terna,
-          escala: 2.9
-        }
-      ]),
+      ...LADOS.map(s => ({
+        parte: 'ceja' as const,
+        color: oscuro,
+        lugar: enLaPelota(s * 0.37, y + (gana ? 0.43 : 0.39), 1.005),
+        giro: [-y - 0.3, s * SEPARACION, s * (gana ? -0.16 : -0.05)] as Terna,
+        escala: 2.7
+      })),
       {
         parte: enPodio ? 'bRie' : 'bSon',
         lugar: enLaPelota(0, enPodio ? -0.18 : -0.2, 0.985),

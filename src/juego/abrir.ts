@@ -1,5 +1,4 @@
 import { Escena } from '../escena/escena';
-import type { Calidad } from '../escena/imagen/imagen';
 import { sonarBotones } from '../interfaz/botones';
 import { $, el, todos } from '../interfaz/dom';
 import { Hud } from '../interfaz/hud/hud';
@@ -13,16 +12,16 @@ import { elegirRival } from './colocar/rivales';
 import { tocarPoder } from './colocar/tocarPoder';
 import { mirarAlSiguiente } from './cuadro/foco';
 import { juego } from './estado';
+import { empezarGraficos } from './graficos';
 import { ajustes } from './pantallas/ajustes';
 import { verPuntajes } from './pantallas/puntajes';
-import { direccion, guardarPreferencias, preferencias } from './preferencias';
+import { guardarPreferencias, preferencias } from './preferencias';
 
 /** Crea lo que dura mientras la página esté abierta: la escena, el HUD y el menú */
 export function abrirJuego() {
   juego.lienzo = $<HTMLCanvasElement>('#lienzo');
   juego.escena = abrirEscena(juego.lienzo);
-  juego.escena.imagen.ponerCalidad((direccion.get('calidad') as Calidad) || preferencias.calidad);
-  juego.escena.imagen.ponerSol(preferencias.sol);
+  empezarGraficos();
   ajustarAudio(preferencias);
   sonarBotones();
   juego.hud = armarHud();

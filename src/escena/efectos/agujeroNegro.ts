@@ -52,10 +52,10 @@ export function agujeroNegro(alcance: number): THREE.Group {
   const base = new THREE.Mesh(
     fundir(
       [
-        { forma: cilindro(0.55, 0.6, 0.1, 36), color: '#5a2fd0', lugar: [0, 0.05, 0] },
+        { forma: cilindro(0.55, 0.6, 0.1, 36), color: '#574ca0', lugar: [0, 0.05, 0] },
         {
           forma: new THREE.TorusGeometry(0.5, 0.05, 10, 36),
-          color: '#a98be8',
+          color: '#a88ee0',
           lugar: [0, 0.11, 0],
           giro: [Math.PI / 2, 0, 0]
         }

@@ -1,5 +1,6 @@
 /* Visor de canchas para revisar los gráficos: solo se usa en desarrollo */
 
+import { NIVELES } from '../../src/configuracion/niveles';
 import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
 import { M } from '../../src/configuracion/medidas';
@@ -41,7 +42,7 @@ const DT = 1 / 30;
 const VELOCIDAD = 7;
 await document.fonts.load('40px Bungee');
 const escena = new Escena(document.querySelector('canvas')!);
-escena.imagen.ponerCalidad('alta');
+escena.ponerDetalle(NIVELES.alto);
 
 const armadas = new Map<number, Mundo[]>();
 function mundosDe(cancha: number): Mundo[] {

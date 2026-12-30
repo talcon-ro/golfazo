@@ -5,6 +5,8 @@ import type { V3 } from '../comun/tipos';
 import { TEMAS } from '../configuracion/colores/canchas';
 import type { Tema } from '../configuracion/colores/tema';
 import { M } from '../configuracion/medidas';
+import { ESTILOS, type AspectoDeEstilo } from '../configuracion/estilos';
+import { NIVELES, type Detalle } from '../configuracion/niveles';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { Bolas } from './bolas/bolas';
@@ -69,6 +71,9 @@ export class Escena {
   tema: Tema = TEMAS.plaza;
   mundo!: Mundo;
   private clave = '';
+  private conSerpentina = false;
+  /** de lo más juguetón a lo más serio: configuracion/estilos.ts */
+  estilo: AspectoDeEstilo = ESTILOS.normal;
 
   /* efectos y pelotas */
   readonly chispas = new Chispas();
@@ -87,6 +92,11 @@ export class Escena {
   podio: Podio3D | null = null;
   /** parte de la pantalla que tapa la tabla del podio */
   tapa = { x: 0, y: 0 };
+
+  private detalle: Detalle = NIVELES.medioAlto;
+  // para no crear objetos nuevos en cada cuadro
+  private vista = new THREE.Frustum();
+  private aPantallaDesdeLaCancha = new THREE.Matrix4();
 
   /** segundos desde que se abrió el juego */
   reloj = 0;
@@ -110,6 +120,34 @@ export class Escena {
       this.previa.raiz
     );
     this.imagen.tamano();
+  }
+
+  /* ---- los gráficos ---- */
+
+  /** Cuánto detalle lleva todo. limite: ver Imagen.ponerDetalle */
+  ponerDetalle(detalle: Detalle, limite?: Parameters<Imagen['ponerDetalle']>[1]) {
+    this.detalle = detalle;
+    UNIFORMES.uGrano.value = +detalle.texturas;
+    this.imagen.ponerDetalle(detalle, limite);
+    this.ponerGente();
+  }
+
+  ponerEstilo(estilo: AspectoDeEstilo) {
+    this.estilo = estilo;
+    this.imagen.ponerColor(estilo.color);
+    this.ponerGente();
+    this.podio?.ponerEstilo(estilo);
+  }
+
+  /** Con gráficos bajos queda la mitad de la gente, y no vuela la serpentina. En los estilos sobrios no hay nadie */
+  private ponerGente() {
+    const { publico, serpentina, detalle } = this;
+    const { personajes } = this.estilo;
+    if (publico) {
+      publico.raiz.visible = personajes;
+      publico.pocos = !detalle.personajes;
+      serpentina.raiz.visible = this.conSerpentina && detalle.personajes && personajes;
+    }
   }
 
   /* ---- la cancha ---- */
@@ -161,7 +199,8 @@ export class Escena {
     const sinVuelos = solo || ambiente?.gente === 0;
     this.publico = new Publico(pilares, sitios, semilla, this.tema, sinVuelos ? null : anillo);
     this.serpentina = new Serpentina(anillo, this.tema.bicho);
-    this.serpentina.raiz.visible = !solo && ambiente?.bicho !== false;
+    this.conSerpentina = !solo && ambiente?.bicho !== false;
+    this.ponerGente();
     raiz.add(this.publico.raiz, this.serpentina.raiz);
     this.raiz.add(raiz);
 
@@ -212,6 +251,7 @@ export class Escena {
     this.limpiar();
     this.campo.raiz.visible = false;
     this.podio = new Podio3D(puestos, this.tema, this.campo.centro.x | 0, alCaer, suena);
+    this.podio.ponerEstilo(this.estilo);
     this.raiz.add(this.podio.raiz);
     this.cielo.alumbrar(0, 1, 0, 14);
   }
@@ -294,12 +334,18 @@ export class Escena {
     const origen = campo.origenDe(campo.actual);
     const corrida = campo.raiz.position;
     const ojo = cam.lente.position;
-    publico.actualizar(
-      dt,
-      reloj,
-      { x: foco.x + origen.x, y: foco.y + origen.y, z: foco.z + origen.z },
-      { x: ojo.x - corrida.x, y: ojo.y - corrida.y, z: ojo.z - corrida.z }
-    );
+    if (this.estilo.personajes) {
+      publico.actualizar(
+        dt,
+        reloj,
+        { x: foco.x + origen.x, y: foco.y + origen.y, z: foco.z + origen.z },
+        {
+          ojo: { x: ojo.x - corrida.x, y: ojo.y - corrida.y, z: ojo.z - corrida.z },
+          cuadro: this.loQueSeVe()
+        }
+      );
+    }
+
     serpentina.actualizar(dt, reloj);
     // en la vista aérea bajan los que vuelan, para no tapar la cancha
     const alto = cam.modo === 2 && !cam.enIntro ? -16 : 0;
@@ -308,10 +354,22 @@ export class Escena {
     publico.baja = position.y;
   }
 
+  /** Lo que entra en la pantalla, medido desde la cancha */
+  private loQueSeVe(): THREE.Frustum {
+    const { lente } = this.cam;
+    const matriz = this.aPantallaDesdeLaCancha;
+    lente.updateMatrixWorld();
+    matriz.makeTranslation(this.campo.raiz.position).premultiply(lente.matrixWorldInverse);
+    return this.vista.setFromProjectionMatrix(matriz.premultiply(lente.projectionMatrix));
+  }
+
   /* ---- reacciones ---- */
 
   confeti(p: V3, cuantos = 90) {
-    confeti(this.chispas, p, cuantos, this.cam.picado);
+    if (this.estilo.fiesta) {
+      confeti(this.chispas, p, cuantos, this.cam.picado);
+    }
+
     this.serpentina.apurar();
   }
 

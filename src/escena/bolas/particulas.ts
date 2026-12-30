@@ -12,7 +12,7 @@ export function soltarCorazon(corazones: Chispas, p: V3, radio: number) {
       y: p.y - radio + 0.1 + Math.random() * 0.3,
       z: p.z + Math.sin(angulo) * lejos
     },
-    colores: ['#ff2f6d', '#ff5fa2', '#ff1f3d', '#ff8fc0'],
+    colores: ['#d46b7d', '#e17ea2', '#d16865', '#ea8eb5'],
     velocidad: 0.15,
     sube: 1.15,
     vida: 1.5,
@@ -26,7 +26,7 @@ export function soltarCorazon(corazones: Chispas, p: V3, radio: number) {
 export const soltarGas = (chispas: Chispas, p: V3) =>
   chispas.emitir(1, {
     p: { x: p.x, y: p.y - 0.05, z: p.z },
-    colores: ['#9bdc3a', '#6fb52a', '#c9f06a'],
+    colores: ['#a1cb70', '#7faf5b', '#c5e285'],
     velocidad: 0.5,
     sube: 0.7,
     vida: 1.1,

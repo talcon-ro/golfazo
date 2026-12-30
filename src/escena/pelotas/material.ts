@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PELOTA } from '../../configuracion/graficos';
 import { MARCA_DE_LINEA } from '../imagen/tinta';
+import { UNIFORMES } from '../materiales/uniformes';
 import { DEPORTES } from './deportes';
 import { normalesDeDibujito, normalesDeJuguete } from './hoyuelos';
 import { texturaDeEsfera } from './textura';
@@ -33,9 +34,22 @@ function texturasDe(deporte: number): Texturas | null {
   return texturas;
 }
 
+/** En los estilos sobrios las canchas pierden color, pero cada pelota tiene que seguir siendo la de alguien */
+function conservarElColor(shader: THREE.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.uViveza = UNIFORMES.uViveza;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uViveza;')
+    .replace(
+      '#include <opaque_fragment>',
+      `#include <opaque_fragment>
+      gl_FragColor.rgb = max( mix( vec3( dot( gl_FragColor.rgb, vec3( .2126, .7152, .0722 ) ) ), gl_FragColor.rgb, uViveza ), 0. );`
+    );
+}
+
 /** Pinta el borde de la pelota, visto desde la cámara, con el color de quien la usa */
 function pintarBorde(material: THREE.MeshPhysicalMaterial, color: THREE.Color) {
   material.onBeforeCompile = shader => {
+    conservarElColor(shader);
     shader.uniforms.cBorde = { value: color.clone().multiplyScalar(1.25) };
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 cBorde;')
@@ -84,6 +98,7 @@ function matDibujito(color: THREE.Color): THREE.MeshPhysicalMaterial {
     roughness: 1
   });
   material.onBeforeCompile = shader => {
+    conservarElColor(shader);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${RAYITAS}`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n${PLANA}`);
@@ -109,6 +124,7 @@ function matGolf(color: THREE.Color): THREE.MeshPhysicalMaterial {
     emissiveIntensity: PELOTA.luz
   });
   material.onBeforeCompile = shader => {
+    conservarElColor(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `${VOLUMEN}\n#include <opaque_fragment>`

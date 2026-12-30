@@ -13,10 +13,24 @@ import './niebla';
    ih (vIh): a qué hoyo pertenece el piso; más de 900 = helado para siempre.
    kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
 
+/** El canto de un bloque: claro del lado de la luz y oscuro del otro, como una pieza encastrada. De lejos se borra.
+    enBloque: el lugar adentro del bloque, de 0 a 1. ancho: el del canto */
+const CANTO = `
+  float canto( float enBloque, float ancho ){
+    float borron = fwidth( enBloque ), nitido = 1. - smoothstep( .1, .45, borron );
+    return ( smoothstep( ancho + borron, 0., enBloque ) - smoothstep( 1. - ancho - borron, 1., enBloque ) ) * nitido * step( borron, .5 );
+  }`;
+
 /** Paredes: bloques de distinto tono, y el moco que chorrea desde arriba */
 const COLOR_PARED = `
   vec3 q = vPos * 1.02 + .013; float a1 = h1( floor( q ) ), a2 = h1( floor( q * .5 ) + 31. );
-  if ( ! DIBUJO ) diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .1 + step( .84, a2 ) * .1 - step( a2, .1 ) * .08 ) * mix( .42, 1., uPleno );
+  if ( ! DIBUJO ) diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .1 + step( .84, a2 ) * .1 - step( a2, .1 ) * .08 ) * .55;
+  if ( ! DIBUJO && uGrano > .5 ) {
+    // los cantos no van sobre el eje que mira de frente: ahí todo el plano cae en el mismo borde
+    vec3 b = fract( q ), frente = abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ) ), lleva = 1. - step( .5, frente );
+    float c = canto( b.x, .035 ) * lleva.x - canto( b.y, .035 ) * lleva.y + canto( b.z, .035 ) * lleva.z;
+    diffuseColor.rgb *= 1. + clamp( c, -1., 1. ) * .1;
+  }
   if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
     float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
     float baja = ( .1 + .42 * n * n + .12 * g + .05 * sin( uT * 1.1 + u * 1.9 ) ) * uMoco * 1.25;
@@ -41,7 +55,12 @@ const COLOR_PISO = `
   vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
   float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
   if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas
-  else diffuseColor.rgb *= 1. + ( ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05 ) * mix( .3, 1., uPleno ) + ( a2 - .5 ) * .05;
+  else diffuseColor.rgb *= 1. + ( ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05 ) * .3 + ( a2 - .5 ) * .06;
+  if ( ! DIBUJO && uGrano > .5 ) {
+    vec2 baldosa = fract( q * .25 );
+    float grano = h2( floor( vPos.xz * 26. ) ) - .5, deCerca = 1. - smoothstep( .12, .5, w * 6.5 );
+    diffuseColor.rgb *= 1. + ( canto( baldosa.x, .03 ) + canto( baldosa.y, .03 ) ) * .05 + grano * .035 * deCerca;
+  }
   float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) {
     vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
     float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, yelo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
@@ -73,7 +92,7 @@ function pintarComun(shader: Shader, color: string, aspereza: string, luz: strin
   pixeles = despuesDe(
     pixeles,
     'common',
-    `uniform float uT, uHoyo, uMoco, uHielo, uPleno; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO}`
+    `uniform float uT, uHoyo, uMoco, uHielo, uGrano; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO} ${CANTO}`
   );
   pixeles = despuesDe(pixeles, 'color_fragment', color);
   pixeles = despuesDe(

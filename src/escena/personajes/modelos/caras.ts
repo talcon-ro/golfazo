@@ -20,7 +20,7 @@ const bocaza = (w: number, h: number): Pieza[] => {
     },
     {
       forma: new THREE.ExtrudeGeometry(l, { depth: 0.02, bevelEnabled: false, curveSegments: 8 }),
-      color: '#ff6f86',
+      color: '#e8838f',
       lugar: [0, 0, -0.002]
     },
     { forma: redondeada(w * 1.25, h * 0.2, 0.02, 0.008, 1), color: BLANCO, lugar: [0, -h * 0.06, 0.008] }
@@ -44,8 +44,6 @@ export const CARAS = {
 
   ceja: () =>
     fundir([{ forma: capsula(0.016, 0.085, 6), color: '#2b1f30', giro: [0, 0, Math.PI / 2] }], true),
-
-  cachete: () => fundir([{ forma: esfera(0.044, 10, 6), color: '#ff8fa0', escala: [1.15, 0.8, 0.35] }], true),
 
   bSon: () =>
     fundir(
@@ -76,7 +74,7 @@ export const CARAS = {
     fundir(
       [
         { forma: esfera(0.05, 12, 8), color: '#5a1230', escala: [0.85, 1.1, 0.3] },
-        { forma: esfera(0.03, 8, 6), color: '#ff6f86', lugar: [0, -0.022, 0.008], escala: [1, 0.7, 0.3] }
+        { forma: esfera(0.03, 8, 6), color: '#e8838f', lugar: [0, -0.022, 0.008], escala: [1, 0.7, 0.3] }
       ],
       true
     )

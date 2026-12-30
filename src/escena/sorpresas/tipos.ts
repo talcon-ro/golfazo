@@ -34,4 +34,4 @@ export interface Sorpresa {
   fin?: () => void;
 }
 
-export const CONFETI = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff'];
+export const CONFETI = ['#d76e75', '#e9cb66', '#72ca85', '#5890da', '#9e73ca', '#ffffff'];

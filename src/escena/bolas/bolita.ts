@@ -34,12 +34,12 @@ const nuevaMiel = () =>
   new THREE.Mesh(
     ESFERA,
     new THREE.MeshPhysicalMaterial({
-      color: '#ffb21a',
+      color: '#e6ae56',
       transparent: true,
       opacity: 0.62,
       roughness: 0.06,
       clearcoat: 1,
-      emissive: '#ff8a00',
+      emissive: '#e89858',
       emissiveIntensity: 0.25,
       depthWrite: false
     })
@@ -48,7 +48,7 @@ const nuevaMiel = () =>
 const nuevoIman = () =>
   new THREE.Mesh(
     new THREE.TorusGeometry(1.5, 0.1, 8, 40),
-    new THREE.MeshBasicMaterial({ color: brillo('#35ff8a', 2) })
+    new THREE.MeshBasicMaterial({ color: brillo('#89e6a3', 2) })
   );
 
 const nuevaAura = () =>

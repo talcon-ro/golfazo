@@ -70,12 +70,6 @@ function ponerBrazosYPiernas({ tropa, bicho, lugar, cuerpo }: Retrato, especie: 
 /** Los objetos usan el color de los detalles, salvo que sea tan claro que no se vea */
 const colorDeObjeto = (b: Bicho) => (b.colorDetalle === CREMA ? b.colorZapas : b.colorDetalle);
 
-function ponerCachetes({ tropa, lugar }: Retrato, x: number, y: number, z: number, giro: number) {
-  for (const lado of LADOS) {
-    tropa.poner('cachete', lugar, { x: lado * x, y, z, ry: lado * giro });
-  }
-}
-
 function ponerMaceta(r: Retrato): FormaDeCara {
   const { tropa, lugar, bicho, cuerpo } = r;
   tropa.poner('maceta', lugar, { y: 0.22 }, bicho.color);
@@ -87,7 +81,6 @@ function ponerMaceta(r: Retrato): FormaDeCara {
     tropa.poner(bicho.gala, lugar, { y: 0.79, ...caida, tamano: 1.15 });
   }
 
-  ponerCachetes(r, 0.222, 0.475, 0.212, 0.8);
   return {
     ojos: bicho.ojos,
     separacion: 0.125,
@@ -128,7 +121,6 @@ function ponerHoyuelo(r: Retrato): FormaDeCara {
   tropa.poner('golf', lugar, {}, bicho.color);
   tropa.poner('visera', lugar, {}, bicho.colorDetalle);
   gesto.cejas = SIN_CEJAS;
-  ponerCachetes(r, 0.228, 0.5, 0.278, 0.7);
   return {
     ojos: bicho.ojos,
     separacion: 0.13,

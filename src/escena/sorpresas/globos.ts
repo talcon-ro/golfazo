@@ -43,11 +43,11 @@ export function globos(s: Sorpresas): Sorpresa {
     };
   });
   const color = new THREE.Color();
-  lista.forEach((g, i) => malla.setColorAt(i, color.set(g.dorado ? '#ffb600' : uno(DE_FIESTA))));
+  lista.forEach((g, i) => malla.setColorAt(i, color.set(g.dorado ? '#e6b256' : uno(DE_FIESTA))));
   const explotar = (g: (typeof lista)[number]) => {
     s.chispas.emitir(g.dorado ? 60 : 18, {
       p: g.p,
-      colores: g.dorado ? ['#ffd21f', '#fff2b0'] : CONFETI,
+      colores: g.dorado ? ['#e9cb66', '#fff2b0'] : CONFETI,
       velocidad: 5 * tamano,
       sube: 4 * tamano,
       vida: 0.8,

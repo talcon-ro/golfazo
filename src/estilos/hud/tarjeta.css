@@ -85,7 +85,7 @@
   color: #fff;
   text-align: left;
   font:
-    400 1.08rem/1 Bungee,
+    var(--grosor) 1.08rem/1 var(--titulos),
     Rubik,
     sans-serif;
   min-height: 38px;
@@ -160,7 +160,7 @@
 }
 .mini strong {
   font:
-    400 0.95rem Bungee,
+    var(--grosor) 0.95rem var(--titulos),
     Rubik;
 }
 .mini .r > span {
@@ -241,7 +241,7 @@
   margin-right: auto;
 }
 .llave[aria-checked='true'] {
-  background: #1f9a4a;
+  background: #3f8a5a;
 }
 .llave[aria-checked='true']::after {
   transform: translateX(44px) rotate(300deg);

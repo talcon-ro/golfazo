@@ -106,7 +106,7 @@ export class Toques {
 
     esc.chispas.emitir(16, {
       p: { x: p.x, y: alto + 0.1, z: p.z },
-      colores: ['#ffffff', '#ffd21f', '#3fe0f5'],
+      colores: ['#ffffff', '#e9cb66', '#49d4e7'],
       velocidad: 2.2,
       sube: 4,
       vida: 0.7,

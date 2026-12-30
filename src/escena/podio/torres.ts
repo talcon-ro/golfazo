@@ -8,7 +8,7 @@ import { relieve } from './relieve';
 import type { Salvas, SonidoDePodio, Turno } from './tipos';
 
 /** Oro, plata y bronce */
-const METAL = ['#ffbe1a', '#bcc6de', '#e0894a'];
+const METAL = ['#e8b95b', '#bcc6de', '#db8c55'];
 const ANCHO = 2.85;
 const LARGO = 2.6;
 
@@ -41,7 +41,7 @@ const esquinas = (alto: number): Pieza[] =>
   LADOS.flatMap(a =>
     LADOS.map((b): Pieza => ({
       forma: bloque(0.36, 0.36, 0.36, 0.06),
-      color: '#ffe27a',
+      color: '#f3d879',
       lugar: [a * (ANCHO / 2 - 0.02), alto + 0.07, b * (LARGO / 2 - 0.02)]
     }))
   );

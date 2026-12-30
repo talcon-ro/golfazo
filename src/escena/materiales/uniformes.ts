@@ -9,8 +9,10 @@ export const UNIFORMES = {
   /** cuánto moco (paredes pegajosas) y cuánto hielo hay, de 0 a 1 */
   uMoco: { value: 0 },
   uHielo: { value: 0 },
-  /** 1 en el menú: texturas marcadas. 0 jugando */
-  uPleno: { value: 0 }
+  /** 1: los cantos y el grano de bloques y baldosas. 0: lisos, para los gráficos más bajos */
+  uGrano: { value: 1 },
+  /** cuánto más color llevan las pelotas, para compensar lo que les saca el estilo sobrio */
+  uViveza: { value: 1 }
 };
 
 /** Colores del cielo del momento, arriba y abajo: los comparte el mar de la bahía. e: noche, y ahí auroras */

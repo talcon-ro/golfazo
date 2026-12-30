@@ -3,36 +3,19 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { Tema } from '../../configuracion/colores/tema';
-import type { Camara } from '../camara/camara';
-import { SOMBRA_DEL_SOL } from '../../configuracion/graficos';
-import '../materiales/brillo';
 import { UNIFORMES } from '../materiales/uniformes';
+import { RETOQUES, SOMBRA_DEL_SOL } from '../../configuracion/graficos';
+import { NIVELES, type Detalle } from '../../configuracion/niveles';
+import type { Camara } from '../camara/camara';
+import '../materiales/brillo';
 import { Acabado } from './acabado';
-import { Maximo } from './maximo';
+import { Profundidad } from './profundidad';
 import { Tinta } from './tinta';
-
-export type Calidad = 'auto' | 'maxima' | 'alta' | 'baja';
 
 export const EXPOSICION = 1.12;
 
-/** Lo que se puede aflojar para que el equipo rinda. sombra: tamaño de su textura; 0 = sin sombra */
-interface Ajuste {
-  escala?: number;
-  sombra?: number;
-  resplandor?: boolean;
-}
-/** En automático, baja de a un escalón lo que más cuesta */
-const ESCALONES: Ajuste[] = [
-  { escala: 0.85, sombra: 2048 },
-  { escala: 0.7 },
-  { resplandor: false },
-  { sombra: 1024, escala: 0.58 },
-  { sombra: 0, escala: 0.5 }
-];
-/** En máximos solo afloja la resolución, y nada más si se traba mucho */
-const ESCALONES_MAXIMA: Ajuste[] = [{ escala: 0.8 }, { escala: 0.66 }];
-/** cuadros que se promedian antes de decidir */
-const CUADROS = 50;
+/** Más píxeles que estos por cada punto de la pantalla no se notan, y cuestan mucho */
+const PIXELES_MAXIMOS = 2.5;
 
 /** Con todo en píxeles gigantes, cuántos entran en el lado corto de la pantalla */
 const PIXELES_RETRO = 150;
@@ -42,25 +25,23 @@ export class Imagen {
   readonly renderer: THREE.WebGLRenderer;
   readonly composer: EffectComposer;
   private tinta: Tinta;
-  private maximo: Maximo;
+  private profundidad: Profundidad;
   private resplandor: UnrealBloomPass;
+  /** la saturación de la cancha que se ve */
+  private saturacion = 1;
+  /** cuánto color deja el estilo elegido, de 0 a 1 */
+  private color = 1;
   private acabado = new Acabado();
 
-  private calidad: Calidad = 'auto';
-  /** en el menú no van los efectos de los gráficos máximos */
+  private detalle: Detalle = NIVELES.medioAlto;
+  /** cuántos píxeles se dibujan, como mucho, y cuánto se achica además. Los pone el modo automático */
+  private tope = { pixeles: Infinity, aire: 1 };
   private jugando = false;
   private conTinta = false;
   private fresco = false;
   private sinCancha = false;
   private retro = false;
   private conSol = false;
-
-  /** fracción de la resolución, y cuántos escalones ya se bajaron */
-  private escala = 1;
-  private tamanoSombra = 0;
-  private bajados = 0;
-  private milisegundos = 0;
-  private cuadros = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -81,14 +62,18 @@ export class Imagen {
     this.renderer = renderer;
     this.composer = new EffectComposer(
       renderer,
-      new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })
+      new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.detalle.bordes })
     );
     this.tinta = new Tinta(cam.lente, escena);
-    this.maximo = new Maximo(cam.lente);
-    this.resplandor = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.42, 1.4);
+    this.profundidad = new Profundidad(cam.lente);
+    this.resplandor = new UnrealBloomPass(new THREE.Vector2(4, 4), RETOQUES.resplandor, 0.42, 1.4);
+    // igual sale borroso: a media resolución se ve lo mismo y cuesta la cuarta parte
+    const { resplandor } = this;
+    const medir = resplandor.setSize.bind(resplandor);
+    resplandor.setSize = (ancho, alto) => medir(ancho / 2, alto / 2);
     this.composer.addPass(new RenderPass(escena, cam.lente));
     this.composer.addPass(this.tinta);
-    this.composer.addPass(this.maximo);
+    this.composer.addPass(this.profundidad);
     this.composer.addPass(this.resplandor);
     this.composer.addPass(this.acabado);
   }
@@ -114,23 +99,23 @@ export class Imagen {
     return listo;
   }
 
-  /** Dibuja algo encima de la escena, con su propia cámara */
+  /** Dibuja algo encima de la escena, con su propia cámara. Va después de los efectos que usan la profundidad */
   sumarEncima(escena: THREE.Scene, camara: THREE.Camera): RenderPass {
     const paso = new RenderPass(escena, camara);
     paso.clear = false;
     paso.clearDepth = true;
     paso.enabled = false;
-    this.composer.insertPass(paso, 2);
+    this.composer.insertPass(paso, this.composer.passes.indexOf(this.profundidad) + 1);
     return paso;
   }
 
-  /** En los gráficos máximos, el fondo se va de foco desde atrás de lo que se mira */
+  /** Desde atrás de lo que se mira, el fondo se va de foco. Sin nada que mirar, está todo en foco */
   enfocar(foco: { x: number; y: number; z: number } | null) {
-    if (!foco) {
-      this.maximo.enfocar(900, 2000);
-    } else if (this.maximo.enabled) {
+    if (!foco || !this.jugando) {
+      this.profundidad.enfocar(900, 2000);
+    } else {
       const lejos = this.cam.lente.position.distanceTo(foco as THREE.Vector3);
-      this.maximo.enfocar(lejos + 46, lejos + 150);
+      this.profundidad.enfocar(lejos + 46, lejos + 150);
     }
   }
 
@@ -149,9 +134,15 @@ export class Imagen {
     const { tonos, saturacion, exposicion } = this.revelado(tema);
     this.renderer.toneMapping = tonos;
     this.renderer.toneMappingExposure = exposicion;
-    this.acabado.saturar(tema.pleno ? 1.17 : saturacion);
-    this.resplandor.strength = tema.pleno ? 0.2 : 0.1;
-    UNIFORMES.uPleno.value = +!!tema.pleno;
+    this.saturacion = saturacion;
+    this.acabado.saturar(saturacion * this.color);
+  }
+
+  ponerColor(cuanto: number) {
+    this.color = cuanto;
+    this.acabado.saturar(this.saturacion * cuanto);
+    // las pelotas llevan de más lo que el acabado les va a sacar, y un poco extra para despegarse del piso gris
+    UNIFORMES.uViveza.value = cuanto ** -1.2;
   }
 
   private revelado(tema: Tema) {
@@ -169,14 +160,16 @@ export class Imagen {
     return { tonos: THREE.ACESFilmicToneMapping, saturacion: 1.07, exposicion: EXPOSICION };
   }
 
-  /** Prende lo que le toca a esta cancha con esta calidad. El dibujito ya tiene su propio acabado */
+  /** Prende lo que le toca a esta cancha con este detalle. El dibujito ya tiene su propio acabado */
   private prender() {
-    this.acabado.retocar(!this.sinCancha && !this.conTinta, this.fresco);
-    this.tinta.enabled = this.conTinta;
-    this.maximo.enabled = this.calidad === 'maxima' && this.jugando && !this.sinCancha && !this.conTinta;
+    const { detalle, conTinta, profundidad, composer } = this;
+    const conAcabado = !this.sinCancha && !conTinta;
+    this.acabado.retocar(conAcabado, this.fresco);
+    this.tinta.enabled = conTinta;
+    profundidad.prender(conAcabado ? detalle : null);
     Tinta.guardarProfundidad(
-      [this.composer.renderTarget1, this.composer.renderTarget2],
-      this.tinta.enabled || this.maximo.enabled
+      [composer.renderTarget1, composer.renderTarget2],
+      this.tinta.enabled || profundidad.enabled
     );
     this.tamano();
   }
@@ -197,9 +190,10 @@ export class Imagen {
       return PIXELES_RETRO / Math.min(innerWidth, innerHeight);
     }
 
-    const maxima = this.calidad === 'maxima' && this.jugando;
-    const pantalla = maxima ? Math.max(1.5, Math.min(devicePixelRatio, 2.5)) : Math.min(devicePixelRatio, 2);
-    return pantalla * this.escala;
+    const { tope, detalle } = this;
+    const pedidos = Math.min(devicePixelRatio, 2) * detalle.resolucion;
+    const queEntran = Math.sqrt(tope.pixeles / (innerWidth * innerHeight));
+    return Math.min(pedidos, queEntran, PIXELES_MAXIMOS) * tope.aire;
   }
 
   /** Todo dibujado con píxeles gigantes */
@@ -213,17 +207,24 @@ export class Imagen {
     return this.retro;
   }
 
-  ponerCalidad(calidad: Calidad) {
-    this.calidad = calidad;
-    this.bajados = this.milisegundos = this.cuadros = 0;
-    if (calidad === 'baja') {
-      this.ajustar({ escala: 0.7, resplandor: false, sombra: 1024 });
-    } else {
-      const entraMas = calidad === 'maxima' && this.renderer.capabilities.maxTextureSize >= 8192;
-      this.ajustar({ escala: 1, resplandor: true, sombra: entraMas ? 8192 : 4096 });
-    }
-
+  /** pixeles: cuántos se dibujan como mucho. aire: con menos de 1 se achica todavía más */
+  ponerDetalle(detalle: Detalle, { pixeles = Infinity, aire = 1 } = {}) {
+    this.detalle = detalle;
+    this.tope = { pixeles, aire };
+    this.resplandor.enabled = detalle.resplandor;
+    this.suavizarBordes(detalle.bordes);
+    this.ponerSombra();
     this.prender();
+  }
+
+  private suavizarBordes(muestras: number) {
+    const { renderTarget1, renderTarget2 } = this.composer;
+    for (const cuadro of [renderTarget1, renderTarget2]) {
+      if (cuadro.samples !== muestras) {
+        cuadro.samples = muestras;
+        cuadro.dispose(); // se vuelve a armar solo la próxima vez que se usa
+      }
+    }
   }
 
   /** Cambia entre el menú y la partida */
@@ -234,51 +235,21 @@ export class Imagen {
     }
   }
 
-  private ajustar({ escala = this.escala, sombra, resplandor = this.resplandor.enabled }: Ajuste) {
-    this.escala = escala;
-    this.resplandor.enabled = resplandor;
-    if (sombra !== undefined) {
-      this.ponerSombra(sombra);
-    }
-  }
-
   /** Con el sol apagado sigue habiendo luz, pero nada hace sombra */
   ponerSol(si: boolean) {
     this.conSol = si;
-    this.ponerSombra(this.tamanoSombra);
+    this.ponerSombra();
   }
 
-  private ponerSombra(tamano: number) {
-    this.tamanoSombra = tamano;
+  private ponerSombra() {
     const { shadow } = this.sol;
-    this.sol.castShadow = this.conSol && tamano > 0;
+    const tamano = Math.min(this.detalle.sombra, this.renderer.capabilities.maxTextureSize);
+    this.sol.castShadow = this.conSol;
     shadow.intensity = SOMBRA_DEL_SOL;
-    if (tamano && shadow.mapSize.x !== tamano) {
+    if (shadow.mapSize.x !== tamano) {
       shadow.mapSize.set(tamano, tamano);
       shadow.map?.dispose();
       shadow.map = null;
-    }
-  }
-
-  /** Recibe lo que tardó cada cuadro. Si el equipo no rinde, afloja */
-  medir(ms: number) {
-    const maxima = this.calidad === 'maxima';
-    const seMide = this.calidad === 'auto' || (maxima && this.maximo.enabled);
-    if (!seMide || document.hidden || ms > 400) {
-      return;
-    }
-
-    this.milisegundos += ms;
-    if (++this.cuadros < CUADROS) {
-      return;
-    }
-
-    const promedio = this.milisegundos / this.cuadros;
-    this.milisegundos = this.cuadros = 0;
-    const escalones = maxima ? ESCALONES_MAXIMA : ESCALONES;
-    if (promedio >= (maxima ? 30 : 21) && this.bajados < escalones.length) {
-      this.ajustar(escalones[this.bajados++]);
-      this.tamano();
     }
   }
 

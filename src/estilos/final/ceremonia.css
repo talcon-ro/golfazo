@@ -51,7 +51,7 @@
 }
 .placa strong {
   font:
-    400 clamp(1.25rem, 3.4vw, 1.9rem)/1.08 Bungee,
+    var(--grosor) clamp(1.25rem, 3.4vw, 1.9rem)/1.08 var(--titulos),
     Rubik,
     sans-serif;
   text-shadow: var(--relieve2);
@@ -72,7 +72,7 @@
 }
 .placa .gs b {
   font:
-    400 1.45rem/1 Bungee,
+    var(--grosor) 1.45rem/1 var(--titulos),
     Rubik,
     sans-serif;
 }

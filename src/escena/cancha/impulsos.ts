@@ -47,13 +47,13 @@ function geometria(impulsos: Repetido<Impulso>[]) {
   return g;
 }
 
-function colorDeFlecha({ mec, aero, pleno }: Tema) {
-  const claro = aero ? '#fff6d8' : '#ffe04a';
-  return brillo(mec[1] === '#ffffff' ? claro : mec[1], pleno ? 1.9 : 1.15);
+function colorDeFlecha({ mec, aero }: Tema) {
+  const claro = aero ? '#fff6d8' : '#edd773';
+  return brillo(mec[1] === '#ffffff' ? claro : mec[1], 1.15);
 }
 
 function material(tema: Tema) {
-  const { aero, pleno } = tema;
+  const { aero } = tema;
   return new THREE.ShaderMaterial({
     uniforms: {
       uT: UNIFORMES.uT,
@@ -65,7 +65,7 @@ function material(tema: Tema) {
     polygonOffsetUnits: -4,
     vertexShader:
       'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float uT; uniform vec3 a, b; varying vec2 vUv; void main(){ vec2 p = vUv - .5; float bor = max(abs(p.x), abs(p.y)); float s = fract((p.x + abs(p.y) * .55) * 2.6 - uT * ${pleno ? '2.2' : '1.1'}); float q = smoothstep(.36, .4, s) * (1. - smoothstep(.74, .78, s)) * step(abs(p.y), .38) * step(abs(p.x), .43); vec3 c = mix(a * ${aero ? 'mix(1.15, .8, smoothstep(-.5, .5, p.y))' : '.55'}, b, q); ${aero ? 'c = mix(c, vec3(1.), .3 * smoothstep(-.02, .02, p.y - .06 - p.x * p.x * .5) * step(q, .5));' : ''} c = mix(c, vec3(${pleno ? '1.' : '.9'}), smoothstep(.465, .47, bor)); gl_FragColor = vec4(c, 1.); }`
+    fragmentShader: `uniform float uT; uniform vec3 a, b; varying vec2 vUv; void main(){ vec2 p = vUv - .5; float bor = max(abs(p.x), abs(p.y)); float s = fract((p.x + abs(p.y) * .55) * 2.6 - uT * 1.1); float q = smoothstep(.36, .4, s) * (1. - smoothstep(.74, .78, s)) * step(abs(p.y), .38) * step(abs(p.x), .43); vec3 c = mix(a * ${aero ? 'mix(1.15, .8, smoothstep(-.5, .5, p.y))' : '.55'}, b, q); ${aero ? 'c = mix(c, vec3(1.), .3 * smoothstep(-.02, .02, p.y - .06 - p.x * p.x * .5) * step(q, .5));' : ''} c = mix(c, vec3(.9), smoothstep(.465, .47, bor)); gl_FragColor = vec4(c, 1.); }`
   });
 }
 

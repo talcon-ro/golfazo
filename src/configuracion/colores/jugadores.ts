@@ -14,14 +14,14 @@ export const COLORES: [string, string][] = [
 ];
 /** Los mismos, un poco más claros, para la estela y las partículas de cada jugador */
 export const VIVO = ['#e87a72', '#76a3ee', '#eed27a', '#7bcb90', '#b295e4', '#eeac76', '#eeabd0', '#eef3fa'];
-/** Colores fuertes, solo para lo que pasa lejos de la cancha: globos y avionetas */
+/** Para lo que pasa lejos de la cancha: globos y avionetas */
 export const DE_FIESTA = [
-  '#ff2e2a',
-  '#2468ff',
-  '#ffcc0a',
-  '#14c23f',
-  '#a02fff',
-  '#ff7a0a',
-  '#ff62c4',
+  '#c4544e',
+  '#4f74b8',
+  '#d6b14c',
+  '#569a68',
+  '#8062b0',
+  '#c98548',
+  '#b97796',
   '#e6e8ef'
 ];

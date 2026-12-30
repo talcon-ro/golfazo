@@ -1,7 +1,5 @@
-import type { Calidad } from '../../escena/imagen/imagen';
-import { aviso } from '../../interfaz/avisos';
 import { comoSeJuega, manualPoderes } from '../../interfaz/ayuda';
-import { $, el, marcar, todos } from '../../interfaz/dom';
+import { $, el, todos } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { cerrarModal, modal } from '../../interfaz/ventanas';
 import type { Sonido } from '../../sonido/efectos';
@@ -10,6 +8,7 @@ import { sonar } from '../../sonido/sonar';
 import { juego } from '../estado';
 import { ir } from '../ir';
 import { guardarPreferencias, preferencias } from '../preferencias';
+import { video } from './video';
 
 const PESTANAS = {
   audio: { titulo: 'Audio', armar: audio },
@@ -94,74 +93,6 @@ function volumen({ cual, titulo, muestra }: (typeof VOLUMENES)[number]) {
     }
   };
 
-  return n;
-}
-
-/* ---- video ---- */
-
-const CALIDADES: Record<Calidad, string> = {
-  auto: 'Automático',
-  maxima: 'Máximos',
-  alta: 'Altos',
-  baja: 'Bajos'
-};
-const SOL = { no: 'Apagado', si: 'Prendido' };
-function video() {
-  const n = el('<div class="ops"></div>');
-  n.append(
-    eleccion('Gráficos', CALIDADES, preferencias.calidad, calidad => {
-      preferencias.calidad = calidad;
-      juego.escena.imagen.ponerCalidad(calidad);
-    }),
-    el(
-      '<p class="nota">En automático, si el juego se traba baja de a poco la resolución y el resplandor. <b>Máximos</b> suma pisos que reflejan, sombras donde las cosas se tocan y más nitidez: se nota al jugar y pide una buena placa de video.</p>'
-    ),
-    eleccion('Sol', SOL, preferencias.sol ? 'si' : 'no', prendido => {
-      preferencias.sol = prendido === 'si';
-      juego.escena.imagen.ponerSol(preferencias.sol);
-    }),
-    el('<p class="nota">Prendido, las cosas hacen una sombra suave. Apagado, el juego corre más liviano.</p>')
-  );
-
-  // en los iPhone no existe
-  if ('requestFullscreen' in document.documentElement) {
-    n.append(botonPantallaCompleta());
-  }
-
-  return n;
-}
-/** Un renglón con varios botones, de los que se elige uno. Lo elegido se guarda */
-function eleccion<Id extends string>(
-  titulo: string,
-  opciones: Record<Id, string>,
-  elegida: Id,
-  alElegir: (id: Id) => void
-) {
-  const n = el(`<div class="op"><span>${titulo}</span><div class="seg"></div></div>`);
-  const botones = Object.keys(opciones).map(id => {
-    const boton = el<HTMLButtonElement>(`<button>${opciones[id as Id]}</button>`);
-    marcar(boton, id === elegida);
-    boton.onclick = () => {
-      alElegir(id as Id);
-      guardarPreferencias();
-      botones.forEach(b => marcar(b, b === boton));
-    };
-    return boton;
-  });
-  n.querySelector('.seg')!.append(...botones);
-  return n;
-}
-function botonPantallaCompleta() {
-  const n = el('<div><button class="b s">Pantalla completa</button></div>');
-  n.querySelector('button')!.addEventListener('click', () => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void document.documentElement
-        .requestFullscreen()
-        .catch(() => aviso('Este navegador no permite pantalla completa.'));
-    }
-  });
   return n;
 }
 

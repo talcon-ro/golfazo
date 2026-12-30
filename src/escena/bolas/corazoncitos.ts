@@ -38,7 +38,7 @@ export class Corazoncitos {
           this.uno.scale.setScalar(i % 2 ? 0.3 : 0.42);
           this.uno.updateMatrix();
           this.malla.setMatrixAt(n, this.uno.matrix);
-          this.malla.setColorAt(n++, this.color.set(i % 2 ? '#ff7fb4' : '#ff2f5e'));
+          this.malla.setColorAt(n++, this.color.set(i % 2 ? '#e384aa' : '#d46b75'));
         }
       }
     }

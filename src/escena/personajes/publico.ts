@@ -1,4 +1,5 @@
 /* Toda la gente del fondo de una cancha: los de los pilares y las islas (pilas.ts), topos, ranas, loritos, ovejas nube y el globo. Acá se reparte quién va en cada lugar y se avisa a cada grupo lo que pasa en la partida */
+import * as THREE from 'three';
 import { azar } from '../../comun/azar';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
@@ -14,6 +15,14 @@ import { Tropa } from './tropa';
 
 /** Desde qué distancia se usan los modelos livianos */
 const LEJOS = 26;
+/** Una esfera de este radio alcanza para tapar a cualquiera, con los que lleve encima */
+const CONTORNO = 6;
+
+/** Desde dónde se mira y qué entra en la pantalla, medido desde la cancha */
+export interface Vista {
+  ojo: V3;
+  cuadro: THREE.Frustum;
+}
 const ORIGEN: V3 = { x: 0, y: 0, z: 0 };
 
 export class Publico {
@@ -21,6 +30,9 @@ export class Publico {
   readonly raiz = this.tropa.raiz;
   /** cuánto baja lo que vuela, para no tapar la cancha en la vista aérea */
   baja = 0;
+  /** con gráficos bajos se ve uno de cada dos */
+  pocos = false;
+  private contorno = new THREE.Sphere(new THREE.Vector3(), CONTORNO);
   private pilas: Pila[] = [];
   private topos: Topo[] = [];
   private charca: Charca;
@@ -138,44 +150,48 @@ export class Publico {
 
   /** Dónde está cada pila, para poder tocarla */
   get lugares(): V3[] {
-    return this.pilas
-      .filter(pila => pila !== this.globo?.pasajero)
+    return (this.raiz.visible ? this.pilas : [])
+      .filter((pila, i) => pila !== this.globo?.pasajero && !this.falta(i))
       .map(({ x, y, z, tamano, bichos }) => ({ x, y: y + (bichos.length > 1 ? 1.4 : 0.6) * tamano, z }));
   }
 
-  /** foco: lo que miran. ojo: dónde está la cámara, para elegir el nivel de detalle */
-  actualizar(dt: number, reloj: number, foco: V3, ojo?: V3) {
+  /** Con gráficos bajos, los impares no están */
+  private falta = (i: number) => this.pocos && i % 2 === 1;
+
+  /** foco: lo que miran. vista: para dibujar solo a los que se ven, y más simples a los que están lejos */
+  actualizar(dt: number, reloj: number, foco: V3, vista?: Vista) {
     const { tropa, charca, cielo } = this;
     const cuadro: Cuadro = { dt, reloj, foco };
-    const elegirDetalle = (p: V3) => {
-      tropa.liviano = !!ojo && (p.x - ojo.x) ** 2 + (p.y - ojo.y) ** 2 + (p.z - ojo.z) ** 2 > LEJOS * LEJOS;
+    const elegirDetalle = (p: V3, falta = false) => {
+      if (vista) {
+        const { ojo, cuadro: loQueSeVe } = vista;
+        this.contorno.center.set(p.x, p.y + CONTORNO / 2, p.z);
+        tropa.liviano = (p.x - ojo.x) ** 2 + (p.y - ojo.y) ** 2 + (p.z - ojo.z) ** 2 > LEJOS * LEJOS;
+        tropa.escondido = falta || !loQueSeVe.intersectsSphere(this.contorno);
+      }
     };
 
     this.globo?.navegar(dt, reloj, this.baja);
-    for (const pila of this.pilas) {
-      elegirDetalle(pila);
+    this.pilas.forEach((pila, i) => {
+      elegirDetalle(pila, pila !== this.globo?.pasajero && this.falta(i));
       actualizarPila(pila, tropa, this.tema, cuadro);
-    }
-
-    for (const topo of this.topos) {
-      elegirDetalle(topo.lugar);
+    });
+    this.topos.forEach((topo, i) => {
+      elegirDetalle(topo.lugar, this.falta(i));
       actualizarTopo(topo, tropa, cuadro);
-    }
-
-    for (const rana of charca.ranas) {
-      elegirDetalle(rana.hasta);
+    });
+    charca.ranas.forEach((rana, i) => {
+      elegirDetalle(rana.hasta, this.falta(i));
       actualizarRana(rana, charca, tropa, cuadro);
-    }
-
-    for (const bandada of cielo.bandadas) {
-      elegirDetalle(bandada.loritos[0].lugar);
+    });
+    cielo.bandadas.forEach((bandada, i) => {
+      elegirDetalle(bandada.loritos[0].lugar, this.falta(i));
       actualizarBandada(bandada, cielo, tropa, cuadro);
-    }
-
-    for (const oveja of this.ovejas) {
-      elegirDetalle(oveja.lugar);
+    });
+    this.ovejas.forEach((oveja, i) => {
+      elegirDetalle(oveja.lugar, this.falta(i));
       actualizarOveja(oveja, this.anillo!, this.baja, tropa, cuadro);
-    }
+    });
 
     tropa.cerrar();
   }

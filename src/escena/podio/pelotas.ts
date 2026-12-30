@@ -19,6 +19,8 @@ export interface Pelota {
   puesto: number;
   conTorre: boolean;
   grupo: THREE.Group;
+  /** la cara, el sombrero y las manos: en los estilos sobrios no están */
+  caritas: THREE.Object3D[];
   /** los ojos con sus pupilas: al pestañear se achatan juntos */
   ojos: THREE.Group;
   pupilas: THREE.Mesh;
@@ -68,16 +70,15 @@ export class Fabrica {
     const ojos = new THREE.Group();
     ojos.add(new THREE.Mesh(this.blancos, this.mate), pupilas);
     const cerrados = new THREE.Mesh(this.cerrados, this.mate);
-    grupo.add(
-      conSombra(this.esfera, matDePelota(new THREE.Color(color), { piel: jugador.piel })),
-      conSombra(rostro(jugador.i, color, puesto), this.mate),
-      ojos,
-      cerrados
-    );
+    const rasgos = new THREE.Group();
+    rasgos.add(conSombra(rostro(jugador.i, color, puesto), this.mate), ojos, cerrados);
+    grupo.add(conSombra(this.esfera, matDePelota(new THREE.Color(color), { piel: jugador.piel })), rasgos);
+    const guantes: THREE.Object3D[] = [];
     const manos = [-1, 1].map(lado => {
       const mano = new THREE.Group();
       const guante = conSombra(this.guante, this.mate);
       guante.scale.x = -lado;
+      guantes.push(guante);
       mano.add(guante);
       grupo.add(mano);
       return mano;
@@ -93,6 +94,7 @@ export class Fabrica {
       puesto,
       conTorre,
       grupo,
+      caritas: [rasgos, ...guantes],
       ojos,
       pupilas,
       cerrados,

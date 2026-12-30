@@ -155,7 +155,7 @@ export class Cielo {
       sol: new THREE.Color(tema.sol),
       ambiente: luz.color.clone(),
       // jugando, el sol va un poco más bajo
-      fuerzaSol: tema.fuerzaSol * (tema.pleno || tema.tinta ? 1 : 0.92),
+      fuerzaSol: tema.fuerzaSol * (tema.tinta ? 1 : 0.92),
       fuerzaAmbiente: tema.ambiente,
       reflejo: tema.reflejo,
       estrellas: tema.estrellas ? 1 : 0

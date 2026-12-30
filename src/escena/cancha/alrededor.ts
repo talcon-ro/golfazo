@@ -10,7 +10,7 @@ import type { Sitio } from '../personajes/tipos';
 import { aclara, ALTO_TORRE, oscurece, type HoyoEnObra, type Obra } from './obra';
 import { dentro } from './piso';
 
-const VERDE = '#7ccb45';
+const VERDE = '#86bb67';
 const GRIS = '#d3d0e2';
 
 /** ¿Hay algún borde de la cancha a menos de esa distancia? */

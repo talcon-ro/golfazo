@@ -64,6 +64,7 @@ export class Chispas {
       cuantas
     );
     this.malla.frustumCulled = false;
+    this.malla.visible = false;
     for (let i = 0; i < cuantas; i++) {
       this.esconder(i);
       this.malla.setColorAt(i, this.color.set('#ffffff'));
@@ -96,6 +97,7 @@ export class Chispas {
     }
 
     this.malla.instanceColor!.needsUpdate = true;
+    this.malla.visible = true;
   }
 
   actualizar(dt: number) {
@@ -122,6 +124,8 @@ export class Chispas {
       this.ayuda.updateMatrix();
       this.malla.setMatrixAt(i, this.ayuda.matrix);
     });
+    // sin ninguna viva no se dibuja: escondidas también cuestan
+    this.malla.visible = hubo;
     if (hubo) {
       this.malla.instanceMatrix.needsUpdate = true;
     }

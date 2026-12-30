@@ -48,7 +48,7 @@
 }
 .final .tot {
   font:
-    400 1.2rem Bungee,
+    var(--grosor) 1.2rem var(--titulos),
     Rubik,
     sans-serif;
 }
@@ -94,7 +94,7 @@
 .premios b {
   grid-column: 1/-1;
   font:
-    400 0.78rem/1.05 Bungee,
+    var(--grosor) 0.78rem/1.05 var(--titulos),
     Rubik,
     sans-serif;
   letter-spacing: -0.01em;

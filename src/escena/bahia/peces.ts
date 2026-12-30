@@ -3,9 +3,9 @@ import { esfera } from './piezas';
 
 /** El color del cuerpo y el de las franjas */
 const COLORES = [
-  ['#ff8a1a', '#ffffff'],
-  ['#ffd91a', '#1478e0'],
-  ['#19b8ff', '#ffe23a']
+  ['#f5903f', '#ffffff'],
+  ['#f0d047', '#2f7ad2'],
+  ['#27b8fd', '#f1d951']
 ];
 
 /** Pez tropical que mira hacia +x */

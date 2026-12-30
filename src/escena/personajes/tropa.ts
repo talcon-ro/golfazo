@@ -51,6 +51,8 @@ export class Tropa {
   caras = 0;
   /** a quien se dibuja ahora le toca el modelo liviano */
   liviano = false;
+  /** a quien le toca ahora no se lo dibuja, porque no entra en la pantalla: sigue haciendo lo suyo */
+  escondido = false;
   private mallas = new Map<Parte, { completa: Malla; liviana: Malla }>();
   private cuenta: Map<Parte, number> | null = new Map();
   /** las piezas que cambian de color */
@@ -86,6 +88,10 @@ export class Tropa {
         this.tintas.add(parte);
       }
 
+      return;
+    }
+
+    if (this.escondido) {
       return;
     }
 
@@ -170,7 +176,10 @@ export class Tropa {
         malla.dibujo.count = malla.puestas;
         malla.dibujo.visible = malla.puestas > 0;
         if (malla.puestas) {
-          malla.dibujo.instanceMatrix.needsUpdate = true;
+          const { instanceMatrix } = malla.dibujo;
+          instanceMatrix.clearUpdateRanges();
+          instanceMatrix.addUpdateRange(0, malla.puestas * 16);
+          instanceMatrix.needsUpdate = true;
         }
 
         malla.puestas = 0;

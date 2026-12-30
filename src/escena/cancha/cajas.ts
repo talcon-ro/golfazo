@@ -9,15 +9,20 @@ import { matBurbuja } from '../bahia/burbuja';
 import { gCubo, gSignoGel, matCubo } from '../bahia/cajaPoder';
 import { matGel } from '../bahia/materiales';
 import { matColor } from '../comun/colores';
-import { gCaja } from './modeloCaja';
+import { gCaja, gCajaDeLejos } from './modeloCaja';
 import type { Lugar } from './repartir';
 import { deTodos, Serie } from './repetidos';
 
 /** Una chispa por familia de poderes */
 const CHISPAS = [CLASES.personal.color, CLASES.dirigido.color, CLASES.grupal.color, CLASES.entorno.color];
 
+/** Desde qué distancia de la cámara se dibujan con el modelo simple */
+const LEJOS = 15;
+
 export class Cajas {
   private cajas: Serie<V3>;
+  /** las que están lejos, con un modelo más simple. Las de la bahía no tienen */
+  private lejanas: Serie<V3> | null = null;
   private chispas: THREE.InstancedMesh;
   /** tamaño de cada una: 0 recién usada, 1 lista */
   private tamano: number[];
@@ -25,12 +30,15 @@ export class Cajas {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    this.cajas = new Serie(
-      aero ? gSignoGel('#ff8a1f') : gCaja(),
-      aero ? matGel() : matColor({ roughness: 0.3 }),
-      deTodos(lugares, m => m.bloques),
-      padre
-    );
+    const todas = deTodos(lugares, m => m.bloques);
+    if (aero) {
+      this.cajas = new Serie(gSignoGel('#ea975b'), matGel(), todas, padre);
+    } else {
+      const material = matColor({ roughness: 0.3 });
+      this.cajas = new Serie(gCaja(), material, todas, padre);
+      this.lejanas = new Serie(gCajaDeLejos(), material, todas, padre);
+    }
+
     const cuantas = this.cajas.lista.length;
     this.tamano = this.cajas.lista.map(() => 1);
     if (aero) {
@@ -52,21 +60,26 @@ export class Cajas {
     this.chispas.frustumCulled = false;
     const color = new THREE.Color();
     for (let i = 0; i < this.chispas.count; i++) {
-      this.chispas.setColorAt(i, color.set(CHISPAS[i % CHISPAS.length]).multiplyScalar(tema.pleno ? 1.5 : 1));
+      this.chispas.setColorAt(i, color.set(CHISPAS[i % CHISPAS.length]));
     }
 
     padre.add(this.chispas);
   }
 
-  /** usada: ¿esa caja ya se abrió y todavía no volvió? */
-  actualizar(dt: number, reloj: number, usada: (hoyo: number, indice: number) => boolean) {
+  /** ojo: dónde está la cámara. usada: ¿esa caja ya se abrió y todavía no volvió? */
+  actualizar(dt: number, reloj: number, ojo: V3, usada: (hoyo: number, indice: number) => boolean) {
+    let cerca = 0;
+    let lejos = 0;
     this.cajas.lista.forEach(({ hoyo, indice, dato: d, origen: o }, i) => {
       const falta = usada(hoyo, indice);
       this.tamano[i] += ((falta ? 0 : 1) - this.tamano[i]) * Math.min(1, dt * (falta ? 18 : 5));
       const tamano = this.tamano[i];
       const visible = Math.max(0.001, tamano);
       const centro = { x: d.x + o.x, y: d.y + o.y + 0.56, z: d.z + o.z };
-      this.cajas.poner(i, q => {
+      const deLejos =
+        this.lejanas && Math.hypot(centro.x - ojo.x, centro.y - ojo.y, centro.z - ojo.z) > LEJOS;
+      const serie = deLejos ? this.lejanas! : this.cajas;
+      serie.poner(deLejos ? lejos++ : cerca++, q => {
         q.position.set(centro.x, centro.y + Math.sin(reloj * 2 + i * 1.3) * 0.07, centro.z);
         q.rotation.set(Math.sin(reloj * 0.9 + i) * 0.12, reloj * 0.8 + i + (1 - tamano) * 6, 0);
         q.scale.setScalar(visible);
@@ -75,6 +88,11 @@ export class Cajas {
         this.ponerChispa(i, n, centro, reloj, visible);
       }
     });
+    this.cajas.malla.count = cerca;
+    if (this.lejanas) {
+      this.lejanas.malla.count = lejos;
+    }
+
     this.chispas.instanceMatrix.needsUpdate = true;
   }
 

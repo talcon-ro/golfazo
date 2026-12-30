@@ -13,7 +13,7 @@ import { Resorte } from './resorte';
 import { Siesta } from './siesta';
 
 const { sin, min, random } = Math;
-const CONFETI = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff'];
+const CONFETI = ['#d76e75', '#e9cb66', '#72ca85', '#5890da', '#9e73ca', '#ffffff'];
 /** Cuánto se recuesta el nombre hacia atrás */
 const RECOSTADO = 0.88;
 const LEJOS_CAMARA = 15;

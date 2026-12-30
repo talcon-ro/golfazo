@@ -20,7 +20,7 @@
   background: var(--barra);
   color: #fff;
   font:
-    400 0.92rem Bungee,
+    var(--grosor) 0.92rem var(--titulos),
     Rubik,
     sans-serif;
   padding: 3px 15px 0;
@@ -185,6 +185,29 @@ input[type='range']::-moz-range-thumb {
     0 4px 0 var(--oro2);
 }
 
+/* los gráficos: son ocho y van en dos filas. Lo que se retoca, de a dos por renglón */
+.op.niveles {
+  grid-template-columns: 1fr;
+}
+.op.niveles .seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.op.niveles .seg button {
+  padding: 0 6px;
+}
+.finos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 26px;
+}
+.finos .op {
+  grid-template-columns: 1fr minmax(0, 170px);
+}
+.finos .seg button {
+  padding: 0 6px;
+}
+
 @media (max-width: 820px) {
   .op {
     grid-template-columns: 1fr auto;
@@ -202,6 +225,12 @@ input[type='range']::-moz-range-thumb {
   }
   .op .seg {
     grid-column: 1/-1;
+  }
+  .finos {
+    grid-template-columns: 1fr;
+  }
+  .finos .op .seg {
+    grid-column: auto;
   }
 }
 
@@ -224,6 +253,9 @@ input[type='range']::-moz-range-thumb {
 @media (max-width: 480px) {
   .op .seg:has(> :nth-child(4)) {
     display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .op.niveles .seg {
     grid-template-columns: 1fr 1fr;
   }
 }

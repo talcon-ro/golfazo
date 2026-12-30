@@ -12,8 +12,8 @@ export const VIDRIO = '#9fe0ff';
 export const MADERA = '#b9703c';
 export const METAL = '#aab3c8';
 /** Los baños de las rosquillas */
-export const BANOS = ['#ff86bd', '#a47bea', '#7fdcc0', '#7a4526', '#fff3d6'];
-export const AUTOS = ['#ff5b6e', '#4fa8f0', '#ffd21f', '#8a5be0', '#5fc95a'];
+export const BANOS = ['#e689b2', '#a083d6', '#7fdcc0', '#7a4526', '#fff3d6'];
+export const AUTOS = ['#e0797f', '#5ca8e7', '#e9cb66', '#846bbf', '#7cc277'];
 
 /** El que toca de la lista. Cuando se termina, vuelve a empezar */
 export const alternar = <T>(lista: T[], i: number) =>
@@ -119,7 +119,7 @@ export const ventana = (
   z: number,
   ancho = 1.1,
   alto = 1.1,
-  cortinas = '#ffd84f',
+  cortinas = '#edd06e',
   giro?: Trio
 ): Pieza[] => {
   const angulo = giro?.[1] ?? 0;
@@ -158,11 +158,11 @@ export const ventana = (
 export const puerta = (x: number, z: number, color: string): Pieza[] => [
   bloque(1.3, 2.05, 0.16, BLANCO, x, 0, z, 0.04),
   bloque(1.02, 1.86, 0.14, color, x, 0, z + 0.05, 0.04),
-  pieza(esfera(0.07, 8, 6), '#ffd21f', x + 0.34, 0.95, z + 0.15),
+  pieza(esfera(0.07, 8, 6), '#e9cb66', x + 0.34, 0.95, z + 0.15),
   bloque(1.7, 0.18, 0.8, '#d9d6e6', x, 0, z + 0.4, 0.04)
 ];
 
-const GRANAS = ['#ffffff', '#ffd21f', '#4fc3f7', '#7ddc5a', '#ff5b6e', '#a06bff'];
+const GRANAS = ['#ffffff', '#e9cb66', '#4eb9e9', '#8dca79', '#e0797f', '#997ed5'];
 
 /** Rosquilla parada, con baño y granas */
 export const rosca = (radio: number, grosor: number, bano: string, masa = '#e0a458'): Pieza[] => [

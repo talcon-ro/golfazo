@@ -195,9 +195,9 @@ export class Paisaje {
     });
     this.copias(
       [
-        { forma: esfera(16, 40), color: '#5ccc1e', escala: [1.25, 0.62, 1] },
-        { forma: esfera(11, 32), color: '#86de2c', lugar: [13, 0, 5], escala: [1.1, 0.55, 1] },
-        { forma: esfera(8, 28), color: '#3fb51f', lugar: [-13, 0, 3], escala: [1.2, 0.6, 1] }
+        { forma: esfera(16, 40), color: '#79c55c', escala: [1.25, 0.62, 1] },
+        { forma: esfera(11, 32), color: '#8fce5e', lugar: [13, 0, 5], escala: [1.1, 0.55, 1] },
+        { forma: esfera(8, 28), color: '#5eaf4d', lugar: [-13, 0, 3], escala: [1.2, 0.6, 1] }
       ],
       brillante({ roughness: 0.38 }),
       lista,
@@ -215,7 +215,7 @@ export class Paisaje {
     }));
     this.copias(
       [
-        { forma: esfera(15, 40), color: '#7ddf2c', lugar: [0, -1.4, 0], escala: [1.15, 0.22, 0.85] },
+        { forma: esfera(15, 40), color: '#8ace60', lugar: [0, -1.4, 0], escala: [1.15, 0.22, 0.85] },
         { forma: esfera(15, 40), color: '#fff0c4', lugar: [0, -2.3, 0], escala: [1.27, 0.22, 0.97] }
       ],
       material,

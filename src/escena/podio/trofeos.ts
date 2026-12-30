@@ -5,10 +5,10 @@ import { cilindro, cono, fundir, type Pieza } from '../comun/piezas';
 import { BLANCO, bloque, LADOS, TINTA } from './piezas';
 
 const { sin, cos, PI } = Math;
-const ORO = '#ffbe1a';
-const ORO_OSCURO = '#e39a0c';
-const ORO_CLARO = '#ffe27a';
-const GEMAS = ['#ff3d5e', '#2f8cff', '#22c96a'];
+const ORO = '#e8b95b';
+const ORO_OSCURO = '#d89f49';
+const ORO_CLARO = '#f3d879';
+const GEMAS = ['#d76e75', '#5890da', '#67c081'];
 const PUNTAS = 6;
 
 export const gGuante = () =>
@@ -33,15 +33,15 @@ export const gGuante = () =>
 
 export function gCorona() {
   const piezas: Pieza[] = [
-    { forma: new THREE.CylinderGeometry(0.68, 0.6, 0.34, 28, 1, true), color: '#ffc21f' },
+    { forma: new THREE.CylinderGeometry(0.68, 0.6, 0.34, 28, 1, true), color: '#e8bc5d' },
     {
       forma: new THREE.CylinderGeometry(0.62, 0.55, 0.34, 28, 1, true),
-      color: '#c9820e',
+      color: '#c28534',
       escala: [-1, 1, 1]
     },
     {
       forma: new THREE.TorusGeometry(0.61, 0.07, 8, 32),
-      color: '#ffb000',
+      color: '#e5ad54',
       lugar: [0, -0.16, 0],
       giro: [PI / 2, 0, 0]
     },
@@ -57,7 +57,7 @@ export function gCorona() {
     const x = sin(angulo) * 0.64;
     const z = cos(angulo) * 0.64;
     piezas.push(
-      { forma: cono(0.21, 0.42, 4), color: '#ffc21f', lugar: [x, 0.36, z], giro: [0, angulo + PI / 4, 0] },
+      { forma: cono(0.21, 0.42, 4), color: '#e8bc5d', lugar: [x, 0.36, z], giro: [0, angulo + PI / 4, 0] },
       { forma: new THREE.SphereGeometry(0.1, 12, 9), color: BLANCO, lugar: [x * 1.02, 0.6, z * 1.02] },
       {
         forma: bloque(0.15, 0.15, 0.06, 0.02, 1),

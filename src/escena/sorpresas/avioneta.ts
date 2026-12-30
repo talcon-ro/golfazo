@@ -51,7 +51,7 @@ const gAvion = (color: string) => {
       { forma: bola(0.27, 2), color: '#cc9060', lugar: [-0.28, 0.52, 0], escala: [1.15, 1, 0.9] },
       { forma: bola(0.09, 1), color: '#1c1626', lugar: [-0.03, 0.6, 0.12] },
       { forma: bola(0.09, 1), color: '#1c1626', lugar: [-0.03, 0.6, -0.12] },
-      { forma: bola(0.13, 1), color: '#ff9420', lugar: [-0.3, 0.84, 0] }
+      { forma: bola(0.13, 1), color: '#e29552', lugar: [-0.3, 0.84, 0] }
     ],
     true
   );
@@ -61,7 +61,7 @@ const gHelice = () =>
   fundir(
     [
       { forma: new RoundedBoxGeometry(0.06, 1.5, 0.17, 2, 0.02), color: '#2a2440' },
-      { forma: bola(0.12, 1), color: '#ffd23f' }
+      { forma: bola(0.12, 1), color: '#ecca68' }
     ],
     true
   );

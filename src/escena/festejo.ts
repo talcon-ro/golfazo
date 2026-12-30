@@ -4,7 +4,7 @@ import type { Tema } from '../configuracion/colores/tema';
 import type { Chispas } from './efectos/chispas';
 import type { Salvas } from './podio/tipos';
 
-const VIVOS = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff'];
+const VIVOS = ['#d76e75', '#e9cb66', '#72ca85', '#5890da', '#9e73ca'];
 
 /** Al embocar. picado: la cámara mira desde arriba, así que van más bajos */
 export function confeti(chispas: Chispas, { x, y, z }: V3, cuantos: number, picado: boolean) {

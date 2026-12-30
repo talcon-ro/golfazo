@@ -33,7 +33,7 @@ const gTubo = (color: string) =>
       })),
       {
         forma: new THREE.TorusGeometry(0.44, 0.07, 8, 28),
-        color: '#ffbe1a',
+        color: '#e8b95b',
         lugar: [0, 1.3, 0],
         giro: [PI / 2, 0, 0]
       },
@@ -67,6 +67,8 @@ const gCarro = (claro: string, color: string) =>
 
 export class Canones {
   private lista: Canon[];
+  /** en el estilo más sobrio no tiran papelitos */
+  cargados = true;
 
   constructor(raiz: THREE.Object3D, { tema, claro, liso }: Taller) {
     const color = tema.mec[0];
@@ -98,6 +100,10 @@ export class Canones {
   }
 
   private tirar(canon: Canon, papelitos: number, salva: Salvas) {
+    if (!this.cargados) {
+      return;
+    }
+
     const { lado } = canon;
     canon.culatazo = 1;
     salva({ x: lado * 5.65, y: 1.95, z: 1.2 }, papelitos, 'canon', { x: -lado * 3.6, y: 5.5, z: 0.6 });

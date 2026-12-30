@@ -13,9 +13,9 @@ export const NATURALEZA: Record<string, Adorno> = {
     armar: v => {
       const [a, b] = alternar(
         [
-          ['#5fc046', '#86dc5c'],
-          ['#ff9cc8', '#ffc4e0'],
-          ['#ffb02e', '#ffd05a'],
+          ['#7ab96b', '#92cb79'],
+          ['#f196be', '#ffc4e0'],
+          ['#e8ac57', '#efc86a'],
           ['#3fae8a', '#74d8b4']
         ],
         v
@@ -36,7 +36,7 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 2,
     radio: 1.1,
     armar: v => {
-      const c = alternar(['#3fa35a', '#5b8fe0'], v);
+      const c = alternar(['#50a063', '#6190d8'], v);
       return [
         pieza(cilindro(0.15, 0.19, 0.6, 8), '#9a5c34', 0, 0.3, 0),
         pieza(cono(1, 1.3, 12), c, 0, 1.15, 0),
@@ -51,7 +51,7 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 3,
     radio: 0.9,
     armar: v => {
-      const c = alternar(['#5fc046', '#3fae8a', '#ff9cc8'], v);
+      const c = alternar(['#7ab96b', '#3fae8a', '#f196be'], v);
       return [
         pieza(esfera(0.5, 12, 8), c, 0, 0.36, 0),
         pieza(esfera(0.38, 12, 8), c, 0.5, 0.27, 0.05),
@@ -62,7 +62,7 @@ export const NATURALEZA: Record<string, Adorno> = {
           [0.5, 0.45, 0.3],
           [-0.05, 0.4, 0.48]
         ].map(([x, y, z]) =>
-          pieza(esfera(0.07, 7, 5), alternar(['#ff5b6e', '#ffffff', '#ffd21f'], v), x, y, z)
+          pieza(esfera(0.07, 7, 5), alternar(['#e0797f', '#ffffff', '#e9cb66'], v), x, y, z)
         )
       ];
     }
@@ -73,8 +73,8 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 1,
     radio: 1.3,
     armar: () => [
-      bloque(2.6, 0.8, 0.7, '#57b840', 0, 0, 0, 0.14),
-      ...enFila(4, 0.62, (x, i) => bloque(0.5, 0.18, 0.5, '#7fd455', x, 0.72 + (i % 2) * 0.03, 0, 0.07))
+      bloque(2.6, 0.8, 0.7, '#72b164', 0, 0, 0, 0.14),
+      ...enFila(4, 0.62, (x, i) => bloque(0.5, 0.18, 0.5, '#8bc372', x, 0.72 + (i % 2) * 0.03, 0, 0.07))
     ]
   },
   flores: {
@@ -93,18 +93,18 @@ export const NATURALEZA: Record<string, Adorno> = {
         const h = 0.34 + ((i * 7) % 3) * 0.08;
         const c = alternar(
           [
-            ['#ff5b6e', '#ffd21f'],
-            ['#a47bea', '#ffffff'],
-            ['#ff86bd', '#4fa8f0']
+            ['#e0797f', '#e9cb66'],
+            ['#a083d6', '#ffffff'],
+            ['#e689b2', '#5ca8e7']
           ][v % 3],
           i
         );
         return [
-          pieza(cilindro(0.025, 0.025, h, 5), '#4db04a', x, h / 2, z),
+          pieza(cilindro(0.025, 0.025, h, 5), '#66aa62', x, h / 2, z),
           ...enRonda(5, a =>
             pieza(esfera(0.075, 7, 5), c, x + Math.cos(a) * 0.085, h + 0.02, z + Math.sin(a) * 0.085)
           ),
-          pieza(esfera(0.06, 7, 5), c === '#ffd21f' ? '#ff8a3d' : '#ffd21f', x, h + 0.05, z)
+          pieza(esfera(0.06, 7, 5), c === '#e9cb66' ? '#ec9663' : '#e9cb66', x, h + 0.05, z)
         ];
       })
   },
@@ -147,9 +147,9 @@ export const NATURALEZA: Record<string, Adorno> = {
     radio: 2.4,
     anima: 'gira',
     armar: () => [
-      pieza(esfera(1.3, 22, 14), '#ffd21f'),
+      pieza(esfera(1.3, 22, 14), '#e9cb66'),
       ...enRonda(10, a =>
-        pieza(cono(0.32, 0.8, 4), '#ffa51f', Math.cos(a) * 1.85, Math.sin(a) * 1.85, 0, [
+        pieza(cono(0.32, 0.8, 4), '#e5a353', Math.cos(a) * 1.85, Math.sin(a) * 1.85, 0, [
           0,
           0,
           a - Math.PI / 2

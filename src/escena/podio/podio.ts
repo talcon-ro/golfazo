@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
+import type { AspectoDeEstilo } from '../../configuracion/estilos';
 import { soltar } from '../comun/soltar';
 import { Publico } from '../personajes/publico';
 import { Serpentina } from '../personajes/serpentina';
@@ -210,6 +211,13 @@ export class Podio3D {
   camara(camara: THREE.PerspectiveCamera, ancho: number, alto: number, tapa: Tapado, dt: number) {
     const { t, pelotas, listo: termino } = this;
     this.toma.actualizar(camara, { ancho, alto }, tapa, { t, dt, pelotas, termino });
+  }
+
+  ponerEstilo({ personajes, fiesta }: AspectoDeEstilo) {
+    this.publico.raiz.visible = personajes;
+    this.serpentina.raiz.visible = personajes;
+    this.pelotas.forEach(pelota => pelota.caritas.forEach(parte => (parte.visible = personajes)));
+    this.canones.cargados = fiesta;
   }
 
   soltar() {

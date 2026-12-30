@@ -27,8 +27,6 @@ export interface Tema {
   tinta?: string;
   /** mundo de vidrio, agua y cielo (Bahía Burbuja): cambia los materiales, el cielo, el mar y los mecanismos */
   aero?: boolean;
-  /** colores, brillos y texturas a pleno: así es el fondo del menú. Jugando va todo más tranquilo, para no cansar la vista */
-  pleno?: boolean;
   /** adornos que aparecen al azar sobre las torres del fondo */
   fondo?: string[];
   ui: { barra: string; barra2: string; acento: string; borde: string };

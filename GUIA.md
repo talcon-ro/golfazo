@@ -33,14 +33,15 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 
 ### Canchas
 
-| Qué                                        | Dónde                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| Los hoyos de una cancha                    | `src/canchas/`: un archivo por cancha, por ejemplo `src/canchas/plaza.ts` |
-| El nombre, la frase y el orden en el menú  | `src/canchas/indice.ts`                                                   |
-| Los colores mientras se juega              | `src/configuracion/colores/canchas.ts`                                    |
-| Los colores cuando se ve de fondo del menú | `src/configuracion/colores/menu.ts`                                       |
-| La foto de la tarjeta                      | `public/canchas/`: se llama igual que el `id` de la cancha                |
-| Qué significa cada número de un hoyo       | `src/canchas/tipos.ts`                                                    |
+| Qué                                       | Dónde                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| Los hoyos de una cancha                   | `src/canchas/`: un archivo por cancha, por ejemplo `src/canchas/plaza.ts` |
+| El nombre, la frase y el orden en el menú | `src/canchas/indice.ts`                                                   |
+| Los colores mientras se juega             | `src/configuracion/colores/canchas.ts`                                    |
+| El nivel de gráficos: qué lleva cada uno  | `src/configuracion/niveles.ts`                                            |
+| Los estilos: normal, sobrio y muy sobrio  | `src/configuracion/estilos.ts` y `src/estilos/sobrio.css`                 |
+| La foto de la tarjeta                     | `public/canchas/`: se llama igual que el `id` de la cancha                |
+| Qué significa cada número de un hoyo      | `src/canchas/tipos.ts`                                                    |
 
 ### Textos
 

@@ -93,11 +93,11 @@ export function tablaFinal(p: Partida): HTMLElement {
 }
 
 const PREMIOS = {
-  uno: { icono: ICONO.bandera, color: '#f0a010' },
-  reloj: { icono: ICONO.reloj, color: '#1c9ad6' },
-  mago: { icono: ICONO_PODER.steal, color: '#a23be0' },
-  vacio: { icono: ICONO.cae, color: '#e5405e' },
-  hoyo: { icono: ICONO.tirar, color: '#1fa85a' }
+  uno: { icono: ICONO.bandera, color: '#d99c48' },
+  reloj: { icono: ICONO.reloj, color: '#3699cf' },
+  mago: { icono: ICONO_PODER.steal, color: '#9060b4' },
+  vacio: { icono: ICONO.cae, color: '#c7636d' },
+  hoyo: { icono: ICONO.tirar, color: '#4ba367' }
 };
 /** Los premios de la partida, uno por renglón. Jugando solo no hay */
 export function tiraPremios(p: Partida): HTMLElement | null {

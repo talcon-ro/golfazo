@@ -7,7 +7,7 @@ const { sin, cos, PI } = Math;
 type Terna = [number, number, number];
 const BLANCO = '#ffffff';
 const NEGRO = '#17131f';
-const DORADO = '#ffc928';
+const DORADO = '#e9c261';
 const LADOS = [-1, 1];
 
 const esfera = (radio: number, a: number, b: number) => new THREE.SphereGeometry(radio, a, b);
@@ -17,13 +17,13 @@ const hasta = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** Farol de papel, con los pliegues de dos colores */
 export function gFarol(color: string, otro: string) {
   const pliegues: Pieza[] = [0.7, 0.98, 1.08, 0.98, 0.7].map((radio, i) => ({
-    forma: new THREE.TorusGeometry(radio * 0.82, 0.2, 8, 20),
+    forma: new THREE.TorusGeometry(radio * 0.82, 0.2, 5, 14),
     color: i % 2 ? otro : color,
     lugar: [(i - 2) * 0.27, 0, 0],
     giro: [0, PI / 2, 0]
   }));
   const bordes: Pieza[] = LADOS.map(lado => ({
-    forma: new THREE.TorusGeometry(0.62, 0.1, 8, 20),
+    forma: new THREE.TorusGeometry(0.62, 0.1, 5, 14),
     color: '#3a3252',
     lugar: [lado * 0.69, 0, 0],
     giro: [0, PI / 2, 0]
@@ -96,7 +96,7 @@ const bonete = (acento: string): Pieza[] => [
 export const gCabeza = (color: string, otro: string, acento: string) =>
   fundir(
     [
-      { forma: esfera(1.25, 24, 18), color: color, escala: [1.1, 0.95, 1] },
+      { forma: esfera(1.25, 20, 14), color: color, escala: [1.1, 0.95, 1] },
       {
         forma: new THREE.TorusGeometry(1.18, 0.13, 8, 28),
         color: otro,
@@ -115,7 +115,7 @@ export const gCabeza = (color: string, otro: string, acento: string) =>
     true
   );
 
-/** Ceja, cachete, bigotes y oreja de un costado */
+/** Ceja, bigotes y oreja de un costado */
 const costadoDeCara = (lado: number, acento: string): Pieza[] => [
   {
     forma: new THREE.CapsuleGeometry(0.075, 0.42, 4, 8),
@@ -123,7 +123,6 @@ const costadoDeCara = (lado: number, acento: string): Pieza[] => [
     lugar: [1.02, 1.13, lado * 0.5],
     giro: [PI / 2 + lado * 0.28, 0, 0]
   },
-  { forma: esfera(0.17, 12, 8), color: '#ff8fa8', lugar: [1.02, -0.02, lado * 0.82], escala: [0.5, 0.7, 1] },
   ...hasta(3).map((i): Pieza => ({
     forma: new THREE.CapsuleGeometry(0.07 - i * 0.014, 0.34, 4, 7),
     color: i % 2 ? BLANCO : acento,
