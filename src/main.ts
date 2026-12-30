@@ -10,9 +10,12 @@ import type { Editor } from './editor/editor';
 import { opcionesPrueba, pruebaSana, ventanaMano, type Prueba } from './editor/hojas/prueba';
 import { cajasDelHoyo } from './editor/hoyos';
 import type { Casa } from './editor/tipos';
+import type { VistaBola } from './escena/bolas/bolas';
 import { puntas, PUNTAS, type Apunte } from './escena/efectos/mira/fuerza';
-import { Escena, type Calidad, type VistaBola } from './escena/escena';
-import { DEPORTES, pielDe, sorteo } from './escena/pelotas';
+import { Escena } from './escena/escena';
+import type { Calidad } from './escena/imagen/imagen';
+import { DEPORTES } from './escena/pelotas/deportes';
+import { pielDe, sorteo } from './escena/pelotas/sorteo';
 import type { IdFenomeno } from './escena/sorpresas/tipos';
 import { COLOR_PORTAL, COLORES, temaMenu, VIVO } from './escena/temas';
 import { vuelo } from './fisica/simular';
@@ -138,7 +141,7 @@ try {
   pantalla(n, true);
   throw e;
 }
-esc.ponerCalidad((params.get('calidad') as Calidad) || pref.calidad);
+esc.imagen.ponerCalidad((params.get('calidad') as Calidad) || pref.calidad);
 ajustarAudio(pref);
 /* ---------- bots: piensan en un Worker para no frenar la imagen ---------- */
 let trabajador: Worker | null = null;
@@ -325,7 +328,7 @@ function comenzar(cfg: Config, foto?: Foto, desde = 0) {
     esc.serio();
   }
 
-  esc.enPartida(!demo);
+  esc.imagen.enPartida(!demo);
   if (foto) {
     seguirDesdeFoto(p, foto);
   } else {
@@ -502,15 +505,14 @@ function alAviso(a: Aviso) {
       const tor = p.cfg.modo === 'torneo';
       const ca = demo ? { ...p.cancha, tema: temaMenu(p.cancha.id, temaDe(p.cancha)) } : p.cancha;
       tema(ca.tema ?? temaDe(ca), !demo);
-      const corre = esc.cargar(
-        mundos(c),
-        p.iH,
-        ca,
-        `${claveDe(c)}/${c.espejo}/${demo}/${tor ? H : ''}`,
-        semillaDe(c),
-        false,
-        tor ? H : undefined
-      );
+      const corre = esc.cargar({
+        mundos: mundos(c),
+        hoyo: p.iH,
+        cancha: ca,
+        clave: `${claveDe(c)}/${c.espejo}/${demo}/${tor ? H : ''}`,
+        semilla: semillaDe(c),
+        numero: tor ? H : undefined
+      });
       prox = ca.clima?.sucesos.length ? 4 + Math.random() * 8 : Infinity;
       if (!demo) {
         alr.hoyo(c.hora ?? 0, tor ? 0 : p.iH, ca.clima);
@@ -679,7 +681,7 @@ function alAviso(a: Aviso) {
           if (e.tipo === 'bumper') {
             esc.campo.golpearBumper(e.i);
           } else {
-            esc.golpePuesto(e.id);
+            esc.poderes.golpear(e.id);
           }
 
           sonar('bumper', k);
@@ -712,7 +714,7 @@ function alAviso(a: Aviso) {
           });
           esc.estela.salpicar(e.p, 1.4, esc.pintable, '#ffffff', 0.6);
           if (mio) {
-            esc.publico('emocion', 1.6, 0.5, e.p);
+            esc.animar('emocion', 1.6, 0.5, e.p);
           }
 
           break;
@@ -785,7 +787,7 @@ function alAviso(a: Aviso) {
         default:
           sonar('labio', k);
           if (mio) {
-            esc.publico('emocion', 1.2, 0.5, e.p);
+            esc.animar('emocion', 1.2, 0.5, e.p);
           }
       }
 
@@ -855,9 +857,9 @@ function alAviso(a: Aviso) {
       }
 
       if (a.bueno) {
-        esc.publico('emocion', 1.8, 1, a.j.bola.p);
+        esc.animar('emocion', 1.8, 1, a.j.bola.p);
       } else if (mio && a.j.golpes > m.par) {
-        esc.publico('lamento', 1.7, 0.6, a.j.bola.p);
+        esc.animar('lamento', 1.7, 0.6, a.j.bola.p);
       }
 
       break;
@@ -866,7 +868,7 @@ function alAviso(a: Aviso) {
       const h = copaCerca(m, a.j.bola.p);
       esc.confeti(h, g === 1 ? 150 : g <= m.par ? 70 : 36);
       esc.estela.salpicar(h, 2.2, esc.pintable, vivo, 0.8);
-      esc.publico('festejo', g <= m.par ? 4.5 : 2.6, 1, h);
+      esc.animar('festejo', g <= m.par ? 4.5 : 2.6, 1, h);
       if (demo) {
         break;
       }
@@ -887,7 +889,7 @@ function alAviso(a: Aviso) {
     }
     case 'caida':
       sonar('caida', vol(a.p, a.j));
-      esc.publico('lamento', 2, mio ? 1 : 0.4, a.p);
+      esc.animar('lamento', 2, mio ? 1 : 0.4, a.p);
       if (mio && !demo) {
         aviso(
           a.sola ? 'Caíste al vacío: volvés a donde estabas' : 'Te tiraron al vacío: volvés a donde estabas'
@@ -896,7 +898,7 @@ function alAviso(a: Aviso) {
 
       break;
     case 'trabada':
-      esc.publico('emocion', 1.6, 0.7, a.j.bola.p);
+      esc.animar('emocion', 1.6, 0.7, a.j.bola.p);
       if (demo) {
         break;
       }
@@ -951,7 +953,7 @@ function alAviso(a: Aviso) {
       }
 
       hud.linea(H, `{a} se quedó sin tiempo (${a.j.golpes})`, a.j);
-      esc.publico('lamento', 2);
+      esc.animar('lamento', 2);
       break;
     case 'bloque': {
       const b = m.bloques[a.i];
@@ -1042,7 +1044,7 @@ function alAviso(a: Aviso) {
           }
         }
 
-        esc.publico('emocion', 1.8, 0.8, a.j.bola.p);
+        esc.animar('emocion', 1.8, 0.8, a.j.bola.p);
       }
 
       if (demo) {
@@ -1184,7 +1186,7 @@ function terminarColocar() {
   const { cam, panel } = coloca;
   coloca = null;
   panel?.remove();
-  esc.previa(null);
+  esc.previa.ocultar();
   esc.cam.modo = cam.modo;
   esc.cam.pitch = cam.pitch;
   esc.cam.dist = cam.dist;
@@ -1314,10 +1316,10 @@ function moverPrevia() {
     }
   }
 
-  esc.previa(id, coloca.p, {
+  esc.previa.mostrar(id, coloca.p, {
     ok: !coloca.mal,
     dir: coloca.dir,
-    r: j.bola.r,
+    radio: j.bola.r,
     ...(id === 'teleport' ? { centro: { x: b.x, y: b.y - j.bola.r, z: b.z }, rango: RANGO_TELE } : {})
   });
 }
@@ -1704,7 +1706,7 @@ window.addEventListener('keyup', e => {
     }
   }
 });
-addEventListener('resize', () => esc.tamano());
+addEventListener('resize', () => esc.imagen.tamano());
 addEventListener('blur', () => {
   apunte = null;
   punteros.clear();
@@ -2136,7 +2138,7 @@ function ajustes(abre = 'audio') {
       b =>
         (b.onclick = () => {
           pref.calidad = b.dataset.x as Calidad;
-          esc.ponerCalidad(pref.calidad);
+          esc.imagen.ponerCalidad(pref.calidad);
           guardar();
           pin();
         })
@@ -3129,7 +3131,7 @@ function dibujar(dt: number) {
       : al
         ? { x: (innerWidth - f.left) / innerWidth, y: 0 }
         : { x: 0, y: (innerHeight - f.top) / innerHeight };
-    esc.dibujar(dt, { x: 0, y: 0, z: 0 }, false, 0, [], []);
+    esc.dibujar(dt, { foco: { x: 0, y: 0, z: 0 }, rapida: false, tiempo: 0, cajas: [], cerca: [] });
     const tot = posicionesFinales(p);
     hud.rotulos([]);
     rotulosPodio(
@@ -3206,19 +3208,19 @@ function dibujar(dt: number) {
     (b.fase !== 'listo' || enCopa(b)) &&
     (b.salio || b === act || demo) &&
     (conRivales || demo || b === act || b === q);
-  esc.ponerBolas(
+  esc.bolas.poner(
     p.jug.map((b): VistaBola => ({
-      i: b.i,
+      jugador: b.i,
       color: b.color,
       p: vs.get(b.i)!,
       v: b.bola.v,
       w: b.bola.w,
-      r: b.bola.r * (b.embocada ? Math.max(0.01, Math.min(1, (T_COPA - b.tCopa) * 3)) : 1),
+      radio: b.bola.r * (b.embocada ? Math.max(0.01, Math.min(1, (T_COPA - b.tCopa) * 3)) : 1),
       propia: p.propio(b),
       visible: seVe(b),
       rueda: b.fase === 'rueda' || b.fase === 'cae' || enCopa(b),
       cae: b.fase === 'cae',
-      ef: efec(b),
+      efectos: efec(b),
       piel: piel(b.i),
       repele: b.repele > 0 && b.fase !== 'listo',
       gas: b.gas > 0,
@@ -3226,7 +3228,7 @@ function dibujar(dt: number) {
     })),
     dt
   );
-  esc.entorno(p.en, dt);
+  esc.poderes.actualizar(p.en, dt);
   moverPrevia();
   // puntería: el aro del piso avisa que podés tirar; el tirador y las puntas aparecen al estirar
   const ap = puede && !coloca ? (apunte ?? tecla) : null;
@@ -3286,7 +3288,13 @@ function dibujar(dt: number) {
     esc.logo?.salir();
   }
 
-  esc.dibujar(dt, foco, vb > 6, p.en.t + (p.estado === 'juego' ? acum : 0), p.bloques, cerca);
+  esc.dibujar(dt, {
+    foco,
+    rapida: vb > 6,
+    tiempo: p.en.t + (p.estado === 'juego' ? acum : 0),
+    cajas: p.bloques,
+    cerca
+  });
   if (!demo) {
     alr.paso(dt, p.estado === 'juego' && !esc.cam.enIntro);
   }
@@ -3390,7 +3398,7 @@ function cuadro(t: number) {
   const ms = t - ult;
   ult = t;
   const dt = Math.min(0.1, Math.max(0, ms / 1000));
-  esc.medir(ms);
+  esc.imagen.medir(ms);
   if (ed?.vivo) {
     cuadroDelEditor(ed, dt);
     return;

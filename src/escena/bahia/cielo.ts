@@ -1,5 +1,5 @@
 /* El cielo de la bahía, como texto de shader. Lo usan la bóveda, el reflejo del mar y el destello */
-import { RUIDO } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
 
 /** Hacia dónde está el sol que se ve en el cielo */
 export const SOL = 'normalize( vec3( -.46, .42, -.78 ) )';

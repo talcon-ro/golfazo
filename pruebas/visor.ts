@@ -11,7 +11,7 @@ import '@fontsource/bungee/latin-400.css';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);
-e.calidad = 'alta';
+e.imagen.ponerCalidad('alta');
 const ms = new Map<number, Mundo[]>();
 Object.assign(window, {
   esc: e,
@@ -52,7 +52,7 @@ Object.assign(window, {
     const l = ms.get(c)!;
     const m = l[h];
     const p = { x: m.salida.x, y: m.salida.y + 0.2, z: m.salida.z };
-    e.cargar(l, h, CANCHAS[c], String(c), c + 1);
+    e.cargar({ mundos: l, hoyo: h, cancha: CANCHAS[c], clave: String(c), semilla: c + 1 });
     let foco = op.en ? { x: op.en[0], y: op.en[1], z: -op.en[2] } : { ...p };
     if (op.general) {
       const k = e.campo;
@@ -75,7 +75,7 @@ Object.assign(window, {
     }
 
     if (op.animo) {
-      e.pub.reaccionar(op.animo, 9);
+      e.publico.reaccionar(op.animo, 9);
     }
 
     const n = op.cuadros ?? 4;
@@ -92,19 +92,19 @@ Object.assign(window, {
       }
 
       if (!op.sinBola) {
-        e.ponerBolas(
+        e.bolas.poner(
           [
             {
-              i: 0,
+              jugador: 0,
               color: 0,
               p,
               v: op.rueda ? { x: Math.cos(a) * 7, y: 0, z: -Math.sin(a) * 7 } : { x: 0, y: 0, z: 0 },
               w: { x: 0, y: 0, z: 0 },
-              r: op.ef?.super ? 0.35 : op.ef?.fun ? 0.11 : 0.2,
+              radio: op.ef?.super ? 0.35 : op.ef?.fun ? 0.11 : 0.2,
               visible: true,
               rueda: !!op.rueda,
               cae: false,
-              ef: op.ef ?? {},
+              efectos: op.ef ?? {},
               propia: false,
               repele: false,
               gas: false
@@ -126,21 +126,21 @@ Object.assign(window, {
         });
       }
 
-      e.entorno(en, i ? dt : 1.5);
+      e.poderes.actualizar(en, i ? dt : 1.5);
       en.t += dt;
       if (i === n - 1 || i < 2) {
-        e.dibujar(i ? dt : 0.5, foco, true, en.t, bl, [9]);
+        e.dibujar(i ? dt : 0.5, { foco, rapida: true, tiempo: en.t, cajas: bl, cerca: [9] });
       } else {
         e.reloj += dt;
       }
     }
 
-    const r = e.r.info.render;
+    const r = e.imagen.renderer.info.render;
     return {
       tri: r.triangles,
       llamadas: r.calls,
-      geo: e.r.info.memory.geometries,
-      tex: e.r.info.memory.textures
+      geo: e.imagen.renderer.info.memory.geometries,
+      tex: e.imagen.renderer.info.memory.textures
     };
   }
 });

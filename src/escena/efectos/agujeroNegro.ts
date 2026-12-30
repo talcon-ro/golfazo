@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { matColor } from '../comun/colores';
 import { cilindro, fundir } from '../comun/piezas';
-import { RUIDO, U } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
+import { UNIFORMES } from '../materiales/uniformes';
 
 const VERTICES = `
   varying vec2 v;
@@ -39,7 +40,7 @@ const disco = (radio: number, color: string) =>
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -4,
-      uniforms: { uT: U.uT },
+      uniforms: { uT: UNIFORMES.uT },
       vertexShader: VERTICES,
       fragmentShader: pixeles(color)
     })

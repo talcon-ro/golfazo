@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { V3 } from '../../tipos';
 import { clamp } from '../comun/numeros';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 
 const { round, hypot, ceil, random } = Math;
 const CUANTAS = 1100;
@@ -89,7 +89,7 @@ export class Estela {
         polygonOffset: true,
         polygonOffsetFactor: -5,
         polygonOffsetUnits: -5,
-        uniforms: { uT: U.uT, uV: this.uV },
+        uniforms: { uT: UNIFORMES.uT, uV: this.uV },
         vertexShader: VERTICES,
         fragmentShader: PIXELES
       })
@@ -121,7 +121,7 @@ export class Estela {
     const i = round(x / PASO);
     const j = round(z / PASO);
     const clave = i + ',' + j;
-    const ahora = U.uT.value;
+    const ahora = UNIFORMES.uT.value;
     if (ahora - (this.encendidas.get(clave) ?? -9) < DESCANSO) {
       return;
     }

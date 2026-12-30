@@ -129,7 +129,7 @@ export class Editor {
       })
     );
     this.piso.renderOrder = 3;
-    casa.esc.s.add(this.piso);
+    casa.esc.raiz.add(this.piso);
     escucharPantalla(this);
     this.abrir(mapa, true);
   }
@@ -227,7 +227,7 @@ export class Editor {
 
   borrar() {
     this.pausar();
-    this.casa.esc.s.remove(this.piso);
+    this.casa.esc.raiz.remove(this.piso);
     soltar(this.piso);
     this.n.remove();
     removeEventListener('keydown', this.tecla);

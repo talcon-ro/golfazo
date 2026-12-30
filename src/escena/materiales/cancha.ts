@@ -1,0 +1,99 @@
+import * as THREE from 'three';
+import { M } from '../../configuracion/medidas';
+import { RUIDO } from './ruido';
+import { UNIFORMES } from './uniformes';
+import './niebla';
+
+/* En los shaders:
+   vPos: el punto, en unidades de la cancha.
+   aux (vAux): lo que cada vértice sabe de su pared o su piso. En las paredes: hoyo, posición a lo largo, altura (0 a 1) y
+   si lleva moco (1 = cara, 2 = tapa). En el piso: el centro del hoyo (y, z) y su altura (w).
+   ih (vIh): a qué hoyo pertenece el piso; más de 900 = helado para siempre.
+   kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
+
+/** Paredes: bloques de distinto tono, y el moco que chorrea desde arriba */
+const COLOR_PARED = `
+  vec3 q = vPos * 1.02 + .013; float a1 = h1( floor( q ) ), a2 = h1( floor( q * .5 ) + 31. );
+  if ( ! DIBUJO ) diffuseColor.rgb *= 1. + ( ( a1 - .5 ) * .1 + step( .84, a2 ) * .1 - step( a2, .1 ) * .08 ) * mix( .42, 1., uPleno );
+  if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
+    float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
+    float baja = ( .1 + .42 * n * n + .12 * g + .05 * sin( uT * 1.1 + u * 1.9 ) ) * uMoco * 1.25;
+    kEf = vAux.w > 1.5 ? smoothstep( .1, .5, uMoco ) : smoothstep( -.025, .02, vAux.z - ( .5 - baja ) );
+    float bur = smoothstep( .72, .9, ruido( vec2( u * 3.1, vAux.z * 4. + uT * .35 ) ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .13, .62, .02 ), vec3( .5, 1., .1 ), .35 + .4 * n + .4 * bur ), kEf );
+  }`;
+
+/** Pisos: el agujero del hoyo, la cuadrícula que deja leer la distancia, y el hielo con sus grietas */
+const COLOR_PISO = `
+  if ( distance( vPos.xz, vAux.yz ) < ${M.RH.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
+  vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
+  float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
+  if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas
+  else diffuseColor.rgb *= 1. + ( ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05 ) * mix( .3, 1., uPleno ) + ( a2 - .5 ) * .05;
+  float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) {
+    vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
+    float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, yelo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .07, .3, .52 ), vec3( .24, .52, .7 ), ruido( vPos.xz * 1.4 ) * .6 + grieta * .6 ), kEf * .88 );
+  }`;
+
+const LUZ_PARED = 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .12;';
+/** Chispitas sobre el hielo */
+const LUZ_PISO =
+  'if ( kEf > 0. ) { vec2 g = floor( vPos.xz * 9. ); totalEmissiveRadiance += vec3( .7, .95, 1. ) * step( .985, h2( g ) ) * pow( .5 + .5 * sin( uT * 2.4 + h2( g + 3. ) * 40. ), 12. ) * .45 * kEf; }';
+
+type Shader = THREE.WebGLProgramParametersWithUniforms;
+/** Agrega código después de una de las partes con las que three arma sus shaders */
+const despuesDe = (codigo: string, parte: string, agregado: string) =>
+  codigo.replace(`#include <${parte}>`, `#include <${parte}>\n${agregado}`);
+
+function pintarComun(shader: Shader, color: string, aspereza: string, luz: string) {
+  Object.assign(shader.uniforms, UNIFORMES);
+  let vertices = shader.vertexShader;
+  vertices = despuesDe(vertices, 'common', 'attribute vec4 aux; varying vec4 vAux; varying vec3 vPos;');
+  vertices = despuesDe(vertices, 'begin_vertex', 'vPos = position; vAux = aux;');
+  shader.vertexShader = vertices;
+
+  let pixeles = shader.fragmentShader;
+  pixeles = despuesDe(
+    pixeles,
+    'common',
+    `uniform float uT, uHoyo, uMoco, uHielo, uPleno; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO}`
+  );
+  pixeles = despuesDe(pixeles, 'color_fragment', color);
+  pixeles = despuesDe(
+    pixeles,
+    'roughnessmap_fragment',
+    `roughnessFactor = mix( roughnessFactor, ${aspereza}, kEf );`
+  );
+  pixeles = despuesDe(pixeles, 'emissivemap_fragment', luz);
+  shader.fragmentShader = pixeles;
+}
+
+/** Cada vértice del piso avisa además de qué hoyo es, para helar solo ese */
+function sumarHoyo(shader: Shader) {
+  shader.vertexShader = shader.vertexShader
+    .replace('varying vec3 vPos;', 'varying vec3 vPos; attribute float ih; varying float vIh;')
+    .replace('vPos = position;', 'vPos = position; vIh = ih;');
+  shader.fragmentShader = shader.fragmentShader.replace(
+    'varying vec3 vPos;',
+    'varying vec3 vPos; varying float vIh;'
+  );
+}
+
+/** Material de las paredes o los pisos de la cancha: la textura de bloques se calcula en el shader */
+export function matCancha(
+  tipo: 'pared' | 'piso',
+  opciones: THREE.MeshStandardMaterialParameters
+): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...opciones });
+  material.onBeforeCompile = shader => {
+    if (tipo === 'pared') {
+      pintarComun(shader, COLOR_PARED, '.24', LUZ_PARED);
+    } else {
+      pintarComun(shader, COLOR_PISO, '.4', LUZ_PISO);
+      sumarHoyo(shader);
+    }
+  };
+  material.customProgramCacheKey = () => 'cancha-' + tipo;
+  return material;
+}

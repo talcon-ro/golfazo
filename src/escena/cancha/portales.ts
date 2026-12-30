@@ -7,7 +7,8 @@ import { CHORRO, gAroPortal, VORTICE } from '../bahia/portal';
 import { matColor } from '../comun/colores';
 import { TAU } from '../comun/numeros';
 import { fundir, type Pieza } from '../comun/piezas';
-import { RUIDO, U } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
+import { UNIFORMES } from '../materiales/uniformes';
 import { COLOR_PORTAL, type Tema } from '../temas';
 import type { Lugar } from './repartir';
 import { deTodos, Serie } from './repetidos';
@@ -17,7 +18,7 @@ const material = (dibujo: string) =>
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uT: U.uT },
+    uniforms: { uT: UNIFORMES.uT },
     vertexShader:
       'varying vec2 vUv; varying vec3 vC; void main(){ vUv = uv; vC = vec3(1.);\n#ifdef USE_INSTANCING_COLOR\nvC = instanceColor;\n#endif\ngl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; ${RUIDO} void main(){ ${dibujo} }`

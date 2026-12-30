@@ -1,4 +1,6 @@
 /* Todos los sonidos se sintetizan con Web Audio: no hay archivos de audio. */
+import type { Momento } from './tipos';
+
 export type Sfx =
   | 'golpe'
   | 'rebote'
@@ -686,7 +688,6 @@ export function nota(i: number) {
   tono(f * 2, f * 2, 0.16, 0.1, 'sine');
 }
 /* --- sonidos de cada momento del día, muy bajitos, detrás del juego y con silencios en el medio para que no cansen. Van con el volumen del mundo --- */
-export type Momento = 'amanecer' | 'dia' | 'tarde' | 'noche';
 type Ambiente = Momento | 'nublado';
 let hora: Ambiente | null = null;
 let medioAmb: GainNode | null = null;

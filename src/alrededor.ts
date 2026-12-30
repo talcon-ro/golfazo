@@ -1,7 +1,7 @@
-import { ambiente, sonidoHora, type Momento } from './audio';
+import { ambiente, sonidoHora } from './audio';
 import type { Escena } from './escena/escena';
 import type { IdFenomeno } from './escena/sorpresas/tipos';
-import type { Ambientacion } from './tipos';
+import type { Ambientacion, Momento } from './tipos';
 
 /* ------------------------------------------------------------------
    Lo que pasa alrededor mientras se juega: el día avanza de hoyo en hoyo
@@ -43,7 +43,7 @@ export class Alrededor {
       return;
     }
 
-    const natural = MOMENTOS.indexOf(e.siempreNoche ? 'noche' : 'dia');
+    const natural = MOMENTOS.indexOf(e.cielo.siempreNoche ? 'noche' : 'dia');
     const k = natural + [0, 0, 1, 2, 3][Math.abs(semilla) % 5] + iH;
     const nuevo = this.cual < 0 || !iH;
     this.paso0 = k;
@@ -57,7 +57,7 @@ export class Alrededor {
   private ir(k: number, seg: number) {
     this.cual = k;
     this.momento = MOMENTOS[k % 4];
-    this.e.momento(this.momento, seg);
+    this.e.cielo.momento(this.momento, seg);
     sonidoHora(this.momento);
   }
 

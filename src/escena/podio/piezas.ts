@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { matColor } from '../comun/colores';
 import { azar, clamp } from '../comun/numeros';
 import type { Pieza } from '../comun/piezas';
-import { matCancha } from '../materiales';
+import { matCancha } from '../materiales/cancha';
 import type { Tema } from '../temas';
 
 export type Terna = [number, number, number];

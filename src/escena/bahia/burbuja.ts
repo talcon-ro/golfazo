@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 
 /** Burbuja: casi invisible de frente, con borde de colores y dos brillos */
 export const matBurbuja = (tinte = '#d8f6ff', cuerpo = 0.06) =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uT: U.uT, c: { value: new THREE.Color(tinte) }, k: { value: cuerpo } },
+    uniforms: { uT: UNIFORMES.uT, c: { value: new THREE.Color(tinte) }, k: { value: cuerpo } },
     vertexShader:
       'varying vec3 vN, vV; varying float vI; void main(){ mat4 m = modelMatrix; vI = 0.;\n#ifdef USE_INSTANCING\n m = modelMatrix * instanceMatrix; vI = instanceMatrix[ 3 ].x + instanceMatrix[ 3 ].z;\n#endif\n vec4 w = m * vec4( position, 1. ); vN = normalize( mat3( m ) * normal ); vV = normalize( cameraPosition - w.xyz ); gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform float uT, k; uniform vec3 c; varying vec3 vN, vV; varying float vI; void main(){ vec3 N = normalize( vN ), V = normalize( vV ); float f = 1. - abs( dot( N, V ) ); vec3 iri = .55 + .45 * cos( 6.283 * ( f * 1.3 + vI * .13 + N.y * .35 + vec3( 0., .33, .67 ) ) + uT * .4 );

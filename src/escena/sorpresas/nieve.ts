@@ -29,16 +29,16 @@ export function nieve(s: Sorpresas): Sorpresa {
     fase: Math.random() * 9,
     tamano: entre(0.6, 1.5)
   }));
-  const antes = escena.climaActual;
+  const antes = escena.cielo.climaActual;
   if (antes !== 'noche') {
-    escena.clima('nublado');
+    escena.cielo.clima('nublado');
   }
 
   let despejo = false;
   const despejar = () => {
     if (!despejo) {
       despejo = true;
-      escena.clima(antes === 'nublado' ? 'dia' : antes);
+      escena.cielo.clima(antes === 'nublado' ? 'dia' : antes);
     }
   };
 

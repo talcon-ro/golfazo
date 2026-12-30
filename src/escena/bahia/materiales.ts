@@ -1,7 +1,8 @@
 /* Vidrio, gel y agua. Los reflejos son baratos (sin segunda pasada): el brillo sale del cielo que ya se usa como reflejo, de un borde claro según el ángulo y de luces pintadas */
 import * as THREE from 'three';
 import { M } from '../../configuracion/medidas';
-import { RUIDO, U } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
+import { UNIFORMES } from '../materiales/uniformes';
 import { PISOS } from './pisos';
 
 /** Vidrio y pisos de la bahía. Conserva el moco, el hielo y el agujero de los materiales de siempre */
@@ -17,7 +18,7 @@ export function matAero(
     ...op
   });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, UNIFORMES);
     const piso = tipo === 'piso';
     s.vertexShader = s.vertexShader
       .replace(

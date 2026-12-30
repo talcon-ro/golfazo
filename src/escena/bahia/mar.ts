@@ -1,6 +1,6 @@
 /* El mar de la bahía */
 import * as THREE from 'three';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 import { CIELO_AERO } from './cielo';
 
 export const NIVEL_MAR = -7.5;
@@ -9,7 +9,7 @@ export const NIVEL_MAR = -7.5;
 export const matMar = (arriba: THREE.IUniform, abajo: THREE.IUniform) =>
   new THREE.ShaderMaterial({
     transparent: true,
-    uniforms: { uT: U.uT, a: arriba, b: abajo },
+    uniforms: { uT: UNIFORMES.uT, a: arriba, b: abajo },
     vertexShader:
       'varying vec3 vW; varying vec2 vP; void main(){ vP = position.xz; vec4 w = modelMatrix * vec4( position, 1. ); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform float uT; uniform vec3 a, b; varying vec3 vW; varying vec2 vP; ${CIELO_AERO}

@@ -45,7 +45,7 @@ export function soltarFantasma(ed: Editor) {
     return;
   }
 
-  ed.casa.esc.s.remove(ed.fan.g);
+  ed.casa.esc.raiz.remove(ed.fan.g);
   ed.fan.c.soltar();
   ed.fan = null;
 }
@@ -57,7 +57,7 @@ export function armarFantasma(ed: Editor, l: Pieza[]) {
   const g = new THREE.Group();
   c.irAlHoyo(0);
   g.add(c.raiz);
-  ed.casa.esc.s.add(g);
+  ed.casa.esc.raiz.add(g);
   ed.casa.esc.campo.irAlHoyo(0);
   ed.fan = { c, g };
 }
@@ -78,16 +78,16 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
     }
 
     const c = canchaDe({ i: 0, m: ed.mapa });
-    esc.cargar(
-      c.hoyos.map(d => compilar(d, true)),
-      ed.k,
-      c,
-      'previa' + ++ed.nArm,
-      semillaDe({ i: 0, m: ed.mapa })
-    );
-    ed.m = esc.m;
+    esc.cargar({
+      mundos: c.hoyos.map(d => compilar(d, true)),
+      hoyo: ed.k,
+      cancha: c,
+      clave: 'previa' + ++ed.nArm,
+      semilla: semillaDe({ i: 0, m: ed.mapa })
+    });
+    ed.m = esc.mundo;
     ed.en = entornoDe(ed.m, ed.en.t);
-    esc.entorno(ed.en, 3);
+    esc.poderes.actualizar(ed.en, 3);
     ed.piso.visible = false;
     return;
   }
@@ -105,9 +105,9 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
     tema: ed.tema,
     clima: { torres, gente, bicho, musica, hora, cada, sucesos: [] }
   };
-  esc.cargar([ed.m], 0, ca, 'ed' + ++ed.nArm, 1, true);
+  esc.cargar({ mundos: [ed.m], hoyo: 0, cancha: ca, clave: 'ed' + ++ed.nArm, semilla: 1, solo: true });
   ed.en = entornoDe(ed.m, ed.en.t);
-  esc.entorno(ed.en, 3);
+  esc.poderes.actualizar(ed.en, 3);
   ed.nivel = limitesDelHoyo(ed).y;
   ed.piso.visible = ed.grilla;
   (ed.piso.material as THREE.ShaderMaterial).uniforms.c.value.set(esc.tema.cielo[1]).getHSL(HSL);

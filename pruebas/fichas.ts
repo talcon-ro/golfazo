@@ -15,8 +15,7 @@ import '@fontsource/bungee/latin-400.css';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);
-e.ponerCalidad('alta');
-e.calidad = 'alta';
+e.imagen.ponerCalidad('alta');
 const FONDO = '#b4cbf2';
 const T = { ...TEMAS.plaza, cielo: [FONDO, FONDO] as [string, string], fuerzaSol: 2.7, ambiente: 0.85 };
 const A = LADO * 2;
@@ -100,10 +99,10 @@ Object.assign(window, {
     }
 
     const m = compilar(da, true); // la copa que suma muestra su cartel de frente y va sin bandera
-    e.cargar(
-      [m],
-      0,
-      {
+    e.cargar({
+      mundos: [m],
+      hoyo: 0,
+      cancha: {
         id: 'x',
         nombre: '',
         lema: '',
@@ -111,10 +110,10 @@ Object.assign(window, {
         tema: f.id === 'a-mando' ? { ...T, cielo: ['#f4f7ff', '#f4f7ff'] } : T,
         clima: { hora: 'dia', torres: 0, gente: 1, bicho: false, musica: 0, sucesos: [], cada: 40 }
       },
-      'f' + i,
-      1,
-      true
-    );
+      clave: 'f' + i,
+      semilla: 1,
+      solo: true
+    });
     if (p.mas) {
       (e.campo as unknown as { banderas: { g: THREE.Group }[] }).banderas.forEach(b => {
         b.g.visible = false;
@@ -201,7 +200,7 @@ Object.assign(window, {
     }
 
     corte.constant = cam || p.t === 'torre' ? 1.1 : 0.45;
-    e.r.clippingPlanes = p.t === 'adorno' || p.t === 'gente' ? [] : [corte];
+    e.imagen.renderer.clippingPlanes = p.t === 'adorno' || p.t === 'gente' ? [] : [corte];
     e.cam.libre = { x: C[0], y: C[1], z: C[2], yaw, pitch, dist: d, fov: 34 };
     const en = entornoDe(m);
     en.t = p.t === 'movil' ? 1 : 0.6;
@@ -211,8 +210,8 @@ Object.assign(window, {
         : p.t === 'adorno' && ADORNOS[p.q!].anima === 'flota'
           ? 0
           : 3;
-    e.entorno(en, 3);
-    e.entorno(en, 0.3);
+    e.poderes.actualizar(en, 3);
+    e.poderes.actualizar(en, 0.3);
     const im = new Image();
     const u = e.foto(A, A, 0.95);
     return new Promise<string>(ok => {

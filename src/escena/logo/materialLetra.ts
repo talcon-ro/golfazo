@@ -1,6 +1,7 @@
 /* Los colores de cada letra. Mismo dibujo de bloques y baldosas que la cancha, y también le chorrea el moco o se le congela el piso */
 import * as THREE from 'three';
-import { RUIDO, U } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
+import { UNIFORMES } from '../materiales/uniformes';
 import { ALTO_PARED, HONDO } from './medidas';
 
 export interface Colores {
@@ -52,7 +53,11 @@ const COLOR = `
 export function matLetra(colores: Colores): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.46, transparent: true });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, colores, { uT: U.uT, uMoco: U.uMoco, uHielo: U.uHielo });
+    Object.assign(shader.uniforms, colores, {
+      uT: UNIFORMES.uT,
+      uMoco: UNIFORMES.uMoco,
+      uHielo: UNIFORMES.uHielo
+    });
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',

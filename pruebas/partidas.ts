@@ -1,4 +1,3 @@
-import './azar';
 import { planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import { claveDe, hoyoDe } from '../src/mapas/cancha';
@@ -8,6 +7,7 @@ import { Partida } from '../src/partida/partida';
 import { posicionesFinales } from '../src/partida/resultados';
 import type { Aviso } from '../src/partida/tipos';
 import { hoyosTorneo } from '../src/partida/torneo';
+import './azar';
 
 const caso = process.argv[2] || 'todos';
 const cuenta: Record<string, number> = {};

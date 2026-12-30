@@ -94,7 +94,7 @@ export class Sorpresas {
 
   /** El lugar se busca una sola vez, cuando empieza cada sorpresa */
   mirar() {
-    this.cielo = buscarCielo(this.escena.campo, this.escena.cam.c, this.tapado());
+    this.cielo = buscarCielo(this.escena.campo, this.escena.cam.lente, this.tapado());
   }
 
   /** ¿Entra esa sorpresa en el cielo que se ve ahora? Hay que haber mirado antes */
@@ -172,7 +172,7 @@ export class Sorpresas {
     if (!this.puesto) {
       this.puesto = true;
       this.raiz.add(this.chispas.malla);
-      this.escena.s.add(this.raiz);
+      this.escena.raiz.add(this.raiz);
     }
 
     const conNiebla = this.chispas.malla.material as THREE.MeshBasicMaterial;
@@ -261,7 +261,7 @@ export class Sorpresas {
       return true;
     }
 
-    const camara = this.escena.cam.c;
+    const camara = this.escena.cam.lente;
     if (camara.getWorldDirection(this.v).dot(m.adelante) <= 0.1) {
       return false;
     }

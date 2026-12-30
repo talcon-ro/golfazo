@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { matColor } from '../comun/colores';
 import { clamp, mezcla, TAU } from '../comun/numeros';
-import { normalesGolf } from '../materiales';
-import { matDeporte } from '../pelotas';
+import { normalesGolf } from '../pelotas/hoyuelos';
+import { matDeporte } from '../pelotas/material';
 import { COLORES } from '../temas';
 import { VUELO } from './orden';
 import { conRebote, HOYO, suave, type Taller } from './piezas';

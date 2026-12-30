@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { suelo } from '../../mundo/suelo';
 import { soltar } from '../comun/soltar';
-import { normalesGolf } from '../materiales';
+import { normalesGolf } from '../pelotas/hoyuelos';
 import { COLORES } from '../temas';
 import type { Sorpresas } from './sorpresas';
 import { entre, uno, type Sorpresa } from './tipos';

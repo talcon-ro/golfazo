@@ -6,7 +6,8 @@ import { matAero, matGel } from '../bahia/materiales';
 import { Paisaje } from '../bahia/paisaje';
 import { fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
-import { CIELO, matCancha, U } from '../materiales';
+import { matCancha } from '../materiales/cancha';
+import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import type { Sitio } from '../personajes/tipos';
 import type { Tema } from '../temas';
 import { AdornosPuestos } from './adornos';
@@ -180,7 +181,7 @@ export class Campo {
     this.actual = hoyo;
     const o = this.origenDe(hoyo);
     this.raiz.position.set(-o.x, -o.y, -o.z);
-    U.uHoyo.value = hoyo;
+    UNIFORMES.uHoyo.value = hoyo;
   }
 
   golpearBumper(indice: number) {

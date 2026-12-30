@@ -1,7 +1,8 @@
 /* Tornado: embudo con bandas en espiral y cubitos que giran alrededor */
 import * as THREE from 'three';
 import { brillo } from '../comun/colores';
-import { RUIDO, U } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
+import { UNIFORMES } from '../materiales/uniformes';
 
 const { sin, cos, random } = Math;
 const CUBITOS = 22;
@@ -46,7 +47,7 @@ export class Vortice {
   private fase = random() * 9;
 
   constructor(color = '#7cc4f2', opaco = 1) {
-    const uniforms = { uT: U.uT, c: { value: new THREE.Color(color) }, o: { value: opaco } };
+    const uniforms = { uT: UNIFORMES.uT, c: { value: new THREE.Color(color) }, o: { value: opaco } };
     const material = (rapidez: number, bandas: number) =>
       new THREE.ShaderMaterial({
         transparent: true,

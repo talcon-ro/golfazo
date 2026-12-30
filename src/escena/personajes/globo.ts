@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { matColor } from '../comun/colores';
 import { TAU } from '../comun/numeros';
 import { caja, cilindro, fundir, type Pieza } from '../comun/piezas';
-import { normalesGolf } from '../materiales';
+import { normalesGolf } from '../pelotas/hoyuelos';
 import type { Tema } from '../temas';
 import type { Anillo, Pila } from './tipos';
 

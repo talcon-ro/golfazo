@@ -61,15 +61,15 @@ export function lluvia(s: Sorpresas): Sorpresa {
     z: c.z + entre(-radio, radio),
     cae: entre(26, 36)
   }));
-  const antes = escena.climaActual;
-  escena.clima('nublado');
+  const antes = escena.cielo.climaActual;
+  escena.cielo.clima('nublado');
   const arco = armarArco();
   s.raiz.add(arco);
   let despejo = false;
   const despejar = () => {
     if (!despejo) {
       despejo = true;
-      escena.clima(antes === 'nublado' ? 'dia' : antes);
+      escena.cielo.clima(antes === 'nublado' ? 'dia' : antes);
     }
   };
 

@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { fundir } from '../comun/piezas';
-import { RUIDO, U } from '../materiales';
+import { RUIDO } from '../materiales/ruido';
+import { UNIFORMES } from '../materiales/uniformes';
 
 /** Caja de poderes: un "?" de gel adentro de un cubo de vidrio */
 export function gSignoGel(col: string): THREE.BufferGeometry {
@@ -30,7 +31,7 @@ export const matCubo = () =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uT: U.uT },
+    uniforms: { uT: UNIFORMES.uT },
     vertexShader:
       'varying vec3 vN, vV, vP; void main(){ mat4 m = modelMatrix * instanceMatrix; vP = position; vec4 w = m * vec4( position, 1. ); vN = normalize( mat3( m ) * normal ); vV = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `varying vec3 vN, vV, vP; ${RUIDO} void main(){ vec3 N = normalize( vN ), V = normalize( vV ), a = abs( vP ) / .36; float f = 1. - max( dot( N, V ), 0. ), m1 = max( a.x, max( a.y, a.z ) ), m2 = a.x + a.y + a.z - m1 - min( a.x, min( a.y, a.z ) ), canto = smoothstep( .62, .98, m2 );

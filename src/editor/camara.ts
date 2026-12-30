@@ -210,12 +210,17 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   u.R.value = 14 + Math.tan((c.fov * G) / 2) * c.dist * 1.5;
   ed.latido += dt;
   ed.en.t += dt;
-  esc.entorno(ed.en, dt);
+  esc.poderes.actualizar(ed.en, dt);
   if (ed.fan) {
-    ed.fan.c.actualizar(dt, esc.reloj, { tiempo: ed.en.t, cajas: [], cerca: [], camara: esc.cam.c.position });
+    ed.fan.c.actualizar(dt, esc.reloj, {
+      tiempo: ed.en.t,
+      cajas: [],
+      cerca: [],
+      camara: esc.cam.lente.position
+    });
   }
 
-  esc.dibujar(dt, CERO, false, ed.en.t, [], []);
+  esc.dibujar(dt, { foco: CERO, rapida: false, tiempo: ed.en.t, cajas: [], cerca: [] });
   dibujarAyudas(ed);
   musica();
   // pide otro armado si un arrastre lo dejó pendiente

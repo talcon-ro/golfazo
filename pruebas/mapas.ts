@@ -1,6 +1,5 @@
 /* El creador de mapas sin gráficos: el archivo no pierde nada, las 7 canchas pasan enteras por el formato y los avisos se arreglan solos. npx tsx pruebas/mapas.ts */
 
-import './azar';
 import { CANCHAS } from '../src/canchas/indice';
 import { FICHAS, ORDEN } from '../src/editor/paleta';
 import { ADORNOS } from '../src/escena/adornos/adornos';
@@ -18,6 +17,7 @@ import { compilar } from '../src/mundo/compilar';
 import { distNav } from '../src/mundo/navegar';
 import { suelo } from '../src/mundo/suelo';
 import type { Mundo } from '../src/mundo/tipos';
+import './azar';
 
 const orden = (o: unknown): unknown => {
   if (Array.isArray(o)) {

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { AI as PASOS_ANCHO, LI as PASOS_LARGO } from '../../mundo/impulsos';
 import type { Impulso } from '../../mundo/tipos';
 import { brillo } from '../comun/colores';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 import type { Tema } from '../temas';
 import type { Lugar } from './repartir';
 import { deTodos, type Repetido } from './repetidos';
@@ -56,7 +56,7 @@ function material(tema: Tema) {
   const { aero, pleno } = tema;
   return new THREE.ShaderMaterial({
     uniforms: {
-      uT: U.uT,
+      uT: UNIFORMES.uT,
       a: { value: new THREE.Color(tema.mec[0]) },
       b: { value: colorDeFlecha(tema) }
     },

@@ -1,7 +1,7 @@
 /* Una luna que es una pelota de golf. Al tocarla, rebota */
 import * as THREE from 'three';
 import { soltar } from '../comun/soltar';
-import { normalesGolf } from '../materiales';
+import { normalesGolf } from '../pelotas/hoyuelos';
 import type { Sorpresas } from './sorpresas';
 import type { Sorpresa } from './tipos';
 

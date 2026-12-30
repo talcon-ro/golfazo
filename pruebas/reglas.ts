@@ -1,4 +1,3 @@
-import './azar';
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import { F } from '../src/configuracion/fisica';
@@ -28,6 +27,7 @@ import { Partida } from '../src/partida/partida';
 import { aplicarPoder, motivoNoUsar, usarPoder } from '../src/partida/poderes';
 import type { Aviso, AvisoRed, Ficha, Jugador } from '../src/partida/tipos';
 import type { DatosHoyo, V3 } from '../src/tipos';
+import './azar';
 
 const caso = process.argv[2] || 'todos';
 const va = (k: string) => caso === 'todos' || caso === k;

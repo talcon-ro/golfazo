@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 
 /** Aspa: barra de vidrio con franjas de color adentro. Se calculan en el shader para que no se deformen al estirarla */
 export function matBarra(a: string, b: string, tipo: 'aspa' | 'movil'): THREE.MeshPhysicalMaterial {
@@ -12,7 +12,7 @@ export function matBarra(a: string, b: string, tipo: 'aspa' | 'movil'): THREE.Me
   m.onBeforeCompile = s => {
     s.uniforms.ca = { value: new THREE.Color(a) };
     s.uniforms.cb = { value: new THREE.Color(b) };
-    s.uniforms.uT = U.uT;
+    s.uniforms.uT = UNIFORMES.uT;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vL, vE;')
       .replace(

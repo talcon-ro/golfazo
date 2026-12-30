@@ -5,7 +5,7 @@ import { suelo } from '../../mundo/suelo';
 import type { Mundo, Paso } from '../../mundo/tipos';
 import { matColor } from '../comun/colores';
 import { fundir } from '../comun/piezas';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 import { COLOR_PORTAL } from '../temas';
 import type { Lugar } from './repartir';
 import { deTodos, Serie, type Repetido } from './repetidos';
@@ -19,7 +19,7 @@ const material = (dibujo: string) =>
     polygonOffset: true,
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,
-    uniforms: { uT: U.uT },
+    uniforms: { uT: UNIFORMES.uT },
     vertexShader:
       'varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ vUv = uv; vC = instanceColor; vL = length(instanceMatrix[0].xyz); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ ${dibujo} }`

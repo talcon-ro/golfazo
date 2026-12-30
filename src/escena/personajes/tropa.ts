@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { matColor } from '../comun/colores';
 import { soltar } from '../comun/soltar';
-import { normalesGolf } from '../materiales';
+import { normalesGolf } from '../pelotas/hoyuelos';
 import { PARTES, type Parte } from './modelos/partes';
 import { conDetalle } from './modelos/piezas';
 

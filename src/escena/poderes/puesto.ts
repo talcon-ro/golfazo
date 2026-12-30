@@ -1,0 +1,62 @@
+/* Lo que un jugador dejó puesto en el mapa: un bumper o un agujero negro */
+import * as THREE from 'three';
+import { F } from '../../configuracion/fisica';
+import { M } from '../../configuracion/medidas';
+import { VIDAS } from '../../configuracion/reglas';
+import type { Entorno } from '../../fisica/entorno';
+import { gBumper } from '../cancha/modelos';
+import { agujeroNegro } from '../efectos/agujeroNegro';
+import { Vidas } from '../efectos/vidas';
+
+type DatosPuesto = Entorno['puestos'][number];
+
+function bumper(color: string): THREE.Group {
+  const malla = new THREE.Mesh(
+    gBumper(color, '#ffffff'),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 })
+  );
+  malla.castShadow = true;
+  return new THREE.Group().add(malla);
+}
+
+export class Puesto {
+  readonly raiz: THREE.Group;
+  /** el anillo de luz del agujero negro */
+  private anillo: THREE.Object3D | null = null;
+  private vidas: Vidas;
+  /** de 1 a 0 después de un golpe */
+  private pulso = 0;
+
+  constructor({ tipo, p }: DatosPuesto, color: string) {
+    if (tipo === 'negro') {
+      this.raiz = agujeroNegro(F.R_NEGRO);
+      this.anillo = this.raiz.children.at(-1)!;
+      this.vidas = new Vidas(0.13, 0.78);
+    } else {
+      this.raiz = bumper(color);
+      this.vidas = new Vidas(M.ALTO_BUMPER + 0.004, M.R_BUMPER * 0.6);
+    }
+
+    this.raiz.add(this.vidas.raiz);
+    this.raiz.position.set(p.x, p.y, p.z);
+    this.raiz.scale.setScalar(0.01);
+  }
+
+  golpear() {
+    this.pulso = 1;
+  }
+
+  actualizar(golpes: number, dt: number, reloj: number) {
+    this.pulso = Math.max(0, this.pulso - dt * 3);
+    const alto = Math.min(1, this.raiz.scale.y + dt * 5);
+    const ancho = alto * (1 + this.pulso * 0.22);
+    this.raiz.scale.set(ancho, alto, ancho);
+    this.vidas.poner(VIDAS - golpes, reloj, dt);
+  }
+
+  girar(reloj: number) {
+    if (this.anillo) {
+      this.anillo.rotation.y = reloj * 1.2;
+    }
+  }
+}

@@ -90,7 +90,10 @@ export interface DatosCancha {
   /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string;
   /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object;
 }
+/** La hora y el clima de un mapa o del menú. 'dia' es siempre el aspecto normal de la cancha */
 export type Hora = 'dia' | 'noche' | 'tarde' | 'nublado';
+/** Por dónde va pasando el día durante una partida */
+export type Momento = 'amanecer' | 'dia' | 'tarde' | 'noche';
 /** Lo que rodea a la cancha. torres y gente: cuánto hay de cada cosa (1 = lo normal, 0 = nada). sucesos: lo que puede pasar en el cielo, cada tantos segundos */
 export interface Ambientacion {
   hora: Hora;

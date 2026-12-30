@@ -1,6 +1,6 @@
 /* Aire de los ventiladores: líneas blancas partidas que avanzan ondulando, animadas en el shader */
 import * as THREE from 'three';
-import { U } from '../materiales';
+import { UNIFORMES } from '../materiales/uniformes';
 
 /** Una zona de viento */
 export interface Corriente {
@@ -95,7 +95,7 @@ export class Corrientes {
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        uniforms: { uT: U.uT },
+        uniforms: { uT: UNIFORMES.uT },
         vertexShader: vertices(enteras),
         fragmentShader: pixeles(suave)
       })

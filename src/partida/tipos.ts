@@ -79,7 +79,7 @@ export interface PedidoPlan {
   error: { ang: number; fuerza: number };
   visto: V3[];
 }
-/** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas.ts) */
+/** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas/) */
 export interface CanchaElegida {
   i: number;
   espejo: boolean;

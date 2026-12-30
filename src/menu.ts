@@ -175,7 +175,7 @@ export class Menu {
     if (r < noche) {
       this.oscurecer(true, entre(24, 40));
     } else if (r < noche + 0.16) {
-      e.clima('tarde', true);
+      e.cielo.clima('tarde', true);
       this.clima = entre(24, 40);
     }
   }
@@ -194,7 +194,7 @@ export class Menu {
   }
 
   private oscurecer(ya: boolean, dura: number) {
-    this.m.esc.clima('noche', ya);
+    this.m.esc.cielo.clima('noche', ya);
     this.clima = dura;
     this.m.esc.sorpresas.lanzar(Math.random() < 0.6 ? 'luciernagas' : 'fugaces');
   }
@@ -202,12 +202,12 @@ export class Menu {
   /** El hoyo de la demo cambió dentro de la misma cancha: el mundo se corrió */
   deNoche(dura: number) {
     const e = this.m.esc;
-    if (e.siempreNoche) {
+    if (e.cielo.siempreNoche) {
       return;
     }
 
-    if (e.climaActual === 'dia' || e.climaActual === 'tarde') {
-      e.clima('noche');
+    if (e.cielo.climaActual === 'dia' || e.cielo.climaActual === 'tarde') {
+      e.cielo.clima('noche');
     }
 
     this.clima = Math.max(this.clima, dura);
@@ -288,7 +288,7 @@ export class Menu {
   /** Los del cielo no se enciman; los que lucen de noche aprovechan si ya es de noche */
   private puede(s: Suceso) {
     const e = this.m.esc;
-    if (e.horaFija && CIELO.has(s)) {
+    if (e.cielo.horaFija && CIELO.has(s)) {
       return false;
     }
 
@@ -298,7 +298,7 @@ export class Menu {
 
     return (
       !e.sorpresas.activas.some(a => CIELO.has(a.id as Suceso)) &&
-      (this.clima <= 0 || (NOCHE.has(s) && e.climaActual === 'noche'))
+      (this.clima <= 0 || (NOCHE.has(s) && e.cielo.climaActual === 'noche'))
     );
   }
 
@@ -352,7 +352,7 @@ export class Menu {
         e.sorpresas.lanzar(s);
         break;
       case 'tarde':
-        e.clima('tarde');
+        e.cielo.clima('tarde');
         this.clima = entre(18, 28);
         break;
       case 'tornado':
@@ -385,8 +385,8 @@ export class Menu {
         e.sorpresas.lanzar(s);
         break;
       case 'luna':
-        if (e.climaActual === 'dia' && Math.random() < 0.6) {
-          e.clima('noche');
+        if (e.cielo.climaActual === 'dia' && Math.random() < 0.6) {
+          e.cielo.clima('noche');
           this.clima = 20;
         }
 
@@ -402,11 +402,11 @@ export class Menu {
     const { esc: e } = this.m;
     const L = e.logo;
     if (this.clima > 0 && (this.clima -= dt) <= 0) {
-      e.clima('dia');
+      e.cielo.clima('dia');
     }
 
     if (this.retro > 0 && (this.retro -= dt) <= 0) {
-      e.retro(false);
+      e.imagen.ponerRetro(false);
     }
 
     if ((this.prox -= dt) <= 0) {
@@ -561,7 +561,7 @@ export class Menu {
     e.logo?.fiesta();
     this.deNoche(12);
     e.sorpresas.lanzar('fuegos');
-    e.pub.ola();
+    e.publico.ola();
     sonar('uno');
   }
 
@@ -570,7 +570,7 @@ export class Menu {
     if (
       e.logo?.sinF(() => {
         sonar('uno');
-        e.pub.ola();
+        e.publico.ola();
         e.sorpresas.lanzar('confeti');
         this.hallar('golazo');
       })
@@ -595,9 +595,9 @@ export class Menu {
       return;
     }
 
-    if (e.serp.puntos.some(p => cerca(p, 1.8))) {
+    if (e.serpentina.puntos.some(p => cerca(p, 1.8))) {
       sonar('empuje');
-      e.serp.apurar(3);
+      e.serpentina.apurar(3);
       this.cosquillas = [...this.cosquillas, t].filter(q => t - q < 12000);
       if (this.cosquillas.length >= 3) {
         this.cosquillas = [];
@@ -608,10 +608,10 @@ export class Menu {
       return;
     }
 
-    const q = e.pub.lugares.find(p => cerca(p, 2.6));
+    const q = e.publico.lugares.find(p => cerca(p, 2.6));
     if (q) {
       sonar('turno', 0.7);
-      e.pub.reaccionar('festejo', 2.4, 1, q);
+      e.publico.reaccionar('festejo', 2.4, 1, q);
       if (++this.aplausos >= 6) {
         this.aplausos = 0;
         e.sorpresas.lanzar('carpinchos');
@@ -674,7 +674,7 @@ export class Menu {
 
     this.teclas = '';
     this.retro = 30;
-    this.m.esc.retro(true);
+    this.m.esc.imagen.ponerRetro(true);
     this.m.esc.logo?.fiesta();
     sonar('fin');
     this.hallar('ochobits');

@@ -32,13 +32,13 @@ export function retratarMapa(ed: Editor) {
   const { esc } = ed.casa;
   try {
     const c = canchaDe({ i: 0, m: ed.mapa });
-    esc.cargar(
-      c.hoyos.map(d => compilar(d, true)),
-      0,
-      c,
-      'foto' + ++ed.nArm,
-      semillaDe({ i: 0, m: ed.mapa })
-    );
+    esc.cargar({
+      mundos: c.hoyos.map(d => compilar(d, true)),
+      hoyo: 0,
+      cancha: c,
+      clave: 'foto' + ++ed.nArm,
+      semilla: semillaDe({ i: 0, m: ed.mapa })
+    });
     ed.piso.visible = false;
     const C = esc.campo;
     const o = C.origenDe(0);

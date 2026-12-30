@@ -10,7 +10,7 @@ export function ola(s: Sorpresas): Sorpresa {
     paso: (_, t) => {
       if (t > vueltas * 3.2) {
         vueltas++;
-        s.escena.pub.ola();
+        s.escena.publico.ola();
         s.escena.logo?.ola();
       }
     }
@@ -20,13 +20,13 @@ export function ola(s: Sorpresas): Sorpresa {
 /** El bicho que vuela alrededor va más rápido y deja papelitos */
 export function serpentina(s: Sorpresas): Sorpresa {
   const dura = 9;
-  s.escena.serp.arcoiris = dura;
+  s.escena.serpentina.arcoiris = dura;
   return {
     dura,
     paso: dt => {
       if (Math.random() < dt * 40) {
         s.chispas.emitir(1, {
-          p: s.escena.serp.puntos[3],
+          p: s.escena.serpentina.puntos[3],
           colores: CONFETI,
           velocidad: 0.6,
           sube: 0.6,
