@@ -41,7 +41,7 @@ export function retratarMapa(ed: Editor) {
     );
     ed.piso.visible = false;
     const C = esc.campo;
-    const o = C.off(0);
+    const o = C.origenDe(0);
     const R = Math.max(9, C.radio);
     esc.cam.libre = {
       x: C.centro.x - o.x,

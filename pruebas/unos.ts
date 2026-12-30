@@ -2,6 +2,7 @@
    Repite los tiros guardados en unos.json, también en espejo, y los vuelve a hacer con pulso humano. Si un hoyo cambió y su tiro ya no entra: npm run unos -- <cancha> <hoyo>
    Uso: tsx pruebas/unos.ts [cancha] */
 
+import './azar';
 import { enUno, leer } from '../herramientas/unos';
 import { normal } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';

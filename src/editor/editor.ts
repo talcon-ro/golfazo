@@ -1,10 +1,9 @@
 /* El creador de mapas: qué se está editando y cómo se entra, se sale y se deshace. Cada cosa que hace está en los archivos de al lado */
 
-import './editor.css';
 import * as THREE from 'three';
 import { sonidoAero, temaMusical } from '../audio';
-import type { Campo } from '../escena/campo';
-import { soltar } from '../escena/util';
+import type { Campo } from '../escena/cancha/campo';
+import { soltar } from '../escena/comun/soltar';
 import { nuevoEntorno, type Entorno } from '../fisica/entorno';
 import { I } from '../iconos';
 import type { Aviso } from '../mapas/avisos';
@@ -32,6 +31,7 @@ import { cerrarHoja, demostrar, elegirCajon, ponerAlDia, quitarDemostracion } fr
 import { escucharPantalla } from './pantalla';
 import { atajoDeTeclado } from './teclado';
 import { PREF, type Casa, type Gesto, type Herr } from './tipos';
+import './editor.css';
 
 export class Editor {
   mapa: Mapa;

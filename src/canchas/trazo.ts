@@ -3,7 +3,7 @@ import type { DatosHoyo, Piso } from '../tipos';
 const G = Math.PI / 180;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 type Par = [number, number];
-/** Número de cada aspecto de obstáculo: el orden es el de ASPECTOS, en escena/adornos.ts */
+/** Número de cada aspecto de obstáculo: el orden es el de ASPECTOS, en escena/adornos/aspectos.ts */
 export const ASPECTO: Record<string, number> = {
   sofa: 1,
   auto: 2,

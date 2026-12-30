@@ -1,0 +1,261 @@
+/* Paredes, bordes sin pared y obstáculos macizos de cada hoyo */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { M } from '../../configuracion/medidas';
+import type { Pared } from '../../mundo/tipos';
+import { ASPECTOS } from '../adornos/aspectos';
+import type { Malla } from './malla';
+import { aclara, ALTO_TORRE, enCancha, type HoyoEnObra, type Obra } from './obra';
+
+/* Qué parte de la pared es, para el shader: por dentro, arriba o por fuera */
+const POR_DENTRO = 1;
+const ARRIBA = 2;
+const POR_FUERA = 3;
+
+/** Tramos de una pared: de cada punto al que sigue */
+const tramosDe = (p: Pared) =>
+  Array.from({ length: p.cerrada ? p.ix.length : p.ix.length - 1 }, (_, i) => ({
+    i,
+    j: (i + 1) % p.ix.length
+  }));
+
+/** Las dos puntas de una pared abierta, y si hay que dibujarla al revés para que mire hacia afuera */
+const puntasDe = (p: Pared) =>
+  p.cerrada
+    ? []
+    : [
+        { i: 0, alReves: true },
+        { i: p.ix.length - 1, alReves: false }
+      ];
+
+/** Tapa una punta con un abanico de triángulos */
+function cerrarPunta(malla: Malla, perfil: number[][], alReves: boolean, color: string, extras?: number[][]) {
+  for (let a = 1; a < perfil.length - 1; a++) {
+    const [b, c] = alReves ? [a + 1, a] : [a, a + 1];
+    malla.triangulo(perfil[0], perfil[b], perfil[c], color, extras);
+  }
+}
+
+/** Pared de siempre: canto biselado de los dos lados, y por fuera baja hasta el vacío */
+function paredBiselada(malla: Malla, pared: Pared, hoyo: HoyoEnObra) {
+  const { origen, numero, colorPared } = hoyo;
+  const alto = M.ALTO_PARED;
+  const canto = 0.06 * malla.bisel;
+  /** el ancho de la pared, contado en cantos */
+  const ancho = M.ANCHO_PARED / canto;
+  const en = (i: number, cantos: number, y: number) => {
+    const s = (cantos * canto) / M.ANCHO_PARED;
+    return enCancha(
+      origen,
+      pared.ix[i] + (pared.ox[i] - pared.ix[i]) * s,
+      pared.y[i] + y,
+      pared.iz[i] + (pared.oz[i] - pared.iz[i]) * s
+    );
+  };
+
+  let recorrido = 0;
+  for (const { i, j } of tramosDe(pared)) {
+    const propio = pared.col[i];
+    const tapa = propio ? aclara(propio, 0.3) : hoyo.colorTapa;
+    const dentro = propio ? aclara(propio, 0.06) : hoyo.colorDentro;
+    const largo = Math.hypot(pared.ix[j] - pared.ix[i], pared.iz[j] - pared.iz[i]);
+    const extras = (y: number, parte: number) => [
+      [numero, recorrido, y, parte],
+      [numero, recorrido + largo, y, parte]
+    ];
+    const [abajo0, abajo1] = extras(-0.06, POR_DENTRO);
+    const [borde0, borde1] = extras(alto - canto, POR_DENTRO);
+    const [arriba0, arriba1] = extras(alto, ARRIBA);
+    const franja = (
+      a: [number, number],
+      b: [number, number],
+      color: THREE.ColorRepresentation,
+      x?: number[][]
+    ) => malla.alReves(en(i, ...a), en(j, ...a), en(j, ...b), en(i, ...b), color, x);
+    const techo = [arriba0, arriba1, arriba1, arriba0];
+    franja([0, -0.06], [0, alto - canto], dentro, [abajo0, abajo1, borde1, borde0]);
+    franja([0, alto - canto], [1, alto], tapa, [borde0, borde1, arriba1, arriba0]);
+    franja([1, alto], [ancho - 1, alto], tapa, techo);
+    franja([ancho - 1, alto], [ancho, alto - canto], tapa, techo);
+    franja([ancho, alto - canto], [ancho, -ALTO_TORRE], propio ?? colorPared);
+    recorrido += largo;
+  }
+
+  for (const { i, alReves } of puntasDe(pared)) {
+    const perfil = [
+      en(i, 0, -ALTO_TORRE),
+      en(i, 0, alto - canto),
+      en(i, 1, alto),
+      en(i, ancho - 1, alto),
+      en(i, ancho, alto - canto),
+      en(i, ancho, -ALTO_TORRE)
+    ];
+    cerrarPunta(malla, perfil, alReves, pared.col[Math.min(i, pared.ix.length - 2)] ?? colorPared);
+  }
+}
+
+type PuntoDePerfil = [afuera: number, y: number];
+
+/** El corte de la pared de vidrio: sube por dentro, redondea como un tubo y baja por fuera */
+function perfilDeVidrio(): PuntoDePerfil[] {
+  const alto = M.ALTO_PARED;
+  const ancho = M.ANCHO_PARED;
+  const radio = 0.17;
+  const cuartos = [0, 1, 2, 3, 4].map(i => ((i / 4) * Math.PI) / 2);
+  return [
+    [0, -0.06],
+    ...cuartos.map((a): PuntoDePerfil => [radio - radio * Math.cos(a), alto - radio + radio * Math.sin(a)]),
+    ...cuartos.map((a): PuntoDePerfil => [
+      ancho - radio + radio * Math.sin(a),
+      alto - radio + radio * Math.cos(a)
+    ]),
+    [ancho, -0.35]
+  ];
+}
+
+/** Pared de vidrio: por fuera es una columna con agua que baja hasta el mar */
+function paredDeVidrio(malla: Malla, pared: Pared, hoyo: HoyoEnObra, fondo: number) {
+  const { origen, numero, colorPared } = hoyo;
+  const perfil = perfilDeVidrio();
+  const ultimo = perfil.length - 2;
+  const pie: PuntoDePerfil = [M.ANCHO_PARED, fondo];
+  const horizontal = (i: number, afuera: number) => {
+    const s = afuera / M.ANCHO_PARED;
+    return [
+      pared.ix[i] + (pared.ox[i] - pared.ix[i]) * s + origen.x,
+      pared.iz[i] + (pared.oz[i] - pared.iz[i]) * s + origen.z
+    ];
+  };
+
+  const en = (i: number, [afuera, y]: PuntoDePerfil) => {
+    const [x, z] = horizontal(i, afuera);
+    return [x, pared.y[i] + y + origen.y, z];
+  };
+
+  /** al nivel del mar, sin importar la altura del hoyo */
+  const enElMar = (i: number, [afuera, y]: PuntoDePerfil) => {
+    const [x, z] = horizontal(i, afuera);
+    return [x, y, z];
+  };
+
+  let u = 0;
+  for (const { i, j } of tramosDe(pared)) {
+    const largo = Math.hypot(pared.ox[j] - pared.ox[i], pared.oz[j] - pared.oz[i]);
+    const color = new THREE.Color(pared.col[i] ?? colorPared);
+    const tapa = color.clone().lerp(new THREE.Color('#ffffff'), 0.35);
+    for (let q = 0; q <= ultimo; q++) {
+      const a = perfil[q];
+      const b = perfil[q + 1];
+      const arriba = q > 0 && q < ultimo;
+      const parte = q === 0 ? POR_DENTRO : arriba ? ARRIBA : POR_FUERA;
+      malla.alReves(en(i, a), en(j, a), en(j, b), en(i, b), arriba ? tapa : color, [
+        [numero, u, a[1], parte],
+        [numero, u + largo, a[1], parte],
+        [numero, u + largo, b[1], parte],
+        [numero, u, b[1], parte]
+      ]);
+    }
+
+    const borde = perfil[perfil.length - 1];
+    malla.alReves(en(i, borde), en(j, borde), enElMar(j, pie), enElMar(i, pie), color, [
+      [numero, u, 0, POR_FUERA],
+      [numero, u + largo, 0, POR_FUERA],
+      [numero, u + largo, fondo - (pared.y[j] + origen.y), POR_FUERA],
+      [numero, u, fondo - (pared.y[i] + origen.y), POR_FUERA]
+    ]);
+    u += largo;
+  }
+
+  for (const { i, alReves } of puntasDe(pared)) {
+    const corte = [enElMar(i, [0, fondo]), ...perfil.slice(1).map(a => en(i, a)), enElMar(i, pie)];
+    cerrarPunta(malla, corte, alReves, pared.col[Math.min(i, pared.ix.length - 2)] ?? colorPared, [
+      [numero, 0, 0, 0]
+    ]);
+  }
+}
+
+export function ponerParedes(obra: Obra, hoyo: HoyoEnObra) {
+  for (const pared of hoyo.mundo.paredes) {
+    if (obra.aero) {
+      paredDeVidrio(obra.macizo, pared, hoyo, obra.fondo);
+    } else {
+      paredBiselada(obra.macizo, pared, hoyo);
+    }
+  }
+}
+
+/** Costados sin pared, con una franja de aviso en el borde por donde uno se puede caer */
+export function ponerCostados(obra: Obra, { mundo, origen, numero, colorPared }: HoyoEnObra) {
+  for (const costado of mundo.costados.filter(c => !c.pared)) {
+    const a = enCancha(origen, costado.a.x, costado.a.y, costado.a.z);
+    const b = enCancha(origen, costado.b.x, costado.b.y, costado.b.z);
+    const largo = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+    const alVacio = costado.h > 5;
+    const baja = obra.aero && alVacio ? a[1] - obra.fondo : costado.h;
+    const recorrido = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? a[0] : a[2];
+    const extra = (d: number, y: number) => [numero, recorrido + d, y, POR_FUERA];
+    obra.macizo.alReves(
+      a,
+      b,
+      [b[0], b[1] - baja, b[2]],
+      [a[0], a[1] - baja, a[2]],
+      costado.w ?? colorPared,
+      obra.aero
+        ? [extra(0, 0.4), extra(largo, 0.4), extra(largo, 0.4 - baja), extra(0, 0.4 - baja)]
+        : undefined
+    );
+    if (alVacio && !costado.paso) {
+      const nx = ((b[2] - a[2]) / largo) * 0.13;
+      const nz = (-(b[0] - a[0]) / largo) * 0.13;
+      const sobre = 0.014;
+      obra.marcas.cuadrado(
+        [a[0], a[1] + sobre, a[2]],
+        [a[0] + nx, a[1] + sobre, a[2] + nz],
+        [b[0] + nx, b[1] + sobre, b[2] + nz],
+        [b[0], b[1] + sobre, b[2]],
+        obra.tema.mec[0]
+      );
+    }
+  }
+}
+
+/** Obstáculos macizos: bloques lisos, de gel en los mundos de vidrio, o con la forma de un objeto */
+export function ponerObstaculos(obra: Obra, hoyo: HoyoEnObra) {
+  const { mundo, origen, numero } = hoyo;
+  for (const caja of mundo.cajas) {
+    if (caja.piel < 0) {
+      continue;
+    }
+
+    const centro = { x: caja.x + origen.x, y: caja.y + origen.y, z: caja.z + origen.z };
+    if (caja.piel) {
+      const { adorno: id, medida } = ASPECTOS[caja.piel];
+      obra.adornos.push({
+        id,
+        variante: numero,
+        ...centro,
+        giro: caja.ang,
+        escala: [caja.w / medida[0], caja.h / medida[1], caja.d / medida[2]]
+      });
+    } else if (obra.aero && !caja.muro) {
+      const radio = Math.min(0.16, caja.w / 3, caja.d / 3);
+      obra.geles.push({
+        forma: new RoundedBoxGeometry(caja.w, caja.h + 0.1, caja.d, 5, radio),
+        color: hoyo.colorObstaculo,
+        lugar: [centro.x, caja.y + caja.h / 2 - 0.05 + origen.y, centro.z],
+        giro: [0, caja.ang, 0]
+      });
+    } else {
+      obra.macizo.prisma(
+        caja.esq.map(([x, z]) => [x + origen.x, z + origen.z]),
+        {
+          abajo: caja.y - 0.1 + origen.y,
+          arriba: caja.y + caja.h + origen.y,
+          canto: obra.aero ? 0.13 : 0.06,
+          lado: caja.muro ? hoyo.colorDentro : hoyo.colorObstaculo,
+          tapa: caja.muro ? hoyo.colorTapa : hoyo.colorTapaObstaculo
+        }
+      );
+    }
+  }
+}

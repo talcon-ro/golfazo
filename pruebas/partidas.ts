@@ -1,3 +1,4 @@
+import './azar';
 import { planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import { claveDe, hoyoDe } from '../src/mapas/cancha';

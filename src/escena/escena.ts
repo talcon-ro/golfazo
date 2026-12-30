@@ -13,30 +13,32 @@ import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import type { Efectos } from '../partida/tipos';
 import type { Ambientacion, DatosCancha, V3 } from '../tipos';
-import { CIELO_AERO } from './aero';
+import { CIELO_AERO } from './bahia/cielo';
 import { Camara } from './camara';
-import { Campo, gBumper, repartir } from './campo';
-import {
-  agujeroNegro,
-  Corrientes,
-  Estela,
-  gCorazon,
-  Mira,
-  Particulas,
-  Vidas,
-  Vortice,
-  type Corriente
-} from './efectos';
-import { Fenomenos } from './fenomenos';
-import { Logo3D } from './logo';
+import { Campo } from './cancha/campo';
+import { gBumper } from './cancha/modelos';
+import { repartir } from './cancha/repartir';
+import { brillo, sinACES } from './comun/colores';
+import { soltar } from './comun/soltar';
+import { agujeroNegro } from './efectos/agujeroNegro';
+import { Chispas } from './efectos/chispas';
+import { gCorazon } from './efectos/corazon';
+import { Corrientes, type Corriente } from './efectos/corrientes';
+import { Estela } from './efectos/estela';
+import { Mira } from './efectos/mira/mira';
+import { Vidas } from './efectos/vidas';
+import { Vortice } from './efectos/vortice';
+import { Logo3D } from './logo/logo';
 import { CIELO, normalesGolf, SENAL, SENAL_AERO, U } from './materiales';
 import { Maximo } from './maximo';
 import { matDeporte } from './pelotas';
-import { Publico, Serpentina } from './personajes';
-import { Podio3D, type Puesto3D, type Salvas } from './podio';
+import { Publico } from './personajes/publico';
+import { Serpentina } from './personajes/serpentina';
+import { Podio3D } from './podio/podio';
+import type { Puesto3D, Salvas } from './podio/tipos';
+import { Sorpresas } from './sorpresas/sorpresas';
 import { COLORES, TEMAS, VIVO, type Tema } from './temas';
 import { Tinta } from './tinta';
-import { brillo, sinACES, soltar } from './util';
 
 export interface VistaBola {
   i: number;
@@ -99,8 +101,8 @@ export class Escena {
   r: THREE.WebGLRenderer;
   s = new THREE.Scene();
   cam = new Camara();
-  part = new Particulas();
-  corazones = new Particulas(150, gCorazon());
+  chispas = new Chispas();
+  corazones = new Chispas(150, gCorazon());
   podio: Podio3D | null = null;
   /** parte de la pantalla que tapa la tabla del podio */ tapa = { x: 0, y: 0 };
   mira = new Mira();
@@ -135,7 +137,7 @@ export class Escena {
   private esfera = new THREE.SphereGeometry(1, 48, 32);
   private puestos = new Map<number, THREE.Group>();
   private torn = new Map<number, Vortice>();
-  private rafagas = new Corrientes(90, true);
+  private rafagas = new Corrientes(90, { suave: true });
   private chorros = new Corrientes(48);
   private nRaf = '';
   private prev = new THREE.Group();
@@ -150,7 +152,7 @@ export class Escena {
   private mPrev: THREE.MeshStandardMaterial;
   /** nombre en 3D de la portada: se dibuja encima, con su propia cámara */ logo: Logo3D | null = null;
   private pLogo: RenderPass | null = null;
-  /** cosas que pasan en el menú: globos, ovnis, ballenas… */ fen = new Fenomenos(this);
+  /** cosas que pasan en el menú: globos, ovnis, ballenas… */ sorpresas = new Sorpresas(this);
   private satura = { value: 1.17 };
   private lento = 0;
   private cuadros = 0;
@@ -269,8 +271,8 @@ export class Escena {
       this.pBola,
       this.pBumper,
       this.pNegro,
-      this.pTorn.g,
-      this.pAire.m,
+      this.pTorn.raiz,
+      this.pAire.malla,
       this.pFlecha,
       this.pRango,
       this.pBase
@@ -282,17 +284,17 @@ export class Escena {
       this.sol,
       this.sol.target,
       this.hemi,
-      this.part.m,
-      this.corazones.m,
+      this.chispas.malla,
+      this.corazones.malla,
       this.bordes,
-      this.mira.g,
-      this.estela.m,
-      this.rafagas.m,
-      this.chorros.m,
+      this.mira.raiz,
+      this.estela.malla,
+      this.rafagas.malla,
+      this.chorros.malla,
       this.prev
     );
     this.s.fog = new THREE.Fog('#fff', 60, 200);
-    this.rafagas.m.visible = this.chorros.m.visible = false;
+    this.rafagas.malla.visible = this.chorros.malla.visible = false;
     this.bordes.frustumCulled = false;
     this.bordes.count = 0;
     this.tamano();
@@ -374,8 +376,8 @@ export class Escena {
     this.previa(null);
     this.limpiar();
     if (clave === this.clave) {
-      const a = this.campo.off(this.campo.act);
-      const b = this.campo.off(k);
+      const a = this.campo.origenDe(this.campo.actual);
+      const b = this.campo.origenDe(k);
       corre = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
     } else {
       this.clave = clave;
@@ -385,22 +387,10 @@ export class Escena {
       const am = ca.clima;
       const t = (this.tema = ca.tema ?? TEMAS[ca.id]);
       const c = (this.campo = new Campo(
-        solo ? [{ m: ms[k], o: { x: 0, y: 0, z: 0 } }] : repartir(ms, am?.aire),
+        solo ? [{ mundo: ms[k], origen: { x: 0, y: 0, z: 0 } }] : repartir(ms, am?.aire),
         t,
         semilla,
-        am,
-        solo,
-        ms.map((_, i) => {
-          if (i === k) {
-            return num;
-          }
-
-          if (i === num - 1) {
-            return k + 1;
-          }
-
-          return i + 1;
-        })
+        { ambiente: am, solo, numeros: this.numerosDeBandera(ms.length, k, num) }
       ));
       const an = {
         c: { x: c.centro.x, y: 1, z: c.centro.z },
@@ -408,17 +398,28 @@ export class Escena {
         rz: (c.caja.z1 - c.caja.z0) / 2 + 7
       };
       this.pub = new Publico(c.pilares, c.sitios, semilla, t, solo || am?.gente === 0 ? null : an);
-      this.serp = new Serpentina(an.c, an.rx, an.rz, t.bicho);
-      c.raiz.add(this.pub.g, this.serp.g);
-      this.serp.g.visible = !solo && am?.bicho !== false;
+      this.serp = new Serpentina(an, t.bicho);
+      c.raiz.add(this.pub.raiz, this.serp.raiz);
+      this.serp.raiz.visible = !solo && am?.bicho !== false;
       this.s.add(c.raiz);
       this.pintarCielo(t, am, solo, c);
     }
 
-    this.campo.poner(solo ? 0 : k);
+    this.campo.irAlHoyo(solo ? 0 : k);
     const p = this.campo.raiz.position;
     this.alumbrar(p.x + this.campo.centro.x, p.y, p.z + this.campo.centro.z, this.campo.radio + 6);
     return corre;
+  }
+
+  /** El número de cada bandera: en un torneo, la del hoyo que se juega lleva el número de ronda y las dos se cambian */
+  private numerosDeBandera(cuantos: number, hoyo: number, numero: number) {
+    const numeros = Array.from({ length: cuantos }, (_, i) => i + 1);
+    if (numero <= cuantos) {
+      numeros[numero - 1] = hoyo + 1;
+    }
+
+    numeros[hoyo] = numero;
+    return numeros;
   }
 
   /** El acabado, el cielo y las luces de una cancha */
@@ -466,7 +467,7 @@ export class Escena {
       this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), 0.35);
       this.hemi.intensity = t.ambiente;
       this.sol.color.set(t.sol);
-      this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
+      this.estela.brillar(t.oscuro ? 1.2 : 1.05);
       // reflejos: el mismo cielo con una caja de luz arriba
       const e = this.escenaDeReflejos(t, cen);
 
@@ -687,7 +688,7 @@ export class Escena {
 
   /** Deja la escena lista para jugar: sin fenómenos ni cambios de clima */
   serio() {
-    this.fen.cortar();
+    this.sorpresas.cortar();
     this.logo?.salir();
     if (this.climaActual !== 'dia' || this.momentoActual) {
       this.clima('dia', true);
@@ -704,7 +705,7 @@ export class Escena {
     }
 
     const l = (this.logo = new Logo3D());
-    const q = (this.pLogo = new RenderPass(l.s, l.cam));
+    const q = (this.pLogo = new RenderPass(l.escena, l.camara));
     q.clear = false;
     q.clearDepth = true;
     q.enabled = false;
@@ -732,44 +733,63 @@ export class Escena {
   private salva: Salvas = (p, n, modo, dir) => {
     const col = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'];
     if (modo === 'lluvia') {
-      this.part.emitir(n, { p, col, vel: 0.6, sube: -0.3, vida: 4, g: 2, tam: 0.19, papel: true, piso: 0.1 });
-    } else if (modo === 'canon') {
-      this.part.emitir(n, {
+      this.chispas.emitir(n, {
         p,
-        col,
-        vel: 2.4,
+        colores: col,
+        velocidad: 0.6,
+        sube: -0.3,
+        vida: 4,
+        gravedad: 2,
+        tamano: 0.19,
+        papel: true,
+        piso: 0.1
+      });
+    } else if (modo === 'canon') {
+      this.chispas.emitir(n, {
+        p,
+        colores: col,
+        velocidad: 2.4,
         sube: 6,
         dir,
         vida: 3,
-        g: 8,
-        tam: 0.21,
+        gravedad: 8,
+        tamano: 0.21,
         papel: true,
         piso: 0.1
       });
     } else if (modo === 'cohete') {
       const c = col[(Math.random() * 5) | 0];
-      this.part.emitir(n, {
+      this.chispas.emitir(n, {
         p,
-        col: [c, c, '#ffffff'],
-        vel: 6.5,
+        colores: [c, c, '#ffffff'],
+        velocidad: 6.5,
         sube: 5.5,
         radio: 0.4,
         vida: 1.5,
-        g: 5,
-        tam: 0.26,
+        gravedad: 5,
+        tamano: 0.26,
         luz: 2
       });
-      this.part.emitir(n >> 1, { p, col: [c], vel: 4, sube: -3.4, vida: 1.3, g: 3, tam: 0.22, luz: 2 });
-    } else {
-      this.part.emitir(n, {
+      this.chispas.emitir(n >> 1, {
         p,
-        col: [this.tema.piso, this.tema.pared, '#ffffff'],
-        vel: 3,
+        colores: [c],
+        velocidad: 4,
+        sube: -3.4,
+        vida: 1.3,
+        gravedad: 3,
+        tamano: 0.22,
+        luz: 2
+      });
+    } else {
+      this.chispas.emitir(n, {
+        p,
+        colores: [this.tema.piso, this.tema.pared, '#ffffff'],
+        velocidad: 3,
         sube: 3.4,
         radio: 0.7,
         vida: 0.8,
-        g: 11,
-        tam: 0.17,
+        gravedad: 11,
+        tamano: 0.17,
         piso: 0.05
       });
     }
@@ -786,7 +806,7 @@ export class Escena {
     this.limpiar();
     this.campo.raiz.visible = false;
     this.podio = new Podio3D(l, this.tema, this.campo.centro.x | 0, alCaer, suena);
-    this.s.add(this.podio.g);
+    this.s.add(this.podio.raiz);
     this.alumbrar(0, 1, 0, 14);
   }
 
@@ -813,7 +833,7 @@ export class Escena {
 
     this.puestos.clear();
     for (const v of this.torn.values()) {
-      soltar(v.g);
+      soltar(v.raiz);
     }
 
     this.torn.clear();
@@ -1017,12 +1037,12 @@ export class Escena {
               y: b.p.y - b.r + 0.1 + Math.random() * 0.3,
               z: b.p.z + Math.sin(a) * d
             },
-            col: ['#ff2f6d', '#ff5fa2', '#ff1f3d', '#ff8fc0'],
-            vel: 0.15,
+            colores: ['#ff2f6d', '#ff5fa2', '#ff1f3d', '#ff8fc0'],
+            velocidad: 0.15,
             sube: 1.15,
             vida: 1.5,
-            g: -0.25,
-            tam: 0.27,
+            gravedad: -0.25,
+            tamano: 0.27,
             dir: { x: Math.cos(a) * 0.75, y: 0, z: Math.sin(a) * 0.75 }
           });
         }
@@ -1030,45 +1050,45 @@ export class Escena {
 
       if (b.gas && !b.repele && (o.soplo -= dt) <= 0) {
         o.soplo = 0.07;
-        this.part.emitir(1, {
+        this.chispas.emitir(1, {
           p: { x: b.p.x, y: b.p.y - 0.05, z: b.p.z },
-          col: ['#9bdc3a', '#6fb52a', '#c9f06a'],
-          vel: 0.5,
+          colores: ['#9bdc3a', '#6fb52a', '#c9f06a'],
+          velocidad: 0.5,
           sube: 0.7,
           vida: 1.1,
-          g: -0.4,
-          tam: 0.13,
+          gravedad: -0.4,
+          tamano: 0.13,
           radio: 0.2
         });
       }
 
       if (b.rueda && !b.cae) {
         if (!tr) {
-          this.estela.pisar(b.i, b.p, rad, v, this.pintable, VIVO[b.color]);
+          this.estela.pisar({ pelota: b.i, p: b.p, radio: rad, rapidez: v }, this.pintable, VIVO[b.color]);
         }
 
         if (v > 11 && Math.random() < dt * 60) {
-          this.part.emitir(2, {
+          this.chispas.emitir(2, {
             p: { x: b.p.x - (b.v.x / v) * rad, y: b.p.y, z: b.p.z - (b.v.z / v) * rad },
-            col: [VIVO[b.color], '#ffffff'],
-            vel: 0.7,
+            colores: [VIVO[b.color], '#ffffff'],
+            velocidad: 0.7,
             sube: 0.6,
             vida: 0.35,
-            g: 0,
-            tam: 0.08,
+            gravedad: 0,
+            tamano: 0.08,
             luz: 2
           });
         }
 
         if (b.ef.chip && b.p.y > this.m.caja.y0 + 0.6 && Math.random() < dt * 40) {
-          this.part.emitir(1, {
+          this.chispas.emitir(1, {
             p: b.p,
-            col: ['#ffffff'],
-            vel: 0.2,
+            colores: ['#ffffff'],
+            velocidad: 0.2,
             sube: 0.1,
             vida: 0.5,
-            g: 0,
-            tam: 0.1,
+            gravedad: 0,
+            tamano: 0.1,
             luz: 1.4
           });
         }
@@ -1104,7 +1124,7 @@ export class Escena {
         const v =
           q.tipo === 'negro' ? new Vidas(0.13, 0.78) : new Vidas(M.ALTO_BUMPER + 0.004, M.R_BUMPER * 0.6);
         g.userData.luz = q.tipo === 'negro' ? g.children[3] : null;
-        g.add(v.g);
+        g.add(v.raiz);
         g.userData.vidas = v;
         g.position.set(q.p.x, q.p.y, q.p.z);
         g.scale.setScalar(0.01);
@@ -1129,16 +1149,16 @@ export class Escena {
       let v = this.torn.get(q.t0);
       if (!v) {
         v = new Vortice();
-        v.g.scale.setScalar(0.01);
-        this.s.add(v.g);
+        v.raiz.scale.setScalar(0.01);
+        this.s.add(v.raiz);
         this.torn.set(q.t0, v);
       }
 
       const p = posTornado(q, en.t);
       const h = this.altura(p.x, p.z);
-      const e = Math.min(1, v.g.scale.x + dt * 2, Math.max(0.01, (q.fin - en.t) * 1.5));
-      v.g.position.set(p.x, h === h ? h : q.p.y, p.z);
-      v.g.scale.setScalar(e);
+      const e = Math.min(1, v.raiz.scale.x + dt * 2, Math.max(0.01, (q.fin - en.t) * 1.5));
+      v.raiz.position.set(p.x, h === h ? h : q.p.y, p.z);
+      v.raiz.scale.setScalar(e);
       v.actualizar(this.reloj);
       if (Math.random() < dt * 9 && h === h) {
         this.estela.salpicar({ x: p.x, y: h, z: p.z }, 0.8, this.altura, '#cfeeff', 0.25);
@@ -1147,7 +1167,7 @@ export class Escena {
 
     for (const [id, v] of this.torn) {
       if (!en.tornados.some(q => q.t0 === id)) {
-        soltar(v.g);
+        soltar(v.raiz);
         this.torn.delete(id);
       }
     }
@@ -1285,8 +1305,8 @@ export class Escena {
     this.pBola.visible = hay && id === 'teleport';
     this.pBumper.visible = hay && id === 'bumper';
     this.pNegro.visible = hay && id === 'negro';
-    this.pTorn.g.visible = hay && id === 'tornado';
-    this.pAire.m.visible = this.pFlecha.visible = hay && id === 'wind';
+    this.pTorn.raiz.visible = hay && id === 'tornado';
+    this.pAire.malla.visible = this.pFlecha.visible = hay && id === 'wind';
     this.pBase.visible = hay;
     this.pRango.visible = !!op.centro;
     if (op.centro) {
@@ -1298,7 +1318,7 @@ export class Escena {
       return;
     }
 
-    for (const o of [this.pBumper, this.pNegro, this.pTorn.g, this.pFlecha, this.pBase]) {
+    for (const o of [this.pBumper, this.pNegro, this.pTorn.raiz, this.pFlecha, this.pBase]) {
       o.position.set(p.x, p.y + 0.02, p.z);
     }
 
@@ -1331,25 +1351,25 @@ export class Escena {
 
   confeti(p: V3, n = 90) {
     const col = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff'];
-    this.part.emitir(n, {
+    this.chispas.emitir(n, {
       p: { x: p.x, y: p.y + 0.3, z: p.z },
-      col,
-      vel: this.cam.picado ? 4.6 : 3.6,
+      colores: col,
+      velocidad: this.cam.picado ? 4.6 : 3.6,
       sube: this.cam.picado ? 5 : 8.5,
       vida: 2.3,
-      g: 6,
-      tam: 0.2,
+      gravedad: 6,
+      tamano: 0.2,
       luz: 1.15,
       papel: true
     });
-    this.part.emitir((n / 4) | 0, {
+    this.chispas.emitir((n / 4) | 0, {
       p: { x: p.x, y: p.y + 0.2, z: p.z },
-      col,
-      vel: 2.4,
+      colores: col,
+      velocidad: 2.4,
       sube: 6,
       vida: 0.9,
-      g: 9,
-      tam: 0.1,
+      gravedad: 9,
+      tamano: 0.1,
       luz: 2.4
     });
     this.serp.apurar();
@@ -1473,7 +1493,7 @@ export class Escena {
       this.maximo.enfocar(900, 2000);
       this.podio.actualizar(dt, this.reloj, this.salva);
       this.podio.camara(this.cam.c, innerWidth, innerHeight, this.tapa, dt);
-      this.part.actualizar(dt);
+      this.chispas.actualizar(dt);
       this.cielo.position.copy(this.cam.c.position);
       this.r.info.reset();
       this.comp.render(dt);
@@ -1484,10 +1504,15 @@ export class Escena {
       this.airear(Math.min(1, dt * this.vel));
     }
 
-    this.fen.actualizar(dt);
-    const o = this.campo.off(this.campo.act);
+    this.sorpresas.actualizar(dt);
+    const o = this.campo.origenDe(this.campo.actual);
     this.cam.actualizar(dt, foco, rapida);
-    this.campo.actualizar(dt, this.reloj, tHoyo, bloques, cerca, this.cam.c.position);
+    this.campo.actualizar(dt, this.reloj, {
+      tiempo: tHoyo,
+      cajas: bloques,
+      cerca,
+      camara: this.cam.c.position
+    });
     const R = this.campo.raiz.position;
     const oj = this.cam.c.position;
     this.pub.actualizar(
@@ -1497,11 +1522,12 @@ export class Escena {
       { x: oj.x - R.x, y: oj.y - R.y, z: oj.z - R.z }
     );
     this.serp.actualizar(dt, this.reloj);
-    this.serp.g.position.y +=
-      ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.g.position.y) * Math.min(1, dt * 2.5);
-    this.pub.baja = this.serp.g.position.y; // en la vista aérea baja, para no tapar la cancha
-    this.part.actualizar(dt);
-    this.corazones.yaw = Math.atan2(this.cam.c.position.x - foco.x, this.cam.c.position.z - foco.z);
+    this.serp.raiz.position.y +=
+      ((this.cam.modo === 2 && !this.cam.enIntro ? -16 : 0) - this.serp.raiz.position.y) *
+      Math.min(1, dt * 2.5);
+    this.pub.baja = this.serp.raiz.position.y; // en la vista aérea baja, para no tapar la cancha
+    this.chispas.actualizar(dt);
+    this.corazones.giro = Math.atan2(this.cam.c.position.x - foco.x, this.cam.c.position.z - foco.z);
     this.corazones.actualizar(dt);
     this.cielo.position.copy(this.cam.c.position);
     for (const g of this.puestos.values()) {
@@ -1521,7 +1547,7 @@ export class Escena {
 
   /** Hace reaccionar al público que está cerca de un punto del hoyo */
   publico(animo: Parameters<Publico['reaccionar']>[0], dura: number, parte = 1, p?: V3) {
-    const o = this.campo.off(this.campo.act);
+    const o = this.campo.origenDe(this.campo.actual);
     this.pub.reaccionar(animo, dura, parte, p && { x: p.x + o.x, y: 0, z: p.z + o.z });
   }
 

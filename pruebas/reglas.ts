@@ -1,3 +1,4 @@
+import './azar';
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import { F } from '../src/configuracion/fisica';

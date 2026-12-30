@@ -1,7 +1,7 @@
 /* Arrastrar piezas y soltarlas en su lugar */
 
 import { sonar } from '../audio';
-import { ADORNOS } from '../escena/adornos';
+import { ADORNOS } from '../escena/adornos/adornos';
 import { aDatos } from '../mapas/aDatos';
 import { encima } from '../mapas/altura';
 import { libreId } from '../mapas/arreglar';
@@ -331,7 +331,7 @@ export function darleTorre(ed: Editor, p: Pieza) {
     return;
   }
 
-  const L = r2(d.r * a.s * 2 + 1.2);
+  const L = r2(d.radio * a.s * 2 + 1.2);
   const gru = p.gru ?? numeroDeGrupo(ed);
   p.gru = gru;
   P.push({
@@ -358,13 +358,13 @@ export function parejaDe(ed: Editor, p: Pieza) {
 }
 export function levantarPolvo(ed: Editor, p: Pieza) {
   const y = altoDePieza(ed, p);
-  ed.casa.esc.part.emitir(16, {
+  ed.casa.esc.chispas.emitir(16, {
     p: { x: p.x, y: y + 0.1, z: -p.v },
-    col: ['#ffffff', ed.tema.piso, ed.tema.mec[1]],
-    vel: 3,
+    colores: ['#ffffff', ed.tema.piso, ed.tema.mec[1]],
+    velocidad: 3,
     sube: 2,
     vida: 0.5,
-    tam: 0.16,
+    tamano: 0.16,
     luz: 1.2
   });
 }

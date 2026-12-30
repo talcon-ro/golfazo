@@ -1,6 +1,6 @@
 /* Las manijas de una pieza: dónde van y qué pasa al tirar de ellas */
 
-import { ADORNOS } from '../escena/adornos';
+import { ADORNOS } from '../escena/adornos/adornos';
 import { encima } from '../mapas/altura';
 import { mover } from '../mapas/mover';
 import { aHoyo, aPieza, con, esCamino } from '../mapas/piezas';
@@ -141,7 +141,7 @@ export function asasDeLaPieza(ed: Editor): Asa[] {
       pon('gira', a.an / 2 + 0.9, 0, y, 'gira');
       break;
     case 'adorno': {
-      const r = (ADORNOS[a.q]?.r ?? 1) * a.s;
+      const r = (ADORNOS[a.q]?.radio ?? 1) * a.s;
       pon('tam', -r - 0.1, 0, y, 'flecha', 90);
       pon('gira', r + 0.8, 0, y, 'gira');
       break;
@@ -230,7 +230,7 @@ export function tirarDelAsa(
       p.la = C(p.t === 'aspa' ? Math.hypot(l, s) : p.t === 'muro' ? Math.hypot(l, s) * 2 - 1 : s, 0.6);
       break;
     case 'tam':
-      p.s = clamp(r2(Math.hypot(l, s) / (ADORNOS[a.q]?.r ?? 1)), 0.2, 12);
+      p.s = clamp(r2(Math.hypot(l, s) / (ADORNOS[a.q]?.radio ?? 1)), 0.2, 12);
       break;
     case 'arco': {
       const d = Math.sign(a.gr) || 1;

@@ -2,7 +2,7 @@
 
 import { temaMusical } from '../../audio';
 import { CANCHAS } from '../../canchas/indice';
-import type { IdFenomeno } from '../../escena/fenomenos';
+import type { IdFenomeno } from '../../escena/sorpresas/tipos';
 import { TEMAS } from '../../escena/temas';
 import { I } from '../../iconos';
 import { temaDeMapa } from '../../mapas/cancha';
@@ -165,7 +165,7 @@ export function panelAmbiente(ed: Editor) {
             x.sucesos = v ? [...x.sucesos, k] : x.sucesos.filter(z => z !== k);
           });
           if (v) {
-            ed.casa.esc.fen.lanzar(k);
+            ed.casa.esc.sorpresas.lanzar(k);
           }
         })
       )

@@ -1,8 +1,10 @@
-import orden from './piezas.json';
-import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
+import { ADORNOS } from '../escena/adornos/adornos';
+import { ASPECTOS } from '../escena/adornos/aspectos';
+import { GRUPOS, type Grupo } from '../escena/adornos/tipos';
 import { I } from '../iconos';
 import type { Pieza, Tipo } from '../mapas/tipos';
 import { E } from './iconos';
+import orden from './piezas.json';
 
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos los hace pruebas/fichas.cjs) */
 export interface Ficha {
@@ -20,13 +22,13 @@ export interface Cajon {
 const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({ id, n, t, p });
 const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
   Object.entries(ADORNOS)
-    .filter(([, d]) => d.g === g)
+    .filter(([, d]) => d.grupo === g)
     .map(([k, d]) =>
-      f('a-' + k, d.n, 'adorno', {
+      f('a-' + k, d.nombre, 'adorno', {
         q: k,
         s: 1,
         c: 0,
-        ...(d.plano || d.anima === 'vapor' || d.anima === 'flota' ? {} : { r: d.r })
+        ...(d.plano || d.anima === 'vapor' || d.anima === 'flota' ? {} : { r: d.radio })
       })
     )
 );
@@ -89,7 +91,7 @@ export const CAJONES: Cajon[] = [
       f('caja', 'Bloque', 'caja', { an: 1.2, la: 1.2, al: 0.8 }),
       f('columna', 'Columna', 'caja', { an: 0.9, la: 0.9, al: 2.4 }),
       ...ASPECTOS.flatMap((a, i) =>
-        i ? [f('c-' + i, a.n, 'caja', { an: a.m[0], la: a.m[2], al: a.m[1], as: i })] : []
+        i ? [f('c-' + i, a.nombre, 'caja', { an: a.medida[0], la: a.medida[2], al: a.medida[1], as: i })] : []
       )
     ]
   },
@@ -159,11 +161,11 @@ export const NOMBRES: Record<Tipo, string> = {
 };
 export const nombreDe = (p: Pieza) => {
   if (p.t === 'adorno') {
-    return ADORNOS[p.q ?? '']?.n ?? 'Adorno';
+    return ADORNOS[p.q ?? '']?.nombre ?? 'Adorno';
   }
 
   if (p.t === 'caja' && p.as) {
-    return ASPECTOS[p.as]?.n ?? 'Bloque';
+    return ASPECTOS[p.as]?.nombre ?? 'Bloque';
   }
 
   if (p.t === 'muro' && p.as) {

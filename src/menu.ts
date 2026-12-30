@@ -1,6 +1,6 @@
 import { iniciarAudio, nota, sonar } from './audio';
 import type { Escena } from './escena/escena';
-import type { IdFenomeno } from './escena/fenomenos';
+import type { IdFenomeno } from './escena/sorpresas/tipos';
 import type { Partida } from './partida/partida';
 import { aplicarPoder } from './partida/poderes';
 import type { V3 } from './tipos';
@@ -134,7 +134,7 @@ export class Menu {
   constructor(private m: Mandos) {
     m.pref.secretos = m.pref.secretos.filter(s => s in SECRETOS);
     m.pref.bolsa = m.pref.bolsa.filter(s => (SUCESOS as string[]).includes(s));
-    m.esc.fen.alTocar = que => {
+    m.esc.sorpresas.alTocar = que => {
       sonar(que === 'globo' ? 'rebote' : que === 'luna' ? 'trampolin' : 'poder');
       if (que === 'globo') {
         if (++this.globos === 10) {
@@ -196,7 +196,7 @@ export class Menu {
   private oscurecer(ya: boolean, dura: number) {
     this.m.esc.clima('noche', ya);
     this.clima = dura;
-    this.m.esc.fen.lanzar(Math.random() < 0.6 ? 'luciernagas' : 'fugaces');
+    this.m.esc.sorpresas.lanzar(Math.random() < 0.6 ? 'luciernagas' : 'fugaces');
   }
 
   /** El hoyo de la demo cambió dentro de la misma cancha: el mundo se corrió */
@@ -293,11 +293,11 @@ export class Menu {
     }
 
     if (!CIELO.has(s)) {
-      return !e.fen.activo(s as IdFenomeno);
+      return !e.sorpresas.activa(s as IdFenomeno);
     }
 
     return (
-      !e.fen.l.some(a => CIELO.has(a.id as Suceso)) &&
+      !e.sorpresas.activas.some(a => CIELO.has(a.id as Suceso)) &&
       (this.clima <= 0 || (NOCHE.has(s) && e.climaActual === 'noche'))
     );
   }
@@ -349,7 +349,7 @@ export class Menu {
       case 'fuegos':
       case 'fugaces':
         this.deNoche(13);
-        e.fen.lanzar(s);
+        e.sorpresas.lanzar(s);
         break;
       case 'tarde':
         e.clima('tarde');
@@ -382,7 +382,7 @@ export class Menu {
         break;
       case 'nieve':
         aplicarPoder(p, j, 'ice');
-        e.fen.lanzar(s);
+        e.sorpresas.lanzar(s);
         break;
       case 'luna':
         if (e.climaActual === 'dia' && Math.random() < 0.6) {
@@ -390,10 +390,10 @@ export class Menu {
           this.clima = 20;
         }
 
-        e.fen.lanzar(s);
+        e.sorpresas.lanzar(s);
         break;
       default:
-        e.fen.lanzar(s);
+        e.sorpresas.lanzar(s);
     }
   }
 
@@ -410,7 +410,7 @@ export class Menu {
     }
 
     if ((this.prox -= dt) <= 0) {
-      const s = e.fen.l.length < 2 ? this.siguiente(this.primero || this.poder) : null;
+      const s = e.sorpresas.activas.length < 2 ? this.siguiente(this.primero || this.poder) : null;
       this.prox = s ? entre(5, 9) : 2;
       if (s) {
         this.primero = false;
@@ -526,7 +526,7 @@ export class Menu {
       nota(this.bandera % 7);
       if (this.bandera === 19) {
         this.deNoche(12);
-        this.m.esc.fen.lanzar('fuegos');
+        this.m.esc.sorpresas.lanzar('fuegos');
         L.confeti(120);
         this.hallar('hoyo19');
       }
@@ -560,7 +560,7 @@ export class Menu {
     const e = this.m.esc;
     e.logo?.fiesta();
     this.deNoche(12);
-    e.fen.lanzar('fuegos');
+    e.sorpresas.lanzar('fuegos');
     e.pub.ola();
     sonar('uno');
   }
@@ -571,7 +571,7 @@ export class Menu {
       e.logo?.sinF(() => {
         sonar('uno');
         e.pub.ola();
-        e.fen.lanzar('confeti');
+        e.sorpresas.lanzar('confeti');
         this.hallar('golazo');
       })
     ) {
@@ -591,7 +591,7 @@ export class Menu {
       return s.z < 1 && Math.hypot(s.x - x, s.y - y) < Math.max(dedo, Math.abs(b.y - s.y));
     };
 
-    if (e.fen.tocar(x, y, dedo)) {
+    if (e.sorpresas.tocar(x, y, dedo)) {
       return;
     }
 
@@ -601,7 +601,7 @@ export class Menu {
       this.cosquillas = [...this.cosquillas, t].filter(q => t - q < 12000);
       if (this.cosquillas.length >= 3) {
         this.cosquillas = [];
-        e.fen.lanzar('serpentina');
+        e.sorpresas.lanzar('serpentina');
         this.hallar('serpentina');
       }
 
@@ -614,7 +614,7 @@ export class Menu {
       e.pub.reaccionar('festejo', 2.4, 1, q);
       if (++this.aplausos >= 6) {
         this.aplausos = 0;
-        e.fen.lanzar('carpinchos');
+        e.sorpresas.lanzar('carpinchos');
         this.hallar('carpinchos');
       }
 
@@ -624,13 +624,13 @@ export class Menu {
     const p = e.alPiso(x, y, 0);
     const h = e.altura(p.x, p.z);
     if (h === h) {
-      e.part.emitir(16, {
+      e.chispas.emitir(16, {
         p: { x: p.x, y: h + 0.1, z: p.z },
-        col: ['#ffffff', '#ffd21f', '#3fe0f5'],
-        vel: 2.2,
+        colores: ['#ffffff', '#ffd21f', '#3fe0f5'],
+        velocidad: 2.2,
         sube: 4,
         vida: 0.7,
-        tam: 0.14,
+        tamano: 0.14,
         luz: 1.5
       });
       e.estela.salpicar({ x: p.x, y: h, z: p.z }, 1.3, e.pintable, '#ffffff', 0.6);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
+import { azar } from './comun/numeros';
 import { normalesGolf } from './materiales';
-import { azar } from './util';
 
 /* ------------------------------------------------------------------
    Pelotas de otros deportes. A alguien se le mezclaron los bolsos en el

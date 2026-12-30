@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { copaCerca } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import type { V3 } from '../tipos';
-import { clamp, giro, mezcla } from './util';
+import { clamp, giro, mezcla } from './comun/numeros';
 
 export const suave = (t: number) => t * t * (3 - 2 * t);
 /** Hacia dónde conviene mirar desde un punto: sigue el camino real al hoyo unas unidades */

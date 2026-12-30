@@ -1,6 +1,6 @@
 import { ambiente, sonidoHora, type Momento } from './audio';
 import type { Escena } from './escena/escena';
-import type { IdFenomeno } from './escena/fenomenos';
+import type { IdFenomeno } from './escena/sorpresas/tipos';
 import type { Ambientacion } from './tipos';
 
 /* ------------------------------------------------------------------
@@ -31,11 +31,11 @@ export class Alrededor {
   /** Empieza un hoyo. semilla: la misma en todos los equipos, para que en línea sea la misma hora para todos */
   hoyo(semilla: number, iH: number, clima?: Ambientacion) {
     const e = this.e;
-    e.fen.cortar();
+    e.sorpresas.cortar();
     this.t = 0;
     this.prox = entre(7, 15);
     this.anda = !e.tema.aero && !clima?.aire;
-    e.fen.juego = this.anda;
+    e.sorpresas.enPartida = this.anda;
     if (!this.anda) {
       this.momento = null;
       this.cual = -1;
@@ -77,13 +77,15 @@ export class Alrededor {
       return;
     }
 
-    if (this.e.fen.l.length) {
+    if (this.e.sorpresas.activas.length) {
       this.prox = 3;
       return;
     }
 
-    this.e.fen.mirar();
-    const L = (this.momento === 'noche' ? [...DE_NOCHE, ...DE_DIA] : DE_DIA).filter(s => this.e.fen.cabe(s));
+    this.e.sorpresas.mirar();
+    const L = (this.momento === 'noche' ? [...DE_NOCHE, ...DE_DIA] : DE_DIA).filter(s =>
+      this.e.sorpresas.cabe(s)
+    );
     if (!L.length) {
       this.prox = 5;
       return;
@@ -97,7 +99,7 @@ export class Alrededor {
 
     const s = (this.ultima = l[(Math.random() * l.length) | 0]);
     this.vistas.add(s);
-    this.e.fen.lanzar(s);
+    this.e.sorpresas.lanzar(s);
     this.prox = entre(24, 42);
   }
 
@@ -106,7 +108,7 @@ export class Alrededor {
     this.anda = false;
     this.cual = -1;
     this.momento = null;
-    this.e.fen.juego = false;
+    this.e.sorpresas.enPartida = false;
     sonidoHora(null);
   }
 }

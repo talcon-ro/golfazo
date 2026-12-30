@@ -1,0 +1,224 @@
+/* La cancha entera en 3D: todos los hoyos armados como torres vecinas. Acá se decide qué va y en qué orden; cada parte está en su archivo */
+import * as THREE from 'three';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Ambientacion, V3 } from '../../tipos';
+import { matAero, matGel } from '../bahia/materiales';
+import { Paisaje } from '../bahia/paisaje';
+import { fundir } from '../comun/piezas';
+import { soltar } from '../comun/soltar';
+import { CIELO, matCancha, U } from '../materiales';
+import type { Sitio } from '../personajes/tipos';
+import type { Tema } from '../temas';
+import { AdornosPuestos } from './adornos';
+import {
+  mirarAlrededor,
+  ponerAdornosDelMapa,
+  ponerCubosSalientes,
+  ponerIslasDeFondo,
+  ponerPilaresConPublico,
+  ponerTorres,
+  ponerTribunas,
+  type Alrededor
+} from './alrededor';
+import { Banderas } from './banderas';
+import { BordesPortal } from './bordesPortal';
+import { Cajas } from './cajas';
+import { ponerCopas } from './copas';
+import { ponerImpulsos } from './impulsos';
+import { Mecanismos } from './mecanismos';
+import { empezarObra, hoyoEnObra, type Obra } from './obra';
+import { ponerCostados, ponerObstaculos, ponerParedes } from './paredes';
+import { ponerBaldosaDeSalida, ponerPiso } from './piso';
+import { Portales } from './portales';
+import { ponerPuntajes } from './puntajes';
+import type { Lugar } from './repartir';
+
+export interface OpcionesDeCampo {
+  /** cuánto decorado y cuánta gente */
+  ambiente?: Ambientacion;
+  /** nada alrededor: mientras se edita un mapa */
+  solo?: boolean;
+  /** el número de cada bandera. Si no se dice, 1, 2, 3… */
+  numeros?: number[];
+}
+
+/** Lo que cambia de un cuadro a otro en el hoyo que se juega */
+export interface EstadoDelHoyo {
+  tiempo: number;
+  cajas: { vuelve: number }[];
+  /** a qué distancia de cada copa está la pelota más próxima */
+  cerca: number[];
+  camara: V3;
+}
+
+export class Campo {
+  raiz = new THREE.Group();
+  /** el hoyo que se juega: el resto de la cancha se acomoda a su alrededor */
+  actual = 0;
+  centro: V3;
+  radio: number;
+  caja: Obra['caja'];
+  /** lo que ocupa cada torre, y hasta qué altura llega */
+  ocupado: Obra['ocupado'];
+  /** dónde va el público */
+  pilares: V3[];
+  sitios: Sitio[];
+  /** cuánto se levantó cada bandera de su hoyo: se las puede llevar un ovni */
+  banderaAlzada: number[] = [];
+  private bahia: Paisaje | null = null;
+  private adornos: AdornosPuestos;
+  private mecanismos: Mecanismos;
+  private portales: Portales;
+  private bordes: BordesPortal | null = null;
+  private cajas: Cajas;
+  private banderas: Banderas;
+
+  constructor(
+    public lugares: Lugar[],
+    public tema: Tema,
+    semilla: number,
+    { ambiente, solo = false, numeros = lugares.map((_, i) => i + 1) }: OpcionesDeCampo = {}
+  ) {
+    const obra = empezarObra(lugares, tema, semilla, solo);
+    this.centro = obra.centro;
+    this.radio = obra.radio;
+    this.caja = obra.caja;
+    this.ocupado = obra.ocupado;
+    this.pilares = obra.pilares;
+    this.sitios = obra.sitios;
+    lugares.forEach((_, i) => {
+      const hoyo = hoyoEnObra(obra, i);
+      ponerPiso(obra, hoyo);
+      ponerParedes(obra, hoyo);
+      ponerCostados(obra, hoyo);
+      ponerObstaculos(obra, hoyo);
+      ponerTorres(obra, hoyo);
+      ponerAdornosDelMapa(obra, hoyo);
+      ponerTribunas(obra, hoyo);
+      ponerBaldosaDeSalida(obra, hoyo);
+      ponerCubosSalientes(obra, hoyo);
+    });
+    const alrededor = mirarAlrededor(obra);
+    ponerPilaresConPublico(obra, alrededor, solo ? 0 : (ambiente?.gente ?? 1));
+    ponerIslasDeFondo(obra, alrededor, ambiente);
+    if (obra.aero) {
+      this.ponerMar(obra, alrededor, semilla, solo ? 0 : (ambiente?.torres ?? 1));
+    }
+
+    this.ponerMallas(obra);
+    this.adornos = new AdornosPuestos(obra.adornos, this.raiz);
+    this.mecanismos = new Mecanismos(lugares, tema, this.raiz);
+    ponerImpulsos(lugares, tema, this.raiz);
+    this.portales = new Portales(lugares, tema, this.raiz);
+    if (lugares.some(({ mundo }) => mundo.pasos.length)) {
+      this.bordes = new BordesPortal(lugares, this.raiz, !!tema.pleno);
+    }
+
+    this.cajas = new Cajas(lugares, tema, this.raiz);
+    ponerCopas(lugares, tema, this.raiz);
+    ponerPuntajes(lugares, this.raiz);
+    this.banderas = new Banderas(lugares, tema, numeros, this.raiz);
+  }
+
+  /** Mar, islas, ciudad y burbujas de los mundos de vidrio, y sus obstáculos de gel */
+  private ponerMar(obra: Obra, { libre, estorba }: Alrededor, semilla: number, cuanto: number) {
+    const zona = {
+      centro: obra.centro,
+      radio: obra.radio,
+      caja: obra.caja,
+      libre,
+      tapa: estorba,
+      ocupar: (x: number, z: number, r: number) => {
+        obra.ocupado.push({ x, z, r });
+      },
+      cielo: { arriba: CIELO.a, abajo: CIELO.b }
+    };
+    this.bahia = new Paisaje(zona, semilla, cuanto);
+    this.raiz.add(this.bahia.raiz);
+    if (obra.geles.length) {
+      const geles = new THREE.Mesh(fundir(obra.geles, true), matGel());
+      geles.castShadow = geles.receiveShadow = true;
+      this.raiz.add(geles);
+    }
+  }
+
+  /** Paredes y torres, piso y marcas: tres mallas para toda la cancha */
+  private ponerMallas({ aero, tema, macizo, piso, hoyoDelPiso, marcas }: Obra) {
+    const gMacizo = macizo.geometria();
+    const pared = new THREE.Mesh(
+      aero ? toCreasedNormals(gMacizo, 0.5) : gMacizo,
+      aero ? matAero('pared') : matCancha('pared', { roughness: 0.5, metalness: 0.02 })
+    );
+    pared.castShadow = pared.receiveShadow = true;
+    const gPiso = piso.geometria();
+    gPiso.setAttribute('ih', new THREE.Float32BufferAttribute(hoyoDelPiso, 1));
+    const brillo = tema.oscuro ? { roughness: 0.3, metalness: 0.15 } : { roughness: 0.42, metalness: 0 };
+    const suelo = new THREE.Mesh(gPiso, aero ? matAero('piso') : matCancha('piso', brillo));
+    suelo.receiveShadow = true;
+    const pintado = new THREE.Mesh(
+      marcas.geometria(),
+      new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.5,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+        side: THREE.DoubleSide
+      })
+    );
+    pintado.receiveShadow = true;
+    this.raiz.add(pared, suelo, pintado);
+  }
+
+  /** Dónde quedó un hoyo en la cancha armada */
+  origenDe(hoyo: number): V3 {
+    return this.lugares[hoyo].origen;
+  }
+
+  /** Corre toda la cancha para que ese hoyo quede en su lugar */
+  irAlHoyo(hoyo: number) {
+    this.actual = hoyo;
+    const o = this.origenDe(hoyo);
+    this.raiz.position.set(-o.x, -o.y, -o.z);
+    U.uHoyo.value = hoyo;
+  }
+
+  golpearBumper(indice: number) {
+    this.mecanismos.golpearBumper(this.actual, indice);
+  }
+
+  golpearSaltador(indice: number) {
+    this.mecanismos.golpearSaltador(this.actual, indice);
+  }
+
+  golpearPortal(indice: number) {
+    this.portales.golpear(this.actual, indice);
+  }
+
+  golpearBorde(indice: number) {
+    this.bordes?.golpear(this.actual, indice);
+  }
+
+  actualizar(dt: number, reloj: number, { tiempo, cajas, cerca, camara }: EstadoDelHoyo) {
+    const relojDe = (hoyo: number) => (hoyo === this.actual ? tiempo : reloj);
+    this.mecanismos.actualizar(dt, reloj, relojDe);
+    this.portales.actualizar(dt, reloj);
+    this.bordes?.actualizar(dt);
+    this.adornos.actualizar(reloj);
+    this.bahia?.actualizar(reloj);
+    this.cajas.actualizar(dt, reloj, (hoyo, i) => hoyo === this.actual && cajas[i]?.vuelve > 0);
+    const ojo = {
+      x: camara.x - this.raiz.position.x,
+      y: camara.y,
+      z: camara.z - this.raiz.position.z
+    };
+    this.banderas.actualizar(dt, reloj, ojo, (hoyo, i) => {
+      const sube = hoyo === this.actual ? Math.max(0, 1 - (cerca[i] ?? 9) / 2.6) * 2.4 : 0;
+      return sube + (i ? 0 : (this.banderaAlzada[hoyo] ?? 0));
+    });
+  }
+
+  soltar() {
+    soltar(this.raiz);
+  }
+}

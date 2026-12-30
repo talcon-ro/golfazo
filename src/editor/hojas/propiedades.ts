@@ -1,6 +1,8 @@
 /* Panel de la pieza elegida */
 
-import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../../escena/adornos';
+import { ADORNOS } from '../../escena/adornos/adornos';
+import { ASPECTOS } from '../../escena/adornos/aspectos';
+import { GRUPOS, type Grupo } from '../../escena/adornos/tipos';
 import { bordes } from '../../mapas/caras';
 import { con, esCamino } from '../../mapas/piezas';
 import { conCola } from '../../mapas/puntas';
@@ -372,7 +374,7 @@ export function panelPropiedades(ed: Editor, solo = false) {
     g.append(
       elegidor(
         'Aspecto',
-        ASPECTOS.map((a, i) => [String(i), a.n]),
+        ASPECTOS.map((a, i) => [String(i), a.nombre]),
         String(u?.as ?? S[0].as ?? 0),
         v =>
           T('as', p => {
@@ -389,15 +391,15 @@ export function panelPropiedades(ed: Editor, solo = false) {
         'Adorno',
         (Object.keys(GRUPOS) as Grupo[]).flatMap(k =>
           Object.entries(ADORNOS)
-            .filter(([, d]) => d.g === k)
-            .map(([i, d]): [string, string] => [i, `${GRUPOS[k]}: ${d.n}`])
+            .filter(([, d]) => d.grupo === k)
+            .map(([i, d]): [string, string] => [i, `${GRUPOS[k]}: ${d.nombre}`])
         ),
         q,
         v =>
           T('q', p => {
             p.q = v;
             if (p.r) {
-              p.r = ADORNOS[v].r;
+              p.r = ADORNOS[v].radio;
             }
           })
       ),
@@ -419,7 +421,7 @@ export function panelPropiedades(ed: Editor, solo = false) {
           'Macizo sobre el camino',
           E.obstaculo,
           S.every(p => !!p.r),
-          v => T('r', p => pon(p, 'r', v ? (ADORNOS[p.q ?? 'arbol']?.r ?? 1) : undefined))
+          v => T('r', p => pon(p, 'r', v ? (ADORNOS[p.q ?? 'arbol']?.radio ?? 1) : undefined))
         )
       )
     );

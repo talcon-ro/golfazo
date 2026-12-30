@@ -1,9 +1,8 @@
 /* Dibuja las fichas de la paleta del creador, todas en una sola imagen (la arma fichas.cjs): solo se usa en desarrollo */
 
-import '@fontsource/bungee/latin-400.css';
 import * as THREE from 'three';
 import { COLS, FICHAS, LADO } from '../src/editor/paleta';
-import { ADORNOS, geoAdorno } from '../src/escena/adornos';
+import { ADORNOS, geoAdorno } from '../src/escena/adornos/adornos';
 import { Escena } from '../src/escena/escena';
 import { TEMAS } from '../src/escena/temas';
 import { entornoDe } from '../src/fisica/entorno';
@@ -12,6 +11,7 @@ import { bordes, caras } from '../src/mapas/caras';
 import { con, esCamino, esVista } from '../src/mapas/piezas';
 import type { HoyoMapa, Pieza } from '../src/mapas/tipos';
 import { compilar } from '../src/mundo/compilar';
+import '@fontsource/bungee/latin-400.css';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);
@@ -41,7 +41,7 @@ const tam = (p: Pieza): [number, number] => {
     case 'ventilador':
       return [1.5, 2.2];
     case 'adorno':
-      return [(ADORNOS[a.q]?.r ?? 1) * a.s, 0];
+      return [(ADORNOS[a.q]?.radio ?? 1) * a.s, 0];
     case 'torre':
       return [a.an * 0.7, 0];
     case 'gente':

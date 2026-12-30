@@ -1,13 +1,13 @@
 /* Visor de canchas para revisar los gráficos: solo se usa en desarrollo */
 
-import '@fontsource/bungee/latin-400.css';
 import { CANCHAS } from '../src/canchas/indice';
-import type { Apunte } from '../src/escena/efectos';
+import type { Apunte } from '../src/escena/efectos/mira/fuerza';
 import { Escena } from '../src/escena/escena';
 import { nuevoEntorno, type Entorno } from '../src/fisica/entorno';
 import { compilar } from '../src/mundo/compilar';
 import type { Mundo } from '../src/mundo/tipos';
 import type { Efectos } from '../src/partida/tipos';
+import '@fontsource/bungee/latin-400.css';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);
@@ -56,7 +56,7 @@ Object.assign(window, {
     let foco = op.en ? { x: op.en[0], y: op.en[1], z: -op.en[2] } : { ...p };
     if (op.general) {
       const k = e.campo;
-      const o = k.off(h);
+      const o = k.origenDe(h);
       foco = { x: k.centro.x - o.x, y: -o.y, z: k.centro.z - o.z };
     }
 
@@ -115,15 +115,15 @@ Object.assign(window, {
       }
 
       if (op.mira !== undefined) {
-        e.mira.poner(
+        e.mira.poner({
           p,
-          0.2,
-          op.mira,
-          op.mira > 0,
-          op.miras?.(p, m, a, en, e.reloj) ?? [{ dir: a, jala: a }],
-          e.altura,
-          e.reloj
-        );
+          radio: 0.2,
+          fuerza: op.mira,
+          tira: op.mira > 0,
+          miras: op.miras?.(p, m, a, en, e.reloj) ?? [{ dir: a, jala: a }],
+          altura: e.altura,
+          t: e.reloj
+        });
       }
 
       e.entorno(en, i ? dt : 1.5);

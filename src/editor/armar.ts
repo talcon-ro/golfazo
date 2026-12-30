@@ -1,7 +1,7 @@
 /* Pasa el mapa a la escena 3D, y a qué altura se ve cada pieza */
 
 import * as THREE from 'three';
-import { Campo } from '../escena/campo';
+import { Campo } from '../escena/cancha/campo';
 import { entornoDe } from '../fisica/entorno';
 import { aDatos } from '../mapas/aDatos';
 import { avisos } from '../mapas/avisos';
@@ -52,13 +52,13 @@ export function soltarFantasma(ed: Editor) {
 /** Lo que se arrastra es una cancha en miniatura con esas piezas: se ve tal cual va a quedar */
 export function armarFantasma(ed: Editor, l: Pieza[]) {
   soltarFantasma(ed);
-  const m = compilar(aDatos({ ...ed.hoyo, piezas: l }, true), true);
-  const c = new Campo([{ m, o: { x: 0, y: 0, z: 0 } }], ed.tema, 1, undefined, true);
+  const mundo = compilar(aDatos({ ...ed.hoyo, piezas: l }, true), true);
+  const c = new Campo([{ mundo, origen: { x: 0, y: 0, z: 0 } }], ed.tema, 1, { solo: true });
   const g = new THREE.Group();
-  c.poner(0);
+  c.irAlHoyo(0);
   g.add(c.raiz);
   ed.casa.esc.s.add(g);
-  ed.casa.esc.campo.poner(0);
+  ed.casa.esc.campo.irAlHoyo(0);
   ed.fan = { c, g };
 }
 /* ---------------- escena ---------------- */

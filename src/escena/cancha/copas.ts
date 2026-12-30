@@ -1,0 +1,50 @@
+/* El hoyo donde se emboca: las paredes de la copa y su aro */
+import * as THREE from 'three';
+import { M } from '../../configuracion/medidas';
+import { fundir } from '../comun/piezas';
+import type { Tema } from '../temas';
+import { matCopa } from './materiales';
+import { oscurece } from './obra';
+import { copasDe } from './piso';
+import type { Lugar } from './repartir';
+import { deTodos, Serie } from './repetidos';
+
+const gCopa = () =>
+  fundir(
+    [
+      {
+        forma: new THREE.CylinderGeometry(M.RH, M.RH, M.PROF, 36, 1, true),
+        color: '#ffffff',
+        lugar: [0, -M.PROF / 2, 0]
+      },
+      {
+        forma: new THREE.CircleGeometry(M.RH, 36),
+        color: '#ffffff',
+        lugar: [0, -M.PROF, 0],
+        giro: [-Math.PI / 2, 0, 0]
+      }
+    ],
+    true
+  );
+
+export function ponerCopas(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
+  const copas = deTodos(lugares, copasDe);
+  const pared = matCopa(oscurece(tema.piso, 0.1), oscurece(tema.pared, 0.3));
+  const copa = new Serie(gCopa(), pared, copas, padre, false);
+  const aro = new Serie(
+    new THREE.RingGeometry(M.RH - 0.012, M.RH + 0.05, 56).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({
+      color: '#e6e8ef',
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3
+    }),
+    copas,
+    padre,
+    false
+  );
+  copas.forEach(({ dato: d, origen: o }, i) => {
+    copa.poner(i, q => q.position.set(d.x + o.x, d.y + o.y, d.z + o.z));
+    aro.poner(i, q => q.position.set(d.x + o.x, d.y + o.y + 0.012, d.z + o.z));
+  });
+}

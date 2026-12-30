@@ -1,8 +1,9 @@
 /* El creador de mapas sin gráficos: el archivo no pierde nada, las 7 canchas pasan enteras por el formato y los avisos se arreglan solos. npx tsx pruebas/mapas.ts */
 
+import './azar';
 import { CANCHAS } from '../src/canchas/indice';
 import { FICHAS, ORDEN } from '../src/editor/paleta';
-import { ADORNOS } from '../src/escena/adornos';
+import { ADORNOS } from '../src/escena/adornos/adornos';
 import { aDatos } from '../src/mapas/aDatos';
 import { escribir, leer } from '../src/mapas/archivo';
 import { arreglar } from '../src/mapas/arreglar';

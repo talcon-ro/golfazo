@@ -1,6 +1,6 @@
 /* Lo que se dibuja encima de la escena: contornos, manijas, medidas y carteles */
 
-import { ADORNOS } from '../escena/adornos';
+import { ADORNOS } from '../escena/adornos/adornos';
 import { bordes, caras } from '../mapas/caras';
 import { aHoyo, con, esCamino } from '../mapas/piezas';
 import type { Pieza } from '../mapas/tipos';
@@ -61,7 +61,7 @@ export function huellaDe(p: Pieza): [number, number, number, number] {
     case 'gente':
       return [1.1, 1.1, -1, 3];
     case 'adorno': {
-      const r = (ADORNOS[a.q]?.r ?? 1) * a.s;
+      const r = (ADORNOS[a.q]?.radio ?? 1) * a.s;
       return [r, r, 0, ADORNOS[a.q]?.plano ? 0.1 : r * 1.6];
     }
     case 'aspa':

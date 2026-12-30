@@ -187,7 +187,7 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   c.dist = Math.exp(Math.log(c.dist) + (Math.log(M.dist) - Math.log(c.dist)) * k);
   if (ed.previa) {
     const C = esc.campo;
-    const o = C.off(C.act);
+    const o = C.origenDe(C.actual);
     esc.cam.libre = {
       x: C.centro.x - o.x,
       y: -o.y,
@@ -212,7 +212,7 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   ed.en.t += dt;
   esc.entorno(ed.en, dt);
   if (ed.fan) {
-    ed.fan.c.actualizar(dt, esc.reloj, ed.en.t, [], [], esc.cam.c.position);
+    ed.fan.c.actualizar(dt, esc.reloj, { tiempo: ed.en.t, cajas: [], cerca: [], camara: esc.cam.c.position });
   }
 
   esc.dibujar(dt, CERO, false, ed.en.t, [], []);

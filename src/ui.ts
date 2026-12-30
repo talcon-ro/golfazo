@@ -1,5 +1,3 @@
-import './estilos.css';
-import './aero.css';
 import { iniciarAudio, sonar } from './audio';
 import { CANCHAS } from './canchas/indice';
 import { CLASES, colorDe, IDS, PODERES, type Clase, type IdPoder } from './configuracion/poderes';
@@ -14,6 +12,8 @@ import { motivoNoUsar } from './partida/poderes';
 import { posicionesFinales, premiosDeLaPartida } from './partida/resultados';
 import type { Efecto, Ficha, Jugador } from './partida/tipos';
 import type { DatosCancha } from './tipos';
+import './estilos.css';
+import './aero.css';
 
 export const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 export const txt = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

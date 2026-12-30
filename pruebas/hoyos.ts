@@ -1,6 +1,7 @@
 /* Banco de pruebas: cada hoyo se juega muchas veces con bots y tiros al azar.
    Uso: npx tsx pruebas/hoyos.ts salto 2 30   (cancha, hoyo, repeticiones) */
 
+import './azar';
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import { F } from '../src/configuracion/fisica';

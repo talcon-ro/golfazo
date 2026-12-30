@@ -1,10 +1,3 @@
-import '@fontsource/bungee/latin-400.css';
-import '@fontsource/rubik/latin-500.css';
-import '@fontsource/rubik/latin-700.css';
-import '@fontsource/rubik/latin-900.css';
-import '@fontsource/hind/latin-500.css';
-import '@fontsource/hind/latin-600.css';
-import '@fontsource/hind/latin-700.css';
 import { Alrededor } from './alrededor';
 import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, sonidoAero, temaMusical } from './audio';
 import { planear, type Plan } from './bots/planear';
@@ -17,10 +10,10 @@ import type { Editor } from './editor/editor';
 import { opcionesPrueba, pruebaSana, ventanaMano, type Prueba } from './editor/hojas/prueba';
 import { cajasDelHoyo } from './editor/hoyos';
 import type { Casa } from './editor/tipos';
-import { puntas, PUNTAS, type Apunte } from './escena/efectos';
+import { puntas, PUNTAS, type Apunte } from './escena/efectos/mira/fuerza';
 import { Escena, type Calidad, type VistaBola } from './escena/escena';
-import type { IdFenomeno } from './escena/fenomenos';
 import { DEPORTES, pielDe, sorteo } from './escena/pelotas';
+import type { IdFenomeno } from './escena/sorpresas/tipos';
 import { COLOR_PORTAL, COLORES, temaMenu, VIVO } from './escena/temas';
 import { vuelo } from './fisica/simular';
 import { I } from './iconos';
@@ -91,6 +84,13 @@ import {
   type Armado,
   type Rotulo
 } from './ui';
+import '@fontsource/bungee/latin-400.css';
+import '@fontsource/rubik/latin-500.css';
+import '@fontsource/rubik/latin-700.css';
+import '@fontsource/rubik/latin-900.css';
+import '@fontsource/hind/latin-500.css';
+import '@fontsource/hind/latin-600.css';
+import '@fontsource/hind/latin-700.css';
 
 /* ---------- preferencias ---------- */
 const params = new URLSearchParams(location.search);
@@ -293,7 +293,7 @@ function centrar() {
   }
 }
 const alr = new Alrededor(esc);
-esc.fen.tapado = () =>
+esc.sorpresas.tapado = () =>
   [...document.querySelectorAll('#hud .barra, #hud .cu, #hud .ficha, #hud .ran, #hud .pista')]
     .map(q => q.getBoundingClientRect())
     .filter(q => q.width);
@@ -470,7 +470,7 @@ const vol = (q: V3, j?: Jugador) => {
 /** Centro de la cancha entera, en coordenadas del hoyo actual */
 function centroCancha(): V3 {
   const c = esc.campo;
-  const o = c.off(c.act);
+  const o = c.origenDe(c.actual);
   return { x: c.centro.x - o.x, y: -o.y - 1, z: c.centro.z - o.z };
 }
 const EN_RED = ['bumper', 'puesto', 'trampolin', 'portal', 'paso', 'impulso', 'tornado', 'pegote'];
@@ -490,7 +490,7 @@ function alAviso(a: Aviso) {
   const mio = 'j' in a && a.j.tipo === 'humano';
   const H = p ? p.iT + 1 : 1;
   const vivo = 'j' in a ? VIVO[a.j.color] : '#ffffff';
-  const E = esc.part;
+  const E = esc.chispas;
   const piso = (q: V3) => {
     const h = esc.altura(q.x, q.z);
     return h === h ? h : q.y;
@@ -583,11 +583,11 @@ function alAviso(a: Aviso) {
       sonar('golpe', a.fuerza * vol(b.p, a.j) + (mio ? 0.1 : 0));
       E.emitir((6 + a.fuerza * 12) | 0, {
         p: q,
-        col: ['#ffffff', vivo],
-        vel: 1.4 + a.fuerza * 1.6,
+        colores: ['#ffffff', vivo],
+        velocidad: 1.4 + a.fuerza * 1.6,
         sube: 1.8,
         vida: 0.45,
-        tam: 0.09,
+        tamano: 0.09,
         luz: 1.4
       });
       esc.estela.salpicar(q, 0.5 + a.fuerza * 0.5, esc.pintable, vivo, 0.8);
@@ -608,17 +608,17 @@ function alAviso(a: Aviso) {
       if (e.tipo === 'portal') {
         const x = m.portales[e.de];
         const y = m.portales[e.a];
-        esc.campo.pulsoPortal(e.de);
-        esc.campo.pulsoPortal(e.a);
+        esc.campo.golpearPortal(e.de);
+        esc.campo.golpearPortal(e.a);
         for (const q of [x, y]) {
           E.emitir(20, {
             p: { x: q.x, y: q.y + 0.5, z: q.z },
-            col: ['#ffffff', COLOR_PORTAL[q.color % 4]],
-            vel: 2.6,
+            colores: ['#ffffff', COLOR_PORTAL[q.color % 4]],
+            velocidad: 2.6,
             sube: 3,
             vida: 0.55,
-            g: 0,
-            tam: 0.1,
+            gravedad: 0,
+            tamano: 0.1,
             luz: 2.2
           });
         }
@@ -636,8 +636,17 @@ function alAviso(a: Aviso) {
           [e.de, e.p],
           [e.a, e.q]
         ] as const) {
-          esc.campo.pulsoPaso(i);
-          E.emitir(14, { p: q, col, vel: 2.2, sube: 2.4, vida: 0.5, g: 0, tam: 0.09, luz: 2 });
+          esc.campo.golpearBorde(i);
+          E.emitir(14, {
+            p: q,
+            colores: col,
+            velocidad: 2.2,
+            sube: 2.4,
+            vida: 0.5,
+            gravedad: 0,
+            tamano: 0.09,
+            luz: 2
+          });
         }
 
         sonar('portal', 0.75 * vol(e.q, a.j));
@@ -654,11 +663,11 @@ function alAviso(a: Aviso) {
           if (e.fuerza > 1.5) {
             E.emitir((3 + Math.min(9, e.fuerza)) | 0, {
               p: e.p,
-              col: ['#ffffff', vivo],
-              vel: 1.4 + e.fuerza * 0.16,
+              colores: ['#ffffff', vivo],
+              velocidad: 1.4 + e.fuerza * 0.16,
               sube: 1.6,
               vida: 0.35,
-              tam: 0.08,
+              tamano: 0.08,
               luz: 1.8
             });
             esc.estela.salpicar({ ...e.p, y: piso(e.p) }, 0.4 + e.fuerza * 0.04, esc.pintable, vivo, 0.7);
@@ -668,7 +677,7 @@ function alAviso(a: Aviso) {
         case 'bumper':
         case 'puesto':
           if (e.tipo === 'bumper') {
-            esc.campo.golpeBumper(e.i);
+            esc.campo.golpearBumper(e.i);
           } else {
             esc.golpePuesto(e.id);
           }
@@ -680,25 +689,25 @@ function alAviso(a: Aviso) {
 
           E.emitir(14, {
             p: e.p,
-            col: [...esc.tema.mec, '#ffffff', vivo],
-            vel: 4,
+            colores: [...esc.tema.mec, '#ffffff', vivo],
+            velocidad: 4,
             sube: 2.6,
             vida: 0.45,
-            tam: 0.11,
+            tamano: 0.11,
             luz: 2
           });
           esc.estela.salpicar({ ...e.p, y: piso(e.p) }, 1.1, esc.pintable, vivo, 0.6);
           break;
         case 'trampolin':
-          esc.campo.golpeTrampolin(e.i);
+          esc.campo.golpearSaltador(e.i);
           sonar('trampolin', k);
           E.emitir(22, {
             p: e.p,
-            col: ['#ffffff', ...esc.tema.mec],
-            vel: 3,
+            colores: ['#ffffff', ...esc.tema.mec],
+            velocidad: 3,
             sube: 5,
             vida: 0.6,
-            tam: 0.12,
+            tamano: 0.12,
             luz: 1.6
           });
           esc.estela.salpicar(e.p, 1.4, esc.pintable, '#ffffff', 0.6);
@@ -711,11 +720,11 @@ function alAviso(a: Aviso) {
           sonar('impulso', k);
           E.emitir(18, {
             p: { ...e.p, y: e.p.y + 0.1 },
-            col: ['#ffe04a', '#ffffff', vivo],
-            vel: 2.6,
+            colores: ['#ffe04a', '#ffffff', vivo],
+            velocidad: 2.6,
             sube: 2.4,
             vida: 0.45,
-            tam: 0.09,
+            tamano: 0.09,
             luz: 2.6
           });
           break;
@@ -723,11 +732,11 @@ function alAviso(a: Aviso) {
           sonar('tornado', k);
           E.emitir(16, {
             p: e.p,
-            col: ['#ffffff', '#9fd8ff'],
-            vel: 4,
+            colores: ['#ffffff', '#9fd8ff'],
+            velocidad: 4,
             sube: 5,
             vida: 0.7,
-            tam: 0.12,
+            tamano: 0.12,
             luz: 1.5
           });
           break;
@@ -739,11 +748,11 @@ function alAviso(a: Aviso) {
 
           E.emitir(7, {
             p: e.p,
-            col: ['#ffffff', ...esc.tema.mec],
-            vel: 2.6,
+            colores: ['#ffffff', ...esc.tema.mec],
+            velocidad: 2.6,
             sube: 2,
             vida: 0.35,
-            tam: 0.09,
+            tamano: 0.09,
             luz: 1.5
           });
           break;
@@ -752,11 +761,11 @@ function alAviso(a: Aviso) {
           if (e.fuerza > 2.5) {
             E.emitir(9, {
               p: e.p,
-              col: ['#ffffff', esc.tema.piso],
-              vel: 2.4,
+              colores: ['#ffffff', esc.tema.piso],
+              velocidad: 2.4,
               sube: 1.5,
               vida: 0.4,
-              tam: 0.09
+              tamano: 0.09
             });
             esc.estela.salpicar(e.p, 0.8, esc.pintable, vivo, 0.6);
           }
@@ -766,11 +775,11 @@ function alAviso(a: Aviso) {
           sonar('pegote', k);
           E.emitir(11, {
             p: e.p,
-            col: e.pared ? ['#6fe01a', '#c6ff5c'] : ['#ffb21a', '#ffe08a'],
-            vel: 1.6,
+            colores: e.pared ? ['#6fe01a', '#c6ff5c'] : ['#ffb21a', '#ffe08a'],
+            velocidad: 1.6,
             sube: 2.2,
             vida: 0.55,
-            tam: 0.13
+            tamano: 0.13
           });
           break;
         default:
@@ -802,17 +811,17 @@ function alAviso(a: Aviso) {
       );
       E.emitir(12, {
         p: a.j.bola.p,
-        col:
+        colores:
           a.por === 'gas'
             ? ['#9bdc3a', '#c9f06a', '#5f9e22']
             : a.por === 'tornado'
               ? ['#ffffff', '#9fd8ff']
               : ['#ff5fb0', '#ffd0ea'],
-        vel: 1.8,
+        velocidad: 1.8,
         sube: 1.4,
         vida: 0.8,
-        g: 0,
-        tam: 0.17
+        gravedad: 0,
+        tamano: 0.17
       });
       if (mio && !demo) {
         esc.cam.golpe(0.4);
@@ -832,11 +841,11 @@ function alAviso(a: Aviso) {
       sonar('rompe', vol(a.p));
       E.emitir(26, {
         p: { ...a.p, y: a.p.y + 0.4 },
-        col: ['#ffffff', '#ffe23a', esc.tema.mec[0]],
-        vel: 4,
+        colores: ['#ffffff', '#ffe23a', esc.tema.mec[0]],
+        velocidad: 4,
         sube: 4,
         vida: 0.7,
-        tam: 0.15,
+        tamano: 0.15,
         luz: 1.4
       });
       break;
@@ -902,11 +911,11 @@ function alAviso(a: Aviso) {
     case 'suelta':
       E.emitir(26, {
         p: a.j.bola.p,
-        col: ['#ffffff', vivo],
-        vel: 3,
+        colores: ['#ffffff', vivo],
+        velocidad: 3,
         sube: 2.6,
         vida: 0.5,
-        tam: 0.12,
+        tamano: 0.12,
         luz: 2
       });
       if (!demo) {
@@ -917,11 +926,11 @@ function alAviso(a: Aviso) {
     case 'vuelve':
       E.emitir(20, {
         p: a.j.bola.p,
-        col: ['#ffffff', vivo],
-        vel: 1.8,
+        colores: ['#ffffff', vivo],
+        velocidad: 1.8,
         sube: 2.8,
         vida: 0.55,
-        tam: 0.1,
+        tamano: 0.1,
         luz: 2
       });
       previos.delete(a.j.i);
@@ -952,11 +961,11 @@ function alAviso(a: Aviso) {
 
       E.emitir(24, {
         p: { x: b.x, y: b.y + 0.55, z: b.z },
-        col: ['#ffffff', '#ffe27a', a.poder ? colorDe(a.poder) : '#b9bfd0'],
-        vel: 3,
+        colores: ['#ffffff', '#ffe27a', a.poder ? colorDe(a.poder) : '#b9bfd0'],
+        velocidad: 3,
         sube: 3.6,
         vida: 0.65,
-        tam: 0.15,
+        tamano: 0.15,
         luz: 1.4
       });
       if (demo) {
@@ -977,12 +986,12 @@ function alAviso(a: Aviso) {
       const c = colorDe(a.id);
       E.emitir(26, {
         p: { ...(a.p ?? b), y: (a.p ? piso(a.p) : b.y) + 0.2 },
-        col: [c, '#ffffff'],
-        vel: 2.8,
+        colores: [c, '#ffffff'],
+        velocidad: 2.8,
         sube: 3.6,
         vida: 0.7,
-        tam: 0.12,
-        g: 5,
+        tamano: 0.12,
+        gravedad: 5,
         luz: 2
       });
       esc.estela.salpicar({ ...b, y: piso(b) }, 1.4, esc.pintable, c, 0.7);
@@ -990,12 +999,12 @@ function alAviso(a: Aviso) {
         if (a.de) {
           E.emitir(22, {
             p: a.de,
-            col: ['#ffffff', vivo],
-            vel: 2,
+            colores: ['#ffffff', vivo],
+            velocidad: 2,
             sube: 3,
             vida: 0.6,
-            tam: 0.1,
-            g: 0,
+            tamano: 0.1,
+            gravedad: 0,
             luz: 2
           });
         }
@@ -1019,11 +1028,11 @@ function alAviso(a: Aviso) {
           esc.estela.olvidar(q.i);
           E.emitir(24, {
             p: de,
-            col: [VIVO[q.color], '#ffffff', c],
-            vel: 2.6,
+            colores: [VIVO[q.color], '#ffffff', c],
+            velocidad: 2.6,
             sube: 4,
             vida: 0.7,
-            tam: 0.13,
+            tamano: 0.13,
             luz: 2.2
           });
           if (!demo && q.tipo === 'humano' && (q === v || q === a.j)) {
@@ -2281,14 +2290,14 @@ function final() {
         );
       }
 
-      esc.part.emitir(puesto === 1 ? 150 : 36, {
+      esc.chispas.emitir(puesto === 1 ? 150 : 36, {
         p: { ...q, y: q.y + 0.4 },
-        col: ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'],
-        vel: 3.4,
+        colores: ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3f8'],
+        velocidad: 3.4,
         sube: puesto === 1 ? 9 : 5.5,
         vida: 2.4,
-        g: 6,
-        tam: 0.2,
+        gravedad: 6,
+        tamano: 0.2,
         papel: true
       });
     },
@@ -3021,7 +3030,15 @@ function vista(j: Jugador, dt: number): V3 {
   const c = VIVO[j.color];
   if (q.t >= 1) {
     viajes.delete(j.i);
-    esc.part.emitir(22, { p: b, col: [c, '#ffffff'], vel: 2.6, sube: 2.4, vida: 0.55, tam: 0.11, luz: 2 });
+    esc.chispas.emitir(22, {
+      p: b,
+      colores: [c, '#ffffff'],
+      velocidad: 2.6,
+      sube: 2.4,
+      vida: 0.55,
+      tamano: 0.11,
+      luz: 2
+    });
     const y = esc.altura(b.x, b.z);
     if (y === y) {
       esc.estela.salpicar({ ...b, y }, 1.2, esc.pintable, c, 0.7);
@@ -3041,14 +3058,14 @@ function vista(j: Jugador, dt: number): V3 {
     y: q.de.y + (b.y - q.de.y) * k + s * (1 + d * 0.13),
     z: q.de.z + dz * k + (dx / d) * l
   }; // cada una abre para su lado: no se chocan
-  esc.part.emitir(3, {
+  esc.chispas.emitir(3, {
     p: r,
-    col: [c, '#ffffff'],
-    vel: 0.5,
+    colores: [c, '#ffffff'],
+    velocidad: 0.5,
     sube: 0.2,
     vida: 0.5,
-    g: 0,
-    tam: 0.12,
+    gravedad: 0,
+    tamano: 0.12,
     luz: 2.4
   });
   return r;
@@ -3224,16 +3241,16 @@ function dibujar(dt: number) {
       }
     } // Chip Shot: el camino por el aire, con la física del tiro
 
-    esc.mira.poner(
-      vs.get(j!.i)!,
-      j!.bola.r,
-      f,
-      !!ap,
+    esc.mira.poner({
+      p: vs.get(j!.i)!,
+      radio: j!.bola.r,
+      fuerza: f,
+      tira: !!ap,
       miras,
-      esc.altura,
-      esc.reloj,
-      esc.cam.modo === 2 ? 1.7 : 1
-    );
+      altura: esc.altura,
+      t: esc.reloj,
+      escala: esc.cam.modo === 2 ? 1.7 : 1
+    });
   } else {
     esc.mira.ocultar();
   }
@@ -3277,9 +3294,9 @@ function dibujar(dt: number) {
   if (!demo && p.cancha.clima && (prox -= dt) <= 0) {
     const c = p.cancha.clima;
     prox = c.cada * (0.7 + Math.random() * 0.6);
-    const s = c.sucesos.filter(k => !esc.fen.activo(k as IdFenomeno));
+    const s = c.sucesos.filter(k => !esc.sorpresas.activa(k as IdFenomeno));
     if (s.length) {
-      esc.fen.lanzar(s[(Math.random() * s.length) | 0] as IdFenomeno);
+      esc.sorpresas.lanzar(s[(Math.random() * s.length) | 0] as IdFenomeno);
     }
   } // un mapa puede traer sus propias sorpresas en el cielo
 
