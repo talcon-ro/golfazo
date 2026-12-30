@@ -13,7 +13,7 @@ const esTorre = (p: Pieza) => p.t === 'torre';
 
 /** que: los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
 function cambiar(ed: Editor, cuales: (p: Pieza) => boolean, cambio: (p: Pieza) => void, que?: string) {
-  ed.hacer(() => ed.elegidas.filter(cuales).forEach(cambio), que && que + [...ed.sel].join());
+  ed.hacer(() => ed.elegidas.filter(cuales).forEach(cambio), que && que + [...ed.seleccion].join());
 }
 
 export function panelColores(ed: Editor) {
@@ -61,7 +61,7 @@ export function pintura(ed: Editor): HTMLElement {
 }
 export function paredesYPiso(ed: Editor): HTMLElement[] {
   const ponerlas = () => cambiar(ed, esCamino, p => delete p.ab);
-  const sacarlas = () => cambiar(ed, esCamino, p => (p.ab = [...new Set(bordes(p).map(b => b.k))]));
+  const sacarlas = () => cambiar(ed, esCamino, p => (p.ab = [...new Set(bordes(p).map(b => b.nombre))]));
   const helada = ed.elegidas.every(p => p.hie);
   return [
     titulo('Paredes y piso'),

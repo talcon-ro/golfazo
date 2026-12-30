@@ -18,7 +18,7 @@ export function armarParedes(tramos: TramoPared[]): Pared[] {
     while (s) {
       const fin: V3 = s.b;
       usados.add(s);
-      col.push(s.w);
+      col.push(s.color);
       if (mismoPunto(fin, primero.a)) {
         return conInglete(pts, col, true);
       }
@@ -44,7 +44,15 @@ export function armarParedes(tramos: TramoPared[]): Pared[] {
 /** La línea de afuera de una pared, con las esquinas cortadas en inglete */
 function conInglete(pts: V3[], col: (string | undefined)[], cerrada: boolean): Pared {
   const n = pts.length;
-  const w: Pared = { ix: [], iz: [], ox: [], oz: [], y: [], cerrada, col };
+  const w: Pared = {
+    adentroX: [],
+    adentroZ: [],
+    afueraX: [],
+    afueraZ: [],
+    alturas: [],
+    cerrada,
+    colores: col
+  };
   const normal = (a: V3, b: V3) => {
     const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     return [-(b.z - a.z) / l, (b.x - a.x) / l];
@@ -57,19 +65,19 @@ function conInglete(pts: V3[], col: (string | undefined)[], cerrada: boolean): P
     const a = antes || sigue!;
     const b = sigue || antes!;
     const k = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]);
-    w.ix.push(p.x);
-    w.iz.push(p.z);
-    w.y.push(p.y);
-    w.ox.push(p.x + ((a[0] + b[0]) / k) * MEDIDAS.ANCHO_PARED);
-    w.oz.push(p.z + ((a[1] + b[1]) / k) * MEDIDAS.ANCHO_PARED);
+    w.adentroX.push(p.x);
+    w.adentroZ.push(p.z);
+    w.alturas.push(p.y);
+    w.afueraX.push(p.x + ((a[0] + b[0]) / k) * MEDIDAS.ANCHO_PARED);
+    w.afueraZ.push(p.z + ((a[1] + b[1]) / k) * MEDIDAS.ANCHO_PARED);
   });
   return w;
 }
 export function levantarPared(malla: Malla, w: Pared) {
-  const n = w.ix.length;
+  const n = w.adentroX.length;
   const H = MEDIDAS.ALTO_PARED;
-  const adentro = (i: number, y: number): V3 => ({ x: w.ix[i], y: w.y[i] + y, z: w.iz[i] });
-  const afuera = (i: number, y: number): V3 => ({ x: w.ox[i], y: w.y[i] + y, z: w.oz[i] });
+  const adentro = (i: number, y: number): V3 => ({ x: w.adentroX[i], y: w.alturas[i] + y, z: w.adentroZ[i] });
+  const afuera = (i: number, y: number): V3 => ({ x: w.afueraX[i], y: w.alturas[i] + y, z: w.afueraZ[i] });
   for (let i = 0; i < (w.cerrada ? n : n - 1); i++) {
     const j = (i + 1) % n;
     malla.cuadrado(Mat.BORDE, adentro(i, -0.1), adentro(j, -0.1), adentro(j, H), adentro(i, H));

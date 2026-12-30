@@ -26,7 +26,7 @@ export function preparar(forma: Forma, mapa?: Mapa) {
   const armado: Armado = {
     jugadores: jugadoresPara(forma),
     modo: 'casual',
-    cancha: juego.partida.cfg.canchas[0].i,
+    cancha: juego.partida.config.canchas[0].i,
     cuantas: 3,
     ...(mapa ? { mapa } : {})
   };

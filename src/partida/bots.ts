@@ -26,7 +26,7 @@ export function pensarBot(partida: Partida, j: Jugador, dt: number) {
     }
   } else if (!bot.plan) {
     // tarda demasiado: se vuelve a pedir
-    if (partida.en.t > bot.t + 6) {
+    if (partida.entorno.t > bot.t + 6) {
       bot.pide = false;
     }
   } else if (esElMomento(partida, j, dt)) {
@@ -36,25 +36,25 @@ export function pensarBot(partida: Partida, j: Jugador, dt: number) {
 
 /** El plan se calcula aparte, para que el juego no se trabe. Cuando llega, solo sirve si nada cambió mientras tanto */
 function pedirTiro(partida: Partida, j: Jugador) {
-  const { bot, golpes, mano } = j;
+  const { bot, golpes, pulso } = j;
   bot.pide = true;
-  bot.t = partida.en.t + 1;
-  const { gen: hoyoDeAhora } = partida;
+  bot.t = partida.entorno.t + 1;
+  const { hoyosArmados: hoyoDeAhora } = partida;
   const desde = { ...j.bola.p };
-  const entorno = copiaEntorno(partida.en);
+  const entorno = copiaEntorno(partida.entorno);
   entorno.t = bot.t;
   void partida
     .pedirPlan({
-      cancha: partida.cfg.canchas[partida.iC],
-      hoyo: partida.iH,
+      cancha: partida.config.canchas[partida.iCancha],
+      hoyo: partida.iHoyo,
       bola: copiaBola(j.bola),
       mods: partida.mods(j),
       entorno,
-      error: { ang: ERROR.ang * mano, fuerza: ERROR.fuerza * mano },
+      error: { angulo: ERROR.angulo * pulso, fuerza: ERROR.fuerza * pulso },
       visto: lugaresVistos(j)
     })
     .then(plan => {
-      const sigueIgual = hoyoDeAhora === partida.gen && j.golpes === golpes && bot.pide;
+      const sigueIgual = hoyoDeAhora === partida.hoyosArmados && j.golpes === golpes && bot.pide;
       if (sigueIgual && Math.hypot(desde.x - j.bola.p.x, desde.z - j.bola.p.z) < 0.05) {
         bot.plan = plan;
       }
@@ -62,13 +62,13 @@ function pedirTiro(partida: Partida, j: Jugador) {
 }
 /** De dónde salieron sus últimos tiros, sin repetir los que salieron del mismo lugar */
 const lugaresVistos = (j: Jugador): V3[] =>
-  j.hist
+  j.historia
     .map(({ p }) => p)
     .filter((p, i, l) => !i || Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) > 0.05)
     .slice(-20);
 
 /** El plan es para un instante: si ya pasó, espera a que lo que se mueve vuelva a esa posición */
-function esElMomento({ en: { t }, m: { ciclo } }: Partida, { bot }: Jugador, dt: number): boolean {
+function esElMomento({ entorno: { t }, mundo: { ciclo } }: Partida, { bot }: Jugador, dt: number): boolean {
   if (t > bot.t + dt) {
     if (!ciclo) {
       bot.t = t;
@@ -84,16 +84,16 @@ function esElMomento({ en: { t }, m: { ciclo } }: Partida, { bot }: Jugador, dt:
 
 /** Tira con error, como una persona. Los poderes que complican la puntería también lo complican a él */
 function tirarBot(partida: Partida, j: Jugador, plan: Plan) {
-  const { mano, prox: efectos } = j;
+  const { pulso, proximoTiro: efectos } = j;
   const aCiegas = efectos.guess ? 2.4 : 1;
   const k =
-    mano * (efectos.steady ? 0.35 : 1) * (efectos.twisted ? 4 : 1) * aCiegas * (efectos.reversi ? 1.5 : 1);
-  const desvio = normal() * ERROR.ang * k;
-  const deTres = efectos.toomany ? uno(tresMiras(partida.en.t)) : 0;
-  const errorDeFuerza = normal() * ERROR.fuerza * mano * aCiegas;
+    pulso * (efectos.steady ? 0.35 : 1) * (efectos.twisted ? 4 : 1) * aCiegas * (efectos.reversi ? 1.5 : 1);
+  const desvio = normal() * ERROR.angulo * k;
+  const deTres = efectos.toomany ? uno(tresMiras(partida.entorno.t)) : 0;
+  const errorDeFuerza = normal() * ERROR.fuerza * pulso * aCiegas;
   partida.disparar(
     j,
-    plan.ang + desvio + deTres,
+    plan.angulo + desvio + deTres,
     plan.fuerza * (1 + Math.max(-0.3, Math.min(0.3, errorDeFuerza)))
   );
 }

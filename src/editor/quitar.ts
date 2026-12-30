@@ -22,8 +22,8 @@ export function sePuedeQuitar(ed: Editor, l: Pieza[]): boolean {
   const seVan = new Set(l.map(p => p.i));
   const quedan = ed.hoyo.piezas.filter(p => !seVan.has(p.i));
   const falta = IMPRESCINDIBLES.find(({ es }) => l.some(es) && !quedan.some(es));
-  if (falta && performance.now() - ed.avisado > 1500) {
-    ed.avisado = performance.now();
+  if (falta && performance.now() - ed.ultimoAviso > 1500) {
+    ed.ultimoAviso = performance.now();
     aviso(falta.motivo);
   }
 
@@ -39,7 +39,7 @@ export function quitarPiezas(ed: Editor, l = ed.elegidas) {
   const parejas = new Set(l.filter(p => p.t === 'portal').map(p => p.par));
   ed.hacer(() => {
     ed.hoyo.piezas = ed.hoyo.piezas.filter(p => !seVan.has(p.i) && !(p.t === 'portal' && parejas.has(p.par)));
-    ed.sel.clear();
+    ed.seleccion.clear();
   });
   sonar('caida', 0.5);
 }

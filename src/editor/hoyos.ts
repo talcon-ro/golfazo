@@ -19,14 +19,14 @@ import { clamp } from './tipos';
 
 /* ---------------- hoyos ---------------- */
 export function irAlHoyo(ed: Editor, k: number) {
-  if (k === ed.k) {
+  if (k === ed.iHoyo) {
     panelHoyos(ed);
     return;
   }
 
-  ed.k = clamp(k, 0, ed.mapa.hoyos.length - 1);
-  ed.sel.clear();
-  ed.vert = -1;
+  ed.iHoyo = clamp(k, 0, ed.mapa.hoyos.length - 1);
+  ed.seleccion.clear();
+  ed.puntoElegido = -1;
   armarHoyo(ed);
   encuadrar(ed);
   ponerAlDia(ed);
@@ -34,8 +34,8 @@ export function irAlHoyo(ed: Editor, k: number) {
 export function agregarHoyo(ed: Editor, h?: HoyoMapa, en = ed.mapa.hoyos.length) {
   ed.hacer(() => {
     ed.mapa.hoyos.splice(en, 0, h ?? hoyoNuevo(`Hoyo ${ed.mapa.hoyos.length + 1}`));
-    ed.k = en;
-    ed.sel.clear();
+    ed.iHoyo = en;
+    ed.seleccion.clear();
   });
   encuadrar(ed);
   ponerAlDia(ed);
@@ -44,11 +44,13 @@ export function agregarHoyo(ed: Editor, h?: HoyoMapa, en = ed.mapa.hoyos.length)
 /* ---------------- probar ---------------- */
 export function probarMapa(ed: Editor, bot = false) {
   revisarHoyo(ed);
-  const mal = ed.avs.filter(a => a.mal);
+  const mal = ed.avisos.filter(a => a.grave);
   if (mal.length) {
     const { n, cuerpo } = ventana('Falta un detalle', 460, cerrarModal);
     cuerpo.append(
-      el(`<ul class="ed-lav">${mal.map(a => `<li>${E.alerta}<span>${txt(a.t)}</span></li>`).join('')}</ul>`)
+      el(
+        `<ul class="ed-lav">${mal.map(a => `<li>${E.alerta}<span>${txt(a.texto)}</span></li>`).join('')}</ul>`
+      )
     );
     const f = el(
       `<div class="fila fin"><button class="b p g">${E.probar}<span>Arreglar y probar</span></button></div>`
@@ -57,7 +59,7 @@ export function probarMapa(ed: Editor, bot = false) {
       cerrarModal();
       ed.hacer(() => {
         for (let i = 0; i < 9; i++) {
-          const aviso = avisos(ed.hoyo).find(a => a.mal && a.arreglo);
+          const aviso = avisos(ed.hoyo).find(a => a.grave && a.arreglo);
           if (!aviso) {
             break;
           }
@@ -72,12 +74,12 @@ export function probarMapa(ed: Editor, bot = false) {
     return;
   }
 
-  ed.sel.clear();
+  ed.seleccion.clear();
   ed.pausar();
-  ed.casa.probar(structuredClone(ed.mapa), ed.k, bot);
+  ed.casa.probar(structuredClone(ed.mapa), ed.iHoyo, bot);
 }
 /** Lo que dan las cajas del hoyo k. Todo el que quiera verlo o cambiarlo pasa por acá */
-export function cajasDelHoyo(ed: Editor, k = ed.k): Cajas {
+export function cajasDelHoyo(ed: Editor, k = ed.iHoyo): Cajas {
   return {
     hoyo: () => ed.mapa.hoyos[k],
     elegidas: () => (ed.vivo ? ed.elegidas.filter(p => p.t === 'cubo') : []),
@@ -93,7 +95,7 @@ export function arreglarAviso(ed: Editor, a: Aviso) {
   const p = i ? ed.pieza(i) : null;
   if (p) {
     elegirHerramienta(ed, 'mano');
-    ed.sel = new Set([p.i]);
+    ed.seleccion = new Set([p.i]);
     ponerAlDia(ed);
     mirarLugar(ed, p.x, p.v, altoDePieza(ed, p));
   }

@@ -35,8 +35,8 @@ export function alSoltar(ed: Editor, e: PointerEvent, cortado = false) {
 }
 /** Vuelve a buscar qué falta o qué está mal, un ratito después del último cambio */
 export function revisarLuego(ed: Editor) {
-  clearTimeout(ed.tAv);
-  ed.tAv = window.setTimeout(() => revisarHoyo(ed), 150);
+  clearTimeout(ed.esperaAvisos);
+  ed.esperaAvisos = window.setTimeout(() => revisarHoyo(ed), 150);
 }
 
 function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
@@ -45,7 +45,7 @@ function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
       soltarPiezas(ed, g, cortado);
       break;
     case 'asa':
-      ed.tArm = 0;
+      ed.armadoPendiente = 0;
       if (g.movio) {
         soltarManija(ed, g);
       }
@@ -71,8 +71,8 @@ function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
       break;
     case 'toque':
       // tocar una de varias elegidas deja elegida solo esa
-      if (!cortado && g.ya && ed.sel.size > 1 && !g.p.gru) {
-        ed.sel.clear();
+      if (!cortado && g.ya && ed.seleccion.size > 1 && !g.p.gru) {
+        ed.seleccion.clear();
         elegirPieza(ed, g.p);
       }
 
@@ -102,7 +102,7 @@ function soltarManija(ed: Editor, g: Extract<Gesto, { t: 'asa' }>) {
     }
 
     ed.futuro = [];
-    ed.ultClave = '';
+    ed.ultimaClave = '';
   }
 
   avisarCambio(ed);
@@ -114,7 +114,7 @@ function elegirLoDelMarco(ed: Editor, g: Extract<Gesto, { t: 'marco' }>) {
   const [x0, x1] = [Math.min(g.x, g.x1), Math.max(g.x, g.x1)];
   const [y0, y1] = [Math.min(g.y, g.y1), Math.max(g.y, g.y1)];
   if (!g.suma) {
-    ed.sel.clear();
+    ed.seleccion.clear();
   }
 
   if (x1 - x0 > 5) {
@@ -122,20 +122,20 @@ function elegirLoDelMarco(ed: Editor, g: Extract<Gesto, { t: 'marco' }>) {
       puntosEnPantalla(ed, p).every(({ x, y, z }) => z < 1 && x > x0 && x < x1 && y > y0 && y < y1);
     for (const p of ed.hoyo.piezas.filter(q => !q.fija && adentro(q))) {
       for (const q of conSuGrupo(ed, p)) {
-        ed.sel.add(q.i);
+        ed.seleccion.add(q.i);
       }
     }
   }
 
-  if (ed.sel.size) {
-    const elegidas = new Set(ed.sel);
+  if (ed.seleccion.size) {
+    const elegidas = new Set(ed.seleccion);
     elegirHerramienta(ed, 'mano');
-    ed.sel = elegidas;
+    ed.seleccion = elegidas;
   }
 
   ponerAlDia(ed);
 }
 const puntosEnPantalla = (ed: Editor, p: Pieza) =>
   esCamino(p)
-    ? caras(p).flatMap(c => c.p.map(([x, v], i) => enPantalla(ed, x, v, c.h[i])))
+    ? caras(p).flatMap(c => c.puntos.map(([x, v], i) => enPantalla(ed, x, v, c.alturas[i])))
     : [enPantalla(ed, p.x, p.v, altoDePieza(ed, p))];

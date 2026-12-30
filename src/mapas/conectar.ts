@@ -65,7 +65,7 @@ export function conectar(d: DatosHoyo, h: HoyoMapa): Mundo {
       }
     });
     for (const c of m.costados) {
-      if (c.pared || c.paso || c.h < 5) {
+      if (c.pared || c.paso || c.alto < 5) {
         continue;
       }
 

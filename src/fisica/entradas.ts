@@ -26,13 +26,15 @@ export const pisaTornado = (h: P2, x: number, z: number) =>
 const pared = (m: Mundo, x: number, z: number, y: number, d: number) =>
   m.cajas.some(c => {
     const [u, w] = enCaja(c, x, z);
-    return Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < d;
+    return Math.hypot(Math.max(0, Math.abs(u) - c.ancho / 2), Math.max(0, Math.abs(w) - c.largo / 2)) < d;
   }) ||
   m.paredes.some(w =>
-    w.ix.some((_, i) => {
-      const k = (i + 1) % w.ix.length;
+    w.adentroX.some((_, i) => {
+      const k = (i + 1) % w.adentroX.length;
       return (
-        (k || w.cerrada) && Math.abs(w.y[i] - y) < 1 && distSeg(x, z, w.ix[i], w.iz[i], w.ix[k], w.iz[k]) < d
+        (k || w.cerrada) &&
+        Math.abs(w.alturas[i] - y) < 1 &&
+        distSeg(x, z, w.adentroX[i], w.adentroZ[i], w.adentroX[k], w.adentroZ[k]) < d
       );
     })
   );

@@ -89,7 +89,7 @@ export function trazoAPieza(ed: Editor, dibujado: Linea, h: number): Pieza | nul
     linea.unshift(...principio.entrada);
   }
 
-  const ancho = ed.facil ? 4.4 : ed.anchoT;
+  const ancho = ed.facil ? 4.4 : ed.anchoDeTrazo;
   const puntos = emprolijar(linea, ancho);
   const x = r2(puntos.reduce((s, p) => s + p[0], 0) / puntos.length);
   const v = r2(puntos.reduce((s, p) => s + p[1], 0) / puntos.length);
@@ -137,7 +137,7 @@ function enganchar(ed: Editor, [x, v]: number[]): Enganche {
     return {};
   }
 
-  const { a, b, ha, hb, nx, nv } = borde;
+  const { a, b, alturaA: ha, alturaB: hb, afueraX: nx, afueraV: nv } = borde;
   const [mx, mv] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   return {
     altura: (ha + hb) / 2,
@@ -172,16 +172,16 @@ export function agregarTrazo(ed: Editor, l: number[][], h: number) {
   ed.hacer(() => {
     ed.hoyo.piezas.push(p);
     const u = puntaDe(p, 0)!;
-    if (base && Number.isNaN(y) && caras(base).some(c => dentroDe(c.p, u.x, u.v))) {
+    if (base && Number.isNaN(y) && caras(base).some(c => dentroDe(c.puntos, u.x, u.v))) {
       llevarHoyoALaPunta(ed, base, p);
     }
   });
-  ed.ultSel = p.i;
+  ed.ultimaElegida = p.i;
   sonar('bloque');
   levantarPolvo(ed, p);
   if (ed.facil) {
     elegirHerramienta(ed, 'mano');
-    ed.sel = new Set([p.i]);
+    ed.seleccion = new Set([p.i]);
     ponerAlDia(ed);
   }
 
@@ -218,7 +218,7 @@ export function cambiarPared(ed: Editor, b: BordeDebajo) {
     return;
   }
 
-  const c = b.p.i + b.k;
+  const c = b.pieza.i + b.borde;
   if (g.vistos.has(c) || b.abierto !== g.pone) {
     return;
   }
@@ -229,16 +229,16 @@ export function cambiarPared(ed: Editor, b: BordeDebajo) {
   }
 
   g.vistos.add(c);
-  const s = new Set(b.p.ab ?? []);
+  const s = new Set(b.pieza.ab ?? []);
   if (g.pone) {
-    s.delete(b.k);
+    s.delete(b.borde);
   } else {
-    s.add(b.k);
+    s.add(b.borde);
   }
 
-  b.p.ab = s.size ? [...s] : undefined;
-  if (!b.p.ab) {
-    delete b.p.ab;
+  b.pieza.ab = s.size ? [...s] : undefined;
+  if (!b.pieza.ab) {
+    delete b.pieza.ab;
   }
 
   armarHoyo(ed);

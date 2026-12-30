@@ -36,7 +36,7 @@ export function olvidarCamino(jugador: number) {
 }
 /** Antes de cada paso de las reglas */
 export function recordarLugares() {
-  for (const j of juego.partida.jug) {
+  for (const j of juego.partida.jugadores) {
     pasoAnterior.set(j.i, { ...j.bola.p });
   }
 }
@@ -55,7 +55,7 @@ export function cruzarPorElAire(j: Jugador): V3 {
 /** Dónde se dibuja cada pelota en este cuadro */
 export function ubicarPelotas(dt: number): Map<number, V3> {
   const lugares = new Map<number, V3>();
-  for (const j of juego.partida.jug) {
+  for (const j of juego.partida.jugadores) {
     const p = enElCruce(j, seguido(j, dt), dt);
     dibujadas.set(j.i, { ...p });
     lugares.set(j.i, p);

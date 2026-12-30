@@ -18,10 +18,10 @@ export function empezarArrastre(e: PointerEvent) {
     id: e.pointerId,
     x0: e.clientX,
     y0: e.clientY,
-    ang: cam.yawActual,
-    f: 0,
+    angulo: cam.yawActual,
+    fuerza: 0,
     yaw: cam.yawActual,
-    sen: Math.max(0.42, Math.sin(cam.pitchActual)),
+    inclinacion: Math.max(0.42, Math.sin(cam.pitchActual)),
     giro: 0,
     alcance: alcanceDesde(e)
   };
@@ -42,14 +42,14 @@ export function estirar(mira: MiraDeArrastre, x: number, y: number) {
   const dx = x - mira.x0;
   const dy = y - mira.y0;
   const largo = Math.hypot(dx, dy);
-  mira.f = clamp((largo - SIN_FUERZA) / mira.alcance, 0, 1);
+  mira.fuerza = clamp((largo - SIN_FUERZA) / mira.alcance, 0, 1);
   if (largo > SIN_GIRO) {
     // dividir por sen corrige la perspectiva: así el tirador sigue al cursor
-    const hacia = Math.atan2(dx, dy / mira.sen);
+    const hacia = Math.atan2(dx, dy / mira.inclinacion);
     mira.giro += porElLadoCorto(hacia - mira.giro);
   }
 
-  mira.ang = mira.yaw + mira.giro * suave(largo, SIN_GIRO, GIRO_ENTERO);
+  mira.angulo = mira.yaw + mira.giro * suave(largo, SIN_GIRO, GIRO_ENTERO);
 }
 /** Un ángulo entre media vuelta para cada lado */
 const porElLadoCorto = (angulo: number) => ((((angulo + Math.PI) % TAU) + TAU) % TAU) - Math.PI;

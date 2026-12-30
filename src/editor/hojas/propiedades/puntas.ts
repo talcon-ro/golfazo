@@ -15,8 +15,8 @@ export function puntasDeLaPieza(ed: Editor): HTMLElement[] {
   }
 
   const cuantas = pieza.pts.length / 3;
-  if (ed.vert >= cuantas) {
-    ed.vert = -1;
+  if (ed.puntoElegido >= cuantas) {
+    ed.puntoElegido = -1;
   }
 
   const tieneEsquinas = pieza.t === 'trazo' || pieza.t === 'forma';
@@ -27,7 +27,7 @@ export function puntasDeLaPieza(ed: Editor): HTMLElement[] {
     titulo(`Puntas (${cuantas})`),
     cuadro('ed-ops', tieneEsquinas ? esquinas : null),
     nota('Tocá una punta para moverla. Los puntos más chicos agregan una punta nueva.'),
-    ...(ed.vert >= 0 ? puntaElegida(ed, ed.vert) : [])
+    ...(ed.puntoElegido >= 0 ? puntaElegida(ed, ed.puntoElegido) : [])
   ];
 }
 /** En la pieza, cada punta son tres números seguidos: x, v y altura */

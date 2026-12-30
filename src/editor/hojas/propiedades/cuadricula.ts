@@ -24,14 +24,14 @@ export function cuadricula(ed: Editor): HTMLElement {
     refrescar(ed, 'grilla');
   });
   const iman = llave('Imán', E.iman, ed.iman, () => hacerAccion(ed, 'iman'));
-  const sigue = llave('Arrastrar lo que sigue', E.cambiar, ed.sigue, si => {
-    ed.sigue = si;
+  const sigue = llave('Arrastrar lo que sigue', E.cambiar, ed.arrastraLoQueSigue, si => {
+    ed.arrastraLoQueSigue = si;
     refrescar(ed, 'iman');
   });
   const ancho = numeroVivo(
     'Ancho',
-    () => ed.anchoT,
-    valor => (ed.anchoT = valor),
+    () => ed.anchoDeTrazo,
+    valor => (ed.anchoDeTrazo = valor),
     TAMANO
   );
   const hayTrabadas = ed.hoyo.piezas.some(p => p.fija);
@@ -58,9 +58,9 @@ function refrescar(ed: Editor, accion: 'grilla' | 'iman') {
   hacerAccion(ed, accion);
 }
 function espejarTodo(ed: Editor) {
-  ed.sel = new Set(ed.hoyo.piezas.map(p => p.i));
+  ed.seleccion = new Set(ed.hoyo.piezas.map(p => p.i));
   hacerAccion(ed, 'espejo');
-  ed.sel.clear();
+  ed.seleccion.clear();
   ponerAlDia(ed);
 }
 function destrabarTodo(ed: Editor) {

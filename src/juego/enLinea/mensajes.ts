@@ -10,7 +10,7 @@ import { pantalla } from '../../interfaz/ventanas';
 import { leer } from '../../mapas/archivo';
 import { VERSION, type Mapa } from '../../mapas/tipos';
 import { recibirAviso } from '../../partida/enRed';
-import type { AvisoRed, CanchaElegida, Config, Foto } from '../../partida/tipos';
+import type { AvisoRed, CanchaElegida, Config, Foto, Jugador } from '../../partida/tipos';
 import type { Mensaje, Persona, Sala } from '../../red/sala';
 import { comenzar } from '../comenzar';
 import { cancelarLoProgramado } from '../espera';
@@ -33,7 +33,7 @@ export function atenderMensaje(mensaje: Mensaje, de: string) {
 /** Cada uno manda solo lo suyo, y el anfitrión lo reparte a los demás */
 function atenderComoAnfitrion(sala: Sala, mensaje: Mensaje, de: string) {
   const { partida, jugandoEnSala } = juego;
-  const esSuyo = (jugador: number) => partida.jug[jugador]?.red === de;
+  const esSuyo = (jugador: number) => partida.jugadores[jugador]?.red === de;
   if (mensaje.k === 'av' && jugandoEnSala) {
     const recibido = mensaje.r as AvisoRed;
     if (esSuyo(recibido.j)) {
@@ -116,14 +116,14 @@ function recibirHoyo({ f }: Mensaje) {
   cancelarLoProgramado();
   pantalla(null);
   partida.pares = [...foto.pares];
-  partida.nHoyo = foto.nHoyo;
+  partida.hoyosPasados = foto.nHoyo;
   foto.j.forEach((guardado, i) => {
-    Object.assign(partida.jug[i], {
+    Object.assign(partida.jugadores[i], {
       tarjeta: [...guardado.t],
       usados: guardado.us,
       caidas: guardado.ca,
       poderes: [...guardado.po]
-    });
+    } satisfies Partial<Jugador>);
   });
   partida.iniciarHoyo(foto.iC, foto.iH);
 }

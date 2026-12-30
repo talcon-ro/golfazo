@@ -23,7 +23,7 @@ import { G, r2 } from './tipos';
 
 export function agregarFicha(ed: Editor, ficha: Ficha) {
   const salida = ed.hoyo.piezas.find(p => p.t === 'salida');
-  if (ficha.t === 'salida' && salida) {
+  if (ficha.tipo === 'salida' && salida) {
     mostrarLaQueYaEsta(ed, salida);
     return;
   }
@@ -44,11 +44,11 @@ export function agregarFicha(ed: Editor, ficha: Ficha) {
       sumarObjeto(ed, p, centro);
     }
 
-    if (!ed.sel.has(p.i)) {
-      ed.sel = new Set([p.i]);
+    if (!ed.seleccion.has(p.i)) {
+      ed.seleccion = new Set([p.i]);
     }
   });
-  ed.ultSel = p.i;
+  ed.ultimaElegida = p.i;
   sonar('bloque', 0.8);
   levantarPolvo(ed, p);
   mirarLugar(ed, p.x, p.v, altoDePieza(ed, p));
@@ -56,13 +56,13 @@ export function agregarFicha(ed: Editor, ficha: Ficha) {
 }
 function mostrarLaQueYaEsta(ed: Editor, salida: Pieza) {
   elegirHerramienta(ed, 'mano');
-  ed.sel = new Set([salida.i]);
+  ed.seleccion = new Set([salida.i]);
   ponerAlDia(ed);
   mirarLugar(ed, salida.x, salida.v, altoDePieza(ed, salida));
   aviso('Ya hay una salida: arrastrala adonde quieras.');
 }
 /** La última que se eligió o se agregó: lo nuevo va cerca de ella */
-const ultimaElegida = (ed: Editor) => (ed.ultSel ? ed.pieza(ed.ultSel) : undefined);
+const ultimaElegida = (ed: Editor) => (ed.ultimaElegida ? ed.pieza(ed.ultimaElegida) : undefined);
 
 /* ---------- caminos ---------- */
 /** Se engancha a la primera punta libre donde entre, empezando por la última pieza elegida */
@@ -120,12 +120,12 @@ function puntasEnOrden(base: Pieza, piezas: Pieza[]): number[] {
     todas.length === 2 ? b - a : Math.abs(todas[a].a) - Math.abs(todas[b].a)
   );
 }
-const centroDe = ({ p }: Cara): Par => [
+const centroDe = ({ puntos: p }: Cara): Par => [
   p.reduce((s, z) => s + z[0], 0) / p.length,
   p.reduce((s, z) => s + z[1], 0) / p.length
 ];
 const seEnciman = (nueva: Pieza, otra: Pieza) =>
-  caras(nueva).some(a => caras(otra).some(b => dentroDe(b.p, ...centroDe(a))));
+  caras(nueva).some(a => caras(otra).some(b => dentroDe(b.puntos, ...centroDe(a))));
 
 /* ---------- decorado: torres, público y adornos ---------- */
 function sumarDecorado(ed: Editor, p: Pieza, centro: Par) {
@@ -143,7 +143,7 @@ function sumarDecorado(ed: Editor, p: Pieza, centro: Par) {
   }
 
   piezas.push(p);
-  ed.sel = new Set([p.i]);
+  ed.seleccion = new Set([p.i]);
   if (p.t === 'adorno') {
     darleTorre(ed, p);
   }
@@ -202,7 +202,10 @@ function sumarObjeto(ed: Editor, p: Pieza, centro: Par) {
   const ultima = ultimaElegida(ed);
   const cerca: Par = ultima && esCamino(ultima) ? [ultima.x, ultima.v] : centro;
   const [x, v] =
-    buscarLugarLibre(ed, ...cerca) ?? buscarLugarLibre(ed, ...centro) ?? pisoCerca(ed.m, ...cerca) ?? cerca;
+    buscarLugarLibre(ed, ...cerca) ??
+    buscarLugarLibre(ed, ...centro) ??
+    pisoCerca(ed.mundo, ...cerca) ??
+    cerca;
   p.x = r2(x);
   p.v = r2(v);
   if (['muro', 'ventilador', 'impulso', 'portal'].includes(p.t)) {
@@ -227,7 +230,7 @@ export function buscarLugarLibre(
 ): Par | null {
   const objetos = ed.hoyo.piezas.filter(p => !esCamino(p) && !esVista(p) && p.t !== 'viento');
   const buscar = (separacion: number, aire: number) =>
-    pisoCerca(ed.m, x, v, aire, true, (a, b) => {
+    pisoCerca(ed.mundo, x, v, aire, true, (a, b) => {
       const estorba = (p: Pieza) =>
         Math.hypot(p.x - a, p.v - b) < separacion + Math.max(...huellaDe(p).slice(0, 2)) * 0.5;
       return vale(a, b) && !objetos.some(estorba);
@@ -276,7 +279,10 @@ function estabaAlFinal(ed: Editor, hoyo: Pieza, base: Pieza, nueva: Pieza): bool
     const actual: Pieza = tramo;
     tramo = piezas.find(
       q =>
-        q !== actual && q !== nueva && esCamino(q) && caras(q).some(c => dentroDe(c.p, afuera[0], afuera[1]))
+        q !== actual &&
+        q !== nueva &&
+        esCamino(q) &&
+        caras(q).some(c => dentroDe(c.puntos, afuera[0], afuera[1]))
     );
   }
 

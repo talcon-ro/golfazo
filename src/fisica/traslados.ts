@@ -41,7 +41,7 @@ export function arrastranTornados(b: Bola, en: Entorno, aviso: Aviso) {
 }
 /** Saltadores: impulso hacia arriba; hacia adelante sigue con el rumbo y la velocidad que traía */
 export function saltar(t: Tramo) {
-  const { m, b, aviso } = t;
+  const { mundo: m, bola: b, aviso } = t;
   const { p, v } = b;
   const i = m.trampolines.findIndex(
     c =>
@@ -56,16 +56,16 @@ export function saltar(t: Tramo) {
   const c = m.trampolines[i];
   v.x *= 1.06;
   v.z *= 1.06;
-  v.y = c.vy * Math.pow(0.74, b.botes);
+  v.y = c.impulso * Math.pow(0.74, b.botes);
   b.botes++;
   rodar(b, 0.6);
   t.piso = false;
   b.espera = 0.12;
-  b.pad = -2;
+  b.acelerador = -2;
   aviso({ tipo: 'trampolin', p: { x: c.x, y: c.y, z: c.z }, i });
 }
 /** Pasos: la que cruza un borde pintado sigue de largo por el borde gemelo */
-export function cruzarBorde({ m, b, aviso, x0, z0 }: Tramo) {
+export function cruzarBorde({ mundo: m, bola: b, aviso, x0, z0 }: Tramo) {
   const { p, v } = b;
   for (let i = 0; i < m.pasos.length; i++) {
     const c = m.pasos[i];
@@ -82,7 +82,7 @@ export function cruzarBorde({ m, b, aviso, x0, z0 }: Tramo) {
       continue;
     }
 
-    const q = m.pasos[c.par];
+    const q = m.pasos[c.pareja];
     const antes = { ...p };
     const l = cruzar(c, q, Math.max(-c.largo / 2, Math.min(c.largo / 2, s)), n + 0.005);
     const [co, si] = giroPaso(c, q);
@@ -92,19 +92,19 @@ export function cruzarBorde({ m, b, aviso, x0, z0 }: Tramo) {
     girar(v, co, si);
     girar(b.w, co, si);
     b.portal = -1;
-    b.refT = 0;
+    b.controlT = 0;
     contarSalto(b);
-    aviso({ tipo: 'paso', de: i, a: c.par, p: antes, q: { ...p } });
+    aviso({ tipo: 'paso', de: i, a: c.pareja, p: antes, q: { ...p } });
     return;
   }
 }
 /** Salió por otro lado: desde acá se vuelve a medir si avanza */
 function contarSalto(b: Bola) {
   b.saltosPortal++;
-  b.refX = b.p.x;
-  b.refZ = b.p.z;
+  b.controlX = b.p.x;
+  b.controlZ = b.p.z;
 }
-export function cruzarPortal({ m, b, aviso }: Tramo) {
+export function cruzarPortal({ mundo: m, bola: b, aviso }: Tramo) {
   const { p, v } = b;
   // recién se puede volver a usar el portal por el que salió cuando se aleja
   if (b.portal >= 0) {
@@ -128,7 +128,7 @@ export function cruzarPortal({ m, b, aviso }: Tramo) {
     return;
   }
 
-  const par = m.portales[i].par;
+  const par = m.portales[i].pareja;
   const o = m.portales[par];
   const s = Math.max(2.8, Math.hypot(v.x, v.z));
   p.x = o.x;

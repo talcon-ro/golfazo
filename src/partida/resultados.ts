@@ -7,7 +7,7 @@ import type { Jugador } from './tipos';
 export interface Premio {
   id: 'uno' | 'reloj' | 'mago' | 'vacio' | 'hoyo';
   nombre: string;
-  j: Jugador;
+  jugador: Jugador;
   dato: string;
 }
 export const nombreGolpe = (g: number, par: number): string => {
@@ -48,7 +48,7 @@ export const nombreGolpe = (g: number, par: number): string => {
 };
 /** Hasta tres premios para el cierre, cada uno para una persona distinta y solo si nadie la empató */
 export function premiosDeLaPartida(partida: Partida): Premio[] {
-  const J = partida.jug;
+  const J = partida.jugadores;
   const r: Premio[] = [];
   const dar = (
     id: Premio['id'],
@@ -64,11 +64,11 @@ export function premiosDeLaPartida(partida: Partida): Premio[] {
     const l = J.map(j => ({ j, n: v(j) }));
     const mx = Math.max(...l.map(q => q.n));
     const g = l.filter(q => q.n === mx);
-    if (mx < min || g.length > 1 || r.some(q => q.j === g[0].j)) {
+    if (mx < min || g.length > 1 || r.some(q => q.jugador === g[0].j)) {
       return;
     }
 
-    r.push({ id, nombre, j: g[0].j, dato: dato(mx, g[0].j) });
+    r.push({ id, nombre, jugador: g[0].j, dato: dato(mx, g[0].j) });
   };
 
   dar(
@@ -110,9 +110,9 @@ export function premiosDeLaPartida(partida: Partida): Premio[] {
 }
 /** Igual total, mismo puesto; el siguiente se saltea (1.º, 1.º, 3.º) */
 export function posicionesFinales(partida: Partida) {
-  const l = partida.jug
-    .map(j => ({ j, total: j.tarjeta.reduce((a, b) => a + b, 0), puesto: 1 }))
-    .sort((a, b) => a.total - b.total || a.j.i - b.j.i);
+  const l = partida.jugadores
+    .map(jugador => ({ jugador, total: jugador.tarjeta.reduce((a, b) => a + b, 0), puesto: 1 }))
+    .sort((a, b) => a.total - b.total || a.jugador.i - b.jugador.i);
   for (const x of l) {
     x.puesto = 1 + l.filter(y => y.total < x.total).length;
   }

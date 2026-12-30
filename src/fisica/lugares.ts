@@ -29,13 +29,13 @@ export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
   let d = Infinity;
   let bx = m.salida.x;
   let bz = m.salida.z;
-  for (let i = 0; i < n.d.length; i++) {
-    if (n.d[i] === Infinity) {
+  for (let i = 0; i < n.distancias.length; i++) {
+    if (n.distancias[i] === Infinity) {
       continue;
     }
 
-    const px = n.x0 + (i % n.nx) * n.paso;
-    const pz = n.z0 + ((i / n.nx) | 0) * n.paso;
+    const px = n.x0 + (i % n.columnas) * n.lado;
+    const pz = n.z0 + ((i / n.columnas) | 0) * n.lado;
     const q = Math.hypot(px - x, pz - z);
     if (
       q < d &&
@@ -86,8 +86,8 @@ export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
       continue;
     }
 
-    for (let i = 0; i < a.n; i++) {
-      const an = a.fase + a.w * t + (i * Math.PI * 2) / a.n;
+    for (let i = 0; i < a.brazos; i++) {
+      const an = a.fase + a.velocidad * t + (i * Math.PI * 2) / a.brazos;
       const ux = Math.cos(an);
       const uz = -Math.sin(an);
       const s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));
@@ -95,7 +95,7 @@ export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
       const ez = dz - uz * s;
       if (
         Math.hypot(ex, ez) < MEDIDAS.RADIO_ASPA + r &&
-        (-Math.sin(an) * ex - Math.cos(an) * ez) * a.w * s > 0
+        (-Math.sin(an) * ex - Math.cos(an) * ez) * a.velocidad * s > 0
       ) {
         return true;
       }
@@ -103,23 +103,23 @@ export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
   }
 
   for (const c of m.moviles) {
-    if (p.y - c.y > c.h + r || p.y < c.y - 0.3) {
+    if (p.y - c.y > c.alto + r || p.y < c.y - 0.3) {
       continue;
     }
 
     const q = posMovil(c, t);
     const dx = p.x - q.x;
     const dz = p.z - q.z;
-    if (Math.hypot(dx, dz) > Math.hypot(c.w, c.d) / 2 + r) {
+    if (Math.hypot(dx, dz) > Math.hypot(c.ancho, c.largo) / 2 + r) {
       continue;
     }
 
-    const co = Math.cos(c.ang);
-    const si = Math.sin(c.ang);
+    const co = Math.cos(c.giro);
+    const si = Math.sin(c.giro);
     const u = dx * co - dz * si;
     const w = -dx * si - dz * co;
-    const nu = u - Math.max(-c.w / 2, Math.min(c.w / 2, u));
-    const nw = w - Math.max(-c.d / 2, Math.min(c.d / 2, w));
+    const nu = u - Math.max(-c.ancho / 2, Math.min(c.ancho / 2, u));
+    const nw = w - Math.max(-c.largo / 2, Math.min(c.largo / 2, w));
     const d = Math.hypot(nu, nw);
     if (d >= r) {
       continue;
@@ -144,12 +144,12 @@ export function barrido(m: Mundo, x: number, z: number, y: number, r = MEDIDAS.R
       return false;
     }
 
-    const co = Math.cos(c.ang);
-    const si = Math.sin(c.ang);
+    const co = Math.cos(c.giro);
+    const si = Math.sin(c.giro);
     for (let k = -6; k <= 6; k++) {
-      const dx = x - c.x - (c.mx * k) / 6;
-      const dz = z - c.z - (c.mz * k) / 6;
-      if (Math.abs(dx * co - dz * si) < c.w / 2 + g && Math.abs(-dx * si - dz * co) < c.d / 2 + g) {
+      const dx = x - c.x - (c.recorridoX * k) / 6;
+      const dz = z - c.z - (c.recorridoZ * k) / 6;
+      if (Math.abs(dx * co - dz * si) < c.ancho / 2 + g && Math.abs(-dx * si - dz * co) < c.largo / 2 + g) {
         return true;
       }
     }
@@ -167,9 +167,9 @@ export function acomodar(m: Mundo, b: Bola): boolean {
     !m.cajas.some(c => {
       const [u, w] = enCaja(c, b.p.x, b.p.z);
       return (
-        Math.abs(u) < c.w / 2 + MEDIDAS.RADIO_PELOTA - 0.03 &&
-        Math.abs(w) < c.d / 2 + MEDIDAS.RADIO_PELOTA - 0.03 &&
-        b.p.y < c.y + c.h
+        Math.abs(u) < c.ancho / 2 + MEDIDAS.RADIO_PELOTA - 0.03 &&
+        Math.abs(w) < c.largo / 2 + MEDIDAS.RADIO_PELOTA - 0.03 &&
+        b.p.y < c.y + c.alto
       );
     });
   if (ok) {
@@ -188,9 +188,9 @@ export function despegar(m: Mundo, b: Bola) {
   const p = b.p;
   const baja = b.r > MEDIDAS.RADIO_HOYO ? b.r - MEDIDAS.RADIO_PELOTA : 0;
   for (let it = 0; it < 12; it++) {
-    const i = Math.floor(p.x - m.cx);
-    const j = Math.floor(p.z - m.cz);
-    if (i < 0 || j < 0 || i >= m.nx || j >= m.nz) {
+    const i = Math.floor(p.x - m.celdasX);
+    const j = Math.floor(p.z - m.celdasZ);
+    if (i < 0 || j < 0 || i >= m.columnas || j >= m.filas) {
       return;
     }
 
@@ -200,9 +200,9 @@ export function despegar(m: Mundo, b: Bola) {
     let z = 0;
     let py = 0;
     let hay = false;
-    for (const k of celdasDe(m, b.r)[j * m.nx + i]) {
-      const h = m.mat[k] === Mat.PISO ? p.y : p.y - baja;
-      cercanoTri(m.tri, k * 9, p.x, h, p.z);
+    for (const k of celdasDe(m, b.r)[j * m.columnas + i]) {
+      const h = m.materiales[k] === Mat.PISO ? p.y : p.y - baja;
+      cercanoTri(m.triangulos, k * 9, p.x, h, p.z);
       const d = (p.x - cerca.x) ** 2 + (h - cerca.y) ** 2 + (p.z - cerca.z) ** 2;
       if (d < peor && d > 1e-10) {
         peor = d;

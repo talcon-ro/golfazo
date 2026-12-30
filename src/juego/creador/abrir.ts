@@ -67,11 +67,11 @@ function cerrarEditor() {
 
 /** Lo que el creador le pide al juego */
 const CASA: Casa = {
-  get esc() {
+  get escena() {
     return juego.escena;
   },
   bots: () => pruebaSana(preferencias.prueba).bots,
-  opciones: listo => elegirPrueba(false, juego.editor!.k, listo),
+  opciones: listo => elegirPrueba(false, juego.editor!.iHoyo, listo),
   probar,
   jugar: mapa => {
     cerrarEditor();

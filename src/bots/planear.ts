@@ -15,11 +15,11 @@ export type { Plan };
 /** Cuánto le erra al ángulo y a la fuerza. t: segundos de error al calcular lo que se mueve; los bots del juego no lo
  * usan, las mediciones sí, para tirar como una persona */
 export interface Pulso {
-  ang: number;
+  angulo: number;
   fuerza: number;
   t?: number;
 }
-export const ERROR: Pulso = { ang: 0.045, fuerza: 0.08 };
+export const ERROR: Pulso = { angulo: 0.045, fuerza: 0.08 };
 export const normal = (az: () => number = Math.random) =>
   Math.sqrt(-2 * Math.log(1 - az())) * Math.cos(6.28318 * az());
 
@@ -43,7 +43,7 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
   let menor = Infinity;
   for (const tiro of finalistas) {
     const total = TEMBLORES.reduce((suma, [i, k]) => {
-      const temblado = { ang: tiro.ang + i * err.ang, fuerza: tiro.fuerza * (1 + k * err.fuerza) };
+      const temblado = { angulo: tiro.angulo + i * err.angulo, fuerza: tiro.fuerza * (1 + k * err.fuerza) };
       return suma + calificar(temblado, k * (err.t ?? 0));
     }, tiro.nota);
     if (total < menor) {
@@ -52,7 +52,7 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
     }
   }
 
-  return { ang: mejor.ang, fuerza: mejor.fuerza };
+  return { angulo: mejor.angulo, fuerza: mejor.fuerza };
 }
 
 /** Lejos de todo: el camino más largo que se tiene en cuenta */
@@ -69,7 +69,7 @@ function calificador(m: Mundo, b: Bola, mods: Mods, en: Entorno, visto: V3[]) {
     }
   };
 
-  return ({ ang, fuerza }: Plan, demora = 0): number => {
+  return ({ angulo: ang, fuerza }: Plan, demora = 0): number => {
     toques = 0;
     const entorno = demora ? { ...en, t: en.t + demora } : en;
     const { b: final, fin } = simular(

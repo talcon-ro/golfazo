@@ -72,7 +72,7 @@ export const enCancha = (o: V3, x: number, y: number, z: number) => [x + o.x, y 
 function cajaDe(lugares: Lugar[]) {
   const caja = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };
   for (const { mundo, origen } of lugares) {
-    for (const v of mundo.polis.flat()) {
+    for (const v of mundo.contornos.flat()) {
       caja.x0 = Math.min(caja.x0, v.x + origen.x);
       caja.x1 = Math.max(caja.x1, v.x + origen.x);
       caja.z0 = Math.min(caja.z0, v.z + origen.z);

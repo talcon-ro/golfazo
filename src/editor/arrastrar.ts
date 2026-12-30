@@ -35,8 +35,8 @@ import { G, hechas, r2, type Gesto } from './tipos';
 /** Agarra lo elegido, con todo lo que tenga apoyado encima */
 export function agarrarPiezas(ed: Editor, p: Pieza, x: number, y: number) {
   const C = ed.elegidas;
-  const l = [...C, ...encima(C.filter(esCamino), ed.hoyo.piezas).filter(q => !ed.sel.has(q.i))].filter(
-    q => !q.fija || ed.sel.has(q.i)
+  const l = [...C, ...encima(C.filter(esCamino), ed.hoyo.piezas).filter(q => !ed.seleccion.has(q.i))].filter(
+    q => !q.fija || ed.seleccion.has(q.i)
   );
   const h = esCamino(p) ? altoDePieza(ed, p) : altoDePieza(ed, p);
   const q = puntoDelHoyo(ed, x, y, h) ?? [p.x, p.v];
@@ -55,12 +55,12 @@ export function agarrarPiezas(ed: Editor, p: Pieza, x: number, y: number) {
   };
   armarHoyo(ed, new Set(l.map(a => a.i)));
   armarFantasma(ed, l);
-  ed.n.classList.add('moviendo');
+  ed.raiz.classList.add('moviendo');
   ponerPiezas(ed, ed.gesto as Extract<Gesto, { t: 'mover' }>);
   sonar('voto');
 }
 export function crearPieza(ed: Editor, f: Ficha): Pieza {
-  return { i: libreId(ed.hoyo), t: f.t, x: 0, v: 0, h: 0, g: 0, ...structuredClone(f.p) };
+  return { i: libreId(ed.hoyo), t: f.tipo, x: 0, v: 0, h: 0, g: 0, ...structuredClone(f.medidas) };
 }
 /** Una ficha arrastrada desde la paleta */
 export function agarrarFicha(ed: Editor, f: Ficha, x: number, y: number) {
@@ -69,8 +69,8 @@ export function agarrarFicha(ed: Editor, f: Ficha, x: number, y: number) {
   const q = puntoDelHoyo(ed, x, y, h) ?? [0, 0];
   p.x = r2(q[0]);
   p.v = r2(q[1]);
-  p.h = f.t === 'torre' || f.t === 'gente' || f.t === 'adorno' ? r2(h - 0.6) : h;
-  if (f.t === 'portal') {
+  p.h = f.tipo === 'torre' || f.tipo === 'gente' || f.tipo === 'adorno' ? r2(h - 0.6) : h;
+  if (f.tipo === 'portal') {
     p.par = colorDeParLibre(ed);
   }
 
@@ -90,7 +90,7 @@ export function agarrarFicha(ed: Editor, f: Ficha, x: number, y: number) {
   elegirHerramienta(ed, 'mano');
   ed.gesto = g;
   armarFantasma(ed, [p]);
-  ed.n.classList.add('moviendo');
+  ed.raiz.classList.add('moviendo');
   quitarDemostracion(ed);
   arrastrarPiezas(ed, x, y, false);
   sonar('voto');
@@ -120,9 +120,9 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
 
   const d = g.d;
   const t0 = g.ini;
-  const caja = ed.n.querySelector('.ed-abajo')!.getBoundingClientRect();
+  const caja = ed.raiz.querySelector('.ed-abajo')!.getBoundingClientRect();
   g.basura = y > caja.top + 6 && x > caja.left;
-  ed.n.classList.toggle('tira', g.basura);
+  ed.raiz.classList.toggle('tira', g.basura);
   d.x = r2(t0.x + q[0] - g.x);
   d.v = r2(t0.v + q[1] - g.v);
   d.g = t0.g;
@@ -162,12 +162,12 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
   g.mira = true;
   ponerPiezas(ed, g);
   const T = performance.now();
-  if (g.en && T - ed.tG > 160 && !ed.pegado) {
+  if (g.en && T - ed.proximoArmado > 160 && !ed.pegado) {
     sonar('pique', 0.5);
   }
 
   ed.pegado = !!g.en;
-  ed.tG = T;
+  ed.proximoArmado = T;
 }
 /** ¿Dejarlo así taparía un hoyo? Se ve en rojo antes de soltar */
 export function mirarSiTapa(ed: Editor, g: Extract<Gesto, { t: 'mover' | 'asa' }>) {
@@ -191,12 +191,12 @@ export function mirarSiTapa(ed: Editor, g: Extract<Gesto, { t: 'mover' | 'asa' }
       );
   }
 
-  ed.tTapa = performance.now() + (performance.now() - t) * 3;
+  ed.proximaRevision = performance.now() + (performance.now() - t) * 3;
 }
 /** Los objetos se acomodan solos en el medio del camino */
 export function llevarAlCentro(ed: Editor, d: Pieza) {
   for (const p of ed.hoyo.piezas) {
-    if ((p.t === 'recto' || p.t === 'escalera') && ed.tris.has(p.i)) {
+    if ((p.t === 'recto' || p.t === 'escalera') && ed.pisoDeCadaPieza.has(p.i)) {
       const a = con(p);
       const [l, s] = aPieza(p, d.x, d.v);
       if (Math.abs(l) < 0.4 && Math.abs(s) < a.la / 2) {
@@ -211,7 +211,7 @@ export function llevarAlCentro(ed: Editor, d: Pieza) {
   }
 }
 export function ponerPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>) {
-  if (!ed.fan) {
+  if (!ed.fantasma) {
     return;
   }
 
@@ -227,12 +227,12 @@ export function ponerPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>) {
     y = !Number.isNaN(e) ? e : pisoMasCerca(ed, d.x, d.v);
   }
 
-  ed.fan.g.position.set(x, y, -v);
-  ed.fan.g.rotation.y = a;
+  ed.fantasma.g.position.set(x, y, -v);
+  ed.fantasma.g.rotation.y = a;
 }
 export function soltarPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>, corte: boolean) {
   soltarFantasma(ed);
-  ed.n.classList.remove('moviendo', 'tira');
+  ed.raiz.classList.remove('moviendo', 'tira');
   ed.pegado = false;
   if (corte || (g.nueva && g.basura)) {
     armarHoyo(ed);
@@ -242,7 +242,7 @@ export function soltarPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>, cort
   if (g.basura) {
     quitarPiezas(
       ed,
-      g.l.filter(p => ed.sel.has(p.i))
+      g.l.filter(p => ed.seleccion.has(p.i))
     );
     if (ed.vivo) {
       armarHoyo(ed);
@@ -257,7 +257,7 @@ export function soltarPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>, cort
       const P = ed.hoyo.piezas;
       if (g.nueva) {
         P.push(...l);
-        ed.sel = new Set(l.map(p => p.i));
+        ed.seleccion = new Set(l.map(p => p.i));
       }
 
       mover(l, ini.x, ini.v, d.g - ini.g, d.x - ini.x, d.v - ini.v, r2(d.h - ini.h));
@@ -346,21 +346,21 @@ export function darleTorre(ed: Editor, p: Pieza) {
     c: (p.i * 7) % 3,
     gru
   });
-  if (ed.sel.has(p.i)) {
-    ed.sel.add(P[P.length - 1].i);
+  if (ed.seleccion.has(p.i)) {
+    ed.seleccion.add(P[P.length - 1].i);
   }
 }
 export function parejaDe(ed: Editor, p: Pieza) {
-  const m = ed.m;
+  const m = ed.mundo;
   const q = buscarLugarLibre(ed, -p.x, -p.v, (x, v) => Math.hypot(x - p.x, v - p.v) > 5) ??
     pisoCerca(m, p.x + 2, p.v, 0.7) ?? [p.x + 3, p.v];
   ed.hoyo.piezas.push({ i: libreId(ed.hoyo), t: 'portal', x: q[0], v: q[1], h: 0, g: 0, par: p.par });
 }
 export function levantarPolvo(ed: Editor, p: Pieza) {
   const y = altoDePieza(ed, p);
-  ed.casa.esc.chispas.emitir(16, {
+  ed.casa.escena.chispas.emitir(16, {
     p: { x: p.x, y: y + 0.1, z: -p.v },
-    colores: ['#ffffff', ed.tema.piso, ed.tema.mec[1]],
+    colores: ['#ffffff', ed.tema.piso, ed.tema.mecanismos[1]],
     velocidad: 3,
     sube: 2,
     vida: 0.5,

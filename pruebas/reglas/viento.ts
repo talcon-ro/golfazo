@@ -29,11 +29,11 @@ for (let c = 0; c < CANCHAS.length; c++) {
   for (let h = 0; h < CANCHAS[c].hoyos.length; h++) {
     for (let k = 0; k < 4; k++) {
       const { p, l } = partidaNueva(4, { c, h, turnos: k === 3 });
-      const m = p.m;
-      const en0 = p.en;
+      const m = p.mundo;
+      const en0 = p.entorno;
       const dir = (k * Math.PI) / 2 + 0.35 + h;
-      p.en = nuevoEntorno();
-      p.jug.forEach((j, i) => {
+      p.entorno = nuevoEntorno();
+      p.jugadores.forEach((j, i) => {
         if (!i) {
           return;
         }
@@ -52,22 +52,22 @@ for (let c = 0; c < CANCHAS.length; c++) {
         Object.assign(j.bola.p, { x: q.x, y: y + MEDIDAS.RADIO_PELOTA, z: q.z });
         acomodar(m, j.bola);
       });
-      p.en = en0;
+      p.entorno = en0;
       const donde = `${CANCHAS[c].id} ${h + 1}`;
-      const antes = p.jug.map(j => ({ ...j.bola.p }));
-      p.turno = p.cfg.turnos ? p.jug[0] : null;
-      p.jug[0].poderes = ['wind'];
+      const antes = p.jugadores.map(j => ({ ...j.bola.p }));
+      p.turno = p.config.turnos ? p.jugadores[0] : null;
+      p.jugadores[0].poderes = ['wind'];
       const o = antes[k];
-      usarPoder(p, p.jug[0], 0, {
+      usarPoder(p, p.jugadores[0], 0, {
         dir,
         p: { x: o.x - Math.cos(dir) * 2, y: o.y, z: o.z + Math.sin(dir) * 2 }
       });
-      if (!p.en.rafagas.length) {
+      if (!p.entorno.rafagas.length) {
         mal.push(`${donde}: no sopla`);
         continue;
       }
 
-      const toca = antes.map(q => enChorro(p.en.rafagas[0], q));
+      const toca = antes.map(q => enChorro(p.entorno.rafagas[0], q));
       const T = [0, 0, 0, 0];
       if (!toca[k]) {
         mal.push(`${donde}: no llega a la pelota elegida`);
@@ -75,14 +75,14 @@ for (let c = 0; c < CANCHAS.length; c++) {
 
       for (let t = 0; t < 27; t += FISICA.PASO) {
         p.paso();
-        p.jug.forEach((j, i) => {
+        p.jugadores.forEach((j, i) => {
           if (j.fase === 'rueda') {
             T[i] = t;
           }
         });
       }
 
-      p.jug.forEach((j, i) => {
+      p.jugadores.forEach((j, i) => {
         const cayo = l.some(a => a.a === 'caida' && a.j === j);
         const d = Math.hypot(j.bola.p.x - antes[i].x, j.bola.p.z - antes[i].z);
         if (l.some(a => a.a === 'empuje' && a.j === j && a.por === 'aspa')) {
@@ -120,21 +120,21 @@ for (let c = 0; c < CANCHAS.length; c++) {
 
         if (
           j.fase === 'apunta' &&
-          !j.soplos &&
-          enChorro(p.en.rafagas[0], j.bola.p) &&
-          laLleva(m, j.bola, p.en)
+          !j.vecesQueLaLlevo &&
+          enChorro(p.entorno.rafagas[0], j.bola.p) &&
+          laLleva(m, j.bola, p.entorno)
         ) {
           mal.push(`${donde}: quedó una sin mover en ${j.bola.p.x.toFixed(1)}, ${j.bola.p.z.toFixed(1)}`);
         }
       });
       correr(p, 4);
-      if (p.en.rafagas.length) {
+      if (p.entorno.rafagas.length) {
         mal.push(`${donde}: no para de soplar`);
       }
 
-      if (p.jug.some(j => j.fase === 'rueda')) {
+      if (p.jugadores.some(j => j.fase === 'rueda')) {
         correr(p, 6);
-        if (p.jug.some(j => j.fase === 'rueda')) {
+        if (p.jugadores.some(j => j.fase === 'rueda')) {
           mal.push(`${donde}: sin viento sigue rodando`);
         }
       }

@@ -22,9 +22,9 @@ export function panelLista(ed: Editor, avisos: Aviso[]) {
   abrirHoja(ed, 'avisos', 'Para revisar', cuadro('ed-pan', lista));
 }
 function renglon(ed: Editor, aviso: Aviso): HTMLElement {
-  const nodo = el(`<li class="${aviso.mal ? 'mal' : ''}">${E.alerta}<span>${txt(aviso.t)}</span></li>`);
-  if (aviso.p) {
-    nodo.onclick = () => irALaPieza(ed, aviso.p!);
+  const nodo = el(`<li class="${aviso.grave ? 'mal' : ''}">${E.alerta}<span>${txt(aviso.texto)}</span></li>`);
+  if (aviso.pieza) {
+    nodo.onclick = () => irALaPieza(ed, aviso.pieza!);
   }
 
   if (aviso.arreglo) {
@@ -44,7 +44,7 @@ function irALaPieza(ed: Editor, numero: number) {
   const pieza = ed.pieza(numero);
   if (pieza) {
     elegirHerramienta(ed, 'mano');
-    ed.sel = new Set([pieza.i]);
+    ed.seleccion = new Set([pieza.i]);
     ponerAlDia(ed);
     mirarLugar(ed, pieza.x, pieza.v, altoDePieza(ed, pieza));
   }

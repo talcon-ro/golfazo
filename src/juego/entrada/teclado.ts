@@ -121,7 +121,7 @@ function soltar(e: KeyboardEvent) {
 
   e.preventDefault();
   juego.tecla = null;
-  if (puntas(mira.f)) {
-    tirar(mira.ang, mira.f);
+  if (puntas(mira.fuerza)) {
+    tirar(mira.angulo, mira.fuerza);
   }
 }

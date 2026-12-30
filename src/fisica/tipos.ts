@@ -25,16 +25,16 @@ export interface Bola {
   saltosPortal: number;
   empujes: number;
   /** acelerador que está pisando */
-  pad: number;
+  acelerador: number;
   /** seno de la pendiente que pisa (0 = plano) y saltos seguidos sin salir del saltador */
-  inc: number;
+  pendiente: number;
   botes: number;
   /** tocó una pared u obstáculo desde el último control de progreso */
   toca: boolean;
   /** control de progreso para detectar pelotas trabadas */
-  refX: number;
-  refZ: number;
-  refT: number;
+  controlX: number;
+  controlZ: number;
+  controlT: number;
   espera: number;
   mods: Mods;
   /** jugador dueño (-1 = prueba) */

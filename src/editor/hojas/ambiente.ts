@@ -57,7 +57,7 @@ export function panelAmbiente(ed: Editor) {
     return;
   }
 
-  ed.sel.clear();
+  ed.seleccion.clear();
   elegirHerramienta(ed, 'mano');
   ed.previa = true;
   armarHoyo(ed);
@@ -186,7 +186,7 @@ function sorpresas(ed: Editor): HTMLElement {
         a.sucesos = si ? [...a.sucesos, id] : a.sucesos.filter(s => s !== id);
       });
       if (si) {
-        ed.casa.esc.sorpresas.lanzar(id);
+        ed.casa.escena.sorpresas.lanzar(id);
       }
     })
   );
@@ -222,8 +222,8 @@ const coloresDe = (t: Tema): Record<ClaveColor, string> => ({
   pared: t.pared,
   obst: t.obst,
   bandera: t.bandera,
-  mec1: t.mec[0],
-  mec2: t.mec[1],
+  mec1: t.mecanismos[0],
+  mec2: t.mecanismos[1],
   cielo1: t.cielo[0],
   cielo2: t.cielo[1],
   mono1: t.mono[0],

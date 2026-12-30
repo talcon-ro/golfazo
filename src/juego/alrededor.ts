@@ -34,11 +34,11 @@ export class Alrededor {
   private ultima: IdFenomeno | null = null;
   private calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  constructor(private esc: Escena) {}
+  constructor(private escena: Escena) {}
 
   /** Empieza un hoyo. semilla: la misma en todos los equipos, para que en línea sea la misma hora para todos */
   empezarHoyo(semilla: number, hoyo: number, clima?: Ambientacion) {
-    const { sorpresas, tema, cielo } = this.esc;
+    const { sorpresas, tema, cielo } = this.escena;
     sorpresas.cortar();
     this.tiempo = 0;
     this.prox = entre(7, 15);
@@ -64,7 +64,7 @@ export class Alrededor {
   private avanzar(hasta: number, segundos: number) {
     this.avance = hasta;
     this.momento = DIA[hasta % DIA.length];
-    this.esc.cielo.momento(this.momento, segundos);
+    this.escena.cielo.momento(this.momento, segundos);
     sonidoDeFondo(this.momento);
   }
 
@@ -90,7 +90,7 @@ export class Alrededor {
 
   /** Lanza una sorpresa, si hay lugar en el cielo. Devuelve cuántos segundos esperar para la próxima */
   private sorprender(): number {
-    const { sorpresas } = this.esc;
+    const { sorpresas } = this.escena;
     if (sorpresas.activas.length) {
       return 3;
     }
@@ -124,7 +124,7 @@ export class Alrededor {
     this.activo = false;
     this.avance = -1;
     this.momento = null;
-    this.esc.sorpresas.enPartida = false;
+    this.escena.sorpresas.enPartida = false;
     sonidoDeFondo(null);
   }
 }

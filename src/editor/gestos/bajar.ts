@@ -10,7 +10,7 @@ import type { Editor } from '../editor';
 import { elegirPieza } from '../elegir';
 import { ponerVertice } from '../manijas/vertices';
 import { ponerAlDia } from '../paneles';
-import { G, type Asa, type Herr } from '../tipos';
+import { G, type Manija, type Herramienta } from '../tipos';
 import { borrarDebajo, cambiarPared, empezarTrazo } from '../trazo';
 import { medirPinza } from './pinza';
 
@@ -27,7 +27,7 @@ interface Toque {
 
 export function alBajar(ed: Editor, e: PointerEvent) {
   const { clientX: x, clientY: y } = e;
-  ed.lz.setPointerCapture(e.pointerId);
+  ed.lienzo.setPointerCapture(e.pointerId);
   ed.dedos.set(e.pointerId, { x, y });
   if (ed.previa) {
     ed.gesto = { t: 'camara', orbita: true };
@@ -48,7 +48,7 @@ export function alBajar(ed: Editor, e: PointerEvent) {
   if (medio || derecho || ed.espacio) {
     ed.gesto = { t: 'camara', orbita: derecho };
   } else if (!e.button) {
-    CON_CADA_HERRAMIENTA[ed.herr](ed, {
+    CON_CADA_HERRAMIENTA[ed.herramienta](ed, {
       x,
       y,
       dedo: e.pointerType !== 'mouse',
@@ -71,7 +71,7 @@ function empezarPinza(ed: Editor) {
   ed.pinza = medirPinza(ed);
 }
 
-const CON_CADA_HERRAMIENTA: Record<Herr, (ed: Editor, toque: Toque) => void> = {
+const CON_CADA_HERRAMIENTA: Record<Herramienta, (ed: Editor, toque: Toque) => void> = {
   dibujo: (ed, { x, y }) => {
     const h = empezarTrazo(ed, x, y);
     const lugar = puntoDelHoyo(ed, x, y, h);
@@ -118,7 +118,7 @@ function elegirVarias(ed: Editor, { x, y, dedo, suma, conTrabadas }: Toque) {
 function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
   const pieza = piezaDebajo(ed, x, y, dedo, conTrabadas);
   if (pieza) {
-    const ya = ed.sel.has(pieza.i);
+    const ya = ed.seleccion.has(pieza.i);
     ed.gesto = { t: 'toque', p: pieza, x, y, ya };
     if (!ya) {
       elegirPieza(ed, pieza);
@@ -128,18 +128,18 @@ function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
   }
 
   ed.gesto = { t: 'camara', orbita: false };
-  if (ed.sel.size) {
-    ed.sel.clear();
-    ed.vert = -1;
+  if (ed.seleccion.size) {
+    ed.seleccion.clear();
+    ed.puntoElegido = -1;
     ponerAlDia(ed);
   }
 }
 
-function agarrarManija(ed: Editor, p: Pieza, manija: Asa, { x, y }: Toque) {
-  const esMas = manija.k[0] === 'm';
-  const k = esMas ? agregarVertice(ed, p, +manija.k.slice(1)) : manija.k;
+function agarrarManija(ed: Editor, p: Pieza, manija: Manija, { x, y }: Toque) {
+  const esMas = manija.nombre[0] === 'm';
+  const k = esMas ? agregarVertice(ed, p, +manija.nombre.slice(1)) : manija.nombre;
   if (!esMas && /^v\d/.test(k)) {
-    ed.vert = +k.slice(1);
+    ed.puntoElegido = +k.slice(1);
     ponerAlDia(ed);
   }
 
@@ -165,6 +165,6 @@ function agregarVertice(ed: Editor, p: Pieza, borde: number): string {
   ed.pasado.push(copiaDelHoyo(ed));
   ed.futuro = [];
   ponerVertice(p, borde);
-  ed.vert = borde + 1;
-  return 'v' + ed.vert;
+  ed.puntoElegido = borde + 1;
+  return 'v' + ed.puntoElegido;
 }

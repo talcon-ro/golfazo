@@ -78,10 +78,10 @@ export const distSeg = (x: number, z: number, ax: number, az: number, bx: number
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 };
 /** Punto del mundo en coordenadas propias de una caja (u = ancho, w = largo) */
-export const enCaja = (c: { x: number; z: number; ang: number }, x: number, z: number): [number, number] => {
+export const enCaja = (c: { x: number; z: number; giro: number }, x: number, z: number): [number, number] => {
   const dx = x - c.x;
   const dz = z - c.z;
-  const s = Math.sin(c.ang);
-  const k = Math.cos(c.ang);
-  return [dx * k - dz * s, -dx * s - dz * k];
+  const seno = Math.sin(c.giro);
+  const coseno = Math.cos(c.giro);
+  return [dx * coseno - dz * seno, -dx * seno - dz * coseno];
 };

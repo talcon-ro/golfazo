@@ -20,12 +20,12 @@ export function limitesDelHoyo(ed: Editor) {
   let n = 0;
   for (const p of ed.hoyo.piezas) {
     const lados = esCamino(p) ? caras(p) : [];
-    for (const { h } of lados) {
+    for (const { alturas: h } of lados) {
       y += h[0];
       n++;
     }
 
-    const puntos = esCamino(p) || esVista(p) ? lados.flatMap(c => c.p) : [[p.x, p.v]];
+    const puntos = esCamino(p) || esVista(p) ? lados.flatMap(c => c.puntos) : [[p.x, p.v]];
     for (const [x, v] of puntos) {
       x0 = Math.min(x0, x);
       x1 = Math.max(x1, x);
@@ -42,7 +42,7 @@ export function encuadrar(ed: Editor, ya = false) {
   for (const p of ed.hoyo.piezas) {
     if (esCamino(p)) {
       for (const c of caras(p)) {
-        c.p.forEach((q, i) => l.push([q[0], c.h[i] + 0.4, -q[1]]));
+        c.puntos.forEach((q, i) => l.push([q[0], c.alturas[i] + 0.4, -q[1]]));
       }
     } else if (!esVista(p)) {
       l.push([p.x, altoDePieza(ed, p) + (p.t === 'hoyo' ? 2.8 : 0), -p.v]);
@@ -53,8 +53,8 @@ export function encuadrar(ed: Editor, ya = false) {
     l.push([-8, 0, -8], [8, 0, 8]);
   }
 
-  const M = ed.meta;
-  const c = (s: string) => ed.n.querySelector(s)!.getBoundingClientRect();
+  const M = ed.camaraDeseada;
+  const c = (s: string) => ed.raiz.querySelector(s)!.getBoundingClientRect();
   const W = innerWidth;
   const H = innerHeight;
   const ma = W < 700 ? 8 : 16;
@@ -106,7 +106,7 @@ export function encuadrar(ed: Editor, ya = false) {
   }
 }
 export function cambiarVista(ed: Editor, arriba = !ed.arriba) {
-  const M = ed.meta;
+  const M = ed.camaraDeseada;
   const k = Math.tan((M.fov * G) / 2) * M.dist;
   M.pitch = arriba ? 1.5698 : 0.98;
   M.fov = arriba ? 24 : 52;
@@ -115,7 +115,7 @@ export function cambiarVista(ed: Editor, arriba = !ed.arriba) {
 }
 /** Punto del hoyo que está debajo de la pantalla, a una altura */
 export function puntoDelHoyo(ed: Editor, x: number, y: number, h = 0): [number, number] | null {
-  const { o, d } = ed.casa.esc.rayo(x, y);
+  const { o, d } = ed.casa.escena.rayo(x, y);
   const t = (h - o.y) / d.y;
   return t > 0 && t < 900 ? [o.x + d.x * t, -(o.z + d.z * t)] : null;
 }
@@ -128,15 +128,15 @@ export function correrVista(ed: Editor, x0: number, y0: number, x1: number, y1: 
 
   const dx = clamp(a[0] - b[0], -30, 30);
   const dv = clamp(a[1] - b[1], -30, 30);
-  for (const c of [ed.cam, ed.meta]) {
+  for (const c of [ed.cam, ed.camaraDeseada]) {
     c.x += dx;
     c.z -= dv;
   }
 
-  ed.casa.esc.cam.actualizar(0, CERO, false);
+  ed.casa.escena.cam.actualizar(0, CERO, false);
 }
 export function acercarVista(ed: Editor, k: number, x = innerWidth / 2, y = innerHeight / 2) {
-  const M = ed.meta;
+  const M = ed.camaraDeseada;
   const d = clamp(M.dist * k, 5, ed.arriba ? 460 : 240);
   const q = puntoDelHoyo(ed, x, y, ed.nivel);
   k = d / M.dist;
@@ -148,7 +148,7 @@ export function acercarVista(ed: Editor, k: number, x = innerWidth / 2, y = inne
   M.dist = d;
 }
 export function girarVista(ed: Editor, dx: number, dy: number) {
-  const M = ed.meta;
+  const M = ed.camaraDeseada;
   M.yaw -= dx * 0.0062;
   if (!ed.arriba || dy < -3) {
     if (ed.arriba) {
@@ -160,20 +160,20 @@ export function girarVista(ed: Editor, dx: number, dy: number) {
 }
 /** Si algo quedó fuera de la vista, la cámara lo busca */
 export function mirarLugar(ed: Editor, x: number, v: number, y = 0) {
-  const s = ed.casa.esc.aPantalla({ x, y, z: -v });
+  const s = ed.casa.escena.aPantalla({ x, y, z: -v });
   const mx = innerWidth * 0.16;
   const my = innerHeight * 0.22;
   if (s.z > 1 || s.x < mx || s.x > innerWidth - mx || s.y < my || s.y > innerHeight - my * 1.25) {
-    ed.meta.x += (x - ed.meta.x) * 0.7;
-    ed.meta.z += (-v - ed.meta.z) * 0.7;
+    ed.camaraDeseada.x += (x - ed.camaraDeseada.x) * 0.7;
+    ed.camaraDeseada.z += (-v - ed.camaraDeseada.z) * 0.7;
   }
 }
 /* ---------------- cada cuadro ---------------- */
 export function cuadroDelEditor(ed: Editor, dt: number) {
-  const { esc } = ed.casa;
+  const { escena: esc } = ed.casa;
   const k = 1 - Math.exp(-dt * 12);
   const c = ed.cam;
-  const M = ed.meta;
+  const M = ed.camaraDeseada;
   if (ed.previa && ed.gesto?.t !== 'camara') {
     ed.giro += dt * 0.07;
   }
@@ -207,32 +207,32 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   u.o.value.set(c.x, c.z);
   u.R.value = 14 + Math.tan((c.fov * G) / 2) * c.dist * 1.5;
   ed.latido += dt;
-  ed.en.t += dt;
-  esc.poderes.actualizar(ed.en, dt);
-  if (ed.fan) {
-    ed.fan.c.actualizar(dt, esc.reloj, {
-      tiempo: ed.en.t,
+  ed.entorno.t += dt;
+  esc.poderes.actualizar(ed.entorno, dt);
+  if (ed.fantasma) {
+    ed.fantasma.c.actualizar(dt, esc.reloj, {
+      tiempo: ed.entorno.t,
       cajas: [],
       cerca: [],
       camara: esc.cam.lente.position
     });
   }
 
-  esc.dibujar(dt, { foco: CERO, rapida: false, tiempo: ed.en.t, cajas: [], cerca: [] });
+  esc.dibujar(dt, { foco: CERO, rapida: false, tiempo: ed.entorno.t, cajas: [], cerca: [] });
   dibujarAyudas(ed);
   tocarMusica();
   // pide otro armado si un arrastre lo dejó pendiente
-  if (ed.tArm && performance.now() > ed.tArm) {
-    ed.tArm = 0;
+  if (ed.armadoPendiente && performance.now() > ed.armadoPendiente) {
+    ed.armadoPendiente = 0;
     armarHoyo(ed);
   }
 
   const g = ed.gesto;
-  if ((g?.t === 'mover' || g?.t === 'asa') && g.mira && performance.now() > ed.tTapa) {
+  if ((g?.t === 'mover' || g?.t === 'asa') && g.mira && performance.now() > ed.proximaRevision) {
     mirarSiTapa(ed, g);
   }
 }
 /* ---------------- dibujo encima: contornos, manijas y ayudas ---------------- */
 export function enPantalla(ed: Editor, x: number, v: number, y: number) {
-  return ed.casa.esc.aPantalla({ x, y, z: -v });
+  return ed.casa.escena.aPantalla({ x, y, z: -v });
 }

@@ -12,12 +12,12 @@ import { enPantalla } from './camara';
 import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';
 import { rayoCaja, rayoTri } from './rayos';
-import type { Asa } from './tipos';
+import type { Manija } from './tipos';
 
 /** Un borde de camino que está debajo del dedo */
 export interface BordeDebajo {
-  p: Pieza;
-  k: string;
+  pieza: Pieza;
+  borde: string;
   abierto: boolean;
   b: NonNullable<ReturnType<typeof bordeCerca>>['b'];
 }
@@ -30,7 +30,7 @@ export function piezaDebajo(
   conTrabadas = false
 ): Pieza | null {
   const posibles = ed.hoyo.piezas.filter(p => !p.fija || conTrabadas);
-  const { o: ojo, d: haciaDonde } = ed.casa.esc.rayo(x, y);
+  const { o: ojo, d: haciaDonde } = ed.casa.escena.rayo(x, y);
   let mejor: Pieza | null = null;
   let menor = Infinity;
   for (const p of posibles) {
@@ -49,7 +49,7 @@ export function piezaDebajo(
 }
 /** Metros desde el ojo hasta donde el rayo toca el camino. Infinity si no lo toca */
 function hastaElCamino(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3): number {
-  const triangulos = ed.tris.get(p.i) ?? [];
+  const triangulos = ed.pisoDeCadaPieza.get(p.i) ?? [];
   let menor = Infinity;
   for (let i = 0; i < triangulos.length; i += 9) {
     menor = Math.min(menor, rayoTri(ojo, haciaDonde, triangulos, i));
@@ -104,8 +104,8 @@ export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | nul
   for (const p of ed.hoyo.piezas) {
     if (esCamino(p)) {
       for (const b of bordes(p)) {
-        const u = enPantalla(ed, b.a[0], b.a[1], b.ha);
-        const w = enPantalla(ed, b.b[0], b.b[1], b.hb);
+        const u = enPantalla(ed, b.a[0], b.a[1], b.alturaA);
+        const w = enPantalla(ed, b.b[0], b.b[1], b.alturaB);
         if (u.z > 1 || w.z > 1) {
           continue;
         }
@@ -113,7 +113,7 @@ export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | nul
         const d = distSeg(x, y, u.x, u.y, w.x, w.y);
         if (d < m) {
           m = d;
-          r = { p, k: b.k, abierto: !!p.ab?.includes(b.k), b };
+          r = { pieza: p, borde: b.nombre, abierto: !!p.ab?.includes(b.nombre), b };
         }
       }
     }
@@ -121,11 +121,11 @@ export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | nul
 
   return r;
 }
-export function asaDebajo(ed: Editor, x: number, y: number, dedo = false): Asa | null {
-  let r: Asa | null = null;
+export function asaDebajo(ed: Editor, x: number, y: number, dedo = false): Manija | null {
+  let r: Manija | null = null;
   let m = dedo ? 28 : 19;
   for (const a of asasDeLaPieza(ed)) {
-    const d = Math.hypot(a.sx - x, a.sy - y) + (a.ic === 'mas' ? 5 : 0);
+    const d = Math.hypot(a.pantallaX - x, a.pantallaY - y) + (a.dibujo === 'mas' ? 5 : 0);
     if (d < m) {
       m = d;
       r = a;

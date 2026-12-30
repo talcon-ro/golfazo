@@ -30,7 +30,7 @@ export function abrirJuego() {
   juego.alrededor = new Alrededor(juego.escena);
   juego.escena.sorpresas.tapado = loQueTapaElHud;
   juego.menu = new Menu({
-    esc: juego.escena,
+    escena: juego.escena,
     partida: () => juego.partida,
     pref: preferencias,
     guardar: guardarPreferencias,
@@ -71,7 +71,7 @@ function armarHud(): Hud {
     jugadores: si => {
       juego.conRivales = si;
     },
-    elegirRival: i => elegirRival(juego.partida.jug[i])
+    elegirRival: i => elegirRival(juego.partida.jugadores[i])
   });
 }
 /** Las sorpresas que cruzan el cielo buscan pasar por donde el HUD no las tape */

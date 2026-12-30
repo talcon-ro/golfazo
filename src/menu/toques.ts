@@ -13,10 +13,10 @@ export class Toques {
   private cosquillas: number[] = [];
 
   constructor(
-    private m: Mandos,
+    private mandos: Mandos,
     private secretos: Secretos
   ) {
-    m.esc.sorpresas.alTocar = que => {
+    mandos.escena.sorpresas.alTocar = que => {
       switch (que) {
         case 'globo':
           sonar('rebote');
@@ -45,7 +45,7 @@ export class Toques {
 
   /** dedo: cuántos píxeles de error se perdonan */
   tocar(x: number, y: number, dedo: number) {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     if (esc.sorpresas.tocar(x, y, dedo)) {
       return;
     }
@@ -65,7 +65,7 @@ export class Toques {
 
   /** Si el toque cayó sobre algo de ese radio. p: punto de la cancha */
   private leDio(p: V3, radio: number, x: number, y: number, dedo: number): boolean {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     const o = esc.campo.raiz.position;
     const centro = { x: p.x + o.x, y: p.y + o.y, z: p.z + o.z };
     const enPantalla = esc.aPantalla(centro);
@@ -75,7 +75,7 @@ export class Toques {
   }
 
   private hacerCosquillas() {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     const ahora = performance.now();
     sonar('empuje');
     esc.serpentina.apurar(3);
@@ -88,7 +88,7 @@ export class Toques {
   }
 
   private aplaudir(espectador: V3) {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     sonar('turno', 0.7);
     esc.publico.reaccionar('festejo', 2.4, 1, espectador);
     if (++this.aplausos >= 6) {
@@ -99,7 +99,7 @@ export class Toques {
   }
 
   private salpicar(x: number, y: number) {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     const p = esc.alPiso(x, y, 0);
     const alto = esc.altura(p.x, p.z);
     if (Number.isNaN(alto)) {

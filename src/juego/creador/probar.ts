@@ -75,7 +75,7 @@ export function elegirPrueba(corriendo: boolean, hoyo: number, listo: () => void
 }
 /** Lo mismo durante la prueba: al aceptar, el hoyo empieza de nuevo */
 export function cambiarPrueba() {
-  const hoyo = juego.partida.iH;
+  const hoyo = juego.partida.iHoyo;
   elegirPrueba(true, hoyo, () => probarDeNuevo(hoyo));
 }
 
@@ -85,7 +85,7 @@ export function volverAEditar() {
   cancelarLoProgramado();
   terminarColocar();
   soltarMira();
-  partida.cfg.prueba = false;
+  partida.config.prueba = false;
   sacarBarra();
   pantalla(null);
   hud.ver(false);
@@ -97,7 +97,7 @@ export function volverAEditar() {
     return;
   }
 
-  editor.k = Math.min(partida.iH, editor.mapa.hoyos.length - 1);
+  editor.iHoyo = Math.min(partida.iHoyo, editor.mapa.hoyos.length - 1);
   editor.volver();
 }
 
@@ -106,7 +106,7 @@ export function volverAEditar() {
 function elegirPoderes() {
   if (yo()) {
     terminarColocar();
-    ventanaMano(() => yo()!.poderes, juego.partida.jug.length < 2, darODevolver);
+    ventanaMano(() => yo()!.poderes, juego.partida.jugadores.length < 2, darODevolver);
   }
 }
 /** Lo da, o lo saca si ya lo tenía. Devuelve false si hubo que empezar de nuevo para sumar un rival */
@@ -119,7 +119,7 @@ function darODevolver(id: IdPoder): boolean {
     return true;
   }
 
-  if (!PODERES[id].solo && juego.partida.jug.length < 2) {
+  if (!PODERES[id].solo && juego.partida.jugadores.length < 2) {
     sumarRival(id, poderes);
     return false;
   }
@@ -139,13 +139,13 @@ function darODevolver(id: IdPoder): boolean {
 function sumarRival(id: IdPoder, teniaPoderes: IdPoder[]) {
   preferencias.prueba = pruebaSana({ bots: 1 });
   guardarPreferencias();
-  probarDeNuevo(juego.partida.iH);
+  probarDeNuevo(juego.partida.iHoyo);
   yo()!.poderes = [...teniaPoderes];
   aviso(`${PODERES[id].nombre} necesita un rival: se sumó un bot`);
   darODevolver(id);
 }
 function darAlgoParaRobar() {
-  const rivales = juego.partida.jug.filter(q => q !== yo());
+  const rivales = juego.partida.jugadores.filter(q => q !== yo());
   if (!rivales.some(q => q.poderes.length)) {
     const [regalo] = barajar(IDS.filter(q => q !== 'steal'));
     rivales[0].poderes.push(regalo);

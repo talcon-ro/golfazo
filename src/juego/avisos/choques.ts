@@ -68,7 +68,7 @@ function tocarBumper(choque: Choque<'bumper'> | Choque<'puesto'>, j: Jugador) {
 
   escena.chispas.emitir(14, {
     p,
-    colores: [...escena.tema.mec, '#ffffff', colorVivo(j)],
+    colores: [...escena.tema.mecanismos, '#ffffff', colorVivo(j)],
     velocidad: 4,
     sube: 2.6,
     vida: 0.45,
@@ -84,7 +84,7 @@ function saltar({ p, i }: Choque<'trampolin'>, j: Jugador) {
   sonar('trampolin', seOye(p, j));
   escena.chispas.emitir(22, {
     p,
-    colores: ['#ffffff', ...escena.tema.mec],
+    colores: ['#ffffff', ...escena.tema.mecanismos],
     velocidad: 3,
     sube: 5,
     vida: 0.6,
@@ -132,7 +132,7 @@ function golpeDeAspa({ p, fuerza }: Choque<'aspa'>, j: Jugador) {
 
   escena.chispas.emitir(7, {
     p,
-    colores: ['#ffffff', ...escena.tema.mec],
+    colores: ['#ffffff', ...escena.tema.mecanismos],
     velocidad: 2.6,
     sube: 2,
     vida: 0.35,
@@ -172,7 +172,7 @@ function pegarse({ p, pared }: Choque<'pegote'>, j: Jugador) {
 }
 
 function pasarPortal({ de, a }: Choque<'portal'>, j: Jugador) {
-  const { portales } = juego.partida.m;
+  const { portales } = juego.partida.mundo;
   const { campo, chispas } = juego.escena;
   campo.golpearPortal(de);
   campo.golpearPortal(a);
@@ -196,7 +196,7 @@ function pasarPortal({ de, a }: Choque<'portal'>, j: Jugador) {
 /** Un borde de isla: sale por uno y entra por el otro */
 function cruzarBorde({ de, a, p, q }: Choque<'paso'>, j: Jugador) {
   const { campo, chispas } = juego.escena;
-  const { color } = juego.partida.m.pasos[de];
+  const { color } = juego.partida.mundo.pasos[de];
   const colores = ['#ffffff', COLOR_PORTAL[color % COLOR_PORTAL.length]];
   const lados: [borde: number, lugar: V3][] = [
     [de, p],

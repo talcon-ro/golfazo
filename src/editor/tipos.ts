@@ -5,23 +5,23 @@ import type { Mapa, Pieza } from '../mapas/tipos';
 import type { Ficha } from './paleta';
 
 export interface Casa {
-  esc: Escena;
+  escena: Escena;
   probar(m: Mapa, k: number, bot: boolean): void;
   opciones(listo: () => void): void;
   /** bots con los que se prueba */ bots(): number;
   jugar(m: Mapa): void;
   salir(): void;
 }
-export type Herr = 'mano' | 'dibujo' | 'goma' | 'pared' | 'marco';
-export interface Asa {
-  k: string;
+export type Herramienta = 'mano' | 'dibujo' | 'goma' | 'pared' | 'marco';
+export interface Manija {
+  nombre: string;
   x: number;
   v: number;
   h: number;
-  sx: number;
-  sy: number;
-  ic: 'gira' | 'flecha' | 'alto' | 'punto' | 'mas' | 'va';
-  a?: number;
+  pantallaX: number;
+  pantallaY: number;
+  dibujo: 'gira' | 'flecha' | 'alto' | 'punto' | 'mas' | 'va';
+  giro?: number;
 }
 export type Gesto =
   | { t: 'camara'; orbita: boolean }

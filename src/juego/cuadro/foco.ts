@@ -6,14 +6,14 @@ import type { Jugador } from '../../partida/tipos';
 import { juego, soloMira } from '../estado';
 import type { Cuadro } from './tipos';
 
-const primeroQueJuega = () => juego.partida.jug.find(j => j.fase !== 'listo') ?? null;
+const primeroQueJuega = () => juego.partida.jugadores.find(j => j.fase !== 'listo') ?? null;
 
 /** Cuando se termina de mirar la copa, o quien se miraba terminó, pasa a otro que siga jugando */
 export function elegirAQuienMirar(dt: number) {
   const { hoyo, partida } = juego;
   if (hoyo.fijo) {
     hoyo.fijo.t -= dt;
-    if (hoyo.fijo.t <= 0 && !partida.cfg.turnos) {
+    if (hoyo.fijo.t <= 0 && !partida.config.turnos) {
       hoyo.fijo = null;
       if (partida.estado === 'juego') {
         hoyo.seguido = primeroQueJuega();
@@ -32,12 +32,12 @@ export function elegirAQuienMirar(dt: number) {
 /** Mientras juega, uno mismo. Después, el elegido */
 export function aQuienSeguir(actual: Jugador | null): Jugador | null {
   const { hoyo, partida } = juego;
-  return (actual && actual.fase !== 'listo') || partida.cfg.turnos ? actual : hoyo.seguido;
+  return (actual && actual.fase !== 'listo') || partida.config.turnos ? actual : hoyo.seguido;
 }
 /** El botón "Ver otro" */
 export function mirarAlSiguiente() {
   const { hoyo, partida } = juego;
-  const jugando = partida.jug.filter(j => j.fase !== 'listo');
+  const jugando = partida.jugadores.filter(j => j.fase !== 'listo');
   if (jugando.length) {
     hoyo.seguido = jugando[(jugando.indexOf(hoyo.seguido!) + 1) % jugando.length];
   }
@@ -48,12 +48,12 @@ export function aDondeMirar(cuadro: Cuadro): V3 {
   const { dt, actual, seguido, lugares } = cuadro;
   if (demo) {
     return menu.moverCamara(dt, i => {
-      const j = partida.jug[i];
+      const j = partida.jugadores[i];
       return j && j.fase !== 'listo' && j.fase !== 'cae' ? lugares.get(i)! : null;
     });
   }
 
-  const copa = copaCerca(partida.m, (hoyo.fijo?.p ?? actual?.bola.p) || partida.m.salida);
+  const copa = copaCerca(partida.mundo, (hoyo.fijo?.p ?? actual?.bola.p) || partida.mundo.salida);
   if (partida.estado === 'finHoyo') {
     return copa;
   }

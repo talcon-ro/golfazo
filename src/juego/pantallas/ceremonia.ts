@@ -15,7 +15,7 @@ const PAPELITOS = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#f2f3
 
 /** "Bahía Burbuja" o "Torneo de 6 hoyos" */
 export function nombreDeLaPartida(): string {
-  const { cfg, hoyos } = juego.partida;
+  const { config: cfg, hoyos } = juego.partida;
   return cfg.modo === 'casual' ? canchaDe(cfg.canchas[0]).nombre : `Torneo de ${hoyos.length} hoyos`;
 }
 
@@ -39,7 +39,7 @@ export function ceremonia() {
     }
 
     if (puesto === 1) {
-      sonar(empatados.some(x => esDeAca(x.j)) ? 'carga' : 'fin');
+      sonar(empatados.some(x => esDeAca(x.jugador)) ? 'carga' : 'fin');
     } else {
       sonar('bloque');
     }
@@ -68,7 +68,7 @@ export function ceremonia() {
   };
 
   escena.abrirPodio(
-    posiciones.map(({ j, puesto }) => ({ i: j.i, color: j.color, puesto, piel: pelotaDeporteDe(j.i) })),
+    posiciones.map(({ jugador: { i, color }, puesto }) => ({ i, color, puesto, piel: pelotaDeporteDe(i) })),
     alCaer,
     alPasar
   );

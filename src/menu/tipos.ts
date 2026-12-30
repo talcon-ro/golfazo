@@ -14,7 +14,7 @@ export interface PrefMenu {
 }
 /** Lo que el menú usa del resto del juego */
 export interface Mandos {
-  esc: Escena;
+  escena: Escena;
   /** la partida de fondo, entre bots */
   partida(): Partida;
   pref: PrefMenu;

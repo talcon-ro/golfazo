@@ -14,7 +14,7 @@ function geometria(impulsos: Repetido<Impulso>[]) {
   const uv: number[] = [];
   const indices: number[] = [];
   for (const { dato: d, origen: o } of impulsos) {
-    const llano = d.ys.every(y => y === d.y);
+    const llano = d.alturas.every(y => y === d.y);
     const n = llano ? 1 : PASOS_LARGO;
     const a = llano ? 1 : PASOS_ANCHO;
     const base = puntos.length / 3;
@@ -24,7 +24,7 @@ function geometria(impulsos: Repetido<Impulso>[]) {
         const w = (k / a - 0.5) * d.ancho;
         puntos.push(
           d.x + o.x + d.dx * l + d.dz * w,
-          (llano ? d.y : d.ys[i * (a + 1) + k]) + o.y + 0.02,
+          (llano ? d.y : d.alturas[i * (a + 1) + k]) + o.y + 0.02,
           d.z + o.z + d.dz * l - d.dx * w
         );
         uv.push(i / n, k / a);
@@ -47,7 +47,7 @@ function geometria(impulsos: Repetido<Impulso>[]) {
   return g;
 }
 
-function colorDeFlecha({ mec, aero, pleno }: Tema) {
+function colorDeFlecha({ mecanismos: mec, aero, pleno }: Tema) {
   const claro = aero ? '#fff6d8' : '#ffe04a';
   return brillo(mec[1] === '#ffffff' ? claro : mec[1], pleno ? 1.9 : 1.15);
 }
@@ -57,7 +57,7 @@ function material(tema: Tema) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uT: UNIFORMES.uT,
-      a: { value: new THREE.Color(tema.mec[0]) },
+      a: { value: new THREE.Color(tema.mecanismos[0]) },
       b: { value: colorDeFlecha(tema) }
     },
     polygonOffset: true,

@@ -32,7 +32,7 @@ export function pajaro(vol: number) {
       de: nota * empieza,
       a: nota,
       dura: 0.07 + Math.random() * 0.05,
-      vol,
+      volumen: vol,
       cuando,
       salida,
       ataque: 0.014
@@ -42,7 +42,7 @@ export function pajaro(vol: number) {
         de: nota,
         a: nota * 1.12,
         dura: 0.05,
-        vol: vol * 0.7,
+        volumen: vol * 0.7,
         cuando: cuando + 0.06,
         salida,
         ataque: 0.01
@@ -64,7 +64,7 @@ export function grillo(vol: number) {
         de: nota,
         a: nota * 0.985,
         dura: 0.032,
-        vol,
+        volumen: vol,
         cuando: i * 0.52 + k * 0.046,
         salida,
         ataque: 0.01
@@ -82,8 +82,8 @@ export function lechuza(vol: number) {
     [0.34, 0.16],
     [0.56, 0.55]
   ]) {
-    tono({ de: nota * 1.05, a: nota * 0.93, dura: dura + 0.12, vol, cuando, salida, ataque: 0.06 });
-    tono({ de: nota * 2.1, a: nota * 1.86, dura, vol: vol * 0.12, cuando, salida, ataque: 0.06 });
+    tono({ de: nota * 1.05, a: nota * 0.93, dura: dura + 0.12, volumen: vol, cuando, salida, ataque: 0.06 });
+    tono({ de: nota * 2.1, a: nota * 1.86, dura, volumen: vol * 0.12, cuando, salida, ataque: 0.06 });
   }
 }
 
@@ -96,7 +96,7 @@ export function rana(vol: number) {
         de: nota * (1 + k * 0.05),
         a: nota * (1.06 + k * 0.05),
         dura: 0.035,
-        vol,
+        volumen: vol,
         onda: 'triangle',
         cuando: i * 0.42 + k * 0.032,
         salida,

@@ -10,7 +10,7 @@ import { parar, rebotar, type Tramo } from './tramo';
 
 /** Bumpers de la cancha y los que pusieron los jugadores */
 export function chocarBumpers(t: Tramo) {
-  const { m, en } = t;
+  const { mundo: m, entorno: en } = t;
   for (let i = 0; i < m.bumpers.length; i++) {
     chocarBumper(t, m.bumpers[i], p => ({ tipo: 'bumper', p, i }));
   }
@@ -23,7 +23,7 @@ export function chocarBumpers(t: Tramo) {
   }
 }
 function chocarBumper(t: Tramo, c: V3, evento: (p: V3) => Evento) {
-  const { b, aviso } = t;
+  const { bola: b, aviso } = t;
   const { p, v } = b;
   const dx = p.x - c.x;
   const dz = p.z - c.z;
@@ -59,7 +59,7 @@ function chocarBumper(t: Tramo, c: V3, evento: (p: V3) => Evento) {
 }
 /** Aspas: cápsulas que giran con el reloj del hoyo */
 export function chocarAspas(t: Tramo, reloj: number) {
-  const { m, b, baja } = t;
+  const { mundo: m, bola: b, baja } = t;
   const p = b.p;
   for (const a of m.aspas) {
     const dx = p.x - a.x;
@@ -71,12 +71,12 @@ export function chocarAspas(t: Tramo, reloj: number) {
 
     t.toca = true;
     chocarEje(t, a, dx, dz, d);
-    for (let i = 0; i < a.n; i++) {
-      chocarBrazo(t, a, a.fase + a.w * reloj + (i * Math.PI * 2) / a.n, dx, dz);
+    for (let i = 0; i < a.brazos; i++) {
+      chocarBrazo(t, a, a.fase + a.velocidad * reloj + (i * Math.PI * 2) / a.brazos, dx, dz);
     }
   }
 }
-function chocarEje({ b, aviso }: Tramo, a: Aspa, dx: number, dz: number, d: number) {
+function chocarEje({ bola: b, aviso }: Tramo, a: Aspa, dx: number, dz: number, d: number) {
   const { p, v } = b;
   const R = MEDIDAS.RADIO_EJE + b.r;
   if (d >= R || d <= 1e-6) {
@@ -94,7 +94,7 @@ function chocarEje({ b, aviso }: Tramo, a: Aspa, dx: number, dz: number, d: numb
     aviso({ tipo: 'rebote', p: { ...p }, fuerza: -vn });
   }
 }
-function chocarBrazo({ b, aviso }: Tramo, a: Aspa, an: number, dx: number, dz: number) {
+function chocarBrazo({ bola: b, aviso }: Tramo, a: Aspa, an: number, dx: number, dz: number) {
   const { p, v } = b;
   const R = MEDIDAS.RADIO_ASPA + b.r;
   const ux = Math.cos(an);
@@ -112,8 +112,8 @@ function chocarBrazo({ b, aviso }: Tramo, a: Aspa, an: number, dx: number, dz: n
   p.x += nx * (R - d);
   p.z += nz * (R - d);
   // velocidad del punto de contacto: giro antihorario visto desde arriba
-  const sx = -Math.sin(an) * a.w * s;
-  const sz = -Math.cos(an) * a.w * s;
+  const sx = -Math.sin(an) * a.velocidad * s;
+  const sz = -Math.cos(an) * a.velocidad * s;
   const vn = (v.x - sx) * nx + (v.z - sz) * nz;
   if (vn < 0) {
     rebotar(v, vn, b.mods.sticky ? 1 : 1.6, nx, nz);
@@ -125,23 +125,23 @@ function chocarBrazo({ b, aviso }: Tramo, a: Aspa, an: number, dx: number, dz: n
 }
 /** Bloques que se deslizan */
 export function chocarBloques(t: Tramo, reloj: number) {
-  const { m, b, xl, aviso } = t;
+  const { mundo: m, bola: b, xl, aviso } = t;
   const { p, v, r } = b;
   for (const c of m.moviles) {
-    if (p.y - c.y > c.h + r || p.y < c.y - 0.3) {
+    if (p.y - c.y > c.alto + r || p.y < c.y - 0.3) {
       continue;
     }
 
     const q = posMovil(c, reloj);
     const dx = p.x - q.x;
     const dz = p.z - q.z;
-    if (Math.hypot(dx, dz) > Math.hypot(c.w, c.d) / 2 + r) {
+    if (Math.hypot(dx, dz) > Math.hypot(c.ancho, c.largo) / 2 + r) {
       continue;
     }
 
-    const co = Math.cos(c.ang);
-    const si = Math.sin(c.ang);
-    const lado = contraRectangulo(c.w / 2, c.d / 2, dx * co - dz * si, -dx * si - dz * co, r);
+    const co = Math.cos(c.giro);
+    const si = Math.sin(c.giro);
+    const lado = contraRectangulo(c.ancho / 2, c.largo / 2, dx * co - dz * si, -dx * si - dz * co, r);
     if (!lado) {
       continue;
     }

@@ -69,7 +69,7 @@ export class Canones {
   private lista: Canon[];
 
   constructor(raiz: THREE.Object3D, { tema, claro, liso }: Taller) {
-    const color = tema.mec[0];
+    const color = tema.mecanismos[0];
     const cano = gTubo(color);
     const carro = gCarro(claro, color);
     this.lista = LADOS.map(lado => {

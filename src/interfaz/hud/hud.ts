@@ -111,8 +111,8 @@ export class Hud {
     const { piezas } = this;
     const q = p.turno || yo;
     const segundos = q ? Math.max(0, Math.ceil(q.reloj)) : 0;
-    piezas.poner('hoyo', String(p.iT + 1));
-    piezas.poner('par', String(p.m.par));
+    piezas.poner('hoyo', String(p.iTarjeta + 1));
+    piezas.poner('par', String(p.mundo.par));
     if (piezas.poner('golpes', q ? String(q.golpes) : '–')) {
       piezas.saltar('golpes');
     }

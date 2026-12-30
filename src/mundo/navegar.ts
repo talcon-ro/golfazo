@@ -26,7 +26,7 @@ export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
     }
   }
 
-  const { nx, nz, y } = g;
+  const { columnas: nx, filas: nz, y } = g;
   const atajos = new Atajos(g, m);
   const d = new Float64Array(nx * nz).fill(Infinity);
   const cola = new ColaOrdenada();
@@ -78,12 +78,12 @@ export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
     }
   }
 
-  return { x0: g.x0, z0: g.z0, nx, nz, paso: PASO, d };
+  return { x0: g.x0, z0: g.z0, columnas: nx, filas: nz, lado: PASO, distancias: d };
 }
 /** Metros de juego que faltan desde (x, z) hasta el hoyo */
 export function distNav(n: Nav, x: number, z: number): number {
-  const i = Math.round((x - n.x0) / n.paso);
-  const j = Math.round((z - n.z0) / n.paso);
+  const i = Math.round((x - n.x0) / n.lado);
+  const j = Math.round((z - n.z0) / n.lado);
   let m = Infinity;
   for (let r = 0; r <= 2 && m === Infinity; r++) {
     for (let b = -r; b <= r; b++) {
@@ -94,11 +94,11 @@ export function distNav(n: Nav, x: number, z: number): number {
 
         const p = i + a;
         const q = j + b;
-        if (p < 0 || q < 0 || p >= n.nx || q >= n.nz) {
+        if (p < 0 || q < 0 || p >= n.columnas || q >= n.filas) {
           continue;
         }
 
-        m = Math.min(m, n.d[q * n.nx + p] + r * n.paso);
+        m = Math.min(m, n.distancias[q * n.columnas + p] + r * n.lado);
       }
     }
   }

@@ -31,14 +31,14 @@ export function abrirListaDeRivales() {
     }
 
     // se vuelve a armar solo si cambió algo: si no, se pierde el botón que se está señalando
-    const ahora = rivales.map(q => `${q.i}:${dato(q)}`).join() + metrosAlHoyo(coloca.j);
+    const ahora = rivales.map(q => `${q.i}:${dato(q)}`).join() + metrosAlHoyo(coloca.jugador);
     if (ahora === anterior) {
       return;
     }
 
     anterior = ahora;
     const botones = rivales.map(q => botonDeRival(q, esCambio));
-    cuerpo.replaceChildren(...(esCambio ? [notaDelCambio(coloca.j, rivales.length)] : []), ...botones);
+    cuerpo.replaceChildren(...(esCambio ? [notaDelCambio(coloca.jugador, rivales.length)] : []), ...botones);
   };
 
   pintar();

@@ -24,9 +24,9 @@ for (const [ic, c] of CANCHAS.entries()) {
     );
     p.iniciarHoyo(0, h);
     p.empezar();
-    const j = p.jug[0];
+    const j = p.jugadores[0];
     const en = { ...j.bola.p };
-    if (!p.m.costados.some(q => !q.pared)) {
+    if (!p.mundo.costados.some(q => !q.pared)) {
       continue;
     }
 

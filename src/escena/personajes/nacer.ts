@@ -84,7 +84,7 @@ export class Sorteo {
       case 'capi':
         return {
           color: this.uno(COLOR_CARPINCHO),
-          colorDetalle: this.uno([tema.mec[0], deBicho, '#ff4b5e', '#2f8cff']),
+          colorDetalle: this.uno([tema.mecanismos[0], deBicho, '#ff4b5e', '#2f8cff']),
           colorZapas
         };
       case 'cubo':
@@ -92,7 +92,11 @@ export class Sorteo {
       case 'hoyuelo':
         return {
           color: this.uno(COLOR_HOYUELO),
-          colorDetalle: this.uno([tema.mec[0], tema.obst, deBicho === '#ffffff' ? tema.pared : deBicho]),
+          colorDetalle: this.uno([
+            tema.mecanismos[0],
+            tema.obst,
+            deBicho === '#ffffff' ? tema.pared : deBicho
+          ]),
           colorZapas
         };
     }

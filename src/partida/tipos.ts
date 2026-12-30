@@ -34,7 +34,7 @@ export interface Jugador extends Ficha {
   bola: Bola;
   previa: { p: V3; portal: number };
   /** de dónde salió cada tiro del hoyo, para Rewind */
-  hist: { p: V3; portal: number }[];
+  historia: { p: V3; portal: number }[];
   fase: 'apunta' | 'rueda' | 'cae' | 'listo';
   golpes: number;
   tarjeta: number[];
@@ -44,31 +44,31 @@ export interface Jugador extends Ficha {
   usados: number;
   caidas: number;
   /** efectos que se consumen en el próximo tiro, y los del tiro en curso */
-  prox: Efectos;
-  tiro: Efectos;
+  proximoTiro: Efectos;
+  esteTiro: Efectos;
   /** segundos que quedan de Unlovaball y de Gas Giant */
-  repele: number;
-  gas: number;
-  tGas: number;
+  quedaUnlovaball: number;
+  quedaGas: number;
+  proximoGas: number;
   /** se mueve por un empujón, no por un tiro */
   empujado: boolean;
   /** desde cuándo la traen a mal traer las aspas y los bloques, y cuánto lleva tranquila */
-  cadena: number;
-  libre: number;
+  empujadaDesde: number;
+  tranquila: number;
   /** Wind: cuándo volver a mirar si se la lleva, y cuántas veces la movió desde el último tiro */
-  aire: number;
-  soplos: number;
+  revisarViento: number;
+  vecesQueLaLlevo: number;
   /** veces que hubo que correrla de lugar en este tiro */
-  corrida: number;
+  vecesCorrida: number;
   salio: boolean;
   embocada: boolean;
-  tCae: number;
+  faltaVolver: number;
   /** segundos desde que embocó: mientras tanto se ve caer hasta el fondo */
-  tCopa: number;
+  desdeQueEmboco: number;
   /** pelota XL trabada en la boca del hoyo: segundos que le quedan al efecto */
-  traba: number;
+  quedaTrabada: number;
   /** puntería del bot: 1 = muy buena, 2 = floja */
-  mano: number;
+  pulso: number;
   bot: { plan: Plan | null; pide: boolean; t: number; pausa: number };
 }
 export interface PedidoPlan {
@@ -77,7 +77,7 @@ export interface PedidoPlan {
   bola: Bola;
   mods: Mods;
   entorno: Entorno;
-  error: { ang: number; fuerza: number };
+  error: { angulo: number; fuerza: number };
   visto: V3[];
 }
 /** pel: semilla de las pelotas de otros deportes; casi siempre no hay (escena/pelotas/) */

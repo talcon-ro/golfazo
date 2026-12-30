@@ -57,11 +57,11 @@ export function pisoPara(p: Pieza): Pieza | null {
 
   const [radio] = tamano(p);
   const disco: Pieza = { i: 2, t: 'disco', x: 0, v: 0, h: 0, g: 0, r: Math.max(1.3, radio + 0.55), n: 32 };
-  return { ...disco, ab: bordes(disco).map(b => b.k) };
+  return { ...disco, ab: bordes(disco).map(b => b.nombre) };
 }
 /** Corre un camino para que su centro quede en el medio */
 export function centrar(p: Pieza) {
-  const puntos = caras(p).flatMap(c => c.p);
+  const puntos = caras(p).flatMap(c => c.puntos);
   const medio = (l: number[]) => (Math.min(...l) + Math.max(...l)) / 2;
   p.x = -medio(puntos.map(q => q[0]));
   p.v = -medio(puntos.map(q => q[1]));
@@ -71,7 +71,7 @@ export function centrar(p: Pieza) {
 function puntosParaVer(p: Pieza): Punto[] {
   if (esCamino(p)) {
     return caras(p).flatMap(c =>
-      c.p.flatMap((q, k) => [-0.9, 0.45].map((y): Punto => [q[0], c.h[k] + y, -q[1]]))
+      c.puntos.flatMap((q, k) => [-0.9, 0.45].map((y): Punto => [q[0], c.alturas[k] + y, -q[1]]))
     );
   }
 

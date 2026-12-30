@@ -15,13 +15,13 @@ export const nuevaBola = (s: V3, de = -1): Bola => ({
   portal: -1,
   saltosPortal: 0,
   empujes: 0,
-  pad: -1,
-  inc: 0,
+  acelerador: -1,
+  pendiente: 0,
   botes: 0,
   toca: false,
-  refX: 0,
-  refZ: 0,
-  refT: 0,
+  controlX: 0,
+  controlZ: 0,
+  controlT: 0,
   espera: 0,
   mods: {},
   de
@@ -38,13 +38,13 @@ function preparar(b: Bola, mods: Mods) {
   b.t = 0;
   b.saltosPortal = 0;
   b.empujes = 0;
-  b.pad = -1;
+  b.acelerador = -1;
   b.botes = 0;
   b.toca = false;
   b.mods = mods;
-  b.refX = b.p.x;
-  b.refZ = b.p.z;
-  b.refT = 0;
+  b.controlX = b.p.x;
+  b.controlZ = b.p.z;
+  b.controlT = 0;
   b.espera = 0;
 }
 export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: Mods) {

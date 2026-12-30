@@ -72,7 +72,7 @@ export class EntornoEnEscena {
     for (const datos of puestos) {
       let puesto = this.puestos.get(datos.id);
       if (!puesto) {
-        puesto = new Puesto(datos, tema.mec[0]);
+        puesto = new Puesto(datos, tema.mecanismos[0]);
         this.puestos.set(datos.id, puesto);
         raiz.add(puesto.raiz);
       }

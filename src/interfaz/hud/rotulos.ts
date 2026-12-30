@@ -7,7 +7,7 @@ import { $, el, txt } from '../dom';
 
 /** Lo que va arriba de una pelota */
 export interface Rotulo {
-  j: Jugador;
+  jugador: Jugador;
   /** punto de la pantalla */
   x: number;
   y: number;
@@ -38,7 +38,7 @@ export class Rotulos {
 
   poner(lista: Rotulo[]) {
     for (const r of lista) {
-      const n = this.nodos.get(r.j.i) ?? this.nuevo(r.j);
+      const n = this.nodos.get(r.jugador.i) ?? this.nuevo(r.jugador);
       this.ponerEfectos(n, r.efectos);
       n.classList.toggle('nom', r.nombre > 0);
       n.style.setProperty('--nom', r.nombre.toFixed(2));
@@ -48,7 +48,7 @@ export class Rotulos {
     }
 
     for (const [i, n] of this.nodos) {
-      if (!lista.some(r => r.j.i === i)) {
+      if (!lista.some(r => r.jugador.i === i)) {
         n.remove();
         this.nodos.delete(i);
       }

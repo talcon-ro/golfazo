@@ -7,10 +7,10 @@ import { FICHAS } from '../paleta';
 import { marcarOrillas } from '../paneles';
 
 export function escucharEstante(ed: Editor) {
-  const tira = ed.n.querySelector<HTMLElement>('.ed-tira')!;
+  const tira = ed.raiz.querySelector<HTMLElement>('.ed-tira')!;
   tira.addEventListener('scroll', () => marcarOrillas(ed), { passive: true });
   new ResizeObserver(() => marcarOrillas(ed)).observe(tira);
-  for (const flecha of ed.n.querySelectorAll<HTMLElement>('[data-ir]')) {
+  for (const flecha of ed.raiz.querySelectorAll<HTMLElement>('[data-ir]')) {
     flecha.onclick = () => {
       tira.scrollBy({ left: +flecha.dataset.ir! * tira.clientWidth * 0.8, behavior: 'smooth' });
     };

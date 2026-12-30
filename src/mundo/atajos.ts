@@ -18,12 +18,12 @@ export class Atajos {
     }
 
     for (const p of m.portales) {
-      const q = m.portales[p.par];
+      const q = m.portales[p.pareja];
       this.boca(g.firme(q.x + q.dx, q.z + q.dz), g.cercanas(p.x, p.z, MEDIDAS.RADIO_PORTAL - 0.1));
     }
 
     for (const p of m.pasos) {
-      const q = m.pasos[p.par];
+      const q = m.pasos[p.pareja];
       for (let s = -p.largo / 2 + 0.3; s <= p.largo / 2 - 0.25; s += PASO) {
         const desde = g.firme(p.x + p.tx * s - p.nx * 0.3, p.z + p.tz * s - p.nz * 0.3);
         const r = cruzar(p, q, s, 0.3);

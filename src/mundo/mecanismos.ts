@@ -8,18 +8,18 @@ import type { Aspa, Movil, Portal, Trampolin, Ventilador } from './tipos';
 
 /** Centro de un bloque móvil en el instante t */
 export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: number; vz: number } => {
-  const a = b.om * t + b.fase;
+  const a = b.ritmo * t + b.fase;
   const s = Math.sin(a);
-  const c = Math.cos(a) * b.om;
-  return { x: b.x + b.mx * s, z: b.z + b.mz * s, vx: b.mx * c, vz: b.mz * c };
+  const c = Math.cos(a) * b.ritmo;
+  return { x: b.x + b.recorridoX * s, z: b.z + b.recorridoZ * s, vx: b.recorridoX * c, vz: b.recorridoZ * c };
 };
 export const RAD = Math.PI / 180;
 /** Hacia dónde mira algo girado `grados` */
 export const rumbo = (grados: number) => ({ dx: Math.cos(grados * RAD), dz: -Math.sin(grados * RAD) });
 export const armarPortales = (d: DatosHoyo, en: EnPiso): Portal[] =>
   (d.portales || []).flatMap((p, i) => [
-    { ...en(p[0], p[1]), ...rumbo(p[2]), par: i * 2 + 1, color: i },
-    { ...en(p[3], p[4]), ...rumbo(p[5]), par: i * 2, color: i }
+    { ...en(p[0], p[1]), ...rumbo(p[2]), pareja: i * 2 + 1, color: i },
+    { ...en(p[3], p[4]), ...rumbo(p[5]), pareja: i * 2, color: i }
   ]);
 export const armarTrampolines = (d: DatosHoyo, en: EnPiso): Trampolin[] =>
   (d.trampolines || []).map(t => {
@@ -29,7 +29,7 @@ export const armarTrampolines = (d: DatosHoyo, en: EnPiso): Trampolin[] =>
       ...o,
       destino,
       arco: t[4],
-      vy: Math.sqrt(2 * MEDIDAS.GRAVEDAD * (Math.max(0, destino.y - o.y) + t[4]))
+      impulso: Math.sqrt(2 * MEDIDAS.GRAVEDAD * (Math.max(0, destino.y - o.y) + t[4]))
     };
   });
 export const armarVentiladores = (d: DatosHoyo, piso: number[]): Ventilador[] =>
@@ -55,23 +55,23 @@ export const armarVentiladores = (d: DatosHoyo, piso: number[]): Ventilador[] =>
 export const armarAspas = (d: DatosHoyo, en: EnPiso): Aspa[] =>
   (d.aspas || []).map(a => ({
     ...en(a[0], a[1]),
-    n: a[2],
+    brazos: a[2],
     largo: a[3],
-    w: (Math.PI * 2) / a[4],
+    velocidad: (Math.PI * 2) / a[4],
     fase: a[5] * Math.PI * 2
   }));
 export const armarMoviles = (d: DatosHoyo, en: EnPiso): Movil[] =>
   (d.moviles || []).map(b => ({
     ...en(b[0], b[1]),
-    w: b[2],
-    d: b[3],
-    h: b[4],
-    ang: b[5] * RAD,
-    mx: b[6],
-    mz: -b[7],
-    om: (Math.PI * 2) / b[8],
+    ancho: b[2],
+    largo: b[3],
+    alto: b[4],
+    giro: b[5] * RAD,
+    recorridoX: b[6],
+    recorridoZ: -b[7],
+    ritmo: (Math.PI * 2) / b[8],
     fase: b[9] * Math.PI * 2,
-    piel: b[10] ?? 0
+    aspecto: b[10] ?? 0
   }));
 /** Cada cuántos segundos todo lo que se mueve vuelve a estar igual (0: nada se mueve) */
 export function cicloDe(d: DatosHoyo) {
@@ -80,12 +80,12 @@ export function cicloDe(d: DatosHoyo) {
     return 0;
   }
 
-  const mx = Math.max(...periodos);
+  const elMasLargo = Math.max(...periodos);
   for (let k = 1; k <= 6; k++) {
-    if (periodos.every(p => Math.abs((mx * k) / p - Math.round((mx * k) / p)) < 0.02)) {
-      return mx * k;
+    if (periodos.every(p => Math.abs((elMasLargo * k) / p - Math.round((elMasLargo * k) / p)) < 0.02)) {
+      return elMasLargo * k;
     }
   }
 
-  return mx;
+  return elMasLargo;
 }

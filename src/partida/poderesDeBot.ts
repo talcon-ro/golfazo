@@ -36,15 +36,15 @@ const COMO_LO_USA: Partial<Record<IdPoder, Como>> = {
   ghost: soloDeLejos,
   chip: soloDeLejos,
   rewind: (partida, j) => {
-    const { p } = j.hist[j.hist.length - 1];
-    const deVuelta = distNav(partida.m.nav, p.x, p.z);
+    const { p } = j.historia[j.historia.length - 1];
+    const deVuelta = distNav(partida.mundo.nav, p.x, p.z);
     return deVuelta - distanciaAlHoyo(partida, j) > 4 ? null : {};
   },
   unlova: (partida, j) => {
     const cerca = ({ bola: { p } }: Jugador) => Math.hypot(p.x - j.bola.p.x, p.z - j.bola.p.z) < 7;
     return !partida.rivales(j).some(cerca) && Math.random() < 0.8 ? null : {};
   },
-  steal: (partida, j) => ({ otro: uno(partida.jug.filter(q => q !== j && q.poderes.length)) }),
+  steal: (partida, j) => ({ otro: uno(partida.jugadores.filter(q => q !== j && q.poderes.length)) }),
   swap: (partida, j) => {
     const lejania = (q: Jugador) => distanciaAlHoyo(partida, q);
     const [mejor] = canjeables(partida, j).sort((a, b) => lejania(a) - lejania(b));
@@ -63,7 +63,7 @@ function soloDeLejos(partida: Partida, j: Jugador): OpPoder | null {
 
 /** Entre muchos lugares al azar, el más cercano al hoyo, si le ahorra bastante camino */
 function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder | null {
-  const { m } = partida;
+  const { mundo: m } = partida;
   const { p: desde } = j.bola;
   let mejor: V3 | null = null;
   let menor = distanciaAlHoyo(partida, j) - 5;
@@ -93,7 +93,7 @@ function soplarAUnRival(partida: Partida, j: Jugador): OpPoder | null {
   }
 
   const { p } = uno(rivales).bola;
-  const [copa] = partida.m.hoyos;
+  const [copa] = partida.mundo.hoyos;
   const dir = Math.atan2(-(p.z - copa.z), p.x - copa.x) + (Math.random() - 0.5) * 1.6;
   const atras = 1.5 + Math.random() * 3;
   return { dir, p: { x: p.x - Math.cos(dir) * atras, y: p.y, z: p.z + Math.sin(dir) * atras } };
@@ -103,7 +103,7 @@ function soplarAUnRival(partida: Partida, j: Jugador): OpPoder | null {
 function ponerCercaDeUnRival(partida: Partida, j: Jugador, id: IdPoder): OpPoder | null {
   const rivales = partida.rivales(j);
   const { p: centro } = (rivales.length ? uno(rivales) : j).bola;
-  const { x0, x1, z0, z1 } = partida.m.caja;
+  const { x0, x1, z0, z1 } = partida.mundo.caja;
   for (let n = 0; n < 14; n++) {
     const p =
       n < 9

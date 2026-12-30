@@ -161,10 +161,10 @@ export class PoderesDelHud {
     }
 
     const { jugador, id, casillero } = elegido;
-    const poderes = p.jug[jugador]?.poderes ?? [];
+    const poderes = p.jugadores[jugador]?.poderes ?? [];
     const ahora = poderes[casillero] === id ? casillero : poderes.indexOf(id);
     const sirve =
-      ahora >= 0 && p.estado === 'juego' && (jugador === this.dueno || p.esperando(p.jug[jugador]));
+      ahora >= 0 && p.estado === 'juego' && (jugador === this.dueno || p.esperando(p.jugadores[jugador]));
     if (sirve) {
       elegido.casillero = ahora;
     } else {
@@ -180,7 +180,7 @@ export class PoderesDelHud {
   /** Por turnos: los poderes de quienes ya embocaron quedan a mano para usarlos contra el resto */
   private dibujarReserva(p: Partida, juega: Jugador | null) {
     const grupos: string[] = [];
-    for (const j of p.cfg.turnos ? p.jug : []) {
+    for (const j of p.config.turnos ? p.jugadores : []) {
       if (j.tipo === 'humano' && j !== juega && p.esperando(j)) {
         const botones = j.poderes.map((id, k) =>
           motivoNoUsar(p, j, id) ? '' : this.botonDeReserva(j, id, k)

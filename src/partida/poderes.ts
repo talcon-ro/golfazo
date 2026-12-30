@@ -24,7 +24,7 @@ import type { Efecto, Jugador, Lugar, OpPoder } from './tipos';
 
 /** Con quién se puede cambiar de lugar: rivales con la pelota quieta y ya en juego */
 export function canjeables(partida: Partida, j: Jugador) {
-  return partida.jug.filter(q => q !== j && q.fase === 'apunta' && q.salio);
+  return partida.jugadores.filter(q => q !== j && q.fase === 'apunta' && q.salio);
 }
 /** Por qué no se puede usar ahora, para contárselo al jugador. Vacío: se puede */
 export function motivoNoUsar(partida: Partida, j: Jugador, id: IdPoder): string {
@@ -35,7 +35,7 @@ export function motivoNoUsar(partida: Partida, j: Jugador, id: IdPoder): string 
   }
 
   if (!yaTermino && !partida.puede(j)) {
-    return partida.cfg.turnos
+    return partida.config.turnos
       ? 'Se usa en tu turno, antes de tirar, o cuando ya embocaste.'
       : 'Se usa con la pelota quieta, o cuando ya embocaste.';
   }
@@ -46,7 +46,7 @@ export function motivoNoUsar(partida: Partida, j: Jugador, id: IdPoder): string 
   }
 
   if (clase === 'personal' && !pide) {
-    return j.prox[id as Efecto] ? YA_ACTIVO : '';
+    return j.proximoTiro[id as Efecto] ? YA_ACTIVO : '';
   }
 
   if (clase === 'grupal') {
@@ -58,19 +58,19 @@ export function motivoNoUsar(partida: Partida, j: Jugador, id: IdPoder): string 
 const YA_ACTIVO = 'Ya está activo.';
 /** Los poderes que tienen su propia condición */
 const MOTIVOS: Partial<Record<IdPoder, (partida: Partida, j: Jugador) => string>> = {
-  rewind: (_, j) => (j.hist.length ? '' : 'Todavía no hiciste ningún tiro en este hoyo.'),
+  rewind: (_, j) => (j.historia.length ? '' : 'Todavía no hiciste ningún tiro en este hoyo.'),
   steal: (partida, j) =>
-    partida.jug.some(q => q !== j && q.poderes.length) ? '' : 'Ningún rival tiene poderes ahora.',
+    partida.jugadores.some(q => q !== j && q.poderes.length) ? '' : 'Ningún rival tiene poderes ahora.',
   swap: (partida, j) =>
     canjeables(partida, j).length ? '' : 'Ningún rival tiene la pelota quieta en la cancha.',
-  walls: ({ en }) => (en.moco ? 'Las paredes ya están pegajosas.' : ''),
-  ice: ({ en }) => (en.hielo ? 'El piso ya está congelado.' : ''),
+  walls: ({ entorno: en }) => (en.moco ? 'Las paredes ya están pegajosas.' : ''),
+  ice: ({ entorno: en }) => (en.hielo ? 'El piso ya está congelado.' : ''),
   unlova: (partida, j) => {
-    if (j.repele > 0) {
+    if (j.quedaUnlovaball > 0) {
       return YA_ACTIVO;
     }
 
-    return partida.jug.length > 1 ? '' : 'No hay rivales.';
+    return partida.jugadores.length > 1 ? '' : 'No hay rivales.';
   }
 };
 
@@ -85,7 +85,7 @@ export function usarPoder(partida: Partida, j: Jugador, k: number, op: OpPoder =
   const de = { ...j.bola.p };
   const robado = id === 'steal' ? robar(j, op.otro!) : undefined;
   const canje = id === 'swap' ? canjear(partida, j, op.otro!) : undefined;
-  const pid = op.id ?? j.i * 1000 + ++partida.nPuesto;
+  const pid = op.id ?? j.i * 1000 + ++partida.ultimoPuesto;
   aplicarPoder(partida, j, id, { ...op, id: pid });
   if (id === 'rewind') {
     rebobinar(partida, j);
@@ -94,7 +94,7 @@ export function usarPoder(partida: Partida, j: Jugador, k: number, op: OpPoder =
   const enLaCopa = id === 'teleport' && teletransportar(partida, j, op.p!);
   olvidarPlan(j);
   partida.avisar({ a: 'poder', j, id, otro: op.otro, robado, p: op.p, dir: op.dir, de, pid, canje });
-  if (enLaCopa || (id === 'teleport' && enRampa(partida.m, j.bola.p))) {
+  if (enLaCopa || (id === 'teleport' && enRampa(partida.mundo, j.bola.p))) {
     dejarCaer(partida, j, enLaCopa);
   }
 
@@ -128,7 +128,7 @@ function canjear(partida: Partida, j: Jugador, otro: Jugador): Lugar {
   return elMio;
 }
 function rebobinar(partida: Partida, j: Jugador) {
-  const { p, portal } = j.hist.pop()!;
+  const { p, portal } = j.historia.pop()!;
   j.bola = nuevaBola({ x: p.x, y: p.y - MEDIDAS.RADIO_PELOTA, z: p.z }, j.i);
   j.bola.portal = portal;
   j.golpes = Math.max(0, j.golpes - 1);
@@ -141,7 +141,7 @@ function teletransportar(partida: Partida, j: Jugador, elegido: V3): boolean {
   const { x, z } = copa || elegido;
   const { r } = j.bola;
   const bajoTierra = copa && r <= MEDIDAS.RADIO_HOYO;
-  const y = copa ? copa.y : suelo(partida.m, x, z);
+  const y = copa ? copa.y : suelo(partida.mundo, x, z);
   j.bola = nuevaBola({ x, y, z }, j.i);
   j.bola.r = r;
   if (bajoTierra) {
@@ -157,13 +157,13 @@ function teletransportar(partida: Partida, j: Jugador, elegido: V3): boolean {
 /** Sobre una rampa no se queda quieta, y en el hoyo cae y cuenta (si está XL, queda trabada en la boca) */
 function dejarCaer(partida: Partida, j: Jugador, enLaCopa: boolean) {
   j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + MEDIDAS.RADIO_PELOTA }, portal: -1 };
-  j.corrida = 0;
+  j.vecesCorrida = 0;
   j.fase = 'rueda';
   j.empujado = true;
   empujar(j.bola, 0, 0, 0);
   partida.avisar({ a: 'empuje', j, por: 'rampa' });
-  if (enLaCopa && enBoca(partida.m, j.bola)) {
-    j.traba = SEGUNDOS_TRABADA;
+  if (enLaCopa && enBoca(partida.mundo, j.bola)) {
+    j.quedaTrabada = SEGUNDOS_TRABADA;
     partida.avisar({ a: 'trabada', j });
   }
 }
@@ -174,15 +174,15 @@ export function aplicarPoder(partida: Partida, j: Jugador, id: IdPoder, op: OpPo
   if (enLaCancha) {
     enLaCancha(partida, j, op);
     // cambió por dónde se puede pasar: los tiros que tenían pensados los bots ya no sirven
-    partida.jug.filter(q => q.fase === 'apunta').forEach(olvidarPlan);
+    partida.jugadores.filter(q => q.fase === 'apunta').forEach(olvidarPlan);
   } else if (EN_UNO_MISMO.includes(id)) {
-    j.prox[id as Efecto] = true;
+    j.proximoTiro[id as Efecto] = true;
   } else if (id === 'unlova') {
-    j.repele = SEGUNDOS_UNLOVABALL;
+    j.quedaUnlovaball = SEGUNDOS_UNLOVABALL;
   } else if (id === 'gas') {
     for (const q of partida.rivales(j)) {
-      q.gas = SEGUNDOS_GAS;
-      q.tGas = 0.8 + Math.random() * 1.5;
+      q.quedaGas = SEGUNDOS_GAS;
+      q.proximoGas = 0.8 + Math.random() * 1.5;
     }
   } else if (!SOLO_AL_USARLO.includes(id)) {
     partida.rivales(j).forEach(q => complicarElTiro(partida, q, id as Efecto));
@@ -193,13 +193,13 @@ const EN_UNO_MISMO: IdPoder[] = ['ghost', 'magnet', 'steady', 'chip'];
 const SOLO_AL_USARLO: IdPoder[] = ['rewind', 'teleport', 'steal', 'swap'];
 
 function complicarElTiro(partida: Partida, rival: Jugador, efecto: Efecto) {
-  rival.prox[efecto] = true;
+  rival.proximoTiro[efecto] = true;
   if (efecto === 'super') {
-    rival.prox.fun = false;
+    rival.proximoTiro.fun = false;
   }
 
   if (efecto === 'fun') {
-    rival.prox.super = false;
+    rival.proximoTiro.super = false;
   }
 
   if (rival.fase === 'apunta') {
@@ -213,10 +213,10 @@ type EnLaCancha = (partida: Partida, j: Jugador, op: OpPoder) => void;
 const EN_LA_CANCHA: Partial<Record<IdPoder, EnLaCancha>> = {
   bumper: ponerEnElPiso('bumper'),
   negro: ponerEnElPiso('negro'),
-  tornado: ({ m, en }, j, { p }) => {
+  tornado: ({ mundo: m, entorno: en }, j, { p }) => {
     en.tornados.push({ p: apoyado(m, p!), t0: en.t, fin: en.t + SEGUNDOS_TORNADO, de: j.i });
   },
-  wind: ({ en, jug }, j, { p, dir }) => {
+  wind: ({ entorno: en, jugadores: jug }, j, { p, dir }) => {
     en.rafagas.push({
       dx: Math.cos(dir!),
       dz: -Math.sin(dir!),
@@ -226,19 +226,19 @@ const EN_LA_CANCHA: Partial<Record<IdPoder, EnLaCancha>> = {
       ...(p ? { x: p.x, z: p.z } : {})
     });
     for (const q of jug) {
-      q.aire = 0;
-      q.soplos = 0;
+      q.revisarViento = 0;
+      q.vecesQueLaLlevo = 0;
     }
   },
-  walls: ({ en }) => {
+  walls: ({ entorno: en }) => {
     en.moco = true;
   },
-  ice: ({ en }) => {
+  ice: ({ entorno: en }) => {
     en.hielo = true;
   }
 };
 function ponerEnElPiso(tipo: Puesto['tipo']): EnLaCancha {
-  return ({ m, en }, j, { p, id }) => {
+  return ({ mundo: m, entorno: en }, j, { p, id }) => {
     en.puestos.push({ id: id!, tipo, p: apoyado(m, p!), golpes: 0, de: j.i });
   };
 }

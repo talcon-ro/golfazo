@@ -44,7 +44,7 @@ export class Mecanismos {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    const [color, detalle] = tema.mec;
+    const [color, detalle] = tema.mecanismos;
     const base = aero ? '#dff1fa' : '#241b38';
     const material = aero ? matGel() : matColor({ roughness: 0.32 });
     this.bumpers = new Serie(
@@ -63,7 +63,7 @@ export class Mecanismos {
       gBarra(),
       aero ? matBarra(color, detalle, 'aspa') : rayado(color, detalle, 5),
       deTodos(lugares, m =>
-        m.aspas.flatMap(aspa => Array.from({ length: aspa.n }, (_, brazo) => ({ aspa, brazo })))
+        m.aspas.flatMap(aspa => Array.from({ length: aspa.brazos }, (_, brazo) => ({ aspa, brazo })))
       ),
       padre
     );
@@ -76,7 +76,7 @@ export class Mecanismos {
     this.moviles = new Serie(
       new RoundedBoxGeometry(1, 1, 1, aero ? 4 : 2, aero ? 0.1 : 0.06),
       aero ? matBarra('#0e3f66', detalle, 'movil') : rayado(color, detalle, 3),
-      deTodos(lugares, m => m.moviles.filter(b => !b.piel)),
+      deTodos(lugares, m => m.moviles.filter(b => !b.aspecto)),
       padre
     );
     this.disfrazados = this.disfrazar(lugares, padre);
@@ -106,7 +106,7 @@ export class Mecanismos {
   }
 
   private disfrazar(lugares: Lugar[], padre: THREE.Group): Disfrazado[] {
-    const pieles = new Set(lugares.flatMap(({ mundo }) => mundo.moviles.map(b => b.piel)));
+    const pieles = new Set(lugares.flatMap(({ mundo }) => mundo.moviles.map(b => b.aspecto)));
     return [...pieles]
       .filter(piel => piel)
       .map(piel => {
@@ -115,7 +115,7 @@ export class Mecanismos {
           serie: new Serie(
             geoAdorno(adorno, 1),
             matColor({ roughness: 0.5 }),
-            deTodos(lugares, m => m.moviles.filter(b => b.piel === piel)),
+            deTodos(lugares, m => m.moviles.filter(b => b.aspecto === piel)),
             padre
           ),
           medida,
@@ -179,14 +179,14 @@ export class Mecanismos {
     this.barras.lista.forEach(({ hoyo, dato: { aspa: a, brazo }, origen: o }, i) =>
       this.barras.poner(i, q => {
         q.position.set(a.x + o.x, a.y + o.y + MEDIDAS.ALTO_ASPA, a.z + o.z);
-        q.rotation.y = a.fase + a.w * relojDe(hoyo) + (brazo * TAU) / a.n;
+        q.rotation.y = a.fase + a.velocidad * relojDe(hoyo) + (brazo * TAU) / a.brazos;
         q.scale.set(a.largo + MEDIDAS.RADIO_ASPA * 0.5, 1, 1);
       })
     );
     this.ejes.lista.forEach(({ hoyo, dato: d, origen: o }, i) =>
       this.ejes.poner(i, q => {
         q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.rotation.y = d.w * relojDe(hoyo);
+        q.rotation.y = d.velocidad * relojDe(hoyo);
       })
     );
   }
@@ -195,9 +195,9 @@ export class Mecanismos {
     this.moviles.lista.forEach(({ hoyo, dato: d, origen: o }, i) => {
       const p = posMovil(d, relojDe(hoyo));
       this.moviles.poner(i, q => {
-        q.position.set(p.x + o.x, d.y + o.y + d.h / 2 + 0.01, p.z + o.z);
-        q.rotation.y = d.ang;
-        q.scale.set(d.w, d.h, d.d);
+        q.position.set(p.x + o.x, d.y + o.y + d.alto / 2 + 0.01, p.z + o.z);
+        q.rotation.y = d.giro;
+        q.scale.set(d.ancho, d.alto, d.largo);
       });
     });
     for (const { serie, medida, nada } of this.disfrazados) {
@@ -205,8 +205,8 @@ export class Mecanismos {
         const p = posMovil(d, relojDe(hoyo));
         serie.poner(i, q => {
           q.position.set(p.x + o.x, d.y + o.y + 0.01, p.z + o.z);
-          q.rotation.y = d.ang;
-          q.scale.set(d.w / medida[0], d.h / medida[1], d.d / medida[2]);
+          q.rotation.y = d.giro;
+          q.scale.set(d.ancho / medida[0], d.alto / medida[1], d.largo / medida[2]);
           if (nada) {
             q.rotation.y += giroDelPez(d, relojDe(hoyo)) + 0.16 * Math.sin(reloj * 9);
           }
@@ -220,6 +220,6 @@ export class Mecanismos {
 function giroDelPez(d: Movil, t: number) {
   const antes = posMovil(d, t - 0.02);
   const despues = posMovil(d, t + 0.02);
-  const avance = (despues.x - antes.x) * Math.cos(d.ang) - (despues.z - antes.z) * Math.sin(d.ang);
+  const avance = (despues.x - antes.x) * Math.cos(d.giro) - (despues.z - antes.z) * Math.sin(d.giro);
   return Math.PI * (0.5 - Math.min(1, Math.max(-1, avance * 40)) * 0.5);
 }

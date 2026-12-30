@@ -21,7 +21,7 @@ for (const [n, ids] of [
   [1, IDS.filter(k => PODERES[k].solo)]
 ] as const) {
   const { p, l } = partidaNueva(n, { h: 0 });
-  const j = p.jug[0];
+  const j = p.jugadores[0];
   const c = new Map<string, number>();
   const N = 2000 * ids.length;
   let i = 0;
@@ -66,12 +66,12 @@ for (const [n, prueba, hoyo, propia, da] of [
   [1, false, ['swap', 'wind'], null, 'wind']
 ] as [number, boolean, IdPoder[] | undefined, IdPoder[] | null, string][]) {
   const { p, l } = partidaNueva(n, { h: 0 });
-  const j = p.jug[0];
+  const j = p.jugadores[0];
   const sale = new Set<string>();
-  p.cfg.prueba = prueba;
-  p.m = {
-    ...p.m,
-    datos: { ...p.m.datos, poderes: hoyo, deCubo: p.bloques.map((_, i) => (i ? null : propia)) }
+  p.config.prueba = prueba;
+  p.mundo = {
+    ...p.mundo,
+    datos: { ...p.mundo.datos, poderes: hoyo, deCubo: p.bloques.map((_, i) => (i ? null : propia)) }
   };
   for (let i = 0; i < 200; i++) {
     const b = p.bloques[0];

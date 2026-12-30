@@ -14,21 +14,21 @@ import { cerca, cercanoTri } from './triangulo';
 /** El punto más hundido que encontró buscarContacto() */
 const contacto = { x: 0, y: 0, z: 0, mat: Mat.PISO, d2: 0, altura: 0 };
 /** Punto del triángulo más cercano a la pelota, en `cerca`. Devuelve a qué altura se la considera */
-function acercarATriangulo({ m, b, xl, baja }: Tramo, i: number): number {
+function acercarATriangulo({ mundo: m, bola: b, xl, baja }: Tramo, i: number): number {
   const { p, r } = b;
   // el centro de una XL queda más alto que las paredes: contra ellas choca a la altura de una pelota normal, así no se les trepa. El costado de un borde abierto queda todo debajo de la pelota: ese no la frena
-  if (xl && m.mat[i] !== Mat.PISO) {
-    cercanoTri(m.tri, i * 9, p.x, p.y - baja, p.z);
+  if (xl && m.materiales[i] !== Mat.PISO) {
+    cercanoTri(m.triangulos, i * 9, p.x, p.y - baja, p.z);
     if (p.y - baja - cerca.y < r * 0.5 && cerca.y > p.y - r + 0.06) {
       return p.y - baja;
     }
   }
 
-  cercanoTri(m.tri, i * 9, p.x, p.y, p.z);
+  cercanoTri(m.triangulos, i * 9, p.x, p.y, p.z);
   return p.y;
 }
 function buscarContacto(t: Tramo, lista: ArrayLike<number>): boolean {
-  const { m, b, copa } = t;
+  const { mundo: m, bola: b, copa } = t;
   const p = b.p;
   let peor = b.r * b.r;
   let hay = false;
@@ -43,7 +43,7 @@ function buscarContacto(t: Tramo, lista: ArrayLike<number>): boolean {
       continue;
     }
 
-    const mat = m.mat[i];
+    const mat = m.materiales[i];
     if (
       mat === Mat.PISO &&
       copa >= 0 &&
@@ -66,15 +66,15 @@ function buscarContacto(t: Tramo, lista: ArrayLike<number>): boolean {
 }
 /** Pisos y paredes: resuelve siempre el contacto más hundido primero */
 export function chocarTriangulos(t: Tramo, celdas: ArrayLike<number>[]) {
-  const { m, b } = t;
+  const { mundo: m, bola: b } = t;
   const { p, v, r } = b;
-  const ci = Math.floor(p.x - m.cx);
-  const cj = Math.floor(p.z - m.cz);
-  if (ci < 0 || cj < 0 || ci >= m.nx || cj >= m.nz) {
+  const ci = Math.floor(p.x - m.celdasX);
+  const cj = Math.floor(p.z - m.celdasZ);
+  if (ci < 0 || cj < 0 || ci >= m.columnas || cj >= m.filas) {
     return;
   }
 
-  const lista = celdas[cj * m.nx + ci];
+  const lista = celdas[cj * m.columnas + ci];
   for (let it = 0; it < 4 && buscarContacto(t, lista); it++) {
     const d = Math.sqrt(contacto.d2);
     const n = { x: (p.x - contacto.x) / d, y: (contacto.altura - contacto.y) / d, z: (p.z - contacto.z) / d };
@@ -85,7 +85,7 @@ export function chocarTriangulos(t: Tramo, celdas: ArrayLike<number>[]) {
     const vn = v.x * n.x + v.y * n.y + v.z * n.z;
     if (contacto.mat === Mat.PISO && n.y > 0.4) {
       t.piso = true;
-      t.pend = Math.min(t.pend, n.y);
+      t.derecho = Math.min(t.derecho, n.y);
       if (vn < 0) {
         apoyar(t, n, vn);
       }
@@ -105,7 +105,7 @@ export function chocarTriangulos(t: Tramo, celdas: ArrayLike<number>[]) {
   }
 }
 /** Llega al piso: pica si viene cayendo; si no, sigue la pendiente sin perder velocidad */
-function apoyar({ b, aviso }: Tramo, n: V3, vn: number) {
+function apoyar({ bola: b, aviso }: Tramo, n: V3, vn: number) {
   const { v, mods } = b;
   const donde = { x: contacto.x, y: contacto.y, z: contacto.z };
   const s = Math.hypot(v.x, v.y, v.z);
@@ -125,8 +125,8 @@ function apoyar({ b, aviso }: Tramo, n: V3, vn: number) {
   }
 
   // al aterrizar de un salto pierde algo de envión
-  if (b.pad === -2) {
-    b.pad = -1;
+  if (b.acelerador === -2) {
+    b.acelerador = -1;
     v.x *= 0.8;
     v.z *= 0.8;
     b.w.x *= 0.8;
@@ -148,7 +148,7 @@ function apoyar({ b, aviso }: Tramo, n: V3, vn: number) {
   v.z -= vm * n.z + vn * el * n.z;
   aviso({ tipo: 'pique', p: donde, fuerza: -vn });
 }
-function chocarPared({ m, b, en, aviso }: Tramo, n: V3, vn: number) {
+function chocarPared({ mundo: m, bola: b, entorno: en, aviso }: Tramo, n: V3, vn: number) {
   const { p, v, mods } = b;
   const donde = { x: contacto.x, y: contacto.y, z: contacto.z };
   if (mods.sticky) {
@@ -206,24 +206,24 @@ function rebotarEnPared(b: Bola, n: V3, vn: number) {
   }
 }
 /** Apretada entre un bumper, un aspa o un bloque móvil y una pared: nunca termina del otro lado */
-export function sacarDeLaPared({ m, b, baja, x0, z0 }: Tramo) {
+export function sacarDeLaPared({ mundo: m, bola: b, baja, x0, z0 }: Tramo) {
   const { p, v, r } = b;
   for (const c of m.cajas) {
-    if (p.y - baja > c.y + c.h || p.y < c.y - 0.3) {
+    if (p.y - baja > c.y + c.alto || p.y < c.y - 0.3) {
       continue;
     }
 
     const [u, w] = enCaja(c, p.x, p.z);
-    if (Math.abs(u) >= c.w / 2 || Math.abs(w) >= c.d / 2) {
+    if (Math.abs(u) >= c.ancho / 2 || Math.abs(w) >= c.largo / 2) {
       continue;
     }
 
     const [u0, w0] = enCaja(c, x0, z0);
-    if (Math.abs(u0) < c.w / 2 && Math.abs(w0) < c.d / 2) {
-      const q = (c.w / 2 - Math.abs(u) + r) * (Math.sign(u) || 1);
-      const s = (c.d / 2 - Math.abs(w) + r) * (Math.sign(w) || 1);
-      const [x1, z1] = enCaja({ x: 0, z: 0, ang: c.ang }, 1, 0);
-      const [x2, z2] = enCaja({ x: 0, z: 0, ang: c.ang }, 0, 1);
+    if (Math.abs(u0) < c.ancho / 2 && Math.abs(w0) < c.largo / 2) {
+      const q = (c.ancho / 2 - Math.abs(u) + r) * (Math.sign(u) || 1);
+      const s = (c.largo / 2 - Math.abs(w) + r) * (Math.sign(w) || 1);
+      const [x1, z1] = enCaja({ x: 0, z: 0, giro: c.giro }, 1, 0);
+      const [x2, z2] = enCaja({ x: 0, z: 0, giro: c.giro }, 0, 1);
       const porU = Math.abs(q) < Math.abs(s);
       p.x += porU ? x1 * q : z1 * s;
       p.z += porU ? x2 * q : z2 * s;

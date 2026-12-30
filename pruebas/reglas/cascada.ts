@@ -33,7 +33,7 @@ for (const [i, d] of CANCHAS.find(c => c.id === 'cascada')!.hoyos.entries()) {
       suelta &&
       m.cajas.some(c => {
         const [u, w] = enCaja(c, x, z);
-        return Math.abs(u) < c.w / 2 + 0.25 && Math.abs(w) < c.d / 2 + 0.25;
+        return Math.abs(u) < c.ancho / 2 + 0.25 && Math.abs(w) < c.largo / 2 + 0.25;
       })
     ) {
       continue;

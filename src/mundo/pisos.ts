@@ -10,7 +10,7 @@ export interface Pisos {
   /** triángulos de cada piso: x, y, z de cada punta */
   porPiso: number[][];
   /** los de todos, seguidos */
-  tri: number[];
+  triangulos: number[];
   /** de qué piso es cada triángulo */
   de: number[];
 }
@@ -40,7 +40,7 @@ export function armarPisos(d: DatosHoyo): Pisos {
   return {
     polis,
     porPiso,
-    tri: porPiso.flat(),
+    triangulos: porPiso.flat(),
     de: porPiso.flatMap((t, i) => Array<number>(t.length / 9).fill(i))
   };
 }

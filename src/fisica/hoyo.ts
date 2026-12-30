@@ -10,7 +10,7 @@ import { parar, type Tramo } from './tramo';
 
 /** Sin piso debajo cae; el borde del hoyo la frena, la desvía o la escupe. Devuelve si ya está adentro */
 export function pasarPorLasCopas(t: Tramo, h: number): boolean {
-  const { b, m, xl } = t;
+  const { bola: b, mundo: m, xl } = t;
   const { p, v, r, mods } = b;
   t.copa = -1;
   for (let i = 0; i < m.hoyos.length; i++) {
@@ -58,7 +58,7 @@ export function pasarPorLasCopas(t: Tramo, h: number): boolean {
   return false;
 }
 /** El borde redondo del hoyo */
-function chocarLabio({ b, aviso }: Tramo, dx: number, dy: number, dz: number, d: number) {
+function chocarLabio({ bola: b, aviso }: Tramo, dx: number, dy: number, dz: number, d: number) {
   const { p, v, r } = b;
   const hd = MEDIDAS.RADIO_HOYO - d;
   const dist = Math.hypot(hd, dy);

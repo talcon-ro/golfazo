@@ -9,8 +9,8 @@ import { BLANCO, dibujarRedondel, ELEGIDO, MAL, recorrer, TINTA } from './pincel
 
 /** Un "!" que salta sobre cada pieza que tiene algo para avisar: rojo si así no se puede jugar */
 export function dibujarAvisos(ed: Editor) {
-  const c = ed.cx;
-  for (const { p: numero, mal } of ed.avs) {
+  const c = ed.pincel;
+  for (const { pieza: numero, grave: mal } of ed.avisos) {
     const p = numero ? ed.pieza(numero) : null;
     const lugar = p && enPantalla(ed, p.x, p.v, altoDePieza(ed, p) + 1.2);
     if (!lugar || lugar.z > 1) {
@@ -37,7 +37,7 @@ const RAYO = [
 ];
 /** Chapita sobre las cajas con poderes propios: un rayo y cuántos son */
 export function dibujarChapa(ed: Editor, p: Pieza) {
-  const c = ed.cx;
+  const c = ed.pincel;
   const lugar = enPantalla(ed, p.x, p.v, altoDePieza(ed, p) + 1.15);
   if (lugar.z > 1) {
     return;
@@ -71,8 +71,8 @@ export function dibujarChapa(ed: Editor, p: Pieza) {
 
 /** Un viento no se ve en la cancha: se muestra con un botón redondo y rayitas que van para donde sopla */
 export function dibujarViento(ed: Editor, p: Pieza) {
-  const c = ed.cx;
-  const lugar = enPantalla(ed, p.x, p.v, ed.m.salida.y + 2);
+  const c = ed.pincel;
+  const lugar = enPantalla(ed, p.x, p.v, ed.mundo.salida.y + 2);
   if (lugar.z > 1) {
     return;
   }
@@ -80,7 +80,7 @@ export function dibujarViento(ed: Editor, p: Pieza) {
   const haciaDonde = anguloEnPantalla(ed, p, 0);
   c.save();
   c.translate(lugar.x, lugar.y);
-  dibujarRedondel(c, [0, 0, 25], ed.sel.has(p.i) ? ELEGIDO : BLANCO, TINTA);
+  dibujarRedondel(c, [0, 0, 25], ed.seleccion.has(p.i) ? ELEGIDO : BLANCO, TINTA);
   c.rotate(haciaDonde);
   c.strokeStyle = '#2aa9d8';
   c.lineWidth = 4;

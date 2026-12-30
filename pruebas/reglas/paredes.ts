@@ -23,8 +23,8 @@ const mal: string[] = [];
 for (const [c, C] of CANCHAS.entries()) {
   for (let h = 0; h < C.hoyos.length; h++) {
     const { p } = partidaNueva(1, { c, h });
-    const m = p.m;
-    const j = p.jug[0];
+    const m = p.mundo;
+    const j = p.jugadores[0];
     const en = nuevoEntorno();
     for (let k = 0; k < 14; k++) {
       const q = apuntarLugar(p, j, 'bumper', {
@@ -37,12 +37,12 @@ for (const [c, C] of CANCHAS.entries()) {
       }
 
       const u = { id: k, tipo: k % 3 ? 'bumper' : 'negro', p: q.p, golpes: 0, de: 0 } as never;
-      p.en.puestos.push(u);
+      p.entorno.puestos.push(u);
     }
 
     let b = nuevaBola(m.salida);
     for (let k = 0; k < 90; k++) {
-      en.puestos = p.en.puestos.map(q => ({ ...q, golpes: 0 }));
+      en.puestos = p.entorno.puestos.map(q => ({ ...q, golpes: 0 }));
       en.t = Math.random() * 16;
       const q = copiaBola(b);
       const a = Math.random() * 6.283;
@@ -69,7 +69,7 @@ for (const [c, C] of CANCHAS.entries()) {
         ) {
           for (const w of m.cajas) {
             const [u, y] = enCaja(w, q.p.x, q.p.z);
-            if (Math.abs(u) < w.w / 2 && Math.abs(y) < w.d / 2) {
+            if (Math.abs(u) < w.ancho / 2 && Math.abs(y) < w.largo / 2) {
               cr = true;
             }
           }

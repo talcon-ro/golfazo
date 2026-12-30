@@ -33,8 +33,9 @@ export function alMover(ed: Editor, e: PointerEvent) {
 }
 /** Sin apretar nada: el cursor cambia si está sobre algo que se puede agarrar */
 function marcarSiHayAlgo(ed: Editor, x: number, y: number) {
-  const seAgarra = !ed.previa && ed.herr === 'mano' && !!(asaDebajo(ed, x, y) || piezaDebajo(ed, x, y));
-  ed.lz.classList.toggle('sobre', seAgarra);
+  const seAgarra =
+    !ed.previa && ed.herramienta === 'mano' && !!(asaDebajo(ed, x, y) || piezaDebajo(ed, x, y));
+  ed.lienzo.classList.toggle('sobre', seAgarra);
 }
 
 function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; y: number }) {

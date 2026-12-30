@@ -35,7 +35,7 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
   n++;
   while (k < 22 && !listo) {
     const q = planear(m, b, {}, en);
-    const a = q.ang + normal() * ERROR.ang;
+    const a = q.angulo + normal() * ERROR.angulo;
     const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.max(0.04, Math.min(1, q.fuerza)), {}, en, e => {
       if (e.tipo === 'puesto' && en.puestos.length && ++en.puestos[0].golpes >= VIDAS_DEL_BUMPER) {
         en.puestos = [];

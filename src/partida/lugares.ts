@@ -20,12 +20,12 @@ export const alturaEn = (m: Mundo, x: number, z: number): number => {
 };
 /** Metros que le faltan por el camino de la cancha */
 export function distanciaAlHoyo(partida: Partida, j: Jugador) {
-  return distNav(partida.m.nav, j.bola.p.x, j.bola.p.z);
+  return distNav(partida.mundo.nav, j.bola.p.x, j.bola.p.z);
 }
 export function lugarOcupado(partida: Partida, x: number, z: number, y: number, r: number) {
   return ocupado(
-    partida.m,
-    partida.en.puestos.map(q => q.p),
+    partida.mundo,
+    partida.entorno.puestos.map(q => q.p),
     x,
     z,
     y,
@@ -34,17 +34,17 @@ export function lugarOcupado(partida: Partida, x: number, z: number, y: number, 
 }
 /** El hoyo que está justo ahí, con un margen en el borde donde una pelota no se podría sostener */
 export function copaEn(partida: Partida, x: number, z: number): V3 | undefined {
-  return partida.m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
+  return partida.mundo.hoyos.find(h => Math.hypot(h.x - x, h.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
 }
 /** Por dónde se llega derecho a cada copa. Se rehace cuando se pone o se rompe un bumper */
 export function entradasLibres(partida: Partida): Entradas[] {
-  const k = `${partida.gen}/${partida.en.puestos.map(q => q.id).join()}`;
+  const k = `${partida.hoyosArmados}/${partida.entorno.puestos.map(q => q.id).join()}`;
   if (partida.hEntradas?.k !== k) {
     partida.hEntradas = {
       k,
       l: entradas(
-        partida.m,
-        partida.en.puestos.map(q => q.p)
+        partida.mundo,
+        partida.entorno.puestos.map(q => q.p)
       )
     };
   }
@@ -53,7 +53,7 @@ export function entradasLibres(partida: Partida): Entradas[] {
 }
 /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del hoyo, en la salida o arriba de una pelota. Solo hace falta que entre y que no tape una copa (ver src/mapas/tapar.ts) */
 export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: number, z: number): string {
-  const m = partida.m;
+  const m = partida.mundo;
   const y = alturaEn(m, x, z);
   const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d;
   if (Number.isNaN(y)) {
@@ -82,7 +82,7 @@ export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: numb
 
   const h = copaEn(partida, x, z);
   if (h) {
-    return partida.en.puestos.some(
+    return partida.entorno.puestos.some(
       q => Math.hypot(q.p.x - h.x, q.p.z - h.z) < MEDIDAS.RADIO_BUMPER + j.bola.r
     )
       ? 'Hay algo tapando el hoyo'
@@ -110,12 +110,12 @@ export function apuntarLugar(partida: Partida, j: Jugador, id: IdPoder, q: V3): 
 
   const mal = motivoNoLugar(partida, j, id, x, z);
   const h = !mal && id === 'teleport' && copaEn(partida, x, z);
-  const y = alturaEn(partida.m, x, z);
+  const y = alturaEn(partida.mundo, x, z);
   return { p: h ? { ...h } : { x, y: !Number.isNaN(y) ? y : q.y, z }, mal };
 }
 /** Los bots son más educados: no tapan la salida, el hoyo, un mecanismo ni el único camino */
 export function estorbaMucho(partida: Partida, id: IdPoder, x: number, z: number): boolean {
-  const m = partida.m;
+  const m = partida.mundo;
   const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d;
   const torn = id === 'tornado';
   const R = MEDIDAS.RADIO_BUMPER;
@@ -128,18 +128,18 @@ export function estorbaMucho(partida: Partida, id: IdPoder, x: number, z: number
   }
 
   if (
-    partida.jug.some(q => q.fase !== 'listo' && q.salio && l(q.bola.p, R + 0.4)) ||
+    partida.jugadores.some(q => q.fase !== 'listo' && q.salio && l(q.bola.p, R + 0.4)) ||
     m.portales.some(p => l(p, R + 1)) ||
     m.trampolines.some(p => l(p, R + 1)) ||
     m.aspas.some(a => l(a, a.largo + R + 0.2)) ||
-    m.moviles.some(b => l(b, R + Math.hypot(b.mx, b.mz) + Math.max(b.w, b.d) / 2))
+    m.moviles.some(b => l(b, R + Math.hypot(b.recorridoX, b.recorridoZ) + Math.max(b.ancho, b.largo) / 2))
   ) {
     return true;
   }
 
-  const n = navegar(m, [...partida.en.puestos.map(q => q.p), { x, z }]);
+  const n = navegar(m, [...partida.entorno.puestos.map(q => q.p), { x, z }]);
   return (
     !(distNav(n, m.salida.x, m.salida.z) < Infinity) ||
-    partida.jug.some(q => q.fase === 'apunta' && !(distNav(n, q.bola.p.x, q.bola.p.z) < Infinity))
+    partida.jugadores.some(q => q.fase === 'apunta' && !(distNav(n, q.bola.p.x, q.bola.p.z) < Infinity))
   );
 }

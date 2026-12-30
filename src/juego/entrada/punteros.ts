@@ -102,7 +102,7 @@ function empezarGesto(e: PointerEvent) {
   if (coloca) {
     coloca.cursor = [e.clientX, e.clientY];
     moverPrevia();
-    coloca.fijo ||= !!coloca.p;
+    coloca.fijo ||= !!coloca.lugar;
     return;
   }
 
@@ -182,8 +182,8 @@ function levantar(e: PointerEvent, vale: boolean) {
   const { arrastre, coloca } = juego;
   if (arrastre?.id === e.pointerId) {
     juego.arrastre = null;
-    if (vale && puntas(arrastre.f)) {
-      tirar(arrastre.ang, arrastre.f);
+    if (vale && puntas(arrastre.fuerza)) {
+      tirar(arrastre.angulo, arrastre.fuerza);
     }
   } else if (coloca && vale && apoyado.boton === BOTON_IZQUIERDO && !pideRival()) {
     soltarPoder(e);
@@ -198,7 +198,7 @@ function soltarPoder(e: PointerEvent) {
 
   coloca.cursor = [e.clientX, e.clientY];
   moverPrevia();
-  const { p, mal, dir, lejos } = coloca;
+  const { lugar: p, motivo: mal, direccion: dir, lejos } = coloca;
   if (esViento) {
     // sin arrastrar, el lugar queda y falta tocar hacia dónde
     if (p && lejos) {

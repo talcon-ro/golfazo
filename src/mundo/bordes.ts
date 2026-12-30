@@ -19,7 +19,7 @@ interface OtroLado {
 export interface TramoPared {
   a: V3;
   b: V3;
-  w?: string;
+  color?: string;
 }
 /** Mira qué hay del otro lado de cada borde de cada piso */
 class Bordes {
@@ -98,7 +98,7 @@ export function armarBordes(d: DatosHoyo, pisos: Pisos, pasos: Paso[], malla: Ma
   const conPared: TramoPared[] = [];
   const cerrar = (a: V3, b: V3, w: string | undefined, { lado, baja }: OtroLado) => {
     if (lado === 'pared') {
-      conPared.push({ a, b, w });
+      conPared.push({ a, b, color: w });
     }
 
     if (lado === 'seguido') {
@@ -108,7 +108,14 @@ export function armarBordes(d: DatosHoyo, pisos: Pisos, pasos: Paso[], malla: Ma
     // cara lateral: honda si da al vacío, corta si hay un escalón
     const h = lado === 'abierto' && baja > 0 ? baja + 0.2 : 40;
     const q = Math.min(h, 7);
-    costados.push({ a, b, h, pared: lado === 'pared', w, ...(lado === 'paso' ? { paso: true } : {}) });
+    costados.push({
+      a,
+      b,
+      alto: h,
+      pared: lado === 'pared',
+      color: w,
+      ...(lado === 'paso' ? { paso: true } : {})
+    });
     malla.cuadrado(Mat.BORDE, a, { ...a, y: a.y - q }, { ...b, y: b.y - q }, b);
   };
 

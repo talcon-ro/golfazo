@@ -3,7 +3,7 @@
 import type { Pieza } from '../mapas/tipos';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
-import type { Herr } from './tipos';
+import type { Herramienta } from './tipos';
 
 export function conSuGrupo(ed: Editor, p: Pieza) {
   return p.gru ? ed.hoyo.piezas.filter(q => q.gru === p.gru) : [p];
@@ -11,36 +11,36 @@ export function conSuGrupo(ed: Editor, p: Pieza) {
 export function elegirPieza(ed: Editor, p: Pieza | null, suma = false) {
   if (!p) {
     if (!suma) {
-      ed.sel.clear();
+      ed.seleccion.clear();
     }
   } else {
     const l = conSuGrupo(ed, p);
     if (suma) {
-      const q = l.every(a => ed.sel.has(a.i));
+      const q = l.every(a => ed.seleccion.has(a.i));
       for (const a of l) {
         if (q) {
-          ed.sel.delete(a.i);
+          ed.seleccion.delete(a.i);
         } else {
-          ed.sel.add(a.i);
+          ed.seleccion.add(a.i);
         }
       }
-    } else if (!ed.sel.has(p.i)) {
-      ed.sel = new Set(l.map(a => a.i));
-      ed.vert = -1;
+    } else if (!ed.seleccion.has(p.i)) {
+      ed.seleccion = new Set(l.map(a => a.i));
+      ed.puntoElegido = -1;
     }
   }
 
   ponerAlDia(ed);
 }
-export function elegirHerramienta(ed: Editor, h: Herr) {
-  ed.herr = h;
+export function elegirHerramienta(ed: Editor, h: Herramienta) {
+  ed.herramienta = h;
   if (h !== 'mano') {
-    ed.sel.clear();
+    ed.seleccion.clear();
   }
 
-  ed.lz.dataset.h = h;
+  ed.lienzo.dataset.h = h;
   ponerAlDia(ed);
-  const T: Record<Herr, string> = {
+  const T: Record<Herramienta, string> = {
     mano: '',
     marco: 'Arrastrá un recuadro para elegir varias piezas',
     dibujo: 'Dibujá el camino con el dedo',
@@ -50,7 +50,7 @@ export function elegirHerramienta(ed: Editor, h: Herr) {
   mostrarPista(ed, T[h]);
 }
 export function mostrarPista(ed: Editor, t: string) {
-  const p = ed.n.querySelector<HTMLElement>('.ed-pista')!;
+  const p = ed.raiz.querySelector<HTMLElement>('.ed-pista')!;
   p.textContent = t;
   p.hidden = !t;
 }

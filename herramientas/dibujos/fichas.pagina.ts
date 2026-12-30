@@ -36,7 +36,7 @@ pincel.fillRect(0, 0, hoja.width, hoja.height);
 
 /** Dibuja la ficha en su lugar de la hoja y devuelve cuál es */
 async function ficha(i: number): Promise<string> {
-  const { id, t, p } = FICHAS[i];
+  const { id, tipo: t, medidas: p } = FICHAS[i];
   const pieza = { i: 1, t, x: 0, v: 0, h: 0, g: 0, ...structuredClone(p) } as Pieza;
   if (pieza.t === 'viento') {
     pieza.fz = 0;

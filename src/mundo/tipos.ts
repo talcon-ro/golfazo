@@ -5,20 +5,20 @@ import type { V3 } from '../comun/tipos';
 
 export interface Pared {
   /** tira continua: puntos internos (sobre el borde del piso) y externos */
-  ix: number[];
-  iz: number[];
-  ox: number[];
-  oz: number[];
-  y: number[];
+  adentroX: number[];
+  adentroZ: number[];
+  afueraX: number[];
+  afueraZ: number[];
+  alturas: number[];
   cerrada: boolean;
   /** color propio de cada tramo */
-  col: (string | undefined)[];
+  colores: (string | undefined)[];
 }
 export interface Costado {
   a: V3;
   b: V3;
-  h: number;
-  w?: string;
+  alto: number;
+  color?: string;
   /** ya lo tapa una pared */ pared: boolean;
   /** lleva a otra isla: no es un hueco */ paso?: true;
 }
@@ -26,13 +26,13 @@ export interface Caja {
   x: number;
   z: number;
   y: number;
-  w: number;
-  d: number;
-  h: number;
-  ang: number;
+  ancho: number;
+  largo: number;
+  alto: number;
+  giro: number;
   muro: boolean;
-  esq: [number, number][];
-  piel: number;
+  esquinas: [number, number][];
+  aspecto: number;
 }
 /** El saltador no tiene dirección: vy es su único impulso. destino: adónde conviene ir, solo para el mapa de los bots */
 export interface Trampolin {
@@ -41,7 +41,7 @@ export interface Trampolin {
   z: number;
   destino: V3;
   arco: number;
-  vy: number;
+  impulso: number;
 }
 export interface Ventilador {
   x: number;
@@ -57,9 +57,9 @@ export interface Aspa {
   x: number;
   y: number;
   z: number;
-  n: number;
+  brazos: number;
   largo: number;
-  w: number;
+  velocidad: number;
   fase: number;
 }
 /** Medio paso: un borde de isla. a → b es el borde, (nx, nz) mira para afuera y (tx, tz) lo recorre; par = el índice del otro borde */
@@ -75,7 +75,7 @@ export interface Paso {
   tz: number;
   largo: number;
   sube: number;
-  par: number;
+  pareja: number;
   color: number;
 }
 export interface Portal {
@@ -84,7 +84,7 @@ export interface Portal {
   z: number;
   dx: number;
   dz: number;
-  par: number;
+  pareja: number;
   color: number;
 }
 /** ys: altura del piso debajo, en una malla de LI × AI cuadros (de atrás para adelante, y de un costado al otro). Así se acuesta sobre una rampa, una loma o un quiebre, esté girado como esté */
@@ -96,29 +96,29 @@ export interface Impulso {
   dz: number;
   largo: number;
   ancho: number;
-  ys: number[];
+  alturas: number[];
 }
 export interface Movil {
   x: number;
   y: number;
   z: number;
-  w: number;
-  d: number;
-  h: number;
-  ang: number;
-  mx: number;
-  mz: number;
-  om: number;
+  ancho: number;
+  largo: number;
+  alto: number;
+  giro: number;
+  recorridoX: number;
+  recorridoZ: number;
+  ritmo: number;
   fase: number;
-  piel: number;
+  aspecto: number;
 }
 export interface Nav {
   x0: number;
   z0: number;
-  nx: number;
-  nz: number;
-  paso: number;
-  d: Float64Array;
+  columnas: number;
+  filas: number;
+  lado: number;
+  distancias: Float64Array;
 }
 /** suma: golpes de más por embocar ahí */
 export interface Copa extends V3 {
@@ -130,16 +130,16 @@ export interface Mundo {
   salida: V3;
   /** la que menos suma va primera: esa lleva la bandera */ hoyos: Copa[];
   /** triángulos físicos: 9 números cada uno */
-  tri: Float64Array;
-  mat: Uint8Array;
-  nTri: number;
+  triangulos: Float64Array;
+  materiales: Uint8Array;
+  cuantosTriangulos: number;
   /** triángulos de piso, para dibujo, y de qué piso sale cada uno */
   piso: number[];
-  pisoDe: number[];
+  pisoDeCadaUno: number[];
   /** pisos congelados */
   helados: V3[][];
   /** contornos de cada piso, en el mundo */
-  polis: V3[][];
+  contornos: V3[][];
   costados: Costado[];
   paredes: Pared[];
   cajas: Caja[];
@@ -158,10 +158,10 @@ export interface Mundo {
   caja: { x0: number; z0: number; x1: number; z1: number; y0: number; y1: number };
   /** triángulos cerca de cada celda, para una pelota normal. Las de una XL se arman recién cuando hace falta: ver celdasDe */
   celdas: Int32Array[];
-  anchas?: Int32Array[];
-  cx: number;
-  cz: number;
-  nx: number;
-  nz: number;
+  celdasDeXL?: Int32Array[];
+  celdasX: number;
+  celdasZ: number;
+  columnas: number;
+  filas: number;
   readonly nav: Nav;
 }

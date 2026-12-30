@@ -20,7 +20,9 @@ export function mandarPosiciones(dt: number) {
   }
 
   pasaron = 0;
-  const enMovimiento = partida.jug.filter(j => partida.propio(j) && (j.fase === 'rueda' || j.fase === 'cae'));
+  const enMovimiento = partida.jugadores.filter(
+    j => partida.propio(j) && (j.fase === 'rueda' || j.fase === 'cae')
+  );
   if (enMovimiento.length) {
     sala.enviar({ k: 'pos', l: enMovimiento.map(empacar) });
   }
@@ -33,7 +35,7 @@ const alMilimetro = (metros: number) => Math.round(metros * 1000) / 1000;
 export function ponerPosiciones(lista: number[][]) {
   const { partida } = juego;
   for (const [jugador, x, y, z, vx, vy, vz] of lista) {
-    const j = partida.jug[jugador];
+    const j = partida.jugadores[jugador];
     if (j && !partida.propio(j)) {
       const p = { x, y, z };
       const v = { x: vx, y: vy, z: vz };

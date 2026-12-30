@@ -36,8 +36,8 @@ function nombresDelPodio() {
   const { escena, partida } = juego;
   const posiciones = posicionesFinales(partida);
   return escena.podio!.cabezas().map(({ i, p, abajo }) => {
-    const { j, total } = posiciones.find(x => x.j.i === i)!;
+    const { jugador, total } = posiciones.find(x => x.jugador.i === i)!;
     const { x, y } = escena.aPantalla(p);
-    return { j, total, abajo, x, y };
+    return { jugador, total, abajo, x, y };
   });
 }

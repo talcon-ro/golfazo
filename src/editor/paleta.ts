@@ -11,17 +11,22 @@ import orden from './piezas.json';
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos se rehacen con npm run dibujar:fichas) */
 export interface Ficha {
   id: string;
-  n: string;
-  t: Tipo;
-  p: Partial<Pieza>;
+  nombre: string;
+  tipo: Tipo;
+  medidas: Partial<Pieza>;
 }
 export interface Cajon {
   id: string;
-  n: string;
-  ic: string;
+  nombre: string;
+  icono: string;
   l: Ficha[];
 }
-const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({ id, n, t, p });
+const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({
+  id,
+  nombre: n,
+  tipo: t,
+  medidas: p
+});
 const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
   Object.entries(ADORNOS)
     .filter(([, d]) => d.grupo === g)
@@ -37,8 +42,8 @@ const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
 export const CAJONES: Cajon[] = [
   {
     id: 'camino',
-    n: 'Camino',
-    ic: E.camino,
+    nombre: 'Camino',
+    icono: E.camino,
     l: [
       f('recto', 'Recto', 'recto', { an: 4.4, la: 8 }),
       f('curva-d', 'Curva', 'curva', { an: 4.4, r: 5, gr: 90, g: -45 }),
@@ -62,8 +67,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'juego',
-    n: 'Juego',
-    ic: ICONO.bandera,
+    nombre: 'Juego',
+    icono: ICONO.bandera,
     l: [
       f('salida', 'Salida', 'salida'),
       f('hoyo', 'Hoyo', 'hoyo'),
@@ -82,8 +87,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'obst',
-    n: 'Obstáculos',
-    ic: E.obstaculo,
+    nombre: 'Obstáculos',
+    icono: E.obstaculo,
     l: [
       f('muro', 'Pared', 'muro', { la: 3 }),
       f('muro-l', 'Codo', 'muro', { la: 5, as: 3 }),
@@ -99,8 +104,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'poder',
-    n: 'Poderes',
-    ic: E.poder,
+    nombre: 'Poderes',
+    icono: E.poder,
     l: [
       f('negro', 'Agujero negro', 'negro'),
       f('tornado', 'Tornado', 'tornado'),
@@ -109,8 +114,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'adorno',
-    n: 'Decorado',
-    ic: E.adorno,
+    nombre: 'Decorado',
+    icono: E.adorno,
     l: [
       f('torre', 'Torre', 'torre', { an: 6, la: 6, c: 0 }),
       f('pasto', 'Pasto', 'torre', { an: 8, la: 8, c: 3 }),

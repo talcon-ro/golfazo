@@ -47,12 +47,12 @@ export function dibujarAyudas(ed: Editor) {
     dibujarMarco(ed, g);
   }
 
-  if (ed.herr === 'pared') {
+  if (ed.herramienta === 'pared') {
     dibujarParedes(ed);
   }
 
   const conPoderes = quietas.filter(p => p.t === 'cubo' && p.po?.length);
-  conPoderes.filter(p => !ed.avs.some(a => a.p === p.i)).forEach(p => dibujarChapa(ed, p));
+  conPoderes.filter(p => !ed.avisos.some(a => a.pieza === p.i)).forEach(p => dibujarChapa(ed, p));
   if (!g) {
     dibujarAvisos(ed);
   }
@@ -61,7 +61,7 @@ export function dibujarAyudas(ed: Editor) {
 }
 
 /** Del tamaño de la pantalla, y en blanco */
-function prepararLienzo({ lz: lienzo, cx: c }: Editor) {
+function prepararLienzo({ lienzo, pincel: c }: Editor) {
   const k = Math.min(2, devicePixelRatio);
   const [ancho, alto] = [Math.round(innerWidth * k), Math.round(innerHeight * k)];
   if (lienzo.width !== ancho || lienzo.height !== alto) {
@@ -87,7 +87,7 @@ function dibujarArrastre(ed: Editor, { d: pieza, tapa, en }: Extract<Gesto, { t:
   }
 
   if (en) {
-    const c = ed.cx;
+    const c = ed.pincel;
     const { x, y } = enPantalla(ed, en[0], en[1], pieza.h);
     c.beginPath();
     c.arc(x, y, 13 + Math.sin(ed.latido * 9) * 3, 0, 7);
@@ -106,11 +106,11 @@ function dibujarTrazo(ed: Editor, g: Extract<Gesto, { t: 'dibujo' }>) {
     return;
   }
 
-  const c = ed.cx;
+  const c = ed.pincel;
   c.globalAlpha = 0.75;
   c.fillStyle = c.strokeStyle = ed.tema.piso;
   c.lineWidth = 1;
-  for (const { p, h } of caras(pieza)) {
+  for (const { puntos: p, alturas: h } of caras(pieza)) {
     recorrer(
       c,
       p.map(([x, v], i) => enPantalla(ed, x, v, h[i])),
@@ -125,7 +125,7 @@ function dibujarTrazo(ed: Editor, g: Extract<Gesto, { t: 'dibujo' }>) {
     dibujarLinea(ed, puntasDelBorde(ed, borde), { color: BLANCO, ancho: 3 });
   }
 }
-function dibujarMarco({ cx: c }: Editor, { x, y, x1, y1 }: Extract<Gesto, { t: 'marco' }>) {
+function dibujarMarco({ pincel: c }: Editor, { x, y, x1, y1 }: Extract<Gesto, { t: 'marco' }>) {
   c.fillStyle = '#ffc83d33';
   c.strokeStyle = ELEGIDO;
   c.lineWidth = 3;
@@ -143,7 +143,7 @@ function dibujarParedes(ed: Editor) {
   }
 
   for (const p of ed.hoyo.piezas.filter(esCamino)) {
-    for (const borde of bordes(p).filter(b => p.ab?.includes(b.k))) {
+    for (const borde of bordes(p).filter(b => p.ab?.includes(b.nombre))) {
       dibujarLinea(ed, puntasDelBorde(ed, borde, 0.05), { color: ABIERTO, ancho: 3, raya: [6, 7] });
     }
   }
@@ -152,8 +152,8 @@ function dibujarParedes(ed: Editor) {
 function dibujarManijas(ed: Editor) {
   const g = ed.gesto?.t === 'asa' ? ed.gesto : null;
   for (const manija of asasDeLaPieza(ed)) {
-    if (!g || manija.k === g.k) {
-      dibujarAsa(ed, manija, manija.k === g?.k);
+    if (!g || manija.nombre === g.k) {
+      dibujarAsa(ed, manija, manija.nombre === g?.k);
     }
   }
 

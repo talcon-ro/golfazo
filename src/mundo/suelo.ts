@@ -47,16 +47,16 @@ export function alturaLista(piso: ArrayLike<number>, x: number, z: number): numb
 }
 /** Piso más alto en (x, z), opcionalmente por debajo de yMax. NaN = vacío */
 export function suelo(m: Mundo, x: number, z: number, yMax = Infinity): number {
-  const i = Math.floor(x - m.cx);
-  const j = Math.floor(z - m.cz);
+  const i = Math.floor(x - m.celdasX);
+  const j = Math.floor(z - m.celdasZ);
   let r = NaN;
-  if (i < 0 || j < 0 || i >= m.nx || j >= m.nz) {
+  if (i < 0 || j < 0 || i >= m.columnas || j >= m.filas) {
     return r;
   }
 
-  for (const k of m.celdas[j * m.nx + i]) {
-    if (m.mat[k] === Mat.PISO) {
-      const y = yTri(m.tri, k * 9, x, z);
+  for (const k of m.celdas[j * m.columnas + i]) {
+    if (m.materiales[k] === Mat.PISO) {
+      const y = yTri(m.triangulos, k * 9, x, z);
       if (y <= yMax && !(y <= r)) {
         r = y;
       }

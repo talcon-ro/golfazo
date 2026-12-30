@@ -11,12 +11,12 @@ import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
 
 export function guardarDespues(ed: Editor, ya = false) {
-  clearTimeout(ed.tGuarda);
+  clearTimeout(ed.esperaGuardar);
   const f = () => {
     if (guardarMapa(ed.mapa)) {
-      ed.lleno = false;
-    } else if (!ed.lleno) {
-      ed.lleno = true;
+      ed.sinLugar = false;
+    } else if (!ed.sinLugar) {
+      ed.sinLugar = true;
       aviso('El navegador no tiene más lugar. Descargá el mapa para no perderlo.');
     }
   };
@@ -24,19 +24,19 @@ export function guardarDespues(ed: Editor, ya = false) {
   if (ya) {
     f();
   } else {
-    ed.tGuarda = window.setTimeout(f, 450);
+    ed.esperaGuardar = window.setTimeout(f, 450);
   }
 }
 /** Saca la foto de la tarjeta: la cancha entera, como las del juego */
 export function retratarMapa(ed: Editor) {
-  const { esc } = ed.casa;
+  const { escena: esc } = ed.casa;
   try {
     const c = canchaDe({ i: 0, m: ed.mapa });
     esc.cargar({
       mundos: c.hoyos.map(d => compilar(d, true)),
       hoyo: 0,
       cancha: c,
-      clave: 'foto' + ++ed.nArm,
+      clave: 'foto' + ++ed.vecesArmado,
       semilla: semillaDe({ i: 0, m: ed.mapa })
     });
     ed.piso.visible = false;
@@ -72,16 +72,16 @@ export function despejarHoyos(ed: Editor, antes: Map<number, string>) {
   }
 }
 export function marcarQueNoTapa(ed: Editor) {
-  if (performance.now() - ed.avisado > 1500) {
-    ed.avisado = performance.now();
+  if (performance.now() - ed.ultimoAviso > 1500) {
+    ed.ultimoAviso = performance.now();
     aviso('Ahí taparía el hoyo: probá un poquito más lejos.');
   }
 }
 export function avisarCambio(ed: Editor) {
   ed.mapa.rev = Math.max(ed.mapa.rev + 1, Date.now());
-  for (const i of ed.sel) {
+  for (const i of ed.seleccion) {
     if (!ed.pieza(i)) {
-      ed.sel.delete(i);
+      ed.seleccion.delete(i);
     }
   }
 
@@ -102,9 +102,9 @@ export function irAlCambio(ed: Editor, de: string[], a: string[]) {
   const foto = ed.mapa.foto;
   const rev = ed.mapa.rev;
   ed.mapa = { ...JSON.parse(q), rev, ...(foto ? { foto } : {}) };
-  ed.k = Math.min(ed.k, ed.mapa.hoyos.length - 1);
-  ed.ultClave = '';
-  ed.vert = -1;
+  ed.iHoyo = Math.min(ed.iHoyo, ed.mapa.hoyos.length - 1);
+  ed.ultimaClave = '';
+  ed.puntoElegido = -1;
   avisarCambio(ed);
   sonar('voto');
 }

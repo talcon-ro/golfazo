@@ -27,7 +27,7 @@ let traban = 0;
 let menos = 9;
 let mas = 0;
 /** Super Size, justo arriba de la copa y sin meterse */
-function estaApoyadaEnLaBoca({ m }: Partida, { bola }: Jugador): boolean {
+function estaApoyadaEnLaBoca({ mundo: m }: Partida, { bola }: Jugador): boolean {
   const copa = copaCerca(m, bola.p);
   const alCostado = Math.hypot(bola.p.x - copa.x, bola.p.z - copa.z);
   return bola.r > MEDIDAS.RADIO_HOYO && alCostado <= 0.3 && bola.p.y - copa.y >= 0.1;
@@ -37,31 +37,31 @@ CANCHAS.forEach((c, ic) =>
     let aca = 0;
     for (let k = 0; k < 24 && aca < 3; k++) {
       const { p, l } = partidaNueva(1, { c: ic, h: ih });
-      const j = p.jug[0];
-      const h = p.m.hoyos[0];
+      const j = p.jugadores[0];
+      const h = p.mundo.hoyos[0];
       const a = k * 2.4;
       const d = 1.3 + (k % 3) * 0.4;
       const x = h.x + Math.cos(a) * d;
       const z = h.z + Math.sin(a) * d;
-      const y = suelo(p.m, x, z);
+      const y = suelo(p.mundo, x, z);
       const n = `${c.id} ${ih + 1}`;
       if (
         Number.isNaN(y) ||
-        Math.abs(y - h.y) > (enPlena(p.m, x, z) ? 0.5 : 0.1) ||
-        copaCerca(p.m, { x, z }) !== h ||
-        !(distNav(p.m.nav, x, z) < Infinity)
+        Math.abs(y - h.y) > (enPlena(p.mundo, x, z) ? 0.5 : 0.1) ||
+        copaCerca(p.mundo, { x, z }) !== h ||
+        !(distNav(p.mundo.nav, x, z) < Infinity)
       ) {
         continue;
       }
 
       const b = nuevaBola({ x, y, z });
-      if (acomodar(p.m, b)) {
+      if (acomodar(p.mundo, b)) {
         continue;
       }
 
-      p.en.t = k * 1.7;
+      p.entorno.t = k * 1.7;
       Object.assign(j, { bola: b, salio: true, reloj: 1e6, golpes: 2 });
-      j.prox.super = true;
+      j.proximoTiro.super = true;
       ajustarTamano(p, j);
       if (j.bola.r <= MEDIDAS.RADIO_HOYO) {
         mal.push(`${n}: no creció`);
@@ -102,7 +102,7 @@ CANCHAS.forEach((c, ic) =>
       if (t0 >= 0) {
         traban++;
         aca++;
-        if (j.fase !== 'listo' || !j.embocada || j.golpes !== 3 + copaCerca(p.m, j.bola.p).suma) {
+        if (j.fase !== 'listo' || !j.embocada || j.golpes !== 3 + copaCerca(p.mundo, j.bola.p).suma) {
           mal.push(`${n}: ${j.fase} con ${j.golpes} golpes`);
         }
       }
@@ -185,18 +185,18 @@ comprobar(
     p.empezar();
   }
 
-  const j = P[0].jug[0];
-  const r = P[1].jug[0];
-  const h = P[0].m.hoyos[0];
+  const j = P[0].jugadores[0];
+  const r = P[1].jugadores[0];
+  const h = P[0].mundo.hoyos[0];
   Object.assign(j, { bola: nuevaBola({ x: h.x, y: h.y, z: h.z + 1.5 }), salio: true, reloj: 1e6 });
-  j.prox.super = true;
+  j.proximoTiro.super = true;
   ajustarTamano(P[0], j);
   P[0].disparar(j, Math.PI / 2, 0.24);
   let grande = false;
   for (let i = 0; i < 9 / FISICA.PASO && j.fase !== 'listo'; i++) {
     P[0].paso();
     P[1].paso();
-    if (r.traba > 0 && r.tiro.super) {
+    if (r.quedaTrabada > 0 && r.esteTiro.super) {
       grande = true;
     }
   }

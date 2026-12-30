@@ -18,7 +18,7 @@ import { hechas, r2 } from './tipos';
 let copiadas: Pieza[] = [];
 
 export function copiarElegidas(ed: Editor) {
-  if (!ed.sel.size) {
+  if (!ed.seleccion.size) {
     return;
   }
 
@@ -60,7 +60,9 @@ export function duplicarElegidas(ed: Editor) {
 /** Lo que ocupan de izquierda a derecha */
 function anchoDe(l: Pieza[]): number {
   const bordes = l.flatMap(p =>
-    esCamino(p) ? caras(p).flatMap(c => c.p.map(q => q[0])) : [p.x - huellaDe(p)[0], p.x + huellaDe(p)[0]]
+    esCamino(p)
+      ? caras(p).flatMap(c => c.puntos.map(q => q[0]))
+      : [p.x - huellaDe(p)[0], p.x + huellaDe(p)[0]]
   );
   return Math.max(...bordes) - Math.min(...bordes);
 }
@@ -110,7 +112,7 @@ function poner(ed: Editor, l: Pieza[], dx: number, dv: number, elegido: boolean)
         }
       }
 
-      ed.sel = new Set(numeros);
+      ed.seleccion = new Set(numeros);
       if (l.length === 1 && l[0].t === 'portal') {
         parejaDe(ed, l[0]);
       }
@@ -123,7 +125,7 @@ function poner(ed: Editor, l: Pieza[], dx: number, dv: number, elegido: boolean)
   }
 
   const [primera] = l;
-  ed.ultSel = primera.i;
+  ed.ultimaElegida = primera.i;
   sonar('bloque', 0.7);
   mirarLugar(ed, primera.x, primera.v, altoDePieza(ed, primera));
 }

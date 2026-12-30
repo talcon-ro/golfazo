@@ -39,7 +39,7 @@ export function jugarDeFondo() {
     undefined,
     hoyo
   );
-  for (const j of juego.partida.jug) {
+  for (const j of juego.partida.jugadores) {
     j.poderes = barajar(IDS).slice(0, 2);
   }
 }
@@ -79,7 +79,7 @@ function elegirFondo(): Fondo {
 function hoyosTerminados(mapa: Mapa): number[] {
   return mapa.hoyos.flatMap((hoyo, i) => {
     try {
-      return avisos(hoyo).some(aviso => aviso.mal) ? [] : [i];
+      return avisos(hoyo).some(aviso => aviso.grave) ? [] : [i];
     } catch {
       return [];
     }

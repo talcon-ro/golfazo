@@ -28,7 +28,7 @@ export function golpear({ j, fuerza }: Datos<'golpe'>) {
     luz: 1.4
   });
   pintarPiso(abajo, 0.5 + fuerza * 0.5, vivo, 0.8);
-  if (j.tiro.chip) {
+  if (j.esteTiro.chip) {
     sonar('trampolin', 0.5 * seOye(p, j));
   }
 
@@ -42,13 +42,13 @@ export function golpear({ j, fuerza }: Datos<'golpe'>) {
 /** bueno: quedó cerca del hoyo. empujado: no la movió su tiro */
 export function quedarQuieta({ j, bueno, empujado }: Datos<'quieta'>) {
   const { escena, partida, hoyo } = juego;
-  if (esDeAca(j) && !hoyo.girado && !partida.cfg.turnos && !empujado) {
+  if (esDeAca(j) && !hoyo.girado && !partida.config.turnos && !empujado) {
     escena.cam.encarar(j.bola.p);
   }
 
   if (bueno) {
     escena.animar('emocion', 1.8, 1, j.bola.p);
-  } else if (esDeAca(j) && j.golpes > partida.m.par) {
+  } else if (esDeAca(j) && j.golpes > partida.mundo.par) {
     escena.animar('lamento', 1.7, 0.6, j.bola.p);
   }
 }
@@ -57,8 +57,8 @@ export function quedarQuieta({ j, bueno, empujado }: Datos<'quieta'>) {
 export function embocar({ j, suma }: Datos<'embocada'>) {
   const { escena, partida, demo, hud } = juego;
   const { golpes } = j;
-  const { par } = partida.m;
-  const copa = copaCerca(partida.m, j.bola.p);
+  const { par } = partida.mundo;
+  const copa = copaCerca(partida.mundo, j.bola.p);
   const enUno = golpes === 1;
   const bien = golpes <= par;
   const papelitos = bien ? 70 : 36;
@@ -71,7 +71,7 @@ export function embocar({ j, suma }: Datos<'embocada'>) {
 
   sonar(enUno ? 'uno' : 'hoyo', Math.max(0.35, seOye(copa, j)));
   const agrega = suma ? `, con +${suma} por la copa` : '';
-  hud.anotar({ hoyo: partida.iT + 1, texto: `{a} embocó en ${golpes}${agrega}`, a: j });
+  hud.anotar({ hoyo: partida.iTarjeta + 1, texto: `{a} embocó en ${golpes}${agrega}`, a: j });
   if (esDeAca(j)) {
     celebrar(j, suma, copa);
   }
@@ -79,8 +79,8 @@ export function embocar({ j, suma }: Datos<'embocada'>) {
 function celebrar(j: Datos<'embocada'>['j'], suma: number, copa: V3) {
   const { escena, partida, hoyo } = juego;
   const { golpes } = j;
-  const { par } = partida.m;
-  const quien = partida.cfg.turnos ? `${j.nombre} · ` : '';
+  const { par } = partida.mundo;
+  const quien = partida.config.turnos ? `${j.nombre} · ` : '';
   const cuantos = golpes === 1 ? 'Hoyo en uno' : `${golpes} golpes`;
   const agrega = suma ? ` (+${suma} por la copa)` : '';
   anuncio(
@@ -128,7 +128,7 @@ export function trabarse({ j }: Datos<'trabada'>) {
     aviso('Así de grande no entrás: esperá a que se te vaya Super Size');
   }
 
-  hud.anotar({ hoyo: partida.iT + 1, texto: '{a} quedó en la boca del hoyo: no entra', a: j });
+  hud.anotar({ hoyo: partida.iTarjeta + 1, texto: '{a} quedó en la boca del hoyo: no entra', a: j });
 }
 /** Se le fue el efecto y cae adentro */
 export function soltarse({ j }: Datos<'suelta'>) {
@@ -153,11 +153,11 @@ export function sinTiempo({ j }: Datos<'limite'>) {
   }
 
   if (esDeAca(j)) {
-    const anota = partida.cfg.turnos ? `${j.nombre} anota` : 'Anotás';
+    const anota = partida.config.turnos ? `${j.nombre} anota` : 'Anotás';
     anuncio('Se acabó el tiempo', `${anota} ${j.golpes}`);
     sonar('malo');
   }
 
-  hud.anotar({ hoyo: partida.iT + 1, texto: `{a} se quedó sin tiempo (${j.golpes})`, a: j });
+  hud.anotar({ hoyo: partida.iTarjeta + 1, texto: `{a} se quedó sin tiempo (${j.golpes})`, a: j });
   escena.animar('lamento', 2);
 }

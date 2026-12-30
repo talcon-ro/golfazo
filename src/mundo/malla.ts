@@ -39,11 +39,19 @@ export function repartir(
 export const celdasDe = (m: Mundo, r: number) =>
   r <= MEDIDAS.RADIO_PELOTA + 0.001
     ? m.celdas
-    : (m.anchas ??= repartir(m.tri, m.nTri, m.cx, m.cz, m.nx, m.nz, MEDIDAS.RADIO_SUPER_SIZE + 0.06));
+    : (m.celdasDeXL ??= repartir(
+        m.triangulos,
+        m.cuantosTriangulos,
+        m.celdasX,
+        m.celdasZ,
+        m.columnas,
+        m.filas,
+        MEDIDAS.RADIO_SUPER_SIZE + 0.06
+      ));
 /** Los triángulos con los que choca la pelota, a medida que se arma el hoyo */
 export class Malla {
-  readonly tri: number[] = [];
-  readonly mat: number[] = [];
+  readonly triangulos: number[] = [];
+  readonly materiales: number[] = [];
 
   /** Los que no tienen superficie (dos puntas en el mismo lugar) no se guardan: confunden al choque y la pelota terminaba cayendo a través del piso */
   triangulo(m: Mat, a: V3, b: V3, c: V3) {
@@ -54,8 +62,8 @@ export class Malla {
     const by = c.y - a.y;
     const bz = c.z - a.z;
     if (Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) >= 1e-6) {
-      this.tri.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-      this.mat.push(m);
+      this.triangulos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+      this.materiales.push(m);
     }
   }
 

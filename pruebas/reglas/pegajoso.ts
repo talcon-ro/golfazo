@@ -37,7 +37,7 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
       en.moco = true;
       en.hielo = (i + v) % 2 > 0;
       const q = planear(m, b, {}, en, ERROR, visto);
-      const a = q.ang + normal() * ERROR.ang;
+      const a = q.angulo + normal() * ERROR.angulo;
       const r = simular(
         m,
         b,

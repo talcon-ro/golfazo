@@ -32,8 +32,8 @@ let entran = 0;
 for (const [c, C] of CANCHAS.entries()) {
   for (let h = 0; h < C.hoyos.length; h++) {
     const { p } = partidaNueva(1, { c, h });
-    const j = p.jug[0];
-    const m = p.m;
+    const j = p.jugadores[0];
+    const m = p.mundo;
     const H0 = m.hoyos[0];
     const q = `${C.id} ${h + 1}`;
     j.salio = true;
@@ -110,15 +110,15 @@ for (const [c, C] of CANCHAS.entries()) {
 
     // siete bumpers tirados a propósito contra el hoyo, donde se pueda: siempre queda una entrada, y una pelota tirada por ahí emboca (en una loma hay que apuntar un poquito al costado)
     for (const id of ['bumper', 'negro'] as IdPoder[]) {
-      p.en.puestos = [];
-      for (let k = 0; k < 160 && p.en.puestos.length < 7; k++) {
+      p.entorno.puestos = [];
+      for (let k = 0; k < 160 && p.entorno.puestos.length < 7; k++) {
         const a = Math.random() * 6.283;
         const d = R + Math.random() * 0.5;
         const x = H0.x + Math.cos(a) * d;
         const z = H0.z + Math.sin(a) * d;
         const l = apuntarLugar(p, j, id, { x, y: 0, z });
         if (!l.mal) {
-          p.en.puestos.push({ id: 50 + k, tipo: id as 'bumper', p: l.p, golpes: 0, de: 0 });
+          p.entorno.puestos.push({ id: 50 + k, tipo: id as 'bumper', p: l.p, golpes: 0, de: 0 });
           puestos++;
         }
       }
@@ -126,7 +126,7 @@ for (const [c, C] of CANCHAS.entries()) {
       const E0 = entradas(m, []);
       const E = entradas(
         m,
-        p.en.puestos.map(puesto => puesto.p)
+        p.entorno.puestos.map(puesto => puesto.p)
       );
       E.forEach((e, k) => {
         if (E0[k].l.length && !e.l.length) {
@@ -151,7 +151,7 @@ for (const [c, C] of CANCHAS.entries()) {
                   z: H0.z + z * 1.9
                 });
                 const e = nuevoEntorno(0);
-                e.puestos = p.en.puestos.map(puesto => ({ ...puesto }));
+                e.puestos = p.entorno.puestos.map(puesto => ({ ...puesto }));
                 return (
                   !Number.isNaN(b.p.y) &&
                   simular(
@@ -175,7 +175,7 @@ for (const [c, C] of CANCHAS.entries()) {
       }
     }
 
-    p.en.puestos = [];
+    p.entorno.puestos = [];
   }
 }
 

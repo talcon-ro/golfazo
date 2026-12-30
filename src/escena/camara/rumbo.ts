@@ -7,13 +7,13 @@ import type { Mundo } from '../../mundo/tipos';
 const ADELANTE = 7;
 
 /** Distancia al hoyo por el camino real, desde una celda del mapa de navegación */
-const alHoyo = ({ nx, nz, d }: Mundo['nav'], i: number, j: number) =>
+const alHoyo = ({ columnas: nx, filas: nz, distancias: d }: Mundo['nav'], i: number, j: number) =>
   i < 0 || j < 0 || i >= nx || j >= nz ? Infinity : d[j * nx + i];
 
 /** La celda de un punto. Si cae afuera del piso, una de al lado que tenga camino */
 function celdaDe(nav: Mundo['nav'], p: { x: number; z: number }): [number, number] {
-  let i = Math.round((p.x - nav.x0) / nav.paso);
-  let j = Math.round((p.z - nav.z0) / nav.paso);
+  let i = Math.round((p.x - nav.x0) / nav.lado);
+  let j = Math.round((p.z - nav.z0) / nav.lado);
   for (let r = 1; r < 5 && alHoyo(nav, i, j) === Infinity; r++) {
     for (let a = -r; a <= r; a++) {
       for (let b = -r; b <= r; b++) {
@@ -60,12 +60,12 @@ export function rumbo(mundo: Mundo, p: { x: number; z: number }): number {
       break;
     }
 
-    recorrido += Math.hypot(otra[0] - celda[0], otra[1] - celda[1]) * nav.paso;
+    recorrido += Math.hypot(otra[0] - celda[0], otra[1] - celda[1]) * nav.lado;
     celda = otra;
   }
 
   const [i, j] = [celda[0] - inicio[0], celda[1] - inicio[1]];
-  if (Math.hypot(i, j) * nav.paso >= 0.6) {
+  if (Math.hypot(i, j) * nav.lado >= 0.6) {
     return Math.atan2(-j, i);
   }
 

@@ -77,13 +77,13 @@ async function jugar(
       pasos++;
     }
 
-    for (const j of p.jug) {
+    for (const j of p.jugadores) {
       if (j.golpes > 400 || j.poderes.length > 3 || !Number.isFinite(j.bola.p.x + j.bola.p.y + j.bola.v.z)) {
         errores++;
       }
     }
 
-    if (turnos && p.jug.filter(j => j.fase === 'rueda' && !j.empujado).length > 1) {
+    if (turnos && p.jugadores.filter(j => j.fase === 'rueda' && !j.empujado).length > 1) {
       errores++;
     }
 
@@ -93,9 +93,9 @@ async function jugar(
   const pos = posicionesFinales(p);
   const par = p.pares.reduce((a, b) => a + b, 0);
   console.log(
-    `${fin && !errores ? '✓' : '✗'} ${nombre}: ${p.pares.length} hoyos, par ${par}, ${(pasos / 240 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.j.nombre} ${x.total}`).join(', ')}`
+    `${fin && !errores ? '✓' : '✗'} ${nombre}: ${p.pares.length} hoyos, par ${par}, ${(pasos / 240 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.jugador.nombre} ${x.total}`).join(', ')}`
   );
-  if (!fin || errores || p.pares.length !== total || p.jug.some(j => j.tarjeta.length !== total)) {
+  if (!fin || errores || p.pares.length !== total || p.jugadores.some(j => j.tarjeta.length !== total)) {
     console.log(`✗ ${nombre}: tenían que ser ${total} hoyos`);
     process.exitCode = 1;
   }

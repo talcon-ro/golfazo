@@ -8,7 +8,7 @@ import { fuerzaPara } from './fuerza';
 
 export interface Plan {
   /** en radianes, sobre el plano (x, -z) */
-  ang: number;
+  angulo: number;
   /** de 0 a 1 */
   fuerza: number;
 }
@@ -72,14 +72,14 @@ class Tiros {
   }
 
   sumar(ang: number, distancia: number, llegada: number) {
-    this.lista.push({ ang, fuerza: fuerzaPara(distancia, llegada, this.hielo) });
+    this.lista.push({ angulo: ang, fuerza: fuerzaPara(distancia, llegada, this.hielo) });
   }
 
   abanico() {
     const giro = Math.random() * 0.17;
     for (let i = 0; i < 30; i++) {
       for (const fuerza of [0.2, 0.4, 0.65, 0.97]) {
-        this.lista.push({ ang: giro + (i * Math.PI) / 15, fuerza });
+        this.lista.push({ angulo: giro + (i * Math.PI) / 15, fuerza });
       }
     }
   }
@@ -93,7 +93,7 @@ function porSaltadores(m: Mundo, tiros: Tiros) {
       continue;
     }
 
-    const { destino, vy } = t;
+    const { destino, impulso: vy } = t;
     const enElAire =
       vy / FISICA.GRAVEDAD +
       Math.sqrt(
@@ -116,7 +116,7 @@ function porSaltadores(m: Mundo, tiros: Tiros) {
 
 /** Al borde de frente, y al hoyo como se vería a través de uno o dos bordes seguidos */
 function porBordesPortal(m: Mundo, tiros: Tiros) {
-  const otroLado = (borde: Paso) => m.pasos[borde.par];
+  const otroLado = (borde: Paso) => m.pasos[borde.pareja];
   for (const borde of m.pasos) {
     if (tiros.distancia(borde) > 24 || estaDelLadoDeAfuera(borde, tiros)) {
       continue;

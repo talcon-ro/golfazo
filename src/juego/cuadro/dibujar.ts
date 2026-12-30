@@ -39,7 +39,7 @@ function dibujarCancha(dt: number) {
   }
 
   dibujarPelotas(cuadro);
-  escena.poderes.actualizar(partida.en, dt);
+  escena.poderes.actualizar(partida.entorno, dt);
   moverPrevia();
   dibujarMira(cuadro);
   const cerca = pelotasCercaDeCadaCopa();
@@ -48,7 +48,7 @@ function dibujarCancha(dt: number) {
   escena.dibujar(dt, {
     foco,
     rapida: Math.hypot(velocidad.x, velocidad.z) > 6,
-    tiempo: partida.en.t + (partida.estado === 'juego' ? hoyo.acumulado : 0),
+    tiempo: partida.entorno.t + (partida.estado === 'juego' ? hoyo.acumulado : 0),
     cajas: partida.bloques,
     cerca
   });
@@ -72,8 +72,8 @@ function mirarElJuego(dt: number): Cuadro {
 /** Metros desde cada copa hasta la pelota más cercana: la bandera se levanta */
 function pelotasCercaDeCadaCopa(): number[] {
   const { partida } = juego;
-  const pelotas = partida.jug.filter(j => (j.fase !== 'listo' && j.salio) || entraEnLaCopa(j));
-  return partida.m.hoyos.map(copa =>
+  const pelotas = partida.jugadores.filter(j => (j.fase !== 'listo' && j.salio) || entraEnLaCopa(j));
+  return partida.mundo.hoyos.map(copa =>
     Math.min(9, ...pelotas.map(({ bola: { p } }) => Math.hypot(copa.x - p.x, copa.z - p.z)))
   );
 }
@@ -84,7 +84,7 @@ function moverLosAlrededores(dt: number) {
 }
 function ponerElHud(cuadro: Cuadro) {
   const { hud, partida, escena, coloca } = juego;
-  const enUso = coloca && { jugador: coloca.j.i, id: coloca.id };
+  const enUso = coloca && { jugador: coloca.jugador.i, id: coloca.id };
   hud.actualizar(partida, cuadro.controlado, escena.cam.modo, enUso);
   coloca?.pintar?.();
   ponerPista(cuadro);

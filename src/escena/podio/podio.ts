@@ -45,7 +45,7 @@ export class Podio3D {
     const taller = nuevoTaller(tema, semilla);
     ponerPlataforma(raiz, taller);
     ponerArco(raiz, taller);
-    this.luces = new Luces(raiz, tema.mec);
+    this.luces = new Luces(raiz, tema.mecanismos);
     this.reflectores = new Reflectores(raiz, taller);
     this.canones = new Canones(raiz, taller);
 

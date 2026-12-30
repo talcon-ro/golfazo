@@ -26,7 +26,7 @@ export const golpesEn = (j: Jugador, hoyo: number, actual: number) =>
 /** La tarjeta completa, para mirarla durante la partida o entre hoyo y hoyo */
 export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
   const { hoyos } = p;
-  const actual = enCurso ? p.iT : -1;
+  const actual = enCurso ? p.iTarjeta : -1;
   const marcaDe = (hoyo: number) => (hoyo === actual ? 'act' : '');
   const casillero = (j: Jugador, hoyo: number) => {
     const golpes = golpesEn(j, hoyo, actual);
@@ -35,15 +35,15 @@ export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
   };
 
   const renglones = posicionesFinales(p).map(
-    ({ j, total }) => `<tr>
-      <td><span class="n">${caraDe(j)}${txt(j.nombre)}</span></td>
-      ${hoyos.map((_, k) => casillero(j, k)).join('')}
+    ({ jugador, total }) => `<tr>
+      <td><span class="n">${caraDe(jugador)}${txt(jugador.nombre)}</span></td>
+      ${hoyos.map((_, k) => casillero(jugador, k)).join('')}
       <td>${total}</td>
     </tr>`
   );
   return el(`<div class="tabla-c"><table class="tabla">
     <thead><tr>
-      <th>${p.cfg.modo === 'torneo' ? 'Torneo' : txt(p.cancha.nombre)}</th>
+      <th>${p.config.modo === 'torneo' ? 'Torneo' : txt(p.cancha.nombre)}</th>
       ${hoyos.map((_, k) => `<th class="${marcaDe(k)}">${k + 1}</th>`).join('')}
       <th>Total</th>
     </tr></thead>
@@ -77,15 +77,15 @@ export function tablaFinal(p: Partida): HTMLElement {
   const { pares } = p;
   const par = sumar(pares);
   const renglones = posicionesFinales(p).map(
-    ({ j, total, puesto }) => `<tr class="q${puesto}">
+    ({ jugador, total, puesto }) => `<tr class="q${puesto}">
       <td><b class="pz p${Math.min(4, puesto)}">${puesto}</b></td>
-      <td><span class="n">${caraDe(j)}<span>${txt(j.nombre)}</span></span></td>
-      ${j.tarjeta.map((g, k) => `<td><i class="gp ${marcaDeGolf(g, pares[k])}">${g}</i></td>`).join('')}
+      <td><span class="n">${caraDe(jugador)}<span>${txt(jugador.nombre)}</span></span></td>
+      ${jugador.tarjeta.map((golpes, k) => `<td><i class="gp ${marcaDeGolf(golpes, pares[k])}">${golpes}</i></td>`).join('')}
       <td class="tot">${total}</td>
       <td><span class="dif ${claseSegunPar(total, par)}">${respectoDelPar(total - par)}</span></td>
     </tr>`
   );
-  const apretada = (p.jug.length > 6 ? ' muchos' : '') + (pares.length > 6 ? ' largos' : '');
+  const apretada = (p.jugadores.length > 6 ? ' muchos' : '') + (pares.length > 6 ? ' largos' : '');
   return el(`<div class="tabla-c"><table class="tabla fin${apretada}">
     <thead><tr>
       <th></th><th>Hoyo</th>${pares.map((_, k) => `<th>${k + 1}</th>`).join('')}<th>Total</th><th>Par</th>
@@ -103,12 +103,12 @@ const PREMIOS = {
 };
 /** Los premios de la partida, uno por renglón. Jugando solo no hay */
 export function tiraPremios(p: Partida): HTMLElement | null {
-  const premios = p.jug.length > 1 ? premiosDeLaPartida(p) : [];
-  const renglones = premios.map(({ id, j, nombre, dato }) => {
+  const premios = p.jugadores.length > 1 ? premiosDeLaPartida(p) : [];
+  const renglones = premios.map(({ id, jugador, nombre, dato }) => {
     const { icono, color } = PREMIOS[id];
     return `<li style="--c:${color}">
       <span class="ch">${icono}</span>
-      <span class="quien">${caraDe(j)}<span>${txt(j.nombre)}</span></span>
+      <span class="quien">${caraDe(jugador)}<span>${txt(jugador.nombre)}</span></span>
       <b>${nombre}</b>
       <small>${dato}</small>
     </li>`;

@@ -26,9 +26,9 @@ export function atenderSala(sala: Sala) {
 
   sala.alSalir = quien => {
     const { partida, hud } = juego;
-    const j = partida.jug.find(q => q.red === quien);
+    const j = partida.jugadores.find(q => q.red === quien);
     if (j && juego.jugandoEnSala) {
-      hud.anotar({ hoyo: partida.iT + 1, texto: '{a} se desconectó', a: j });
+      hud.anotar({ hoyo: partida.iTarjeta + 1, texto: '{a} se desconectó', a: j });
       retirarJugador(partida, j);
     }
   };
@@ -51,7 +51,7 @@ export function atenderSala(sala: Sala) {
 function recibirALosQueLlegan(sala: Sala) {
   const { partida } = juego;
   for (const { id, nombre } of sala.gente) {
-    const juega = id === sala.yo || partida.jug.some(j => j.red === id);
+    const juega = id === sala.yo || partida.jugadores.some(j => j.red === id);
     if (!juega && !avisados.has(id)) {
       avisados.add(id);
       sala.enviarA(id, { ...datosDeLaPartida(), f: fotoDeLaPartida(partida) });

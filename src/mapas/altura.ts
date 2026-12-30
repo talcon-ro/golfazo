@@ -9,27 +9,27 @@ import type { Pieza } from './tipos';
 
 export const enCara = (c: Cara, x: number, v: number) =>
   adentro(
-    c.p.map(q => ({ x: q[0], z: q[1] })),
+    c.puntos.map(q => ({ x: q[0], z: q[1] })),
     x,
     v
   );
 /** Altura de un polígono en un punto; afuera, la de la prolongación del borde más cercano */
 export const alturaCara = (c: Cara, x: number, v: number) => {
-  if (new Set(c.h).size === 1) {
-    return c.h[0];
+  if (new Set(c.alturas).size === 1) {
+    return c.alturas[0];
   }
 
-  const y = alturaDe([{ p: c.p.flat(), h: c.h }], x, v);
+  const y = alturaDe([{ p: c.puntos.flat(), h: c.alturas }], x, v);
   if (!Number.isNaN(y)) {
     return y;
   }
 
   let a = 0;
   let b = 0;
-  c.p.forEach((q, i) => {
+  c.puntos.forEach((q, i) => {
     const w = 1 / (0.001 + (q[0] - x) ** 2 + (q[1] - v) ** 2);
     a += w;
-    b += w * c.h[i];
+    b += w * c.alturas[i];
   });
   return b / a;
 };
@@ -67,7 +67,7 @@ export function alturaDe(P: Piso[], x: number, v: number): number {
 /** Altura del camino de una lista de piezas en un punto */
 export const pisoEn = (l: Pieza[], x: number, v: number) =>
   alturaDe(
-    l.filter(esCamino).flatMap(p => caras(p).map(c => ({ p: c.p.flat(), h: c.h }))),
+    l.filter(esCamino).flatMap(p => caras(p).map(c => ({ p: c.puntos.flat(), h: c.alturas }))),
     x,
     v
   );

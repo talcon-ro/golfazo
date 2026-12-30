@@ -26,7 +26,7 @@ import type { Copa, Mundo, Nav } from './tipos';
 
 /** Pone puntos del plano a la altura del piso */
 export type EnPiso = (x: number, v: number) => V3;
-function buscadorDePiso(d: DatosHoyo, { tri, polis }: Pisos, blando: boolean): EnPiso {
+function buscadorDePiso(d: DatosHoyo, { triangulos: tri, polis }: Pisos, blando: boolean): EnPiso {
   return (x, v) => {
     let y = alturaLista(tri, x, -v);
     if (Number.isNaN(y) && blando) {
@@ -82,12 +82,16 @@ function limitesDe(piso: number[]): Mundo['caja'] {
 export function compilar(d: DatosHoyo, blando = false): Mundo {
   const malla = new Malla();
   const pisos = armarPisos(d);
-  const punta = (i: number): V3 => ({ x: pisos.tri[i], y: pisos.tri[i + 1], z: pisos.tri[i + 2] });
-  for (let i = 0; i < pisos.tri.length; i += 9) {
+  const punta = (i: number): V3 => ({
+    x: pisos.triangulos[i],
+    y: pisos.triangulos[i + 1],
+    z: pisos.triangulos[i + 2]
+  });
+  for (let i = 0; i < pisos.triangulos.length; i += 9) {
     malla.triangulo(Mat.PISO, punta(i), punta(i + 3), punta(i + 6));
   }
 
-  const pasos = armarPasos(d, pisos.tri, blando);
+  const pasos = armarPasos(d, pisos.triangulos, blando);
   const { costados, conPared } = armarBordes(d, pisos, pasos, malla);
   const paredes = armarParedes(conPared);
   paredes.forEach(w => levantarPared(malla, w));
@@ -95,7 +99,7 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
   const cajas = armarCajas(d, en, malla);
 
   // celdas de búsqueda: de 1 × 1, con un poco de aire alrededor
-  const caja = limitesDe(pisos.tri);
+  const caja = limitesDe(pisos.triangulos);
   const cx = Math.floor(caja.x0 - 2);
   const cz = Math.floor(caja.z0 - 2);
   const nx = Math.ceil(caja.x1 + 2) - cx;
@@ -108,19 +112,19 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
     hoyos: d.hoyos
       .map((h, i): Copa => ({ ...en(...h), suma: d.suma?.[i] ?? 0 }))
       .sort((a, b) => a.suma - b.suma),
-    tri: Float64Array.from(malla.tri),
-    mat: Uint8Array.from(malla.mat),
-    nTri: malla.mat.length,
-    piso: pisos.tri,
-    pisoDe: pisos.de,
+    triangulos: Float64Array.from(malla.triangulos),
+    materiales: Uint8Array.from(malla.materiales),
+    cuantosTriangulos: malla.materiales.length,
+    piso: pisos.triangulos,
+    pisoDeCadaUno: pisos.de,
     helados: pisos.polis.filter((_, i) => d.pisos[i].f),
-    polis: pisos.polis,
+    contornos: pisos.polis,
     costados,
     paredes,
     cajas,
     bumpers: (d.bumpers || []).map(b => en(...b)),
     trampolines: armarTrampolines(d, en),
-    ventiladores: armarVentiladores(d, pisos.tri),
+    ventiladores: armarVentiladores(d, pisos.triangulos),
     aspas: armarAspas(d, en),
     portales: armarPortales(d, en),
     pasos,
@@ -129,18 +133,18 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
       ...rumbo(p[2]),
       largo: p[3],
       ancho: p[4],
-      ys: []
+      alturas: []
     })),
     moviles: armarMoviles(d, en),
     bloques: (d.bloques || []).map(b => en(...b)),
     enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]),
     ciclo: cicloDe(d),
     caja,
-    celdas: repartir(malla.tri, malla.mat.length, cx, cz, nx, nz, MEDIDAS.RADIO_PELOTA + 0.06),
-    cx,
-    cz,
-    nx,
-    nz,
+    celdas: repartir(malla.triangulos, malla.materiales.length, cx, cz, nx, nz, MEDIDAS.RADIO_PELOTA + 0.06),
+    celdasX: cx,
+    celdasZ: cz,
+    columnas: nx,
+    filas: nz,
     // recién se calcula cuando hace falta
     get nav() {
       return (nav ??= navegar(m, []));

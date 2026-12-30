@@ -8,9 +8,10 @@ import { pelotaDeporteDe } from '../sorteos';
 import type { Cuadro } from './tipos';
 
 /** Embocó recién y todavía se la ve caer hasta el fondo */
-export const entraEnLaCopa = (j: Jugador) => j.embocada && j.tCopa < SEGUNDOS_EN_LA_COPA;
+export const entraEnLaCopa = (j: Jugador) => j.embocada && j.desdeQueEmboco < SEGUNDOS_EN_LA_COPA;
 /** Los efectos a la vista: los del tiro mientras rueda, y si no, los del próximo */
-export const efectosALaVista = (j: Jugador): Efectos => (j.fase === 'rueda' && !j.empujado ? j.tiro : j.prox);
+export const efectosALaVista = (j: Jugador): Efectos =>
+  j.fase === 'rueda' && !j.empujado ? j.esteTiro : j.proximoTiro;
 
 /** Las que todavía no salieron no se ven, y las de los rivales se pueden esconder */
 export function seVe(j: Jugador, { actual, seguido }: Cuadro): boolean {
@@ -22,7 +23,7 @@ export function seVe(j: Jugador, { actual, seguido }: Cuadro): boolean {
 
 export function dibujarPelotas(cuadro: Cuadro) {
   const { escena, partida } = juego;
-  const vistas = partida.jug.map((j): VistaBola => {
+  const vistas = partida.jugadores.map((j): VistaBola => {
     const seHunde = entraEnLaCopa(j);
     return {
       jugador: j.i,
@@ -31,16 +32,18 @@ export function dibujarPelotas(cuadro: Cuadro) {
       v: j.bola.v,
       w: j.bola.w,
       // en la copa se achica hasta desaparecer
-      radio: j.bola.r * (j.embocada ? Math.max(0.01, Math.min(1, (SEGUNDOS_EN_LA_COPA - j.tCopa) * 3)) : 1),
+      radio:
+        j.bola.r *
+        (j.embocada ? Math.max(0.01, Math.min(1, (SEGUNDOS_EN_LA_COPA - j.desdeQueEmboco) * 3)) : 1),
       propia: partida.propio(j),
       visible: seVe(j, cuadro),
       rueda: j.fase === 'rueda' || j.fase === 'cae' || seHunde,
       cae: j.fase === 'cae',
       efectos: efectosALaVista(j),
       piel: pelotaDeporteDe(j.i),
-      repele: j.repele > 0 && j.fase !== 'listo',
-      gas: j.gas > 0,
-      traba: j.fase === 'rueda' ? j.traba / SEGUNDOS_TRABADA : 0
+      repele: j.quedaUnlovaball > 0 && j.fase !== 'listo',
+      gas: j.quedaGas > 0,
+      traba: j.fase === 'rueda' ? j.quedaTrabada / SEGUNDOS_TRABADA : 0
     };
   });
   escena.bolas.poner(vistas, cuadro.dt);

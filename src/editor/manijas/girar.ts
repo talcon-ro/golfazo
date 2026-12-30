@@ -27,7 +27,7 @@ export function girarSobreElPiso(ed: Editor, p: Pieza, P: Pieza[], d: number) {
 
   const dos = puntas(p).length === 2;
   const u = dos ? puntaDe(p, 0)! : null;
-  const suelta = !u || puntasLibres(p, P).includes(0) || !(ed.sigue || ed.facil);
+  const suelta = !u || puntasLibres(p, P).includes(0) || !(ed.arrastraLoQueSigue || ed.facil);
   const c = suelta ? [] : cola(p, 1, P);
   const T = [p, ...c];
   mover([...T, ...encima(T, P)], suelta ? p.x : u!.x, suelta ? p.v : u!.v, d, 0, 0);

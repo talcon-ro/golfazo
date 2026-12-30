@@ -18,7 +18,7 @@ export function girarElegidas(ed: Editor, d: number) {
     } else if (l.length) {
       const x = l.reduce((s, p) => s + p.x, 0) / l.length;
       const v = l.reduce((s, p) => s + p.v, 0) / l.length;
-      const T = [...l, ...encima(l.filter(esCamino), ed.hoyo.piezas).filter(p => !ed.sel.has(p.i))];
+      const T = [...l, ...encima(l.filter(esCamino), ed.hoyo.piezas).filter(p => !ed.seleccion.has(p.i))];
       mover(T, x, v, d, 0, 0);
     }
   });
@@ -100,6 +100,6 @@ export function subirElegidas(ed: Editor, d: number) {
         p.al = Math.max(0.6, r2(con(p).al + d * 0.6));
       }
     },
-    'subir' + d + [...ed.sel].join()
+    'subir' + d + [...ed.seleccion].join()
   );
 }

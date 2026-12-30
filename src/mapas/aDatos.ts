@@ -96,7 +96,7 @@ function agregarCamino(d: EnArmado, p: PiezaCompleta) {
       continue;
     }
 
-    const piso: Piso = { p: cara.p.flat(), h: cara.h };
+    const piso: Piso = { p: cara.puntos.flat(), h: cara.alturas };
     if (p.col) {
       piso.c = p.col;
     }
@@ -110,14 +110,14 @@ function agregarCamino(d: EnArmado, p: PiezaCompleta) {
     }
 
     d.pisos.push(piso);
-    cara.k.forEach((borde, i) => {
+    cara.bordes.forEach((borde, i) => {
       if (borde && sinPared.has(borde)) {
-        d.abiertos.push([...cara.p[i], ...cara.p[(i + 1) % cara.p.length]]);
+        d.abiertos.push([...cara.puntos[i], ...cara.puntos[(i + 1) % cara.puntos.length]]);
       }
     });
   }
 }
-function sinSuperficie({ p }: Cara): boolean {
+function sinSuperficie({ puntos: p }: Cara): boolean {
   let area = 0;
   p.forEach((a, i) => {
     const b = p[(i + 1) % p.length];

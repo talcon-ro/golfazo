@@ -23,7 +23,7 @@ export function moverPinza(ed: Editor) {
     girarVista(ed, (ahora.x - antes.x) * 0.8, (ahora.y - antes.y) * 0.8);
   }
 
-  ed.meta.yaw += porElLadoCorto(ahora.a - antes.a);
+  ed.camaraDeseada.yaw += porElLadoCorto(ahora.a - antes.a);
   ed.pinza = ahora;
 }
 function porElLadoCorto(giro: number): number {

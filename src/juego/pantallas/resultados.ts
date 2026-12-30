@@ -15,7 +15,7 @@ const ESPERA_EN_LINEA = 12;
 /** La tabla al terminar cada hoyo */
 export function resultados() {
   const { partida, sala } = juego;
-  const { datos, iT, hoyos } = partida;
+  const { datos, iTarjeta: iT, hoyos } = partida;
   const { n, cuerpo } = ventana('', 820);
   n.querySelector('h2')!.textContent = comoFue() || 'Puntajes';
   cuerpo.append(
@@ -40,7 +40,7 @@ export function resultados() {
 
 /** El título. Con una persona, cómo le fue; con varias, quién ganó */
 function comoFue(): string {
-  const { jug: jugadores, m: mundo } = juego.partida;
+  const { jugadores, mundo } = juego.partida;
   const personas = jugadores.filter(esDeAca);
   if (personas.length === 1) {
     const [{ embocada, golpes }] = personas;
@@ -63,7 +63,7 @@ function loQueSigue(): string {
       : 'El anfitrión pasa al siguiente hoyo.';
   }
 
-  const otra = partida.cfg.canchas[partida.iC + 1];
+  const otra = partida.config.canchas[partida.iCancha + 1];
   return otra ? `Sigue ${canchaDe(otra).nombre}. Conservás tus poderes.` : '';
 }
 

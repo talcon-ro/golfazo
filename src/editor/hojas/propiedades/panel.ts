@@ -63,7 +63,7 @@ function firmaDe(ed: Editor): string {
         una.po?.length ?? 0
       ].join()
     : elegidas.some(p => p.fija);
-  return [cuales, ed.vert, una?.pts?.length ?? 0, ed.k + String(como)].join('|');
+  return [cuales, ed.puntoElegido, una?.pts?.length ?? 0, ed.iHoyo + String(como)].join('|');
 }
 
 function partesDelPanel(ed: Editor, elegidas: Pieza[]): (HTMLElement | null)[] {

@@ -15,23 +15,23 @@ import type { Alrededor } from './alrededor';
 /** Un tiro que se está armando con el teclado */
 export interface MiraDeTeclado {
   /** hacia dónde, en radianes, y con cuánta fuerza, de 0 a 1 */
-  ang: number;
-  f: number;
+  angulo: number;
+  fuerza: number;
   /** con la barra apretada la fuerza sube y baja sola. sube: 1 o -1 */
   carga: boolean;
   sube: number;
 }
 /** Un tiro que se está armando arrastrando con el dedo o el mouse */
 export interface MiraDeArrastre {
-  ang: number;
-  f: number;
+  angulo: number;
+  fuerza: number;
   /** el dedo o el mouse que arrastra, y dónde empezó */
   id: number;
   x0: number;
   y0: number;
   /** cómo estaba la cámara al empezar: hacia dónde miraba y cuánto se ve inclinado el piso */
   yaw: number;
-  sen: number;
+  inclinacion: number;
   /** cuánto giró la mira desde que empezó */
   giro: number;
   /** píxeles de arrastre para la fuerza máxima */
@@ -40,13 +40,13 @@ export interface MiraDeArrastre {
 /** Un poder que se está ubicando en la cancha o apuntando a un rival. No se gasta hasta confirmar */
 export interface Colocando {
   id: IdPoder;
-  j: Jugador;
+  jugador: Jugador;
   /** dónde quedaría */
-  p: V3 | null;
+  lugar: V3 | null;
   /** por qué no puede ir ahí. Vacío: puede */
-  mal: string;
+  motivo: string;
   /** hacia dónde sopla Wind */
-  dir: number;
+  direccion: number;
   /** último lugar del cursor. Se mira una vez por cuadro y se borra */
   cursor: [number, number] | null;
   /** Wind se pone en dos pasos: ya se eligió de dónde sale, y ya se arrastró lo suficiente para saber a dónde va */
@@ -128,16 +128,16 @@ export function yo(): Jugador | null {
     return null;
   }
 
-  if (partida.cfg.turnos) {
+  if (partida.config.turnos) {
     return partida.turno?.tipo === 'humano' ? partida.turno : null;
   }
 
-  return partida.jug.find(esDeAca) ?? null;
+  return partida.jugadores.find(esDeAca) ?? null;
 }
 /** La maneja una persona de este equipo: ni un bot ni alguien en línea */
 export const esDeAca = (j: Jugador) => j.tipo === 'humano';
 /** En este equipo no juega nadie: se está mirando una partida en línea */
-export const soloMira = () => !juego.demo && !juego.partida.jug.some(esDeAca);
+export const soloMira = () => !juego.demo && !juego.partida.jugadores.some(esDeAca);
 
 /** El color de un jugador en los carteles */
 export const colorEnCarteles = (j: Jugador) => COLORES[j.color][1];

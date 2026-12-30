@@ -65,14 +65,14 @@ export function panelHoyos(ed: Editor) {
       colorDelHoyo(ed, 'pared', 'Paredes'),
       colorDelHoyo(ed, 'obst', 'Obstáculos')
     ),
-    titulo(`Hoyo ${ed.k + 1} de ${ed.mapa.hoyos.length}`),
+    titulo(`Hoyo ${ed.iHoyo + 1} de ${ed.mapa.hoyos.length}`),
     enElMapa(ed)
   );
-  abrirHoja(ed, 'hoyos', `Hoyo ${ed.k + 1}`, panel);
+  abrirHoja(ed, 'hoyos', `Hoyo ${ed.iHoyo + 1}`, panel);
 }
 /** Los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
 const cambiar = (ed: Editor, que: string, cambio: (h: HoyoMapa) => void) =>
-  ed.hacer(() => cambio(ed.hoyo), 'h' + que + ed.k);
+  ed.hacer(() => cambio(ed.hoyo), 'h' + que + ed.iHoyo);
 
 /* ---------- las partes del panel ---------- */
 function par(ed: Editor): HTMLElement {
@@ -138,13 +138,13 @@ const colorDelHoyo = (ed: Editor, clave: 'piso' | 'pared' | 'obst', nombre: stri
 
 /* ---------- mover, duplicar y borrar ---------- */
 function enElMapa(ed: Editor): HTMLElement {
-  const { k: numeroDeHoyo, hoyo } = ed;
+  const { iHoyo: numeroDeHoyo, hoyo } = ed;
   const { hoyos } = ed.mapa;
   const mover = (lugares: number) => {
     ed.hacer(() => {
       const [este] = hoyos.splice(numeroDeHoyo, 1);
       hoyos.splice(numeroDeHoyo + lugares, 0, este);
-      ed.k = numeroDeHoyo + lugares;
+      ed.iHoyo = numeroDeHoyo + lugares;
     });
     panelHoyos(ed);
   };
@@ -175,9 +175,9 @@ function botonBorrar(ed: Editor): HTMLElement {
     }
 
     ed.hacer(() => {
-      hoyos.splice(ed.k, 1);
-      ed.k = Math.min(ed.k, hoyos.length - 1);
-      ed.sel.clear();
+      hoyos.splice(ed.iHoyo, 1);
+      ed.iHoyo = Math.min(ed.iHoyo, hoyos.length - 1);
+      ed.seleccion.clear();
     });
     encuadrar(ed);
     panelHoyos(ed);

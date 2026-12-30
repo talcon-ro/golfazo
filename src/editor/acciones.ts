@@ -59,7 +59,7 @@ const ACCIONES: Partial<Record<string, (ed: Editor) => void>> = {
   /* los paneles */
   datos: panelPropiedades,
   ambiente: panelAmbiente,
-  avisos: ed => panelLista(ed, ed.avs),
+  avisos: ed => panelLista(ed, ed.avisos),
   atajos: panelAtajos,
   pintar: panelColores,
   poderes: ed => ventanaCajas(cajasDelHoyo(ed)),
@@ -93,7 +93,7 @@ const ACCIONES: Partial<Record<string, (ed: Editor) => void>> = {
 
 /** Varios toques seguidos del mismo botón sobre las mismas piezas cuentan como un solo cambio para deshacer */
 function cambiarElegidas(ed: Editor, accion: string, cambiar: (p: Pieza) => void) {
-  ed.hacer(() => ed.elegidas.forEach(cambiar), accion + [...ed.sel].join());
+  ed.hacer(() => ed.elegidas.forEach(cambiar), accion + [...ed.seleccion].join());
 }
 /** El que sigue: otro dibujo para los obstáculos, otro color para el decorado, otra cantidad de aspas, o para el otro lado */
 function otroAspecto(p: Pieza) {
@@ -124,7 +124,7 @@ function cambiarDeModo(ed: Editor) {
   ed.pref();
   if (ed.facil) {
     cerrarHoja(ed);
-    if (ed.herr === 'marco') {
+    if (ed.herramienta === 'marco') {
       elegirHerramienta(ed, 'mano');
     }
   }

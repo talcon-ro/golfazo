@@ -49,7 +49,7 @@ export function avanzar(dt: number) {
 /** Salvo que alguna persona que ya terminó todavía tenga poderes para tirarles a los demás */
 function velocidad(): number {
   const { partida, demo, sala, hoyo, coloca } = juego;
-  const personas = partida.jug.filter(j => j.tipo !== 'bot');
+  const personas = partida.jugadores.filter(j => j.tipo !== 'bot');
   const terminaron = personas.length > 0 && personas.every(j => j.fase === 'listo');
   const seApura = !demo && !sala && terminaron && !hoyo.fijo && !coloca;
   return seApura && (hoyo.apurar || !conPoderesParaUsar().length) ? APURO : 1;
@@ -57,14 +57,14 @@ function velocidad(): number {
 /** Las personas de este equipo que ya embocaron y todavía pueden usar algún poder */
 export function conPoderesParaUsar(): Jugador[] {
   const { partida } = juego;
-  return partida.jug.filter(
+  return partida.jugadores.filter(
     j => esDeAca(j) && partida.esperando(j) && j.poderes.some(id => !motivoNoUsar(partida, j, id))
   );
 }
 
 function moverMira(j: Jugador | null, dt: number) {
   const { partida, hoyo, tecla } = juego;
-  if (j?.prox.twisted && partida.puede(j)) {
+  if (j?.proximoTiro.twisted && partida.puede(j)) {
     hoyo.vueltas += dt * VUELTAS_TWISTED;
   } else {
     hoyo.vueltas = 0;
@@ -114,7 +114,7 @@ function sePuedeSeguirColocando(controlado: Jugador | null): boolean {
     return true;
   }
 
-  const { j, id } = coloca;
+  const { jugador: j, id } = coloca;
   const espera = partida.esperando(j);
   const leToca = j === controlado && partida.puede(j);
   return (leToca || espera) && j.poderes.includes(id);

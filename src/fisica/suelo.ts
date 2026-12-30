@@ -33,8 +33,8 @@ export function frenarConElPiso(m: Mundo, b: Bola, en: Entorno) {
   }
 
   // en una rampa el roce frena, pero nunca sostiene: siempre termina cayendo hacia abajo
-  if (b.inc > FISICA.PENDIENTE_MINIMA) {
-    mu = Math.min(mu, 0.3 * FISICA.GRAVEDAD * b.inc);
+  if (b.pendiente > FISICA.PENDIENTE_MINIMA) {
+    mu = Math.min(mu, 0.3 * FISICA.GRAVEDAD * b.pendiente);
   }
 
   const h = Math.hypot(v.x, v.z);
@@ -66,12 +66,12 @@ export function acelerar(m: Mundo, b: Bola, aviso: Aviso) {
       rodar(b);
     }
 
-    if (b.pad !== i) {
+    if (b.acelerador !== i) {
       aviso({ tipo: 'impulso', p: { x: c.x, y: c.y, z: c.z }, i });
     }
   }
 
-  b.pad = i;
+  b.acelerador = i;
 }
 /** Un punto visto desde un acelerador: cuánto a lo largo y cuánto al costado */
 const enEjes = (c: Impulso, p: V3): [number, number] => {

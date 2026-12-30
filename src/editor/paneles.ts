@@ -21,7 +21,7 @@ export function abrirHoja(
   cuerpo: HTMLElement,
   alCerrar?: () => void
 ) {
-  const h = ed.n.querySelector<HTMLElement>('.ed-hoja')!;
+  const h = ed.raiz.querySelector<HTMLElement>('.ed-hoja')!;
   if (ed.hojaAbierta && ed.hojaAbierta !== id) {
     cerrarHoja(ed);
   }
@@ -39,7 +39,7 @@ export function abrirHoja(
   h.replaceChildren(H, c);
   h.hidden = false;
   c.scrollTop = y;
-  ed.n.classList.add('conhoja');
+  ed.raiz.classList.add('conhoja');
   marcarSeccion(ed);
   ponerAlDia(ed, false);
 }
@@ -47,17 +47,17 @@ export function cerrarHoja(ed: Editor) {
   const f = ed.alCerrar;
   ed.alCerrar = null;
   ed.hojaAbierta = null;
-  const h = ed.n.querySelector<HTMLElement>('.ed-hoja')!;
+  const h = ed.raiz.querySelector<HTMLElement>('.ed-hoja')!;
   h.hidden = true;
   h.replaceChildren();
-  ed.n.classList.remove('conhoja');
+  ed.raiz.classList.remove('conhoja');
   marcarSeccion(ed);
   f?.();
 }
 /** La sección marcada: Ambiente mientras su panel está abierto, y si no la última elegida */
 export function marcarSeccion(ed: Editor) {
   const amb = ed.hojaAbierta === 'ambiente';
-  ed.n
+  ed.raiz
     .querySelectorAll<HTMLElement>('.ed-cajones button')
     .forEach(b =>
       b.setAttribute('aria-selected', String(amb ? b.dataset.a === 'ambiente' : b.dataset.c === ed.cajon))
@@ -65,13 +65,13 @@ export function marcarSeccion(ed: Editor) {
 }
 /** Avisa si quedan piezas escondidas a los costados. No hay barra de desplazamiento: aparecía en unas secciones y en otras no, y cambiaba el alto de todo */
 export function marcarOrillas(ed: Editor) {
-  const t = ed.n.querySelector<HTMLElement>('.ed-tira')!;
+  const t = ed.raiz.querySelector<HTMLElement>('.ed-tira')!;
   const e = t.parentElement!;
   e.classList.toggle('antes', t.scrollLeft > 3);
   e.classList.toggle('mas', t.scrollLeft + t.clientWidth < t.scrollWidth - 3);
 }
 export function decirCajas(ed: Editor) {
-  const b = ed.n.querySelector('[data-cajas] span');
+  const b = ed.raiz.querySelector('[data-cajas] span');
   if (b) {
     b.textContent = `Qué dan las cajas: ${resumen(ed.hoyo.poderes)}`;
   }
@@ -80,11 +80,11 @@ export function elegirCajon(ed: Editor, id: string) {
   ed.cajon = id;
   marcarSeccion(ed);
   const c = CAJONES.find(q => q.id === id)!;
-  const t = ed.n.querySelector<HTMLElement>('.ed-tira')!;
+  const t = ed.raiz.querySelector<HTMLElement>('.ed-tira')!;
   t.innerHTML = c.l
     .map(
       f =>
-        `<button data-f="${f.id}" aria-label="${txt(f.n)}"><i style="${dibujo(f.id)}"></i><span>${txt(f.n)}</span></button>`
+        `<button data-f="${f.id}" aria-label="${txt(f.nombre)}"><i style="${dibujo(f.id)}"></i><span>${txt(f.nombre)}</span></button>`
     )
     .join('');
   t.scrollLeft = 0;
@@ -127,7 +127,7 @@ export function elegirCajon(ed: Editor, id: string) {
     );
     const b = el(`<button class="ed-op" data-cajas>${E.lista}<span></span></button>`);
     b.onclick = () => {
-      ed.sel.clear();
+      ed.seleccion.clear();
       ponerAlDia(ed);
       ventanaCajas(cajasDelHoyo(ed));
     };
@@ -141,20 +141,20 @@ export function elegirCajon(ed: Editor, id: string) {
 }
 /** Pone al día botones, pestañas y barra de lo elegido */
 export function ponerAlDia(ed: Editor, conHoja = true) {
-  const q = (s: string) => ed.n.querySelector<HTMLElement>(s)!;
+  const q = (s: string) => ed.raiz.querySelector<HTMLElement>(s)!;
   const S = ed.elegidas;
   const u = ed.una;
   const on = (s: string, v: boolean) => q(s).setAttribute('aria-pressed', String(v));
-  ed.n.classList.toggle('experto', !ed.facil);
+  ed.raiz.classList.toggle('experto', !ed.facil);
   q('.ed-nombre').textContent = ed.mapa.nombre;
   (q('[data-a=deshacer]') as HTMLButtonElement).disabled = !ed.pasado.length;
   (q('[data-a=rehacer]') as HTMLButtonElement).disabled = !ed.futuro.length;
-  ed.n
+  ed.raiz
     .querySelectorAll<HTMLElement>('[data-h]')
-    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === ed.herr)));
+    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === ed.herramienta)));
   q('[data-a=vista]').innerHTML = `<b>${ed.arriba ? '2D' : '3D'}</b>`;
   on('[data-a=modo]', !ed.facil);
-  ed.n
+  ed.raiz
     .querySelectorAll<HTMLElement>('[data-m]')
     .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === '1') === ed.facil)));
   on('[data-a=grilla]', ed.grilla);
@@ -165,16 +165,16 @@ export function ponerAlDia(ed: Editor, conHoja = true) {
     ed.mapa.hoyos
       .map(
         (h, i) =>
-          `<button role="tab" data-k="${i}" aria-selected="${i === ed.k}" aria-label="Hoyo ${i + 1}: ${txt(h.nombre)}">${i + 1}</button>`
+          `<button role="tab" data-k="${i}" aria-selected="${i === ed.iHoyo}" aria-label="Hoyo ${i + 1}: ${txt(h.nombre)}">${i + 1}</button>`
       )
       .join('') + `<button data-a="mas-hoyo" class="mas" aria-label="Agregar un hoyo">${ICONO.mas}</button>`;
   H.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (S.length) {
-    ed.ultSel = S[0].i;
+    ed.ultimaElegida = S[0].i;
   }
 
   const B = q('.ed-sel');
-  B.hidden = !S.length || ed.herr !== 'mano';
+  B.hidden = !S.length || ed.herramienta !== 'mano';
   if (!B.hidden) {
     const cam = S.some(esCamino);
     const tam = S.some(
@@ -244,7 +244,7 @@ function gestoPara(ed: Editor, debajo: HTMLElement): GestoDeLaMano {
     return 'lista';
   }
 
-  const seAgarra = debajo === ed.lz && ed.herr === 'mano' && ed.lz.classList.contains('sobre');
+  const seAgarra = debajo === ed.lienzo && ed.herramienta === 'mano' && ed.lienzo.classList.contains('sobre');
   return seAgarra ? 'punta' : 'abre';
 }
 export function yaVioLaMano(ed: Editor) {

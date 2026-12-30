@@ -32,7 +32,7 @@ export function dibujarLinea(
     return;
   }
 
-  const c = ed.cx;
+  const c = ed.pincel;
   const trazar = (tono: string, grosor: number, cortes: number[]) => {
     recorrer(c, puntos, cierra);
     c.setLineDash(cortes);
@@ -56,7 +56,7 @@ export function recorrer(c: CanvasRenderingContext2D, puntos: { x: number; y: nu
   }
 }
 /** Las dos puntas de un borde de camino. alza: cuánto más arriba del piso */
-export const puntasDelBorde = (ed: Editor, { a, b, ha, hb }: Borde, alza = 0) => [
+export const puntasDelBorde = (ed: Editor, { a, b, alturaA: ha, alturaB: hb }: Borde, alza = 0) => [
   enPantalla(ed, a[0], a[1], ha + alza),
   enPantalla(ed, b[0], b[1], hb + alza)
 ];
@@ -77,7 +77,7 @@ export function dibujarRedondel(
 }
 /** Un cartelito al lado del dedo */
 export function dibujarRotulo(ed: Editor, texto: string, { x, y }: { x: number; y: number }, fondo = TINTA) {
-  const c = ed.cx;
+  const c = ed.pincel;
   c.font = '700 16px Rubik';
   const ancho = c.measureText(texto).width + 18;
   const izquierda = Math.min(x + 20, innerWidth - ancho - 6);

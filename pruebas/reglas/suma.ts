@@ -64,8 +64,8 @@ for (const [h, d] of CANCHAS[ic].hoyos.entries()) {
           return p;
         });
         const x = d.hoyos[i][0] * (esp ? -1 : 1);
-        const C = A.m.hoyos.find(q => Math.abs(q.x - x) < 0.01)!;
-        const a = A.jug[0];
+        const C = A.mundo.hoyos.find(q => Math.abs(q.x - x) < 0.01)!;
+        const a = A.jugadores[0];
         const q = `${h + 1}${esp ? ' en espejo' : ''} copa ${i}${tele ? ' con Teleport' : ''}`;
         cola.length = 0;
         n++;
@@ -81,8 +81,8 @@ for (const [h, d] of CANCHAS[ic].hoyos.entries()) {
           recibirAviso(B, m);
         }
 
-        if (!B.jug[0].embocada || B.jug[0].golpes !== a.golpes) {
-          mal.push(`${q}, en línea: ${B.jug[0].golpes}`);
+        if (!B.jugadores[0].embocada || B.jugadores[0].golpes !== a.golpes) {
+          mal.push(`${q}, en línea: ${B.jugadores[0].golpes}`);
         }
       }
     }
@@ -107,7 +107,7 @@ const N = 40;
 for (let k = 0; k < N; k++) {
   const b = nuevaBola(m.salida);
   const q = planear(m, b, {}, nuevoEntorno(0));
-  const r = simular(m, b, Math.cos(q.ang), -Math.sin(q.ang), q.fuerza, {}, nuevoEntorno(0));
+  const r = simular(m, b, Math.cos(q.angulo), -Math.sin(q.angulo), q.fuerza, {}, nuevoEntorno(0));
   if (r.fin === 'hoyo' && !copaCerca(m, r.b.p).suma) {
     bien++;
   }

@@ -13,7 +13,7 @@ import '../comun/azar';
 
 {
   const { p, l } = partidaNueva(1);
-  const j = p.jug[0];
+  const j = p.jugadores[0];
   j.reloj = 1e6;
   let n = 0;
   for (let i = 0; i < 40; i++) {
@@ -34,12 +34,12 @@ import '../comun/azar';
 
 {
   const { p } = partidaNueva(1);
-  const j = p.jug[0];
+  const j = p.jugadores[0];
   j.golpes = 7;
   j.reloj = 0.01;
   correr(p, 0.1);
   comprobar(
-    j.fase === 'listo' && j.golpes === golpesSinTiempo(7, p.m.par) && j.golpes === 9,
+    j.fase === 'listo' && j.golpes === golpesSinTiempo(7, p.mundo.par) && j.golpes === 9,
     `reloj agotado con 7 golpes: anota ${j.golpes}`
   );
 }
@@ -50,7 +50,7 @@ for (const turnos of [false, true]) {
   const no: string[] = [];
   for (const id of IDS) {
     const { p } = partidaNueva(3, { turnos });
-    const [a, b, c] = p.jug;
+    const [a, b, c] = p.jugadores;
     for (const j of [a, b, c]) {
       j.salio = true;
     }
@@ -64,7 +64,7 @@ for (const turnos of [false, true]) {
       p.turno = b;
     }
 
-    const m = p.m;
+    const m = p.mundo;
     const q = { x: 0, y: 0, z: 0 };
     if (PODERES[id].pide === 'punto') {
       let k = 0;
@@ -81,11 +81,11 @@ for (const turnos of [false, true]) {
     }
 
     (ok ? libres : no).push(id);
-    const en = p.en;
+    const en = p.entorno;
     const efecto: Partial<Record<IdPoder, boolean>> = {
       steal: a.poderes[0] === 'magnet' && !b.poderes.length,
-      unlova: a.repele > 0,
-      gas: b.gas > 0 && c.gas > 0,
+      unlova: a.quedaUnlovaball > 0,
+      gas: b.quedaGas > 0 && c.quedaGas > 0,
       bumper: en.puestos.length === 1,
       negro: en.puestos.length === 1,
       tornado: en.tornados.length === 1,
@@ -97,9 +97,9 @@ for (const turnos of [false, true]) {
       ok &&
       !(
         efecto[id] ??
-        ((b.prox as Record<string, boolean>)[id] &&
-          (c.prox as Record<string, boolean>)[id] &&
-          !(a.prox as Record<string, boolean>)[id])
+        ((b.proximoTiro as Record<string, boolean>)[id] &&
+          (c.proximoTiro as Record<string, boolean>)[id] &&
+          !(a.proximoTiro as Record<string, boolean>)[id])
       )
     ) {
       mal.push(id + ' sin efecto');
@@ -118,14 +118,14 @@ for (const turnos of [false, true]) {
   let corre0 = 0;
   for (let d = 1; d < 6; d += 0.1) {
     const { p } = partidaNueva(2);
-    const [a, b] = p.jug;
-    const s = p.m.salida;
-    const h = p.m.hoyos[0];
+    const [a, b] = p.jugadores;
+    const s = p.mundo.salida;
+    const h = p.mundo.hoyos[0];
     const l = Math.hypot(h.x - s.x, h.z - s.z);
     const ux = (h.x - s.x) / l;
     const uz = (h.z - s.z) / l;
     a.salio = b.salio = true;
-    const y = suelo(p.m, s.x + ux * d, s.z + uz * d);
+    const y = suelo(p.mundo, s.x + ux * d, s.z + uz * d);
     if (Number.isNaN(y)) {
       continue;
     }
@@ -150,8 +150,8 @@ for (const turnos of [false, true]) {
 {
   // bumpers puestos: tres choques y se rompen
   const { p, l } = partidaNueva(2);
-  const [a, b] = p.jug;
-  const s = p.m.salida;
+  const [a, b] = p.jugadores;
+  const s = p.mundo.salida;
   a.salio = b.salio = true;
   a.reloj = b.reloj = 1e6;
   let q = { x: 0, y: 0, z: 0 };
@@ -165,16 +165,16 @@ for (const turnos of [false, true]) {
   usarPoder(p, a, 0, { p: q });
   const vidas: number[] = [];
   let n = 0;
-  while (p.en.puestos.length && n++ < 12) {
+  while (p.entorno.puestos.length && n++ < 12) {
     Object.assign(b.bola.p, { x: s.x, y: s.y + MEDIDAS.RADIO_PELOTA, z: s.z });
     b.fase = 'apunta';
     p.disparar(b, Math.atan2(-(q.z - s.z), q.x - s.x), 0.5);
-    const g0 = p.en.puestos[0].golpes;
-    for (let i = 0; i < 1200 && p.en.puestos[0]?.golpes === g0; i++) {
+    const g0 = p.entorno.puestos[0].golpes;
+    for (let i = 0; i < 1200 && p.entorno.puestos[0]?.golpes === g0; i++) {
       p.paso();
     }
 
-    vidas.push(p.en.puestos.length ? VIDAS_DEL_BUMPER - p.en.puestos[0].golpes : 0);
+    vidas.push(p.entorno.puestos.length ? VIDAS_DEL_BUMPER - p.entorno.puestos[0].golpes : 0);
     b.bola.v = { x: 0, y: 0, z: 0 };
   }
 

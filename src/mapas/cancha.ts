@@ -50,7 +50,7 @@ export function temaDeMapa(a: Ambiente): Tema {
     pared: propio.pared ?? base.pared,
     obst: propio.obst ?? base.obst,
     bandera: propio.bandera ?? base.bandera,
-    mec: [propio.mec1 ?? base.mec[0], propio.mec2 ?? base.mec[1]],
+    mecanismos: [propio.mec1 ?? base.mecanismos[0], propio.mec2 ?? base.mecanismos[1]],
     cielo: [propio.cielo1 ?? base.cielo[0], propio.cielo2 ?? base.cielo[1]],
     mono: [propio.mono1 ?? base.mono[0], propio.mono2 ?? base.mono[1], propio.mono3 ?? base.mono[2]],
     bicho: [propio.bicho1 ?? base.bicho[0], propio.bicho2 ?? base.bicho[1], propio.bicho3 ?? base.bicho[2]],
@@ -66,7 +66,7 @@ export function temaDeMapa(a: Ambiente): Tema {
   }
 
   if (propio.pared || propio.piso) {
-    tema.ui = coloresDeBotones(tema);
+    tema.interfaz = coloresDeBotones(tema);
   }
 
   return tema;
@@ -80,7 +80,7 @@ function luzPara(base: Tema, conTinta: boolean): Tema {
   return conTinta ? TEMAS.rosquilla : TEMAS.plaza;
 }
 /** La barra sale de la pared, ni muy clara (el texto es blanco) ni casi negra; el acento, del piso */
-function coloresDeBotones({ pared, piso }: Tema): Tema['ui'] {
+function coloresDeBotones({ pared, piso }: Tema): Tema['interfaz'] {
   let barra = pared;
   while (claridad(barra) > 0.16) {
     barra = mezclarColores(barra, '#000000', 0.12);

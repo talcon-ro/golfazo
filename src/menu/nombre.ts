@@ -32,14 +32,14 @@ export class Nombre {
   private retro = 0;
 
   constructor(
-    private m: Mandos,
+    private mandos: Mandos,
     private secretos: Secretos,
     private sucesos: Sucesos,
     private calmo: boolean
   ) {}
 
   private get logo(): Logo3D | null {
-    return this.m.esc.logo;
+    return this.mandos.escena.logo;
   }
 
   /** Se abrió la portada */
@@ -71,7 +71,7 @@ export class Nombre {
     if (this.retro > 0) {
       this.retro -= dt;
       if (this.retro <= 0) {
-        this.m.esc.imagen.ponerRetro(false);
+        this.mandos.escena.imagen.ponerRetro(false);
       }
     }
   }
@@ -127,7 +127,7 @@ export class Nombre {
     sonarLetra(this.numero % 7);
     if (this.numero === 19) {
       this.sucesos.asegurarNoche(12);
-      this.m.esc.sorpresas.lanzar('fuegos');
+      this.mandos.escena.sorpresas.lanzar('fuegos');
       logo.confeti(120);
       this.secretos.hallar('hoyo19');
     }
@@ -143,7 +143,7 @@ export class Nombre {
   }
 
   festejar() {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     this.logo?.fiesta();
     this.sucesos.asegurarNoche(12);
     esc.sorpresas.lanzar('fuegos');
@@ -153,7 +153,7 @@ export class Nombre {
 
   /** La F se va volando y queda ¡GOLAZO! */
   private golazo() {
-    const { esc } = this.m;
+    const { escena: esc } = this.mandos;
     const seFue = this.logo?.sinF(() => {
       sonar('uno');
       esc.publico.ola();
@@ -200,7 +200,7 @@ export class Nombre {
     if (this.flechas === CODIGO) {
       this.flechas = '';
       this.retro = 30;
-      this.m.esc.imagen.ponerRetro(true);
+      this.mandos.escena.imagen.ponerRetro(true);
       this.logo?.fiesta();
       sonar('fin');
       this.secretos.hallar('ochobits');

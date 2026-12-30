@@ -51,7 +51,7 @@ for (const esp of [false, true]) {
           );
           for (const d of [-0.3, 0, 0.3]) {
             const p = m.pasos[0];
-            const q = m.pasos[p.par];
+            const q = m.pasos[p.pareja];
             const x = p.x - p.nx * 5;
             const z = p.z - p.nz * 5;
             const b = nuevaBola({ x, y: 0, z });

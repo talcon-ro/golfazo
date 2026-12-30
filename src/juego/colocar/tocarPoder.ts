@@ -13,14 +13,14 @@ import { abrirListaDeRivales } from './rivales';
  * de: el jugador, si no es el que tira. Por turnos también pueden los que ya embocaron */
 export function tocarPoder(casillero: number, de?: number) {
   const { partida } = juego;
-  const j = de === undefined ? yo() : partida.jug[de];
+  const j = de === undefined ? yo() : partida.jugadores[de];
   const id = j?.poderes[casillero];
   if (!j || !esDeAca(j) || !id) {
     return;
   }
 
   // tocar otra vez el que se está colocando es arrepentirse
-  const seArrepiente = juego.coloca?.id === id && juego.coloca.j === j;
+  const seArrepiente = juego.coloca?.id === id && juego.coloca.jugador === j;
   terminarColocar();
   if (seArrepiente) {
     return;
@@ -45,10 +45,10 @@ function empezarAColocar(id: IdPoder, j: Jugador) {
   const { modo, pitch, dist, yaw } = cam;
   juego.coloca = {
     id,
-    j,
-    p: null,
-    mal: '',
-    dir: yaw,
+    jugador: j,
+    lugar: null,
+    motivo: '',
+    direccion: yaw,
     cursor: null,
     fijo: false,
     lejos: false,

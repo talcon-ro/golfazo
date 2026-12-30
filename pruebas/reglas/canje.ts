@@ -21,7 +21,7 @@ import '../comun/azar';
 const pie = (j: Jugador) => [j.bola.p.x, j.bola.p.y - j.bola.r, j.bola.p.z];
 const junto = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.02;
 const azarLibre = (p: Partida, j: Jugador) => {
-  const c = p.m.caja;
+  const c = p.mundo.caja;
   let q;
   do {
     q = { x: c.x0 + Math.random() * (c.x1 - c.x0), y: 0, z: c.z0 + Math.random() * (c.z1 - c.z0) };
@@ -31,22 +31,22 @@ const azarLibre = (p: Partida, j: Jugador) => {
 };
 
 const libre = (p: Partida, q: V3) => {
-  const y = suelo(p.m, q.x, q.z);
+  const y = suelo(p.mundo, q.x, q.z);
   const b = nuevaBola({ ...q, y });
   if (
     !!Number.isNaN(y) ||
-    !(distNav(p.m.nav, q.x, q.z) < Infinity) ||
-    p.m.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)
+    !(distNav(p.mundo.nav, q.x, q.z) < Infinity) ||
+    p.mundo.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)
   ) {
     return false;
   }
 
-  return !acomodar(p.m, b) && !enPlena(p.m, q.x, q.z);
+  return !acomodar(p.mundo, b) && !enPlena(p.mundo, q.x, q.z);
 };
 
 const poner = (p: Partida, j: Jugador) => {
   const q = azarLibre(p, j);
-  j.bola = nuevaBola({ ...q, y: suelo(p.m, q.x, q.z) }, j.i);
+  j.bola = nuevaBola({ ...q, y: suelo(p.mundo, q.x, q.z) }, j.i);
   j.salio = true;
   j.reloj = 1e6;
 };
@@ -59,12 +59,12 @@ const poner = (p: Partida, j: Jugador) => {
     for (let h = 0; h < CANCHAS[c].hoyos.length; h++) {
       for (let k = 0; k < 6; k++) {
         const { p, l } = partidaNueva(3, { c, h, turnos: k % 2 === 1 });
-        const [a, b] = p.jug;
-        for (const j of p.jug) {
+        const [a, b] = p.jugadores;
+        for (const j of p.jugadores) {
           poner(p, j);
         }
 
-        if (p.cfg.turnos) {
+        if (p.config.turnos) {
           p.turno = a;
         }
 
@@ -72,7 +72,7 @@ const poner = (p: Partida, j: Jugador) => {
         b.golpes = 1;
         a.poderes = ['ice', 'swap'];
         if (k === 2) {
-          b.prox.super = true;
+          b.proximoTiro.super = true;
           b.bola.r = MEDIDAS.RADIO_SUPER_SIZE;
           b.bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - MEDIDAS.RADIO_PELOTA;
         }
@@ -94,7 +94,7 @@ const poner = (p: Partida, j: Jugador) => {
           mal.push(`${CANCHAS[c].id} ${h + 1}/${k}`);
         }
 
-        if (p.m.moviles.length || p.m.aspas.length) {
+        if (p.mundo.moviles.length || p.mundo.aspas.length) {
           continue;
         }
 
@@ -115,8 +115,8 @@ const poner = (p: Partida, j: Jugador) => {
 {
   // con quién no se puede: rodando, embocada, sin salir todavía o uno mismo. No se gasta
   const { p } = partidaNueva(2);
-  const [a, b] = p.jug;
-  for (const j of p.jug) {
+  const [a, b] = p.jugadores;
+  for (const j of p.jugadores) {
     poner(p, j);
   }
 
@@ -214,10 +214,10 @@ const poner = (p: Partida, j: Jugador) => {
     }
 
     cola.length = 0;
-    const sit = [0, 1, 2].map(() => azarLibre(P[0], P[0].jug[0]));
+    const sit = [0, 1, 2].map(() => azarLibre(P[0], P[0].jugadores[0]));
     for (const p of P) {
-      p.jug.forEach((j, i) => {
-        j.bola = nuevaBola({ ...sit[i], y: suelo(p.m, sit[i].x, sit[i].z) }, i);
+      p.jugadores.forEach((j, i) => {
+        j.bola = nuevaBola({ ...sit[i], y: suelo(p.mundo, sit[i].x, sit[i].z) }, i);
         j.salio = true;
         j.reloj = 1e6;
         j.golpes = 2;
@@ -242,8 +242,8 @@ const poner = (p: Partida, j: Jugador) => {
 
     const e = k % 3;
     const o = (e + 1) % 3;
-    const A = P[e].jug[e];
-    const B = P[o].jug[o];
+    const A = P[e].jugadores[e];
+    const B = P[o].jugadores[o];
     A.poderes = ['swap'];
     if (k % 2) {
       tarde++;
@@ -255,18 +255,18 @@ const poner = (p: Partida, j: Jugador) => {
       B.poderes = ['swap'];
     }
 
-    if (!usarPoder(P[e], A, 0, { otro: P[e].jug[o] })) {
+    if (!usarPoder(P[e], A, 0, { otro: P[e].jugadores[o] })) {
       mal++;
       continue;
     }
 
     if (k % 7 === 0 && B.fase === 'apunta') {
-      usarPoder(P[o], B, 0, { otro: P[o].jug[k % 14 ? e : (o + 1) % 3] });
+      usarPoder(P[o], B, 0, { otro: P[o].jugadores[k % 14 ? e : (o + 1) % 3] });
     }
 
     anda(1.2);
     const f = P.map(p =>
-      p.jug
+      p.jugadores
         .map(
           j =>
             `${j.golpes} ${j.fase} ${
@@ -279,7 +279,7 @@ const poner = (p: Partida, j: Jugador) => {
         )
         .join(' | ')
     );
-    if (new Set(f).size > 1 && !P[0].m.moviles.length && !P[0].m.aspas.length) {
+    if (new Set(f).size > 1 && !P[0].mundo.moviles.length && !P[0].mundo.aspas.length) {
       mal++;
       if (mal < 4) {
         console.log('  ', c, h, k, '\n   ' + f.join('\n   '));

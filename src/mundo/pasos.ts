@@ -52,7 +52,7 @@ function pasoEnBorde(piso: number[], x0: number, v0: number, x1: number, v1: num
     tz: nx,
     largo: l,
     sube: ((B - A) / l) * (-nz * tx + nx * tz),
-    par: 0,
+    pareja: 0,
     color: 0
   };
 }
@@ -63,8 +63,8 @@ export function armarPasos(d: DatosHoyo, piso: number[], blando: boolean): Paso[
     const a = pasoEnBorde(piso, q[0], q[1], q[2], q[3]);
     const b = pasoEnBorde(piso, q[4], q[5], q[6], q[7]);
     if (a && b) {
-      a.par = pasos.length + 1;
-      b.par = pasos.length;
+      a.pareja = pasos.length + 1;
+      b.pareja = pasos.length;
       a.color = b.color = q[8] ?? i;
       pasos.push(a, b);
     } else if (!blando) {

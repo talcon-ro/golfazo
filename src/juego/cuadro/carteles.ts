@@ -27,7 +27,7 @@ const EFECTOS: Efecto[] = [
 const DURA_EL_NOMBRE = 4;
 const yaSeVio = new Map<number, number>();
 let primerHoyo = '';
-const hoyoActual = () => `${juego.partida.iC}/${juego.partida.iH}`;
+const hoyoActual = () => `${juego.partida.iCancha}/${juego.partida.iHoyo}`;
 /** Al empezar cada partida */
 export function empezarNombres() {
   yaSeVio.clear();
@@ -52,7 +52,7 @@ export function ponerCarteles(cuadro: Cuadro) {
   }
 
   const blancos = rivalesPosibles();
-  const carteles = partida.jug.flatMap(j => {
+  const carteles = partida.jugadores.flatMap(j => {
     if (!seVe(j, cuadro) || !leVaCartel(j, cuadro)) {
       return [];
     }
@@ -64,7 +64,7 @@ export function ponerCarteles(cuadro: Cuadro) {
 }
 /** La propia lleva solo si cambió de tamaño: el resto ya se ve en el HUD */
 function leVaCartel(j: Jugador, { actual }: Cuadro): boolean {
-  const cambioDeTamano = j.prox.super || j.prox.fun || (j.tiro.super && j.fase === 'rueda');
+  const cambioDeTamano = j.proximoTiro.super || j.proximoTiro.fun || (j.esteTiro.super && j.fase === 'rueda');
   return j !== actual || !!cambioDeTamano;
 }
 function armar(j: Jugador, { actual, lugares, dt }: Cuadro, blancos: Jugador[]) {
@@ -76,7 +76,7 @@ function armar(j: Jugador, { actual, lugares, dt }: Cuadro, blancos: Jugador[]) 
   const entraEnPantalla = aLaVista && x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight;
   const efectos = efectosALaVista(j);
   const rotulo: Rotulo = {
-    j,
+    jugador: j,
     x,
     y,
     efectos: EFECTOS.filter(efecto => efectos[efecto]),

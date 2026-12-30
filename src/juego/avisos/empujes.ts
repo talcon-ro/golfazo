@@ -69,7 +69,7 @@ export function romper({ p }: Datos<'rompe'>) {
   sonar('rompe', seOye(p));
   chispas.emitir(26, {
     p: { ...p, y: p.y + 0.4 },
-    colores: ['#ffffff', '#ffe23a', tema.mec[0]],
+    colores: ['#ffffff', '#ffe23a', tema.mecanismos[0]],
     velocidad: 4,
     sube: 4,
     vida: 0.7,

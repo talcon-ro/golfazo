@@ -78,7 +78,7 @@ function entraCartel({ copa, mundo }: Pintura, [c, s]: Direccion) {
         Math.abs(suelo(mundo, x, z) - copa.y) < 0.6 &&
         !mundo.cajas.some(k => {
           const [u, v] = enCaja(k, x, z);
-          return Math.abs(u) < k.w / 2 && Math.abs(v) < k.d / 2;
+          return Math.abs(u) < k.ancho / 2 && Math.abs(v) < k.largo / 2;
         })
       );
     })

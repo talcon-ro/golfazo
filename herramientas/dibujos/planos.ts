@@ -36,7 +36,7 @@ for (const c of CANCHAS) {
       const H = k.z1 - k.z0 + 6;
       const e = Math.min(520 / W, 470 / H);
       const pt = (x: number, z: number) => `${x.toFixed(2)},${z.toFixed(2)}`;
-      let s = m.polis
+      let s = m.contornos
         .map(
           p =>
             `<polygon points="${p.map(v => pt(v.x, v.z)).join(' ')}" fill="${col(p.reduce((a, v) => a + v.y, 0) / p.length)}" stroke="#0003" stroke-width=".04"/>`
@@ -45,14 +45,14 @@ for (const c of CANCHAS) {
       s += m.paredes
         .map(
           w =>
-            `<polygon points="${[...w.ix.map((x, punto) => pt(x, w.iz[punto])), ...(w.cerrada ? [pt(w.ix[0], w.iz[0]), pt(w.ox[0], w.oz[0])] : []), ...w.ox.map((x, punto) => pt(x, w.oz[punto])).reverse()].join(' ')}" fill="#fff" stroke="#222" stroke-width=".05"/>`
+            `<polygon points="${[...w.adentroX.map((x, punto) => pt(x, w.adentroZ[punto])), ...(w.cerrada ? [pt(w.adentroX[0], w.adentroZ[0]), pt(w.afueraX[0], w.afueraZ[0])] : []), ...w.afueraX.map((x, punto) => pt(x, w.afueraZ[punto])).reverse()].join(' ')}" fill="#fff" stroke="#222" stroke-width=".05"/>`
         )
         .join('');
       s +=
         m.cajas
           .map(
             b =>
-              `<polygon points="${b.esq.map(v => pt(v[0], v[1])).join(' ')}" fill="${b.muro ? '#fff' : '#f95'}"/>`
+              `<polygon points="${b.esquinas.map(v => pt(v[0], v[1])).join(' ')}" fill="${b.muro ? '#fff' : '#f95'}"/>`
           )
           .join('') + m.bumpers.map(b => `<circle cx="${b.x}" cy="${b.z}" r=".52" fill="#f33"/>`).join('');
       s +=
@@ -86,7 +86,7 @@ for (const c of CANCHAS) {
         m.moviles
           .map(
             b =>
-              `<g fill="#f0a"><rect x="${-b.w / 2}" y="${-b.d / 2}" width="${b.w}" height="${b.d}" transform="translate(${b.x} ${b.z}) rotate(${-b.ang * G})"/><line x1="${b.x - b.mx}" y1="${b.z - b.mz}" x2="${b.x + b.mx}" y2="${b.z + b.mz}" stroke="#f0a" stroke-width=".2"/></g>`
+              `<g fill="#f0a"><rect x="${-b.ancho / 2}" y="${-b.largo / 2}" width="${b.ancho}" height="${b.largo}" transform="translate(${b.x} ${b.z}) rotate(${-b.giro * G})"/><line x1="${b.x - b.recorridoX}" y1="${b.z - b.recorridoZ}" x2="${b.x + b.recorridoX}" y2="${b.z + b.recorridoZ}" stroke="#f0a" stroke-width=".2"/></g>`
           )
           .join('');
       s +=

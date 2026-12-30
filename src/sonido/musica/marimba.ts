@@ -17,18 +17,18 @@ export function tocarMarimba(toque: Toque, cuando: number): number {
 
   const nota = toque.frase[paso % 16];
   if (nota >= 0) {
-    tono({ de: afinar(base, nota + 12), dura: 0.3, vol: 0.34, cuando, salida });
-    tono({ de: afinar(base, nota + 24), dura: 0.08, vol: 0.13, cuando, salida });
+    tono({ de: afinar(base, nota + 12), dura: 0.3, volumen: 0.34, cuando, salida });
+    tono({ de: afinar(base, nota + 24), dura: 0.08, volumen: 0.13, cuando, salida });
   }
 
   const [bajo, contesta] = bajos[(paso >> 3) % 4];
   const grave = { onda: 'triangle', cuando, salida, ataque: 0.01 } as const;
   if (paso % 4 === 0) {
-    tono({ de: afinar(base, bajo - 12), dura: 0.5, vol: 0.5, ...grave });
+    tono({ de: afinar(base, bajo - 12), dura: 0.5, volumen: 0.5, ...grave });
   }
 
   if (paso % 8 === 6) {
-    tono({ de: afinar(base, contesta - 12), dura: 0.25, vol: 0.3, ...grave });
+    tono({ de: afinar(base, contesta - 12), dura: 0.25, volumen: 0.3, ...grave });
   }
 
   const corchea = 60 / pulso / 2;

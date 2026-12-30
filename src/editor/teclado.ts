@@ -65,10 +65,10 @@ function salirDeLoQueEste(ed: Editor) {
 
   if (ed.hojaAbierta) {
     cerrarHoja(ed);
-  } else if (ed.herr !== 'mano') {
+  } else if (ed.herramienta !== 'mano') {
     elegirHerramienta(ed, 'mano');
-  } else if (ed.sel.size) {
-    ed.sel.clear();
+  } else if (ed.seleccion.size) {
+    ed.seleccion.clear();
     ponerAlDia(ed);
   }
 }
@@ -85,7 +85,7 @@ const CON_CONTROL: Atajos = {
   d: duplicarElegidas,
   a: ed => {
     elegirHerramienta(ed, 'mano');
-    ed.sel = new Set(ed.hoyo.piezas.filter(p => !p.fija).map(p => p.i));
+    ed.seleccion = new Set(ed.hoyo.piezas.filter(p => !p.fija).map(p => p.i));
     ponerAlDia(ed);
   },
   g: agruparElegidas,
@@ -104,20 +104,20 @@ const FLECHAS: Record<string, [x: number, v: number]> = {
 function conFlecha(ed: Editor, e: KeyboardEvent) {
   const paso = (ed.paso || 0.1) * (e.shiftKey ? 10 : 1);
   const [x, v] = FLECHAS[e.key.toLowerCase()].map(n => n * paso);
-  if (!ed.sel.size) {
-    ed.meta.x += x * 3;
-    ed.meta.z -= v * 3;
+  if (!ed.seleccion.size) {
+    ed.camaraDeseada.x += x * 3;
+    ed.camaraDeseada.z -= v * 3;
     return;
   }
 
   ed.hacer(
     () => {
       const l = ed.elegidas;
-      const apoyadas = encima(l.filter(esCamino), ed.hoyo.piezas).filter(p => !ed.sel.has(p.i));
+      const apoyadas = encima(l.filter(esCamino), ed.hoyo.piezas).filter(p => !ed.seleccion.has(p.i));
       mover([...l, ...apoyadas], 0, 0, 0, x, v);
     },
-    'flecha' + [...ed.sel].join(),
-    new Set(ed.sel)
+    'flecha' + [...ed.seleccion].join(),
+    new Set(ed.seleccion)
   );
 }
 
@@ -150,8 +150,8 @@ const SOLAS: Atajos = {
 /** Con un vértice elegido saca solo ese; si no, las piezas elegidas */
 function suprimir(ed: Editor) {
   const p = ed.una;
-  if (p?.pts && ed.vert >= 0) {
-    quitarVertice(ed, p, ed.vert);
+  if (p?.pts && ed.puntoElegido >= 0) {
+    quitarVertice(ed, p, ed.puntoElegido);
   } else {
     quitarPiezas(ed);
   }

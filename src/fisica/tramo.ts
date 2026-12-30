@@ -9,9 +9,9 @@ export type Aviso = (e: Evento) => void;
 export const nada: Aviso = () => {};
 /** Lo que las partes de un paso se van pasando entre ellas */
 export interface Tramo {
-  m: Mundo;
-  b: Bola;
-  en: Entorno;
+  mundo: Mundo;
+  bola: Bola;
+  entorno: Entorno;
   aviso: Aviso;
   /** es más grande que el hoyo: no entra */
   xl: boolean;
@@ -24,7 +24,7 @@ export interface Tramo {
   copa: number;
   piso: boolean;
   /** cuán derecho está el piso más inclinado que toca: 1 = plano */
-  pend: number;
+  derecho: number;
   /** tocó algo que no es el piso */
   toca: boolean;
   /** hacia dónde empuja la pared que está tocando (0, 0: ninguna) */

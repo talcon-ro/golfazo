@@ -20,12 +20,12 @@ for (const [c, C] of CANCHAS.entries()) {
   for (let h = 0; h < C.hoyos.length; h++) {
     for (let k = 0; k < 6; k++) {
       const { p, l } = partidaNueva(2, { c, h, turnos: k === 1 });
-      const a = p.jug[0];
-      const H0 = p.m.hoyos[0];
+      const a = p.jugadores[0];
+      const H0 = p.mundo.hoyos[0];
       const g = k ? 3 : 0;
       const q = `${C.id} ${h + 1}/${k}`;
-      p.jug[1].reloj = a.reloj = 1e6;
-      if (p.cfg.turnos) {
+      p.jugadores[1].reloj = a.reloj = 1e6;
+      if (p.config.turnos) {
         p.turno = a;
       }
 
@@ -33,13 +33,13 @@ for (const [c, C] of CANCHAS.entries()) {
       a.salio = true;
       a.poderes = ['teleport'];
       if (k === 2) {
-        a.prox.super = true;
+        a.proximoTiro.super = true;
         a.bola.r = MEDIDAS.RADIO_SUPER_SIZE;
       }
 
       if (k === 3) {
-        a.prox.fun = true;
-        aplicarPoder(p, p.jug[1], 'fun');
+        a.proximoTiro.fun = true;
+        aplicarPoder(p, p.jugadores[1], 'fun');
         correr(p, 0.1);
       }
 
@@ -50,7 +50,7 @@ for (const [c, C] of CANCHAS.entries()) {
       Object.assign(a.bola.p, { x: H0.x + 3, y: H0.y + a.bola.r, z: H0.z + 2 });
       n++;
       if (k === 4) {
-        p.en.puestos.push({
+        p.entorno.puestos.push({
           id: 9,
           tipo: 'bumper',
           p: { x: H0.x + 0.3, y: H0.y, z: H0.z },
@@ -89,7 +89,7 @@ for (const [c, C] of CANCHAS.entries()) {
 
       if (k === 2) {
         correr(p, 1);
-        if (a.embocada || !(a.traba > 0)) {
+        if (a.embocada || !(a.quedaTrabada > 0)) {
           mal.push(`${q} la XL no quedó trabada`);
         }
 
@@ -133,15 +133,15 @@ for (const [c, C] of CANCHAS.entries()) {
   for (const p of [A, B]) {
     p.iniciarHoyo(0, 0);
     p.empezar();
-    for (const j of p.jug) {
+    for (const j of p.jugadores) {
       j.reloj = 1e6;
       j.golpes = 2;
       j.salio = true;
     }
   }
 
-  const a = A.jug[0];
-  const H0 = A.m.hoyos[0];
+  const a = A.jugadores[0];
+  const H0 = A.mundo.hoyos[0];
   a.poderes = ['teleport'];
   Object.assign(a.bola.p, { x: H0.x + 2, y: H0.y + a.bola.r, z: H0.z });
   cola.length = 0;
@@ -153,8 +153,8 @@ for (const [c, C] of CANCHAS.entries()) {
 
   correr(B, 1);
   n++;
-  if (!ok || !B.jug[0].embocada || B.jug[0].golpes !== 2 || B.jug[0].poderes.length) {
-    mal.push(`en línea: ${B.jug[0].fase}, golpes ${B.jug[0].golpes}`);
+  if (!ok || !B.jugadores[0].embocada || B.jugadores[0].golpes !== 2 || B.jugadores[0].poderes.length) {
+    mal.push(`en línea: ${B.jugadores[0].fase}, golpes ${B.jugadores[0].golpes}`);
   }
 }
 

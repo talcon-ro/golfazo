@@ -25,7 +25,7 @@ export class FichaDePoder {
   actualizar(p: Partida, elegido: PoderALaVista | null, apuntado: PoderALaVista | null, dueno: number) {
     const { piezas } = this;
     const cual = elegido ?? apuntado;
-    const j = cual && p.jug[cual.jugador];
+    const j = cual && p.jugadores[cual.jugador];
     if (!cual || j?.poderes[cual.casillero] !== cual.id) {
       piezas.mostrar('globo', false);
       piezas.raiz.classList.remove('eligiendo');

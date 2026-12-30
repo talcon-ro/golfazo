@@ -58,7 +58,7 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
   c.hoyos.forEach((d, i) => {
     const n = `Hoyo ${i + 1} (${d.nombre})`;
     for (const q of avisos(m.hoyos[i])) {
-      (q.mal ? mal : ojo).push(`${n}: ${q.t}`);
+      (q.grave ? mal : ojo).push(`${n}: ${q.texto}`);
     }
 
     if (mal.some(t => t.startsWith(n))) {
@@ -89,7 +89,7 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
         while (t < 16 && !listo) {
           const e = entornoDe(w, Math.random() * 16);
           const p = planear(w, b, {}, e);
-          const an = p.ang + normal() * ERROR.ang;
+          const an = p.angulo + normal() * ERROR.angulo;
           const r = simular(
             w,
             b,

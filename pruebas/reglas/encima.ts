@@ -21,10 +21,10 @@ for (const [c, C] of CANCHAS.entries()) {
     for (let k = 0; k < 6; k++) {
       const tee = k < 2;
       const { p, l } = partidaNueva(tee ? 4 : 2, { c, h });
-      const m = p.m;
-      const a = p.jug[0];
-      const b = p.jug[1];
-      for (const j of p.jug) {
+      const m = p.mundo;
+      const a = p.jugadores[0];
+      const b = p.jugadores[1];
+      for (const j of p.jugadores) {
         j.reloj = 1e6;
       }
 
@@ -80,11 +80,11 @@ for (const [c, C] of CANCHAS.entries()) {
       }
 
       correr(p, 25);
-      for (let i = 0; i < 25 && p.jug.some(j => j.fase === 'rueda' || j.fase === 'cae'); i++) {
+      for (let i = 0; i < 25 && p.jugadores.some(j => j.fase === 'rueda' || j.fase === 'cae'); i++) {
         correr(p, 1);
       } // un aspa la puede estar corriendo justo ahora
 
-      for (const j of p.jug) {
+      for (const j of p.jugadores) {
         const P = j.bola.p;
         if (j.fase !== 'apunta' && j.fase !== 'listo') {
           mal.push(`${C.id} ${h + 1} sigue ${j.fase}`);
@@ -92,7 +92,7 @@ for (const [c, C] of CANCHAS.entries()) {
           mal.push(`${C.id} ${h + 1} sumó ${j.golpes}`);
         } else if (
           j.fase === 'apunta' &&
-          p.en.puestos.some(
+          p.entorno.puestos.some(
             ({ p: bumper }) =>
               Math.hypot(bumper.x - P.x, bumper.z - P.z) < MEDIDAS.RADIO_BUMPER + j.bola.r - 0.05 &&
               Math.abs(bumper.y - P.y + j.bola.r) < 0.3

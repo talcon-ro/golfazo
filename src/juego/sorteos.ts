@@ -35,8 +35,8 @@ function pelotasDeEstaPartida(): number | undefined {
 /** Qué pelota de otro deporte le tocó a un jugador en este hoyo. undefined: la de siempre */
 export function pelotaDeporteDe(jugador: number): number | undefined {
   const { partida, demo } = juego;
-  const { pel: semilla } = partida.cfg.canchas[partida.iC];
-  return demo || semilla === undefined ? undefined : pielDe(semilla, partida.iH, jugador);
+  const { pel: semilla } = partida.config.canchas[partida.iCancha];
+  return demo || semilla === undefined ? undefined : pielDe(semilla, partida.iHoyo, jugador);
 }
 
 /** Casual: la cancha elegida. Torneo: tantos hoyos como se pidan, cada uno de una cancha distinta */

@@ -22,7 +22,7 @@ export function tocarBahia(toque: Toque, cuando: number): number {
   const acorde = ACORDES[(paso >> 4) % 4];
   if (paso % 16 === 0) {
     colchon(acorde, CORCHEA * 16, cuando);
-    tono({ de: afinar(RAIZ, acorde[0] - 12), dura: 2.4, vol: 0.3, cuando, salida, ataque: 0.06 });
+    tono({ de: afinar(RAIZ, acorde[0] - 12), dura: 2.4, volumen: 0.3, cuando, salida, ataque: 0.06 });
   }
 
   if (!toque.frase.length || paso % 64 === 0) {
@@ -31,13 +31,13 @@ export function tocarBahia(toque: Toque, cuando: number): number {
 
   const nota = toque.frase[paso % 32];
   if (nota >= 0) {
-    tono({ de: afinar(RAIZ, nota + 12), dura: 0.42, vol: 0.26, cuando, salida });
-    tono({ de: afinar(RAIZ, nota + 24) * 1.98, dura: 0.07, vol: 0.06, cuando, salida });
+    tono({ de: afinar(RAIZ, nota + 12), dura: 0.42, volumen: 0.26, cuando, salida });
+    tono({ de: afinar(RAIZ, nota + 24) * 1.98, dura: 0.07, volumen: 0.06, cuando, salida });
   }
 
   if (paso % 2 === 0) {
     const acompana = acorde[1 + ((paso >> 1) % 4)];
-    tono({ de: afinar(RAIZ, acompana + 12), dura: 0.3, vol: 0.1, cuando, salida });
+    tono({ de: afinar(RAIZ, acompana + 12), dura: 0.3, volumen: 0.1, cuando, salida });
   }
 
   if (paso % 8 === 3 && Math.random() < 0.7) {

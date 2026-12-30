@@ -9,7 +9,7 @@ import type { Datos } from './tipos';
 
 /** Terminó la presentación: ya se puede tirar */
 export function empezarElJuego() {
-  if (!juego.demo && !juego.partida.cfg.turnos) {
+  if (!juego.demo && !juego.partida.config.turnos) {
     sonar('turno', 0.7);
   }
 }

@@ -27,25 +27,25 @@ const TODOS = Object.keys(SECRETOS) as IdSecreto[];
 /** Lleva la cuenta de los secretos encontrados */
 export class Secretos {
   constructor(
-    private m: Mandos,
+    private mandos: Mandos,
     private alCompletar: () => void
   ) {
-    m.pref.secretos = m.pref.secretos.filter(s => s in SECRETOS);
+    mandos.pref.secretos = mandos.pref.secretos.filter(s => s in SECRETOS);
   }
 
   get completos() {
-    return this.m.pref.secretos.length === TODOS.length;
+    return this.mandos.pref.secretos.length === TODOS.length;
   }
 
   /** Se encontró uno. Si ya se conocía, no pasa nada */
   hallar(id: IdSecreto) {
-    const { secretos } = this.m.pref;
+    const { secretos } = this.mandos.pref;
     if (secretos.includes(id)) {
       return;
     }
 
     secretos.push(id);
-    this.m.guardar();
+    this.mandos.guardar();
     sonar('bloque');
     const cuantos = this.completos
       ? '¡Los encontraste todos! El nombre ahora es de oro'
@@ -61,7 +61,7 @@ export class Secretos {
   actualizarBoton() {
     const boton = document.querySelector<HTMLElement>('.portada [data-v=secretos]');
     if (boton) {
-      const { length } = this.m.pref.secretos;
+      const { length } = this.mandos.pref.secretos;
       boton.hidden = !length;
       boton.textContent = `Secretos ${length}/${TODOS.length}`;
     }
@@ -69,7 +69,7 @@ export class Secretos {
 
   /** La ventana con todos: los encontrados con su nombre y los demás solo con la pista */
   mostrarLista() {
-    const { secretos } = this.m.pref;
+    const { secretos } = this.mandos.pref;
     const { n, cuerpo } = ventana('Secretos', 620, cerrarModal);
     const consejo = this.completos
       ? 'El nombre de la portada es de oro.'

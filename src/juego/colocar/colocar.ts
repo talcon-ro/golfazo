@@ -21,10 +21,10 @@ export function rivalesPosibles(): Jugador[] {
   }
 
   if (coloca.id === 'swap') {
-    return canjeables(partida, coloca.j);
+    return canjeables(partida, coloca.jugador);
   }
 
-  return partida.jug.filter(q => q !== coloca.j && q.poderes.length > 0);
+  return partida.jugadores.filter(q => q !== coloca.jugador && q.poderes.length > 0);
 }
 
 /** Deja de colocar, con o sin haberlo usado, y devuelve la cámara a como estaba */
@@ -45,7 +45,7 @@ export function confirmar(opciones: OpPoder) {
     return;
   }
 
-  const { id, j } = coloca;
+  const { id, jugador: j } = coloca;
   terminarColocar();
   if (!usarPoder(partida, j, j.poderes.indexOf(id), opciones)) {
     aviso('Ya no se puede usar');
@@ -59,7 +59,7 @@ export function moverPrevia() {
     return;
   }
 
-  const { id, j, cursor } = coloca;
+  const { id, jugador: j, cursor } = coloca;
   const { p: bola, r: radio } = j.bola;
   const suelo = bola.y - radio;
   if (cursor) {
@@ -73,26 +73,26 @@ export function moverPrevia() {
   }
 
   const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: ALCANCE_TELEPORT };
-  escena.previa.mostrar(id, coloca.p, {
-    ok: !coloca.mal,
-    dir: coloca.dir,
+  escena.previa.mostrar(id, coloca.lugar, {
+    ok: !coloca.motivo,
+    dir: coloca.direccion,
     radio,
     ...(id === 'teleport' ? alcance : {})
   });
 }
 /** Primero se elige de dónde sale el viento y después se arrastra hacia dónde va */
 function apuntarViento(coloca: Colocando, punto: V3) {
-  if (!coloca.fijo || !coloca.p) {
-    const { x0, x1, z0, z1 } = juego.partida.m.caja;
-    coloca.p = { x: clamp(punto.x, x0 - 3, x1 + 3), y: punto.y, z: clamp(punto.z, z0 - 3, z1 + 3) };
+  if (!coloca.fijo || !coloca.lugar) {
+    const { x0, x1, z0, z1 } = juego.partida.mundo.caja;
+    coloca.lugar = { x: clamp(punto.x, x0 - 3, x1 + 3), y: punto.y, z: clamp(punto.z, z0 - 3, z1 + 3) };
     return;
   }
 
-  const dx = punto.x - coloca.p.x;
-  const dz = punto.z - coloca.p.z;
+  const dx = punto.x - coloca.lugar.x;
+  const dz = punto.z - coloca.lugar.z;
   const largo = Math.hypot(dx, dz);
   coloca.lejos = largo > 0.9;
   if (largo > 0.4) {
-    coloca.dir = Math.atan2(-dz, dx);
+    coloca.direccion = Math.atan2(-dz, dx);
   }
 }

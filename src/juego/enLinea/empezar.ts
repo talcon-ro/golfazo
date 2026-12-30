@@ -44,7 +44,7 @@ export function empezarEnLinea(que: QueJugar) {
 }
 /** Con esto, otro equipo arma la misma partida */
 export function datosDeLaPartida(): Mensaje {
-  const { cfg, jug: jugadores } = juego.partida;
+  const { config: cfg, jugadores } = juego.partida;
   return {
     k: 'partida',
     m: cfg.modo,

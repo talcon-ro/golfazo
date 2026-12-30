@@ -18,22 +18,22 @@ export function empacarAviso(a: Aviso & { j: Jugador }): AvisoRed {
     ...a,
     j: j.i,
     ...(otro ? { otro: otro.i } : {}),
-    s: { g: j.golpes, p: { ...j.bola.p }, po: [...j.poderes], ti: { ...j.tiro } }
+    s: { g: j.golpes, p: { ...j.bola.p }, po: [...j.poderes], ti: { ...j.esteTiro } }
   } as unknown as AvisoRed;
 }
 /** Aplica lo que hizo un jugador que se simula en otra computadora */
 export function recibirAviso(partida: Partida, r: AvisoRed) {
-  const j = partida.jug[r.j];
+  const j = partida.jugadores[r.j];
   if (!j || !vieneAlCaso(partida, j, r)) {
     return;
   }
 
   if (r.a !== 'trabada') {
-    j.traba = 0;
+    j.quedaTrabada = 0;
   }
 
   copiarFoto(partida, j, r);
-  const otro = r.otro === undefined ? undefined : partida.jug[r.otro];
+  const otro = r.otro === undefined ? undefined : partida.jugadores[r.otro];
   AL_RECIBIR[r.a]?.(partida, j, r, otro);
   // que un bumper se rompe ya se contó con el último golpe
   if (r.a !== 'rompe') {
@@ -69,8 +69,8 @@ const AL_RECIBIR: Partial<Record<Aviso['a'], AlRecibir>> = {
     j.fase = 'rueda';
     j.salio = true;
     j.empujado = false;
-    j.tiro = r.s.ti;
-    j.prox = {};
+    j.esteTiro = r.s.ti;
+    j.proximoTiro = {};
   },
   empuje: (_, j) => {
     j.fase = 'rueda';
@@ -84,11 +84,11 @@ const AL_RECIBIR: Partial<Record<Aviso['a'], AlRecibir>> = {
     quedarQuieta(partida, j);
   },
   trabada: (_, j) => {
-    j.traba = SEGUNDOS_TRABADA;
+    j.quedaTrabada = SEGUNDOS_TRABADA;
   },
   suelta: (partida, j) => {
-    j.tiro.super = false;
-    j.prox.super = false;
+    j.esteTiro.super = false;
+    j.proximoTiro.super = false;
     ajustarTamano(partida, j);
   },
   embocada: (_, j) => {
@@ -164,7 +164,7 @@ export function recibirCanje(partida: Partida, q: Jugador, l: Lugar) {
 
   if (q.fase !== 'apunta' && !q.empujado) {
     q.golpes = Math.max(0, q.golpes - (q.fase === 'cae' ? 2 : 1));
-    q.hist.pop();
+    q.historia.pop();
   }
 
   mudar(partida, q, l);
@@ -178,12 +178,12 @@ export function retirarJugador(partida: Partida, j: Jugador) {
 }
 export function fotoDeLaPartida(partida: Partida): Foto {
   return {
-    iC: partida.iC,
-    iH: partida.iH,
-    nHoyo: partida.nHoyo,
+    iC: partida.iCancha,
+    iH: partida.iHoyo,
+    nHoyo: partida.hoyosPasados,
     pares: partida.pares,
-    en: copiaEntorno(partida.en),
-    j: partida.jug.map(j => ({
+    en: copiaEntorno(partida.entorno),
+    j: partida.jugadores.map(j => ({
       g: j.golpes,
       p: j.bola.p,
       po: j.poderes,
@@ -192,8 +192,8 @@ export function fotoDeLaPartida(partida: Partida): Foto {
       s: j.salio,
       t: j.tarjeta,
       r: j.reloj,
-      x: j.prox,
-      re: j.repele,
+      x: j.proximoTiro,
+      re: j.quedaUnlovaball,
       us: j.usados,
       ca: j.caidas
     }))
@@ -201,12 +201,12 @@ export function fotoDeLaPartida(partida: Partida): Foto {
 }
 /** Pone la partida en el punto de una foto (quien entra a mirar) */
 export function seguirDesdeFoto(partida: Partida, f: Foto) {
-  partida.nHoyo = f.nHoyo;
+  partida.hoyosPasados = f.nHoyo;
   partida.pares = [...f.pares];
   partida.iniciarHoyo(f.iC, f.iH);
-  partida.en = copiaEntorno(f.en);
+  partida.entorno = copiaEntorno(f.en);
   f.j.forEach((q, i) => {
-    const j = partida.jug[i];
+    const j = partida.jugadores[i];
     Object.assign(j, {
       golpes: q.g,
       poderes: q.po,
@@ -215,11 +215,11 @@ export function seguirDesdeFoto(partida: Partida, f: Foto) {
       salio: q.s,
       tarjeta: [...q.t],
       reloj: q.r,
-      prox: { ...q.x },
-      repele: q.re,
+      proximoTiro: { ...q.x },
+      quedaUnlovaball: q.re,
       usados: q.us,
       caidas: q.ca
-    });
+    } satisfies Partial<Jugador>);
     j.bola.p = { ...q.p };
     ajustarTamano(partida, j);
   });

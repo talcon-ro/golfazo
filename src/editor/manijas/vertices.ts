@@ -38,7 +38,7 @@ export function quitarVertice(ed: Editor, p: Pieza, i: number) {
 
       return n === i ? [] : [n - 1];
     });
-    ed.vert = -1;
+    ed.puntoElegido = -1;
   });
 }
 /** Los bordes sin pared se anotan con una letra y su número: "e3". Cuando cambian los números, hay que seguirlos */

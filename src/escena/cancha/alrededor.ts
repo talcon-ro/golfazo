@@ -100,7 +100,7 @@ export function ponerTribunas(obra: Obra, { mundo, origen, numero }: HoyoEnObra)
 export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: HoyoEnObra) {
   const { azar, tema } = obra;
   const tramos = mundo.paredes
-    .flatMap(p => p.ix.map((_, i) => ({ p, i, j: (i + 1) % p.ix.length })))
+    .flatMap(p => p.adentroX.map((_, i) => ({ p, i, j: (i + 1) % p.adentroX.length })))
     .filter(q => q.p.cerrada || q.j);
   if (tema.tinta || obra.aero || !tramos.length) {
     return;
@@ -110,8 +110,8 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
   let puestos = 0;
   for (let intento = 0; intento < 90 && puestos < cuantos; intento++) {
     const { p, i, j } = tramos[(azar() * tramos.length) | 0];
-    const dx = p.ox[j] - p.ox[i];
-    const dz = p.oz[j] - p.oz[i];
+    const dx = p.afueraX[j] - p.afueraX[i];
+    const dz = p.afueraZ[j] - p.afueraZ[i];
     const largo = Math.hypot(dx, dz);
     if (largo < 1.4) {
       continue;
@@ -121,10 +121,10 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
     const donde = 0.5 + (azar() - 0.5) * Math.max(0, 1 - lado / largo);
     const nx = -dz / largo;
     const nz = dx / largo;
-    const x = p.ox[i] + dx * donde + nx * (lado / 2 - 0.12);
-    const z = p.oz[i] + dz * donde + nz * (lado / 2 - 0.12);
-    const y = Math.min(p.y[i], p.y[j]) - 0.5 - Math.pow(azar(), 1.4) * 9;
-    if (bordeCerca(mundo.polis, x + nx * lado * 0.4, z + nz * lado * 0.4, lado * 0.45)) {
+    const x = p.afueraX[i] + dx * donde + nx * (lado / 2 - 0.12);
+    const z = p.afueraZ[i] + dz * donde + nz * (lado / 2 - 0.12);
+    const y = Math.min(p.alturas[i], p.alturas[j]) - 0.5 - Math.pow(azar(), 1.4) * 9;
+    if (bordeCerca(mundo.contornos, x + nx * lado * 0.4, z + nz * lado * 0.4, lado * 0.45)) {
       continue;
     }
 
@@ -180,8 +180,8 @@ export function mirarAlrededor(obra: Obra): Alrededor {
       obra.lugares.every(({ mundo, origen: o }) => {
         const [u, v] = [x - o.x, z - o.z];
         return (
-          !bordeCerca(mundo.polis, u, v, r) &&
-          !mundo.polis.some(p => dentro(p, u, v)) &&
+          !bordeCerca(mundo.contornos, u, v, r) &&
+          !mundo.contornos.some(p => dentro(p, u, v)) &&
           mundo.ventiladores.every(q => Math.hypot(q.x + o.x - x, q.z + o.z - z) > r + 1)
         );
       }) && obra.ocupado.every(q => Math.hypot(q.x - x, q.z - z) > r + q.r),

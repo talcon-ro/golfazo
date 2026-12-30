@@ -13,12 +13,12 @@ import { cambiarPrueba, probar, volverAEditar } from './probar';
 /** Cómo le fue a quien probó el hoyo, y qué hacer ahora */
 export function finDeLaPrueba() {
   const { partida } = juego;
-  const [quien] = partida.jug;
+  const [quien] = partida.jugadores;
   sacarBarra();
   const { n, cuerpo } = ventana(titulo(quien), 560);
-  const nombre = partida.datos.nombre || `Hoyo ${partida.iH + 1}`;
+  const nombre = partida.datos.nombre || `Hoyo ${partida.iHoyo + 1}`;
   cuerpo.append(el(`<p class="lema">${txt(nombre)}: ${detalle(quien)}.</p>`));
-  if (partida.jug.length > 1) {
+  if (partida.jugadores.length > 1) {
     cuerpo.append(tablaDelHoyo(quien));
   }
 
@@ -29,7 +29,7 @@ export function finDeLaPrueba() {
 }
 function titulo({ embocada, golpes, tipo }: Jugador): string {
   if (embocada) {
-    return nombreGolpe(golpes, juego.partida.m.par);
+    return nombreGolpe(golpes, juego.partida.mundo.par);
   }
 
   return tipo === 'bot' ? 'No llegó' : 'No llegaste';
@@ -37,14 +37,14 @@ function titulo({ embocada, golpes, tipo }: Jugador): string {
 function detalle({ embocada, golpes, tipo }: Jugador): string {
   const esBot = tipo === 'bot';
   if (embocada) {
-    return `${esBot ? 'el bot embocó' : 'embocaste'} en ${golpes}, par ${juego.partida.m.par}`;
+    return `${esBot ? 'el bot embocó' : 'embocaste'} en ${golpes}, par ${juego.partida.mundo.par}`;
   }
 
   return esBot ? 'el bot no encontró cómo embocar. Quizás esté muy difícil.' : 'se acabó el tiempo';
 }
 /** Primero los que embocaron, y de esos, los de menos golpes */
 function tablaDelHoyo(quien: Jugador) {
-  const orden = [...juego.partida.jug].sort(
+  const orden = [...juego.partida.jugadores].sort(
     (a, b) => Number(b.embocada) - Number(a.embocada) || a.golpes - b.golpes
   );
   const renglones = orden.map(
@@ -56,7 +56,7 @@ function tablaDelHoyo(quien: Jugador) {
 }
 
 function botones(probaElBot: boolean): HTMLElement[] {
-  const { iH: hoyo, cfg, ultimoHoyo } = juego.partida;
+  const { iHoyo: hoyo, config: cfg, ultimoHoyo } = juego.partida;
   const mapa = cfg.canchas[0].m!;
   const otroQuePruebe = probaElBot
     ? boton('Probarlo yo', ICONO.solo, () => probar(mapa, hoyo, false))

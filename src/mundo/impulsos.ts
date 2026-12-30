@@ -13,7 +13,7 @@ export const enImpulso = (q: Impulso, l: number, w: number): [number, number] =>
   const j = Math.floor(v);
   const f = v - j;
   const k = i * (AI + 1) + j;
-  const Y = q.ys;
+  const Y = q.alturas;
   const a = Y[k] + (Y[k + 1] - Y[k]) * f;
   const b = Y[k + AI + 1] + (Y[k + AI + 2] - Y[k + AI + 1]) * f;
   return [a + (b - a) * (u - i), ((b - a) * LI) / q.largo];
@@ -72,5 +72,5 @@ export function asentar(m: Mundo, q: Impulso) {
     );
   }
 
-  q.ys = Y;
+  q.alturas = Y;
 }

@@ -152,7 +152,7 @@ function botonPantallaCompleta() {
 
 /** Para abandonar una partida hay que tocar dos veces. Para dejar de probar un mapa, una */
 function botonDeSalir() {
-  const { prueba } = juego.partida.cfg;
+  const { prueba } = juego.partida.config;
   const n = el(`<div class="fila fin">
     <button class="b s err">${prueba ? 'Seguir editando' : 'Abandonar partida'}</button>
   </div>`);

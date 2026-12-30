@@ -59,8 +59,8 @@ export function puntas(p: Pieza): { l: number; s: number; h: number; a: number; 
       return bordes({ ...p, x: 0, v: 0, h: 0, g: 0 }).map(b => ({
         l: (b.a[0] + b.b[0]) / 2,
         s: (b.a[1] + b.b[1]) / 2,
-        h: (b.ha + b.hb) / 2,
-        a: Math.atan2(b.nv, b.nx) / G - 90,
+        h: (b.alturaA + b.alturaB) / 2,
+        a: Math.atan2(b.afueraV, b.afueraX) / G - 90,
         an: Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1])
       }));
   }
@@ -83,9 +83,16 @@ const junto = (p: Pieza, x: number, v: number, h: number) =>
   caras(p).some(
     c =>
       (enCara(c, x, v) ||
-        c.p.some(
+        c.puntos.some(
           (a, i) =>
-            distSeg(x, v, a[0], a[1], c.p[(i + 1) % c.p.length][0], c.p[(i + 1) % c.p.length][1]) < 0.12
+            distSeg(
+              x,
+              v,
+              a[0],
+              a[1],
+              c.puntos[(i + 1) % c.puntos.length][0],
+              c.puntos[(i + 1) % c.puntos.length][1]
+            ) < 0.12
         )) &&
       Math.abs(alturaCara(c, x, v) - h) < 1.2
   );

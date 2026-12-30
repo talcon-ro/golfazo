@@ -15,7 +15,7 @@ import { girarSobreElPiso } from './girar';
 /** Lo que necesita saber una manija mientras se tira de ella */
 interface Tiron {
   ed: Editor;
-  p: Pieza;
+  pieza: Pieza;
   /** cómo era la pieza antes de tirar, con todas sus medidas */
   antes: PiezaCompleta;
   /** todas las del hoyo */
@@ -54,7 +54,7 @@ export function tirarDelAsa(
   const [l, s] = aPieza(p, en[0], en[1]);
   const tiron: Tiron = {
     ed,
-    p,
+    pieza: p,
     antes: con(p),
     piezas,
     en,
@@ -64,7 +64,7 @@ export function tirarDelAsa(
     subio: (g.y - y) / g.esc,
     giro: Math.atan2(en[1] - p.v, en[0] - p.x) / G - g.a0,
     libre,
-    acompanan: ed.sigue || ed.facil
+    acompanan: ed.arrastraLoQueSigue || ed.facil
   };
   if (g.k in AL_TIRAR) {
     AL_TIRAR[g.k](tiron);
@@ -78,14 +78,14 @@ export function tirarDelAsa(
 /** Rearma el hoyo mientras se tira, pero sin trabar: si tarda, espera un poco antes de volver a hacerlo */
 function mostrar(ed: Editor) {
   const t = performance.now();
-  if (t <= ed.tG) {
-    ed.tArm = ed.tG;
+  if (t <= ed.proximoArmado) {
+    ed.armadoPendiente = ed.proximoArmado;
     return;
   }
 
   armarHoyo(ed);
-  ed.tG = performance.now() + Math.max(30, (performance.now() - t) * 1.6);
-  ed.tArm = 0;
+  ed.proximoArmado = performance.now() + Math.max(30, (performance.now() - t) * 1.6);
+  ed.armadoPendiente = 0;
 }
 
 /* ---------- medidas redondeadas ---------- */
@@ -106,7 +106,7 @@ function pasoDeAltura({ facil, paso }: Editor): number {
 
   return paso ? Math.min(0.25, paso) : 0.01;
 }
-const conLoQueSigue = ({ p, piezas, acompanan }: Tiron, cambiar: () => void) => {
+const conLoQueSigue = ({ pieza: p, piezas, acompanan }: Tiron, cambiar: () => void) => {
   if (acompanan) {
     conCola(p, piezas, cambiar);
   } else {
@@ -118,7 +118,7 @@ const conLoQueSigue = ({ p, piezas, acompanan }: Tiron, cambiar: () => void) => 
 const AL_TIRAR: Record<string, (t: Tiron) => void> = {
   /** el final de un tramo: el principio se queda donde está */
   fin: t => {
-    const { p, antes, s, acompanan } = t;
+    const { pieza: p, antes, s, acompanan } = t;
     conLoQueSigue(t, () => {
       const largo = medida(t, s + antes.la / 2, 0.6);
       if (!acompanan) {
@@ -129,28 +129,28 @@ const AL_TIRAR: Record<string, (t: Tiron) => void> = {
     });
   },
   ini: t => {
-    const { p, antes, s } = t;
+    const { pieza: p, antes, s } = t;
     const largo = medida(t, antes.la / 2 - s, 0.6);
     [p.x, p.v] = aHoyo(p, 0, (antes.la - largo) / 2);
     p.la = largo;
   },
   ancho: t => {
-    t.p.an = medida(t, Math.abs(t.l) * 2, 0.3);
+    t.pieza.an = medida(t, Math.abs(t.l) * 2, 0.3);
   },
   anchoT: t => {
-    t.p.an = medida(t, Math.max(0.4, t.antes.an + t.costado * 0.02), 0.4);
+    t.pieza.an = medida(t, Math.max(0.4, t.antes.an + t.costado * 0.02), 0.4);
   },
   largo: t => {
-    t.p.la = medida(t, Math.abs(t.s) * 2, 0.3);
+    t.pieza.la = medida(t, Math.abs(t.s) * 2, 0.3);
   },
   largo2: t => {
-    t.p.la = medida(t, largoHastaElDedo(t), 0.6);
+    t.pieza.la = medida(t, largoHastaElDedo(t), 0.6);
   },
-  tam: ({ p, antes, l, s }) => {
+  tam: ({ pieza: p, antes, l, s }) => {
     p.s = clamp(r2(Math.hypot(l, s) / (ADORNOS[antes.q]?.radio ?? 1)), 0.2, 12);
   },
   arco: t => {
-    const { p, antes, l, s, libre } = t;
+    const { pieza: p, antes, l, s, libre } = t;
     const lado = Math.sign(antes.gr) || 1;
     const grados = Math.atan2(s, antes.r - l * lado) / G + Math.abs(antes.gr) / 2;
     const deA15 = Math.round((grados < -60 ? grados + 360 : grados) / 15) * 15;
@@ -159,40 +159,40 @@ const AL_TIRAR: Record<string, (t: Tiron) => void> = {
     });
   },
   radio: t => {
-    const { p, antes, l, s } = t;
+    const { pieza: p, antes, l, s } = t;
     p.r = medida(t, Math.hypot(l, s), 0.6);
     if (p.t === 'anillo') {
       p.ri = Math.min(antes.ri, p.r - 0.5);
     }
   },
   radio2: t => {
-    t.p.ri = clamp(medida(t, Math.hypot(t.l, t.s), 0.1), 0.1, t.antes.r - 0.5);
+    t.pieza.ri = clamp(medida(t, Math.hypot(t.l, t.s), 0.1), 0.1, t.antes.r - 0.5);
   },
   rampa: t => {
     conLoQueSigue(t, () => {
-      t.p.su = altura(t, t.antes.su + t.subio);
+      t.pieza.su = altura(t, t.antes.su + t.subio);
     });
   },
-  alza: t => subir(t, altura(t, t.p.h + t.subio) - t.p.h),
+  alza: t => subir(t, altura(t, t.pieza.h + t.subio) - t.pieza.h),
   salto: t => {
-    t.p.al = Math.max(0.3, altura(t, t.antes.al + t.subio));
+    t.pieza.al = Math.max(0.3, altura(t, t.antes.al + t.subio));
   },
   /** hasta dónde va un bloque móvil */
-  va: ({ ed, p, l, s, libre }) => {
+  va: ({ ed, pieza: p, l, s, libre }) => {
     p.rx = aLaGrilla(ed, l, libre);
     p.rv = aLaGrilla(ed, s, libre);
   },
   /** la altura del vértice elegido */
   vh: t => {
-    const cual = t.ed.vert * 3 + 2;
-    t.p.pts![cual] = altura(t, t.p.pts![cual] + t.subio);
+    const cual = t.ed.puntoElegido * 3 + 2;
+    t.pieza.pts![cual] = altura(t, t.pieza.pts![cual] + t.subio);
   },
   punta0: t => llevarPuntaDelMuro(t, -1),
   punta1: t => llevarPuntaDelMuro(t, 1),
-  gira: t => girarSobreElPiso(t.ed, t.p, t.piezas, gradosRedondos(t))
+  gira: t => girarSobreElPiso(t.ed, t.pieza, t.piezas, gradosRedondos(t))
 };
 
-function largoHastaElDedo({ p, l, s }: Tiron): number {
+function largoHastaElDedo({ pieza: p, l, s }: Tiron): number {
   switch (p.t) {
     case 'aspa':
       return Math.hypot(l, s);
@@ -203,7 +203,7 @@ function largoHastaElDedo({ p, l, s }: Tiron): number {
   }
 }
 /** Una torre sube con los adornos que tenga encima */
-function subir({ p, antes, piezas }: Tiron, cuanto: number) {
+function subir({ pieza: p, antes, piezas }: Tiron, cuanto: number) {
   if (esCamino(p)) {
     mover([p], 0, 0, 0, 0, 0, cuanto);
     return;
@@ -222,7 +222,7 @@ function subir({ p, antes, piezas }: Tiron, cuanto: number) {
   }
 }
 /** La otra punta se queda quieta. lado: 1 la derecha, -1 la izquierda */
-function llevarPuntaDelMuro({ ed, p, antes, en, libre }: Tiron, lado: 1 | -1) {
+function llevarPuntaDelMuro({ ed, pieza: p, antes, en, libre }: Tiron, lado: 1 | -1) {
   const quieta = aHoyo(p, (-lado * antes.la) / 2, 0);
   const movida = en.map(n => aLaGrilla(ed, n, libre));
   const [desde, hasta] = lado > 0 ? [quieta, movida] : [movida, quieta];
@@ -237,14 +237,14 @@ function llevarPuntaDelMuro({ ed, p, antes, en, libre }: Tiron, lado: 1 | -1) {
   p.g = r2(Math.atan2(hasta[1] - desde[1], hasta[0] - desde[0]) / G);
 }
 /** De a 15 grados y derecho a la grilla. Un camino suelto en modo experto, de a 5 desde donde esté */
-function gradosRedondos({ p, giro, libre, acompanan }: Tiron): number {
+function gradosRedondos({ pieza: p, giro, libre, acompanan }: Tiron): number {
   if (libre) {
     return r2(giro);
   }
 
   return acompanan || !esCamino(p) ? Math.round((p.g + giro) / 15) * 15 - p.g : Math.round(giro / 5) * 5;
 }
-function llevarVertice({ ed, p, en, libre }: Tiron, i: number) {
+function llevarVertice({ ed, pieza: p, en, libre }: Tiron, i: number) {
   if (!p.pts || i * 3 >= p.pts.length) {
     return;
   }

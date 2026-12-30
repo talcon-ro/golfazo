@@ -32,13 +32,13 @@ export function mostrarFinal() {
   pantalla(n);
 }
 function quienGano(): string {
-  const { jug: jugadores } = juego.partida;
+  const { jugadores } = juego.partida;
   const posiciones = posicionesFinales(juego.partida);
   if (jugadores.length === 1) {
     return `${posiciones[0].total} golpes`;
   }
 
-  const ganadores = posiciones.filter(x => x.puesto === 1).map(x => x.j);
+  const ganadores = posiciones.filter(x => x.puesto === 1).map(x => x.jugador);
   if (ganadores.length > 1) {
     return `Empate: ${ganadores.map(j => j.nombre).join(' y ')}`;
   }
@@ -80,7 +80,7 @@ function boton(texto: string, icono: string, alTocar: () => void, clase = 's') {
 /** Los mismos jugadores y el mismo modo. En Torneo se sortean hoyos nuevos */
 function repetir() {
   const { sala, partida, anterior } = juego;
-  const { modo, canchas } = partida.cfg;
+  const { modo, canchas } = partida.config;
   const [{ i, m: mapa }] = canchas;
   const cuantas = canchas.length;
   if (sala) {

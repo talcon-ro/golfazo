@@ -15,7 +15,7 @@ import type { Datos } from './tipos';
 /** Tocó un cubo "?". poder: el que salió, o null si ya tenía tres */
 export function abrirCubo({ j, i, poder }: Datos<'bloque'>) {
   const { escena, partida, demo } = juego;
-  const cubo = partida.m.bloques[i];
+  const cubo = partida.mundo.bloques[i];
   if (!cubo) {
     return;
   }
@@ -166,7 +166,8 @@ function sonarPoder({ id, j }: Datos<'poder'>, contraMi: boolean) {
 /** En el registro y, si le toca a alguien de este equipo, también en un cartel */
 function anotarPoder({ id, j, otro, robado }: Datos<'poder'>) {
   const { hud, partida } = juego;
-  const anotar = (texto: string) => hud.anotar({ hoyo: partida.iT + 1, texto, a: j, b: otro, poder: id });
+  const anotar = (texto: string) =>
+    hud.anotar({ hoyo: partida.iTarjeta + 1, texto, a: j, b: otro, poder: id });
   if (id === 'steal') {
     anotar('{a} le sacó un poder a {b} con {p}');
     if (robado) {

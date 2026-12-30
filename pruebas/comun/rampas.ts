@@ -45,7 +45,7 @@ export const recostada = (m: Mundo, p: V3) =>
   m.cajas.some(c => {
     const [u, w] = enCaja(c, p.x, p.z);
     return (
-      Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) <
+      Math.hypot(Math.max(0, Math.abs(u) - c.ancho / 2), Math.max(0, Math.abs(w) - c.largo / 2)) <
       MEDIDAS.RADIO_PELOTA + 0.03
     );
   }) ||

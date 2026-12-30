@@ -45,7 +45,7 @@ export function votar({ ops = sortearOpciones(), alVolver }: { ops?: number[]; a
   });
 }
 const ultimaCancha = () => {
-  const { canchas } = juego.partida.cfg;
+  const { canchas } = juego.partida.config;
   return canchas[canchas.length - 1];
 };
 const numeroDeLaUltima = () => {
@@ -81,7 +81,7 @@ class Votacion {
   private cerrada = false;
   /** en este equipo se vota de a uno: a quién le toca */
   private turno = 0;
-  private votantes = juego.sala ? [] : juego.partida.jug.filter(esDeAca);
+  private votantes = juego.sala ? [] : juego.partida.jugadores.filter(esDeAca);
   private n = el(`<section class="voto">
     <h2>¡Votá!</h2>
     <p class="dice"></p>
@@ -154,7 +154,7 @@ class Votacion {
     this.votos.set(String(this.votantes[this.turno].i), opcion);
     this.turno++;
     if (this.turno === this.votantes.length) {
-      const bots = juego.partida.jug.filter(j => j.tipo === 'bot');
+      const bots = juego.partida.jugadores.filter(j => j.tipo === 'bot');
       bots.forEach(({ i }) => this.votos.set(String(i), (Math.random() * this.ops.length) | 0));
     }
 
@@ -215,7 +215,7 @@ class Votacion {
 
   /* ---- mostrar ---- */
 
-  private juegaUnoSolo = () => juego.partida.jug.length === 1;
+  private juegaUnoSolo = () => juego.partida.jugadores.length === 1;
 
   private pintar() {
     todos('.votos', this.n).forEach((lugar, opcion) => {
@@ -239,7 +239,7 @@ class Votacion {
       return `Vota ${votantes[turno].nombre}: ¿cuál sigue?`;
     }
 
-    const aclara = partida.cfg.modo === 'torneo' ? ' (modo casual)' : '';
+    const aclara = partida.config.modo === 'torneo' ? ' (modo casual)' : '';
     return (this.juegaUnoSolo() ? '¿Cuál jugás ahora?' : entreTodos) + aclara;
   }
 }
@@ -247,7 +247,7 @@ class Votacion {
 function caraDelVotante(quien: string): string {
   const { sala, partida } = juego;
   if (!sala) {
-    const j = partida.jug[Number(quien)];
+    const j = partida.jugadores[Number(quien)];
     return j ? cara(j.color, j.i) : '';
   }
 

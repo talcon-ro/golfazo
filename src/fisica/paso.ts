@@ -45,9 +45,9 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
 
   const xl = b.r > MEDIDAS.RADIO_HOYO;
   const t: Tramo = {
-    m,
-    b,
-    en,
+    mundo: m,
+    bola: b,
+    entorno: en,
     aviso,
     xl,
     baja: xl ? b.r - MEDIDAS.RADIO_PELOTA : 0,
@@ -55,7 +55,7 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
     z0: p.z,
     copa: -1,
     piso: false,
-    pend: 1,
+    derecho: 1,
     toca: false,
     paredX: 0,
     paredZ: 0
@@ -71,7 +71,7 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
   }
 
   b.enPiso = t.piso;
-  b.inc = t.piso ? Math.sqrt(Math.max(0, 1 - t.pend * t.pend)) : 0;
+  b.pendiente = t.piso ? Math.sqrt(Math.max(0, 1 - t.derecho * t.derecho)) : 0;
   if (t.toca) {
     b.toca = true;
   }
@@ -80,7 +80,7 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
 }
 /** Mueve la pelota un pedacito y resuelve todo lo que toca. Devuelve si cayó en el hoyo */
 function avanzarTramo(t: Tramo, h: number, celdas: ArrayLike<number>[], reloj: number): boolean {
-  const { p, v } = t.b;
+  const { p, v } = t.bola;
   t.x0 = p.x;
   t.z0 = p.z;
   t.paredX = t.paredZ = 0;
@@ -99,7 +99,7 @@ function avanzarTramo(t: Tramo, h: number, celdas: ArrayLike<number>[], reloj: n
     sacarDeLaPared(t);
   }
 
-  if (t.piso && t.b.espera <= 0) {
+  if (t.piso && t.bola.espera <= 0) {
     saltar(t);
   }
 
@@ -116,7 +116,7 @@ function comoSigue(m: Mundo, b: Bola, en: Entorno, viento: number): Resultado {
 
   const s = Math.hypot(v.x, v.y, v.z);
   const tope = FISICA.ROCE * (frio(m, b, en) ? FISICA.EN_HIELO.ROCE : 1);
-  const llano = b.inc < FISICA.PENDIENTE_MINIMA;
+  const llano = b.pendiente < FISICA.PENDIENTE_MINIMA;
   if (enPiso && s < 0.11 && llano && viento < tope * tope) {
     return detener(b);
   }
@@ -125,17 +125,17 @@ function comoSigue(m: Mundo, b: Bola, en: Entorno, viento: number): Resultado {
     return detener(b);
   }
 
-  b.refT += FISICA.PASO;
-  if (b.refT > 0.8) {
+  b.controlT += FISICA.PASO;
+  if (b.controlT > 0.8) {
     // en una rampa solo se queda si algo la traba
-    const d = Math.hypot(p.x - b.refX, p.z - b.refZ);
+    const d = Math.hypot(p.x - b.controlX, p.z - b.controlZ);
     if (enPiso && (llano ? d < 0.2 : d < 0.06 && b.toca && s < 0.25)) {
       return detener(b);
     }
 
-    b.refT = 0;
-    b.refX = p.x;
-    b.refZ = p.z;
+    b.controlT = 0;
+    b.controlX = p.x;
+    b.controlZ = p.z;
     b.toca = false;
   }
 

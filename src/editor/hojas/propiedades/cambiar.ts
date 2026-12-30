@@ -13,7 +13,8 @@ export function cambiarElegidas(ed: Editor, que: string, cambio: (p: Pieza) => v
   ed.hacer(
     () => {
       const { elegidas } = ed;
-      const arrastra = elegidas.length === 1 && (ed.sigue || ed.facil) && MEDIDAS_DEL_CAMINO.includes(que);
+      const arrastra =
+        elegidas.length === 1 && (ed.arrastraLoQueSigue || ed.facil) && MEDIDAS_DEL_CAMINO.includes(que);
       for (const p of elegidas) {
         if (arrastra && esCamino(p)) {
           conCola(p, ed.hoyo.piezas, () => cambio(p));
@@ -22,7 +23,7 @@ export function cambiarElegidas(ed: Editor, que: string, cambio: (p: Pieza) => v
         }
       }
     },
-    que + [...ed.sel].join()
+    que + [...ed.seleccion].join()
   );
 }
 /** El valor que tienen todas las elegidas, o null si no coinciden */

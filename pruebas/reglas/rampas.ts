@@ -22,7 +22,7 @@ for (const { n, m } of HOYOS) {
         continue;
       }
 
-      if (m.cajas.some(c => Math.hypot(c.x - x, c.z - z) < Math.max(c.w, c.d)) || m.moviles.length) {
+      if (m.cajas.some(c => Math.hypot(c.x - x, c.z - z) < Math.max(c.ancho, c.largo)) || m.moviles.length) {
         continue;
       }
 

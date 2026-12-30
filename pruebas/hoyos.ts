@@ -70,7 +70,7 @@ for (const c of CANCHAS) {
           const p = planear(m, b, {}, e);
           ms += performance.now() - t0;
           planes++;
-          const a = p.ang + normal() * ERROR.ang;
+          const a = p.angulo + normal() * ERROR.angulo;
           const r = simular(
             m,
             b,
@@ -136,7 +136,7 @@ for (const c of CANCHAS) {
           ) {
             for (const w of m.cajas) {
               const [u, y] = enCaja(w, q.p.x, q.p.z);
-              if (Math.abs(u) < w.w / 2 && Math.abs(y) < w.d / 2) {
+              if (Math.abs(u) < w.ancho / 2 && Math.abs(y) < w.largo / 2) {
                 cruces++;
                 break;
               }
@@ -183,7 +183,7 @@ for (const c of CANCHAS) {
       if (!esp) {
         golpes.sort((x, y) => x - y);
         console.log(
-          `${c.id} ${i + 1} ${d.nombre.padEnd(22)} par ${d.par} | media ${(golpes.reduce((x, y) => x + y) / N).toFixed(2)} (${golpes[0]}–${golpes[N - 1]}) | caídas ${caidas} / azar ${caidasAz} | acomodadas ${acom} | t máx ${tMax.toFixed(1)}s | ${(ms / planes).toFixed(0)} ms por plan | d ${d0.toFixed(0)} | tri ${m.nTri}`
+          `${c.id} ${i + 1} ${d.nombre.padEnd(22)} par ${d.par} | media ${(golpes.reduce((x, y) => x + y) / N).toFixed(2)} (${golpes[0]}–${golpes[N - 1]}) | caídas ${caidas} / azar ${caidasAz} | acomodadas ${acom} | t máx ${tMax.toFixed(1)}s | ${(ms / planes).toFixed(0)} ms por plan | d ${d0.toFixed(0)} | tri ${m.cuantosTriangulos}`
         );
       }
     }

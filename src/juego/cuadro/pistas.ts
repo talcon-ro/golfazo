@@ -30,7 +30,7 @@ function queDecir(cuadro: Cuadro): Pista {
   }
 
   const { controlado, puedeTirar } = cuadro;
-  if (puedeTirar && controlado!.prox.guess) {
+  if (puedeTirar && controlado!.proximoTiro.guess) {
     return ['Guess Work: tirás a ciegas'];
   }
 
@@ -46,7 +46,7 @@ function comoTirar(): string {
   return `Arrastrá hacia atrás desde cualquier parte y soltá. ${girar} girás la cámara`;
 }
 
-function comoColocar({ id, p, mal, fijo, lejos }: Colocando): string {
+function comoColocar({ id, lugar: p, motivo: mal, fijo, lejos }: Colocando): string {
   if (pideRival()) {
     return id === 'swap' && !rivalesPosibles().length
       ? 'Esperá a que alguna pelota rival quede quieta'
@@ -72,7 +72,7 @@ function comoColocar({ id, p, mal, fijo, lejos }: Colocando): string {
 /** Ya terminó el hoyo y los demás siguen */
 function cuandoTermino({ controlado, actual }: Cuadro): Pista {
   const { partida, hoyo, sala } = juego;
-  if (hoyo.fijo || partida.cfg.turnos) {
+  if (hoyo.fijo || partida.config.turnos) {
     return NADA;
   }
 

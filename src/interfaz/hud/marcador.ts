@@ -20,19 +20,19 @@ export function textoReloj(segundos: number): string {
 /** Hasta 6 hoyos: con más, los de alrededor del que se juega */
 export function hoyosALaVista(p: Partida): number[] {
   const cuantos = p.hoyos.length;
-  const primero = Math.max(0, Math.min(cuantos - 6, p.iT - 3));
+  const primero = Math.max(0, Math.min(cuantos - 6, p.iTarjeta - 3));
   return Array.from({ length: Math.min(6, cuantos) }, (_, k) => primero + k);
 }
 
 /** La tarjeta chica del SCORECARD, de menos a más golpes */
 export function miniTarjeta(p: Partida, hoyos: number[], mira: Jugador | null): string {
   const casillero = (hoyo: number, texto: string | number) =>
-    `<em class="${hoyo === p.iT ? 'act' : ''}">${texto}</em>`;
+    `<em class="${hoyo === p.iTarjeta ? 'act' : ''}">${texto}</em>`;
   const cabeza = `<div class="r cab"><span></span>${hoyos.map(k => casillero(k, k + 1)).join('')}<strong>Σ</strong></div>`;
-  const renglones = [...p.jug]
+  const renglones = [...p.jugadores]
     .sort((a, b) => totalDe(a) - totalDe(b) || a.i - b.i)
     .map(j => {
-      const golpes = hoyos.map(k => casillero(k, golpesEn(j, k, p.iT) ?? '·'));
+      const golpes = hoyos.map(k => casillero(k, golpesEn(j, k, p.iTarjeta) ?? '·'));
       const nombre = `<span>${caraDe(j)}<u>${txt(j.nombre)}</u></span>`;
       return `<div class="r${j === mira ? ' yo' : ''}">${nombre}${golpes.join('')}<strong>${totalDe(j)}</strong></div>`;
     });
@@ -61,19 +61,19 @@ export function estados(p: Partida, q: Jugador | null): string {
     `<span style="--c:${colorDe(id)}">${PODERES[id].icono}${PODERES[id].nombre}${falta}</span>`;
   const fichas: string[] = [];
   if (q?.tipo === 'humano') {
-    const suyos = q.fase === 'rueda' && !q.empujado ? q.tiro : q.prox;
+    const suyos = q.fase === 'rueda' && !q.empujado ? q.esteTiro : q.proximoTiro;
     fichas.push(...EFECTOS.filter(e => suyos[e]).map(e => ficha(e)));
   }
 
-  if (q && q.repele > 0) {
-    fichas.push(ficha('unlova', enSegundos(q.repele)));
+  if (q && q.quedaUnlovaball > 0) {
+    fichas.push(ficha('unlova', enSegundos(q.quedaUnlovaball)));
   }
 
-  if (q && q.gas > 0) {
-    fichas.push(ficha('gas', enSegundos(q.gas)));
+  if (q && q.quedaGas > 0) {
+    fichas.push(ficha('gas', enSegundos(q.quedaGas)));
   }
 
-  const { moco, hielo, rafagas, t } = p.en;
+  const { moco, hielo, rafagas, t } = p.entorno;
   if (moco) {
     fichas.push(ficha('walls'));
   }

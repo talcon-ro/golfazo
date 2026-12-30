@@ -62,14 +62,14 @@ export function pisoCerca(
 /** Algo macizo en (x, v) que no deja lugar para un radio r */
 export const tapado = (m: Mundo, x: number, v: number, r: number, salvo?: Par) =>
   m.cajas.some(c => {
-    const s = Math.sin(c.ang);
-    const k = Math.cos(c.ang);
+    const s = Math.sin(c.giro);
+    const k = Math.cos(c.giro);
     const a = x - c.x;
     const b = -v - c.z;
     return (
       Math.hypot(
-        Math.max(0, Math.abs(a * k - b * s) - c.w / 2),
-        Math.max(0, Math.abs(-a * s - b * k) - c.d / 2)
+        Math.max(0, Math.abs(a * k - b * s) - c.ancho / 2),
+        Math.max(0, Math.abs(-a * s - b * k) - c.largo / 2)
       ) < r
     );
   }) ||
@@ -110,7 +110,7 @@ function pisa(q: Pieza, h: { x: number; v: number }): boolean {
   const p = con(q);
   const d = aDatos({ nombre: '', par: 0, piezas: [q] }, true);
   const fuera = (x: number, v: number, w: number, l: number, g: number) => {
-    const [a, b] = enCaja({ x, z: -v, ang: g * G }, c.x, c.z);
+    const [a, b] = enCaja({ x, z: -v, giro: g * G }, c.x, c.z);
     return Math.hypot(Math.max(0, Math.abs(a) - w / 2), Math.max(0, Math.abs(b) - l / 2)) < AIRE_MURO;
   };
 

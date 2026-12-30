@@ -2,28 +2,28 @@
 
 import { con } from '../../mapas/piezas';
 import type { Editor } from '../editor';
-import { r2, type Asa, type Gesto } from '../tipos';
+import { r2, type Manija, type Gesto } from '../tipos';
 import { BLANCO, dibujarRedondel, dibujarRotulo, ELEGIDO, TINTA } from './pincel';
 
-const RADIO: Partial<Record<Asa['ic'], number>> = { mas: 9, punto: 11 };
+const RADIO: Partial<Record<Manija['dibujo'], number>> = { mas: 9, punto: 11 };
 
-export function dibujarAsa(ed: Editor, a: Asa, activa: boolean) {
-  const c = ed.cx;
-  const elegida = a.ic === 'punto' && a.k === 'v' + ed.vert;
-  const apagada = a.ic === 'mas' ? '#ffffffcc' : BLANCO;
+export function dibujarAsa(ed: Editor, a: Manija, activa: boolean) {
+  const c = ed.pincel;
+  const elegida = a.dibujo === 'punto' && a.nombre === 'v' + ed.puntoElegido;
+  const apagada = a.dibujo === 'mas' ? '#ffffffcc' : BLANCO;
   c.save();
-  c.translate(a.sx, a.sy);
-  dibujarRedondel(c, [0, 0, RADIO[a.ic] ?? 17], activa || elegida ? ELEGIDO : apagada, TINTA);
+  c.translate(a.pantallaX, a.pantallaY);
+  dibujarRedondel(c, [0, 0, RADIO[a.dibujo] ?? 17], activa || elegida ? ELEGIDO : apagada, TINTA);
   c.strokeStyle = c.fillStyle = TINTA;
   c.lineCap = c.lineJoin = 'round';
   c.lineWidth = 3;
-  ICONO[a.ic]?.(c, a.a ?? 0);
+  ICONO[a.dibujo]?.(c, a.giro ?? 0);
   c.restore();
 }
 
 type Dibujar = (c: CanvasRenderingContext2D, angulo: number) => void;
 /** Los vértices no llevan dibujo: son un círculo y nada más */
-const ICONO: Partial<Record<Asa['ic'], Dibujar>> = {
+const ICONO: Partial<Record<Manija['dibujo'], Dibujar>> = {
   flecha: dobleFlecha,
   va: dobleFlecha,
   alto: c => dobleFlecha(c, -Math.PI / 2),

@@ -25,7 +25,7 @@ function agregar(h: HoyoMapa, q: Partial<Pieza> & { t: Tipo }): number {
 
 /** Arregla un aviso tocando el hoyo. Devuelve la pieza que cambió o agregó */
 export function arreglar(h: HoyoMapa, a: Aviso): number | undefined {
-  const pieza = h.piezas.find(q => q.i === a.p);
+  const pieza = h.piezas.find(q => q.i === a.pieza);
   const deTodoElHoyo = DE_TODO_EL_HOYO[a.id];
   if (deTodoElHoyo) {
     return deTodoElHoyo(h);

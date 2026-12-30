@@ -77,7 +77,7 @@ function canasta(tema: Tema): THREE.Mesh {
   const piezas: Pieza[] = [
     {
       forma: new THREE.CylinderGeometry(1.02, 0.62, 0.5, 24, 1, true),
-      color: tema.mec[0],
+      color: tema.mecanismos[0],
       lugar: [0, 2.24, 0]
     },
     {

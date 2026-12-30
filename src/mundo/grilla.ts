@@ -12,8 +12,8 @@ export class Grilla {
   constructor(
     readonly x0: number,
     readonly z0: number,
-    readonly nx: number,
-    readonly nz: number,
+    readonly columnas: number,
+    readonly filas: number,
     readonly y: Float32Array
   ) {}
 
@@ -24,15 +24,15 @@ export class Grilla {
   }
 
   copia() {
-    return new Grilla(this.x0, this.z0, this.nx, this.nz, this.y.slice());
+    return new Grilla(this.x0, this.z0, this.columnas, this.filas, this.y.slice());
   }
 
   x(i: number) {
-    return this.x0 + (i % this.nx) * PASO;
+    return this.x0 + (i % this.columnas) * PASO;
   }
 
   z(i: number) {
-    return this.z0 + ((i / this.nx) | 0) * PASO;
+    return this.z0 + ((i / this.columnas) | 0) * PASO;
   }
 
   hay(i: number) {
@@ -40,14 +40,14 @@ export class Grilla {
   }
 
   celda(x: number, z: number) {
-    const i = Math.max(0, Math.min(this.nx - 1, Math.round((x - this.x0) / PASO)));
-    const j = Math.max(0, Math.min(this.nz - 1, Math.round((z - this.z0) / PASO)));
-    return j * this.nx + i;
+    const i = Math.max(0, Math.min(this.columnas - 1, Math.round((x - this.x0) / PASO)));
+    const j = Math.max(0, Math.min(this.filas - 1, Math.round((z - this.z0) / PASO)));
+    return j * this.columnas + i;
   }
 
   /** Recorre las celdas de un rectángulo */
   cada(xa: number, za: number, xb: number, zb: number, f: (k: number, x: number, z: number) => void) {
-    const { x0, z0, nx, nz } = this;
+    const { x0, z0, columnas: nx, filas: nz } = this;
     const i0 = Math.max(0, Math.ceil((xa - x0) / PASO));
     const i1 = Math.min(nx - 1, Math.floor((xb - x0) / PASO));
     const j1 = Math.min(nz - 1, Math.floor((zb - z0) / PASO));
@@ -60,7 +60,7 @@ export class Grilla {
 
   /** Celdas donde entra la pelota a menos de r de un punto */
   cercanas(x: number, z: number, r: number): number[] {
-    const { nx, nz } = this;
+    const { columnas: nx, filas: nz } = this;
     const l: number[] = [];
     const a = Math.ceil(r / PASO) + 1;
     const c = this.celda(x, z);
@@ -130,19 +130,19 @@ function marcarPisos(g: Grilla, m: Mundo) {
 }
 function sacarParedes(g: Grilla, m: Mundo) {
   for (const w of m.paredes) {
-    for (let i = 0; i < w.ix.length - (w.cerrada ? 0 : 1); i++) {
-      const j = (i + 1) % w.ix.length;
-      const a = w.ix[i];
-      const b = w.iz[i];
-      const c = w.ix[j];
-      const e = w.iz[j];
+    for (let i = 0; i < w.adentroX.length - (w.cerrada ? 0 : 1); i++) {
+      const j = (i + 1) % w.adentroX.length;
+      const a = w.adentroX[i];
+      const b = w.adentroZ[i];
+      const c = w.adentroX[j];
+      const e = w.adentroZ[j];
       g.cada(
         Math.min(a, c) - MARGEN,
         Math.min(b, e) - MARGEN,
         Math.max(a, c) + MARGEN,
         Math.max(b, e) + MARGEN,
         (k, x, z) => {
-          if (Math.abs(w.y[i] - g.y[k]) < 1 && distSeg(x, z, a, b, c, e) < MEDIDAS.RADIO_PELOTA * 0.9) {
+          if (Math.abs(w.alturas[i] - g.y[k]) < 1 && distSeg(x, z, a, b, c, e) < MEDIDAS.RADIO_PELOTA * 0.9) {
             g.y[k] = NaN;
           }
         }
@@ -152,10 +152,12 @@ function sacarParedes(g: Grilla, m: Mundo) {
 }
 function sacarCajas(g: Grilla, m: Mundo) {
   for (const c of m.cajas) {
-    const r = Math.hypot(c.w, c.d) / 2 + MARGEN;
+    const r = Math.hypot(c.ancho, c.largo) / 2 + MARGEN;
     g.cada(c.x - r, c.z - r, c.x + r, c.z + r, (k, x, z) => {
       const [u, w] = enCaja(c, x, z);
-      if (Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < MARGEN) {
+      if (
+        Math.hypot(Math.max(0, Math.abs(u) - c.ancho / 2), Math.max(0, Math.abs(w) - c.largo / 2)) < MARGEN
+      ) {
         g.y[k] = NaN;
       }
     });

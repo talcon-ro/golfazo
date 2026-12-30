@@ -9,7 +9,7 @@ const fotoDe = (id: string) => `${import.meta.env.BASE_URL}canchas/${id}.jpg`;
 
 /** El botón con la foto y el nombre de una cancha */
 export function botonCancha(c: DatosCancha, alTocar: () => void): HTMLButtonElement {
-  const { pared, piso, ui } = temaDe(c);
+  const { pared, piso, interfaz: ui } = temaDe(c);
   // un mapa propio recién hecho todavía no tiene foto
   const foto = c.foto ?? fotoDe(c.id);
   const imagen = foto

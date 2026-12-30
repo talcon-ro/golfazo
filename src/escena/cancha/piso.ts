@@ -78,7 +78,7 @@ export function ponerPiso(obra: Obra, { mundo, origen, numero, colorPiso }: Hoyo
   const copas = copasDe(mundo);
   const dibujo = obra.aero ? (mundo.datos.suelo ?? numero) % 6 : numero;
   for (let i = 0; i < mundo.piso.length; i += 9) {
-    const propio = mundo.datos.pisos[mundo.pisoDe[i / 9]];
+    const propio = mundo.datos.pisos[mundo.pisoDeCadaUno[i / 9]];
     recortarCopas(copas, mundo.piso.slice(i, i + 9), (t, copa) => {
       const punta = (j: number) => enCancha(origen, t[j], t[j + 1], t[j + 2]);
       obra.piso.triangulo(punta(0), punta(3), punta(6), propio?.c ?? colorPiso, [
