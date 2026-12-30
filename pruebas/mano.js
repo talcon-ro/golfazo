@@ -35,35 +35,239 @@ void main(){
   vec3 c = mix(som, base, luz * mix(.45, 1., s.b)); if (id < 4.5) c = mix(c, vec3(.60, .54, .84), s.a * .9); c += pow(max(0., dot(reflect(vec3(0., 0., -1.), N), normalize(L))), 24.) * (id > 4.5 ? .35 : .12);
   c = mix(c, vec3(.114, .082, .22), tin); float al = hay || tin > 0. ? 1. : 0.; o = vec4(c * al, al);
 }`;
-const G = Math.PI / 180, rot = (x, y, z) => { const [a, b, c] = [x * G, y * G, z * G], X = [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]], Y = [[Math.cos(b), 0, Math.sin(b)], [0, 1, 0], [-Math.sin(b), 0, Math.cos(b)]], Z = [[Math.cos(c), -Math.sin(c), 0], [Math.sin(c), Math.cos(c), 0], [0, 0, 1]], m = (p, q) => p.map((f, i) => q[0].map((_, j) => f.reduce((s, v, k) => s + v * q[k][j], 0))); return m(m(X, Y), Z); };
+const G = Math.PI / 180;
+const rot = (x, y, z) => {
+  const [a, b, c] = [x * G, y * G, z * G];
+  const X = [
+    [1, 0, 0],
+    [0, Math.cos(a), -Math.sin(a)],
+    [0, Math.sin(a), Math.cos(a)]
+  ];
+  const Y = [
+    [Math.cos(b), 0, Math.sin(b)],
+    [0, 1, 0],
+    [-Math.sin(b), 0, Math.cos(b)]
+  ];
+  const Z = [
+    [Math.cos(c), -Math.sin(c), 0],
+    [Math.sin(c), Math.cos(c), 0],
+    [0, 0, 1]
+  ];
+  const m = (p, q) => p.map((f, i) => q[0].map((_, j) => f.reduce((s, v, k) => s + v * q[k][j], 0)));
+  return m(m(X, Y), Z);
+};
+
 /* pose: d = cuánto se dobla cada dedo (0 estirado, 1 cerrado), ab = cuánto se abren, p = pulgar [hacia el costado, doblado, hacia adelante], g = giro de toda la mano, y = corrimiento */
 export function huesos(P) {
-  const A = [], B = [], seg = (a, b, r1, r2) => { A.push([...a, r1]); B.push([...b, r2]); };
-  [[-.47, .36, .47, .40, .235, .25], [0, .44, .52, .44, .245, .262], [.47, .36, .45, .38, .235, .25]].forEach(([x, y, l1, l2, r1, r2], i) => { const c = P.d[i], a = (i - 1) * P.ab * G, c1 = c * 88 * G, c2 = c1 + c * 96 * G, D = k => [Math.sin(a) * Math.cos(k), Math.cos(a) * Math.cos(k), -Math.sin(k)], u = D(c1), v = D(c2), o = [x, y, .02], m = u.map((q, k) => o[k] + q * l1), f = v.map((q, k) => m[k] + q * l2); seg(o, m, r1, (r1 + r2) / 2); seg(m, f, (r1 + r2) / 2, r2); });
-  { const [ab, c, ad] = P.p, a = ab * G, o = [-.40, -.26, .02], D = (k, z) => [-Math.sin(k) * Math.cos(z), Math.cos(k) * Math.cos(z), -Math.sin(z)], u = D(a, ad * G), v = D(a - c * 70 * G, ad * G + c * 40 * G), m = u.map((q, k) => o[k] + q * .56), f = v.map((q, k) => m[k] + q * .36); seg(o, m, .27, .235); seg(m, f, .235, .25); }
+  const A = [];
+  const B = [];
+  const seg = (a, b, r1, r2) => {
+    A.push([...a, r1]);
+    B.push([...b, r2]);
+  };
+
+  [
+    [-0.47, 0.36, 0.47, 0.4, 0.235, 0.25],
+    [0, 0.44, 0.52, 0.44, 0.245, 0.262],
+    [0.47, 0.36, 0.45, 0.38, 0.235, 0.25]
+  ].forEach(([x, y, l1, l2, r1, r2], i) => {
+    const c = P.d[i];
+    const a = (i - 1) * P.ab * G;
+    const c1 = c * 88 * G;
+    const c2 = c1 + c * 96 * G;
+    const D = k => [Math.sin(a) * Math.cos(k), Math.cos(a) * Math.cos(k), -Math.sin(k)];
+    const u = D(c1);
+    const v = D(c2);
+    const o = [x, y, 0.02];
+    const m = u.map((q, k) => o[k] + q * l1);
+    const f = v.map((q, k) => m[k] + q * l2);
+    seg(o, m, r1, (r1 + r2) / 2);
+    seg(m, f, (r1 + r2) / 2, r2);
+  });
+  {
+    const [ab, c, ad] = P.p;
+    const a = ab * G;
+    const o = [-0.4, -0.26, 0.02];
+    const D = (k, z) => [-Math.sin(k) * Math.cos(z), Math.cos(k) * Math.cos(z), -Math.sin(z)];
+    const u = D(a, ad * G);
+    const v = D(a - c * 70 * G, ad * G + c * 40 * G);
+    const m = u.map((q, k) => o[k] + q * 0.56);
+    const f = v.map((q, k) => m[k] + q * 0.36);
+    seg(o, m, 0.27, 0.235);
+    seg(m, f, 0.235, 0.25);
+  }
+
   return { A, B };
 }
+
 /** En qué punto del cuadro (de 0 a 1) queda un punto de la mano */
-export function donde(P, p, E = 1.75) { const M = rot(...P.g), cc = P.c ?? [0, .1], u = [0, 1].map(j => M.reduce((s, f, k) => s + f[j] * p[k], 0) - cc[j]); return [(u[0] / E + 1) / 2, (1 - u[1] / E) / 2]; }
-let gl, p1, p2, fb, tx, tam = 0;
+export function donde(P, p, E = 1.75) {
+  const M = rot(...P.g);
+  const cc = P.c ?? [0, 0.1];
+  const u = [0, 1].map(j => M.reduce((s, f, k) => s + f[j] * p[k], 0) - cc[j]);
+  return [(u[0] / E + 1) / 2, (1 - u[1] / E) / 2];
+}
+
+let gl;
+let p1;
+let p2;
+let fb;
+let tx;
+let tam = 0;
 export function dibujar(P, N, borde = 1, E = 1.75) {
-  const S = 3, W = N * S, c = document.createElement('canvas'); if (!gl) { const z = new OffscreenCanvas(W, W); gl = z.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true }); gl.getExtension('EXT_color_buffer_float'); const prog = f => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); return p; }; p1 = prog(SDF); p2 = prog(TINTE); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); }
-  if (tam !== W) { tam = W; gl.canvas.width = gl.canvas.height = W; fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); tx = [0, 1].map(i => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, W, W); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); return t; }); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); }
-  const va = (p, f, d) => { gl.bindFramebuffer(gl.FRAMEBUFFER, d); gl.viewport(0, 0, W, W); gl.useProgram(p); const l = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); f(n => gl.getUniformLocation(p, n)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  const { A, B } = huesos(P), M = rot(...P.g), cc = P.c ?? [0, .1]; va(p1, u => { gl.uniform2f(u('R'), W, W); gl.uniform1f(u('E'), E); gl.uniformMatrix3fv(u('M'), true, M.flat()); const C = M.map(f => f[0] * cc[0] + f[1] * cc[1]); gl.uniform3f(u('C'), ...C); gl.uniform4fv(u('A'), A.flat()); gl.uniform4fv(u('B'), B.flat()); }, fb);
-  va(p2, u => { gl.uniform2f(u('R'), W, W); gl.uniform1i(u('a'), 0); gl.uniform1i(u('b'), 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tx[1]); gl.uniform1f(u('w'), W * .026 * borde); gl.uniform1f(u('w2'), W * .0165 * borde); gl.uniform3f(u('L'), -.45, .75, .7); }, null);
-  c.width = c.height = N; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(gl.canvas, 0, 0, N, N); return c;
+  const S = 3;
+  const W = N * S;
+  const c = document.createElement('canvas');
+  if (!gl) {
+    const z = new OffscreenCanvas(W, W);
+    gl = z.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true });
+    gl.getExtension('EXT_color_buffer_float');
+    const prog = f => {
+      const p = gl.createProgram();
+      for (const [t, s] of [
+        [gl.VERTEX_SHADER, VS],
+        [gl.FRAGMENT_SHADER, f]
+      ]) {
+        const q = gl.createShader(t);
+        gl.shaderSource(q, s);
+        gl.compileShader(q);
+        if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) {
+          throw Error(gl.getShaderInfoLog(q));
+        }
+
+        gl.attachShader(p, q);
+      }
+
+      gl.linkProgram(p);
+      return p;
+    };
+
+    p1 = prog(SDF);
+    p2 = prog(TINTE);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  }
+
+  if (tam !== W) {
+    tam = W;
+    gl.canvas.width = gl.canvas.height = W;
+    fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    tx = [0, 1].map(i => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, W, W);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+      return t;
+    });
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  }
+
+  const va = (p, f, d) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, d);
+    gl.viewport(0, 0, W, W);
+    gl.useProgram(p);
+    const l = gl.getAttribLocation(p, 'p');
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    f(n => gl.getUniformLocation(p, n));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  const { A, B } = huesos(P);
+  const M = rot(...P.g);
+  const cc = P.c ?? [0, 0.1];
+  va(
+    p1,
+    u => {
+      gl.uniform2f(u('R'), W, W);
+      gl.uniform1f(u('E'), E);
+      gl.uniformMatrix3fv(u('M'), true, M.flat());
+      const C = M.map(f => f[0] * cc[0] + f[1] * cc[1]);
+      gl.uniform3f(u('C'), ...C);
+      gl.uniform4fv(u('A'), A.flat());
+      gl.uniform4fv(u('B'), B.flat());
+    },
+    fb
+  );
+  va(
+    p2,
+    u => {
+      gl.uniform2f(u('R'), W, W);
+      gl.uniform1i(u('a'), 0);
+      gl.uniform1i(u('b'), 1);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tx[0]);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, tx[1]);
+      gl.uniform1f(u('w'), W * 0.026 * borde);
+      gl.uniform1f(u('w2'), W * 0.0165 * borde);
+      gl.uniform3f(u('L'), -0.45, 0.75, 0.7);
+    },
+    null
+  );
+  c.width = c.height = N;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(gl.canvas, 0, 0, N, N);
+  return c;
 }
 
 /* ---------------- poses y hoja ---------------- */
-const entre = (a, b, t) => Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * t) : a + (b - a) * t, mezcla = (A, B, t) => Object.fromEntries(Object.keys(A).map(k => [k, entre(A[k], B[k], t)]));
-const ABIERTA = { d: [.05, .02, .08], ab: 11, p: [52, .1, 8], g: [-14, 10, 8] }, CERRADA = { d: [.6, .58, .64], ab: 2, p: [27, .55, 34], g: [-20, 10, 8] }, PUNTA = { d: [.03, .8, .84], ab: 3, p: [29, .7, 36], g: [-14, 10, 8] };
-export const POSES = {}; for (let i = 0; i < 4; i++) { const f = i / 4 * 2 * Math.PI; POSES['abre' + i] = { ...ABIERTA, d: [0, 1, 2].map(j => .05 + .1 * Math.max(0, Math.sin(f - j * .9))), ab: 11 - 1.5 * Math.sin(f), p: [52 - 4 * Math.sin(f + 1), .12, 8] }; }
-for (let i = 1; i < 6; i++) POSES['cierra' + i] = mezcla(ABIERTA, CERRADA, i / 5); POSES.punta1 = mezcla(ABIERTA, PUNTA, .5); POSES.punta2 = PUNTA; POSES.punta3 = { ...PUNTA, d: [.2, .8, .84], g: [-20, 10, 8] };
-POSES.pulgar1 = { d: [.9, .9, .9], ab: 1, p: [70, .3, 10], g: [-8, 180, -82] }; POSES.pulgar2 = { d: [1, 1, 1], ab: 1, p: [88, -.1, 0], g: [-8, 180, -82] };
+const entre = (a, b, t) => (Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * t) : a + (b - a) * t);
+const mezcla = (A, B, t) => Object.fromEntries(Object.keys(A).map(k => [k, entre(A[k], B[k], t)]));
+const ABIERTA = { d: [0.05, 0.02, 0.08], ab: 11, p: [52, 0.1, 8], g: [-14, 10, 8] };
+const CERRADA = { d: [0.6, 0.58, 0.64], ab: 2, p: [27, 0.55, 34], g: [-20, 10, 8] };
+const PUNTA = { d: [0.03, 0.8, 0.84], ab: 3, p: [29, 0.7, 36], g: [-14, 10, 8] };
+export const POSES = {};
+
+for (let i = 0; i < 4; i++) {
+  const f = (i / 4) * 2 * Math.PI;
+  POSES['abre' + i] = {
+    ...ABIERTA,
+    d: [0, 1, 2].map(j => 0.05 + 0.1 * Math.max(0, Math.sin(f - j * 0.9))),
+    ab: 11 - 1.5 * Math.sin(f),
+    p: [52 - 4 * Math.sin(f + 1), 0.12, 8]
+  };
+}
+
+for (let i = 1; i < 6; i++) {
+  POSES['cierra' + i] = mezcla(ABIERTA, CERRADA, i / 5);
+}
+
+POSES.punta1 = mezcla(ABIERTA, PUNTA, 0.5);
+POSES.punta2 = PUNTA;
+POSES.punta3 = { ...PUNTA, d: [0.2, 0.8, 0.84], g: [-20, 10, 8] };
+POSES.pulgar1 = { d: [0.9, 0.9, 0.9], ab: 1, p: [70, 0.3, 10], g: [-8, 180, -82] };
+POSES.pulgar2 = { d: [1, 1, 1], ab: 1, p: [88, -0.1, 0], g: [-8, 180, -82] };
 /** Arriba los cuadros grandes de la demostración; abajo los del puntero del mouse, con el contorno más grueso para que se lean chiquitos */
 export function hoja(G = 176, C = 88) {
-  const n = Object.keys(POSES), pu = n.filter(k => !k.startsWith('pulgar') && k !== 'punta1'), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = n.length * G; c.height = G + C; n.forEach((k, i) => x.drawImage(dibujar(POSES[k], G), i * G, 0)); pu.forEach((k, i) => x.drawImage(dibujar(POSES[k], C, 1.5), i * C, G));
-  const { A, B } = huesos(PUNTA), a = A[1], b = B[1], l = Math.hypot(...[0, 1, 2].map(i => b[i] - a[i])), yema = [0, 1, 2].map(i => b[i] + (b[i] - a[i]) / l * b[3]), dos = q => q.map(v => +v.toFixed(3));
-  return { imagen: c.toDataURL('image/webp', .92), datos: { grande: G, chico: C, cuadros: n, puntero: pu, yema: dos(donde(PUNTA, yema)), palma: dos(donde(ABIERTA, [0, .15, 0])), agarre: dos(donde(CERRADA, [0, .55, 0])) } };
+  const n = Object.keys(POSES);
+  const pu = n.filter(k => !k.startsWith('pulgar') && k !== 'punta1');
+  const c = document.createElement('canvas');
+  const x = c.getContext('2d');
+  c.width = n.length * G;
+  c.height = G + C;
+  n.forEach((k, i) => x.drawImage(dibujar(POSES[k], G), i * G, 0));
+  pu.forEach((k, i) => x.drawImage(dibujar(POSES[k], C, 1.5), i * C, G));
+  const { A, B } = huesos(PUNTA);
+  const a = A[1];
+  const b = B[1];
+  const l = Math.hypot(...[0, 1, 2].map(i => b[i] - a[i]));
+  const yema = [0, 1, 2].map(i => b[i] + ((b[i] - a[i]) / l) * b[3]);
+  const dos = q => q.map(v => +v.toFixed(3));
+  return {
+    imagen: c.toDataURL('image/webp', 0.92),
+    datos: {
+      grande: G,
+      chico: C,
+      cuadros: n,
+      puntero: pu,
+      yema: dos(donde(PUNTA, yema)),
+      palma: dos(donde(ABIERTA, [0, 0.15, 0])),
+      agarre: dos(donde(CERRADA, [0, 0.55, 0]))
+    }
+  };
 }

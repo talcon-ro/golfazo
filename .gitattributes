@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# lo compilado no se muestra en las comparaciones
+publicado/** linguist-generated=true -diff
+package-lock.json linguist-generated=true -diff

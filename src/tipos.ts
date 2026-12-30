@@ -3,7 +3,11 @@
 
 import type { Tema } from './escena/temas';
 
-export interface V3 { x: number; y: number; z: number }
+export interface V3 {
+  x: number;
+  y: number;
+  z: number;
+}
 
 export interface Piso {
   /** Contorno: x, v, x, v… */
@@ -11,7 +15,9 @@ export interface Piso {
   /** Altura de cada vértice */
   h: number[];
   /** Color propio del piso y de su pared, y si está congelado */
-  c?: string; w?: string; f?: boolean;
+  c?: string;
+  w?: string;
+  f?: boolean;
 }
 
 export interface DatosHoyo {
@@ -50,9 +56,14 @@ export interface DatosHoyo {
   /** Saltos sin trampolín, para que los bots sepan que se puede pasar: [x0, v0, x1, v1] */
   enlaces?: [number, number, number, number][];
   /** Poderes puestos en el mapa para siempre: todo el piso helado, paredes pegajosas, agujeros negros y tornados [x, v], vientos [dirección°, fuerza] */
-  hielo?: boolean; moco?: boolean; negros?: [number, number][]; tornados?: [number, number][]; vientos?: [number, number][];
+  hielo?: boolean;
+  moco?: boolean;
+  negros?: [number, number][];
+  tornados?: [number, number][];
+  vientos?: [number, number][];
   /** Qué poderes pueden salir de los cubos "?" del hoyo, y de cada cubo en particular. Si falta, todos */
-  poderes?: string[]; deCubo?: (string[] | null)[];
+  poderes?: string[];
+  deCubo?: (string[] | null)[];
   /** Segundos para terminarlo. Si falta, depende del par; -1 = sin límite */
   reloj?: number;
 
@@ -70,16 +81,43 @@ export interface DatosHoyo {
 }
 export type Adorno = [string, number, number, number, number, number, number];
 
-export interface DatosCancha { id: string; nombre: string; lema: string; hoyos: DatosHoyo[]; /** va aparte, con las canchas especiales */ especial?: boolean; /** a medio hacer: solo se ve con ?obras en la dirección, o con OBRAS=1 en las pruebas */ enObra?: boolean; /** aspecto propio: si falta, es el de TEMAS[id] */ tema?: Tema; clima?: Ambientacion; /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string; /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object }
+export interface DatosCancha {
+  id: string;
+  nombre: string;
+  lema: string;
+  hoyos: DatosHoyo[];
+  /** va aparte, con las canchas especiales */ especial?: boolean;
+  /** a medio hacer: solo se ve con ?obras en la dirección, o con OBRAS=1 en las pruebas */ enObra?: boolean;
+  /** aspecto propio: si falta, es el de TEMAS[id] */ tema?: Tema;
+  clima?: Ambientacion;
+  /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string;
+  /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object;
+}
 export type Hora = 'dia' | 'noche' | 'tarde' | 'nublado';
 /** Lo que rodea a la cancha. torres y gente: cuánto hay de cada cosa (1 = lo normal, 0 = nada). sucesos: lo que puede pasar en el cielo, cada tantos segundos */
-export interface Ambientacion { hora: Hora; torres: number; gente: number; bicho: boolean; musica: number; sucesos: string[]; cada: number; /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */ aire?: boolean }
+export interface Ambientacion {
+  hora: Hora;
+  torres: number;
+  gente: number;
+  bicho: boolean;
+  musica: number;
+  sucesos: string[];
+  cada: number;
+  /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */ aire?: boolean;
+}
 
 /** Modificadores de un tiro */
-export interface Mods { ghost?: boolean; magnet?: boolean; chip?: boolean; sticky?: boolean; zany?: boolean }
+export interface Mods {
+  ghost?: boolean;
+  magnet?: boolean;
+  chip?: boolean;
+  sticky?: boolean;
+  zany?: boolean;
+}
 
 export interface Bola {
-  p: V3; v: V3;
+  p: V3;
+  v: V3;
   /** velocidad angular (rad/s) */
   w: V3;
   /** radio: cambia con Super Size y Fun Size */
@@ -94,11 +132,14 @@ export interface Bola {
   /** acelerador que está pisando */
   pad: number;
   /** seno de la pendiente que pisa (0 = plano) y saltos seguidos sin salir del saltador */
-  inc: number; botes: number;
+  inc: number;
+  botes: number;
   /** tocó una pared u obstáculo desde el último control de progreso */
   toca: boolean;
   /** control de progreso para detectar pelotas trabadas */
-  refX: number; refZ: number; refT: number;
+  refX: number;
+  refZ: number;
+  refT: number;
   espera: number;
   mods: Mods;
   /** jugador dueño (-1 = prueba) */

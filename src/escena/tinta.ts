@@ -7,13 +7,39 @@ import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js'
    de lo que rodea, y las aristas apenas un tono más oscuro. Los detalles
    chicos no llevan línea: con todo delineado la vista se cansa.
    ------------------------------------------------------------------ */
-const N = 12, PUNTOS = Array.from({ length: N }, (_, i) => { const a = i * 2.399963, r = Math.sqrt((i + .7) / N); return `vec2( ${(Math.cos(a) * r).toFixed(4)}, ${(Math.sin(a) * r).toFixed(4)} )`; });
+const N = 12;
+const PUNTOS = Array.from({ length: N }, (_, i) => {
+  const a = i * 2.399963;
+  const r = Math.sqrt((i + 0.7) / N);
+  return `vec2( ${(Math.cos(a) * r).toFixed(4)}, ${(Math.sin(a) * r).toFixed(4)} )`;
+});
 
 export class Tinta extends Pass {
-  private q: FullScreenQuad; private u = { tDiffuse: { value: null as THREE.Texture | null }, tProf: { value: null as THREE.Texture | null }, inv: { value: new THREE.Matrix4() }, mundo: { value: new THREE.Matrix4() }, cor: { value: new THREE.Vector2() }, tinta: { value: new THREE.Color('#1a1226') }, niebla: { value: new THREE.Vector2(60, 200) }, grosor: { value: 1.6 } };
-  constructor(private cam: THREE.PerspectiveCamera, private escena: THREE.Scene) {
-    super(); this.enabled = false;
-    this.q = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4( position.xy, 0., 1. ); }', fragmentShader: `
+  private q: FullScreenQuad;
+  private u = {
+    tDiffuse: { value: null as THREE.Texture | null },
+    tProf: { value: null as THREE.Texture | null },
+    inv: { value: new THREE.Matrix4() },
+    mundo: { value: new THREE.Matrix4() },
+    cor: { value: new THREE.Vector2() },
+    tinta: { value: new THREE.Color('#1a1226') },
+    niebla: { value: new THREE.Vector2(60, 200) },
+    grosor: { value: 1.6 }
+  };
+
+  constructor(
+    private cam: THREE.PerspectiveCamera,
+    private escena: THREE.Scene
+  ) {
+    super();
+    this.enabled = false;
+    this.q = new FullScreenQuad(
+      new THREE.ShaderMaterial({
+        uniforms: this.u,
+        depthTest: false,
+        depthWrite: false,
+        vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4( position.xy, 0., 1. ); }',
+        fragmentShader: `
       varying vec2 v; uniform sampler2D tDiffuse, tProf; uniform mat4 inv, mundo; uniform vec2 cor, niebla; uniform vec3 tinta; uniform float grosor;
       vec3 en( vec2 u ){ float d = texture2D( tProf, u ).x; vec4 p = inv * vec4( vec3( u, d ) * 2. - 1., 1. ); return p.xyz / p.w; }
       void main(){
@@ -23,9 +49,11 @@ export class Tinta extends Pass {
         vec3 n = normalize( cross( abs( dx1.z ) < abs( dx2.z ) ? dx1 : dx2, abs( dy1.z ) < abs( dy2.z ) ? dy1 : dy2 ) );
         // silueta: detrás hay un salto de verdad. Quiebre: la misma cosa cambia de cara. Se cuentan por separado y se pintan distinto
         float s = 0., k = 0., cerca = d0, salto = max( .075, px * r * 1.5 ); vec2 o; vec3 q; float d, dd;
-        ${PUNTOS.map(p => `o = ${p} * r; dd = texture2D( tProf, v + o * cor ).x; cerca = min( cerca, dd );
-        if ( d0 >= 1. ) s += dd < 1. ? 1. : 0.; else if ( dd >= 1. ) s += 1.; else { q = en( v + o * cor ) - p; d = abs( dot( n, q ) ); s += smoothstep( salto, salto * 1.6, d ); k += smoothstep( .32, .62, d / ( px * r + .004 ) ); }`).join('\n        ')}
-        float a = smoothstep( ${(N * .06).toFixed(1)}, ${(N * .36).toFixed(1)}, s ), b = smoothstep( ${(N * .12).toFixed(1)}, ${(N * .5).toFixed(1)}, k ) * ( 1. - a );
+        ${PUNTOS.map(
+          p => `o = ${p} * r; dd = texture2D( tProf, v + o * cor ).x; cerca = min( cerca, dd );
+        if ( d0 >= 1. ) s += dd < 1. ? 1. : 0.; else if ( dd >= 1. ) s += 1.; else { q = en( v + o * cor ) - p; d = abs( dot( n, q ) ); s += smoothstep( salto, salto * 1.6, d ); k += smoothstep( .32, .62, d / ( px * r + .004 ) ); }`
+        ).join('\n        ')}
+        float a = smoothstep( ${(N * 0.06).toFixed(1)}, ${(N * 0.36).toFixed(1)}, s ), b = smoothstep( ${(N * 0.12).toFixed(1)}, ${(N * 0.5).toFixed(1)}, k ) * ( 1. - a );
         if ( a + b > 0. ) {   // la línea se va con la niebla, igual que las torres
           vec4 pv = inv * vec4( vec3( v, cerca ) * 2. - 1., 1. ); pv /= pv.w; float y = ( mundo * pv ).y, f = 1. - smoothstep( -21., -.8, y ); f = 1. - ( 1. - f ) * ( 1. - f * .35 );
           float lj = - pv.z, ve = 1. - max( f, smoothstep( niebla.x, niebla.y, lj ) * .92 );
@@ -35,14 +63,42 @@ export class Tinta extends Pass {
           c.rgb = mix( c.rgb, mix( tinta, c.rgb * vec3( .34, .28, .42 ), smoothstep( 8., 30., lj ) * .85 ), a );
         }
         gl_FragColor = c;
-      }` }));
+      }`
+      })
+    );
   }
+
   /** La profundidad se guarda en una textura solo mientras hace falta */
-  static profundidad(rts: THREE.WebGLRenderTarget[], si: boolean) { for (const r of rts) if (!!r.depthTexture !== si) { r.depthTexture?.dispose(); r.depthTexture = si ? new THREE.DepthTexture(r.width, r.height) : null; r.dispose(); } }
-  poner(color: string) { this.u.tinta.value.set(color); }
-  render(r: THREE.WebGLRenderer, sale: THREE.WebGLRenderTarget, entra: THREE.WebGLRenderTarget) {
-    const u = this.u, f = this.escena.fog as THREE.Fog; u.tDiffuse.value = entra.texture; u.tProf.value = entra.depthTexture; u.inv.value.copy(this.cam.projectionMatrixInverse); u.mundo.value.copy(this.cam.matrixWorld); u.cor.value.set(1 / entra.width, 1 / entra.height); u.niebla.value.set(f.near > 900 ? f.near - 1000 : f.near, f.far); u.grosor.value = Math.max(1.05, Math.min(entra.width, entra.height * 1.3) * .0027);
-    r.setRenderTarget(this.renderToScreen ? null : sale); this.q.render(r);
+  static profundidad(rts: THREE.WebGLRenderTarget[], si: boolean) {
+    for (const r of rts) {
+      if (!!r.depthTexture !== si) {
+        r.depthTexture?.dispose();
+        r.depthTexture = si ? new THREE.DepthTexture(r.width, r.height) : null;
+        r.dispose();
+      }
+    }
   }
-  dispose() { this.q.dispose(); (this.q.material as THREE.Material).dispose(); }
+
+  poner(color: string) {
+    this.u.tinta.value.set(color);
+  }
+
+  render(r: THREE.WebGLRenderer, sale: THREE.WebGLRenderTarget, entra: THREE.WebGLRenderTarget) {
+    const u = this.u;
+    const f = this.escena.fog as THREE.Fog;
+    u.tDiffuse.value = entra.texture;
+    u.tProf.value = entra.depthTexture;
+    u.inv.value.copy(this.cam.projectionMatrixInverse);
+    u.mundo.value.copy(this.cam.matrixWorld);
+    u.cor.value.set(1 / entra.width, 1 / entra.height);
+    u.niebla.value.set(f.near > 900 ? f.near - 1000 : f.near, f.far);
+    u.grosor.value = Math.max(1.05, Math.min(entra.width, entra.height * 1.3) * 0.0027);
+    r.setRenderTarget(this.renderToScreen ? null : sale);
+    this.q.render(r);
+  }
+
+  dispose() {
+    this.q.dispose();
+    (this.q.material as THREE.Material).dispose();
+  }
 }

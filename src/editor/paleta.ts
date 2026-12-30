@@ -5,23 +5,176 @@ import orden from './piezas.json';
 import { I } from '../iconos';
 
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos los hace pruebas/fichas.cjs) */
-export interface Ficha { id: string; n: string; t: Tipo; p: Partial<Pieza> }
-export interface Cajon { id: string; n: string; ic: string; l: Ficha[] }
+export interface Ficha {
+  id: string;
+  n: string;
+  t: Tipo;
+  p: Partial<Pieza>;
+}
+export interface Cajon {
+  id: string;
+  n: string;
+  ic: string;
+  l: Ficha[];
+}
+
 const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({ id, n, t, p });
-const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g => Object.entries(ADORNOS).filter(([, d]) => d.g === g).map(([k, d]) => f('a-' + k, d.n, 'adorno', { q: k, s: 1, c: 0, ...(d.plano || d.anima === 'vapor' || d.anima === 'flota' ? {} : { r: d.r }) })));
+const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
+  Object.entries(ADORNOS)
+    .filter(([, d]) => d.g === g)
+    .map(([k, d]) =>
+      f('a-' + k, d.n, 'adorno', {
+        q: k,
+        s: 1,
+        c: 0,
+        ...(d.plano || d.anima === 'vapor' || d.anima === 'flota' ? {} : { r: d.r })
+      })
+    )
+);
 export const CAJONES: Cajon[] = [
-  { id: 'camino', n: 'Camino', ic: E.camino, l: [
-    f('recto', 'Recto', 'recto', { an: 4.4, la: 8 }), f('curva-d', 'Curva', 'curva', { an: 4.4, r: 5, gr: 90, g: -45 }), f('curva-i', 'Curva', 'curva', { an: 4.4, r: 5, gr: -90, g: 45 }), f('sube', 'Rampa que sube', 'recto', { an: 4.4, la: 5, su: 1.2 }), f('baja', 'Rampa que baja', 'recto', { an: 4.4, la: 5, su: -1.2 }), f('disco', 'Redondo', 'disco', { r: 5, n: 20 }), f('sala', 'Sala', 'recto', { an: 10, la: 10 }),
-    f('viborea', 'Viboreo', 'trazo', { an: 4.4, pts: [0, -8, 0, 2.6, -3.5, 0, -2.6, 3.5, 0, 0, 8, 0] }), f('esquina-d', 'Esquina', 'esquina', { an: 4.4, la: 4.4, co: 2, lado: 1 }), f('esquina-i', 'Esquina', 'esquina', { an: 4.4, la: 4.4, co: 2, lado: -1 }), f('anillo', 'Anillo', 'anillo', { r: 8, ri: 3.6, n: 28, gr: 360 }), f('escalera', 'Escalones', 'escalera', { an: 4.4, la: 5, su: -1.8, n: 4 }), f('angosto', 'Puente angosto', 'recto', { an: 1.6, la: 7 }), f('loma', 'Loma', 'trazo', { an: 4.4, pts: [0, -5, 0, 0, -2.5, .3, 0, 0, 1.1, 0, 2.5, .3, 0, 5, 0] }),
-    f('sinborde', 'Sin paredes', 'recto', { an: 4.4, la: 8, ab: ['d', 'i'] }), f('hexagono', 'Hexágono', 'disco', { r: 5, n: 6 }), f('triangulo', 'Triángulo', 'forma', { pts: [-5, -4, 0, 5, -4, 0, 0, 5, 0] }), f('forma', 'Forma libre', 'forma', { pts: [-5, -4, 0, 3, -4, 0, 5, 1, 0, 1, 5, 0, -4, 3, 0] })] },
-  { id: 'juego', n: 'Juego', ic: I.bandera, l: [f('salida', 'Salida', 'salida'), f('hoyo', 'Hoyo', 'hoyo'), f('hoyo-1', 'Copa +1', 'hoyo', { mas: 1 }), f('hoyo-2', 'Copa +2', 'hoyo', { mas: 2 }), f('cubo', 'Caja de poderes', 'cubo'), f('salto', 'Trampolín', 'salto', { al: 1.8 }), f('impulso', 'Acelerador', 'impulso', { la: 2.2, an: 1.8 }), f('portal', 'Portales', 'portal'), f('ventilador', 'Ventilador', 'ventilador', { la: 8, an: 2.2, fz: 7 }), f('aspa', 'Molino', 'aspa', { n: 3, la: 2, per: 6 }), f('aspa2', 'Barra que gira', 'aspa', { n: 2, la: 2, per: -5 }), f('movil', 'Bloque que va y viene', 'movil', { an: 1.4, la: 1.2, al: .8, rx: 1.4, per: 4 }), f('bumper', 'Bumper', 'bumper')] },
-  { id: 'obst', n: 'Obstáculos', ic: E.obstaculo, l: [f('muro', 'Pared', 'muro', { la: 3 }), f('muro-l', 'Codo', 'muro', { la: 5, as: 3 }), f('muro-t', 'Pared en T', 'muro', { la: 5, as: 2 }), f('muro-y', 'Pared en Y', 'muro', { la: 5, as: 1 }), f('muro-x', 'Cruz', 'muro', { la: 5, as: 4 }), f('caja', 'Bloque', 'caja', { an: 1.2, la: 1.2, al: .8 }), f('columna', 'Columna', 'caja', { an: .9, la: .9, al: 2.4 }), ...ASPECTOS.flatMap((a, i) => i ? [f('c-' + i, a.n, 'caja', { an: a.m[0], la: a.m[2], al: a.m[1], as: i })] : [])] },
-  { id: 'poder', n: 'Poderes', ic: E.poder, l: [f('negro', 'Agujero negro', 'negro'), f('tornado', 'Tornado', 'tornado'), f('viento', 'Viento', 'viento', { fz: 6 })] },
-  { id: 'adorno', n: 'Decorado', ic: E.adorno, l: [f('torre', 'Torre', 'torre', { an: 6, la: 6, c: 0 }), f('pasto', 'Pasto', 'torre', { an: 8, la: 8, c: 3 }), f('gente', 'Público', 'gente'), ...adornos] }
+  {
+    id: 'camino',
+    n: 'Camino',
+    ic: E.camino,
+    l: [
+      f('recto', 'Recto', 'recto', { an: 4.4, la: 8 }),
+      f('curva-d', 'Curva', 'curva', { an: 4.4, r: 5, gr: 90, g: -45 }),
+      f('curva-i', 'Curva', 'curva', { an: 4.4, r: 5, gr: -90, g: 45 }),
+      f('sube', 'Rampa que sube', 'recto', { an: 4.4, la: 5, su: 1.2 }),
+      f('baja', 'Rampa que baja', 'recto', { an: 4.4, la: 5, su: -1.2 }),
+      f('disco', 'Redondo', 'disco', { r: 5, n: 20 }),
+      f('sala', 'Sala', 'recto', { an: 10, la: 10 }),
+      f('viborea', 'Viboreo', 'trazo', { an: 4.4, pts: [0, -8, 0, 2.6, -3.5, 0, -2.6, 3.5, 0, 0, 8, 0] }),
+      f('esquina-d', 'Esquina', 'esquina', { an: 4.4, la: 4.4, co: 2, lado: 1 }),
+      f('esquina-i', 'Esquina', 'esquina', { an: 4.4, la: 4.4, co: 2, lado: -1 }),
+      f('anillo', 'Anillo', 'anillo', { r: 8, ri: 3.6, n: 28, gr: 360 }),
+      f('escalera', 'Escalones', 'escalera', { an: 4.4, la: 5, su: -1.8, n: 4 }),
+      f('angosto', 'Puente angosto', 'recto', { an: 1.6, la: 7 }),
+      f('loma', 'Loma', 'trazo', { an: 4.4, pts: [0, -5, 0, 0, -2.5, 0.3, 0, 0, 1.1, 0, 2.5, 0.3, 0, 5, 0] }),
+      f('sinborde', 'Sin paredes', 'recto', { an: 4.4, la: 8, ab: ['d', 'i'] }),
+      f('hexagono', 'Hexágono', 'disco', { r: 5, n: 6 }),
+      f('triangulo', 'Triángulo', 'forma', { pts: [-5, -4, 0, 5, -4, 0, 0, 5, 0] }),
+      f('forma', 'Forma libre', 'forma', { pts: [-5, -4, 0, 3, -4, 0, 5, 1, 0, 1, 5, 0, -4, 3, 0] })
+    ]
+  },
+  {
+    id: 'juego',
+    n: 'Juego',
+    ic: I.bandera,
+    l: [
+      f('salida', 'Salida', 'salida'),
+      f('hoyo', 'Hoyo', 'hoyo'),
+      f('hoyo-1', 'Copa +1', 'hoyo', { mas: 1 }),
+      f('hoyo-2', 'Copa +2', 'hoyo', { mas: 2 }),
+      f('cubo', 'Caja de poderes', 'cubo'),
+      f('salto', 'Trampolín', 'salto', { al: 1.8 }),
+      f('impulso', 'Acelerador', 'impulso', { la: 2.2, an: 1.8 }),
+      f('portal', 'Portales', 'portal'),
+      f('ventilador', 'Ventilador', 'ventilador', { la: 8, an: 2.2, fz: 7 }),
+      f('aspa', 'Molino', 'aspa', { n: 3, la: 2, per: 6 }),
+      f('aspa2', 'Barra que gira', 'aspa', { n: 2, la: 2, per: -5 }),
+      f('movil', 'Bloque que va y viene', 'movil', { an: 1.4, la: 1.2, al: 0.8, rx: 1.4, per: 4 }),
+      f('bumper', 'Bumper', 'bumper')
+    ]
+  },
+  {
+    id: 'obst',
+    n: 'Obstáculos',
+    ic: E.obstaculo,
+    l: [
+      f('muro', 'Pared', 'muro', { la: 3 }),
+      f('muro-l', 'Codo', 'muro', { la: 5, as: 3 }),
+      f('muro-t', 'Pared en T', 'muro', { la: 5, as: 2 }),
+      f('muro-y', 'Pared en Y', 'muro', { la: 5, as: 1 }),
+      f('muro-x', 'Cruz', 'muro', { la: 5, as: 4 }),
+      f('caja', 'Bloque', 'caja', { an: 1.2, la: 1.2, al: 0.8 }),
+      f('columna', 'Columna', 'caja', { an: 0.9, la: 0.9, al: 2.4 }),
+      ...ASPECTOS.flatMap((a, i) =>
+        i ? [f('c-' + i, a.n, 'caja', { an: a.m[0], la: a.m[2], al: a.m[1], as: i })] : []
+      )
+    ]
+  },
+  {
+    id: 'poder',
+    n: 'Poderes',
+    ic: E.poder,
+    l: [
+      f('negro', 'Agujero negro', 'negro'),
+      f('tornado', 'Tornado', 'tornado'),
+      f('viento', 'Viento', 'viento', { fz: 6 })
+    ]
+  },
+  {
+    id: 'adorno',
+    n: 'Decorado',
+    ic: E.adorno,
+    l: [
+      f('torre', 'Torre', 'torre', { an: 6, la: 6, c: 0 }),
+      f('pasto', 'Pasto', 'torre', { an: 8, la: 8, c: 3 }),
+      f('gente', 'Público', 'gente'),
+      ...adornos
+    ]
+  }
 ];
 export const FICHAS = CAJONES.flatMap(c => c.l);
-export const COLS = 12, LADO = 112, ORDEN: string[] = orden;
+export const COLS = 12;
+export const LADO = 112;
+export const ORDEN: string[] = orden;
 /** Pedazo de la imagen que le toca a cada ficha. Manda el orden con que se dibujó la imagen: sumar una pieza no corre a las demás */
-export const dibujo = (id: string) => { const i = ORDEN.indexOf(id), filas = Math.ceil(ORDEN.length / COLS); if (i < 0) return 'background-image:none'; return `background-position:${i % COLS / (COLS - 1) * 100}% ${filas > 1 ? (i / COLS | 0) / (filas - 1) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`; };
-export const NOMBRES: Record<Tipo, string> = { recto: 'Recto', curva: 'Curva', esquina: 'Esquina', disco: 'Redondo', anillo: 'Anillo', escalera: 'Escalones', forma: 'Forma libre', trazo: 'Camino dibujado', salida: 'Salida', hoyo: 'Hoyo', muro: 'Pared', caja: 'Bloque', bumper: 'Bumper', salto: 'Trampolín', ventilador: 'Ventilador', aspa: 'Molino', portal: 'Portal', impulso: 'Acelerador', movil: 'Bloque móvil', cubo: 'Caja de poderes', negro: 'Agujero negro', tornado: 'Tornado', viento: 'Viento', torre: 'Torre', adorno: 'Adorno', gente: 'Público' };
-export const nombreDe = (p: Pieza) => p.t === 'adorno' ? ADORNOS[p.q ?? '']?.n ?? 'Adorno' : p.t === 'caja' && p.as ? ASPECTOS[p.as]?.n ?? 'Bloque' : p.t === 'muro' && p.as ? ['', 'Pared en Y', 'Pared en T', 'Codo', 'Cruz'][p.as] ?? 'Pared' : p.t === 'hoyo' && p.mas ? `Copa +${p.mas}` : NOMBRES[p.t];
+export const dibujo = (id: string) => {
+  const i = ORDEN.indexOf(id);
+  const filas = Math.ceil(ORDEN.length / COLS);
+  if (i < 0) {
+    return 'background-image:none';
+  }
+
+  return `background-position:${((i % COLS) / (COLS - 1)) * 100}% ${filas > 1 ? (((i / COLS) | 0) / (filas - 1)) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`;
+};
+
+export const NOMBRES: Record<Tipo, string> = {
+  recto: 'Recto',
+  curva: 'Curva',
+  esquina: 'Esquina',
+  disco: 'Redondo',
+  anillo: 'Anillo',
+  escalera: 'Escalones',
+  forma: 'Forma libre',
+  trazo: 'Camino dibujado',
+  salida: 'Salida',
+  hoyo: 'Hoyo',
+  muro: 'Pared',
+  caja: 'Bloque',
+  bumper: 'Bumper',
+  salto: 'Trampolín',
+  ventilador: 'Ventilador',
+  aspa: 'Molino',
+  portal: 'Portal',
+  impulso: 'Acelerador',
+  movil: 'Bloque móvil',
+  cubo: 'Caja de poderes',
+  negro: 'Agujero negro',
+  tornado: 'Tornado',
+  viento: 'Viento',
+  torre: 'Torre',
+  adorno: 'Adorno',
+  gente: 'Público'
+};
+export const nombreDe = (p: Pieza) => {
+  if (p.t === 'adorno') {
+    return ADORNOS[p.q ?? '']?.n ?? 'Adorno';
+  }
+
+  if (p.t === 'caja' && p.as) {
+    return ASPECTOS[p.as]?.n ?? 'Bloque';
+  }
+
+  if (p.t === 'muro' && p.as) {
+    return ['', 'Pared en Y', 'Pared en T', 'Codo', 'Cruz'][p.as] ?? 'Pared';
+  }
+
+  if (p.t === 'hoyo' && p.mas) {
+    return `Copa +${p.mas}`;
+  }
+
+  return NOMBRES[p.t];
+};

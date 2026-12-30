@@ -21,11 +21,43 @@ const POS = `
   float gris( vec2 p ){ return fract( 52.9829189 * fract( dot( p, vec2( .06711056, .00583715 ) ) ) ); }`;
 
 export class Maximo extends Pass {
-  private a = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }); private b = this.a.clone(); private c = this.a.clone(); private d = this.a.clone();
-  private u = { tDiffuse: { value: null as THREE.Texture | null }, tProf: { value: null as THREE.Texture | null }, tSom: { value: null as THREE.Texture | null }, tEsp: { value: null as THREE.Texture | null }, inv: { value: new THREE.Matrix4() }, pro: { value: new THREE.Matrix4() }, mundo: { value: new THREE.Matrix4() }, arriba: { value: new THREE.Vector3() }, cor: { value: new THREE.Vector2() }, medio: { value: new THREE.Vector2() }, eje: { value: new THREE.Vector2() }, foco: { value: new THREE.Vector2(60, 160) } };
-  readonly centro = new THREE.Vector3(); private q: FullScreenQuad; private sombra: THREE.ShaderMaterial; private suave: THREE.ShaderMaterial; private espejo: THREE.ShaderMaterial; private funde: THREE.ShaderMaterial; private junta: THREE.ShaderMaterial;
+  private a = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+  private b = this.a.clone();
+  private c = this.a.clone();
+  private d = this.a.clone();
+  private u = {
+    tDiffuse: { value: null as THREE.Texture | null },
+    tProf: { value: null as THREE.Texture | null },
+    tSom: { value: null as THREE.Texture | null },
+    tEsp: { value: null as THREE.Texture | null },
+    inv: { value: new THREE.Matrix4() },
+    pro: { value: new THREE.Matrix4() },
+    mundo: { value: new THREE.Matrix4() },
+    arriba: { value: new THREE.Vector3() },
+    cor: { value: new THREE.Vector2() },
+    medio: { value: new THREE.Vector2() },
+    eje: { value: new THREE.Vector2() },
+    foco: { value: new THREE.Vector2(60, 160) }
+  };
+  readonly centro = new THREE.Vector3();
+  private q: FullScreenQuad;
+  private sombra: THREE.ShaderMaterial;
+  private suave: THREE.ShaderMaterial;
+  private espejo: THREE.ShaderMaterial;
+  private funde: THREE.ShaderMaterial;
+  private junta: THREE.ShaderMaterial;
+
   constructor(private cam: THREE.PerspectiveCamera) {
-    super(); this.enabled = false; const mat = (fragmentShader: string) => new THREE.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: VERT, fragmentShader });
+    super();
+    this.enabled = false;
+    const mat = (fragmentShader: string) =>
+      new THREE.ShaderMaterial({
+        uniforms: this.u,
+        depthTest: false,
+        depthWrite: false,
+        vertexShader: VERT,
+        fragmentShader
+      });
     // de cada punto mira en cuatro rumbos cuánto cielo le tapan los vecinos
     this.sombra = mat(`varying vec2 v; ${POS}
       const float R = 1.5;
@@ -63,7 +95,8 @@ export class Maximo extends Pass {
       }`);
     this.funde = mat(`varying vec2 v; uniform sampler2D tEsp; uniform vec2 eje;
       void main(){ vec4 s = vec4( 0. ); float t = 0.; for ( int i = -4; i <= 4; i ++ ) { vec4 q = texture2D( tEsp, v + eje * float( i ) ); float w = q.a < 0. ? 0. : exp( - float( i * i ) * .16 ); s += q * w; t += w; } gl_FragColor = t > .01 ? s / t : vec4( 0., 0., 0., -1. ); }`);
-    this.junta = mat(`varying vec2 v; uniform sampler2D tDiffuse, tSom, tEsp; uniform mat4 mundo; uniform vec3 arriba; uniform vec2 foco, medio; ${POS}
+    this.junta =
+      mat(`varying vec2 v; uniform sampler2D tDiffuse, tSom, tEsp; uniform mat4 mundo; uniform vec3 arriba; uniform vec2 foco, medio; ${POS}
       void main(){
         vec4 c = texture2D( tDiffuse, v ); float d0 = texture2D( tProf, v ).x; gl_FragColor = c; if ( d0 >= 1. ) return;
         vec3 p = en( v, d0 ); float lejos = - p.z;
@@ -80,15 +113,67 @@ export class Maximo extends Pass {
       }`);
     this.q = new FullScreenQuad(this.sombra);
   }
-  setSize(w: number, h: number) { const a = Math.max(1, Math.ceil(w / 2)), b = Math.max(1, Math.ceil(h / 2)); for (const t of [this.a, this.b, this.c, this.d]) t.setSize(a, b); this.u.cor.value.set(1 / w, 1 / h); this.u.medio.value.set(1 / a, 1 / b); }
-  /** Desde qué distancia el fondo se va de foco */
-  enfocar(cerca: number, lejos: number) { this.u.foco.value.set(cerca, lejos); }
-  render(r: THREE.WebGLRenderer, sale: THREE.WebGLRenderTarget, entra: THREE.WebGLRenderTarget) {
-    const u = this.u, va = (m: THREE.ShaderMaterial, a: THREE.WebGLRenderTarget | null) => { this.q.material = m; r.setRenderTarget(a); this.q.render(r); };
-    u.tDiffuse.value = entra.texture; u.tProf.value = entra.depthTexture; u.inv.value.copy(this.cam.projectionMatrixInverse); u.pro.value.copy(this.cam.projectionMatrix); u.mundo.value.copy(this.cam.matrixWorld); u.arriba.value.set(0, 1, 0).transformDirection(this.cam.matrixWorldInverse);
-    va(this.sombra, this.a); u.tSom.value = this.a.texture; u.eje.value.set(u.medio.value.x, 0); va(this.suave, this.b); u.tSom.value = this.b.texture; u.eje.value.set(0, u.medio.value.y); va(this.suave, this.a); u.tSom.value = this.a.texture;
-    va(this.espejo, this.c); u.tEsp.value = this.c.texture; u.eje.value.set(u.medio.value.x, 0); va(this.funde, this.d); u.tEsp.value = this.d.texture; u.eje.value.set(0, u.medio.value.y); va(this.funde, this.c); u.tEsp.value = this.c.texture;
-    va(this.junta, this.renderToScreen ? null : sale); u.tSom.value = u.tEsp.value = null;
+
+  setSize(w: number, h: number) {
+    const a = Math.max(1, Math.ceil(w / 2));
+    const b = Math.max(1, Math.ceil(h / 2));
+    for (const t of [this.a, this.b, this.c, this.d]) {
+      t.setSize(a, b);
+    }
+
+    this.u.cor.value.set(1 / w, 1 / h);
+    this.u.medio.value.set(1 / a, 1 / b);
   }
-  dispose() { for (const t of [this.a, this.b, this.c, this.d]) t.dispose(); this.sombra.dispose(); this.suave.dispose(); this.espejo.dispose(); this.funde.dispose(); this.junta.dispose(); this.q.dispose(); }
+
+  /** Desde qué distancia el fondo se va de foco */
+  enfocar(cerca: number, lejos: number) {
+    this.u.foco.value.set(cerca, lejos);
+  }
+
+  render(r: THREE.WebGLRenderer, sale: THREE.WebGLRenderTarget, entra: THREE.WebGLRenderTarget) {
+    const u = this.u;
+    const va = (m: THREE.ShaderMaterial, a: THREE.WebGLRenderTarget | null) => {
+      this.q.material = m;
+      r.setRenderTarget(a);
+      this.q.render(r);
+    };
+
+    u.tDiffuse.value = entra.texture;
+    u.tProf.value = entra.depthTexture;
+    u.inv.value.copy(this.cam.projectionMatrixInverse);
+    u.pro.value.copy(this.cam.projectionMatrix);
+    u.mundo.value.copy(this.cam.matrixWorld);
+    u.arriba.value.set(0, 1, 0).transformDirection(this.cam.matrixWorldInverse);
+    va(this.sombra, this.a);
+    u.tSom.value = this.a.texture;
+    u.eje.value.set(u.medio.value.x, 0);
+    va(this.suave, this.b);
+    u.tSom.value = this.b.texture;
+    u.eje.value.set(0, u.medio.value.y);
+    va(this.suave, this.a);
+    u.tSom.value = this.a.texture;
+    va(this.espejo, this.c);
+    u.tEsp.value = this.c.texture;
+    u.eje.value.set(u.medio.value.x, 0);
+    va(this.funde, this.d);
+    u.tEsp.value = this.d.texture;
+    u.eje.value.set(0, u.medio.value.y);
+    va(this.funde, this.c);
+    u.tEsp.value = this.c.texture;
+    va(this.junta, this.renderToScreen ? null : sale);
+    u.tSom.value = u.tEsp.value = null;
+  }
+
+  dispose() {
+    for (const t of [this.a, this.b, this.c, this.d]) {
+      t.dispose();
+    }
+
+    this.sombra.dispose();
+    this.suave.dispose();
+    this.espejo.dispose();
+    this.funde.dispose();
+    this.junta.dispose();
+    this.q.dispose();
+  }
 }

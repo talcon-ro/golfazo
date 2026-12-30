@@ -1,0 +1,10 @@
+node_modules
+dist
+publicado
+package-lock.json
+# datos que escriben las herramientas
+src/oficiales
+src/editor/*.json
+pruebas/unos.json
+herramientas/versiones.json
+*.md
