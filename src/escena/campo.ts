@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { AI, distSeg, LI, M, posMovil, suelo, type Impulso, type Mundo } from '../mundo';
+import { AI, distSeg, enCaja, LI, M, posMovil, suelo, type Impulso, type Mundo } from '../mundo';
 import type { Ambientacion, V3 } from '../tipos';
 import { CIELO, matCancha, RUIDO, U } from './materiales';
 import { Corrientes } from './efectos';
@@ -54,6 +54,22 @@ class Serie<T> {
 }
 const aclara = (c: string, k: number) => new THREE.Color(c).lerp(new THREE.Color('#ffffff'), k), oscurece = (c: string, k: number) => new THREE.Color(c).multiplyScalar(1 - k);
 const rumbo = (d: { dx: number; dz: number }) => Math.atan2(-d.dz, d.dx);
+/** Copas que suman golpes: un aro de color y, adelante, su cartel pintado en el piso. Todo en una sola malla; la textura tiene un cuadro por puntaje */
+const SUMAN = ['#3c9a5f', '#e08a34', '#d24a43'];
+function puntajes(l: { m: Mundo; o: V3 }[], padre: THREE.Group) {
+  const p: number[] = [], uv: number[] = [], ix: number[] = [], R = M.RH + .05, B = .11; for (const { m, o } of l) if (m.hoyos.some(h => h.suma)) for (const h of m.hoyos) {
+    const n = Math.min(9, h.suma), alto = (x: number, z: number) => { const y = suelo(m, x, z); return (Math.abs(y - h.y) < 1.5 ? y : h.y) + .014; }, U = (u: number, v: number) => [(n % 5 + u) / 5, 1 - (Math.floor(n / 5) + 1 - v) / 2], pto = (x: number, z: number, u: number, v: number, y = alto(x, z)) => { p.push(x + o.x, y + o.y, z + o.z); uv.push(...U(u, v)); };
+    let b = p.length / 3; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, c = Math.cos(a), s = Math.sin(a); pto(h.x + c * R, h.z + s * R, .5, .07, h.y + .014); pto(h.x + c * (R + B), h.z + s * (R + B), .5, .07); if (i) ix.push(b + i * 2 - 2, b + i * 2, b + i * 2 - 1, b + i * 2, b + i * 2 + 1, b + i * 2 - 1); }
+    // el cartel va del lado de la salida, donde haya piso libre
+    const D = Math.hypot(m.salida.x - h.x, m.salida.z - h.z) || 1, d = R + B + .4, libre = (c: number, s: number) => [-.42, 0, .42].every(w => [-.28, .28].every(q => { const x = h.x + c * (d + q) - s * w, z = h.z + s * (d + q) + c * w; return Math.abs(suelo(m, x, z) - h.y) < .6 && !m.cajas.some(k => { const [u, v] = enCaja(k, x, z); return Math.abs(u) < k.w / 2 && Math.abs(v) < k.d / 2; }); })); let g: [number, number] | null = null, q = -Infinity;
+    for (let i = 0; i < 8; i++) { const c = Math.cos(i * TAU / 8), s = Math.sin(i * TAU / 8), k = (c * (m.salida.x - h.x) + s * (m.salida.z - h.z)) / D - (i % 2 ? .2 : 0); if (k > q && libre(c, s)) { q = k; g = [c, s]; } } if (!g) continue; const [c, s] = g;
+    b = p.length / 3; for (let i = 0; i <= 4; i++) for (const w of [-.45, .45]) { const r = d + .3 - i * .15; pto(h.x + c * r + s * w, h.z + s * r - c * w, w > 0 ? 1 : 0, i / 4); if (i && w > 0) ix.push(b + i * 2 - 2, b + i * 2 - 1, b + i * 2, b + i * 2 - 1, b + i * 2 + 1, b + i * 2); }
+  }
+  if (!ix.length) return; const W = 192, H = 128, L = document.createElement('canvas'); L.width = W * 5; L.height = H * 2; const x = L.getContext('2d')!; x.font = '900 84px Bungee, Rubik, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (let n = 0; n < 10; n++) { const X = n % 5 * W, Y = Math.floor(n / 5) * H; x.fillStyle = SUMAN[Math.min(2, n)]; x.fillRect(X, Y, W, H); x.fillStyle = '#ffffff'; x.fillText('+' + n, X + W / 2, Y + H / 2 + 5); }
+  const t = new THREE.CanvasTexture(L), ge = new THREE.BufferGeometry(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ge.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(ix); ge.computeVertexNormals();
+  const me = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ map: t, roughness: .7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); me.receiveShadow = true; padre.add(me);
+}
 /** Los aceleradores en una sola malla, cada uno acostado sobre el piso que tiene debajo */
 function alfombras(l: { d: Impulso; o: V3 }[]) {
   const p: number[] = [], uv: number[] = [], ix: number[] = []; for (const { d, o } of l) {
@@ -155,8 +171,9 @@ export class Campo {
     // hoyos y banderas
     const hy = todos(conHoyos), copa = new Serie(fundir([{ g: new THREE.CylinderGeometry(M.RH, M.RH, M.PROF, 36, 1, true), c: '#ffffff', p: [0, -M.PROF / 2, 0] }, { g: new THREE.CircleGeometry(M.RH, 36), c: '#ffffff', p: [0, -M.PROF, 0], r: [-Math.PI / 2, 0, 0] }], true), matCopa(oscurece(t.piso, .1), oscurece(t.pared, .3)), hy, this.raiz, false), aro = new Serie(new THREE.RingGeometry(M.RH - .012, M.RH + .05, 56).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#e6e8ef', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), hy, this.raiz, false);
     hy.forEach(({ d, o }, i) => { for (const s of [copa, aro]) s.poner(i, q => q.position.set(d.x + o.x, d.y + o.y + (s === aro ? .012 : 0), d.z + o.z)); });
+    puntajes(lugares.filter(q => conHoyos(q.m).length), this.raiz);
     const filas = Math.ceil(lugares.length / 6), tx = aero ? banderas(t.bandera, lugares.length, filas) : numeros(t, lugares.length, filas), sh = new THREE.Shape(); if (aero) { sh.moveTo(0, 0); sh.lineTo(1.08, 0); sh.quadraticCurveTo(1.28, 0, 1.28, .2); sh.lineTo(1.28, .76); sh.quadraticCurveTo(1.28, .96, 1.08, .96); sh.lineTo(0, .96); } else { sh.moveTo(0, 0); sh.lineTo(1.28, 0); sh.lineTo(1.02, .48); sh.lineTo(1.28, .96); sh.lineTo(0, .96); } const mb = new THREE.MeshStandardMaterial({ map: tx, roughness: .5, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: .12 }), palo = fundir([{ g: new RoundedBoxGeometry(.13, 3.2, .13, 2, .04), c: '#ffffff', p: [0, 1.6, 0] }, { g: new THREE.SphereGeometry(.13, 14, 10), c: t.bandera, p: [0, 3.26, 0] }], true);
-    lugares.forEach(({ m, o }, k) => conHoyos(m).forEach((h, nh) => { const uf = k % 6, vf = filas - 1 - (k / 6 | 0), g = new THREE.Group(), e = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: false }), uv = e.attributes.uv, p = e.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uf + Math.min(.995, Math.max(.005, p.getX(i) / 1.34))) / 6, (vf + Math.min(.995, Math.max(.005, p.getY(i) / .96))) / filas); const pa = new THREE.Mesh(e, mb); pa.position.set(.05, 2.16, -.035); const atras = pa.clone(); const u2 = e.clone(); for (let i = 0; i < p.count; i++) if (p.getZ(i) < .035) u2.attributes.uv.setX(i, (uf + Math.min(.995, Math.max(.005, .78 - p.getX(i) / 1.34))) / 6); atras.geometry = u2; e.dispose(); const pl = new THREE.Mesh(palo, mat); pl.castShadow = atras.castShadow = true; g.add(pl, atras); g.position.set(h.x + o.x, h.y + o.y, h.z + o.z); this.raiz.add(g); this.banderas.push({ g, k, i: nh, h }); }));
+    lugares.forEach(({ m, o }, k) => conHoyos(m).forEach((h, nh) => { if (h.suma > m.hoyos[0].suma) return; const uf = k % 6, vf = filas - 1 - (k / 6 | 0), g = new THREE.Group(), e = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: false }), uv = e.attributes.uv, p = e.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uf + Math.min(.995, Math.max(.005, p.getX(i) / 1.34))) / 6, (vf + Math.min(.995, Math.max(.005, p.getY(i) / .96))) / filas); const pa = new THREE.Mesh(e, mb); pa.position.set(.05, 2.16, -.035); const atras = pa.clone(); const u2 = e.clone(); for (let i = 0; i < p.count; i++) if (p.getZ(i) < .035) u2.attributes.uv.setX(i, (uf + Math.min(.995, Math.max(.005, .78 - p.getX(i) / 1.34))) / 6); atras.geometry = u2; e.dispose(); const pl = new THREE.Mesh(palo, mat); pl.castShadow = atras.castShadow = true; g.add(pl, atras); g.position.set(h.x + o.x, h.y + o.y, h.z + o.z); this.raiz.add(g); this.banderas.push({ g, k, i: nh, h }); }));
   }
   /** Un dibujo por cada adorno distinto, repetido donde haga falta */
   private decorar(l: Puesto[]) {

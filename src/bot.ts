@@ -1,5 +1,5 @@
 import { F, simular, type Entorno } from './fisica';
-import { distNav, navegar, type Mundo } from './mundo';
+import { copaCerca, distNav, GOLPE, navegar, type Mundo } from './mundo';
 import type { Bola, Mods, V3 } from './tipos';
 
 export interface Plan { ang: number; fuerza: number }
@@ -26,7 +26,7 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
   const d0 = Math.min(300, distNav(nav, b.p.x, b.p.z));
   const nota = (a: number, f: number, dt = 0) => {
     toques = 0; const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, f), mods, dt ? { ...en, t: en.t + dt } : en, cuenta);
-    if (r.fin === 'hoyo') return -14; if (r.fin === 'caida') return d0 + 9 - 6 * Math.min(2, toques);   // si de paso golpeó el bumper que tapa, algo avanzó
+    if (r.fin === 'hoyo') return -14 + GOLPE * copaCerca(m, r.b.p).suma; if (r.fin === 'caida') return d0 + 9 - 6 * Math.min(2, toques);   // si de paso golpeó el bumper que tapa, algo avanzó
     return Math.min(300, distNav(nav, r.b.p.x, r.b.p.z)) + (r.b.t > 8 ? 1 : 0) - 6 * Math.min(2, toques) + (toques ? 0 : (Math.hypot(r.b.p.x - b.p.x, r.b.p.z - b.p.z) < .5 ? 25 : 0) + 4 * visto.reduce((s, q) => s + (Math.hypot(r.b.p.x - q.x, r.b.p.z - q.z) < 1.2 ? 1 : 0), 0));
   };
   const cand: [number, number][] = [], P = b.p;

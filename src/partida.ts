@@ -70,7 +70,7 @@ export interface OpPoder { p?: V3; dir?: number; otro?: Jugador; id?: number }
 
 export type Aviso =
   | { a: 'hoyo' } | { a: 'juego' } | { a: 'turno'; j: Jugador } | { a: 'golpe'; j: Jugador; fuerza: number }
-  | { a: 'fisica'; j: Jugador; e: Evento } | { a: 'quieta'; j: Jugador; bueno: boolean; empujado: boolean } | { a: 'embocada'; j: Jugador } | { a: 'caida'; j: Jugador; p: V3; pena: boolean } | { a: 'vuelve'; j: Jugador }
+  | { a: 'fisica'; j: Jugador; e: Evento } | { a: 'quieta'; j: Jugador; bueno: boolean; empujado: boolean } | { a: 'embocada'; j: Jugador; suma: number } | { a: 'caida'; j: Jugador; p: V3; pena: boolean } | { a: 'vuelve'; j: Jugador }
   | { a: 'empuje'; j: Jugador; por: 'gas' | 'tornado' | 'repele' | 'rampa' | 'bumper' | 'viento' | 'aspa' } | { a: 'rompe'; j: Jugador; p: V3; id: number }
   | { a: 'trabada'; j: Jugador } | { a: 'suelta'; j: Jugador }   // Super Size en la boca del hoyo: no entra hasta que se le va el efecto
   | { a: 'limite'; j: Jugador } | { a: 'bloque'; j: Jugador; i: number; poder: IdPoder | null }
@@ -210,7 +210,7 @@ export class Partida {
     // terminó en un lugar imposible: se corre al piso libre más cercano, y si es una rampa sigue rodando
     if (r === 'quieta' && acomodar(this.m, j.bola)) { j.bola.w = { x: 0, y: 0, z: 0 }; if (j.corrida++ < 2 && enRampa(this.m, p)) { empujar(j.bola, 0, 0, 0); return; } }
     const emp = j.empujado; j.empujado = false;
-    if (r === 'hoyo') { j.golpes = Math.max(1, j.golpes); j.fase = 'listo'; j.embocada = true; this.avisar({ a: 'embocada', j }); if (!emp || this.turno === j) this.trasTiro(1.3); }
+    if (r === 'hoyo') { const suma = copaCerca(this.m, p).suma; j.golpes = Math.max(1, j.golpes) + suma; j.fase = 'listo'; j.embocada = true; this.avisar({ a: 'embocada', j, suma }); if (!emp || this.turno === j) this.trasTiro(1.3); }
     else if (r === 'caida') { j.fase = 'cae'; j.tCae = 1; if (!emp) j.golpes++; this.avisar({ a: 'caida', j, p: { ...p }, pena: !emp }); j.empujado = emp; }
     else {
       j.bola.mods = {}; j.fase = 'apunta'; this.medir(j); j.bot.pausa = .7 + Math.random() * 2;

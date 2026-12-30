@@ -6,13 +6,13 @@ import { compilar, espejar } from '../src/mundo';
 import { nuevaBola, nuevoEntorno, simular } from '../src/fisica';
 import { normal } from '../src/bot';
 import type { DatosHoyo } from '../src/tipos';
-import { leer } from '../herramientas/unos';
+import { enUno, leer } from '../herramientas/unos';
 
 const solo = process.argv[2], tiros = leer(), mal: string[] = []; let n = 0, peor = 1, cual = '';
 for (const c of CANCHAS) if (!solo || c.id === solo) for (const [i, d] of c.hoyos.entries()) {
   const u = tiros[c.id]?.[i], q = `${c.id} ${i + 1}`; n++; if (!u) { mal.push(`${q}: falta su tiro de hoyo en uno`); continue; }
   for (const esp of [false, true]) {
-    const m = compilar(esp ? espejar(d) : d), va = (a: number, f: number, t: number) => { const x = esp ? Math.PI - a : a; return simular(m, nuevaBola(m.salida), Math.cos(x), -Math.sin(x), Math.min(1, f), {}, nuevoEntorno(Math.max(0, t))).fin === 'hoyo'; };
+    const m = compilar(esp ? espejar(d) : d), va = (a: number, f: number, t: number) => { const x = esp ? Math.PI - a : a; return enUno(m, simular(m, nuevaBola(m.salida), Math.cos(x), -Math.sin(x), Math.min(1, f), {}, nuevoEntorno(Math.max(0, t)))); };
     if (!esp && !va(...u)) { mal.push(`${q}: el tiro guardado ya no entra`); break; }
     const tanda = (n: number) => { let k = 0; for (let j = 0; j < n; j++) if (va(u[0] + normal() * .012, u[1] * (1 + normal() * .025), u[2] + normal() * .1)) k++; return k / n; };
     let r = tanda(200); if (r < .1) r = tanda(2000);   // cerca del mínimo, 200 tiros no alcanzan para saber: el azar solo da vuelta el resultado
@@ -30,7 +30,8 @@ const CARACTER: Record<string, { tiene: (d: DatosHoyo) => boolean; ajeno: Lista[
   neon: { tiene: d => hay(d, 'moviles') + hay(d, 'aspas') > 0, ajeno: ['trampolines', 'ventiladores', 'portales', 'bumpers'] },
   puertas: { tiene: d => hay(d, 'portales') > 0, ajeno: ['trampolines', 'ventiladores', 'moviles'] },
   rosquilla: { tiene: d => hay(d, 'impulsos') > 0 && hay(d, 'cajas') + hay(d, 'moviles') > 0, ajeno: ['trampolines', 'ventiladores', 'portales'] },
-  jardin: { tiene: d => hay(d, 'muros') > 2, ajeno: ['portales'] }
+  jardin: { tiene: d => hay(d, 'muros') > 2, ajeno: ['portales'] },
+  cascada: { tiene: d => (d.suma?.length ?? 0) === 5, ajeno: ['trampolines', 'portales'] }
 };
 for (const c of CANCHAS) if (CARACTER[c.id] && (!solo || c.id === solo)) for (const [i, d] of c.hoyos.entries()) { const k = CARACTER[c.id]; if (!k.tiene(d)) raro.push(`${c.id} ${i + 1} no tiene su pieza`); for (const a of k.ajeno) if (hay(d, a)) raro.push(`${c.id} ${i + 1} usa ${a}`); }
 console.log(`${raro.length ? '✗' : '✓'} carácter: cada cancha tiene su pieza en los seis hoyos y no usa las de las otras${raro.length ? ': ' + raro.join('; ') : ''}`); process.exitCode = mal.length || raro.length ? 1 : 0;

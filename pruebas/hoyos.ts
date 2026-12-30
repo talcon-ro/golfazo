@@ -1,7 +1,7 @@
 /* Banco de pruebas: cada hoyo se juega muchas veces con bots y tiros al azar.
    Uso: npx tsx pruebas/hoyos.ts salto 2 30   (cancha, hoyo, repeticiones) */
 import { CANCHAS } from '../src/canchas';
-import { compilar, distNav, suelo, enCaja, M, espejar } from '../src/mundo';
+import { compilar, copaCerca, distNav, suelo, enCaja, M, espejar } from '../src/mundo';
 import { acomodar, copiaBola, golpear, nuevaBola, nuevoEntorno, paso, simular, F } from '../src/fisica';
 import { ERROR, normal, planear } from '../src/bot';
 
@@ -23,7 +23,7 @@ for (const c of CANCHAS) {
         while (g < 14 && !listo) {
           const e = en(), t0 = performance.now(), p = planear(m, b, {}, e); ms += performance.now() - t0; planes++;
           const a = p.ang + normal() * ERROR.ang, r = simular(m, b, Math.cos(a), -Math.sin(a), Math.min(1, Math.max(.04, p.fuerza * (1 + normal() * ERROR.fuerza))), {}, e);
-          g++; tMax = Math.max(tMax, r.b.t); if (r.fin === 'hoyo') listo = true; else if (r.fin === 'caida') { g++; caidas++; } else b = r.b;
+          g++; tMax = Math.max(tMax, r.b.t); if (r.fin === 'hoyo') { listo = true; g += copaCerca(m, r.b.p).suma; } else if (r.fin === 'caida') { g++; caidas++; } else b = r.b;
         }
         if (listo) ok++; golpes.push(g);
         if (k === N - 1 && ok < N * .9 && N < 20) N = 20;   // quedó justo: con una muestra más grande se sabe si es azar o es el hoyo

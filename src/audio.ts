@@ -193,6 +193,7 @@ const ESC = [0, 2, 4, 7, 9, 12, 14, 16], ACO = [[0, 7], [9, 4], [5, 9], [7, 2]];
 /** Las canchas que llegaron después tienen su escala, sus bajos, su pulso y su nota de base */
 const PROPIA: Record<number, { esc: number[]; aco: number[][]; bpm: number; raiz: number }> = {
   8: { esc: [0, 2, 3, 5, 7, 9, 12, 14], aco: [[0, 7], [5, 9], [3, 7], [-2, 5]], bpm: 100, raiz: 2 },      // el jardín: danza de laberinto, en modo dórico
+  9: { esc: [0, 2, 4, 6, 7, 9, 11, 14], aco: [[0, 7], [2, 9], [-3, 4], [-5, 2]], bpm: 116, raiz: 5 },    // la cascada: saltarina y con la cuarta alta, en modo lidio
 };
 /** El número de la música de la bahía */ export const MUSICA_AERO = 7;
 export function temaMusical(n: number) { tema = n; pasoM = 0; frase = []; }

@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 7 canchas clásicas y una categoría de canchas especiales (54 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 8 canchas clásicas y una categoría de canchas especiales (60 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
@@ -68,6 +68,7 @@ En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de c
 - En cada cancha los hoyos van del más fácil al más difícil.
 - Gana quien suma menos golpes. No hay máximo de golpes por hoyo.
 - Caer al vacío suma 1 golpe y la pelota vuelve a donde estaba.
+- Una copa puede sumar golpes (`suma` en el hoyo, o **Copa +1** y **Copa +2** en el creador): lleva un aro de color y su número en el piso. La bandera queda en la que menos suma, y solo esa cuenta para el hoyo en uno.
 - Hay un reloj por jugador en cada hoyo (60 s más 20 s por cada golpe del par). Si se agota sin embocar, se anotan los golpes que llevaba más 2, y nunca menos que el par más 3.
 - Las cajas `?` dan un poder al azar, todos con la misma probabilidad (en solitario salen solo los que sirven sin rivales). Se llevan hasta 3; con el inventario lleno, el poder se pierde.
 - La fuerza se lee en las puntas blancas de la mira: de 0 a 10, una por cada décima. Con menos de una punta no hay tiro.

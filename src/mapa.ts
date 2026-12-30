@@ -16,6 +16,8 @@ export interface Pieza {
   i: number; t: Tipo; x: number; v: number; h: number; g: number;
   /** ancho, largo, alto, cuánto sube, radio, radio de adentro, grados, corte de la esquina, cantidad (lados, brazos, escalones), lado (1 derecha, -1 izquierda) */
   an?: number; la?: number; al?: number; su?: number; r?: number; ri?: number; gr?: number; co?: number; n?: number; lado?: number;
+  /** golpes que suma embocar en esta copa */
+  mas?: number;
   /** formas libres y caminos dibujados: l, s, altura extra, l, s… desde el lugar de la pieza. rec = esquinas sin redondear */
   pts?: number[]; rec?: boolean;
   /** bordes sin pared */
@@ -40,7 +42,7 @@ export interface Mapa { id: string; rev: number; nombre: string; autor: string; 
 /** Medidas de una pieza recién puesta */
 export const DEF: Record<Tipo, Partial<Pieza>> = {
   recto: { an: 4.4, la: 8, su: 0 }, curva: { an: 4.4, r: 5, gr: 90, su: 0 }, esquina: { an: 4.4, la: 4.4, co: 2, lado: 1 }, disco: { r: 5, n: 20 }, anillo: { r: 8, ri: 3.6, n: 24, gr: 360 }, escalera: { an: 4.4, la: 5, su: -1.8, n: 4 }, forma: { pts: [-4, -3, 0, 4, -3, 0, 4, 3, 0, -4, 3, 0] }, trazo: { an: 4.4, pts: [0, -4, 0, 0, 4, 0] },
-  salida: {}, hoyo: {}, muro: { la: 3 }, caja: { an: 1.2, la: 1.2, al: .8, as: 0 }, bumper: {}, salto: { al: 1.8 }, ventilador: { la: 8, an: 2.2, fz: 7 }, aspa: { n: 3, la: 2, per: 6, fase: 0 }, portal: { par: 0 }, impulso: { la: 2.2, an: 1.8 }, movil: { an: 1.4, la: 1.2, al: .8, rx: 1.4, rv: 0, per: 4, fase: 0, as: 0 }, cubo: {},
+  salida: {}, hoyo: { mas: 0 }, muro: { la: 3 }, caja: { an: 1.2, la: 1.2, al: .8, as: 0 }, bumper: {}, salto: { al: 1.8 }, ventilador: { la: 8, an: 2.2, fz: 7 }, aspa: { n: 3, la: 2, per: 6, fase: 0 }, portal: { par: 0 }, impulso: { la: 2.2, an: 1.8 }, movil: { an: 1.4, la: 1.2, al: .8, rx: 1.4, rv: 0, per: 4, fase: 0, as: 0 }, cubo: {},
   negro: {}, tornado: {}, viento: { fz: 6 }, torre: { an: 6, la: 6, c: 0 }, adorno: { q: 'arbol', s: 1, c: 0 }, gente: {}
 };
 /** Paredes con forma: hacia dónde sale cada brazo (as: 0 recta, 1 en Y, 2 en T, 3 en L, 4 en cruz) */
@@ -52,7 +54,7 @@ export const esVista = (p: Pieza) => VISTA.includes(p.t);
 /** Va apoyada en el piso, a la altura que tenga ahí */
 export const vaEnPiso = (p: Pieza) => !esCamino(p) && !esVista(p) && p.t !== 'viento' && p.t !== 'ventilador';
 /** La pieza con lo que le falte completado */
-export const con = (p: Pieza) => ({ ...DEF[p.t], ...p }) as Pieza & Required<Pick<Pieza, 'an' | 'la' | 'al' | 'su' | 'r' | 'ri' | 'gr' | 'co' | 'n' | 'lado' | 'pts' | 'per' | 'fase' | 'fz' | 'rx' | 'rv' | 'q' | 'as' | 'c' | 's' | 'par'>>;
+export const con = (p: Pieza) => ({ ...DEF[p.t], ...p }) as Pieza & Required<Pick<Pieza, 'an' | 'la' | 'al' | 'su' | 'r' | 'ri' | 'gr' | 'co' | 'n' | 'lado' | 'pts' | 'per' | 'fase' | 'fz' | 'rx' | 'rv' | 'q' | 'as' | 'c' | 's' | 'par' | 'mas'>>;
 
 const G = Math.PI / 180, r3 = (n: number) => Math.round(n * 1000) / 1000;
 type Par = [number, number];
@@ -155,14 +157,14 @@ export function espejo(l: Pieza[], cx: number) { for (const p of l) { p.x = r3(2
 /* ---------- de piezas a hoyo ---------- */
 /** Datos del hoyo tal como está. borrador: para verlo mientras se edita, aunque le falten cosas */
 export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
-  const d: DatosHoyo = { nombre: h.nombre || 'Sin nombre', par: h.par || 3, salida: [0, 0], hoyos: [], pisos: [], abiertos: [], muros: [], cajas: [], bumpers: [], trampolines: [], ventiladores: [], aspas: [], portales: [], impulsos: [], moviles: [], bloques: [], enlaces: [], negros: [], tornados: [], vientos: [], torres: [], adornos: [], gradas: [], deCubo: [] };
+  const d: DatosHoyo = { nombre: h.nombre || 'Sin nombre', par: h.par || 3, salida: [0, 0], hoyos: [], suma: [], pisos: [], abiertos: [], muros: [], cajas: [], bumpers: [], trampolines: [], ventiladores: [], aspas: [], portales: [], impulsos: [], moviles: [], bloques: [], enlaces: [], negros: [], tornados: [], vientos: [], torres: [], adornos: [], gradas: [], deCubo: [] };
   if (h.hielo) d.hielo = true; if (h.moco) d.moco = true; if (h.suelo !== undefined) d.suelo = h.suelo; if (h.poderes?.length) d.poderes = h.poderes; if (h.reloj) d.reloj = h.reloj; if (h.col && Object.keys(h.col).length) d.colores = { ...h.col };
   let sale: Par | null = null; const radios = new Map<Adorno, number>(), po = new Map<number, Pieza[]>();
   for (const z of h.piezas) {
     const p = con(z), { x, v, g } = p;
     if (esCamino(p)) { const ab = new Set(p.ab ?? []); for (const c of caras(p)) { let A = 0; c.p.forEach((a, i) => { const b = c.p[(i + 1) % c.p.length]; A += a[0] * b[1] - b[0] * a[1]; }); if (Math.abs(A) < .01) continue; const q: Piso = { p: c.p.flat(), h: c.h }; if (p.col) q.c = p.col; if (p.cw) q.w = p.cw; if (p.hie) q.f = true; d.pisos.push(q); c.k.forEach((k, i) => { if (k && ab.has(k)) d.abiertos!.push([...c.p[i], ...c.p[(i + 1) % c.p.length]]); }); } continue; }
     switch (p.t) {
-      case 'salida': sale = [x, v]; break; case 'hoyo': d.hoyos.push([x, v]); break; case 'bumper': d.bumpers!.push([x, v]); break;
+      case 'salida': sale = [x, v]; break; case 'hoyo': d.hoyos.push([x, v]); d.suma!.push(p.mas); break; case 'bumper': d.bumpers!.push([x, v]); break;
       case 'muro': { const r = p.la / 2, B = BRAZOS[p.as ?? 0]; if (!B) d.muros!.push([...aHoyo(p, -r, 0), ...aHoyo(p, r, 0)]); else for (const a of B) d.muros!.push([x, v, ...aHoyo(p, r * Math.cos(a * G), r * Math.sin(a * G))]); break; }
       case 'caja': d.cajas!.push([x, v, p.an, p.la, p.al, g, p.as]); break;
       case 'salto': d.trampolines!.push([x, v, ...(p.dx === undefined ? [x, v] as Par : aHoyo(p, p.dx, p.dv ?? 0)), p.al]); break;
@@ -212,7 +214,7 @@ export function deDatos(d: DatosHoyo): HoyoMapa {
     const x = r3(W.reduce((s, a) => s + a[0], 0) / W.length), v = r3(W.reduce((s, a) => s + a[1], 0) / W.length), h = Math.min(...W.map(a => a[2])), ab = W.flatMap((a, i) => { const b = W[(i + 1) % W.length], mx = (a[0] + b[0]) / 2, mv = (a[1] + b[1]) / 2; return libre(mx, mv) ? ['e' + i] : []; });
     pon({ t: 'forma', x, v, h: r3(h), pts: W.flatMap(a => [r3(a[0] - x), r3(a[1] - v), r3(a[2] - h)]), ...(ab.length ? { ab } : {}), ...(q.c ? { col: q.c } : {}), ...(q.w ? { cw: q.w } : {}), ...(q.f ? { hie: true } : {}) });
   }
-  const m = compilar(d, true), giro = (g: number) => r3(((g - 90 + 180) % 360 + 360) % 360 - 180); pon({ t: 'salida', x: d.salida[0], v: d.salida[1] }); for (const [x, v] of d.hoyos) pon({ t: 'hoyo', x, v });
+  const m = compilar(d, true), giro = (g: number) => r3(((g - 90 + 180) % 360 + 360) % 360 - 180); pon({ t: 'salida', x: d.salida[0], v: d.salida[1] }); d.hoyos.forEach(([x, v], i) => pon({ t: 'hoyo', x, v, ...(d.suma?.[i] ? { mas: d.suma[i] } : {}) }));
   for (const [a, b, c, e] of d.muros ?? []) pon({ t: 'muro', x: r3((a + c) / 2), v: r3((b + e) / 2), la: r3(Math.hypot(c - a, e - b)), g: r3(Math.atan2(e - b, c - a) / G) });
   for (const c of d.cajas ?? []) pon({ t: 'caja', x: c[0], v: c[1], an: c[2], la: c[3], al: c[4], g: c[5], as: c[6] ?? 0 }); for (const [x, v] of d.bumpers ?? []) pon({ t: 'bumper', x, v });
   for (const t of d.trampolines ?? []) pon({ t: 'salto', x: t[0], v: t[1], al: t[4], dx: r3(t[2] - t[0]), dv: r3(t[3] - t[1]) }); m.ventiladores.forEach((f, i) => { const q = d.ventiladores![i]; pon({ t: 'ventilador', x: q[0], v: q[1], h: r3(f.y), g: giro(q[2]), la: q[3], an: q[4], fz: q[5] }); });
@@ -301,7 +303,7 @@ export function escribir(m: Mapa): string { const { foto, ...q } = m; return JSO
 const esNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v), num = (v: unknown, d: number, a = -400, b = 400) => esNum(v) ? Math.max(a, Math.min(b, v)) : d, txt = (v: unknown, n: number) => typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n) : '', hex = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : undefined;
 /** Hasta dónde llega un hoyo, desde su centro */
 export const LEJOS = 2000;
-const LIM: Record<string, [number, number]> = { an: [.2, 200], la: [.2, 200], al: [.05, 40], su: [-60, 60], r: [.3, 200], ri: [0, 200], gr: [-720, 720], co: [0, 100], n: [1, 200], lado: [-1, 1], per: [-600, 600], fase: [-10, 10], fz: [-200, 200], rx: [-200, 200], rv: [-200, 200], as: [0, 13], c: [0, 99], s: [.05, 30], par: [0, 1e9], gru: [0, 1e9], dx: [-LEJOS, LEJOS], dv: [-LEJOS, LEJOS] };
+const LIM: Record<string, [number, number]> = { an: [.2, 200], la: [.2, 200], al: [.05, 40], su: [-60, 60], r: [.3, 200], ri: [0, 200], gr: [-720, 720], co: [0, 100], n: [1, 200], mas: [0, 9], lado: [-1, 1], per: [-600, 600], fase: [-10, 10], fz: [-200, 200], rx: [-200, 200], rv: [-200, 200], as: [0, 13], c: [0, 99], s: [.05, 30], par: [0, 1e9], gru: [0, 1e9], dx: [-LEJOS, LEJOS], dv: [-LEJOS, LEJOS] };
 /** Una pieza que viene de afuera: se queda solo con lo que se entiende */
 function leerPieza(q: Record<string, unknown>, i: number): Pieza | null {
   if (!q || typeof q !== 'object' || !(String(q.t) in DEF)) return null; const p: Record<string, unknown> = { i, t: q.t, x: num(q.x, 0, -LEJOS, LEJOS), v: num(q.v, 0, -LEJOS, LEJOS), h: num(q.h, 0, -200, 200), g: num(q.g, 0, -1e5, 1e5) };

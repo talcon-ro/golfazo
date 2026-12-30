@@ -45,13 +45,18 @@ function asentar(m: Mundo, q: Impulso) {
   const pl = q.largo / LI, pa = q.ancho / AI, c = AI / 2, medio = (k: number) => (k + LI / 2) * (AI + 1) + c; recorre(LI / 2, pl, q.y, k => [k * pl, 0], (k, y) => { Y[medio(k)] = y; }); for (let i = -LI / 2; i <= LI / 2; i++) recorre(c, pa, Y[medio(i)], k => [i * pl, k * pa], (k, y) => { Y[medio(i) + k] = y; }); q.ys = Y;
 }
 export interface Movil { x: number; y: number; z: number; w: number; d: number; h: number; ang: number; mx: number; mz: number; om: number; fase: number; piel: number }
+/** Cuánto camino vale un golpe: una copa que suma queda, para los bots, así de lejos */
+export const GOLPE = 8;
 export interface Nav { x0: number; z0: number; nx: number; nz: number; paso: number; d: Float64Array }
+
+/** suma: golpes de más por embocar ahí */
+export interface Copa extends V3 { suma: number }
 
 export interface Mundo {
   datos: DatosHoyo;
   par: number;
   salida: V3;
-  hoyos: V3[];
+  /** la que menos suma va primera: esa lleva la bandera */ hoyos: Copa[];
   /** triángulos físicos: 9 números cada uno */
   tri: Float64Array; mat: Uint8Array; nTri: number;
   /** triángulos de piso, para dibujo, y de qué piso sale cada uno */
@@ -78,7 +83,7 @@ const area2 = (p: V3[]) => { let a = 0; for (let i = 0; i < p.length; i++) { con
 /** ¿(x, z) está adentro del contorno? */
 export const adentro = (P: { x: number; z: number }[], x: number, z: number): boolean => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].z > z) !== (P[j].z > z) && x < (P[j].x - P[i].x) * (z - P[i].z) / (P[j].z - P[i].z) + P[i].x) r = !r; return r; };
 /** El hoyo más cercano a un punto: un mapa puede tener varios */
-export const copaCerca = (m: Mundo, p: { x: number; z: number }): V3 => { let c = m.hoyos[0], d = Infinity; for (const h of m.hoyos) { const q = Math.hypot(h.x - p.x, h.z - p.z); if (q < d) { d = q; c = h; } } return c; };
+export const copaCerca = (m: Mundo, p: { x: number; z: number }): Copa => { let c = m.hoyos[0], d = Infinity; for (const h of m.hoyos) { const q = Math.hypot(h.x - p.x, h.z - p.z); if (q < d) { d = q; c = h; } } return c; };
 
 /** Triangulación por orejas en planta (los contornos son simples y chicos) */
 export function triangular(p: { x: number; z: number }[]): number[] {
@@ -277,7 +282,7 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
 
   let nav: Nav | null = null;
   const m: Mundo = {
-    datos: d, par: d.par, salida: en(...d.salida), hoyos: d.hoyos.map(h => en(...h)),
+    datos: d, par: d.par, salida: en(...d.salida), hoyos: d.hoyos.map((h, i): Copa => ({ ...en(...h), suma: d.suma?.[i] ?? 0 })).sort((a, b) => a.suma - b.suma),
     tri: Float64Array.from(tri), mat: Uint8Array.from(mat), nTri: mat.length, piso, pisoDe, helados: polis.filter((_, i) => d.pisos[i].f), polis, costados, paredes, cajas,
     bumpers: (d.bumpers || []).map(b => en(...b)),
     trampolines: (d.trampolines || []).map(t => { const o = en(t[0], t[1]), destino = en(t[2], t[3]); return { ...o, destino, arco: t[4], vy: Math.sqrt(2 * M.G * (Math.max(0, destino.y - o.y) + t[4])) }; }),
@@ -331,7 +336,7 @@ export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
   const cola: [number, number][] = [];
   const poner = (i: number, v: number) => { if (v >= d[i]) return; d[i] = v; let k = cola.length; cola.push([v, i]); while (k) { const p = k - 1 >> 1; if (cola[p][0] <= v) break; cola[k] = cola[p]; k = p; } cola[k] = [v, i]; };
   const sacar = () => { const r = cola[0], u = cola.pop()!; if (cola.length) { let k = 0; for (;;) { let h = 2 * k + 1; if (h >= cola.length) break; if (h + 1 < cola.length && cola[h + 1][0] < cola[h][0]) h++; if (cola[h][0] >= u[0]) break; cola[k] = cola[h]; k = h; } cola[k] = u; } return r; };
-  for (const h of m.hoyos) { const i = cel(h.x, h.z); if (y[i] !== y[i]) y[i] = h.y; poner(i, 0); }
+  for (const h of m.hoyos) { const i = cel(h.x, h.z); if (y[i] !== y[i]) y[i] = h.y; poner(i, h.suma * GOLPE); }
   while (cola.length) {
     const [v, i] = sacar(); if (v > d[i]) continue;
     for (const [o, c] of enl.get(i) || []) poner(o, v + c);

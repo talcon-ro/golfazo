@@ -20,6 +20,8 @@ export interface DatosHoyo {
   par: number;
   salida: [number, number];
   hoyos: [number, number][];
+  /** Golpes que suma embocar en cada copa, en el mismo orden que hoyos. Si falta, ninguna suma */
+  suma?: number[];
   pisos: Piso[];
   /** Segmentos [x0, v0, x1, v1] donde el borde queda sin pared */
   abiertos?: [number, number, number, number][];
