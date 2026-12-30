@@ -26,10 +26,16 @@ export function tema(t: Tema, jugando = true) { const u = t.ui, s = document.doc
 
 document.addEventListener('click', e => { const b = (e.target as HTMLElement).closest('button'); if (b) { iniciarAudio(); if (!b.matches('.ran,[data-id]')) sonar('boton'); } }, true);
 
-export function pantalla(n: HTMLElement | null, velo = false) { const p = $('#pantalla'); p.replaceChildren(...(n ? [n] : [])); p.classList.toggle('velo', velo); p.scrollTop = 0; if (n) { n.tabIndex = -1; n.focus({ preventScroll: true }); } }
+/** Las barras de desplazamiento no se muestran nunca: si queda algo más abajo, lo avisa una flechita (.hay-mas en estilos.css) */
+const vigiladas = new WeakSet<HTMLElement>();
+function avisarMas(caja: HTMLElement) {
+  const ver = () => caja.classList.toggle('hay-mas', caja.scrollHeight - caja.clientHeight - caja.scrollTop > 24); requestAnimationFrame(ver);
+  if (vigiladas.has(caja)) return; vigiladas.add(caja); caja.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', ver); new MutationObserver(() => requestAnimationFrame(ver)).observe(caja, { childList: true, subtree: true });
+}
+export function pantalla(n: HTMLElement | null, velo = false) { const p = $('#pantalla'); p.replaceChildren(...(n ? [n] : [])); p.classList.toggle('velo', velo); p.scrollTop = 0; avisarMas(p); if (n) { n.tabIndex = -1; n.focus({ preventScroll: true }); } }
 export const hayPantalla = () => !!$('#pantalla').firstChild;
 let alCerrar: (() => void) | null = null, antes: Element | null = null;
-export function modal(n: HTMLElement, cerrar?: () => void) { if (!hayModal()) antes = document.activeElement; n.setAttribute('role', 'dialog'); n.setAttribute('aria-modal', 'true'); $('#modal').replaceChildren(n); alCerrar = cerrar || null; n.tabIndex = -1; n.focus({ preventScroll: true }); }
+export function modal(n: HTMLElement, cerrar?: () => void) { if (!hayModal()) antes = document.activeElement; n.setAttribute('role', 'dialog'); n.setAttribute('aria-modal', 'true'); $('#modal').replaceChildren(n); avisarMas($('#modal')); alCerrar = cerrar || null; n.tabIndex = -1; n.focus({ preventScroll: true }); }
 export function cerrarModal() { if (!hayModal()) return; $('#modal').replaceChildren(); const f = alCerrar; alCerrar = null; (antes as HTMLElement | null)?.focus?.({ preventScroll: true }); f?.(); }
 export const hayModal = () => !!$('#modal').firstChild;
 $('#modal').addEventListener('pointerdown', e => { if (e.target === $('#modal')) cerrarModal(); });
