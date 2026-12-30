@@ -144,7 +144,7 @@ Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lug
 
 ## Convertir un mapa en cancha oficial
 
-Es lo que hay que hacer cuando alguien manda un archivo `.golfazo` y pide "convertilo en oficial". Desde `golfazo-fuente/`:
+Es lo que hay que hacer cuando alguien manda un archivo `.golfazo` y pide "convertilo en oficial". Desde la raíz del repositorio:
 
 1. Mirarlo sin tocar nada. Dice qué está mal, qué conviene revisar y cuántos golpes tardan los bots en cada hoyo, también en espejo:
 
@@ -186,11 +186,11 @@ Aparece sola en el menú, en los torneos y en la votación. También sale de fon
 
 ## Publicación
 
-El sitio publicado vive en la carpeta `golfazo/` de la raíz del repositorio y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publicar el sitio completo en cada push a `main`.
+El sitio publicado vive en la carpeta `publicado/` y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publica todo en cada push a `main`. Necesita, una sola vez, Settings → Pages → Source: "GitHub Actions".
 
-Los archivos de las últimas 8 versiones se conservan en `golfazo/assets/` (la lista está en `herramientas/versiones.json`): el creador y los bots se bajan recién al usarlos, y quien tenía el juego abierto desde antes sigue pidiendo los de su versión. Si igual falta alguno, el juego avisa, se actualiza y abre el creador solo.
+Los archivos de las últimas 8 versiones se conservan en `publicado/assets/` (la lista está en `herramientas/versiones.json`): el creador y los bots se bajan recién al usarlos, y quien tenía el juego abierto desde antes sigue pidiendo los de su versión. Si igual falta alguno, el juego avisa, se actualiza y abre el creador solo.
 
-El juego antes se llamaba Golpe Maestro 3D. La carpeta `golpe-maestro-3d/` solo redirige a la dirección nueva, para que los enlaces viejos sigan andando.
+El juego antes se llamaba Golpe Maestro 3D y vivía en otro repositorio, junto a un proyecto que no tenía nada que ver. El historial de commits de acá es el del juego desde el principio.
 
 ## En línea
 

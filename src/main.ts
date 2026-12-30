@@ -261,7 +261,7 @@ window.addEventListener('keyup', e => { if (e.key === ' ' && tecla?.carga) { e.p
 addEventListener('resize', () => esc.tamano()); addEventListener('blur', () => { apunte = null; punteros.clear(); });
 
 /* ---------- pantallas ---------- */
-/** El proyecto entero, para el que quiera verlo o bajárselo */ const REPO = 'https://github.com/talcon-ro/talcon-ro.github.io';
+/** El proyecto entero, para el que quiera verlo o bajárselo */ const REPO = 'https://github.com/talcon-ro/golfazo';
 function inicio() {
   if (p?.cfg.prueba) { volverAlCreador(); return; } red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
   const op = (v: string, i: string, t: string, sub: string, k: number) => `<button class="b${k ? '' : ' p'}" data-v="${v}" style="--i:${k}">${i}<span>${t}<small>${sub}</small></span></button>`;
