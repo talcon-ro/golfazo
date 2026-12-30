@@ -1,17 +1,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CLASES } from '../configuracion/poderes';
 import { AI, distSeg, enCaja, LI, M, posMovil, suelo, type Impulso, type Mundo, type Paso } from '../mundo';
 import type { Ambientacion, V3 } from '../tipos';
-import { CIELO, matCancha, RUIDO, U } from './materiales';
-import { Corrientes } from './efectos';
-import type { Sitio } from './personajes';
-import { rumbo as haciaHoyo } from './camara';
-import { CLASES } from '../poderes';
-import { COLOR_PORTAL, type Tema } from './temas';
 import { ADORNOS, ASPECTOS, geoAdorno } from './adornos';
-import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Aero, matBurbuja, NIVEL_MAR } from './aero';
-import { matAero, matGel } from './vidrio';
+import { rumbo as haciaHoyo } from './camara';
+import { Corrientes } from './efectos';
+import { CIELO, matCancha, RUIDO, U } from './materiales';
 import {
   alturaMastil,
   banderas,
@@ -27,13 +24,15 @@ import {
   matCubo,
   VORTICE
 } from './mecaero';
+import type { Sitio } from './personajes';
+import { COLOR_PORTAL, type Tema } from './temas';
 import { azar, brillo, caja, cil, fundir, matColor, soltar, TAU, type Pieza } from './util';
+import { matAero, matGel } from './vidrio';
 
 export interface Lugar {
   m: Mundo;
   o: V3;
 }
-
 /** Adorno ya ubicado en la cancha armada */
 interface Puesto extends V3 {
   id: string;
@@ -41,7 +40,6 @@ interface Puesto extends V3 {
   g: number;
   s: [number, number, number];
 }
-
 /** Acomoda los hoyos como torres vecinas, en filas que van y vuelven: con 6, 1-2-3 adelante y 4-5-6 detrás */
 export function repartir(ms: Mundo[], aire = false): Lugar[] {
   const marco = ms.map(m => {
@@ -104,7 +102,6 @@ export function repartir(ms: Mundo[], aire = false): Lugar[] {
 
   return res;
 }
-
 /** Junta triángulos con color y datos extra para el shader */
 class Malla {
   /** con contorno, los biseles casi desaparecen: si no, salen dos líneas pegadas */ bisel = 1;
@@ -220,7 +217,6 @@ class Malla {
     return g;
   }
 }
-
 /** Un mecanismo repetido en todos los hoyos: una sola llamada de dibujo */
 class Serie<T> {
   im: THREE.InstancedMesh;
@@ -260,7 +256,6 @@ class Serie<T> {
     }
   }
 }
-
 const aclara = (c: string, k: number) => new THREE.Color(c).lerp(new THREE.Color('#ffffff'), k);
 const oscurece = (c: string, k: number) => new THREE.Color(c).multiplyScalar(1 - k);
 const rumbo = (d: { dx: number; dz: number }) => Math.atan2(-d.dz, d.dx);
@@ -278,7 +273,6 @@ const BORDE = (cuerpo: string) =>
       'varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ vUv = uv; vC = instanceColor; vL = length(instanceMatrix[0].xyz); gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; varying float vL; void main(){ ${cuerpo} }`
   });
-
 /** Bordes portal: una franja con flechas que salen, una cortina de luz baja y un poste en cada punta, todo del color del par */
 class Bordes {
   private s: Serie<Paso>[];
@@ -399,10 +393,8 @@ class Bordes {
     });
   }
 }
-
 /** Copas que suman golpes: un aro de color y, adelante, su cartel pintado en el piso. Todo en una sola malla; la textura tiene un cuadro por puntaje */
 const SUMAN = ['#3c9a5f', '#e08a34', '#d24a43'];
-
 function puntajes(l: { m: Mundo; o: V3 }[], padre: THREE.Group) {
   const p: number[] = [];
   const uv: number[] = [];
@@ -527,7 +519,6 @@ function puntajes(l: { m: Mundo; o: V3 }[], padre: THREE.Group) {
   me.receiveShadow = true;
   padre.add(me);
 }
-
 /** Los aceleradores en una sola malla, cada uno acostado sobre el piso que tiene debajo */
 function alfombras(l: { d: Impulso; o: V3 }[]) {
   const p: number[] = [];
@@ -566,7 +557,6 @@ function alfombras(l: { d: Impulso; o: V3 }[]) {
   g.setIndex(ix);
   return g;
 }
-
 /** Bandera con su número: paño grueso con cola de golondrina */
 function numeros(t: Tema, l: number[], filas: number): THREE.CanvasTexture {
   const A = Math.min(192, Math.floor(4096 / filas));
@@ -597,7 +587,6 @@ function numeros(t: Tema, l: number[], filas: number): THREE.CanvasTexture {
   r.anisotropy = 4;
   return r;
 }
-
 /** Caja de poderes: marco blanco gordo como el borde de las torres, esquinas doradas y, en cada cara, baldosas del color de una familia de poderes con un "?" en relieve. El punto del signo es una pelota de golf */
 function gCaja(): THREE.BufferGeometry {
   const L = 0.64;
@@ -726,7 +715,6 @@ function gCaja(): THREE.BufferGeometry {
 
   return fundir(l, true);
 }
-
 /** Cubitos que dan vueltas alrededor de la caja, uno por familia */
 const ORBITA = [CLASES.personal.color, CLASES.dirigido.color, CLASES.grupal.color, CLASES.entorno.color];
 const REMOLINO = (cuerpo: string) =>
@@ -739,7 +727,6 @@ const REMOLINO = (cuerpo: string) =>
       'varying vec2 vUv; varying vec3 vC; void main(){ vUv = uv; vC = vec3(1.);\n#ifdef USE_INSTANCING_COLOR\nvC = instanceColor;\n#endif\ngl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform float uT; varying vec2 vUv; varying vec3 vC; ${RUIDO} void main(){ ${cuerpo} }`
   });
-
 export class Campo {
   raiz = new THREE.Group();
   act = 0;
@@ -1902,10 +1889,8 @@ export class Campo {
     soltar(this.raiz);
   }
 }
-
 /** El piso se dibuja con el hoyo recortado, pero cada triángulo sabe recortar uno solo: si toca dos, se parte */
 const conHoyos = (m: Mundo) => (m.datos.falta?.includes('h') ? [] : m.hoyos);
-
 function agujerear(H: V3[], t: number[], f: (t: number[], h: V3) => void, n = 0) {
   const toca = (h: V3) => {
     if (
@@ -1949,7 +1934,6 @@ function agujerear(H: V3[], t: number[], f: (t: number[], h: V3) => void, n = 0)
   agujerear(H, [...P(a), ...mm, ...P(c)], f, n + 1);
   agujerear(H, [...mm, ...P(b), ...P(c)], f, n + 1);
 }
-
 const dentro = (P: V3[], x: number, z: number) => {
   let r = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
@@ -1960,7 +1944,6 @@ const dentro = (P: V3[], x: number, z: number) => {
 
   return r;
 };
-
 /** Botón de pinball: base clara, faldón grueso de color y tapa casi plana con un aro fino. Más bajo que una pelota */
 export const gBumper = (a: string, b: string) => {
   const R = M.R_BUMPER;
@@ -2013,7 +1996,6 @@ export const gBumper = (a: string, b: string) => {
     true
   );
 };
-
 /** Placa cuadrada con el dibujo de un resorte. No señala para ningún lado: la pelota salta para donde venía */
 const gSaltador = (a: string, b: string) => {
   const l: THREE.Vector3[] = [];
@@ -2038,7 +2020,6 @@ const gSaltador = (a: string, b: string) => {
     true
   );
 };
-
 /** Paredes del hoyo: del color de la cancha en el borde y cada vez más oscuras hacia el fondo, para que se note lo hondo */
 function matCopa(a: THREE.Color, b: THREE.Color): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 });
@@ -2059,7 +2040,6 @@ function matCopa(a: THREE.Color, b: THREE.Color): THREE.MeshStandardMaterial {
   m.customProgramCacheKey = () => 'copa';
   return m;
 }
-
 /** Franjas de color a lo largo de x, calculadas en el shader para que no se deformen */
 function rayado(a: string, b: string, n: number): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.32 });

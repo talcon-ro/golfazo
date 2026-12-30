@@ -5,9 +5,10 @@
      npm run oficial -- ruta/mapa.golfazo --igual      lo suma aunque haya algo para corregir
      npm run oficial -- --quitar nombre                lo saca del juego
      npm run oficial -- --rehacer                      vuelve a convertir todos desde su archivo original */
+
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ERROR, normal, planear } from '../src/bot';
+import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas';
 import { entornoDe, nuevaBola, simular } from '../src/fisica';
 import { avisos, canchaDe, leer, type Mapa } from '../src/mapa';
@@ -25,7 +26,6 @@ const valor = (n: string) => {
   const i = a.indexOf('--' + n);
   return i >= 0 ? a[i + 1] : undefined;
 };
-
 const archivo = a.find((q, i) => !q.startsWith('--') && !['--id', '--quitar'].includes(a[i - 1]));
 const oficiales = () =>
   readdirSync(ORIG)
@@ -44,7 +44,6 @@ const corta = (t: string): never => {
   console.error('✗ ' + t);
   process.exit(1);
 };
-
 /** Lo revisa como si lo jugara alguien: cada hoyo, derecho y en espejo */
 function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
   const mal: string[] = [];
@@ -127,7 +126,6 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
   });
   return { mal, ojo };
 }
-
 /** La cancha lista para jugar: lo mismo que arma el juego, ya calculado */
 function convertir(m: Mapa, id: string, foto: boolean): DatosCancha {
   const { foto: _, ...c } = canchaDe({ i: 0, m });
@@ -140,7 +138,6 @@ function convertir(m: Mapa, id: string, foto: boolean): DatosCancha {
     ...(foto ? {} : { foto: '' })
   };
 }
-
 function guardar(id: string, texto: string) {
   const m = leer(texto);
   const f = /^data:image\/(\w+);base64,(.+)$/.exec(m.foto ?? '');
@@ -156,7 +153,6 @@ function guardar(id: string, texto: string) {
   writeFileSync(`${ORIG}${id}.golfazo`, texto);
   writeFileSync(`${DIR}${id}.json`, JSON.stringify(convertir(m, id, hay)) + '\n');
 }
-
 function indice() {
   const l = oficiales();
   const v = (id: string) => 'c_' + id.replace(/-/g, '_');
@@ -165,7 +161,6 @@ function indice() {
     `/* Lo escribe herramientas/oficial.ts: no lo edites a mano */\nimport type { DatosCancha } from '../tipos';\n${l.map(id => `import ${v(id)} from './${id}.json';\n`).join('')}export const OFICIALES = [${l.map(v).join(', ')}] as unknown as DatosCancha[];\n`
   );
 }
-
 if (op('quitar')) {
   const id = valor('quitar') ?? '';
   if (!oficiales().includes(id)) {
@@ -180,7 +175,6 @@ if (op('quitar')) {
   console.log(`✓ ${id} ya no está en el juego.`);
   process.exit(0);
 }
-
 if (op('rehacer')) {
   for (const id of oficiales()) {
     guardar(id, readFileSync(`${ORIG}${id}.golfazo`, 'utf8'));
@@ -190,15 +184,12 @@ if (op('rehacer')) {
   indice();
   process.exit(0);
 }
-
 if (!archivo) {
   corta('Falta el archivo: npm run oficial -- ruta/mapa.golfazo');
 }
-
 if (!existsSync(archivo!)) {
   corta(`No existe ${archivo}.`);
 }
-
 const texto = readFileSync(archivo!, 'utf8');
 let m!: Mapa;
 try {
@@ -206,16 +197,13 @@ try {
 } catch (e) {
   corta((e as Error).message);
 }
-
 const id = nombreId(valor('id') ?? m.nombre);
 if (!id) {
   corta('El mapa no tiene nombre. Elegí uno con --id.');
 }
-
 if (CANCHAS.some(c => c.id === id) && !oficiales().includes(id)) {
   corta(`"${id}" ya es una cancha del juego. Elegí otro nombre con --id.`);
 }
-
 if (oficiales().includes(id) && !op('probar')) {
   const v = leer(readFileSync(`${ORIG}${id}.golfazo`, 'utf8'));
   if (v.id !== m.id && !op('igual')) {
@@ -224,7 +212,6 @@ if (oficiales().includes(id) && !op('probar')) {
 
   console.log(`Actualizo la cancha oficial "${id}".`);
 }
-
 console.log(
   `${m.nombre}${m.autor ? `, de ${m.autor}` : ''}: ${m.hoyos.length} hoyo${m.hoyos.length > 1 ? 's' : ''}`
 );
@@ -232,22 +219,18 @@ const r = revisar(m, canchaDe({ i: 0, m }));
 for (const t of r.ojo) {
   console.log('  ! ' + t);
 }
-
 for (const t of r.mal) {
   console.log('  ✗ ' + t);
 }
-
 if (op('probar')) {
   console.log(
     r.mal.length ? '\nHay cosas para corregir antes de sumarlo.' : '\n✓ Está listo para ser oficial.'
   );
   process.exit(r.mal.length ? 1 : 0);
 }
-
 if (r.mal.length && !op('igual')) {
   corta('No lo sumé. Corregilo en el creador, o sumalo como está con --igual.');
 }
-
 guardar(id, texto);
 indice();
 console.log(

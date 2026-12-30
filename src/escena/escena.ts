@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { M, suelo, type Mundo } from '../mundo';
+import type { Momento } from '../audio';
+import type { IdPoder } from '../configuracion/poderes';
+import { VIDAS } from '../configuracion/reglas';
 import { F, posTornado, type Entorno } from '../fisica';
-import { VIDAS, type Efectos } from '../partida';
-import type { IdPoder } from '../poderes';
+import { M, suelo, type Mundo } from '../mundo';
+import type { Efectos } from '../partida/tipos';
 import type { DatosCancha, V3 } from '../tipos';
-import { Tinta } from './tinta';
-import { Maximo } from './maximo';
-import { Publico, Serpentina } from './personajes';
+import { CIELO_AERO } from './aero';
 import { Camara } from './camara';
+import { Campo, gBumper, repartir } from './campo';
 import {
   agujeroNegro,
   Corrientes,
@@ -23,14 +24,15 @@ import {
   Vortice,
   type Corriente
 } from './efectos';
-import { Podio3D, type Puesto3D, type Salvas } from './podio';
-import { Logo3D } from './logo';
 import { Fenomenos } from './fenomenos';
-import { Campo, gBumper, repartir } from './campo';
-import { CIELO, normalesGolf, U, SENAL, SENAL_AERO } from './materiales';
-import { CIELO_AERO } from './aero';
+import { Logo3D } from './logo';
+import { CIELO, normalesGolf, SENAL, SENAL_AERO, U } from './materiales';
+import { Maximo } from './maximo';
 import { matDeporte } from './pelotas';
-import { TEMAS, COLORES, VIVO, type Tema } from './temas';
+import { Publico, Serpentina } from './personajes';
+import { Podio3D, type Puesto3D, type Salvas } from './podio';
+import { COLORES, TEMAS, VIVO, type Tema } from './temas';
+import { Tinta } from './tinta';
 import { brillo, sinACES, soltar } from './util';
 
 export interface VistaBola {
@@ -50,7 +52,6 @@ export interface VistaBola {
   /** trabada en la boca del hoyo: de 1 a 0, lo que le queda */ traba?: number;
   /** pelota de otro deporte (pelotas.ts) */ piel?: number;
 }
-
 interface Bolita {
   g: THREE.Group;
   m: THREE.Mesh;
@@ -62,13 +63,8 @@ interface Bolita {
   r: number;
   soplo: number;
 }
-
 export type Calidad = 'auto' | 'maxima' | 'alta' | 'baja';
-
-import type { Momento } from '../audio';
-
 export type Clima = 'dia' | 'noche' | 'tarde' | 'nublado';
-
 interface Aire {
   a: THREE.Color;
   b: THREE.Color;
@@ -79,9 +75,7 @@ interface Aire {
   r: number;
   e: number;
 }
-
 const EXPO = 1.12;
-
 /** Nubes de dibujito: redondeles pegados con la panza chata, blancas arriba y celestes abajo. Van pintadas en el cielo, también debajo del barrio */
 const NUBES = `
   float redondel( vec2 p, vec3 k ){ return length( p - k.xy ) - k.z; }

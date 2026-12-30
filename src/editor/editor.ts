@@ -1,24 +1,20 @@
 import './editor.css';
 import * as THREE from 'three';
-import type { Escena } from '../escena/escena';
-import { Campo } from '../escena/campo';
+import * as hojas from './hojas';
+import { musica, sonar, sonidoAero, temaMusical } from '../audio';
 import { ADORNOS } from '../escena/adornos';
+import { Campo } from '../escena/campo';
+import type { Escena } from '../escena/escena';
 import { soltar } from '../escena/util';
 import { entornoDe, nuevoEntorno, type Entorno } from '../fisica';
-import { compilar, distSeg, suelo, triangular, type Mundo } from '../mundo';
-import type { DatosCancha } from '../tipos';
-import { musica, sonar, sonidoAero, temaMusical } from '../audio';
-import { I } from '../iconos';
-import { aviso, el, hayModal, modal, cerrarModal, tema as ponerTema, txt, ventana } from '../ui';
 import { guardarMapa } from '../guardado';
-import { resumen, ventanaCajas, type Cajas } from '../prueba';
+import { I } from '../iconos';
 import {
   aDatos,
   aHoyo,
   aPieza,
   arreglar,
   avisos,
-  bordeCerca,
   bordes,
   canchaDe,
   caras,
@@ -45,14 +41,18 @@ import {
   temaDeMapa,
   vaEnPiso,
   type Aviso,
+  type bordeCerca,
   type HoyoMapa,
   type Mapa,
   type Pieza
 } from '../mapa';
-import { CAJONES, dibujo, FICHAS, type Ficha } from './paleta';
+import { compilar, distSeg, suelo, triangular, type Mundo } from '../mundo';
+import { resumen, ventanaCajas, type Cajas } from '../prueba';
+import type { DatosCancha } from '../tipos';
+import { aviso, cerrarModal, el, hayModal, modal, tema as ponerTema, txt, ventana } from '../ui';
 import { E } from './iconos';
 import { Demostracion, Puntero } from './mano';
-import * as hojas from './hojas';
+import { CAJONES, dibujo, FICHAS, type Ficha } from './paleta';
 
 export interface Casa {
   esc: Escena;
@@ -63,7 +63,6 @@ export interface Casa {
   salir(): void;
 }
 export type Herr = 'mano' | 'dibujo' | 'goma' | 'pared' | 'marco';
-
 interface Asa {
   k: string;
   x: number;
@@ -74,7 +73,6 @@ interface Asa {
   ic: 'gira' | 'flecha' | 'alto' | 'punto' | 'mas' | 'va';
   a?: number;
 }
-
 type Gesto =
   | { t: 'camara'; orbita: boolean }
   | { t: 'marco'; x: number; y: number; x1: number; y1: number; suma: boolean }
@@ -113,7 +111,6 @@ type Gesto =
       mira?: boolean;
       /** lo último que no tapaba ningún hoyo */ ok?: string;
     };
-
 const G = Math.PI / 180;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
@@ -125,7 +122,6 @@ const hechas = (p: Pieza): Pieza => ({
   ...(p.po ? { po: [...p.po] } : {})
 });
 let porta: Pieza[] = [];
-
 export class Editor {
   mapa: Mapa;
   k = 0;
@@ -4359,7 +4355,6 @@ export class Editor {
     }
   }
 }
-
 const HSL = { h: 0, s: 0, l: 0 };
 const CERO = { x: 0, y: 0, z: 0 };
 const dentroDe = (P: number[][], x: number, v: number) => {
@@ -4375,9 +4370,7 @@ const dentroDe = (P: number[][], x: number, v: number) => {
 
   return r;
 };
-
 type V = { x: number; y: number; z: number };
-
 function rayoTri(o: V, d: V, l: number[], i: number): number {
   const ax = l[i];
   const ay = l[i + 1];
@@ -4415,7 +4408,6 @@ function rayoTri(o: V, d: V, l: number[], i: number): number {
   const t = (e2x * qx + e2y * qy + e2z * qz) / D;
   return t > 0 ? t : Infinity;
 }
-
 /** Rayo contra una caja girada con centro en (x, v), base en h + y0 y tapa en h + y1 */
 function rayoCaja(
   o: V,
@@ -4458,13 +4450,11 @@ function rayoCaja(
 
   return t0 <= t1 ? t0 : Infinity;
 }
-
 const giro = (x: number, v: number, g: number) => {
   const c = Math.cos(g * G);
   const s = Math.sin(g * G);
   return [x * c + v * s, -x * s + v * c];
 };
-
 /** Ramer-Douglas-Peucker: los puntos justos para que la línea se parezca a la dibujada */
 function simplificar(l: number[][], e: number): number[][] {
   if (l.length < 3) {

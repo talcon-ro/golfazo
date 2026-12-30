@@ -1,8 +1,8 @@
-import type { Pieza, Tipo } from '../mapa';
-import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
-import { E } from './iconos';
 import orden from './piezas.json';
+import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
 import { I } from '../iconos';
+import type { Pieza, Tipo } from '../mapa';
+import { E } from './iconos';
 
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos los hace pruebas/fichas.cjs) */
 export interface Ficha {
@@ -17,7 +17,6 @@ export interface Cajon {
   ic: string;
   l: Ficha[];
 }
-
 const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({ id, n, t, p });
 const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
   Object.entries(ADORNOS)
@@ -130,7 +129,6 @@ export const dibujo = (id: string) => {
 
   return `background-position:${((i % COLS) / (COLS - 1)) * 100}% ${filas > 1 ? (((i / COLS) | 0) / (filas - 1)) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`;
 };
-
 export const NOMBRES: Record<Tipo, string> = {
   recto: 'Recto',
   curva: 'Curva',

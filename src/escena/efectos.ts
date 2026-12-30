@@ -21,7 +21,6 @@ interface P {
   piso: number;
   papel: boolean;
 }
-
 export interface Emision {
   p: V3;
   col: string[];
@@ -36,7 +35,6 @@ export interface Emision {
   /** > 1: brilla */ luz?: number;
   papel?: boolean;
 }
-
 /** Corazón macizo, parado y mirando a z */
 export function gCorazon(): THREE.BufferGeometry {
   const s = new THREE.Shape();
@@ -54,7 +52,6 @@ export function gCorazon(): THREE.BufferGeometry {
     curveSegments: 7
   }).translate(0, 0, -0.09);
 }
-
 /** Partículas en una sola malla instanciada: cubitos y papelitos, o la forma que se le pase (parada, mirando a la cámara) */
 export class Particulas {
   m: THREE.InstancedMesh;
@@ -194,7 +191,6 @@ export class Particulas {
     }
   }
 }
-
 /** Estela de baldositas de luz: la pelota las enciende al pasar y se apagan solas */
 export class Estela {
   m: THREE.Mesh;
@@ -374,7 +370,6 @@ export class Estela {
     }
   }
 }
-
 export interface Corriente {
   x: number;
   y: number;
@@ -473,7 +468,6 @@ export class Corrientes {
     this.m.visible = i > 0;
   }
 }
-
 /** Una mira: hacia dónde sale el tiro (dir), hacia dónde apunta el tirador (jala) y, con Chip Shot, el camino por el aire */
 export interface Apunte {
   dir: number;
@@ -869,7 +863,6 @@ export class Mira {
     this.g.visible = false;
   }
 }
-
 /** Tornado: embudo con bandas en espiral y cubitos que giran alrededor */
 export class Vortice {
   g = new THREE.Group();
@@ -924,7 +917,6 @@ export class Vortice {
     this.cubos.instanceMatrix.needsUpdate = true;
   }
 }
-
 /** Agujero negro: esfera oscura, disco de luz que gira y un remolino en el piso hasta donde atrae */
 export function agujeroNegro(alcance: number): THREE.Group {
   const g = new THREE.Group();
@@ -980,7 +972,6 @@ export function agujeroNegro(alcance: number): THREE.Group {
   g.add(piso, base, nucleo, luz);
   return g;
 }
-
 /** Tres luces en arco sobre el disco y un número que flota: las vidas que le quedan a un bumper puesto */
 export class Vidas {
   g = new THREE.Group();
@@ -1068,5 +1059,4 @@ export class Vidas {
     this.num.position.y = this.alto + 0.42 + Math.sin(t * 2.6) * 0.04 + this.salto * 0.25;
   }
 }
-
 void bola;

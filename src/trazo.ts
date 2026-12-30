@@ -19,7 +19,6 @@ export const ASPECTO: Record<string, number> = {
   mostrador: 12,
   pez: 13
 };
-
 /**
  * Lápiz para dibujar hoyos: avanza por el recorrido y va dejando piso.
  * Las posiciones de los objetos son (s, l) desde donde está el lápiz: s hacia adelante
@@ -512,7 +511,6 @@ export class Trazo {
     return this;
   }
 }
-
 export function hoyo(nombre: string, par: number, f: (t: Trazo) => void, w = 4.4): DatosHoyo {
   const t = new Trazo(w);
   f(t);

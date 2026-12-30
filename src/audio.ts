@@ -38,7 +38,6 @@ export type Sfx =
   | 'salva'
   | 'torre'
   | 'carga';
-
 let ac: AudioContext | null = null;
 let sal: GainNode;
 let fx: GainNode;
@@ -49,7 +48,6 @@ let ruido: AudioBuffer;
 /** Tres volúmenes separados: interfaz, mundo y música */
 const G = { vInt: 0.8, vMun: 0.8, vMus: 0.4 };
 const UI = new Set<Sfx>(['boton', 'voto', 'turno', 'tictac', 'fin', 'carga', 'elige', 'suelta']);
-
 export function iniciarAudio() {
   if (ac) {
     if (ac.state === 'suspended') {
@@ -86,7 +84,6 @@ export function iniciarAudio() {
 
   ajustarAudio(G);
 }
-
 export function ajustarAudio(q: Partial<typeof G>) {
   for (const k of ['vInt', 'vMun', 'vMus'] as const) {
     if (q[k] !== undefined) {
@@ -103,10 +100,8 @@ export function ajustarAudio(q: Partial<typeof G>) {
   fx.gain.setTargetAtTime(G.vMun * G.vMun * 1.2, t, 0.02);
   mus.gain.setTargetAtTime(G.vMus * G.vMus * 1.6, t, 0.1);
 }
-
 export const nivelSalida = () =>
   ac ? { estado: ac.state, ui: ui.gain.value, mundo: fx.gain.value, musica: mus.gain.value } : null;
-
 function tono(
   f: number,
   f2: number,
@@ -133,7 +128,6 @@ function tono(
   o.start(t);
   o.stop(t + dur + 0.03);
 }
-
 function soplo(
   f: number,
   f2: number,
@@ -157,7 +151,6 @@ function soplo(
   s.connect(b).connect(g).connect(sale);
   s.start(t, Math.random() * 0.5, dur + 0.05);
 }
-
 const ult: Partial<Record<Sfx, number>> = {};
 export function sonar(s: Sfx, k = 1) {
   if (!ac || k < 0.03) {
@@ -345,7 +338,6 @@ export function sonar(s: Sfx, k = 1) {
       break;
   }
 }
-
 /* --- La fanfarria de estadio para cuando ganás: órgano y trompetas que cargan, y la tribuna que contesta --- */
 /** Nota de órgano de estadio: varios tubos a la vez, que duran parejo y laten apenas */
 function organo(f: number, dur: number, vol: number, cuando: number, dst: AudioNode) {
@@ -381,7 +373,6 @@ function organo(f: number, dur: number, vol: number, cuando: number, dst: AudioN
     o.stop(t + dur + 0.1);
   }
 }
-
 /** Trompeta: dos sierras apenas desafinadas que se abren al soplar */
 function trompeta(f: number, dur: number, vol: number, cuando: number, dst: AudioNode) {
   const t = ac!.currentTime + cuando;
@@ -408,7 +399,6 @@ function trompeta(f: number, dur: number, vol: number, cuando: number, dst: Audi
     o.stop(t + dur + 0.25);
   }
 }
-
 /** La tribuna grita todos juntos: muchas voces distintas, pasadas por la forma de una boca que dice "¡eeeh!" */
 function grito(cuando: number, dur: number, vol: number, dst: AudioNode) {
   const t = ac!.currentTime + cuando;
@@ -458,7 +448,6 @@ function grito(cuando: number, dur: number, vol: number, dst: AudioNode) {
   s.start(t, Math.random() * 0.5);
   s.stop(t + dur + 0.05);
 }
-
 function carga() {
   const p = 0.125;
   const dst = ac!.createGain();
@@ -506,7 +495,6 @@ function carga() {
   tono(130, 44, 0.32, 0.8, 'sine', 14.4 * p, dst);
   soplo(4200, 7200, 0.8, 0.16, 0.6, 14.4 * p, 'highpass');
 }
-
 /* --- Bahía Burbuja: gotas, burbujas y cristal. Nada raspa ni golpea --- */
 let agua = false;
 let cola: AudioBuffer | null = null;
@@ -515,7 +503,6 @@ const ecos = new Map<AudioNode, GainNode>();
 export function sonidoAero(si: boolean) {
   agua = si;
 }
-
 /** Eco largo y suave, hecho con ruido que se apaga. Uno por volumen, para que cada control calle también a su eco */
 function sala(dst: AudioNode): GainNode {
   let e = ecos.get(dst);
@@ -544,13 +531,11 @@ function sala(dst: AudioNode): GainNode {
   ecos.set(dst, e);
   return e;
 }
-
 /** Burbuja: tono redondo que sube rápido. f es la nota a la que llega */
 function gota(f: number, vol: number, cuando = 0, dst: AudioNode = sale) {
   tono(f * 0.45, f, 0.055, vol, 'sine', cuando, dst, 0.003);
   tono(f, f * 1.12, 0.09, vol * 0.5, 'sine', cuando + 0.04, dst, 0.006);
 }
-
 /** Campanita de vidrio: parciales que no son múltiplos exactos, como en una copa */
 function vidrio(f: number, vol: number, dur = 1.1, cuando = 0, dst: AudioNode = sale) {
   if (dst !== mus) {
@@ -564,7 +549,6 @@ function vidrio(f: number, vol: number, dur = 1.1, cuando = 0, dst: AudioNode = 
   ].forEach(([k, v, d]) => tono(f * k, f * k, dur * d, vol * v, 'sine', cuando, dst, 0.003));
   tono(f, f, dur * 0.8, vol * 0.3, 'sine', cuando, sala(dst), 0.003);
 }
-
 function sonarAero(s: Sfx, k: number): boolean {
   switch (s) {
     case 'golpe':
@@ -690,7 +674,6 @@ function sonarAero(s: Sfx, k: number): boolean {
 
   return true;
 }
-
 /** Las letras del nombre suenan como un piano */
 export function nota(i: number) {
   if (!ac) {
@@ -702,11 +685,9 @@ export function nota(i: number) {
   tono(f, f, 0.42, 0.3, 'triangle');
   tono(f * 2, f * 2, 0.16, 0.1, 'sine');
 }
-
 /* --- sonidos de cada momento del día, muy bajitos, detrás del juego y con silencios en el medio para que no cansen. Van con el volumen del mundo --- */
 export type Momento = 'amanecer' | 'dia' | 'tarde' | 'noche';
 type Ambiente = Momento | 'nublado';
-
 let hora: Ambiente | null = null;
 let medioAmb: GainNode | null = null;
 const turnos = new Map<string, number>();
@@ -718,7 +699,6 @@ export function sonidoHora(h: Ambiente | null) {
 
   hora = h;
 }
-
 /** Una ráfaga suave: crece y se apaga sola */
 function brisa(f: number, dur: number, vol: number, pan: number, dst: AudioNode) {
   const t = ac!.currentTime;
@@ -742,7 +722,6 @@ function brisa(f: number, dur: number, vol: number, pan: number, dst: AudioNode)
   s.start(t, Math.random());
   s.stop(t + dur + 0.05);
 }
-
 /** Un lugar en el espacio para un bicho: de un lado y a lo lejos */
 function lugar(lejos = 1): AudioNode {
   const p = ac!.createStereoPanner();
@@ -756,7 +735,6 @@ function lugar(lejos = 1): AudioNode {
   }, 9000);
   return g;
 }
-
 /** Pajarito: dos a cinco silbidos cortos. Cada llamada inventa su frase */
 function pajaro(vol: number) {
   const d = lugar(0.6 + Math.random() * 0.4);
@@ -776,7 +754,6 @@ function pajaro(vol: number) {
     t += paso;
   }
 }
-
 /** Grillo: tandas de cric-cric parejos */
 function grillo(vol: number) {
   const d = lugar(0.5 + Math.random() * 0.5);
@@ -788,7 +765,6 @@ function grillo(vol: number) {
     }
   }
 }
-
 function lechuza(vol: number) {
   const d = lugar(0.7);
   const f = 330 + Math.random() * 50;
@@ -801,7 +777,6 @@ function lechuza(vol: number) {
     tono(f * 2.1, f * 1.86, l, vol * 0.12, 'sine', t, d, 0.06);
   });
 }
-
 function rana(vol: number) {
   const d = lugar(0.8);
   const f = 170 + Math.random() * 60;
@@ -811,7 +786,6 @@ function rana(vol: number) {
     }
   }
 }
-
 /** Chicharras del atardecer: un zumbido fino que sube y se va, nunca de corrido */
 function chicharras(vol: number) {
   const t = ac!.currentTime;
@@ -840,7 +814,6 @@ function chicharras(vol: number) {
   s.stop(t + dur + 0.05);
   o.stop(t + dur + 0.05);
 }
-
 const aire = (f: number, vol: number) => () =>
   brisa(f, 4 + Math.random() * 3, vol, Math.random() * 1.2 - 0.6, medioAmb!);
 /** Qué suena en cada momento: cada cuántos segundos (de, a) y cómo */
@@ -899,7 +872,6 @@ export function ambiente() {
     f();
   }
 }
-
 /* --- música: marimba generativa, distinta en cada cancha --- */
 let sig = 0;
 let pasoM = 0;
@@ -943,7 +915,6 @@ export function temaMusical(n: number) {
   pasoM = 0;
   frase = [];
 }
-
 /** Se llama en cada cuadro; agenda las notas un poco antes */
 export function musica() {
   if (!ac || ac.state !== 'running' || G.vMus <= 0 || tema < 0) {
@@ -992,7 +963,6 @@ export function musica() {
     pasoM++;
   }
 }
-
 /* Música de la bahía: acordes con séptima y novena que respiran, marimba, campanitas de vidrio y agua */
 const BAHIA = [
   [0, 4, 7, 11, 14],
@@ -1001,7 +971,6 @@ const BAHIA = [
   [7, 11, 14, 17, 21]
 ];
 const LUZ = [0, 2, 4, 7, 9, 11, 12, 14, 16, 19];
-
 function colchon(l: number[], raiz: number, dur: number, cuando: number) {
   for (const s of l) {
     for (const d of [-4, 5]) {
@@ -1028,7 +997,6 @@ function colchon(l: number[], raiz: number, dur: number, cuando: number) {
     }
   }
 }
-
 function musicaAero(t: number) {
   const dur = 60 / 84 / 2;
   if (sig < t - 1) {

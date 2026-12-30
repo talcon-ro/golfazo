@@ -1,14 +1,10 @@
-import type { Editor } from './editor';
+import { sonar, temaMusical } from '../audio';
 import { CANCHAS } from '../canchas';
-import { TEMAS } from '../escena/temas';
 import { ADORNOS, ASPECTOS, GRUPOS, type Grupo } from '../escena/adornos';
 import type { IdFenomeno } from '../escena/fenomenos';
-import { resumen } from '../prueba';
-import type { Hora } from '../tipos';
-import { sonar, temaMusical } from '../audio';
-import { I } from '../iconos';
-import { aviso, botonCancha, cerrarModal, el, modal, txt, ventana } from '../ui';
+import { TEMAS } from '../escena/temas';
 import { borrarMapa, guardarMapa, misMapas, traerMapa } from '../guardado';
+import { I } from '../iconos';
 import {
   aDatos,
   ambienteNuevo,
@@ -34,8 +30,12 @@ import {
   type Pieza,
   type Tipo
 } from '../mapa';
-import { nombreDe } from './paleta';
+import { resumen } from '../prueba';
+import type { Hora } from '../tipos';
+import { aviso, botonCancha, cerrarModal, el, modal, txt, ventana } from '../ui';
+import type { Editor } from './editor';
 import { E } from './iconos';
+import { nombreDe } from './paleta';
 
 /* Paneles del creador. El fácil y el experto usan los mismos; el de números solo aparece en el experto */
 const num = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
@@ -62,7 +62,6 @@ const MUESTRAS = [
   '#b9724a',
   '#7a4a2f'
 ];
-
 /* ---------- controles ---------- */
 /** Número con − y +. lee devuelve null si hay varias piezas con valores distintos */
 function numero(
@@ -146,7 +145,6 @@ function numero(
   al();
   return { n: f, al };
 }
-
 const llave = (n: string, ic: string, si: boolean, f: (v: boolean) => void) => {
   const b = el(`<button class="ed-op" aria-pressed="${si}">${ic}<span>${n}</span></button>`);
   b.onclick = () => {
@@ -157,13 +155,11 @@ const llave = (n: string, ic: string, si: boolean, f: (v: boolean) => void) => {
 
   return b;
 };
-
 const caja = (cl: string, ...l: (HTMLElement | null)[]) => {
   const d = el(`<div class="${cl}"></div>`);
   d.append(...l.filter((x): x is HTMLElement => !!x));
   return d;
 };
-
 const titulo = (t: string) => el(`<h3>${t}</h3>`);
 const elegidor = (n: string, ops: [string, string][], v: string, f: (v: string) => void) => {
   const s = el(
@@ -172,7 +168,6 @@ const elegidor = (n: string, ops: [string, string][], v: string, f: (v: string) 
   s.querySelector('select')!.onchange = e => f((e.target as HTMLSelectElement).value);
   return s;
 };
-
 /** Evita rearmar la cancha en cada movimiento de una perilla */
 const calma = (f: () => void, ms = 90) => {
   let t = 0;
@@ -181,7 +176,6 @@ const calma = (f: () => void, ms = 90) => {
     t = window.setTimeout(f, ms);
   };
 };
-
 /** Un color: muestras a un toque, cualquier otro con la rueda y volver al de la cancha */
 function color(
   n: string,
@@ -230,7 +224,6 @@ function color(
   pin();
   return d;
 }
-
 /** Quita la clave si queda vacía: el archivo guarda solo lo que se tocó */
 function pon<T extends object>(o: T, k: keyof T, v: unknown) {
   if (v === undefined || v === false) {
@@ -239,10 +232,8 @@ function pon<T extends object>(o: T, k: keyof T, v: unknown) {
     o[k] = v as T[keyof T];
   }
 }
-
 /* ---------- números de lo elegido (experto) ---------- */
 type Campo = [k: string, n: string, op: { paso: number; min?: number; max?: number; u?: string }];
-
 const M = { paso: 0.1, min: 0.2, max: 200 };
 const AN: Campo = ['an', 'Ancho', M];
 const LA: Campo = ['la', 'Largo', M];
@@ -672,7 +663,6 @@ export function propiedades(ed: Editor, solo = false) {
   );
   ed.hoja('datos', S.length > 1 ? `${S.length} piezas` : txt(nombreDe(S[0])), g);
 }
-
 function pintura(ed: Editor): HTMLElement {
   const S = ed.elegidas;
   const p = S.find(esCamino) ?? S.find(q => q.t === 'torre') ?? S[0];
@@ -718,7 +708,6 @@ function pintura(ed: Editor): HTMLElement {
 
   return g;
 }
-
 export function colores(ed: Editor) {
   if (ed.hojaAbierta === 'colores') {
     ed.cerrarHoja();
@@ -749,7 +738,6 @@ export function colores(ed: Editor) {
 
   ed.hoja('colores', 'Pintar', g);
 }
-
 /* ---------- avisos ---------- */
 export function lista(ed: Editor, l: Aviso[]) {
   if (ed.hojaAbierta === 'avisos') {
@@ -788,7 +776,6 @@ export function lista(ed: Editor, l: Aviso[]) {
 
   ed.hoja('avisos', 'Para revisar', caja('ed-pan', ul));
 }
-
 /* ---------- hoyos ---------- */
 export function hoyos(ed: Editor) {
   const h = ed.hoyo;
@@ -971,7 +958,6 @@ export function hoyos(ed: Editor) {
   );
   ed.hoja('hoyos', `Hoyo ${k + 1}`, g);
 }
-
 /** Un hoyo oficial como punto de partida */
 function copiarHoyo(ed: Editor) {
   const { n, cuerpo } = ventana('Copiar un hoyo del juego', 760, cerrarModal);
@@ -998,7 +984,6 @@ function copiarHoyo(ed: Editor) {
   cuerpo.append(L);
   modal(n);
 }
-
 /* ---------- ambiente: se ve la cancha entera mientras se cambia ---------- */
 const HORAS: [Hora, string, string][] = [
   ['dia', 'Día', E.sol],
@@ -1228,7 +1213,6 @@ export function ambiente(ed: Editor) {
     }
   });
 }
-
 /* ---------- el mapa: nombre, autor y archivo ---------- */
 export function delMapa(ed: Editor) {
   if (ed.hojaAbierta === 'mapa') {
@@ -1283,7 +1267,6 @@ export function delMapa(ed: Editor) {
   );
   ed.hoja('mapa', 'El mapa', g);
 }
-
 const archivo = (m: Mapa) =>
   (m.nombre || 'mapa')
     .normalize('NFD')
@@ -1304,14 +1287,12 @@ export function bajar(m: Mapa) {
   sonar('bloque');
   aviso(`Se descargó ${a.download}`);
 }
-
 export async function descargar(ed: Editor) {
   ed.cerrarHoja();
   ed.retratar();
   bajar(ed.mapa);
   ed.armar();
 }
-
 /** Lee un archivo elegido por la persona. Si ya hay un mapa con la misma identidad y cambió, pregunta */
 export async function traer(f: File, listo: (m: Mapa) => void) {
   let m: Mapa;
@@ -1365,7 +1346,6 @@ export async function traer(f: File, listo: (m: Mapa) => void) {
   r.onclick = () => fin({ ...m, rev: Date.now() });
   modal(n);
 }
-
 export function elegirArchivo(listo: (m: Mapa) => void) {
   const i = document.createElement('input');
   i.type = 'file';
@@ -1377,13 +1357,11 @@ export function elegirArchivo(listo: (m: Mapa) => void) {
 
   i.click();
 }
-
 export const abrirArchivo = (ed: Editor, f: File) =>
   traer(f, m => {
     ed.abrir(m);
     aviso(`Se abrió ${m.nombre}`);
   });
-
 /* ---------- mis mapas ---------- */
 export interface Biblio {
   editar(m: Mapa): void;
@@ -1491,7 +1469,6 @@ export function biblioteca(b: Biblio, nuevo = false): HTMLElement {
 
   return n;
 }
-
 const nombreLibre = () => {
   const s = new Set(misMapas().map(m => m.nombre));
   for (let i = 1; ; i++) {
@@ -1501,7 +1478,6 @@ const nombreLibre = () => {
     }
   }
 };
-
 export function copiaDe(c: (typeof CANCHAS)[number]): Mapa {
   const m = mapaNuevo(`${c.nombre} (copia)`.slice(0, 28));
   m.lema = c.lema;
@@ -1516,7 +1492,6 @@ export function copiaDe(c: (typeof CANCHAS)[number]): Mapa {
 
   return m;
 }
-
 export function misMapasEd(ed: Editor) {
   ed.cerrarHoja();
   ed.retratar();
@@ -1539,7 +1514,6 @@ export function misMapasEd(ed: Editor) {
     })
   );
 }
-
 /* ---------- atajos ---------- */
 export function atajos(_: Editor) {
   const { n, cuerpo } = ventana('Atajos del creador', 640, cerrarModal);

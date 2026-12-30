@@ -6,7 +6,6 @@ export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b
 export const mezcla = (a: number, b: number, t: number) => a + (b - a) * t;
 export const giro = (a: number, b: number, t: number) =>
   a + (((((b - a + Math.PI) % TAU) + TAU) % TAU) - Math.PI) * t;
-
 export interface Pieza {
   g: THREE.BufferGeometry;
   c: THREE.ColorRepresentation;
@@ -14,7 +13,6 @@ export interface Pieza {
   r?: [number, number, number];
   s?: [number, number, number] | number;
 }
-
 /** Une piezas en una sola geometría con color por vértice. liso: conserva las normales redondeadas de cada pieza */
 export function fundir(ps: Pieza[], liso = false): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -58,7 +56,6 @@ export function fundir(ps: Pieza[], liso = false): THREE.BufferGeometry {
 
   return r;
 }
-
 export function geo(pos: number[], col: number[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -66,18 +63,14 @@ export function geo(pos: number[], col: number[]): THREE.BufferGeometry {
   g.computeVertexNormals();
   return g;
 }
-
 export const caja = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
 export const cil = (a: number, b: number, h: number, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
 export const bola = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
 export const cono = (r: number, h: number, n = 8) => new THREE.ConeGeometry(r, h, n);
-
 export const matColor = (o: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, ...o });
-
 /** Color HDR: con k > 1 lo levanta el resplandor (bloom) */
 export const brillo = (c: THREE.ColorRepresentation, k: number) => new THREE.Color(c).multiplyScalar(k);
-
 /** Color lineal que, después del mapeo ACES, queda igual al pedido. Sirve para que el vacío tenga el color elegido */
 export function sinACES(hex: string, exposicion: number): THREE.Color {
   const meta = new THREE.Color(hex);
@@ -109,7 +102,6 @@ export function sinACES(hex: string, exposicion: number): THREE.Color {
 
   return new THREE.Color().setRGB(l[0], l[1], l[2], THREE.LinearSRGBColorSpace);
 }
-
 /** Libera geometrías y materiales de un grupo completo */
 export function soltar(o: THREE.Object3D) {
   o.traverse(x => {

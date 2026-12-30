@@ -19,7 +19,6 @@ const POS = `
   }
   // ruido que se reparte parejo en la pantalla: el suavizado lo borra
   float gris( vec2 p ){ return fract( 52.9829189 * fract( dot( p, vec2( .06711056, .00583715 ) ) ) ); }`;
-
 export class Maximo extends Pass {
   private a = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   private b = this.a.clone();

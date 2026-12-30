@@ -1,12 +1,13 @@
 /* Cada hoyo del juego admite hoyo en uno sin poderes, y cada cancha conserva su carácter.
    Repite los tiros guardados en unos.json, también en espejo, y los vuelve a hacer con pulso humano. Si un hoyo cambió y su tiro ya no entra: npm run unos -- <cancha> <hoyo>
    Uso: tsx pruebas/unos.ts [cancha] */
-import { CANCHAS } from '../src/canchas';
-import { compilar, espejar } from '../src/mundo';
-import { nuevaBola, nuevoEntorno, simular } from '../src/fisica';
-import { normal } from '../src/bot';
-import type { DatosHoyo } from '../src/tipos';
+
 import { enUno, leer } from '../herramientas/unos';
+import { normal } from '../src/bots/planear';
+import { CANCHAS } from '../src/canchas';
+import { nuevaBola, nuevoEntorno, simular } from '../src/fisica';
+import { compilar, espejar } from '../src/mundo';
+import type { DatosHoyo } from '../src/tipos';
 
 const solo = process.argv[2];
 const tiros = leer();
@@ -78,14 +79,11 @@ for (const c of CANCHAS) {
     }
   }
 }
-
 console.log(
   `${mal.length ? '✗' : '✓'} hoyo en uno: ${n} hoyos, todos con un tiro que entra sin poderes, también en espejo. Sabiendo el tiro, el más difícil es ${cual} (entra ${(peor * 100).toFixed(0)} de cada 100)${mal.length ? ': ' + mal.join('; ') : ''}`
 );
-
 // el protagonista de cada cancha está en sus seis hoyos, y no aparece en las otras
 type Lista = keyof DatosHoyo;
-
 const hay = (d: DatosHoyo, k: Lista) => (d[k] as unknown[] | undefined)?.length ?? 0;
 const raro: string[] = [];
 const CARACTER: Record<string, { tiene: (d: DatosHoyo) => boolean; ajeno: Lista[] }> = {
@@ -126,7 +124,6 @@ for (const c of CANCHAS) {
     }
   }
 }
-
 console.log(
   `${raro.length ? '✗' : '✓'} carácter: cada cancha tiene su pieza en los seis hoyos y no usa las de las otras${raro.length ? ': ' + raro.join('; ') : ''}`
 );

@@ -6,7 +6,6 @@ import { hoyo as H, type Trazo } from './trazo';
    una idea propia, y sus hoyos van de más fácil a más difícil.
    ------------------------------------------------------------------ */
 type M4 = [number, number, number, number];
-
 /** Paredes sueltas con forma: brazos que salen de un punto, cada uno [dirección°, largo] */
 const brazos = (x: number, v: number, ...l: [number, number][]): M4[] =>
   l.map(([a, r]) => [
@@ -38,7 +37,6 @@ const linea = (...p: [number, number][]): M4[] =>
       k => Math.round(k * 1000) / 1000
     ) as M4;
   });
-
 /* Jardín Enredado: un laberinto de paredes, todo a la misma altura y sin pozos. Lo difícil es encontrar la banda justa. */
 const jardin: DatosHoyo[] = [
   H('La horqueta', 2, t =>
@@ -186,9 +184,7 @@ const jardin: DatosHoyo[] = [
     })
   )
 ];
-
 type Caja = [number, number, number, number, number, number];
-
 /* Cascada de la Suerte: después de la salida todo es bajada, y la bajada desemboca derecho en cinco copas. La del medio es la buena; las otras suman golpes.
    No hay ningún piso plano antes de las copas: ahí alguien frenaría y le apuntaría tranquilo a la del medio. */
 /** La última rampa, de v0 a v1 y desde la altura h hasta 0, con las cinco copas al pie: la pelota que entra en ella termina en alguna.
@@ -223,7 +219,6 @@ const caida = (t: Trazo, v0: number, v1: number, h: number, lomo: number) => {
       cajas: SEPARAN.map((x): Caja => [x, v1 - 1, 0.3, 0.3, 0.56, 45])
     });
 };
-
 /** Los cuatro separadores dejan las cinco bocas del mismo ancho. Terminan en punta: contra un frente plano la pelota se quedaba apoyada */
 const SEPARAN = [-2.448, -0.816, 0.816, 2.448];
 const rombo = (x: number, v: number, l = 0.7): Caja => [x, v, l, l, 0.8, 45];
@@ -397,7 +392,6 @@ const cascada: DatosHoyo[] = [
       })
   )
 ];
-
 /* Islas Vaivén: islas sueltas, sin puentes. Los bordes pintados van de a pares: la pelota que cruza uno sigue de largo por el otro, con la misma velocidad.
    Salir de frente es entrar de frente, así que se puede apuntar "a través" del borde. */
 const islas: DatosHoyo[] = [
@@ -567,7 +561,6 @@ const islas: DatosHoyo[] = [
       })
   )
 ];
-
 export const NUEVAS: DatosCancha[] = [
   {
     id: 'jardin',

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { normalesGolf, RUIDO, U } from './materiales';
 import { Particulas } from './efectos';
+import { normalesGolf, RUIDO, U } from './materiales';
 import { COLORES, type Tema } from './temas';
 import { clamp, TAU } from './util';
 
@@ -62,12 +62,9 @@ const PICA = [
   [369, 360]
 ];
 const CONFETI = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff'];
-
 type P2 = [number, number];
-
 const leer = (s: string): P2[][] =>
   s.split('|').map(c => c.split(' ').map(q => q.split(',').map(v => +v / 1000) as P2));
-
 /** Corre un contorno hacia adentro de la letra (queda a la derecha del sentido de giro) */
 function adentro(c: P2[], b: number): P2[] {
   const n = c.length;
@@ -85,7 +82,6 @@ function adentro(c: P2[], b: number): P2[] {
     return [p[0] + x * k * b, p[1] + y * k * b];
   });
 }
-
 /** Torre con forma de letra. parte: 0 costado, 1 pared, 2 piso. hoyo: el agujero de adentro no lleva pared */
 function torre(cs: P2[][], ancho: number, hoyo: boolean): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -190,14 +186,12 @@ function torre(cs: P2[][], ancho: number, hoyo: boolean): THREE.BufferGeometry {
   g.setAttribute('parte', new THREE.Float32BufferAttribute(par, 1));
   return g;
 }
-
 interface Colores {
   cL: { value: THREE.Color };
   cB: { value: THREE.Color };
   cP: { value: THREE.Color };
   uOro: { value: number };
 }
-
 /** Mismo dibujo de bloques y baldosas que la cancha, y también le chorrea el moco o se le congela el piso */
 function matLetra(c: Colores): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.46, transparent: true });
@@ -235,7 +229,6 @@ function matLetra(c: Colores): THREE.MeshStandardMaterial {
   m.customProgramCacheKey = () => 'letra';
   return m;
 }
-
 /** Un valor con resorte: persigue su meta y se pasa un poco */
 class Resorte {
   v = 0;
@@ -254,7 +247,6 @@ class Resorte {
     this.x += this.v * dt;
   }
 }
-
 interface Letra {
   g: THREE.Group;
   malla: THREE.Mesh;
@@ -268,7 +260,6 @@ interface Letra {
   alza: number;
   alzaV?: number;
 }
-
 interface Salto {
   a: THREE.Vector3;
   b: THREE.Vector3;
@@ -277,13 +268,11 @@ interface Salto {
   al?: () => void;
   aro?: number;
 }
-
 interface Pelotita {
   m: THREE.Mesh;
   l: Salto[];
   t: number;
 }
-
 export class Logo3D {
   s = new THREE.Scene();
   cam = new THREE.PerspectiveCamera(30, 1, 1, 60);

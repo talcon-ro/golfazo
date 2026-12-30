@@ -31,7 +31,6 @@ export interface Tema {
   fondo?: string[];
   ui: { barra: string; barra2: string; acento: string; borde: string };
 }
-
 /** Los colores para jugar. Pisos, paredes y cielos van apagados, que son lo que más se ve y lo que cansa; lo vivo queda para la pelota, las cajas y los mecanismos */
 export const TEMAS: Record<string, Tema> = {
   plaza: {
@@ -208,7 +207,6 @@ export const TEMAS: Record<string, Tema> = {
     ui: { barra: '#1583cf', barra2: '#0b5c9c', acento: '#8be32a', borde: '#8be32a' }
   }
 };
-
 /** El fondo del menú lleva los colores a pleno: ahí se mira un rato, no se juega */
 const PLENO: Record<string, Partial<Tema>> = {
   plaza: {

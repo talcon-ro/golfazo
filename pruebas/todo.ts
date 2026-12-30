@@ -1,4 +1,5 @@
 /* Corre todas las pruebas sin gráficos, repartidas en procesos paralelos: npm test. Una parte: npm test -- hoyos, reglas, partidas o el nombre de una cancha */
+
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { CANCHAS } from '../src/canchas';
@@ -12,7 +13,6 @@ if (una && !hoyos.length) {
   console.error(`No hay ninguna cancha "${una}".`);
   process.exit(1);
 }
-
 const unos = CANCHAS.filter(c => !una || partes.includes(una) || c.id === una).map(c => [
   'pruebas/unos.ts',
   c.id

@@ -1,13 +1,14 @@
-/* Partidas completas sin gráficos, para controlar turnos, puntajes y poderes. */
-import { hoyosTorneo, Partida, type Aviso } from '../src/partida';
-import { planear } from '../src/bot';
+import { planear } from '../src/bots/planear';
+import { CANCHAS } from '../src/canchas';
 import { claveDe, hoyoDe } from '../src/mapa';
 import { compilar, espejar } from '../src/mundo';
-import { CANCHAS } from '../src/canchas';
+import { Partida } from '../src/partida/partida';
+import { posicionesFinales } from '../src/partida/resultados';
+import type { Aviso } from '../src/partida/tipos';
+import { hoyosTorneo } from '../src/partida/torneo';
 
 const caso = process.argv[2] || 'todos';
 const cuenta: Record<string, number> = {};
-
 async function jugar(
   nombre: string,
   n: number,
@@ -76,7 +77,7 @@ async function jugar(
     await new Promise(r => setImmediate(r));
   }
 
-  const pos = p.posiciones();
+  const pos = posicionesFinales(p);
   const par = p.pares.reduce((a, b) => a + b, 0);
   console.log(
     `${fin && !errores ? '✓' : '✗'} ${nombre}: ${p.pares.length} hoyos, par ${par}, ${(pasos / 240 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.j.nombre} ${x.total}`).join(', ')}`
@@ -86,20 +87,16 @@ async function jugar(
     process.exitCode = 1;
   }
 }
-
 const C = (...l: number[]) => l.map(i => ({ i, espejo: false }));
 if (caso === 'casual' || caso === 'todos') {
   await jugar('casual simultánea, 4', 4, false, 'casual', C(1));
 }
-
 if (caso === 'turnos' || caso === 'todos') {
   await jugar('casual por turnos, 3', 3, true, 'casual', C(4));
 }
-
 if (caso === 'solo' || caso === 'todos') {
   await jugar('solitario', 1, false, 'casual', C(2));
 }
-
 if (caso === 'torneo' || caso === 'todos') {
   // 3, 6 o 9 es la cantidad de hoyos: cada uno de una cancha distinta, y nunca más fácil que el anterior
   const mal: string[] = [];
@@ -140,6 +137,5 @@ if (caso === 'torneo' || caso === 'todos') {
     );
   }
 }
-
 console.log(JSON.stringify(cuenta));
 void 0;

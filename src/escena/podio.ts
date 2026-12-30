@@ -26,7 +26,6 @@ export interface Salvas {
   (p: V3, n: number, modo: 'lluvia' | 'canon' | 'cohete' | 'polvo', dir?: V3): void;
 }
 type T3 = [number, number, number];
-
 /** Contornos de Bungee en milésimas: [avance, 'contorno|agujero'] */
 const GLIFOS: Record<string, [number, string]> = {
   '1': [
@@ -74,12 +73,10 @@ const suave = (t: number) => {
   t = clamp(t, 0, 1);
   return t * t * (3 - 2 * t);
 };
-
 const salto = (t: number) => {
   t = clamp(t, 0, 1) - 1;
   return 1 + t * t * (2.4 * t + 1.4);
 };
-
 /** Un texto en relieve, centrado y mirando a +z */
 function relieve(txt: string, alto: number, hondo: number, bisel: number): THREE.BufferGeometry[] {
   const k = alto / 0.72;
@@ -118,7 +115,6 @@ function relieve(txt: string, alto: number, hondo: number, bisel: number): THREE
 
   return l;
 }
-
 /** Le pone a una geometría lo que pide el material de la cancha (sin moco, sin hielo y sin agujero) */
 function dePista(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const n = g.attributes.position.count;
@@ -131,7 +127,6 @@ function dePista(g: THREE.BufferGeometry): THREE.BufferGeometry {
   g.setAttribute('ih', new THREE.BufferAttribute(new Float32Array(n).fill(-9), 1));
   return g;
 }
-
 /** Borde gordo y claro alrededor de un rectángulo, como el de todas las torres */
 const borde = (
   w: number,
@@ -144,7 +139,6 @@ const borde = (
   ...[-1, 1].map(s => ({ g: rb(w + 0.04, h, a), c, p: [0, y, s * (d / 2 - a / 2)] as T3 })),
   ...[-1, 1].map(s => ({ g: rb(a, h, d - a), c, p: [s * (w / 2 - a / 2), y, 0] as T3 }))
 ];
-
 /* ---- cada pelota, con la misma cara que en el tablero ---- */
 /** Cara, orejas o gorra de una pelota de radio 1. Las pupilas y los párpados van aparte */
 function rostro(i: number, color: string, puesto: number): THREE.BufferGeometry {
@@ -228,7 +222,6 @@ function rostro(i: number, color: string, puesto: number): THREE.BufferGeometry 
     ex
   );
 }
-
 const manopla = () =>
   fundir(
     [
@@ -268,7 +261,6 @@ const corona = () => {
 
   return fundir(l, true);
 };
-
 /** La copa: base de bloques con chapa, y una pelota de golf con la banderita del 1 adentro */
 function copa(bandera: string): THREE.BufferGeometry {
   const o = '#ffbe1a';
@@ -332,7 +324,6 @@ function copa(bandera: string): THREE.BufferGeometry {
     true
   );
 }
-
 /** Haz de luz: nace en la punta y se abre hacia -y. Se apaga hacia los bordes y hacia abajo */
 const matHaz = (c: string) =>
   new THREE.ShaderMaterial({
@@ -345,7 +336,6 @@ const matHaz = (c: string) =>
     fragmentShader:
       'uniform vec3 uC; uniform float uK; varying float vA; varying vec3 vN, vV; void main(){ float b = pow( abs( dot( normalize( vN ), normalize( vV ) ) ), 1.6 ); gl_FragColor = vec4( uC, b * ( .1 + .5 * vA * vA ) * smoothstep( 0., .18, vA ) * uK ); }'
   });
-
 interface Torre {
   g: THREE.Group;
   h: number;
@@ -353,7 +343,6 @@ interface Torre {
   x: number;
   polvo: boolean;
 }
-
 interface Muneco {
   i: number;
   g: THREE.Group;
@@ -375,7 +364,6 @@ interface Muneco {
   abajo: boolean;
   guino: number;
 }
-
 export class Podio3D {
   g = new THREE.Group();
   t = 0;

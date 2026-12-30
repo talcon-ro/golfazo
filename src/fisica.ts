@@ -1,14 +1,14 @@
 import {
-  distSeg,
   adentro,
   celdasDe,
   cruzar,
+  distNav,
+  distSeg,
+  enCaja,
+  enImpulso,
   giroPaso,
   M,
   Mat,
-  distNav,
-  enCaja,
-  enImpulso,
   posMovil,
   suelo,
   type Mundo,
@@ -41,7 +41,6 @@ export const F = {
   R_REPELE: 4.4,
   REPELE: 78
 };
-
 /** Bumper puesto por un jugador: desaparece al tercer golpe */
 export interface Puesto {
   id: number;
@@ -76,7 +75,6 @@ export const enChorro = (f: Rafaga, p: V3) => {
   const z = p.z - f.z!;
   return x * f.dx + z * f.dz > 0 && Math.abs(x * f.dz - z * f.dx) < M.ANCHO_AIRE / 2;
 };
-
 export interface Entorno {
   /** reloj del hoyo: mueve aspas, bloques y tornados */
   t: number;
@@ -130,7 +128,6 @@ export const entornoDe = (m: Mundo, t = 0): Entorno => {
     }))
   };
 };
-
 /** ¿El piso está helado acá? Todo (Ice Rink) o solo la parte congelada del mapa */
 const frio = (m: Mundo, b: Bola, en: Entorno) =>
   en.hielo ||
@@ -142,7 +139,6 @@ export const copiaEntorno = (e: Entorno): Entorno => ({
   rafagas: [...e.rafagas],
   repelen: e.repelen.map(r => ({ de: r.de, p: { ...r.p } }))
 });
-
 export const nuevaBola = (s: V3, de = -1): Bola => ({
   p: { x: s.x, y: s.y + M.RB, z: s.z },
   v: { x: 0, y: 0, z: 0 },
@@ -171,7 +167,6 @@ export const copiaBola = (b: Bola): Bola => ({
   w: { ...b.w },
   mods: { ...b.mods }
 });
-
 /** Deja la pelota lista para un movimiento nuevo */
 function preparar(b: Bola, mods: Mods) {
   b.t = 0;
@@ -186,7 +181,6 @@ function preparar(b: Bola, mods: Mods) {
   b.refT = 0;
   b.espera = 0;
 }
-
 export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: Mods) {
   const l = Math.hypot(dx, dz) || 1;
   const v = F.VMAX * fuerza * (mods.zany ? 1.1 + Math.random() * 0.45 : 1);
@@ -211,7 +205,6 @@ export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: M
   b.w.y = 0;
   b.w.z = (-b.v.x / b.r) * F.GIRO0;
 }
-
 /** Empujón que no cuenta como golpe */
 export function empujar(b: Bola, x: number, y: number, z: number) {
   preparar(b, {});
@@ -225,18 +218,15 @@ export function empujar(b: Bola, x: number, y: number, z: number) {
     b.enPiso = false;
   }
 }
-
 /** Cambia el tamaño sin que la pelota quede hundida en el piso */
 export function cambiarRadio(b: Bola, r: number) {
   b.p.y += r - b.r;
   b.r = r;
 }
-
 // punto más cercano de un triángulo (Ericson), resultado en qx/qy/qz
 let qx = 0;
 let qy = 0;
 let qz = 0;
-
 function cercanoTri(t: Float64Array, i: number, px: number, py: number, pz: number) {
   const ax = t[i];
   const ay = t[i + 1];
@@ -317,13 +307,11 @@ function cercanoTri(t: Float64Array, i: number, px: number, py: number, pz: numb
   qy = ay + aby * v + acy * w;
   qz = az + abz * v + acz * w;
 }
-
 /** Un tornado pasea alrededor de donde lo pusieron */
 export const posTornado = (q: Torbellino, t: number) => {
   const s = t - q.t0;
   return { x: q.p.x + Math.sin(s * 0.8) * 1.1, y: q.p.y, z: q.p.z + Math.sin(s * 1.27) * 1.1 };
 };
-
 /** Roce en un contacto de normal n: cambia velocidad y giro hasta que el punto de apoyo deja de resbalar */
 function roce(b: Bola, nx: number, ny: number, nz: number, tope: number) {
   const { v, w, r } = b;
@@ -347,19 +335,15 @@ function roce(b: Bola, nx: number, ny: number, nz: number, tope: number) {
   w.y += (nz * ux - nx * uz) * g;
   w.z += (nx * uy - ny * ux) * g;
 }
-
 const rodar = (b: Bola, k = 1) => {
   b.w.x = (b.v.z / b.r) * k;
   b.w.y *= 0.5;
   b.w.z = (-b.v.x / b.r) * k;
 };
-
 type Aviso = (e: Evento) => void;
-
 const nada: Aviso = () => {};
 let ax = 0;
 let az = 0;
-
 /** Viento, tornados, agujeros negros, imán y rechazo: suma en ax/az */
 function fuerzas(m: Mundo, b: Bola, en: Entorno) {
   const p = b.p;
@@ -470,7 +454,6 @@ function fuerzas(m: Mundo, b: Bola, en: Entorno) {
     az *= q;
   }
 }
-
 /** Avanza una pelota un paso fijo. No conoce turnos, gráficos ni sonido. */
 /** A un paso de una copa: ahí no se la frena por más que venga rodando hace rato */
 const llegando = (m: Mundo, p: V3) => m.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1.2);
@@ -1197,7 +1180,6 @@ export function paso(m: Mundo, b: Bola, en: Entorno, aviso: Aviso = nada): Resul
 
   return 'rueda';
 }
-
 /** Ghost Ball: pasa por paredes y obstáculos y flota sobre los huecos. Si frena en el vacío, cae. */
 function pasoFantasma(m: Mundo, b: Bola, en: Entorno): Resultado {
   const p = b.p;
@@ -1252,7 +1234,6 @@ function pasoFantasma(m: Mundo, b: Bola, en: Entorno): Resultado {
 
   return 'rueda';
 }
-
 /** Una pelota XL no entra en el hoyo: ¿está trabada en la boca? */
 export const enBoca = (m: Mundo, b: Bola) =>
   b.r > M.RH &&
@@ -1260,12 +1241,10 @@ export const enBoca = (m: Mundo, b: Bola) =>
     const y = b.p.y - h.y;
     return y > 0 && y < b.r - 0.02 && Math.hypot(h.x - b.p.x, h.z - b.p.z) < M.RH;
   });
-
 function detener(b: Bola): Resultado {
   b.v.x = b.v.y = b.v.z = b.w.x = b.w.y = b.w.z = 0;
   return 'quieta';
 }
-
 /** Ya embocó: sigue cayendo adentro del hoyo, choca contra la pared del cilindro y se queda en el fondo. No afecta las reglas */
 export function pasoCopa(h: V3, b: Bola) {
   const p = b.p;
@@ -1305,7 +1284,6 @@ export function pasoCopa(h: V3, b: Bola) {
     rodar(b);
   }
 }
-
 /** Camino por el aire de un Chip Shot, con la misma física del tiro: hasta que toca algo. Lo dibuja la mira */
 export function vuelo(
   m: Mundo,
@@ -1339,7 +1317,6 @@ export function vuelo(
 
   return l;
 }
-
 const tranquilo = (m: Mundo, x: number, z: number, y: number) => {
   const s = suelo(m, x, z, y + 0.5);
   return (
@@ -1351,7 +1328,6 @@ const tranquilo = (m: Mundo, x: number, z: number, y: number) => {
     !m.costados.some(c => !c.pared && distSeg(x, z, c.a.x, c.a.z, c.b.x, c.b.z) < M.RB + 0.1)
   );
 };
-
 /** Punto libre del recorrido más cercano a (x, z). Con la altura y, además queda lejos de aspas, bloques, bumpers y rampas */
 export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
   const n = m.nav;
@@ -1380,7 +1356,6 @@ export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
 
   return { x: bx, y: suelo(m, bx, bz), z: bz };
 }
-
 /** ¿Hay pendiente en (x, z)? Una pelota quieta ahí se tiene que ir para abajo */
 export function enRampa(m: Mundo, p: V3): boolean {
   const y = suelo(m, p.x, p.z, p.y + 0.1);
@@ -1403,7 +1378,6 @@ export function enRampa(m: Mundo, p: V3): boolean {
 
   return mx > F.PLANO * 1.5;
 }
-
 /** ¿Un aspa o un bloque que se desliza está llegando a esta pelota quieta? Es el mismo contacto que resuelve paso(), pero solo si viene hacia ella */
 export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
   const p = b.p;
@@ -1460,7 +1434,6 @@ export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
 
   return false;
 }
-
 /** Hasta dónde llegan las aspas y los bloques: ahí una pelota quieta no puede esperar tranquila */
 export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): boolean {
   const g = r + M.R_ASPA + 0.12;
@@ -1486,7 +1459,6 @@ export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): bo
     return false;
   });
 }
-
 /** ¿El viento se lleva a una pelota quieta en (x, z), o algo la ataja? */
 export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {
   const b = copiaBola(q);
@@ -1510,7 +1482,6 @@ export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {
 
   return Math.hypot(b.p.x - x, b.p.z - z) > 0.35;
 }
-
 /** Si la pelota quedó en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano */
 export function acomodar(m: Mundo, b: Bola): boolean {
   const y = suelo(m, b.p.x, b.p.z, b.p.y + 0.05);
@@ -1533,7 +1504,6 @@ export function acomodar(m: Mundo, b: Bola): boolean {
   b.portal = -1;
   return true;
 }
-
 /** Tiro completo sobre una copia (lo usan los bots y las pruebas) */
 export function simular(
   m: Mundo,
@@ -1567,7 +1537,6 @@ export function simular(
 
   return { b, fin: r };
 }
-
 /** Saca a una pelota quieta de adentro de paredes y pisos (al crecer con Super Size) */
 export function despegar(m: Mundo, b: Bola) {
   const p = b.p;

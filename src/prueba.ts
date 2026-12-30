@@ -1,6 +1,6 @@
-import type { HoyoMapa, Pieza } from './mapa';
-import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './poderes';
+import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './configuracion/poderes';
 import { I } from './iconos';
+import type { HoyoMapa, Pieza } from './mapa';
 import { cerrarModal, cubo, el, modal, txt, ventana } from './ui';
 
 /** Cómo se prueba un mapa propio: cuántos bots juegan con vos. Lo que dan las cajas no va acá: es parte del mapa */
@@ -12,7 +12,6 @@ export const MAX_BOTS = 7;
 export const pruebaSana = (q: Partial<Prueba> | undefined): Prueba => ({
   bots: Math.max(0, Math.min(MAX_BOTS, Math.round(Number(q?.bots) || 0)))
 });
-
 /** Las cajas del hoyo que se está armando. cambiar pasa por el creador, así se puede deshacer y se guarda solo */
 export interface Cajas {
   hoyo(): HoyoMapa;
@@ -20,7 +19,6 @@ export interface Cajas {
   cambiar(f: () => void): void;
   bots(): number;
 }
-
 const todas = (c: Cajas) => c.hoyo().piezas.filter(p => p.t === 'cubo');
 const propias = (c: Cajas) => todas(c).filter(p => p.po?.length);
 const firma = (c: Cajas) => JSON.stringify([c.hoyo().poderes ?? [], ...todas(c).map(p => p.po ?? [])]);
@@ -36,7 +34,6 @@ export const resumen = (l?: IdPoder[]) => {
 
   return `${l.length} poderes`;
 };
-
 /** Qué hay que saber antes de probar: si faltan cajas o rivales. Vacío si está todo bien */
 function falta(c: Cajas): string {
   const l = todas(c);
@@ -51,7 +48,6 @@ function falta(c: Cajas): string {
     ? `${r.map(k => PODERES[k].nombre).join(', ')}: ${r.length > 1 ? 'necesitan' : 'necesita'} un rival. Para probarlo${r.length > 1 ? 's' : ''}, sumá al menos un bot.`
     : '';
 }
-
 /** Qué dan las cajas. Es la única lista de poderes del creador y vive en el mapa: la abren la sección Poderes, la caja elegida y la prueba. volver: qué se abre al cerrarla */
 export function ventanaCajas(c: Cajas, volver?: () => void) {
   const { n, cuerpo } = ventana('Qué dan las cajas', 640, cerrarModal);
@@ -170,7 +166,6 @@ export function ventanaCajas(c: Cajas, volver?: () => void) {
   ver();
   modal(n, volver);
 }
-
 /** Mientras se prueba: poderes a la mano sin buscar cajas. No cambia el mapa. solo: no hay rivales. tocar: da o saca ese poder; si devuelve false hay que cerrar */
 export function ventanaMano(mano: () => IdPoder[], solo: boolean, tocar: (id: IdPoder) => boolean) {
   const { n, cuerpo } = ventana('Darme poderes', 640, cerrarModal);
@@ -214,7 +209,6 @@ export function ventanaMano(mano: () => IdPoder[], solo: boolean, tocar: (id: Id
   ver();
   modal(n);
 }
-
 /** Ventana para elegir los bots de la prueba, con un resumen de lo que dan las cajas. listo: hay que empezar (o empezar de nuevo) */
 export function opcionesPrueba(
   q: Prueba,

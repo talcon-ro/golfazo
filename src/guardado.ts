@@ -18,7 +18,6 @@ const claves = () => {
 
   return l;
 };
-
 export const hayMapas = () => claves().length > 0;
 export function misMapas(): Mapa[] {
   return claves()
@@ -31,7 +30,6 @@ export function misMapas(): Mapa[] {
     })
     .sort((a, b) => b.rev - a.rev);
 }
-
 export function traerMapa(id: string): Mapa | null {
   try {
     const t = localStorage.getItem(K + id);
@@ -40,7 +38,6 @@ export function traerMapa(id: string): Mapa | null {
     return null;
   }
 }
-
 /** false = no entró (el navegador tiene un cupo) */
 export function guardarMapa(m: Mapa): boolean {
   try {
@@ -51,7 +48,6 @@ export function guardarMapa(m: Mapa): boolean {
     return false;
   }
 }
-
 export function borrarMapa(id: string) {
   try {
     localStorage.removeItem(K + id);
@@ -59,7 +55,6 @@ export function borrarMapa(id: string) {
     /* sin permiso */
   }
 }
-
 export const ultimoMapa = () => {
   try {
     return localStorage.getItem(ULT) ?? '';

@@ -1,14 +1,18 @@
 import './estilos.css';
 import './aero.css';
-import { I, IP } from './iconos';
-import { COLORES, type Tema } from './escena/temas';
+import { iniciarAudio, sonar } from './audio';
 import { CANCHAS } from './canchas';
-import { canchaDe, temaDe, type Mapa } from './mapa';
+import { CLASES, colorDe, IDS, PODERES, type Clase, type IdPoder } from './configuracion/poderes';
+import { PENA, PISO_TIEMPO, SIN_RELOJ } from './configuracion/reglas';
+import { COLORES, type Tema } from './escena/temas';
 import { misMapas } from './guardado';
+import { I, IP } from './iconos';
+import { canchaDe, temaDe, type Mapa } from './mapa';
+import type { Partida } from './partida/partida';
+import { motivoNoUsar } from './partida/poderes';
+import { posicionesFinales, premiosDeLaPartida } from './partida/resultados';
+import type { Efecto, Ficha, Jugador } from './partida/tipos';
 import type { DatosCancha } from './tipos';
-import { CLASES, colorDe, PODERES, IDS, type Clase, type IdPoder } from './poderes';
-import { PENA, PISO_TIEMPO, SIN_RELOJ, type Efecto, type Ficha, type Jugador, type Partida } from './partida';
-import { sonar, iniciarAudio } from './audio';
 
 export const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
 export const txt = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -18,7 +22,6 @@ export function el<T extends HTMLElement = HTMLElement>(html: string): T {
   t.innerHTML = html.trim();
   return t.content.firstElementChild as T;
 }
-
 /** Carita de cada jugador: fondo de su color, ojos y boca según el número */
 export function cara(c: number, i = c): string {
   const o = [
@@ -36,7 +39,6 @@ export function cara(c: number, i = c): string {
   ][i % 4];
   return `<svg class="cara" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="${COLORES[c][1]}"/><g fill="#1d1538" opacity=".78">${s}</g><g fill="#fff"><circle cx="${o[0]}" cy="11.500" r="2.700"/><circle cx="${o[1] + 1}" cy="11.500" r="2.700"/></g><g fill="#1d1538"><circle cx="${o[0] + 0.5}" cy="11.800" r="1.200"/><circle cx="${o[1] + 0.5}" cy="11.800" r="1.200"/></g><path d="${b}" fill="#1d1538" stroke="#1d1538" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
 }
-
 /** Los colores de la cancha pasan a la interfaz: las ventanas, los botones y las torres del HUD se arman con ellos */
 /** jugando: la bahía cambia toda la interfaz, pero solo en la partida; el menú queda como siempre */
 export function tema(t: Tema, jugando = true) {
@@ -57,7 +59,6 @@ export function tema(t: Tema, jugando = true) {
   document.documentElement.classList.toggle('aero', !!t.aero && jugando);
   $('meta[name=theme-color]').setAttribute('content', u.barra);
 }
-
 document.addEventListener(
   'click',
   e => {
@@ -71,10 +72,8 @@ document.addEventListener(
   },
   true
 );
-
 /** Las barras de desplazamiento no se muestran nunca: si queda algo más abajo, lo avisa una flechita (.hay-mas en estilos.css) */
 const vigiladas = new WeakSet<HTMLElement>();
-
 function avisarMas(caja: HTMLElement) {
   const ver = () =>
     caja.classList.toggle('hay-mas', caja.scrollHeight - caja.clientHeight - caja.scrollTop > 24);
@@ -88,7 +87,6 @@ function avisarMas(caja: HTMLElement) {
   addEventListener('resize', ver);
   new MutationObserver(() => requestAnimationFrame(ver)).observe(caja, { childList: true, subtree: true });
 }
-
 export function pantalla(n: HTMLElement | null, velo = false) {
   const p = $('#pantalla');
   p.replaceChildren(...(n ? [n] : []));
@@ -100,9 +98,7 @@ export function pantalla(n: HTMLElement | null, velo = false) {
     n.focus({ preventScroll: true });
   }
 }
-
 export const hayPantalla = () => !!$('#pantalla').firstChild;
-
 let alCerrar: (() => void) | null = null;
 let antes: Element | null = null;
 export function modal(n: HTMLElement, cerrar?: () => void) {
@@ -118,7 +114,6 @@ export function modal(n: HTMLElement, cerrar?: () => void) {
   n.tabIndex = -1;
   n.focus({ preventScroll: true });
 }
-
 export function cerrarModal() {
   if (!hayModal()) {
     return;
@@ -130,9 +125,7 @@ export function cerrarModal() {
   (antes as HTMLElement | null)?.focus?.({ preventScroll: true });
   f?.();
 }
-
 export const hayModal = () => !!$('#modal').firstChild;
-
 $('#modal').addEventListener('pointerdown', e => {
   if (e.target === $('#modal')) {
     cerrarModal();
@@ -153,14 +146,11 @@ export function ventana(
 
   return { n, cuerpo: n.querySelector<HTMLElement>('.cuerpo')! };
 }
-
 /** El cubo "?" de la cancha convertido en poder: marco claro, tapa a la vista y el frente del color de su clase */
 export const cubo = (id: IdPoder): string =>
   `<span class="cubo" style="--c:${colorDe(id)}">${CUBO}${PODERES[id].icono}</span>`;
-
 const CUBO =
   '<svg class="cb" viewBox="0 0 64 70" aria-hidden="true"><path class="ta" d="M12 1h40c1.500 0 2.500.7 3.200 1.900L62 14H2L8.800 2.900C9.500 1.700 10.500 1 12 1z"/><path class="ma" d="M2 13h60v48a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"/><path class="ab" d="M2 58.500h60V61a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"/><path class="fr" d="M9 18.500h46v36a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/><path class="so" d="M9 47h46v7.500a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/><path class="br" d="M9 18.500h46v3.500H9z"/></svg>';
-
 /** Mensaje breve abajo, para lo que solo le importa a quien juega */
 export function aviso(t: string) {
   const f = $('#avisos');
@@ -169,7 +159,6 @@ export function aviso(t: string) {
   f.replaceChildren(d);
   setTimeout(() => d.remove(), 3200);
 }
-
 export function anuncio(t: string, sub = '', color = '#fff') {
   const d = el('<div></div>');
   d.textContent = t;
@@ -183,7 +172,6 @@ export function anuncio(t: string, sub = '', color = '#fff') {
   $('#anuncio').replaceChildren(d);
   setTimeout(() => d.remove(), 3400);
 }
-
 /** Ficha grande con el poder recién activado y la cara de quién lo usó */
 export function insignia(id: IdPoder, j: Jugador, contra: boolean) {
   const c = $('#insignias');
@@ -197,7 +185,6 @@ export function insignia(id: IdPoder, j: Jugador, contra: boolean) {
 
   setTimeout(() => d.remove(), 2600);
 }
-
 /* ---- tarjeta de una cancha ---- */
 const foto = (id: string) => `${import.meta.env.BASE_URL}canchas/${id}.jpg`;
 export function botonCancha(c: DatosCancha, al: () => void): HTMLButtonElement {
@@ -209,7 +196,6 @@ export function botonCancha(c: DatosCancha, al: () => void): HTMLButtonElement {
   b.onclick = al;
   return b;
 }
-
 /* ---- armar partida ---- */
 /** Nicks de los bots: inventados, como de jugador, nunca nombres de persona. Hasta 9 letras: más largos se cortan en el celular */
 const NOMBRES = [
@@ -268,7 +254,6 @@ export const nombreBot = (l: { nombre: string }[]) => {
   const q = NOMBRES.filter(n => !l.some(j => j.nombre === n));
   return q[(Math.random() * q.length) | 0] || 'Bot';
 };
-
 /** propios: también se pueden elegir los mapas hechos en este navegador */
 export function selector(
   st: Pick<Armado, 'modo' | 'cancha' | 'cuantas' | 'mapa'>,
@@ -359,7 +344,6 @@ export function selector(
   ver();
   return n;
 }
-
 export function armar(
   titulo: string,
   st: Armado,
@@ -458,10 +442,9 @@ export function armar(
   ver();
   pantalla(h, true);
 }
-
 /* ---- tabla ---- */
 export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
-  const filas = p.posiciones();
+  const filas = posicionesFinales(p);
   const hoyos = p.hoyos;
   const act = enCurso ? p.iT : -1;
   const total = (t: number[]) => t.reduce((a, b) => a + b, 0);
@@ -471,7 +454,6 @@ export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
   <tr><td>Par</td>${hoyos.map((h, k) => `<td class="${k === act ? 'act' : ''}">${h.par}</td>`).join('')}<td>${total(p.pares)}</td></tr>
   ${filas.map(({ j, total: t }) => `<tr><td><span class="n">${cara(j.color, j.i)}${txt(j.nombre)}</span></td>${hoyos.map((h, k) => cel(j.tarjeta[k] ?? (k === act && j.golpes ? j.golpes : undefined), h.par, k)).join('')}<td>${t}</td></tr>`).join('')}</tbody></table></div>`);
 }
-
 /** Tabla del podio, hoyo por hoyo */
 export function tablaFinal(p: Partida): HTMLElement {
   const par = p.pares.reduce((a, b) => a + b, 0);
@@ -505,8 +487,9 @@ export function tablaFinal(p: Partida): HTMLElement {
   };
 
   return el(
-    `<div class="tabla-c"><table class="tabla fin${p.jug.length > 6 ? ' muchos' : ''}${p.pares.length > 6 ? ' largos' : ''}"><thead><tr><th></th><th>Hoyo</th>${p.pares.map((_, k) => `<th>${k + 1}</th>`).join('')}<th>Total</th><th>Par</th></tr></thead><tbody>${p
-      .posiciones()
+    `<div class="tabla-c"><table class="tabla fin${p.jug.length > 6 ? ' muchos' : ''}${p.pares.length > 6 ? ' largos' : ''}"><thead><tr><th></th><th>Hoyo</th>${p.pares.map((_, k) => `<th>${k + 1}</th>`).join('')}<th>Total</th><th>Par</th></tr></thead><tbody>${posicionesFinales(
+      p
+    )
       .map(
         ({ j, total, puesto }) =>
           `<tr class="q${puesto}"><td><b class="pz p${Math.min(4, puesto)}">${puesto}</b></td><td><span class="n">${cara(j.color, j.i)}<span>${txt(j.nombre)}</span></span></td>${j.tarjeta.map((g, k) => `<td><i class="gp ${marca(g, p.pares[k])}">${g}</i></td>`).join('')}<td class="tot">${total}</td><td><span class="dif ${total < par ? 'bien' : total > par ? 'mal' : ''}">${dif(total - par)}</span></td></tr>`
@@ -514,19 +497,17 @@ export function tablaFinal(p: Partida): HTMLElement {
       .join('')}</tbody></table></div>`
   );
 }
-
 const DIBUJO = { uno: I.bandera, reloj: I.reloj, mago: IP.steal, vacio: I.cae, hoyo: I.tirar };
 const TONO = { uno: '#f0a010', reloj: '#1c9ad6', mago: '#a23be0', vacio: '#e5405e', hoyo: '#1fa85a' };
 /** Los premios de la partida, uno por renglón */
 export function tiraPremios(p: Partida): HTMLElement | null {
-  const l = p.jug.length > 1 ? p.premios() : [];
+  const l = p.jug.length > 1 ? premiosDeLaPartida(p) : [];
   return l.length
     ? el(
         `<ul class="premios">${l.map(q => `<li style="--c:${TONO[q.id]}"><span class="ch">${DIBUJO[q.id]}</span><span class="quien">${cara(q.j.color, q.j.i)}<span>${txt(q.j.nombre)}</span></span><b>${q.nombre}</b><small>${q.dato}</small></li>`).join('')}</ul>`
       )
     : null;
 }
-
 /** Lo que se lee abajo mientras dura la ceremonia: una placa por puesto, y el botón para saltarla */
 export function gala(alSaltar: () => void) {
   const n = el(
@@ -553,7 +534,6 @@ export function gala(alSaltar: () => void) {
       )
   };
 }
-
 const carteles = new Map<number, HTMLElement>();
 /** Nombre y total arriba de cada pelota en la ceremonia */
 export function rotulosPodio(
@@ -585,7 +565,6 @@ export function rotulosPodio(
     }
   }
 }
-
 /* ---- HUD ----
    Está armado con piezas de la cancha: el marcador es un tramo de torre que flota, los números van en
    cubos como los de los "?", el hoyo en su bandera, y las esquinas de abajo son torres que suben del vacío. */
@@ -616,7 +595,6 @@ export interface EnUso {
   j: number;
   id: IdPoder;
 }
-
 const BANDERA =
   '<svg viewBox="0 0 56 48" aria-hidden="true"><path class="as" d="M4 2.500a2.500 2.500 0 0 1 5 0V48H4z"/><path class="pa" d="M8 4h44l-9.500 14.500L52 33H8z"/><circle cx="25" cy="18.500" r="11.500"/></svg>';
 const FX: Efecto[] = [
@@ -892,7 +870,7 @@ export class Hud {
     const res = p.cfg.turnos
       ? p.jug
           .filter(j => j.tipo === 'humano' && j !== d && p.esperando(j))
-          .map(j => ({ j, l: j.poderes.map((id, k) => ({ id, k })).filter(x => !p.motivoNo(j, x.id)) }))
+          .map(j => ({ j, l: j.poderes.map((id, k) => ({ id, k })).filter(x => !motivoNoUsar(p, j, x.id)) }))
           .filter(x => x.l.length)
       : [];
     const pre = (j: number, k: number) => this.pre?.j === j && this.pre.k === k;
@@ -911,7 +889,7 @@ export class Hud {
     ra.hidden = !d;
     if (d) {
       const cl = d.poderes
-        .map((k, i) => `${k}${p.motivoNo(d, k) ? 0 : 1}${pre(d.i, i) ? 'p' : usa(d.i, k) ? 'u' : ''}`)
+        .map((k, i) => `${k}${motivoNoUsar(p, d, k) ? 0 : 1}${pre(d.i, i) ? 'p' : usa(d.i, k) ? 'u' : ''}`)
         .join();
       if (this.cache.get('ran') !== cl) {
         this.cache.set('ran', cl);
@@ -930,7 +908,7 @@ export class Hud {
               ? `${PODERES[x].nombre}. ${e ? 'Elegido: tocá otra vez para activarlo' : 'Tocá para elegirlo'}`
               : `Casillero ${k + 1} vacío`
           );
-          b.classList.toggle('no', !!x && !!p.motivoNo(d, x));
+          b.classList.toggle('no', !!x && !!motivoNoUsar(p, d, x));
           if (b.dataset.id !== (x ?? '')) {
             b.dataset.id = x ?? '';
             b.querySelector('.alza')!.innerHTML = x ? cubo(x) : '';
@@ -967,7 +945,7 @@ export class Hud {
     }
 
     const P = PODERES[x.id];
-    const no = p.motivoNo(j, x.id);
+    const no = motivoNoUsar(p, j, x.id);
     const el = !!this.pre;
     const mouse = matchMedia('(hover:hover)').matches;
     const n = x.j === this.dueno ? x.k + 1 : 0;
@@ -1049,16 +1027,13 @@ export class Hud {
     }
   }
 }
-
 const suma = (j: Jugador) => j.tarjeta.reduce((a, b) => a + b, 0);
-
 /* ---- ayuda: textos que usa la ventana de ajustes ---- */
 export function comoSeJuega(): HTMLElement {
   return el(`<div class="como"><div class="tres"><div>${I.tirar}<b>Tirar</b><p>Con el botón izquierdo o un dedo, arrastrá hacia atrás desde cualquier parte de la pantalla y soltá. Cada punta blanca es un poco más de fuerza: con una la pelota apenas se mueve y con 10 sale al máximo. Si soltás antes de la primera, no tirás. Clic derecho o Esc cancelan.</p></div><div>${I.camara}<b>Cámara</b><p>Arrastrá con el botón derecho, o con dos dedos. La tecla C alterna entre seguir la pelota y ver todo el hoyo.</p></div><div>${I.zoom}<b>Zoom</b><p>Con la rueda del mouse, o pellizcando la pantalla. F vuelve a centrar la cámara detrás de la pelota.</p></div></div>
   <ul class="pasos"><li>La mira se mueve de lado a lado: el tirador dorado marca el centro y las puntas blancas van y vienen. La pelota sale para donde estén las puntas cuando soltás.</li><li>Gana quien suma menos golpes en los 6 hoyos. No hay límite de tiros. Si caés al vacío, volvés a donde estabas y solo cuenta el tiro que hiciste.</li><li>Si se te acaba el reloj sin embocar, anotás los golpes que llevabas más ${PENA}, con un mínimo de ${PISO_TIEMPO} sobre el par.</li><li>En las rampas la pelota siempre se va para abajo, y los saltadores la levantan hacia donde venía rodando.</li><li>Si hay varias copas con un número pintado, embocar suma esos golpes: la verde (<b>+0</b>) es la buena, la naranja suma 1 y la roja, 2.</li><li>Los cubos <b>?</b> dan un poder al azar. Podés llevar 3; con las manos llenas, el nuevo se pierde.</li></ul>
   <h3>Teclado</h3><p class="teclas"><kbd>←</kbd><kbd>→</kbd> apuntar <kbd>Espacio</kbd> mantené para cargar, soltá para tirar <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> elegir un poder; otra vez, activarlo <kbd>Q</kbd><kbd>E</kbd> girar la cámara <kbd>C</kbd> cambiarla <kbd>F</kbd> centrarla <kbd>H</kbd> ocultar interfaz <kbd>T</kbd> tabla <kbd>Esc</kbd> cancelar o abrir ajustes</p></div>`);
 }
-
 export function manualPoderes(): HTMLElement {
   return el(
     `<div class="como"><p>Se usan con la pelota quieta. El <b>primer clic</b> sobre el cubo lo elige: se levanta, crece y muestra qué hace. El <b>segundo clic</b> lo activa. Con las teclas <b>1</b>, <b>2</b> y <b>3</b> es igual. Si te arrepentís, tocá afuera o apretá <b>Esc</b>: no se gasta. Si el poder pide un lugar o un rival, lo elegís en la cancha. Después de embocar también podés usar los grupales, los de entorno y Steal Power Up, mientras el resto sigue jugando.</p>${(

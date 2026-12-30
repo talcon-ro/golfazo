@@ -1,11 +1,12 @@
 /* Visor de canchas para revisar los gráficos: solo se usa en desarrollo */
+
 import '@fontsource/bungee/latin-400.css';
 import { CANCHAS } from '../src/canchas';
-import { compilar, type Mundo } from '../src/mundo';
-import { nuevoEntorno, type Entorno } from '../src/fisica';
-import { Escena } from '../src/escena/escena';
-import type { Efectos } from '../src/partida';
 import type { Apunte } from '../src/escena/efectos';
+import { Escena } from '../src/escena/escena';
+import { nuevoEntorno, type Entorno } from '../src/fisica';
+import { compilar, type Mundo } from '../src/mundo';
+import type { Efectos } from '../src/partida/tipos';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);

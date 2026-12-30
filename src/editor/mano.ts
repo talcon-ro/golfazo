@@ -1,5 +1,5 @@
-import hoja from './mano.webp';
 import datos from './mano.json';
+import hoja from './mano.webp';
 import { dibujo } from './paleta';
 
 /* ------------------------------------------------------------------
@@ -11,7 +11,6 @@ const { grande: G, chico: C, cuadros, puntero, yema, palma, agarre } = datos;
 /** en píxeles: la del mouse y la de la demostración */ const LADO = 44;
 const MANO = 92;
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export type Gesto = 'abre' | 'lista' | 'punta' | 'cierra' | 'tira';
 /** El puntero del mouse. Es un cursor de verdad, así que no se atrasa nunca; la animación es ir cambiándole el dibujo */
 export class Puntero {
@@ -153,7 +152,6 @@ export class Puntero {
     clearTimeout(this.t);
   }
 }
-
 const suave = (t: number) => {
   if (t < 0) {
     return 0;
@@ -165,7 +163,6 @@ const suave = (t: number) => {
 
   return t * t * (3 - 2 * t);
 };
-
 const tramo = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const rebota = (t: number) => {
   if (t <= 0) {
@@ -178,7 +175,6 @@ const rebota = (t: number) => {
 
   return 1 + Math.pow(2, -9 * t) * Math.sin((t * 9 - 0.75) * 2.1);
 };
-
 /** La demostración: saluda, agarra una pieza de la barra, la lleva al campo, la suelta y festeja */
 export class Demostracion {
   private gu: HTMLElement;

@@ -1,5 +1,5 @@
-import { distSeg, enCaja, suelo, M, type Mundo } from './mundo';
-import type { V3 } from './tipos';
+import { distSeg, enCaja, M, suelo, type Mundo } from '../mundo';
+import type { V3 } from '../tipos';
 
 /* Nada puede tapar un hoyo. La misma regla vale para los poderes que se ponen jugando y para las piezas del creador:
    se puede poner bien pegado, para molestar, pero la pelota siempre tiene por dónde entrar. Nada se corre solo: donde no entra, no se puede poner. */
@@ -7,18 +7,15 @@ import type { V3 } from './tipos';
 export const AIRE = M.RB;
 /** Entre algo recto (un muro, un bloque) y el centro del hoyo: lo justo para que la XL se apoye en la boca */
 export const AIRE_MURO = 0.62;
-
 /** Un tornado pasea hasta esto para cada lado y en el medio revolea: nunca pasa por arriba del hoyo */
 const PASEO = 1.1;
 const OJO = 0.85;
 type P2 = { x: number; z: number };
-
 /** Algo redondo de radio r en (x, z) pisa la copa o no deja pasar la pelota */
 export const pisaCopa = (h: P2, x: number, z: number, r: number) =>
   Math.hypot(h.x - x, h.z - z) < M.RH + r + AIRE;
 export const pisaTornado = (h: P2, x: number, z: number) =>
   Math.hypot(Math.max(0, Math.abs(h.x - x) - PASEO), Math.max(0, Math.abs(h.z - z) - PASEO)) < M.RH + OJO;
-
 /** ¿Hay una pared a menos de d? */
 const pared = (m: Mundo, x: number, z: number, y: number, d: number) =>
   m.cajas.some(c => {
@@ -43,7 +40,6 @@ export const ocupado = (m: Mundo, puestos: P2[], x: number, z: number, y: number
     pared(m, x, z, y, r)
   );
 };
-
 export interface Entradas {
   h: V3;
   l: [number, number][];

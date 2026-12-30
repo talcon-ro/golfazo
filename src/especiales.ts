@@ -484,7 +484,6 @@ const rosquilla: DatosHoyo[] = [
     5
   )
 ];
-
 /* Bahía Burbuja: el futuro como se lo imaginaba en 2006. Vidrio, agua, cielo celeste y pasto que brilla. Un mundo por hoyo:
    la hoja con rocío, el acuario, el reproductor de música, la ciudad verde, el globo de vidrio y la aurora. */
 /** Anillo de n gajos entre dos radios, cada uno a su altura. Con radio 0 adentro, un disco */
@@ -541,7 +540,6 @@ const puente = (t: Trazo, der: number[][], izq: number[][], h0: number, h1: numb
     }
   }
 };
-
 const bahia: DatosHoyo[] = [
   H('Gota de rocío', 2, t => {
     t.colores('#58cf33', '#b9f28a').losa(-1.6, 0, 1.6, 5.4);
@@ -822,7 +820,6 @@ const bahia: DatosHoyo[] = [
     4
   )
 ].map((h, i) => ({ ...h, suelo: [0, 3, 2, 1, 4, 5][i] })); // el dibujo de cada piso, ver escena/vidrio.ts
-
 export const ESPECIALES: DatosCancha[] = [
   {
     id: 'rosquilla',

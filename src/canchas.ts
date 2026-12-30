@@ -1,8 +1,8 @@
+import { ESPECIALES } from './especiales';
+import { NUEVAS } from './nuevas';
+import { OFICIALES } from './oficiales/indice';
 import type { DatosCancha, DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
-import { NUEVAS } from './nuevas';
-import { ESPECIALES } from './especiales';
-import { OFICIALES } from './oficiales/indice';
 
 /* ------------------------------------------------------------------
    Las 6 canchas clásicas (36 hoyos). Las especiales están en especiales.ts. Solo datos: nada de lógica ni de dibujo.
@@ -223,7 +223,6 @@ const plaza: DatosHoyo[] = [
       })
   )
 ];
-
 const rebote: DatosHoyo[] = [
   H('Primera tapa', 2, t =>
     t
@@ -393,7 +392,6 @@ const rebote: DatosHoyo[] = [
       })
   )
 ];
-
 const salto: DatosHoyo[] = [
   H('Primer brinco', 2, t =>
     t
@@ -587,7 +585,6 @@ const salto: DatosHoyo[] = [
       })
   )
 ];
-
 const ventolera: DatosHoyo[] = [
   H('Primera brisa', 2, t =>
     t
@@ -813,7 +810,6 @@ const ventolera: DatosHoyo[] = [
       })
   )
 ];
-
 const neon: DatosHoyo[] = [
   H('Lomitas', 2, t =>
     t
@@ -1007,7 +1003,6 @@ const neon: DatosHoyo[] = [
       })
   )
 ];
-
 const puertas: DatosHoyo[] = [
   H('Toc toc', 2, t =>
     t
@@ -1222,7 +1217,6 @@ const puertas: DatosHoyo[] = [
       })
   )
 ];
-
 const OBRAS =
   typeof location === 'undefined'
     ? !!(globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.OBRAS

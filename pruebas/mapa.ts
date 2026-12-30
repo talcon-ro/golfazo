@@ -1,4 +1,5 @@
 /* Dibuja los planos de los 36 hoyos en un HTML, para revisar el diseño: npx tsx pruebas/mapa.ts salida.html [cancha] */
+
 import { writeFileSync } from 'node:fs';
 import { CANCHAS } from '../src/canchas';
 import { compilar, distNav, type Mundo } from '../src/mundo';
@@ -115,5 +116,4 @@ for (const c of CANCHAS) {
     }
   }
 }
-
 writeFileSync(sal, h);

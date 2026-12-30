@@ -1,6 +1,7 @@
 import { CANCHAS } from './canchas';
+import { IDS, type IdPoder } from './configuracion/poderes';
 import { TEMAS, type Tema } from './escena/temas';
-import { AIRE_MURO, entradas, ocupado, pisaCopa, pisaTornado } from './copa';
+import { AIRE_MURO, entradas, ocupado, pisaCopa, pisaTornado } from './fisica/entradas';
 import {
   adentro,
   alturaLista,
@@ -8,19 +9,17 @@ import {
   distNav,
   distSeg,
   enCaja,
+  M,
   suelo,
   triangular,
-  M,
   type Mundo
 } from './mundo';
-import { IDS, type IdPoder } from './poderes';
 import type { Adorno, Ambientacion, DatosCancha, DatosHoyo, Hora, Piso } from './tipos';
 
 /* Mapas hechos con el creador. Un mapa es una lista de hoyos y cada hoyo una lista de piezas sueltas: el fácil y el experto
    editan lo mismo. Acá está el formato (.golfazo), la forma de cada pieza y cómo todo eso se convierte en una cancha.
    Ejes: x a la derecha, v hacia adelante, h la altura, g el giro en grados (positivo = a la izquierda). */
 export const VERSION = 1;
-
 export type Tipo =
   | 'recto'
   | 'curva'
@@ -151,7 +150,6 @@ export interface Mapa {
   foto?: string;
   creado: number;
 }
-
 /** Medidas de una pieza recién puesta */
 export const DEF: Record<Tipo, Partial<Pieza>> = {
   recto: { an: 4.4, la: 8, su: 0 },
@@ -224,7 +222,6 @@ export const con = (p: Pieza) =>
         | 'mas'
       >
     >;
-
 const G = Math.PI / 180;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 type Par = [number, number];
@@ -234,7 +231,6 @@ export const aHoyo = (p: { x: number; v: number; g: number }, l: number, s: numb
   const n = Math.sin(p.g * G);
   return [r3(p.x + l * c - s * n), r3(p.v + l * n + s * c)];
 };
-
 export const aPieza = (p: { x: number; v: number; g: number }, x: number, v: number): Par => {
   const c = Math.cos(p.g * G);
   const n = Math.sin(p.g * G);
@@ -242,7 +238,6 @@ export const aPieza = (p: { x: number; v: number; g: number }, x: number, v: num
   const b = v - p.v;
   return [r3(a * c + b * n), r3(-a * n + b * c)];
 };
-
 /* ---------- forma de cada pedazo de camino ---------- */
 /** Un polígono de piso. k: nombre de cada borde (para sacarle la pared); null = unión de adentro */
 export interface Cara {
@@ -250,7 +245,6 @@ export interface Cara {
   h: number[];
   k: (string | null)[];
 }
-
 const corta = (a: Par, b: Par, c: Par, d: Par): Par | null => {
   const x = b[0] - a[0];
   const y = b[1] - a[1];
@@ -265,7 +259,6 @@ const corta = (a: Par, b: Par, c: Par, d: Par): Par | null => {
   const u = ((c[0] - a[0]) * y - (c[1] - a[1]) * x) / e;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + x * t, a[1] + y * t] : null;
 };
-
 /** Cinta de ancho parejo a lo largo de una línea [l, s, altura]. seg: de qué tramo del dibujo original sale cada punto */
 function cinta(q: number[][], seg: number[], an: number): Cara[] {
   const n = q.length;
@@ -329,7 +322,6 @@ function cinta(q: number[][], seg: number[], an: number): Cara[] {
 
   return r;
 }
-
 /** Línea central de un camino dibujado, ya suavizada: puntos [l, s, altura] y el tramo de cada uno */
 export function centro(p: Pieza): { q: number[][]; seg: number[] } {
   const a = con(p);
@@ -403,7 +395,6 @@ export function centro(p: Pieza): { q: number[][]; seg: number[] } {
   seg.push(n - 2);
   return { q, seg };
 }
-
 /** Polígonos de piso de una pieza, en las coordenadas del hoyo */
 export function caras(p: Pieza): Cara[] {
   const a = con(p);
@@ -534,7 +525,6 @@ export function caras(p: Pieza): Cara[] {
 
   return l.map(c => ({ k: c.k, h: c.h.map(y => r3(y + p.h)), p: c.p.map(([u, s]) => aHoyo(p, u, s)) }));
 }
-
 /** Los bordes de afuera de una pieza: por dónde se le puede enganchar otra */
 export interface Borde {
   a: Par;
@@ -572,7 +562,6 @@ export function bordes(p: Pieza): Borde[] {
     });
   });
 }
-
 /** Puntas de una pieza: lugar, altura sobre la pieza y hacia dónde sale (grados, 0 = adelante) */
 export function puntas(p: Pieza): { l: number; s: number; h: number; a: number; an: number }[] {
   const a = con(p);
@@ -633,7 +622,6 @@ export function puntas(p: Pieza): { l: number; s: number; h: number; a: number; 
 
   return [];
 }
-
 const enCara = (c: Cara, x: number, v: number) =>
   adentro(
     c.p.map(q => ({ x: q[0], z: q[1] })),
@@ -660,7 +648,6 @@ const alturaCara = (c: Cara, x: number, v: number) => {
   });
   return b / a;
 };
-
 /** Altura del piso en un punto, la más alta si hay varios; NaN si no hay */
 export function alturaDe(P: Piso[], x: number, v: number): number {
   let r = NaN;
@@ -692,7 +679,6 @@ export function alturaDe(P: Piso[], x: number, v: number): number {
 
   return r;
 }
-
 /** Altura del camino de una lista de piezas en un punto */
 export const pisoEn = (l: Pieza[], x: number, v: number) =>
   alturaDe(
@@ -700,7 +686,6 @@ export const pisoEn = (l: Pieza[], x: number, v: number) =>
     x,
     v
   );
-
 /* ---------- las piezas como vías de tren: enganchar una atrás de otra y que lo que sigue acompañe ---------- */
 /** Punta k de una pieza en el hoyo: lugar, altura y hacia dónde sale */
 export const puntaDe = (p: Pieza, k: number) => {
@@ -712,7 +697,6 @@ export const puntaDe = (p: Pieza, k: number) => {
   const [x, v] = aHoyo(p, u.l, u.s);
   return { x, v, h: p.h + u.h, a: p.g + u.a, an: u.an };
 };
-
 const junto = (p: Pieza, x: number, v: number, h: number) =>
   esCamino(p) &&
   caras(p).some(
@@ -751,7 +735,6 @@ export function pegar(p: Pieza, w: number, base: Pieza, k: number) {
   p.v = r3(u.v - v - Math.sin(a) * re);
   p.h = r3(u.h - z.h);
 }
-
 /** Piezas de camino enganchadas después de la punta k, siguiendo la cadena. Vacío si dan toda la vuelta */
 export function cola(p: Pieza, k: number, l: Pieza[]): Pieza[] {
   const C = l.filter(q => esCamino(q) && q.i !== p.i);
@@ -786,7 +769,6 @@ export function cola(p: Pieza, k: number, l: Pieza[]): Pieza[] {
   const o = puntas(p).length === 2 ? U(1 - k) : [];
   return o.some(q => r.has(q)) ? [] : [...r];
 }
-
 /** Lo que está apoyado en estas piezas y en ninguna otra más alta */
 export const encima = (C: Pieza[], l: Pieza[]) => {
   const s = new Set(C.map(p => p.i));
@@ -803,7 +785,6 @@ export const encima = (C: Pieza[], l: Pieza[]) => {
       return !(z > y + 0.01);
     });
 };
-
 /** Mueve piezas todas juntas: giro alrededor de un punto y después un corrimiento */
 export function mover(l: Pieza[], cx: number, cv: number, g: number, dx: number, dv: number, dh = 0) {
   for (const p of l) {
@@ -819,7 +800,6 @@ export function mover(l: Pieza[], cx: number, cv: number, g: number, dx: number,
     }
   }
 }
-
 /** Cambia una pieza de camino y hace que todo lo que sigue después de su punta final la acompañe */
 export function conCola(p: Pieza, l: Pieza[], f: () => void) {
   const k = 1;
@@ -843,7 +823,6 @@ export function conCola(p: Pieza, l: Pieza[], f: () => void) {
   const g = ((((w.a - u.a + 180) % 360) + 360) % 360) - 180;
   mover(T, u.x, u.v, g, w.x - u.x, w.v - u.v, w.h - u.h);
 }
-
 /** Da vuelta como en un espejo, de izquierda a derecha, alrededor de cx */
 export function espejo(l: Pieza[], cx: number) {
   for (const p of l) {
@@ -894,7 +873,6 @@ export function espejo(l: Pieza[], cx: number) {
     }
   }
 }
-
 /* ---------- de piezas a hoyo ---------- */
 /** Datos del hoyo tal como está. borrador: para verlo mientras se edita, aunque le falten cosas */
 export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
@@ -1121,7 +1099,6 @@ export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
   d.salida = sale;
   return d;
 }
-
 const medio = (q?: Piso): Par => {
   if (!q) {
     return [0, 0];
@@ -1137,7 +1114,6 @@ const medio = (q?: Piso): Par => {
 
   return [r3(x), r3(v)];
 };
-
 /** Lo que en las canchas de siempre está escrito a mano: adónde lleva cada trampolín, qué huecos se pueden saltar y el par */
 export function conectar(d: DatosHoyo, h: HoyoMapa): Mundo {
   const autos = h.piezas.filter(p => p.t === 'salto').map(p => p.dx === undefined);
@@ -1240,7 +1216,6 @@ export function conectar(d: DatosHoyo, h: HoyoMapa): Mundo {
 
   return m;
 }
-
 /** Al revés: un hoyo ya hecho convertido en piezas, para usar una cancha del juego como punto de partida */
 export function deDatos(d: DatosHoyo): HoyoMapa {
   const P: Pieza[] = [];
@@ -1416,10 +1391,8 @@ export function deDatos(d: DatosHoyo): HoyoMapa {
     ...(d.reloj ? { reloj: d.reloj } : {})
   };
 }
-
 /** Hoyo k de un mapa, listo para jugar */
 const listos = new Map<string, DatosHoyo>();
-
 function hoyoListo(m: Mapa, k: number): DatosHoyo {
   const c = `${m.id}@${m.rev}#${k}`;
   let d = listos.get(c);
@@ -1435,7 +1408,6 @@ function hoyoListo(m: Mapa, k: number): DatosHoyo {
 
   return d;
 }
-
 /* ---------- de mapa a cancha ---------- */
 const mez = (a: string, b: string, k: number) =>
   '#' +
@@ -1498,7 +1470,6 @@ export function temaDeMapa(a: Ambiente): Tema {
 
   return r;
 }
-
 const hechas = new Map<string, DatosCancha>();
 /** La cancha que se eligió: una del juego o un mapa del creador */
 export function canchaDe(c: { i: number; m?: Mapa }): DatosCancha {
@@ -1540,7 +1511,6 @@ export function canchaDe(c: { i: number; m?: Mapa }): DatosCancha {
   r.foto = m.foto ?? '';
   return r;
 }
-
 /** Un solo hoyo, sin preparar los demás (para el Worker de los bots) */
 export const hoyoDe = (c: { i: number; m?: Mapa }, k: number): DatosHoyo =>
   c.m ? hoyoListo(c.m, k) : CANCHAS[c.i].hoyos[k];
@@ -1549,7 +1519,6 @@ export const temaDe = (c: DatosCancha): Tema => c.tema ?? TEMAS[c.id];
 /** Número propio de cada cancha, para el sorteo del decorado y la música */
 export const semillaDe = (c: { i: number; m?: Mapa }) =>
   c.m ? [...c.m.id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 9973, 7) + 1 : c.i + 1;
-
 /* ---------- mapas nuevos ---------- */
 export const nuevoId = () =>
   Array.from({ length: 10 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[(Math.random() * 32) | 0]).join('');
@@ -1588,7 +1557,6 @@ export const mapaNuevo = (nombre: string, autor = ''): Mapa => ({
   hoyos: [hoyoNuevo('Hoyo 1')],
   creado: Date.now()
 });
-
 /* ---------- avisos: nunca prohíben nada, dicen qué pasa y ofrecen arreglarlo ---------- */
 export interface Aviso {
   id: string;
@@ -1646,7 +1614,6 @@ export function pisoCerca(
 
   return null;
 }
-
 /** Algo macizo en (x, v) que no deja lugar para un radio r */
 const tapado = (m: Mundo, x: number, v: number, r: number, salvo?: Par) =>
   m.cajas.some(c => {
@@ -1677,7 +1644,6 @@ const REDONDO: Partial<Record<Tipo, number>> = {
   portal: M.R_PORTAL,
   aspa: M.R_EJE
 };
-
 /** La pieza q pisa el hoyo o no deja que la pelota pase entre ella y el borde. Un bloque que va y viene lo destapa solo, así que no cuenta */
 function pisa(q: Pieza, h: { x: number; v: number }): boolean {
   const c = { x: h.x, z: -h.v };
@@ -1712,7 +1678,6 @@ function pisa(q: Pieza, h: { x: number; v: number }): boolean {
 
   return !(q.t === 'movil' && Math.hypot(p.rx, p.rv) > 0.3) && fuera(q.x, q.v, p.an, p.la, q.g);
 }
-
 /** Qué pieza tapa qué hoyo: lo pisa, o entre todas le cierran la última entrada (y ahí la culpa es de cualquiera que, sacándola, la abra) */
 export function tapan(h: HoyoMapa, solo?: Set<number>): { p: Pieza; h: Pieza }[] {
   const H = h.piezas.filter(p => p.t === 'hoyo');
@@ -1768,7 +1733,6 @@ export function tapan(h: HoyoMapa, solo?: Set<number>): { p: Pieza; h: Pieza }[]
   });
   return l;
 }
-
 /** Corre la pieza al lugar más cercano donde no tape ningún hoyo (o, si es un hoyo, donde nada lo tape), sin encimarla con otra. false = no hay dónde */
 export function destapar(h: HoyoMapa, p: Pieza): boolean {
   const otras = h.piezas.filter(q => q !== p);
@@ -1798,7 +1762,6 @@ export function destapar(h: HoyoMapa, p: Pieza): boolean {
   [p.x, p.v] = q;
   return true;
 }
-
 /** Cómo estaba cada pieza antes de un cambio, para saber cuáles se tocaron */
 export const foto = (P: Pieza[]) => new Map(P.map(p => [p.i, JSON.stringify(p)]));
 /** Qué piezas recién tocadas quedaron tapando un hoyo (o qué hoyo quedó tapado). Lo que ya tapaba de antes no cuenta */
@@ -1817,7 +1780,6 @@ export function tapones(h: HoyoMapa, antes: Map<number, string>): Pieza[] {
   const ya = new Set(tapan({ ...h, piezas: [...antes.values()].map(j => JSON.parse(j) as Pieza) }).map(k));
   return T.filter(a => !ya.has(k(a))).map(a => (S.has(a.p.i) ? a.p : a.h));
 }
-
 /** Después de un cambio, nada queda tapando un hoyo. Lo que ya estaba vuelve a como estaba, sin correrse a otro lado; lo que apareció sin que nadie eligiera el lugar (una ficha tocada, una copia) busca uno libre. Devuelve cuántas piezas volvieron atrás */
 export function despejar(h: HoyoMapa, antes: Map<number, string>): number {
   const n = new Set<number>();
@@ -1839,7 +1801,6 @@ export function despejar(h: HoyoMapa, antes: Map<number, string>): number {
 
   return n.size;
 }
-
 const NOMBRE: Partial<Record<Tipo, string>> = {
   muro: 'Un muro',
   caja: 'Un obstáculo',
@@ -2054,7 +2015,6 @@ export function avisos(h: HoyoMapa): Aviso[] {
 
   return l;
 }
-
 export const libreId = (h: HoyoMapa) => h.piezas.reduce((a, p) => Math.max(a, p.i), 0) + 1;
 /** Arregla un aviso tocando el hoyo. Devuelve la pieza que cambió o agregó */
 export function arreglar(h: HoyoMapa, a: Aviso): number | undefined {
@@ -2206,7 +2166,6 @@ export function arreglar(h: HoyoMapa, a: Aviso): number | undefined {
     }
   }
 }
-
 /* ---------- archivo .golfazo ---------- */
 /** Texto del archivo: legible, para poder abrirlo, compararlo o mandárselo a alguien */
 export function escribir(m: Mapa): string {
@@ -2225,7 +2184,6 @@ export function escribir(m: Mapa): string {
     1
   ).replace(/"(\{\\"i\\".*?\})"(,?)$/gm, (_, s: string, c: string) => JSON.parse(`"${s}"`) + c);
 }
-
 const esNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const num = (v: unknown, d: number, a = -400, b = 400) => (esNum(v) ? Math.max(a, Math.min(b, v)) : d);
 const txt = (v: unknown, n: number) =>
@@ -2239,7 +2197,6 @@ const hex = (v: unknown) =>
   typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : undefined;
 /** Hasta dónde llega un hoyo, desde su centro */
 export const LEJOS = 2000;
-
 const LIM: Record<string, [number, number]> = {
   an: [0.2, 200],
   la: [0.2, 200],
@@ -2265,7 +2222,6 @@ const LIM: Record<string, [number, number]> = {
   dx: [-LEJOS, LEJOS],
   dv: [-LEJOS, LEJOS]
 };
-
 /** Una pieza que viene de afuera: se queda solo con lo que se entiende */
 function leerPieza(q: Record<string, unknown>, i: number): Pieza | null {
   if (!q || typeof q !== 'object' || !(String(q.t) in DEF)) {
@@ -2317,7 +2273,6 @@ function leerPieza(q: Record<string, unknown>, i: number): Pieza | null {
 
   return p as unknown as Pieza;
 }
-
 /** Lee un archivo .golfazo o un mapa guardado. Tira un Error con un texto para mostrar */
 export function leer(texto: string | object): Mapa {
   let o: Record<string, unknown>;
@@ -2440,7 +2395,6 @@ export function leer(texto: string | object): Mapa {
     ...(foto ? { foto } : {})
   };
 }
-
 /* ---------- enganche: un pedazo de camino se acomoda contra el borde de otro ---------- */
 export interface Enganche {
   x: number;
@@ -2532,7 +2486,6 @@ export function enganchar(p: Pieza, otras: Pieza[], alcance = 1.8): Enganche | n
 
   return m;
 }
-
 /** Distancia de un punto al borde de una pieza de camino, para saber qué pared se está tocando */
 export const bordeCerca = (p: Pieza, x: number, v: number): { k: string; d: number; b: Borde } | null => {
   let m: { k: string; d: number; b: Borde } | null = null;

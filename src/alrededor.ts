@@ -10,13 +10,11 @@ import type { Ambientacion } from './tipos';
    y un mapa del creador usa la hora y las sorpresas que eligió su autor.
    ------------------------------------------------------------------ */
 export const MOMENTOS: Momento[] = ['amanecer', 'dia', 'tarde', 'noche'];
-
 /** Las que caen sobre la cancha (nieve, lluvia, pelotas, confeti) quedan solo en el menú */
 const DE_DIA: IdFenomeno[] = ['globos', 'avioneta', 'ovni', 'ballena'];
 const DE_NOCHE: IdFenomeno[] = ['luna', 'fugaces', 'fuegos', 'luciernagas'];
 /** si el hoyo se hace largo, a los tantos segundos el día sigue avanzando */ const SIGUE = 55;
 const entre = (a: number, b: number) => a + Math.random() * (b - a);
-
 export class Alrededor {
   private cual = -1;
   private paso0 = 0;

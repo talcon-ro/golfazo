@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { suelo } from '../mundo';
 import type { V3 } from '../tipos';
-import type { Escena } from './escena';
 import { Particulas } from './efectos';
+import type { Escena } from './escena';
 import { normalesGolf } from './materiales';
 import { posar } from './modelos';
 import { COLORES } from './temas';
@@ -30,13 +30,11 @@ export type IdFenomeno =
   | 'luciernagas'
   | 'confeti'
   | 'carpinchos';
-
 interface Tocable {
   p: V3;
   r: number;
   f: () => void;
 }
-
 interface Activo {
   id: IdFenomeno;
   t: number;
@@ -46,13 +44,11 @@ interface Activo {
   fin?: () => void;
   /** se está preparando, todavía no se ve */ espera?: boolean;
 }
-
 interface Hueco {
   x: number;
   y: number;
   /** lugar libre alrededor */ r: number;
 }
-
 interface Marco {
   p: THREE.Vector3;
   f: THREE.Vector3;
@@ -66,7 +62,6 @@ interface Marco {
   fila: { y: number; n: number };
   /** va detrás de todas las torres */ lejos?: boolean;
 }
-
 /** Cielo libre que necesita cada una para salir durante una partida */
 const LUGAR: Partial<Record<IdFenomeno, number>> = {
   globos: 0.08,
@@ -77,7 +72,6 @@ const LUGAR: Partial<Record<IdFenomeno, number>> = {
   fuegos: 0.14,
   luciernagas: 0.08
 };
-
 const CONFETI = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff'];
 const uno = <T>(l: readonly T[]) => l[(Math.random() * l.length) | 0];
 const entre = (a: number, b: number) => a + Math.random() * (b - a);
@@ -94,7 +88,6 @@ const CARTELES = [
   '¿QUIÉN PUSO ESE TORNADO?',
   'ACÁ ABAJO HAY SECRETOS'
 ];
-
 export class Fenomenos {
   g = new THREE.Group();
   part = new Particulas(620);

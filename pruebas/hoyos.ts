@@ -1,9 +1,10 @@
 /* Banco de pruebas: cada hoyo se juega muchas veces con bots y tiros al azar.
    Uso: npx tsx pruebas/hoyos.ts salto 2 30   (cancha, hoyo, repeticiones) */
+
+import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas';
-import { compilar, copaCerca, distNav, suelo, enCaja, M, espejar } from '../src/mundo';
-import { acomodar, copiaBola, golpear, nuevaBola, nuevoEntorno, paso, simular, F } from '../src/fisica';
-import { ERROR, normal, planear } from '../src/bot';
+import { acomodar, copiaBola, F, golpear, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
+import { compilar, copaCerca, distNav, enCaja, espejar, M, suelo } from '../src/mundo';
 
 const [, , soloC, soloH, rep = '12'] = process.argv;
 let mal = 0;
@@ -182,7 +183,6 @@ for (const c of CANCHAS) {
     }
   }
 }
-
 void M;
 console.log(mal ? `${mal} hoyos con problemas` : 'Todos los hoyos pasan');
 process.exitCode = mal ? 1 : 0;

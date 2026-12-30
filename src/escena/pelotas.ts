@@ -12,7 +12,6 @@ import { azar } from './util';
 type V = readonly [number, number, number];
 /** Color (0 a 255) y altura de un punto de la esfera */
 type Punto = [number, number, number, number];
-
 interface Deporte {
   nombre: string;
   /** dibujo; sin esto, es del color del jugador */ pinta?: (x: number, y: number, z: number) => Punto;
@@ -23,14 +22,12 @@ interface Deporte {
   relieve?: number;
   perla?: boolean;
 }
-
 const hex = (c: string): [number, number, number] =>
   [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) as [number, number, number];
 const suave = (a: number, b: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-
 const mezcla = (a: readonly number[], b: readonly number[], k: number, h = 1): Punto => [
   a[0] + (b[0] - a[0]) * k,
   a[1] + (b[1] - a[1]) * k,
@@ -42,14 +39,12 @@ const grano = (x: number, y: number, z: number, e: number) => {
     Math.sin(Math.floor(x * e) * 127.1 + Math.floor(y * e) * 311.7 + Math.floor(z * e) * 74.7) * 43758.5453;
   return q - Math.floor(q);
 };
-
 /** 12 pentágonos y 20 hexágonos: la pelota de gajos de toda la vida */
 const FI = (1 + Math.sqrt(5)) / 2;
 const uni = (v: number[]): V => {
   const l = Math.hypot(v[0], v[1], v[2]);
   return [v[0] / l, v[1] / l, v[2] / l];
 };
-
 const PENTA: V[] = [-1, 1].flatMap(a =>
   [-1, 1].flatMap(b => [uni([0, a, b * FI]), uni([a, b * FI, 0]), uni([b * FI, 0, a])])
 );
@@ -59,7 +54,6 @@ const HEXA: V[] = [
     [-1, 1].flatMap(b => [uni([0, a / FI, b * FI]), uni([a / FI, b * FI, 0]), uni([b * FI, 0, a / FI])])
   )
 ];
-
 /** Gajo que toca, si es pentágono y cuánto falta para la costura */
 function gajo(x: number, y: number, z: number): { i: number; penta: boolean; d: number } {
   let a = -9;
@@ -79,7 +73,6 @@ function gajo(x: number, y: number, z: number): { i: number; penta: boolean; d: 
 
   return { i, penta: i < 12, d: a - b };
 }
-
 const gajos = (pen: string, hx: (i: number) => string, cos: string, ancho = 0.022) => {
   const P = hex(pen);
   const H = Array.from({ length: 20 }, (_, i) => hex(hx(i)));
@@ -90,7 +83,6 @@ const gajos = (pen: string, hx: (i: number) => string, cos: string, ancho = 0.02
     return mezcla(C, g.penta ? P : H[g.i - 12], k, 0.35 + 0.65 * k);
   };
 };
-
 /** La costura de las pelotas de tenis y de béisbol: una sola curva que da toda la vuelta */
 const COSTURA: V[] = Array.from({ length: 220 }, (_, i) => {
   const t = (i / 220) * Math.PI * 2;
@@ -126,7 +118,6 @@ const aCostura = (x: number, y: number, z: number): { d: number; i: number; lado
   const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   return { d: Math.acos(Math.min(1, m)), i, lado: Math.sign(n[0] * x + n[1] * y + n[2] * z) };
 };
-
 const felpa = (c: string, cos: string, sello?: string) => {
   const A = hex(c);
   const C = hex(cos);
@@ -145,7 +136,6 @@ const felpa = (c: string, cos: string, sello?: string) => {
     return p;
   };
 };
-
 /** Puntadas en V a los dos lados de la costura */
 const cosida = (c: string, hilo: string) => {
   const A = hex(c);
@@ -160,7 +150,6 @@ const cosida = (c: string, hilo: string) => {
       : mezcla(S, A, suave(0.008, 0.026, q.d), 0.4 + 0.6 * suave(0.008, 0.03, q.d));
   };
 };
-
 /** Las cuatro líneas de la pelota de básquet */
 const lineas = (x: number, y: number) =>
   Math.min(Math.abs(y), Math.abs(x), Math.abs(Math.hypot(y * 0.82, x - Math.sign(x) * 1.06) - 0.62));
@@ -171,7 +160,6 @@ const estrella = (x: number, y: number, r: number) => {
   const m = Math.abs((((a % (2 * s)) + 2 * s) % (2 * s)) - s) / s;
   return d < r * (0.42 + 0.58 * Math.pow(m, 1.6));
 };
-
 export const DEPORTES: Deporte[] = [
   {
     nombre: 'fútbol',
@@ -341,10 +329,8 @@ export const DEPORTES: Deporte[] = [
     }
   }
 ];
-
 /** Las que se pintan en grises y toman el color del jugador */
 const TENIDAS = new Set(['fitball', 'gimnasia rítmica']);
-
 /** En cada hoyo, a cada jugador le puede tocar una: una de cada tres veces. La semilla la pone quien arma la partida y viaja con la cancha, así en línea todos ven lo mismo */
 export const PARTE = 1 / 3;
 export const sorteo = (): number => (1 + Math.random() * 1e6) | 0;
@@ -367,9 +353,7 @@ export function pielDe(semilla: number, h: number, i: number): number | undefine
 
   return semilla < 0 || toca < PARTE ? l[i % l.length] : undefined;
 }
-
 const hechas = new Map<number, { color: THREE.DataTexture; alto: THREE.DataTexture | null }>();
-
 function texturas(k: number) {
   let t = hechas.get(k);
   if (t) {
@@ -415,7 +399,6 @@ function texturas(k: number) {
   hechas.set(k, (t = { color: tx(c, true), alto: D.relieve ? tx(h, false) : null }));
   return t;
 }
-
 /** Material de una pelota de otro deporte, con el borde del color de quien la usa */
 export function matDeporte(k: number, color: THREE.Color): THREE.MeshPhysicalMaterial {
   const D = DEPORTES[k];

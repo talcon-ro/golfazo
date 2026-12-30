@@ -22,7 +22,6 @@ const PISOS = `
     else if ( e < 4.5 ) { float tierra = smoothstep( .54, .58, ruido( p * .3 + 11. ) * .7 + ruido( p * .9 + 2. ) * .3 ), cos_ = smoothstep( .49, .54, ruido( p * .3 + 11. ) * .7 + ruido( p * .9 + 2. ) * .3 ) - tierra; c = b * ( .85 + .25 * ruido( p * .2 + 4. ) ); c = mix( c, vec3( .75, 1., 1. ), cos_ * .5 ); c = mix( c, mix( vec3( .35, .85, .12 ), vec3( .66, .95, .25 ), ruido( p * 1.7 ) ), tierra ); float g = max( linea( fract( p.x * .5 + .04 * sin( p.y * .5 ) ) - .5, .012, .5 ), linea( fract( p.y * .5 + .04 * sin( p.x * .5 ) ) - .5, .012, .5 ) ); c = mix( c, vec3( 1. ), g * .55 ); em += vec3( .5, .9, 1. ) * g * .16; rug = .05; }
     else { vec2 q = p * .32; float f1 = ruido( q + vec2( uT * .05, 0. ) ), a1 = abs( sin( ( p.x * .42 + p.y * .2 + f1 * 3.6 + uT * .12 ) ) ), a2 = abs( sin( ( p.x * .3 - p.y * .34 + ruido( q * 1.4 + 8. ) * 4. - uT * .1 ) ) ); vec3 x = mix( vec3( .2, 1., .45 ), vec3( .1, .8, 1. ), f1 ), y = mix( vec3( .65, .35, 1. ), vec3( 1., .4, .8 ), ruido( q + 5. ) ); float i1 = pow( 1. - a1, 3.5 ), i2 = pow( 1. - a2, 4. ), ray = .7 + .3 * sin( p.y * 7. + p.x * 2. + uT * .5 ); c = b * ( .75 + .5 * ruido( q * .7 + 2. ) ); em += ( x * i1 * .75 + y * i2 * .55 ) * ray; vec2 s = floor( p * 3.4 ); em += vec3( 1. ) * step( .975, h2( s ) ) * smoothstep( .2, .05, length( fract( p * 3.4 ) - .5 ) ) * ( .4 + .4 * sin( uT * 1.4 + h2( s + 2. ) * 40. ) ); rug = .05; }
     return c; }`;
-
 /** Vidrio y pisos de la bahía. Conserva el moco, el hielo y el agujero de los materiales de siempre */
 export function matAero(
   tipo: 'pared' | 'piso',
@@ -86,7 +85,6 @@ export function matAero(
   m.customProgramCacheKey = () => 'aero-' + tipo;
   return m;
 }
-
 /** Gel de botón: oscuro arriba, luz atrapada abajo y un reflejo blanco pintado. Sirve con colores por vértice y por instancia */
 export function matGel(op: THREE.MeshPhysicalMaterialParameters = {}): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({

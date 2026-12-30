@@ -4,7 +4,6 @@ import type { V3 } from '../tipos';
 import { clamp, giro, mezcla } from './util';
 
 export const suave = (t: number) => t * t * (3 - 2 * t);
-
 /** Hacia dónde conviene mirar desde un punto: sigue el camino real al hoyo unas unidades */
 export function rumbo(m: Mundo, p: { x: number; z: number }): number {
   const n = m.nav;
@@ -70,7 +69,6 @@ export function rumbo(m: Mundo, p: { x: number; z: number }): number {
 
   return Math.atan2(-(j - j0), i - i0);
 }
-
 /** Cámara 1: orbital, sigue la pelota. Cámara 2: panorámica del hoyo. Al cambiar de hoyo vuela de una torre a la otra. */
 export class Camara {
   c = new THREE.PerspectiveCamera(52, 1, 0.1, 500);

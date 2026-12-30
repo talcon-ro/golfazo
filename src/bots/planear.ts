@@ -1,6 +1,6 @@
-import { F, simular, type Entorno } from './fisica';
-import { cruzar, copaCerca, distNav, GOLPE, navegar, type Mundo, type Paso } from './mundo';
-import type { Bola, Mods, V3 } from './tipos';
+import { F, simular, type Entorno } from '../fisica';
+import { copaCerca, cruzar, distNav, GOLPE, navegar, type Mundo, type Paso } from '../mundo';
+import type { Bola, Mods, V3 } from '../tipos';
 
 export interface Plan {
   ang: number;
@@ -15,7 +15,6 @@ export interface Pulso {
 export const ERROR: Pulso = { ang: 0.045, fuerza: 0.08 };
 export const normal = (az: () => number = Math.random) =>
   Math.sqrt(-2 * Math.log(1 - az())) * Math.cos(6.28318 * az());
-
 /** Fuerza necesaria para recorrer una distancia en llano y llegar con velocidad vf (cuenta lo que pierde patinando al salir) */
 export function fuerzaPara(d: number, vf: number, hielo = false): number {
   const mu = F.MU * (hielo ? F.HIELO.mu : 1);
@@ -29,7 +28,6 @@ export function fuerzaPara(d: number, vf: number, hielo = false): number {
 
   return Math.min(1, v / F.VMAX / (5 / 7 + (2 / 7) * F.GIRO0));
 }
-
 /**
  * Elige un tiro probando candidatos con la física real: tiros directos, hacia
  * trampolines, portales y aceleradores, y un abanico completo. Los mejores se repiten con

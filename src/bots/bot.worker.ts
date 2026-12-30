@@ -1,7 +1,7 @@
-import { claveDe, hoyoDe, type Mapa } from './mapa';
-import { compilar, espejar, type Mundo } from './mundo';
-import { planear } from './bot';
-import type { PedidoPlan } from './partida';
+import { claveDe, hoyoDe, type Mapa } from '../mapa';
+import { compilar, espejar, type Mundo } from '../mundo';
+import type { PedidoPlan } from '../partida/tipos';
+import { planear } from './planear';
 
 let clave = '';
 let m: Mundo;

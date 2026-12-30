@@ -9,7 +9,6 @@ export const U = {
   uHielo: { value: 0 },
   /** 1 en el menú: texturas marcadas. 0 jugando */ uPleno: { value: 0 }
 };
-
 /* Niebla: además de la distancia, cuenta la altura. Las torres nacen del vacío y se desvanecen hacia abajo. */
 const C = THREE.ShaderChunk as unknown as Record<string, string>;
 C.fog_pars_vertex = `#ifdef USE_FOG
@@ -27,14 +26,12 @@ C.fog_fragment = `#ifdef USE_FOG
   float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = AERO ? 0. : 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );   // en la bahía las torres terminan en el mar, no en el vacío
   gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( DIBUJO ? fogNear - 1000. : AERO ? fogNear - 2000. : fogNear, fogFar, vFogDepth ) * ( AERO ? .8 : .92 ) ) );
 #endif`;
-
 /* Dibujito: en las canchas con tinta la luz se aplana en tres tonos. La señal viaja en la niebla, que es lo único que
    three ya le pasa a todos los materiales: fogNear lleva 1000 de más. */
 export const SENAL = 1000;
 export const SENAL_AERO = 2000;
 /** Colores del cielo del momento: los comparte el mar de la bahía. e: noche, y ahí auroras */
 export const CIELO = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, e: { value: 0 } };
-
 C.opaque_fragment =
   `#if defined( USE_FOG ) && defined( STANDARD )
   if ( DIBUJO ) {
@@ -45,12 +42,10 @@ C.opaque_fragment =
   }
 #endif
 ` + C.opaque_fragment;
-
 export const RUIDO = `
   float h1( vec3 p ){ p = fract( p * vec3( .1031, .11369, .13787 ) ); p += dot( p, p.yzx + 19.19 ); return fract( ( p.x + p.y ) * p.z ); }
   float h2( vec2 p ){ return h1( vec3( p, 7.3 ) ); }
   float ruido( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
-
 type Tipo = 'pared' | 'piso';
 /** Material PBR con textura de bloques calculada en el shader, más moco (paredes) o hielo y agujero (piso) */
 export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial {
@@ -122,7 +117,6 @@ export function matCancha(tipo: Tipo, op: THREE.MeshStandardMaterialParameters):
   m.customProgramCacheKey = () => 'cancha-' + tipo;
   return m;
 }
-
 /** Normales de una pelota de golf: hoyuelos repartidos con la espiral de Fibonacci */
 let hoyuelos: THREE.DataTexture | null = null;
 export function normalesGolf(): THREE.DataTexture {

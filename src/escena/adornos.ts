@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { caja, cil, cono, fundir, TAU, type Pieza } from './util';
 import { aspasMolino, EDIFICIOS, mastil, nenufar, palmera, PECES } from './aero';
+import { caja, cil, cono, fundir, TAU, type Pieza } from './util';
 
 /* ------------------------------------------------------------------
    Adornos: todo lo que decora una cancha sin cambiar el juego, más los
@@ -10,7 +10,6 @@ import { aspasMolino, EDIFICIOS, mastil, nenufar, palmera, PECES } from './aero'
    +z, que es de donde viene la pelota cuando el giro es 0.
    ------------------------------------------------------------------ */
 type T3 = [number, number, number];
-
 const rb = (x: number, y: number, z: number, r = 0.06) =>
   new RoundedBoxGeometry(x, y, z, 1, Math.min(r, x / 2.2, y / 2.2, z / 2.2));
 const esf = (r: number, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b);
@@ -66,7 +65,6 @@ const techo = (
     r
   );
 };
-
 /** Figura plana acostada en el piso */
 const plana = (s: THREE.Shape, c: string, capa = 0, n = 14): Pieza => ({
   g: new THREE.ShapeGeometry(s, n).rotateX(-Math.PI / 2),
@@ -78,7 +76,6 @@ const ovalo = (a: number, b: number) => {
   s.absellipse(0, 0, a, b, 0, TAU, false, 0);
   return s;
 };
-
 const rect = (w: number, d: number, x = 0, z = 0) => {
   const s = new THREE.Shape();
   s.moveTo(x - w / 2, -z - d / 2);
@@ -87,14 +84,12 @@ const rect = (w: number, d: number, x = 0, z = 0) => {
   s.lineTo(x - w / 2, -z + d / 2);
   return s;
 };
-
 const NEGRO = '#1c1626';
 const BLANCO = '#ffffff';
 const VIDRIO = '#9fe0ff';
 const MADERA = '#b9703c';
 const METAL = '#aab3c8';
 const de = <T>(l: T[], v: number) => l[((v % l.length) + l.length) % l.length];
-
 /** Ventana con marco gordo y cortinas */
 const ventana = (x: number, y: number, z: number, w = 1.1, h = 1.1, cor = '#ffd84f', r?: T3): Pieza[] => {
   const g = r?.[1] ?? 0;
@@ -109,7 +104,6 @@ const ventana = (x: number, y: number, z: number, w = 1.1, h = 1.1, cor = '#ffd8
     { g: rb(w + 0.5, 0.14, 0.3, 0.04), c: BLANCO, p: en(0, -h / 2 - 0.14, 0.08), r }
   ];
 };
-
 const puerta = (x: number, z: number, c: string): Pieza[] => [
   B(1.3, 2.05, 0.16, BLANCO, x, 0, z, 0.04),
   B(1.02, 1.86, 0.14, c, x, 0, z + 0.05, 0.04),
@@ -136,9 +130,7 @@ const rosca = (R: number, t: number, bano: string, masa = '#e0a458'): Pieza[] =>
     })
   ];
 };
-
 const BANO = ['#ff86bd', '#a47bea', '#7fdcc0', '#7a4526', '#fff3d6'];
-
 export interface DefAdorno {
   n: string;
   g: Grupo;
@@ -150,7 +142,6 @@ export interface DefAdorno {
 }
 export type Grupo =
   'barrio' | 'casa' | 'escuela' | 'usina' | 'rosquillas' | 'naturaleza' | 'juguetes' | 'bahia' | 'piso';
-
 const CASAS: [string, string, string][] = [
   ['#ff9db0', '#7e57c8', '#3fae6a'],
   ['#8fe0c4', '#e2564f', '#ffd21f'],
@@ -159,7 +150,6 @@ const CASAS: [string, string, string][] = [
   ['#8ecbf7', '#d14f8c', '#ffb02e']
 ];
 const AUTOS = ['#ff5b6e', '#4fa8f0', '#ffd21f', '#8a5be0', '#5fc95a'];
-
 export const ADORNOS: Record<string, DefAdorno> = {
   /* ---- barrio ---- */
   casa: {
@@ -1567,7 +1557,6 @@ export const GRUPOS: Record<Grupo, string> = {
   bahia: 'Bahía',
   piso: 'En el piso'
 };
-
 /** Aspectos de los obstáculos macizos: adorno, medidas con que fue dibujado [ancho, alto, largo] y giro para que su largo caiga sobre el ancho de la caja */
 export const ASPECTOS: { n: string; a: string; m: T3; v: number; giro?: number }[] = [
   { n: 'Liso', a: '', m: [1, 1, 1], v: 0 },
@@ -1585,7 +1574,6 @@ export const ASPECTOS: { n: string; a: string; m: T3; v: number; giro?: number }
   { n: 'Mostrador', a: 'mostrador', m: [2.4, 1, 1], v: 0 },
   { n: 'Pez', a: 'pezote', m: [1.45, 0.95, 0.45], v: 0 }
 ];
-
 // los que solo existen como obstáculo
 ADORNOS.barriles = {
   n: 'Barriles',
@@ -1624,7 +1612,6 @@ ADORNOS.mostrador = {
     }))
   ]
 };
-
 const hechas = new Map<string, THREE.BufferGeometry>();
 /** Geometría de un adorno. Se arma una sola vez y se comparte: no hay que liberarla */
 export function geoAdorno(id: string, v: number): THREE.BufferGeometry {

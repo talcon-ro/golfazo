@@ -7,16 +7,13 @@ import { azar, caja, cil, clamp, fundir, giro, matColor, soltar, TAU, type Pieza
 
 export type Animo = 'quieto' | 'festejo' | 'emocion' | 'lamento';
 type T3 = [number, number, number];
-
 /** Desde qué distancia se usan los modelos livianos */
 const LEJOS = 26;
-
 interface Malla {
   im: THREE.InstancedMesh;
   n: number;
   cabe: number;
 }
-
 /** Dibuja muchos personajes con pocas llamadas: una malla instanciada por pieza, con un modelo completo para los que están cerca y otro liviano. La primera pasada solo cuenta cuántas piezas hacen falta */
 class Tropa {
   g = new THREE.Group();
@@ -178,7 +175,6 @@ class Tropa {
     soltar(this.g);
   }
 }
-
 /* ------------------------------------------------------------------
    La gente del fondo. En los pilares y las islas, solos o uno arriba del
    otro: Macetas (con planta en la cabeza), carpinchos, Baldosas (bichos
@@ -190,7 +186,6 @@ class Tropa {
    ------------------------------------------------------------------ */
 type Esp = 'maceta' | 'capi' | 'cubo' | 'hoyuelo';
 type Acto = 'nada' | 'saluda' | 'mira' | 'baila' | 'aplaude' | 'charla' | 'duerme';
-
 interface Bicho {
   esp: Esp;
   /** color propio, el de los detalles y el de las zapatillas */ c: [string, string, string];
@@ -213,7 +208,6 @@ interface Bicho {
   mx: number;
   my: number;
 }
-
 interface Pila {
   x: number;
   y: number;
@@ -223,7 +217,6 @@ interface Pila {
   f: number;
   l: Bicho[];
 }
-
 interface Topo {
   p: V3;
   e: number;
@@ -235,7 +228,6 @@ interface Topo {
   grito: number;
   c: string;
 }
-
 interface Rana {
   de: V3;
   a: V3;
@@ -247,7 +239,6 @@ interface Rana {
   f: number;
   c: string;
 }
-
 interface Bandada {
   de: V3;
   a: V3;
@@ -256,7 +247,6 @@ interface Bandada {
   espera: number;
   l: { ox: number; oz: number; f: number; c: string; p: V3; yaw: number }[];
 }
-
 interface Oveja {
   p: V3;
   a: number;
@@ -266,7 +256,6 @@ interface Oveja {
   f: number;
   c: string;
 }
-
 interface Gesto {
   lid: number;
   boca: Parte | null;
@@ -276,7 +265,6 @@ interface Gesto {
   pena: number;
   ojo: number;
 }
-
 /** Dónde puede pararse alguien en las islas de fondo */
 export interface Sitio extends V3 {
   isla: number;
@@ -288,7 +276,6 @@ export interface Anillo {
   rx: number;
   rz: number;
 }
-
 const claro = (c: string, k: number) =>
   '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), k).getHexString();
 const S = Math.sin;
@@ -306,7 +293,6 @@ const ACTOS: Record<Esp, Acto[]> = {
   cubo: ['nada', 'nada', 'saluda', 'mira', 'baila', 'baila', 'charla'],
   hoyuelo: ['nada', 'saluda', 'saluda', 'mira', 'baila', 'aplaude', 'charla']
 };
-
 export class Publico {
   private t = new Tropa();
   g = this.t.g;
@@ -1341,11 +1327,9 @@ export class Publico {
     this.t.soltar();
   }
 }
-
 const M0 = new THREE.Matrix4();
 const alza = new THREE.Matrix4();
 const tam = new THREE.Vector3();
-
 /* ------------------------------------------------------------------
    La Serpentina: tira de faroles de papel que vuela haciendo rulos, con
    bonete, aletas de abanico y un espantasuegras que se desenrolla.
@@ -1391,7 +1375,6 @@ const farolito = (c: string, c2: string) => {
   );
   return fundir(l, true);
 };
-
 /** Borla que cuelga de cada farol: tapita, cuenta y flecos */
 const borla = (c: string) =>
   fundir(
@@ -1422,7 +1405,6 @@ const aleta = (c: string, c2: string) => {
 
   return fundir(l);
 };
-
 export class Serpentina {
   g = new THREE.Group();
   private cuerpo: THREE.InstancedMesh;

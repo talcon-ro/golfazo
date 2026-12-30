@@ -26,7 +26,6 @@ export const enum Mat {
   BORDE = 1,
   MURO = 2
 }
-
 export interface Pared {
   /** tira continua: puntos internos (sobre el borde del piso) y externos */
   ix: number[];
@@ -137,7 +136,6 @@ export const enImpulso = (q: Impulso, l: number, w: number): [number, number] =>
   const b = Y[k + AI + 1] + (Y[k + AI + 2] - Y[k + AI + 1]) * f;
   return [a + (b - a) * (u - i), ((b - a) * LI) / q.largo];
 };
-
 /** Lo apoya sobre el piso que tiene debajo, desde el medio hacia afuera. Donde no hay piso, o hay un escalón, sigue derecho */
 function asentar(m: Mundo, q: Impulso) {
   const Y: number[] = Array((LI + 1) * (AI + 1)).fill(q.y);
@@ -194,7 +192,6 @@ function asentar(m: Mundo, q: Impulso) {
 
   q.ys = Y;
 }
-
 export interface Movil {
   x: number;
   y: number;
@@ -219,12 +216,10 @@ export interface Nav {
   paso: number;
   d: Float64Array;
 }
-
 /** suma: golpes de más por embocar ahí */
 export interface Copa extends V3 {
   suma: number;
 }
-
 export interface Mundo {
   datos: DatosHoyo;
   par: number;
@@ -266,7 +261,6 @@ export interface Mundo {
   nz: number;
   readonly nav: Nav;
 }
-
 const area2 = (p: V3[]) => {
   let a = 0;
   for (let i = 0; i < p.length; i++) {
@@ -276,7 +270,6 @@ const area2 = (p: V3[]) => {
 
   return a;
 };
-
 /** ¿(x, z) está adentro del contorno? */
 export const adentro = (P: { x: number; z: number }[], x: number, z: number): boolean => {
   let r = false;
@@ -288,7 +281,6 @@ export const adentro = (P: { x: number; z: number }[], x: number, z: number): bo
 
   return r;
 };
-
 /** El hoyo más cercano a un punto: un mapa puede tener varios */
 export const copaCerca = (m: Mundo, p: { x: number; z: number }): Copa => {
   let c = m.hoyos[0];
@@ -303,7 +295,6 @@ export const copaCerca = (m: Mundo, p: { x: number; z: number }): Copa => {
 
   return c;
 };
-
 /** Triangulación por orejas en planta (los contornos son simples y chicos) */
 export function triangular(p: { x: number; z: number }[]): number[] {
   const idx = p.map((_, i) => i);
@@ -352,7 +343,6 @@ export function triangular(p: { x: number; z: number }[]): number[] {
 
   return res;
 }
-
 /** Altura del triángulo que empieza en i en (x, z), o NaN si cae afuera */
 function yTri(t: ArrayLike<number>, i: number, x: number, z: number): number {
   const ax = t[i];
@@ -370,7 +360,6 @@ function yTri(t: ArrayLike<number>, i: number, x: number, z: number): number {
   const w = 1 - u - v;
   return u >= -1e-6 && v >= -1e-6 && w >= -1e-6 ? u * ay + v * by + w * cy : NaN;
 }
-
 export function alturaLista(piso: ArrayLike<number>, x: number, z: number): number {
   let m = NaN;
   for (let i = 0; i < piso.length; i += 9) {
@@ -382,7 +371,6 @@ export function alturaLista(piso: ArrayLike<number>, x: number, z: number): numb
 
   return m;
 }
-
 /** Piso más alto en (x, z), opcionalmente por debajo de yMax. NaN = vacío */
 export function suelo(m: Mundo, x: number, z: number, yMax = Infinity): number {
   const i = Math.floor(x - m.cx);
@@ -403,7 +391,6 @@ export function suelo(m: Mundo, x: number, z: number, yMax = Infinity): number {
 
   return r;
 }
-
 export const distSeg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
   const dx = bx - ax;
   const dz = bz - az;
@@ -412,7 +399,6 @@ export const distSeg = (x: number, z: number, ax: number, az: number, bx: number
   t = t < 0 ? 0 : t > 1 ? 1 : t;
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 };
-
 /** Punto del mundo en coordenadas propias de una caja (u = ancho, w = largo) */
 export const enCaja = (c: { x: number; z: number; ang: number }, x: number, z: number): [number, number] => {
   const dx = x - c.x;
@@ -421,7 +407,6 @@ export const enCaja = (c: { x: number; z: number; ang: number }, x: number, z: n
   const k = Math.cos(c.ang);
   return [dx * k - dz * s, -dx * s - dz * k];
 };
-
 /** Centro de un bloque móvil en el instante t */
 export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: number; vz: number } => {
   const a = b.om * t + b.fase;
@@ -429,7 +414,6 @@ export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: numbe
   const c = Math.cos(a) * b.om;
   return { x: b.x + b.mx * s, z: b.z + b.mz * s, vx: b.mx * c, vz: b.mz * c };
 };
-
 /** Versión espejada de un hoyo */
 export function espejar(d: DatosHoyo): DatosHoyo {
   const s = <T extends (number | undefined)[]>(l: T[] | undefined, neg: number[], ang: number[] = []) =>
@@ -475,7 +459,6 @@ export function espejar(d: DatosHoyo): DatosHoyo {
     adornos: d.adornos?.map(a => [a[0], -a[1], a[2], a[3], -a[4], a[5], a[6]] as Adorno)
   };
 }
-
 /** Qué triángulos hay cerca de cada celda de 1 × 1, con g de margen */
 function repartir(
   tri: ArrayLike<number>,
@@ -502,11 +485,9 @@ function repartir(
 
   return l.map(q => Int32Array.from(q));
 }
-
 /** Las celdas que le tocan a una pelota de radio r: la XL mira más lejos */
 export const celdasDe = (m: Mundo, r: number) =>
   r <= M.RB + 0.001 ? m.celdas : (m.anchas ??= repartir(m.tri, m.nTri, m.cx, m.cz, m.nx, m.nz, M.RXL + 0.06));
-
 /** blando: no se queja de lo que quedó en el aire; lo pone a la altura del piso más cercano (para el creador de mapas) */
 export function compilar(d: DatosHoyo, blando = false): Mundo {
   const tri: number[] = [];
@@ -1044,19 +1025,16 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
 
   return m;
 }
-
 /** Dónde aparece del lado de q lo que cruzó el borde p a la altura s y ya entró n: se gira como un cuerpo rígido, para que salir de frente sea entrar de frente */
 export const cruzar = (p: Paso, q: Paso, s: number, n: number) => {
   const k = (-s * q.largo) / p.largo;
   return { x: q.x + q.tx * k - q.nx * n, z: q.z + q.tz * k - q.nz * n };
 };
-
 /** Cuánto gira la dirección al pasar de p a q: coseno y seno sobre (x, z) */
 export const giroPaso = (p: Paso, q: Paso): [number, number] => [
   -(p.nx * q.nx + p.nz * q.nz),
   -(p.nx * q.nz - p.nz * q.nx)
 ];
-
 /* ---------- mapa de distancias al hoyo ---------- */
 interface Rejilla {
   x0: number;
@@ -1065,10 +1043,8 @@ interface Rejilla {
   nz: number;
   y: Float32Array;
 }
-
 const PASO = 0.4;
 const rejillas = new WeakMap<Mundo, Rejilla>();
-
 /** Celdas donde entra la pelota, con su altura */
 function rejilla(m: Mundo): Rejilla {
   const ya = rejillas.get(m);
@@ -1158,7 +1134,6 @@ function rejilla(m: Mundo): Rejilla {
   rejillas.set(m, g);
   return g;
 }
-
 /** Distancia de juego de cada celda al hoyo (Dijkstra inverso, con portales, trampolines, saltos y escalones) */
 export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
   const { x0, z0, nx, nz, y: base } = rejilla(m);
@@ -1356,7 +1331,6 @@ export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
 
   return { x0, z0, nx, nz, paso: PASO, d };
 }
-
 export function distNav(n: Nav, x: number, z: number): number {
   const i = Math.round((x - n.x0) / n.paso);
   const j = Math.round((z - n.z0) / n.paso);

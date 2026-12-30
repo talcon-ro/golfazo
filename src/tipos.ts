@@ -8,7 +8,6 @@ export interface V3 {
   y: number;
   z: number;
 }
-
 export interface Piso {
   /** Contorno: x, v, x, v… */
   p: number[];
@@ -19,7 +18,6 @@ export interface Piso {
   w?: string;
   f?: boolean;
 }
-
 export interface DatosHoyo {
   /** dibujo del piso en un mundo de vidrio (0–5, ver escena/vidrio.ts); si falta, según el número de hoyo */ suelo?: number;
   nombre: string;
@@ -80,7 +78,6 @@ export interface DatosHoyo {
   colores?: { piso?: string; pared?: string; obst?: string };
 }
 export type Adorno = [string, number, number, number, number, number, number];
-
 export interface DatosCancha {
   id: string;
   nombre: string;
@@ -105,7 +102,6 @@ export interface Ambientacion {
   cada: number;
   /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */ aire?: boolean;
 }
-
 /** Modificadores de un tiro */
 export interface Mods {
   ghost?: boolean;
@@ -114,7 +110,6 @@ export interface Mods {
   sticky?: boolean;
   zany?: boolean;
 }
-
 export interface Bola {
   p: V3;
   v: V3;
@@ -145,7 +140,6 @@ export interface Bola {
   /** jugador dueño (-1 = prueba) */
   de: number;
 }
-
 export type Evento =
   | { tipo: 'rebote'; p: V3; fuerza: number }
   | { tipo: 'bumper'; p: V3; i: number }
@@ -160,5 +154,4 @@ export type Evento =
   | { tipo: 'pique'; p: V3; fuerza: number }
   | { tipo: 'pegote'; p: V3; pared: boolean }
   | { tipo: 'labio'; p: V3 };
-
 export type Resultado = 'rueda' | 'quieta' | 'hoyo' | 'caida';

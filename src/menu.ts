@@ -1,8 +1,9 @@
+import { iniciarAudio, nota, sonar } from './audio';
 import type { Escena } from './escena/escena';
 import type { IdFenomeno } from './escena/fenomenos';
-import type { Partida } from './partida';
+import type { Partida } from './partida/partida';
+import { aplicarPoder } from './partida/poderes';
 import type { V3 } from './tipos';
-import { iniciarAudio, nota, sonar } from './audio';
 import { $, anuncio, cerrarModal, el, hayModal, modal, ventana } from './ui';
 
 /* ------------------------------------------------------------------
@@ -27,9 +28,7 @@ export const SECRETOS = {
   trasnoche: ['Trasnoche', 'Vení a visitar el menú cuando todos duermen.']
 } as const;
 export type IdSecreto = keyof typeof SECRETOS;
-
 const TODOS = Object.keys(SECRETOS) as IdSecreto[];
-
 const FRASES = [
   'Minigolf entre torres gigantes, con 24 poderes para arruinarles el tiro a tus amigos.',
   '42 hoyos. 24 poderes. Cero piedad.',
@@ -45,7 +44,6 @@ const FRASES = [
   'Si te roban un poder, sonreí: ya les va a tocar.',
   'Golpe suave, corazón fuerte.'
 ];
-
 type Suceso =
   | Exclude<IdFenomeno, 'carpinchos' | 'luciernagas'>
   | 'noche'
@@ -56,7 +54,6 @@ type Suceso =
   | 'chiquitas'
   | 'moco'
   | 'gas';
-
 const SUCESOS: Suceso[] = [
   'globos',
   'pelotas',
@@ -86,7 +83,6 @@ const CIELO = new Set<Suceso>(['nieve', 'lluvia', 'noche', 'tarde', 'luna', 'fue
 const NOCHE = new Set<Suceso>(['fuegos', 'fugaces', 'luna']);
 /** Poderes del juego que se sueltan en la partida de fondo */
 const PODER = new Set<Suceso>(['tornado', 'viento', 'gigantes', 'chiquitas', 'moco', 'gas']);
-
 interface Toma {
   tipo: 'orbita' | 'baja' | 'alta' | 'lejos' | 'sigue';
   vel: number;
@@ -95,13 +91,11 @@ interface Toma {
   t: number;
   j: number;
 }
-
 export interface PrefMenu {
   secretos: string[];
   bolsa: string[];
   visitas: number;
 }
-
 interface Mandos {
   esc: Escena;
   partida(): Partida;
@@ -110,11 +104,9 @@ interface Mandos {
   centro(): V3;
   /** se está viendo la portada, sin ventanas encima */ portada(): boolean;
 }
-
 const KONAMI = 'uuddlrlr';
 const uno = <T>(l: readonly T[]) => l[(Math.random() * l.length) | 0];
 const entre = (a: number, b: number) => a + Math.random() * (b - a);
-
 export class Menu {
   private toma: Toma = { tipo: 'orbita', vel: 0.06, pitch: 0.6, dist: 1.32, t: 20, j: 0 };
   private f: V3 = { x: 0, y: 0, z: 0 };
@@ -365,31 +357,31 @@ export class Menu {
         break;
       case 'tornado':
         for (let i = 0; i < 2; i++) {
-          p.aplicar(j, 'tornado', { p: { x: b.x + entre(-5, 5), y: b.y, z: b.z + entre(-5, 5) } });
+          aplicarPoder(p, j, 'tornado', { p: { x: b.x + entre(-5, 5), y: b.y, z: b.z + entre(-5, 5) } });
         }
 
         break;
       case 'viento':
-        p.aplicar(j, 'wind', { dir: Math.random() * 6.283 });
+        aplicarPoder(p, j, 'wind', { dir: Math.random() * 6.283 });
         break;
       case 'gigantes':
         for (const q of p.jug) {
           q.prox.super = true;
         }
 
-        p.aplicar(j, 'super');
+        aplicarPoder(p, j, 'super');
         break;
       case 'chiquitas':
-        p.aplicar(j, 'fun');
+        aplicarPoder(p, j, 'fun');
         break;
       case 'moco':
-        p.aplicar(j, 'walls');
+        aplicarPoder(p, j, 'walls');
         break;
       case 'gas':
-        p.aplicar(j, 'gas');
+        aplicarPoder(p, j, 'gas');
         break;
       case 'nieve':
-        p.aplicar(j, 'ice');
+        aplicarPoder(p, j, 'ice');
         e.fen.lanzar(s);
         break;
       case 'luna':

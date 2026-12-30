@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { azar, cil, fundir, TAU, type Pieza } from './util';
 import { RUIDO, U } from './materiales';
+import { azar, cil, fundir, TAU, type Pieza } from './util';
 
 /* Bahía Burbuja: el mundo optimista de los 2000. Mar transparente, cielo con nubes y auroras, colinas brillantes,
    una ciudad de vidrio con molinos de viento, burbujas con peces adentro. Todo dibujado por código. */
@@ -26,7 +26,6 @@ export const CIELO_AERO = `${RUIDO}
       c += co * ( exp( - abs( r ) * 90. ) * .5 + step( 0., r ) * exp( - r * 9. ) * smoothstep( 0., .03, r ) * .3 * ( .6 + .4 * sin( ( q.x * 31. + q.y * 23. ) + t * .5 + k ) ) ) * ( .22 + aur ); }
     return c;
   }`;
-
 /** Mar: se ve el fondo turquesa, con luces que bailan, y refleja el cielo de costado */
 const mar = (a: THREE.IUniform, b: THREE.IUniform) =>
   new THREE.ShaderMaterial({
@@ -44,7 +43,6 @@ const mar = (a: THREE.IUniform, b: THREE.IUniform) =>
       vec3 c = mix( fon, cieloAero( R, a, b, uT, 0., 0. ), fr ); c += vec3( 1. ) * smoothstep( .8, .86, h ) * .25 * cer; c = mix( c, mix( b, luzAero( b ), .2 ), smoothstep( 90., 290., d ) * .85 ); gl_FragColor = vec4( c, mix( .84, 1., max( fr, 1. - cer ) ) );
     }`
   });
-
 /** Burbuja: casi invisible de frente, con borde de colores y dos brillos */
 export const matBurbuja = (tinte = '#d8f6ff', cuerpo = 0.06) =>
   new THREE.ShaderMaterial({
@@ -56,7 +54,6 @@ export const matBurbuja = (tinte = '#d8f6ff', cuerpo = 0.06) =>
     fragmentShader: `uniform float uT, k; uniform vec3 c; varying vec3 vN, vV; varying float vI; void main(){ vec3 N = normalize( vN ), V = normalize( vV ); float f = 1. - abs( dot( N, V ) ); vec3 iri = .55 + .45 * cos( 6.283 * ( f * 1.3 + vI * .13 + N.y * .35 + vec3( 0., .33, .67 ) ) + uT * .4 );
     float l1 = smoothstep( .965, .985, dot( N, normalize( V + vec3( -.75, 1.05, .1 ) ) ) ), l2 = smoothstep( .9, 1., dot( N, normalize( V + vec3( .9, -.95, 0. ) ) ) ) * .5; vec3 co = mix( c, iri * 1.15, .5 * smoothstep( .3, .9, f ) ); float al = k + pow( f, 2.4 ) * .72; gl_FragColor = vec4( co + vec3( 1.5 ) * l1 + .6 * l2, min( 1., al + l1 * .9 + l2 * .5 ) ); }`
   });
-
 const brillante = (o: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -71,7 +68,6 @@ const torno = (p: [number, number][], n = 28) =>
     n
   );
 const esf = (r: number, n = 20) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7));
-
 /* ---- piezas del paisaje ---- */
 const arbolito = (x: number, y: number, z: number, e: number, v: number): Pieza[] => [
   { g: cil(0.09, 0.14, 1, 8), c: '#a8784a', p: [x, y + 0.45 * e, z], s: e },
@@ -108,7 +104,6 @@ export const palmera = (x: number, y: number, z: number, e: number): Pieza[] => 
 
   return l;
 };
-
 const flor = (x: number, y: number, z: number, c: string, e = 1): Pieza[] => [
   ...[0, 1, 2, 3, 4].map((i): Pieza => ({
     g: esf(0.13, 10),
@@ -211,7 +206,6 @@ export const nenufar = (): Pieza[] => {
   l.push({ g: esf(0.1, 10), c: '#ffc21a', p: [-0.55, 0.36, 0.45] });
   return l;
 };
-
 /** Edificios de vidrio con terrazas verdes */
 export const EDIFICIOS = (): Pieza[][] => {
   const V = '#8fdcf8';
@@ -308,7 +302,6 @@ export const EDIFICIOS = (): Pieza[][] => {
   curva.push(...arbolito(Math.sin(3.4) * 0.7, 11.4, 0, 0.9, 1));
   return [vela, discos, cupula, curva];
 };
-
 export const mastil = (): Pieza[] => [
   {
     g: torno(
@@ -358,9 +351,7 @@ export const PECES = (): Pieza[][] =>
         { g: esf(0.042, 10), c: '#0a1a3a', p: [0.37, 0.1, -0.19] }
       ] as Pieza[]
   );
-
 type Sitio = { x: number; y: number; z: number };
-
 /** Destello de lente: círculos de luz en la línea que va del sol al centro de la pantalla. Solo aparece si el sol entra en cuadro */
 function destello(): THREE.Mesh {
   const g = new THREE.InstancedBufferGeometry();
@@ -395,7 +386,6 @@ function destello(): THREE.Mesh {
   m.renderOrder = 60;
   return m;
 }
-
 export interface Zona {
   centro: Sitio;
   radio: number;
@@ -407,7 +397,6 @@ export interface Zona {
   b: THREE.IUniform;
 }
 export const NIVEL_MAR = -7.5;
-
 export class Aero {
   g = new THREE.Group();
   private o = new THREE.Object3D();

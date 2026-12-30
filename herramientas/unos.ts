@@ -2,19 +2,19 @@
    Uso: npm run unos               todas las canchas (tarda unos minutos)
         npm run unos -- plaza 3    una cancha, o un solo hoyo
    La prueba (npm test) repite cada tiro guardado, también en espejo: si un hoyo cambia y el tiro ya no entra, falla. */
+
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas';
-import { compilar, copaCerca, type Mundo } from '../src/mundo';
 import { copiaBola, F, golpear, nuevaBola, nuevoEntorno, paso, simular } from '../src/fisica';
-import { ERROR, normal, planear } from '../src/bot';
+import { compilar, copaCerca, type Mundo } from '../src/mundo';
 
 /** El pulso de una persona: a lo que se mueve también le erra, un cuarto de segundo */
 const PULSO = { ...ERROR, t: 0.25 };
 export type Uno = [ang: number, fuerza: number, reloj: number];
-
 const ARCHIVO = new URL('../pruebas/unos.json', import.meta.url).pathname;
 export const leer = (): Record<string, Uno[]> =>
   existsSync(ARCHIVO) ? JSON.parse(readFileSync(ARCHIVO, 'utf8')) : {};
@@ -34,7 +34,6 @@ export const tiro = (m: Mundo, a: number, f: number, t: number) =>
       nuevoEntorno(((t % 60) + 60) % 60)
     )
   );
-
 /** Cuán cerca pasó del hoyo: 0 = entró */
 function cerca(m: Mundo, a: number, f: number, t: number): number {
   const b = copiaBola(nuevaBola(m.salida));
@@ -60,7 +59,6 @@ function cerca(m: Mundo, a: number, f: number, t: number): number {
 
   return enUno(m, { fin: r, b }) ? 0 : d + 0.01;
 }
-
 /** Busca tiros que entren y se queda con el que más error tolera: apuntando a 0,7°, 2,5 % de fuerza y una décima de segundo */
 export function buscar(m: Mundo, seg = 14): { uno: Uno; firme: number } | null {
   const fijo = !m.aspas.length && !m.moviles.length;
@@ -136,7 +134,6 @@ export function buscar(m: Mundo, seg = 14): { uno: Uno; firme: number } | null {
 
   return null;
 }
-
 /** Partidas de bots, sin poderes y con el pulso de una persona: golpes de media, caídas y cada cuántas salidas hacen hoyo en uno */
 export function bots(m: Mundo, N = 16) {
   let g = 0;
@@ -193,7 +190,6 @@ export function bots(m: Mundo, N = 16) {
 
   return { media: g / N, cae: cae / N, peor, listos: listos / N, unos: unos / sal };
 }
-
 const [, yo, id, hoyo, solo] = process.argv;
 if (yo && import.meta.url === pathToFileURL(yo).href) {
   if (solo) {

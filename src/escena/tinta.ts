@@ -13,7 +13,6 @@ const PUNTOS = Array.from({ length: N }, (_, i) => {
   const r = Math.sqrt((i + 0.7) / N);
   return `vec2( ${(Math.cos(a) * r).toFixed(4)}, ${(Math.sin(a) * r).toFixed(4)} )`;
 });
-
 export class Tinta extends Pass {
   private q: FullScreenQuad;
   private u = {

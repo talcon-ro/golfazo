@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { M } from '../mundo';
-import { RUIDO, U } from './materiales';
 import { NIVEL_MAR } from './aero';
+import { RUIDO, U } from './materiales';
 import { cil, fundir, TAU, type Pieza } from './util';
 
 /* Mecanismos de la Bahía Burbuja. Miden exactamente lo mismo que los de siempre: solo cambia de qué están hechos. */
@@ -13,7 +13,6 @@ const torno = (l: number[][], n = 44) =>
     n
   );
 const claro = (c: string, k: number) => new THREE.Color(c).lerp(new THREE.Color('#ffffff'), k);
-
 /** Botón de gel: aro cromado y una gota gorda de color, con su reflejo blanco arriba */
 export const gBumperGel = (a: string): THREE.BufferGeometry => {
   const R = M.R_BUMPER;
@@ -53,7 +52,6 @@ export const gBumperGel = (a: string): THREE.BufferGeometry => {
     true
   );
 };
-
 /** Saltador: placa de vidrio con un resorte de ondas, como el ícono de un botón */
 export const gSaltadorGel = (a: string): THREE.BufferGeometry =>
   fundir(
@@ -69,7 +67,6 @@ export const gSaltadorGel = (a: string): THREE.BufferGeometry =>
     ],
     true
   );
-
 /** Hélice de molino: tres palas finas y blancas con la punta de color */
 export const gHelice = (a: string): THREE.BufferGeometry => {
   const l: Pieza[] = [{ g: new THREE.SphereGeometry(0.19, 18, 14), c: '#ffffff', s: [1.25, 1, 1] }];
@@ -90,7 +87,6 @@ export const gHelice = (a: string): THREE.BufferGeometry => {
 
   return fundir(l, true);
 };
-
 /** Aro de vidrio y mástil que baja hasta el mar */
 export const gAroViento = (y: number): THREE.BufferGeometry =>
   fundir(
@@ -116,7 +112,6 @@ export const gAroViento = (y: number): THREE.BufferGeometry =>
     true
   );
 export const alturaMastil = (y: number) => y + 1.15 - 1.1 - NIVEL_MAR + 1;
-
 /** Aspa: barra de vidrio con franjas de color adentro. Se calculan en el shader para que no se deformen al estirarla */
 export function matBarra(a: string, b: string, tipo: 'aspa' | 'movil'): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({
@@ -162,7 +157,6 @@ export function matBarra(a: string, b: string, tipo: 'aspa' | 'movil'): THREE.Me
   m.customProgramCacheKey = () => 'barra-' + tipo;
   return m;
 }
-
 /** Portal: remolino de agua con espuma en espiral */
 export const VORTICE = `vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x), w = uT * .9; float n = ruido(vec2(a * 1.6 + r * 3. - w, r * 6. + w * 1.5)); float s = .5 + .5 * sin(a * 3. - log(r + .06) * 5. - w * 3.6 + n * 1.6);
   vec3 c = mix(vC * .5, vC * 1.1 + .06, smoothstep(.1, 1., r)); c = mix(c, vec3(.92, 1., 1.), pow(s, 5.) * smoothstep(.12, .5, r) * .8); c = mix(c, vC * .12, smoothstep(.34, .0, r)); c += vec3(.8) * smoothstep(.9, 1., r) * .5; gl_FragColor = vec4(c, 1.);`;
@@ -192,7 +186,6 @@ export const gAroPortal = (): THREE.BufferGeometry =>
     ],
     true
   );
-
 /** Caja de poderes: un "?" de gel adentro de un cubo de vidrio */
 export function gSignoGel(col: string): THREE.BufferGeometry {
   const l: THREE.Vector3[] = [];
@@ -213,7 +206,6 @@ export function gSignoGel(col: string): THREE.BufferGeometry {
     true
   );
 }
-
 export const gCubo = () => new RoundedBoxGeometry(0.72, 0.72, 0.72, 6, 0.13);
 /** Vidrio del cubo: transparente de frente, celeste y brillante en los cantos, con el reflejo de una ventana en cada cara */
 export const matCubo = () =>
@@ -227,7 +219,6 @@ export const matCubo = () =>
     vec2 q = a.x >= m1 ? vP.zy : a.y >= m1 ? vP.xz : vP.xy; float brillo = smoothstep( .004, .02, q.y / .36 - .12 - .5 * ( q.x / .36 ) * ( q.x / .36 ) * .5 ) * smoothstep( .86, .8, max( abs( q.x ), abs( q.y ) ) / .36 ); vec3 R = reflect( -V, N ); float sol = pow( max( dot( R, normalize( vec3( -.42, .92, .34 ) ) ), 0. ), 60. );
     vec3 c = mix( vec3( .55, .9, 1. ), vec3( 1. ), canto * .6 + brillo * .7 ); gl_FragColor = vec4( c + sol * 2., clamp( .16 + canto * .5 + pow( f, 2. ) * .4 + brillo * .16 + sol, 0., .95 ) ); }`
   });
-
 /** Bandera de botón brillante con su número */
 export function banderas(col: string, l: number[], filas: number): THREE.CanvasTexture {
   const A = Math.min(192, Math.floor(4096 / filas));

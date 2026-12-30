@@ -6,16 +6,13 @@
      c  calado (se pinta con el fondo del casillero)    d  línea calada
    ------------------------------------------------------------------ */
 export const ico = (d: string) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-
 /** Punta triangular como las de la mira: x, y son la punta y g el giro (0 = arriba) */
 const punta = (x: number, y: number, g = 0, e = 1, cl = '') =>
   `<path ${cl ? `class="${cl}" ` : ''}transform="translate(${x} ${y}) rotate(${g}) scale(${e})" d="M-.5.700a.7.7 0 0 1 1 0L4.100 5.600c.6.8-.2 1.700-1.100 1.300L0 5.700l-3 1.200c-.9.4-1.700-.5-1.100-1.300z"/>`;
-
 const PERSONA =
   '<circle cx="12" cy="7.200" r="4.700"/><path d="M12 13.500c5.400 0 9 3 9.300 7a1.400 1.400 0 0 1-1.400 1.500H4.100a1.400 1.400 0 0 1-1.400-1.500c.3-4 3.900-7 9.300-7z"/>';
 const OJO =
   '<path d="M12 4.600c5.200 0 8.900 3.300 10.700 6.500.3.600.3 1.200 0 1.800-1.800 3.200-5.500 6.500-10.700 6.500S3.100 16.100 1.300 12.900a1.800 1.800 0 0 1 0-1.800C3.100 7.900 6.800 4.600 12 4.600z"/><circle class="c" cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="3.200"/><circle class="c" cx="13.300" cy="10.700" r="1.150"/>';
-
 /** Botones y menú */
 export const I = {
   camara: ico(
@@ -81,7 +78,6 @@ export const I = {
     '<path class="l" style="stroke-width:4" d="M16.300 16.300l4.900 4.900"/><circle class="l" cx="10" cy="10" r="7.200"/><path class="l" style="stroke-width:2.300" d="M10 7v6M7 10h6"/>'
   )
 };
-
 /** Los 24 poderes */
 export const IP = {
   ghost: ico(

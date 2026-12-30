@@ -9,7 +9,6 @@ import { caja, cil, cono, fundir, TAU, type Pieza } from './util';
    (ojos, bocas, suelas) va en una pieza aparte. Miran todas hacia +z.
    ------------------------------------------------------------------ */
 type T3 = [number, number, number];
-
 /** Detalle de las curvas: 1 para verlos de cerca, menos para los que están lejos */
 let K = 1;
 export function conDetalle<T>(k: number, f: () => T): T {
@@ -20,7 +19,6 @@ export function conDetalle<T>(k: number, f: () => T): T {
     K = 1;
   }
 }
-
 const sg = (n: number, min: number) => (K === 1 ? n : Math.min(n, Math.max(min, Math.round(n * K))));
 const esf = (r: number, a = 14, b = 10) => new THREE.SphereGeometry(r, sg(a, 6), sg(b, 4));
 const rb = (x: number, y: number, z: number, r = 0.04, s = 2) =>
@@ -68,9 +66,7 @@ const bocaza = (w: number, h: number): Pieza[] => {
     { g: rb(w * 1.25, h * 0.2, 0.02, 0.008, 1), c: BLANCO, p: [0, -h * 0.06, 0.008] }
   ];
 };
-
 const T = (x: number, y: number, z: number): T3 => [x, y, z];
-
 export const PARTES = {
   /* ---- caras: sirven para todos ---- */
   ojo: () => fundir([{ g: esf(0.09, 14, 10), c: BLANCO, s: [1, 1.2, 0.5] }], true),
@@ -894,7 +890,6 @@ export const PARTES = {
     )
 };
 export type Parte = keyof typeof PARTES;
-
 /** Un personaje quieto en una sola malla, con sus colores ya aplicados */
 export function posar(
   l: { q: Parte; c?: string; p?: T3; r?: T3; s?: number | T3 }[],

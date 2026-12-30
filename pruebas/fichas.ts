@@ -1,13 +1,14 @@
 /* Dibuja las fichas de la paleta del creador, todas en una sola imagen (la arma fichas.cjs): solo se usa en desarrollo */
+
 import '@fontsource/bungee/latin-400.css';
 import * as THREE from 'three';
-import { Escena } from '../src/escena/escena';
+import { COLS, FICHAS, LADO } from '../src/editor/paleta';
 import { ADORNOS, geoAdorno } from '../src/escena/adornos';
+import { Escena } from '../src/escena/escena';
 import { TEMAS } from '../src/escena/temas';
-import { compilar } from '../src/mundo';
 import { entornoDe } from '../src/fisica';
 import { aDatos, bordes, caras, con, esCamino, esVista, type HoyoMapa, type Pieza } from '../src/mapa';
-import { COLS, FICHAS, LADO } from '../src/editor/paleta';
+import { compilar } from '../src/mundo';
 
 await document.fonts.load('40px Bungee');
 const e = new Escena(document.querySelector('canvas')!);
@@ -58,7 +59,6 @@ const tam = (p: Pieza): [number, number] => {
       return [0.85, 0.7];
   }
 };
-
 Object.assign(window, {
   ficha: (i: number) => {
     const f = FICHAS[i];

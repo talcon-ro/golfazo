@@ -1,49 +1,43 @@
-/* Pruebas puntuales de física, poderes y reglas. Uso: tsx pruebas/reglas.ts [rampas|saltadores|poderes|xl|aspas|viento|pegajoso|canje|cajas|lugares|telehoyo|encima|tapado|paredes|aceleradores|suma|caidas|cascada|pasos] */
-import { entradas } from '../src/copa';
+import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas';
-import {
-  compilar,
-  copaCerca,
-  cruzar,
-  distNav,
-  giroPaso,
-  enCaja,
-  enImpulso,
-  suelo,
-  M,
-  type Mundo
-} from '../src/mundo';
-import { aDatos, type Pieza } from '../src/mapa';
+import { IDS, PODERES, type IdPoder } from '../src/configuracion/poderes';
+import { sinTiempo, T_TRABA, VIDAS } from '../src/configuracion/reglas';
 import {
   acomodar,
   barrido,
   copiaBola,
-  laEmpujan,
   empujar,
+  enChorro,
   F,
   golpear,
-  enChorro,
+  laEmpujan,
   laLleva,
   nuevaBola,
   nuevoEntorno,
   paso,
   simular
 } from '../src/fisica';
-import { ERROR, normal, planear } from '../src/bot';
+import { entradas } from '../src/fisica/entradas';
+import { aDatos, type Pieza } from '../src/mapa';
 import {
-  balanceo,
-  Partida,
-  sinTiempo,
-  T_TRABA,
-  tresMiras,
-  VIDAS,
-  type Aviso,
-  type AvisoRed,
-  type Ficha,
-  type Jugador
-} from '../src/partida';
+  compilar,
+  copaCerca,
+  cruzar,
+  distNav,
+  enCaja,
+  enImpulso,
+  giroPaso,
+  M,
+  suelo,
+  type Mundo
+} from '../src/mundo';
+import { empacarAviso, recibirAviso } from '../src/partida/enRed';
+import { apuntarLugar, motivoNoLugar } from '../src/partida/lugares';
+import { balanceo, tresMiras } from '../src/partida/mira';
+import { Partida } from '../src/partida/partida';
+import { aplicarPoder, motivoNoUsar, usarPoder } from '../src/partida/poderes';
+import type { Aviso, AvisoRed, Ficha, Jugador } from '../src/partida/tipos';
 import type { DatosHoyo, V3 } from '../src/tipos';
-import { IDS, PODERES, type IdPoder } from '../src/poderes';
 
 const caso = process.argv[2] || 'todos';
 const va = (k: string) => caso === 'todos' || caso === k;
@@ -53,9 +47,7 @@ const ver = (ok: boolean, t: string) => {
     process.exitCode = 1;
   }
 };
-
 const todos = CANCHAS.flatMap(c => c.hoyos.map((d, i) => ({ n: `${c.id} ${i + 1}`, m: compilar(d) })));
-
 /** Está en plena pendiente: baja de un lado, sube del otro y todavía le queda rampa por delante */
 const enPlena = (m: Mundo, x: number, z: number) => {
   const y = suelo(m, x, z);
@@ -74,7 +66,6 @@ const enPlena = (m: Mundo, x: number, z: number) => {
     suelo(m, x - ux * 0.12, z - uz * 0.12) > y + g * 0.03
   );
 }; // el filo de arriba no cuenta: ahí todavía es piso plano
-
 /** Al pie de la rampa hay una pared: ahí sí puede quedarse apoyada */
 const conTope = (m: Mundo, x: number, z: number) => {
   const D = 0.12;
@@ -88,7 +79,6 @@ const conTope = (m: Mundo, x: number, z: number) => {
     return y !== y;
   });
 };
-
 /** Quedó recostada contra algo que la ataja: la punta de un bloque, un bumper o el eje de un aspa */
 const recostada = (m: Mundo, p: V3) =>
   m.cajas.some(c => {
@@ -150,7 +140,6 @@ if (va('rampas')) {
   );
   console.log(`  tardan más de 3 s en moverse medio metro: ${lentas}`);
 }
-
 if (va('saltadores')) {
   let saltos = 0;
   let peor = 0;
@@ -207,7 +196,6 @@ if (va('saltadores')) {
     `saltadores: ${saltos} saltos desde 8 direcciones y 3 velocidades. Desvío máximo ${peor.toFixed(2)}°, velocidad de salida entre ${rMin.toFixed(2)} y ${rMax.toFixed(2)} de la de entrada`
   );
 }
-
 const H = (n: number, tipo: Ficha['tipo'] = 'humano'): Ficha[] =>
   Array.from({ length: n }, (_, i) => ({ nombre: 'J' + i, color: i, tipo }));
 const nueva = (n: number, op: { turnos?: boolean; c?: number; h?: number } = {}) => {
@@ -221,13 +209,11 @@ const nueva = (n: number, op: { turnos?: boolean; c?: number; h?: number } = {})
   p.empezar();
   return { p, l };
 };
-
 const corre = (p: Partida, s: number) => {
   for (let i = 0; i < s / F.DT; i++) {
     p.paso();
   }
 };
-
 if (va('viento')) {
   // Wind es un chorro fino, del ancho de una hélice, que llega hasta el final del mapa: se lleva a las quietas que toca, también en la salida, hasta que algo las ataja, y no mueve a las de al lado
   let n = 0;
@@ -271,7 +257,10 @@ if (va('viento')) {
         p.turno = p.cfg.turnos ? p.jug[0] : null;
         p.jug[0].poderes = ['wind'];
         const o = antes[k];
-        p.usar(p.jug[0], 0, { dir, p: { x: o.x - Math.cos(dir) * 2, y: o.y, z: o.z + Math.sin(dir) * 2 } });
+        usarPoder(p, p.jug[0], 0, {
+          dir,
+          p: { x: o.x - Math.cos(dir) * 2, y: o.y, z: o.z + Math.sin(dir) * 2 }
+        });
         if (!p.en.rafagas.length) {
           mal.push(`${donde}: no sopla`);
           continue;
@@ -392,7 +381,6 @@ if (va('viento')) {
     );
   }
 }
-
 if (va('pegajoso')) {
   // con Sticky Walls (y hielo la mitad de las veces) ningún bot se queda yendo y viniendo en un rincón
   let n = 0;
@@ -453,7 +441,6 @@ if (va('pegajoso')) {
     `pegajoso: los bots terminan ${n - mal.length} de ${n} desde cualquier lugar, con ${(suma / n).toFixed(1)} tiros de media y ${peor} como mucho${mal.length ? ': ' + mal.join('; ') : ''}`
   );
 }
-
 if (va('cajas')) {
   // cada caja "?" se rompe en una partida de verdad; el azar va con semilla para que la prueba dé siempre lo mismo
   const azar = Math.random;
@@ -548,7 +535,6 @@ if (va('cajas')) {
 
   Math.random = azar;
 }
-
 if (va('poderes')) {
   {
     const { p, l } = nueva(1);
@@ -610,13 +596,13 @@ if (va('poderes')) {
         do {
           q.x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
           q.z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
-        } while (p.motivoNoLugar(a, id, q.x, q.z) && k++ < 4000);
+        } while (motivoNoLugar(p, a, id, q.x, q.z) && k++ < 4000);
       }
 
-      const ok = p.usar(a, 0, { p: q, dir: 1, otro: b });
+      const ok = usarPoder(p, a, 0, { p: q, dir: 1, otro: b });
       const personal = PODERES[id].clase === 'personal' || id === 'swap';
       if (ok === personal) {
-        mal.push(id + (ok ? ' se pudo' : ' no se pudo: ' + p.motivoNo(a, id)));
+        mal.push(id + (ok ? ' se pudo' : ' no se pudo: ' + motivoNoUsar(p, a, id)));
       }
 
       (ok ? libres : no).push(id);
@@ -671,7 +657,7 @@ if (va('poderes')) {
 
       Object.assign(b.bola.p, { x: s.x + ux * d, y: y + M.RB, z: s.z + uz * d });
       a.poderes = ['unlova'];
-      p.usar(a, 0);
+      usarPoder(p, a, 0);
       corre(p, 4);
       const q = Math.hypot(b.bola.p.x - s.x, b.bola.p.z - s.z) - d;
       if (q > 0.2) {
@@ -698,10 +684,10 @@ if (va('poderes')) {
       const d = 3 + Math.random() * 3;
       const g = Math.random() * 6.3;
       q = { x: s.x + Math.cos(g) * d, y: 0, z: s.z + Math.sin(g) * d };
-    } while (p.motivoNoLugar(a, 'bumper', q.x, q.z));
+    } while (motivoNoLugar(p, a, 'bumper', q.x, q.z));
 
     a.poderes = ['bumper'];
-    p.usar(a, 0, { p: q });
+    usarPoder(p, a, 0, { p: q });
     const vidas: number[] = [];
     let n = 0;
     while (p.en.puestos.length && n++ < 12) {
@@ -767,7 +753,6 @@ if (va('poderes')) {
     }
   }
 }
-
 if (va('aspas')) {
   // una pelota quieta donde pasa un aspa o un bloque: siempre la corre, nunca la atraviesa, y si la tira al vacío no suma golpe y vuelve donde ya no la alcanza
   const mal: string[] = [];
@@ -928,7 +913,6 @@ if (va('aspas')) {
     `aspas: ${n} pelotas quietas en el camino de aspas y bloques, ${corridas} corridas (la que más esperó, ${espera.toFixed(1)} s) y ${cayeron} al vacío sin sumar golpe; un brazo encima de la pelota, ${largo.toFixed(3)} s como mucho${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
   );
 }
-
 if (va('xl')) {
   // Super Size: no entra en el hoyo. Se traba en la boca, espera a que se le vaya el efecto, se achica y recién ahí cae y cuenta, sin sumar golpes
   const mal: string[] = [];
@@ -1080,8 +1064,8 @@ if (va('xl')) {
             visto.push(x.a);
           }
 
-          if (!e && 'j' in x && p && p.propio(x.j)) {
-            P[1]?.recibir(JSON.parse(JSON.stringify(p.empacar(x))) as AvisoRed);
+          if (!e && 'j' in x && p && p.propio(x.j) && P[1]) {
+            recibirAviso(P[1], JSON.parse(JSON.stringify(empacarAviso(x))) as AvisoRed);
           }
         },
         () => new Promise(() => {})
@@ -1122,7 +1106,6 @@ if (va('xl')) {
     );
   }
 }
-
 if (va('canje')) {
   const pie = (j: Jugador) => [j.bola.p.x, j.bola.p.y - j.bola.r, j.bola.p.z];
   const junto = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.02;
@@ -1185,7 +1168,7 @@ if (va('canje')) {
 
           const A = pie(a);
           const B = pie(b);
-          const ok = p.usar(a, 1, { otro: b });
+          const ok = usarPoder(p, a, 1, { otro: b });
           n++;
           if (
             !ok ||
@@ -1256,24 +1239,24 @@ if (va('canje')) {
       ]
     ] as const) {
       f();
-      if (p.usar(a, 0, { otro: b }) || a.poderes.length !== 1 || !p.motivoNo(a, 'swap')) {
+      if (usarPoder(p, a, 0, { otro: b }) || a.poderes.length !== 1 || !motivoNoUsar(p, a, 'swap')) {
         r.push(t);
       }
     }
 
     b.salio = true;
-    if (p.usar(a, 0, { otro: a }) || p.usar(a, 0)) {
+    if (usarPoder(p, a, 0, { otro: a }) || usarPoder(p, a, 0)) {
       r.push('sin rival');
     }
 
     a.fase = 'listo';
-    if (p.usar(a, 0, { otro: b })) {
+    if (usarPoder(p, a, 0, { otro: b })) {
       r.push('después de embocar');
     }
 
     a.fase = 'apunta';
     ver(
-      !r.length && p.usar(a, 0, { otro: b }),
+      !r.length && usarPoder(p, a, 0, { otro: b }),
       `Swap Places no deja elegir una pelota rodando, cayendo, embocada o sin salir, y no se gasta${r.length ? ' | MAL: ' + r.join(', ') : ''}`
     );
   }
@@ -1301,7 +1284,7 @@ if (va('canje')) {
           },
           x => {
             if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica') {
-              const m = JSON.parse(JSON.stringify(p.empacar(x))) as AvisoRed;
+              const m = JSON.parse(JSON.stringify(empacarAviso(x))) as AvisoRed;
               for (let o = 0; o < 3; o++) {
                 if (o !== e) {
                   cola.push({ t: t + (e === 0 || o === 0 ? lag : lag * 2), a: o, m });
@@ -1340,7 +1323,7 @@ if (va('canje')) {
           for (let q = 0; q < cola.length; q++) {
             if (cola[q].t <= t) {
               const [x] = cola.splice(q--, 1);
-              P[x.a].recibir(x.m);
+              recibirAviso(P[x.a], x.m);
             }
           }
         }
@@ -1361,13 +1344,13 @@ if (va('canje')) {
         B.poderes = ['swap'];
       }
 
-      if (!P[e].usar(A, 0, { otro: P[e].jug[o] })) {
+      if (!usarPoder(P[e], A, 0, { otro: P[e].jug[o] })) {
         mal++;
         continue;
       }
 
       if (k % 7 === 0 && B.fase === 'apunta') {
-        P[o].usar(B, 0, { otro: P[o].jug[k % 14 ? e : (o + 1) % 3] });
+        usarPoder(P[o], B, 0, { otro: P[o].jug[k % 14 ? e : (o + 1) % 3] });
       }
 
       anda(1.2);
@@ -1399,7 +1382,6 @@ if (va('canje')) {
     );
   }
 }
-
 const PUNTO: IdPoder[] = ['bumper', 'negro', 'tornado', 'teleport'];
 if (va('lugares')) {
   // los poderes van justo donde se apunta: nunca se corren solos. Donde no entran, o taparían un hoyo, no se puede
@@ -1430,7 +1412,7 @@ if (va('lugares')) {
         }
 
         const t0 = performance.now();
-        const l = p.lugar(j, id, { x, y: H0.y, z });
+        const l = apuntarLugar(p, j, id, { x, y: H0.y, z });
         const t = performance.now() - t0;
         ms += t;
         peor = Math.max(peor, t);
@@ -1446,7 +1428,7 @@ if (va('lugares')) {
         }
 
         j.poderes = [id];
-        const pone = l.mal ? p.usar(j, 0, { p: l.p }) : false;
+        const pone = l.mal ? usarPoder(p, j, 0, { p: l.p }) : false;
         if (pone) {
           no.push(`${q} ${id} ${donde}: se pudo poner igual (${l.mal})`);
         }
@@ -1476,11 +1458,11 @@ if (va('lugares')) {
           for (const id of ['bumper', 'negro'] as IdPoder[]) {
             const a = (k * Math.PI) / 12;
             const P = (d: number) => [H.x + Math.cos(a) * d, H.z + Math.sin(a) * d] as const;
-            if (!p.motivoNoLugar(j, id, ...P(R - 0.01))) {
+            if (!motivoNoLugar(p, j, id, ...P(R - 0.01))) {
               no.push(`${q}: ${id} encima del hoyo`);
             }
 
-            const w = p.motivoNoLugar(j, id, ...P(R + 0.01));
+            const w = motivoNoLugar(p, j, id, ...P(R + 0.01));
             if (!w) {
               pegados++;
             }
@@ -1496,7 +1478,7 @@ if (va('lugares')) {
           const d = R + Math.random() * 0.5;
           const x = H0.x + Math.cos(a) * d;
           const z = H0.z + Math.sin(a) * d;
-          const l = p.lugar(j, id, { x, y: 0, z });
+          const l = apuntarLugar(p, j, id, { x, y: 0, z });
           if (!l.mal) {
             p.en.puestos.push({ id: 50 + k, tipo: id as 'bumper', p: l.p, golpes: 0, de: 0 });
             puestos++;
@@ -1568,7 +1550,6 @@ if (va('lugares')) {
       PUNTO.map(id => `${id} ${((vale[id] / total[id]) * 100).toFixed(0)} %`).join(', ')
   );
 }
-
 if (va('telehoyo')) {
   // Teleport vale adentro del hoyo: cae al centro, emboca y no suma golpes; una XL queda trabada hasta achicarse; con un bumper encima, no
   let n = 0;
@@ -1596,7 +1577,7 @@ if (va('telehoyo')) {
 
         if (k === 3) {
           a.prox.fun = true;
-          p.aplicar(p.jug[1], 'fun');
+          aplicarPoder(p, p.jug[1], 'fun');
           corre(p, 0.1);
         }
 
@@ -1615,8 +1596,8 @@ if (va('telehoyo')) {
             de: 1
           } as never);
           if (
-            !p.motivoNoLugar(a, 'teleport', x, z) ||
-            p.usar(a, 0, { p: { x, y: 0, z } }) ||
+            !motivoNoLugar(p, a, 'teleport', x, z) ||
+            usarPoder(p, a, 0, { p: { x, y: 0, z } }) ||
             a.poderes.length !== 1
           ) {
             mal.push(`${q} entró con un bumper encima`);
@@ -1627,19 +1608,19 @@ if (va('telehoyo')) {
 
         if (k === 5) {
           Object.assign(a.bola.p, { x: H0.x + 9 });
-          if (!p.motivoNoLugar(a, 'teleport', x, z) || p.usar(a, 0, { p: { x, y: 0, z } })) {
+          if (!motivoNoLugar(p, a, 'teleport', x, z) || usarPoder(p, a, 0, { p: { x, y: 0, z } })) {
             mal.push(`${q} llegó desde más lejos que el círculo`);
           }
 
           continue;
         }
 
-        const L = p.lugar(a, 'teleport', { x, y: 0, z });
+        const L = apuntarLugar(p, a, 'teleport', { x, y: 0, z });
         if (L.mal || Math.hypot(L.p.x - H0.x, L.p.z - H0.z) > 0.001) {
           mal.push(`${q} no apunta al hoyo: ${L.mal}`);
         }
 
-        if (!p.usar(a, 0, { p: L.p })) {
+        if (!usarPoder(p, a, 0, { p: L.p })) {
           mal.push(`${q} no se pudo`);
           continue;
         }
@@ -1680,7 +1661,7 @@ if (va('telehoyo')) {
         },
         x => {
           if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica' && !e) {
-            cola.push(JSON.parse(JSON.stringify(p.empacar(x))));
+            cola.push(JSON.parse(JSON.stringify(empacarAviso(x))));
           }
         },
         () => new Promise(() => {})
@@ -1702,10 +1683,10 @@ if (va('telehoyo')) {
     a.poderes = ['teleport'];
     Object.assign(a.bola.p, { x: H0.x + 2, y: H0.y + a.bola.r, z: H0.z });
     cola.length = 0;
-    const ok = A.usar(a, 0, { p: { ...H0 } });
+    const ok = usarPoder(A, a, 0, { p: { ...H0 } });
     corre(A, 2);
     for (const m of cola) {
-      B.recibir(m);
+      recibirAviso(B, m);
     }
 
     corre(B, 1);
@@ -1720,7 +1701,6 @@ if (va('telehoyo')) {
     `Teleport al hoyo: ${n} casos en los ${todos.length} hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`
   );
 }
-
 if (va('encima')) {
   // un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla
   let n = 0;
@@ -1742,7 +1722,7 @@ if (va('encima')) {
         if (!tee) {
           const x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
           const z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
-          const q = p.lugar(b, 'bumper', { x, y: 0, z });
+          const q = apuntarLugar(p, b, 'bumper', { x, y: 0, z });
           if (q.mal) {
             k--;
             continue;
@@ -1768,7 +1748,7 @@ if (va('encima')) {
         }
 
         const id: IdPoder = k % 2 ? 'negro' : 'bumper';
-        const q = p.lugar(a, id, { ...b.bola.p });
+        const q = apuntarLugar(p, a, id, { ...b.bola.p });
         if (q.mal) {
           k--;
           continue;
@@ -1776,7 +1756,7 @@ if (va('encima')) {
 
         n++;
         a.poderes = [id];
-        if (!p.usar(a, 0, { p: q.p })) {
+        if (!usarPoder(p, a, 0, { p: q.p })) {
           mal.push(`${C.id} ${h + 1} no se pudo`);
           continue;
         }
@@ -1821,7 +1801,6 @@ if (va('encima')) {
     `encima: ${n} bumpers sobre pelotas quietas, ${corridas} las corrieron y ${rotos} se rompieron por falta de lugar${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
   );
 }
-
 if (va('tapado')) {
   // un bumper justo en el hoyo: los bots lo rompen y embocan
   let n = 0;
@@ -1877,7 +1856,6 @@ if (va('tapado')) {
     `tapado: con un bumper encima del hoyo, los bots terminan ${ok} de ${n}, con ${(g / ok).toFixed(1)} tiros de media${mal.length ? ' | no: ' + mal.join('; ') : ''}`
   );
 }
-
 if (va('paredes')) {
   // tiros al azar con bumpers apretados contra las paredes: nada las atraviesa ni queda atrapado
   let n = 0;
@@ -1892,7 +1870,7 @@ if (va('paredes')) {
       const j = p.jug[0];
       const en = nuevoEntorno();
       for (let k = 0; k < 14; k++) {
-        const q = p.lugar(j, 'bumper', {
+        const q = apuntarLugar(p, j, 'bumper', {
           x: m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0),
           y: 0,
           z: m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0)
@@ -1967,7 +1945,6 @@ if (va('paredes')) {
     `paredes: ${n} tiros entre bumpers pegados a las paredes, ${cruces} las cruzaron y ${atrap} quedaron atrapadas. El más largo, ${tMax.toFixed(1)} s${mal.length ? ' | ' + [...new Set(mal)].slice(0, 8).join('; ') : ''}`
   );
 }
-
 if (va('suma')) {
   // las copas que suman golpes: cada una agrega lo suyo y nada más, también en espejo, con Teleport, en un mapa del creador y en la otra pantalla de una partida en línea
   const mal: string[] = [];
@@ -1978,7 +1955,7 @@ if (va('suma')) {
     if (tele) {
       a.poderes = ['teleport'];
       Object.assign(a.bola.p, { x: H.x, y: H.y + a.bola.r, z: H.z + 2 });
-      if (!p.usar(a, 0, { p: { ...H } })) {
+      if (!usarPoder(p, a, 0, { p: { ...H } })) {
         return false;
       }
     } else {
@@ -2005,7 +1982,7 @@ if (va('suma')) {
               },
               x => {
                 if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica' && !e) {
-                  cola.push(JSON.parse(JSON.stringify(p.empacar(x))));
+                  cola.push(JSON.parse(JSON.stringify(empacarAviso(x))));
                 }
               },
               () => new Promise(() => {})
@@ -2029,7 +2006,7 @@ if (va('suma')) {
           }
 
           for (const m of cola) {
-            B.recibir(m);
+            recibirAviso(B, m);
           }
 
           if (!B.jug[0].embocada || B.jug[0].golpes !== a.golpes) {
@@ -2095,7 +2072,6 @@ if (va('suma')) {
     `copas que suman: ${n} embocadas en las cinco copas, derecho y en espejo, rodando y con Teleport, iguales en las dos pantallas; los bots eligen la del medio ${bien} de ${N}${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 6).join('; ') : ''}`
   );
 }
-
 if (va('caidas')) {
   // caerse no suma golpes: cuenta el tiro y nada más, y la pelota vuelve a donde estaba
   let n = 0;
@@ -2173,7 +2149,6 @@ if (va('caidas')) {
 
   ver(tarde === 6, `caídas: la copa cuenta a cualquier altura del tiro (${tarde} de 6 tiros de 1 a 47 s)`);
 }
-
 if (va('cascada')) {
   // Cascada de la Suerte: después de la salida es todo bajada hasta las copas. Si hubiera un descanso antes, alcanzaría con frenar ahí y apuntarle al 0
   const mal: string[] = [];
@@ -2251,7 +2226,6 @@ if (va('cascada')) {
     `cascada, copas 0/+1/+2 por hoyo: ${res.join(' · ')}${mal.length ? ' | MAL ' + mal.join('; ') : ''}`
   );
 }
-
 if (va('pasos')) {
   // bordes que llevan a otra isla: se sale con el mismo rumbo respecto del borde, la misma velocidad y del mismo lado; volviendo sobre los pasos se llega a donde se empezó
   const mal: string[] = [];
@@ -2438,7 +2412,6 @@ if (va('pasos')) {
     `pasos: ${tiros} tiros en las islas, ${pasan[0]} cruces con la pelota común y ${pasan[1]} con la XL, ${caen} caídas afuera, el tiro más largo ${largo.toFixed(1)} s${m2.length ? ' | MAL ' + [...new Set(m2)].slice(0, 6).join('; ') : ''}`
   );
 }
-
 if (va('aceleradores')) {
   // un acelerador puesto en una rampa, o en el quiebre entre la rampa y lo plano, se apoya en el piso y empuja siguiendo la pendiente
   let peor = 0;

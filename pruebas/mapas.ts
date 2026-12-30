@@ -1,13 +1,15 @@
 /* El creador de mapas sin gráficos: el archivo no pierde nada, las 7 canchas pasan enteras por el formato y los avisos se arreglan solos. npx tsx pruebas/mapas.ts */
+
 import { CANCHAS } from '../src/canchas';
-import { compilar, distNav, suelo, type Mundo } from '../src/mundo';
+import { FICHAS, ORDEN } from '../src/editor/paleta';
+import { ADORNOS } from '../src/escena/adornos';
 import {
   aDatos,
   arreglar,
   avisos,
   conectar,
-  DEF,
   deDatos,
+  DEF,
   despejar,
   escribir,
   foto,
@@ -20,8 +22,7 @@ import {
   type Pieza,
   type Tipo
 } from '../src/mapa';
-import { ADORNOS } from '../src/escena/adornos';
-import { FICHAS, ORDEN } from '../src/editor/paleta';
+import { compilar, distNav, suelo, type Mundo } from '../src/mundo';
 
 const orden = (o: unknown): unknown => {
   if (Array.isArray(o)) {
@@ -39,7 +40,6 @@ const orden = (o: unknown): unknown => {
 
   return o;
 };
-
 const J = (o: unknown) => JSON.stringify(orden(o));
 let mal = 0;
 const dice = (ok: boolean, t: string) => {
@@ -49,7 +49,6 @@ const dice = (ok: boolean, t: string) => {
 
   console.log(`${ok ? '✓' : '✗'} ${t}`);
 };
-
 const ida = (m: Mapa) => leer(escribir(m));
 const area = (m: Mundo) => {
   let s = 0;
@@ -60,7 +59,6 @@ const area = (m: Mundo) => {
 
   return s;
 };
-
 const largo = (m: Mundo, p: boolean) =>
   m.costados.filter(c => c.pared === p).reduce((a, c) => a + Math.hypot(c.a.x - c.b.x, c.a.z - c.b.z), 0);
 const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
@@ -146,7 +144,6 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     `par calculado contra el elegido a mano: igual en ${pares.filter(p => !p).length}, a uno en ${pares.filter(p => Math.abs(p) === 1).length}, a dos en ${pares.filter(p => Math.abs(p) === 2).length}${lejos.length ? `, a más en ${lejos.join(', ')}` : ''}`
   );
 }
-
 {
   // --- un hoyo con todas las piezas, dadas vuelta y con decimales ---
   const T = Object.keys(DEF) as Tipo[];
@@ -216,7 +213,6 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
 
   dice(ok, 'ese hoyo se arma sin errores');
 }
-
 {
   // --- avisos y arreglos: de un hoyo roto a uno jugable, tocando solo los botones ---
   const casos: [string, HoyoMapa][] = [
@@ -283,7 +279,6 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     );
   }
 }
-
 {
   // --- nada tapa un hoyo ni se corre solo: lo que ya estaba vuelve a su lugar, y lo que aparece sin que nadie elija dónde busca un lugar libre ---
   const T: Tipo[] = [
@@ -477,7 +472,6 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     'un mapa viejo con algo pegado al hoyo no se toca solo: avisa y ofrece correrlo'
   );
 }
-
 {
   // --- basura: nada de lo que venga en un archivo puede romper el juego ---
   let n = 0;
@@ -511,7 +505,6 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
 
   dice(!raros, `400 archivos dañados: ${n} se abren igual con lo que se entiende, el resto avisa`);
 }
-
 {
   // --- los dibujos de la paleta: uno por pieza ---
   const faltan = FICHAS.filter(f => !ORDEN.includes(f.id)).map(f => f.id);
@@ -521,5 +514,4 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     `${FICHAS.length} piezas del creador con su dibujo${faltan.length + sobran.length ? ` (faltan ${faltan.join(', ') || 'ninguna'}; sobran ${sobran.join(', ') || 'ninguna'}): correr pruebas/fichas.cjs` : ''}`
   );
 }
-
 process.exitCode = mal ? 1 : 0;

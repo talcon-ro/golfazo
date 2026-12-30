@@ -9,7 +9,6 @@ export interface Persona {
   espera: boolean;
 }
 export type Mensaje = { k: string } & Record<string, unknown>;
-
 const PRE = 'golfazo-';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const limpio = (s: unknown) =>
@@ -17,7 +16,6 @@ const limpio = (s: unknown) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 12) || 'Jugador';
-
 export class Red {
   gente: Persona[] = [];
   codigo = '';
