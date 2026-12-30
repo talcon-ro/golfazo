@@ -4,7 +4,7 @@ import { agregarFicha } from '../agregar';
 import { agarrarFicha, arrastrarPiezas, soltarPiezas } from '../arrastrar';
 import type { Editor } from '../editor';
 import { FICHAS } from '../paleta';
-import { marcarOrillas } from '../paneles';
+import { marcarOrillas } from '../estante';
 
 export function escucharEstante(ed: Editor) {
   const tira = ed.raiz.querySelector<HTMLElement>('.ed-tira')!;

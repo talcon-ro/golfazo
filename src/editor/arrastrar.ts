@@ -31,7 +31,7 @@ import { puntoDelHoyo } from './camara';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';
 import type { Ficha } from './paleta';
-import { quitarDemostracion, yaVioLaMano } from './paneles';
+import { quitarDemostracion, yaVioLaMano } from './mano/ayuda';
 import { quitarPiezas } from './quitar';
 import { G, hechas, r2, type GestoManija, type GestoMover } from './tipos';
 

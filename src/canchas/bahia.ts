@@ -55,7 +55,7 @@ const puente = (t: Trazo, der: number[][], izq: number[][], h0: number, h1: numb
     const b = r3(h0 + ((h1 - h0) * (i + 1)) / n);
     t.crudo({ p: [...izq[i], ...der[i], ...der[i + 1], ...izq[i + 1]], h: [a, a, b, b] });
     for (const l of [der, izq]) {
-      t.d.abiertos!.push([l[i][0], l[i][1], l[i + 1][0], l[i + 1][1]]);
+      t.datos.abiertos!.push([l[i][0], l[i][1], l[i + 1][0], l[i + 1][1]]);
     }
   }
 };
@@ -266,7 +266,7 @@ export const bahia: DatosHoyo[] = [
     );
     const ab = (c: number, r: number, i: number, n: number) => {
       for (let k = 0; k < n; k++) {
-        t.d.abiertos!.push([...R((i + k) * 15, r, c), ...R((i + k + 1) * 15, r, c)] as [
+        t.datos.abiertos!.push([...R((i + k) * 15, r, c), ...R((i + k + 1) * 15, r, c)] as [
           number,
           number,
           number,

@@ -1,4 +1,4 @@
-/* Por dónde se enganchan los caminos entre sí */
+/* Las piezas de camino como vías de tren: por dónde se enganchan entre sí, y que al cambiar una lo que sigue la acompañe */
 
 import { distSeg } from '../mundo/geometria';
 import { alturaCara, enCara, encima } from './altura';
@@ -7,176 +7,211 @@ import { mover } from './mover';
 import { aHoyo, con, esCamino, G, r3 } from './piezas';
 import type { Pieza } from './tipos';
 
-/** Puntas de una pieza: lugar, altura sobre la pieza y hacia dónde sale (grados, 0 = adelante) */
-export function puntas(p: Pieza): { l: number; s: number; h: number; a: number; an: number }[] {
-  const a = con(p);
-  const m = a.la / 2;
+/** El final de un camino, visto desde el centro de su pieza */
+export interface Punta {
+  /** Hacia la derecha del centro */
+  l: number;
+  /** Hacia adelante del centro */
+  s: number;
+  /** Altura sobre la pieza */
+  h: number;
+  /** Hacia dónde sale, en grados: 0 = adelante, 180 = atrás */
+  hacia: number;
+  ancho: number;
+}
+/** La misma punta, ubicada en el hoyo */
+export interface PuntaEnElHoyo {
+  x: number;
+  v: number;
+  h: number;
+  hacia: number;
+  ancho: number;
+}
+
+/** Las puntas de una pieza. Las que tienen dos dan primero la de atrás y después la de adelante */
+export function puntas(p: Pieza): Punta[] {
+  const { an: ancho, la: largo, su: sube, gr, r: radio, lado } = con(p);
   switch (p.t) {
     case 'recto':
     case 'escalera':
       return [
-        { l: 0, s: -m, h: 0, a: 180, an: a.an },
-        { l: 0, s: m, h: a.su, a: 0, an: a.an }
+        { l: 0, s: -largo / 2, h: 0, hacia: 180, ancho },
+        { l: 0, s: largo / 2, h: sube, hacia: 0, ancho }
       ];
+
     case 'curva': {
-      const s = Math.sign(a.gr) || 1;
-      const f = Math.abs(a.gr) / 2;
-      const x = s * a.r * (1 - Math.cos(f * G));
-      const y = a.r * Math.sin(f * G);
+      const paraQueLado = Math.sign(gr) || 1;
+      const medioGiro = Math.abs(gr) / 2;
+      const l = paraQueLado * radio * (1 - Math.cos(medioGiro * G));
+      const s = radio * Math.sin(medioGiro * G);
       return [
-        { l: x, s: -y, h: 0, a: 180 + s * f, an: a.an },
-        { l: x, s: y, h: a.su, a: -s * f, an: a.an }
+        { l, s: -s, h: 0, hacia: 180 + paraQueLado * medioGiro, ancho },
+        { l, s, h: sube, hacia: -paraQueLado * medioGiro, ancho }
       ];
     }
-    case 'esquina':
+
+    case 'esquina': {
+      const aLaIzquierda = lado < 0;
       return [
-        { l: 0, s: -m, h: 0, a: 180, an: a.an },
-        { l: ((a.lado < 0 ? -1 : 1) * a.an) / 2, s: 0, h: 0, a: a.lado < 0 ? 90 : -90, an: a.la }
+        { l: 0, s: -largo / 2, h: 0, hacia: 180, ancho },
+        { l: ((aLaIzquierda ? -1 : 1) * ancho) / 2, s: 0, h: 0, hacia: aLaIzquierda ? 90 : -90, ancho: largo }
       ];
+    }
+
     case 'trazo': {
-      const { q } = centro(p);
-      const n = q.length;
-      if (n < 2) {
+      const { q: puntos } = centro(p);
+      const total = puntos.length;
+      if (total < 2) {
         return [];
       }
 
-      const d = (u: number[], w: number[]) => Math.atan2(w[1] - u[1], w[0] - u[0]) / G - 90;
-      return [
-        { l: q[0][0], s: q[0][1], h: q[0][2], a: d(q[1], q[0]), an: a.an },
-        { l: q[n - 1][0], s: q[n - 1][1], h: q[n - 1][2], a: d(q[n - 2], q[n - 1]), an: a.an }
-      ];
+      const punta = (final: number, anterior: number): Punta => {
+        const [l, s, h] = puntos[final];
+        const [desdeL, desdeS] = puntos[anterior];
+        return { l, s, h, hacia: Math.atan2(s - desdeS, l - desdeL) / G - 90, ancho };
+      };
+      return [punta(0, 1), punta(total - 1, total - 2)];
     }
+
     case 'disco':
     case 'anillo':
+      // por cualquier lado: una cada 45 grados
       return Array.from({ length: 8 }, (_, i) => ({
-        l: Math.sin(i * 45 * G) * a.r * 0.96,
-        s: Math.cos(i * 45 * G) * a.r * 0.96,
+        l: Math.sin(i * 45 * G) * radio * 0.96,
+        s: Math.cos(i * 45 * G) * radio * 0.96,
         h: 0,
-        a: -i * 45,
-        an: Math.min(4.4, a.r)
+        hacia: -i * 45,
+        ancho: Math.min(4.4, radio)
       }));
+
     case 'forma':
-      return bordes({ ...p, x: 0, v: 0, h: 0, g: 0 }).map(b => ({
-        l: (b.a[0] + b.b[0]) / 2,
-        s: (b.a[1] + b.b[1]) / 2,
-        h: (b.alturaA + b.alturaB) / 2,
-        a: Math.atan2(b.afueraV, b.afueraX) / G - 90,
-        an: Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1])
+      // el medio de cada borde
+      return bordes({ ...p, x: 0, v: 0, h: 0, g: 0 }).map(({ a, b, alturaA, alturaB, afueraX, afueraV }) => ({
+        l: (a[0] + b[0]) / 2,
+        s: (a[1] + b[1]) / 2,
+        h: (alturaA + alturaB) / 2,
+        hacia: Math.atan2(afueraV, afueraX) / G - 90,
+        ancho: Math.hypot(b[0] - a[0], b[1] - a[1])
       }));
   }
 
   return [];
 }
-/* ---------- las piezas como vías de tren: enganchar una atrás de otra y que lo que sigue acompañe ---------- */
-/** Punta k de una pieza en el hoyo: lugar, altura y hacia dónde sale */
-export const puntaDe = (p: Pieza, k: number) => {
-  const u = puntas(p)[k];
-  if (!u) {
+/** Una punta de una pieza, por número, en su lugar del hoyo */
+export const puntaDe = (p: Pieza, cual: number): PuntaEnElHoyo | null => {
+  const punta = puntas(p)[cual];
+  if (!punta) {
     return null;
   }
 
-  const [x, v] = aHoyo(p, u.l, u.s);
-  return { x, v, h: p.h + u.h, a: p.g + u.a, an: u.an };
+  const [x, v] = aHoyo(p, punta.l, punta.s);
+  return { x, v, h: p.h + punta.h, hacia: p.g + punta.hacia, ancho: punta.ancho };
 };
-const junto = (p: Pieza, x: number, v: number, h: number) =>
+
+/** El punto que está tantos metros para afuera de la punta (negativo: para adentro) */
+export function haciaAfuera({ x, v, hacia }: PuntaEnElHoyo, metros: number): [x: number, v: number] {
+  const angulo = (hacia + 90) * G;
+  return [x + Math.cos(angulo) * metros, v + Math.sin(angulo) * metros];
+}
+/** ¿El camino de esta pieza pasa por ahí, más o menos a esa altura? */
+const pasaPor = (p: Pieza, x: number, v: number, h: number) =>
   esCamino(p) &&
-  caras(p).some(
-    c =>
-      (enCara(c, x, v) ||
-        c.puntos.some(
-          (a, i) =>
-            distSeg(
-              x,
-              v,
-              a[0],
-              a[1],
-              c.puntos[(i + 1) % c.puntos.length][0],
-              c.puntos[(i + 1) % c.puntos.length][1]
-            ) < 0.12
-        )) &&
-      Math.abs(alturaCara(c, x, v) - h) < 1.2
-  );
-/** Puntas de una pieza que no tienen nada enganchado */
-export const puntasLibres = (p: Pieza, l: Pieza[]) =>
+  caras(p).some(cara => {
+    const { puntos } = cara;
+    const tocaUnBorde = () =>
+      puntos.some(([ax, av], i) => {
+        const [bx, bv] = puntos[(i + 1) % puntos.length];
+        return distSeg(x, v, ax, av, bx, bv) < 0.12;
+      });
+    return (enCara(cara, x, v) || tocaUnBorde()) && Math.abs(alturaCara(cara, x, v) - h) < 1.2;
+  });
+/** ¿La punta sale justo adonde está la otra pieza? */
+const llegaA = (punta: PuntaEnElHoyo, otra: Pieza, metros: number) =>
+  pasaPor(otra, ...haciaAfuera(punta, metros), punta.h);
+
+/** Números de las puntas de una pieza que no tienen nada enganchado */
+export const puntasLibres = (p: Pieza, piezas: Pieza[]) =>
   puntas(p)
-    .map((_, k) => k)
-    .filter(k => {
-      const u = puntaDe(p, k)!;
-      const a = (u.a + 90) * G;
-      const x = u.x + Math.cos(a) * 0.3;
-      const v = u.v + Math.sin(a) * 0.3;
-      return !l.some(q => q.i !== p.i && junto(q, x, v, u.h));
-    });
-/** Acomoda p con su punta w contra la punta k de base */
-export function pegar(p: Pieza, w: number, base: Pieza, k: number) {
-  const u = puntaDe(base, k);
-  const z = puntas(p)[w];
-  if (!u || !z) {
+    .map((_, cual) => cual)
+    .filter(cual => !piezas.some(otra => otra.i !== p.i && llegaA(puntaDe(p, cual)!, otra, 0.3)));
+
+/** Acomoda p para que su punta `suya` quede contra la punta `cual` de base */
+export function pegar(p: Pieza, suya: number, base: Pieza, cual: number) {
+  const donde = puntaDe(base, cual);
+  const punta = puntas(p)[suya];
+  if (!donde || !punta) {
     return;
   }
 
-  const re = base.t === 'disco' || base.t === 'anillo' || p.t === 'disco' || p.t === 'anillo' ? 0.3 : 0;
-  p.g = r3(u.a + 180 - z.a);
-  const [x, v] = aHoyo({ x: 0, v: 0, g: p.g }, z.l, z.s);
-  const a = (u.a + 90) * G;
-  p.x = r3(u.x - x - Math.cos(a) * re);
-  p.v = r3(u.v - v - Math.sin(a) * re);
-  p.h = r3(u.h - z.h);
+  p.g = r3(donde.hacia + 180 - punta.hacia);
+  const [dx, dv] = aHoyo({ x: 0, v: 0, g: p.g }, punta.l, punta.s);
+  // contra algo redondo se mete un poco, para que no quede una rendija
+  const hayRedonda = [base, p].some(({ t }) => t === 'disco' || t === 'anillo');
+  const seMete = hayRedonda ? 0.3 : 0;
+  const angulo = (donde.hacia + 90) * G;
+  p.x = r3(donde.x - dx - Math.cos(angulo) * seMete);
+  p.v = r3(donde.v - dv - Math.sin(angulo) * seMete);
+  p.h = r3(donde.h - punta.h);
 }
-/** Piezas de camino enganchadas después de la punta k, siguiendo la cadena. Vacío si dan toda la vuelta */
-export function cola(p: Pieza, k: number, l: Pieza[]): Pieza[] {
-  const C = l.filter(q => esCamino(q) && q.i !== p.i);
-  const toca = (a: Pieza, b: Pieza) =>
-    puntas(a).some((_, i) => {
-      const u = puntaDe(a, i)!;
-      const e = (u.a + 90) * G;
-      return junto(b, u.x + Math.cos(e) * 0.2, u.v + Math.sin(e) * 0.2, u.h);
-    });
-  const enganchadas = (punta: number) => {
-    const u = puntaDe(p, punta)!;
-    const e = (u.a + 90) * G;
-    return C.filter(q => junto(q, u.x + Math.cos(e) * 0.3, u.v + Math.sin(e) * 0.3, u.h));
-  };
 
-  if (!puntas(p)[k]) {
+/** Las piezas de camino que siguen después de una punta, de una en una. Vacío si el camino da toda la vuelta */
+export function cola(p: Pieza, cual: number, piezas: Pieza[]): Pieza[] {
+  const suyas = puntas(p);
+  if (!suyas[cual]) {
     return [];
   }
 
-  const r = new Set(enganchadas(k));
-  const pend = [...r];
-  while (pend.length) {
-    const a = pend.pop()!;
-    for (const b of C) {
-      if (!r.has(b) && (toca(a, b) || toca(b, a))) {
-        r.add(b);
-        pend.push(b);
+  const otras = piezas.filter(otra => esCamino(otra) && otra.i !== p.i);
+  const llega = (a: Pieza, b: Pieza) => puntas(a).some((_, i) => llegaA(puntaDe(a, i)!, b, 0.2));
+  const enganchadasA = (punta: number) => otras.filter(otra => llegaA(puntaDe(p, punta)!, otra, 0.3));
+
+  const siguen = new Set(enganchadasA(cual));
+  const porRevisar = [...siguen];
+  while (porRevisar.length) {
+    const actual = porRevisar.pop()!;
+    for (const otra of otras) {
+      if (!siguen.has(otra) && (llega(actual, otra) || llega(otra, actual))) {
+        siguen.add(otra);
+        porRevisar.push(otra);
       }
     }
   }
 
-  const o = puntas(p).length === 2 ? enganchadas(1 - k) : [];
-  return o.some(q => r.has(q)) ? [] : [...r];
+  const delOtroLado = suyas.length === 2 ? enganchadasA(1 - cual) : [];
+  const daLaVuelta = delOtroLado.some(otra => siguen.has(otra));
+  return daLaVuelta ? [] : [...siguen];
 }
-/** Cambia una pieza de camino y hace que todo lo que sigue después de su punta final la acompañe */
-export function conCola(p: Pieza, l: Pieza[], f: () => void) {
-  const k = 1;
-  const u = puntaDe(p, k);
-  const c = u && puntas(p).length === 2 ? cola(p, k, l) : [];
-  const T = [...c, ...encima(c, l).filter(q => !c.includes(q))];
-  const ini = puntaDe(p, 0);
-  f();
-  const z = puntaDe(p, 0);
-  if (ini && z && u && puntas(p).length === 2) {
-    const [a, b] = [ini.x - z.x, ini.v - z.v];
-    p.x = r3(p.x + a);
-    p.v = r3(p.v + b);
+
+/** Hace un cambio en una pieza de camino. Su punta de atrás no se mueve de donde estaba, y todo lo que sigue después de
+    la de adelante la acompaña */
+export function conCola(p: Pieza, piezas: Pieza[], cambiar: () => void) {
+  const [ATRAS, ADELANTE] = [0, 1];
+  const atras = puntaDe(p, ATRAS);
+  const adelante = puntaDe(p, ADELANTE);
+  const siguen = adelante && puntas(p).length === 2 ? cola(p, ADELANTE, piezas) : [];
+  const acompanan = [...siguen, ...encima(siguen, piezas).filter(otra => !siguen.includes(otra))];
+  cambiar();
+
+  const atrasAhora = puntaDe(p, ATRAS);
+  if (atras && atrasAhora && adelante && puntas(p).length === 2) {
+    p.x = r3(p.x + (atras.x - atrasAhora.x));
+    p.v = r3(p.v + (atras.v - atrasAhora.v));
   }
 
-  const w = puntaDe(p, k);
-  if (!T.length || !u || !w) {
+  const ahora = puntaDe(p, ADELANTE);
+  if (!acompanan.length || !adelante || !ahora) {
     return;
   }
 
-  const g = ((((w.a - u.a + 180) % 360) + 360) % 360) - 180;
-  mover(T, u.x, u.v, g, w.x - u.x, w.v - u.v, w.h - u.h);
+  // el giro, siempre por el lado corto: entre -180 y 180
+  const giro = ((((ahora.hacia - adelante.hacia + 180) % 360) + 360) % 360) - 180;
+  mover(
+    acompanan,
+    adelante.x,
+    adelante.v,
+    giro,
+    ahora.x - adelante.x,
+    ahora.v - adelante.v,
+    ahora.h - adelante.h
+  );
 }

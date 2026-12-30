@@ -68,7 +68,7 @@ const MANIJAS: Partial<Record<Tipo, Manijas>> = {
   recto: tramo,
   escalera: tramo,
   curva: (a, y) => {
-    const [, { l, s, a: hacia }] = puntas(a);
+    const [, { l, s, hacia }] = puntas(a);
     const afuera = a.gr > 0 ? 1 : -1;
     return [
       { nombre: 'arco', l, s, h: a.h + a.su, dibujo: 'flecha', hacia },

@@ -5,7 +5,7 @@ import { aDatos } from '../mapas/aDatos';
 import { encima } from '../mapas/altura';
 import { caras, type Cara } from '../mapas/caras';
 import { aHoyo, aPieza, con, esCamino, esVista } from '../mapas/piezas';
-import { pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
+import { haciaAfuera, pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
 import { pisoCerca } from '../mapas/tapar';
 import type { Par, Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
@@ -17,9 +17,10 @@ import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';
 import type { Ficha } from './paleta';
-import { ponerAlDia, quitarDemostracion, yaVioLaMano } from './paneles';
+import { quitarDemostracion, yaVioLaMano } from './mano/ayuda';
+import { ponerAlDia } from './paneles';
 import { dentroDe } from './rayos';
-import { G, r2 } from './tipos';
+import { r2 } from './tipos';
 
 export function agregarFicha(ed: Editor, ficha: Ficha) {
   const salida = ed.hoyo.piezas.find(p => p.t === 'salida');
@@ -110,14 +111,14 @@ function puntaDeAtras(p: Pieza): number {
     return 0;
   }
 
-  const lejosDeAtras = (k: number) => Math.abs(Math.abs(todas[k].a) - 180);
+  const lejosDeAtras = (k: number) => Math.abs(Math.abs(todas[k].hacia) - 180);
   return todas.reduce((mejor, _, k) => (lejosDeAtras(k) < lejosDeAtras(mejor) ? k : mejor), 0);
 }
 /** Primero la que sigue para adelante */
 function puntasEnOrden(base: Pieza, piezas: Pieza[]): number[] {
   const todas = puntas(base);
   return puntasLibres(base, piezas).sort((a, b) =>
-    todas.length === 2 ? b - a : Math.abs(todas[a].a) - Math.abs(todas[b].a)
+    todas.length === 2 ? b - a : Math.abs(todas[a].hacia) - Math.abs(todas[b].hacia)
   );
 }
 const centroDe = ({ puntos: p }: Cara): Par => [
@@ -275,7 +276,7 @@ function estabaAlFinal(ed: Editor, hoyo: Pieza, base: Pieza, nueva: Pieza): bool
       return false;
     }
 
-    const afuera = correrse(entrada, 0.3);
+    const afuera = haciaAfuera(entrada, 0.3);
     const actual: Pieza = tramo;
     tramo = piezas.find(
       q =>
@@ -291,13 +292,8 @@ function estabaAlFinal(ed: Editor, hoyo: Pieza, base: Pieza, nueva: Pieza): bool
 /** Cerca del final si la pieza tiene dos puntas; si no, en el medio */
 function lugarParaElHoyo(p: Pieza): Par {
   if (puntas(p).length === 2) {
-    return correrse(puntaDe(p, 1)!, -1.7);
+    return haciaAfuera(puntaDe(p, 1)!, -1.7);
   }
 
   return aHoyo(p, 0, p.t === 'anillo' ? (con(p).r + con(p).ri) / 2 : 0);
 }
-/** Tantos metros hacia afuera de una punta (negativo: hacia adentro) */
-const correrse = ({ x, v, a }: { x: number; v: number; a: number }, metros: number): Par => {
-  const angulo = (a + 90) * G;
-  return [x + Math.cos(angulo) * metros, v + Math.sin(angulo) * metros];
-};

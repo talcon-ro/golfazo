@@ -2,21 +2,27 @@
 
 import type { Tema } from '../configuracion/colores/tema';
 
+/** Un pedazo de piso, plano o inclinado, de cualquier forma sin entradas */
 export interface Piso {
-  /** Contorno: x, v, x, v… */
+  /** contorno: x, v, x, v… */
   p: number[];
-  /** Altura de cada vértice */
+  /** altura de cada punta */
   h: number[];
-  /** Color propio del piso y de su pared, y si está congelado */
+  /** color propio */
   c?: string;
+  /** color propio de su pared */
   w?: string;
+  /** está congelado */
   f?: boolean;
 }
+
+/** Un hoyo entero. Las listas usan números sueltos, y cada una explica en qué orden van */
 export interface DatosHoyo {
-  /** dibujo del piso en un mundo de vidrio (0–5, ver escena/vidrio.ts); si falta, según el número de hoyo */ suelo?: number;
   nombre: string;
   par: number;
+  /** de dónde sale la pelota [x, v] */
   salida: [number, number];
+  /** las copas [x, v]: casi siempre una sola */
   hoyos: [number, number][];
   /** Golpes que suma embocar en cada copa, en el mismo orden que hoyos. Si falta, ninguna suma */
   suma?: number[];
@@ -47,14 +53,22 @@ export interface DatosHoyo {
   bloques?: [number, number][];
   /** Saltos sin trampolín, para que los bots sepan que se puede pasar: [x0, v0, x1, v1] */
   enlaces?: [number, number, number, number][];
-  /** Poderes puestos en el mapa para siempre: todo el piso helado, paredes pegajosas, agujeros negros y tornados [x, v], vientos [dirección°, fuerza] */
+
+  /* ---- poderes puestos en el mapa para siempre ---- */
+  /** todo el piso helado */
   hielo?: boolean;
+  /** todas las paredes pegajosas */
   moco?: boolean;
+  /** agujeros negros [x, v] */
   negros?: [number, number][];
+  /** [x, v] */
   tornados?: [number, number][];
+  /** vientos que soplan en todo el hoyo [dirección°, fuerza] */
   vientos?: [number, number][];
-  /** Qué poderes pueden salir de los cubos "?" del hoyo, y de cada cubo en particular. Si falta, todos */
+
+  /** Qué poderes pueden salir de las cajas "?". Si falta, todos */
   poderes?: string[];
+  /** Lo mismo para cada caja en particular, en el orden de bloques. null: los del hoyo */
   deCubo?: (string[] | null)[];
   /** Segundos para terminarlo. Si falta, depende del par; -1 = sin límite */
   reloj?: number;
@@ -68,34 +82,64 @@ export interface DatosHoyo {
   adornos?: Adorno[];
   /** Borrador del creador: todavía no tiene salida (s) u hoyo (h), y no se dibujan */
   falta?: string;
+  /** Dibujo del piso en un mundo de vidrio (0 a 5, ver escena/vidrio.ts). Si falta, según el número de hoyo */
+  suelo?: number;
   /** Colores propios del hoyo; lo que falta sale de la cancha */
   colores?: { piso?: string; pared?: string; obst?: string };
 }
-export type Adorno = [string, number, number, number, number, number, number];
+export type Adorno = [
+  cual: string,
+  x: number,
+  v: number,
+  altura: number,
+  giro: number,
+  tamano: number,
+  color: number
+];
+
 export interface DatosCancha {
+  /** nombre corto y fijo: con él se guarda y se busca su foto y sus colores */
   id: string;
+  /** el que se ve en el menú */
   nombre: string;
+  /** la frase de abajo del nombre */
   lema: string;
   hoyos: DatosHoyo[];
-  /** va aparte, con las canchas especiales */ especial?: boolean;
-  /** a medio hacer: solo se ve con ?obras en la dirección, o con OBRAS=1 en las pruebas */ enObra?: boolean;
-  /** aspecto propio: si falta, es el de TEMAS[id] */ tema?: Tema;
+  /** va aparte, con las canchas especiales */
+  especial?: boolean;
+  /** a medio hacer: solo se ve con ?obras en la dirección, o con OBRAS=1 en las pruebas */
+  enObra?: boolean;
+  /** aspecto propio. Si falta, es el de TEMAS[id] */
+  tema?: Tema;
+  /** si falta, el de una cancha cualquiera */
   clima?: Ambientacion;
-  /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string;
-  /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object;
+  /** imagen de la tarjeta. Si falta, canchas/<id>.jpg; vacía, una bandera */
+  foto?: string;
+  /** si salió del creador, su ambiente tal cual: para poder copiarla */
+  amb?: object;
 }
+
 /** La hora y el clima de un mapa o del menú. 'dia' es siempre el aspecto normal de la cancha */
 export type Hora = 'dia' | 'noche' | 'tarde' | 'nublado';
+
 /** Por dónde va pasando el día durante una partida */
 export type Momento = 'amanecer' | 'dia' | 'tarde' | 'noche';
-/** Lo que rodea a la cancha. torres y gente: cuánto hay de cada cosa (1 = lo normal, 0 = nada). sucesos: lo que puede pasar en el cielo, cada tantos segundos */
+
+/** Lo que rodea a la cancha */
 export interface Ambientacion {
   hora: Hora;
+  /** cuántas torres hay de fondo: 1 = lo normal, 0 = ninguna */
   torres: number;
+  /** cuánto público hay, en la misma medida */
   gente: number;
+  /** si la serpentina gigante anda por el cielo */
   bicho: boolean;
+  /** número de tema musical */
   musica: number;
+  /** lo que puede pasar en el cielo */
   sucesos: string[];
+  /** cada cuántos segundos pasa algo */
   cada: number;
-  /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */ aire?: boolean;
+  /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */
+  aire?: boolean;
 }

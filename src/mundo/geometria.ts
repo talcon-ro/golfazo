@@ -70,6 +70,7 @@ export function triangular(p: { x: number; z: number }[]): number[] {
 
   return res;
 }
+/** Metros de un punto (x, z) al tramo que va de a hasta b */
 export const distSeg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
   const dx = bx - ax;
   const dz = bz - az;
@@ -84,4 +85,13 @@ export const enCaja = (c: { x: number; z: number; giro: number }, x: number, z: 
   const seno = Math.sin(c.giro);
   const coseno = Math.cos(c.giro);
   return [dx * coseno - dz * seno, -dx * seno - dz * coseno];
+};
+/** Metros en planta de un punto a una caja girada. Adentro, 0 */
+export const distanciaACaja = (
+  caja: { x: number; z: number; giro: number; ancho: number; largo: number },
+  x: number,
+  z: number
+) => {
+  const [u, w] = enCaja(caja, x, z);
+  return Math.hypot(Math.max(0, Math.abs(u) - caja.ancho / 2), Math.max(0, Math.abs(w) - caja.largo / 2));
 };

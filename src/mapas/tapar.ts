@@ -1,250 +1,270 @@
-/* Que nada tape un hoyo */
+/* Que en un mapa hecho en el creador ninguna pieza tape un hoyo. La regla es la misma que jugando: fisica/entradas.ts */
 
 import { MEDIDAS } from '../configuracion/medidas';
 import { AIRE_MURO, entradas, ocupado, pisaCopa, pisaTornado } from '../fisica/entradas';
 import { compilar } from '../mundo/compilar';
-import { distSeg, enCaja } from '../mundo/geometria';
+import { distanciaACaja, distSeg } from '../mundo/geometria';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { aDatos } from './aDatos';
 import { con, esCamino, G, r3, vaEnPiso } from './piezas';
 import type { HoyoMapa, Par, Pieza, Tipo } from './tipos';
 
-/** Punto del piso más cercano a (x, v), con aire a los bordes. plano: que no sea una rampa */
+/** Si un punto del hoyo sirve o no. En los mapas la segunda coordenada es v, que crece al revés que la z del mundo */
+type Sirve = (x: number, v: number) => boolean;
+
+/** Punto del piso más cercano a (x, v), con aire hasta los bordes. `plano`: que no sea una rampa. Si no hay ninguno, va
+    aflojando: primero menos aire, después aunque sea en rampa */
 export function pisoCerca(
-  m: Mundo,
+  mundo: Mundo,
   x: number,
   v: number,
   aire = 0.7,
   plano = false,
-  libre: (x: number, v: number) => boolean = () => true
+  sirve: Sirve = () => true
 ): Par | null {
-  const vale = (a: number, b: number) => {
-    const y = suelo(m, a, -b);
-    if (Number.isNaN(y) || !libre(a, b)) {
-      return false;
-    }
-
-    for (let k = 0; k < 8; k++) {
-      const q = suelo(m, a + Math.cos((k * Math.PI) / 4) * aire, -(b + Math.sin((k * Math.PI) / 4) * aire));
-      if (Number.isNaN(q) || (plano && Math.abs(q - y) > 0.03)) {
-        return false;
-      }
-    }
-
-    return true;
-  };
-
+  const vale = (suX: number, suV: number) =>
+    hayPisoAlrededor(mundo, suX, suV, aire, plano) && sirve(suX, suV);
   if (vale(x, v)) {
     return [r3(x), r3(v)];
   }
 
-  for (let r = 0.2; r < 90; r += r < 8 ? 0.2 : 0.8) {
-    for (let i = 0, n = Math.max(12, Math.ceil(r * 5)); i < n; i++) {
-      const a = x + Math.cos((i / n) * 2 * Math.PI) * r;
-      const b = v + Math.sin((i / n) * 2 * Math.PI) * r;
-      if (vale(a, b)) {
-        return [r3(a), r3(b)];
+  // en círculos cada vez más grandes
+  for (let radio = 0.2; radio < 90; radio += radio < 8 ? 0.2 : 0.8) {
+    const partes = Math.max(12, Math.ceil(radio * 5));
+    for (let parte = 0; parte < partes; parte++) {
+      const angulo = (parte / partes) * 2 * Math.PI;
+      const suX = x + Math.cos(angulo) * radio;
+      const suV = v + Math.sin(angulo) * radio;
+      if (vale(suX, suV)) {
+        return [r3(suX), r3(suV)];
       }
     }
   }
 
   if (aire > 0.25) {
-    return pisoCerca(m, x, v, aire - 0.25, plano, libre);
+    return pisoCerca(mundo, x, v, aire - 0.25, plano, sirve);
   }
 
-  if (plano) {
-    return pisoCerca(m, x, v, 0.5, false, libre);
-  }
-
-  return null;
+  return plano ? pisoCerca(mundo, x, v, 0.5, false, sirve) : null;
 }
-/** Algo macizo en (x, v) que no deja lugar para un radio r */
-export const tapado = (m: Mundo, x: number, v: number, r: number, salvo?: Par) =>
-  m.cajas.some(c => {
-    const s = Math.sin(c.giro);
-    const k = Math.cos(c.giro);
-    const a = x - c.x;
-    const b = -v - c.z;
-    return (
-      Math.hypot(
-        Math.max(0, Math.abs(a * k - b * s) - c.ancho / 2),
-        Math.max(0, Math.abs(-a * s - b * k) - c.largo / 2)
-      ) < r
-    );
-  }) ||
-  m.bumpers.some(b => Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_BUMPER + r) ||
-  m.portales.some(b => Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_PORTAL + r) ||
-  m.trampolines.some(b => Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_TRAMPOLIN + r) ||
-  (!!salvo &&
-    m.hoyos.some(
-      b =>
-        Math.hypot(b.x - salvo[0], -b.z - salvo[1]) > 0.01 &&
-        Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_HOYO * 2
-    ));
-/* ---------- nada tapa un hoyo ---------- */
-/** Medio ancho de lo redondo y macizo */
-const REDONDO: Partial<Record<Tipo, number>> = {
+function hayPisoAlrededor(mundo: Mundo, x: number, v: number, aire: number, plano: boolean) {
+  const y = suelo(mundo, x, -v);
+  if (Number.isNaN(y)) {
+    return false;
+  }
+
+  for (let octavo = 0; octavo < 8; octavo++) {
+    const angulo = (octavo * Math.PI) / 4;
+    const alLado = suelo(mundo, x + Math.cos(angulo) * aire, -(v + Math.sin(angulo) * aire));
+    if (Number.isNaN(alLado) || (plano && Math.abs(alLado - y) > 0.03)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/** Hay algo macizo en (x, v) que no deja lugar para `radio`. Con `esteHoyo` (el lugar del hoyo que se está ubicando)
+    tampoco puede quedar pegado a otro */
+export const tapado = (mundo: Mundo, x: number, v: number, radio: number, esteHoyo?: Par) => {
+  const hayUno = (cosas: { x: number; z: number }[], distancia: number) =>
+    cosas.some(cosa => Math.hypot(cosa.x - x, -cosa.z - v) < distancia);
+  const otrosHoyos = esteHoyo
+    ? mundo.hoyos.filter(hoyo => Math.hypot(hoyo.x - esteHoyo[0], -hoyo.z - esteHoyo[1]) > 0.01)
+    : [];
+  return (
+    mundo.cajas.some(caja => distanciaACaja(caja, x, -v) < radio) ||
+    hayUno(mundo.bumpers, MEDIDAS.RADIO_BUMPER + radio) ||
+    hayUno(mundo.portales, MEDIDAS.RADIO_PORTAL + radio) ||
+    hayUno(mundo.trampolines, MEDIDAS.RADIO_TRAMPOLIN + radio) ||
+    hayUno(otrosHoyos, MEDIDAS.RADIO_HOYO * 2)
+  );
+};
+
+/** Radio de las piezas redondas y macizas */
+const REDONDAS: Partial<Record<Tipo, number>> = {
   bumper: MEDIDAS.RADIO_BUMPER,
   negro: MEDIDAS.RADIO_BUMPER,
   salto: MEDIDAS.RADIO_TRAMPOLIN,
   portal: MEDIDAS.RADIO_PORTAL,
   aspa: MEDIDAS.RADIO_EJE
 };
-/** La pieza q pisa el hoyo o no deja que la pelota pase entre ella y el borde. Un bloque que va y viene lo destapa solo, así que no cuenta */
-function pisa(q: Pieza, h: { x: number; v: number }): boolean {
-  const c = { x: h.x, z: -h.v };
-  const R = REDONDO[q.t];
-  if (R) {
-    return pisaCopa(c, q.x, -q.v, R);
+/** La pieza pisa el hoyo o no deja que la pelota pase entre ella y el borde */
+function pisa(pieza: Pieza, hoyo: { x: number; v: number }): boolean {
+  const copa = { x: hoyo.x, z: -hoyo.v };
+  const { x, v } = pieza;
+  const radio = REDONDAS[pieza.t];
+  if (radio) {
+    return pisaCopa(copa, x, -v, radio);
   }
 
-  if (q.t === 'tornado') {
-    return pisaTornado(c, q.x, -q.v);
-  }
+  const medidas = con(pieza);
+  const pisaCaja = (ancho: number, largo: number) =>
+    distanciaACaja({ x, z: -v, giro: pieza.g * G, ancho, largo }, copa.x, copa.z) < AIRE_MURO;
+  switch (pieza.t) {
+    case 'tornado':
+      return pisaTornado(copa, x, -v);
 
-  if (!['muro', 'caja', 'movil', 'adorno'].includes(q.t)) {
-    return false;
-  }
-
-  const p = con(q);
-  const d = aDatos({ nombre: '', par: 0, piezas: [q] }, true);
-  const fuera = (x: number, v: number, w: number, l: number, g: number) => {
-    const [a, b] = enCaja({ x, z: -v, giro: g * G }, c.x, c.z);
-    return Math.hypot(Math.max(0, Math.abs(a) - w / 2), Math.max(0, Math.abs(b) - l / 2)) < AIRE_MURO;
-  };
-
-  if (q.t === 'muro') {
-    return d.muros!.some(m => distSeg(h.x, h.v, m[0], m[1], m[2], m[3]) < AIRE_MURO + MEDIDAS.ANCHO_MURO / 2);
-  }
-
-  if (q.t === 'adorno') {
-    const l = (q.r ?? 0) * p.s * 1.15;
-    return l > 0 && fuera(q.x, q.v, l, l, q.g);
-  }
-
-  return !(q.t === 'movil' && Math.hypot(p.rx, p.rv) > 0.3) && fuera(q.x, q.v, p.an, p.la, q.g);
-}
-/** Qué pieza tapa qué hoyo: lo pisa, o entre todas le cierran la última entrada (y ahí la culpa es de cualquiera que, sacándola, la abra) */
-export function tapan(h: HoyoMapa, solo?: Set<number>): { p: Pieza; h: Pieza }[] {
-  const H = h.piezas.filter(p => p.t === 'hoyo');
-  const C = h.piezas
-    .filter(p => vaEnPiso(p) || (p.t === 'adorno' && p.r))
-    .filter(p => p.t !== 'hoyo' && p.t !== 'salida' && p.t !== 'cubo' && p.t !== 'impulso');
-  const l: { p: Pieza; h: Pieza }[] = [];
-  if (!H.length) {
-    return l;
-  }
-
-  for (const q of H) {
-    for (const p of C) {
-      if (pisa(p, q)) {
-        l.push({ p, h: q });
-      }
+    case 'muro': {
+      const { muros } = aDatos({ nombre: '', par: 0, piezas: [pieza] }, true);
+      return muros!.some(
+        ([ax, av, bx, bv]) => distSeg(hoyo.x, hoyo.v, ax, av, bx, bv) < AIRE_MURO + MEDIDAS.ANCHO_MURO / 2
+      );
     }
+
+    case 'adorno': {
+      const lado = (pieza.r ?? 0) * medidas.s * 1.15;
+      return lado > 0 && pisaCaja(lado, lado);
+    }
+
+    case 'movil': {
+      // uno que va y viene destapa el hoyo solo, así que no cuenta
+      const vaYViene = Math.hypot(medidas.rx, medidas.rv) > 0.3;
+      return !vaYViene && pisaCaja(medidas.an, medidas.la);
+    }
+
+    case 'caja':
+      return pisaCaja(medidas.an, medidas.la);
+
+    default:
+      return false;
   }
+}
 
-  const abre = (P: Pieza[]) => {
-    const d = aDatos({ ...h, piezas: P }, true);
-    const m = compilar(d, true);
-    const n = [
-      ...d.negros!,
-      ...d.trampolines!,
-      ...d.portales!.flatMap(o => [
-        [o[0], o[1]],
-        [o[3], o[4]]
-      ])
-    ].map(o => ({ x: o[0], z: -o[1] }));
-    return entradas(m, n).map(e => e.l.length);
-  };
-
-  const cerca = C.filter(
-    p =>
-      (!solo || solo.has(p.i)) &&
-      !['tornado'].includes(p.t) &&
-      H.some(q => Math.hypot(p.x - q.x, p.v - q.v) < 4.5 + Math.max(con(p).la ?? 0, con(p).an ?? 0) / 2)
+/** Una pieza y el hoyo que tapa */
+interface Tapon {
+  p: Pieza;
+  h: Pieza;
+}
+const NUNCA_TAPAN: Tipo[] = ['hoyo', 'salida', 'cubo', 'impulso'];
+/** Qué pieza tapa qué hoyo: lo pisa, o entre todas le cierran la última entrada (y ahí la culpa es de cualquiera que,
+    sacándola, la abra). `solo`: revisar únicamente estas piezas, por número */
+export function tapan(hoyo: HoyoMapa, solo?: Set<number>): Tapon[] {
+  const copas = hoyo.piezas.filter(p => p.t === 'hoyo');
+  const sospechosas = hoyo.piezas.filter(
+    p => (vaEnPiso(p) || (p.t === 'adorno' && p.r)) && !NUNCA_TAPAN.includes(p.t)
   );
-  if (!cerca.length || !h.piezas.some(esCamino)) {
-    return l;
+  const culpables: Tapon[] = copas.flatMap(h => sospechosas.filter(p => pisa(p, h)).map(p => ({ p, h })));
+  const cercanas = sospechosas.filter(
+    p => (!solo || solo.has(p.i)) && p.t !== 'tornado' && copas.some(copa => estaAMano(p, copa))
+  );
+  if (!cercanas.length || !hoyo.piezas.some(esCamino)) {
+    return culpables;
   }
 
-  const T = abre(h.piezas);
-  H.forEach((q, k) => {
-    if (T[k] === 0) {
-      for (const p of cerca) {
-        if (!l.some(a => a.p === p && a.h === q) && abre(h.piezas.filter(o => o !== p))[k] > 0) {
-          l.push({ p, h: q });
-        }
+  const abiertas = cuantasEntradas(hoyo, hoyo.piezas);
+  copas.forEach((h, cual) => {
+    if (abiertas[cual] > 0) {
+      return;
+    }
+
+    for (const p of cercanas) {
+      const yaEsta = culpables.some(tapon => tapon.p === p && tapon.h === h);
+      const sinElla = hoyo.piezas.filter(otra => otra !== p);
+      if (!yaEsta && cuantasEntradas(hoyo, sinElla)[cual] > 0) {
+        culpables.push({ p, h });
       }
     }
   });
-  return l;
+  return culpables;
 }
-/** Corre la pieza al lugar más cercano donde no tape ningún hoyo (o, si es un hoyo, donde nada lo tape), sin encimarla con otra. false = no hay dónde */
-export function destapar(h: HoyoMapa, p: Pieza): boolean {
-  const otras = h.piezas.filter(q => q !== p);
-  const H = otras.filter(q => q.t === 'hoyo');
-  const m = compilar(aDatos({ ...h, piezas: otras }, true), true);
-  const R = REDONDO[p.t] ?? 0.3;
-  const hoyo = p.t === 'hoyo';
-  const de: Par = [p.x, p.v];
-  const lejos = (x: number, v: number) =>
-    hoyo ? !otras.some(q => pisa(q, { x, v })) : !H.some(q => pisa({ ...p, x, v }, q));
-  const suelta = (x: number, v: number) =>
-    lejos(x, v) && (hoyo || !ocupado(m, [], x, -v, suelo(m, x, -v), R));
-  const abierta = (x: number, v: number) => {
+/** Bastante cerca del hoyo como para poder cerrarle una entrada */
+function estaAMano(p: Pieza, copa: Pieza) {
+  const { la, an } = con(p);
+  return Math.hypot(p.x - copa.x, p.v - copa.v) < 4.5 + Math.max(la ?? 0, an ?? 0) / 2;
+}
+/** Por cuántos rumbos se le puede llegar a cada copa con estas piezas */
+function cuantasEntradas(hoyo: HoyoMapa, piezas: Pieza[]): number[] {
+  const datos = aDatos({ ...hoyo, piezas }, true);
+  const lasDosBocas = datos.portales!.flatMap(([ax, av, , bx, bv]) => [
+    [ax, av],
+    [bx, bv]
+  ]);
+  const estorbos = [...datos.negros!, ...datos.trampolines!, ...lasDosBocas];
+  return entradas(
+    compilar(datos, true),
+    estorbos.map(([x, v]) => ({ x, z: -v }))
+  ).map(({ rumbos }) => rumbos.length);
+}
+
+/** Corre la pieza al lugar más cercano donde no tape ningún hoyo (o, si es un hoyo, donde nada lo tape), sin encimarla
+    con otra. Falso: no hay dónde */
+export function destapar(hoyo: HoyoMapa, p: Pieza): boolean {
+  const otras = hoyo.piezas.filter(otra => otra !== p);
+  const copas = otras.filter(otra => otra.t === 'hoyo');
+  const mundo = compilar(aDatos({ ...hoyo, piezas: otras }, true), true);
+  const radio = REDONDAS[p.t] ?? 0.3;
+  const esHoyo = p.t === 'hoyo';
+  const estaba: Par = [p.x, p.v];
+  const nadaSePisa: Sirve = (x, v) =>
+    esHoyo ? !otras.some(otra => pisa(otra, { x, v })) : !copas.some(copa => pisa({ ...p, x, v }, copa));
+  const entra: Sirve = (x, v) => esHoyo || !ocupado(mundo, [], x, -v, suelo(mundo, x, -v), radio);
+  const dejaEntrar: Sirve = (x, v) => {
     [p.x, p.v] = [x, v];
-    const ok = !tapan(h, new Set([hoyo ? -1 : p.i])).some(a => a.p === p || a.h === p);
-    [p.x, p.v] = de;
-    return ok;
+    const tapa = tapan(hoyo, new Set([esHoyo ? -1 : p.i])).some(tapon => tapon.p === p || tapon.h === p);
+    [p.x, p.v] = estaba;
+    return !tapa;
   };
 
-  const q =
-    pisoCerca(m, ...de, hoyo ? 0.95 : 0.3, hoyo, (x, v) => suelta(x, v) && abierta(x, v)) ??
-    pisoCerca(m, ...de, 0.1, false, (x, v) => lejos(x, v) && abierta(x, v));
-  if (!q) {
+  // primero un lugar cómodo; si no hay, cualquiera con piso
+  const lugar =
+    pisoCerca(
+      mundo,
+      ...estaba,
+      esHoyo ? 0.95 : 0.3,
+      esHoyo,
+      (x, v) => nadaSePisa(x, v) && entra(x, v) && dejaEntrar(x, v)
+    ) ?? pisoCerca(mundo, ...estaba, 0.1, false, (x, v) => nadaSePisa(x, v) && dejaEntrar(x, v));
+  if (!lugar) {
     return false;
   }
 
-  [p.x, p.v] = q;
+  [p.x, p.v] = lugar;
   return true;
 }
-/** Cómo estaba cada pieza antes de un cambio, para saber cuáles se tocaron */
-export const foto = (P: Pieza[]) => new Map(P.map(p => [p.i, JSON.stringify(p)]));
+
+/** Cómo estaba cada pieza antes de un cambio (por número, escrita como texto), para saber cuáles se tocaron */
+export const foto = (piezas: Pieza[]) => new Map(piezas.map(p => [p.i, JSON.stringify(p)]));
 /** Qué piezas recién tocadas quedaron tapando un hoyo (o qué hoyo quedó tapado). Lo que ya tapaba de antes no cuenta */
-export function tapones(h: HoyoMapa, antes: Map<number, string>): Pieza[] {
-  const S = new Set(h.piezas.filter(p => !esCamino(p) && antes.get(p.i) !== JSON.stringify(p)).map(p => p.i));
-  if (!S.size) {
+export function tapones(hoyo: HoyoMapa, antes: Map<number, string>): Pieza[] {
+  const tocadas = new Set(
+    hoyo.piezas.filter(p => !esCamino(p) && antes.get(p.i) !== JSON.stringify(p)).map(p => p.i)
+  );
+  if (!tocadas.size) {
     return [];
   }
 
-  const T = tapan(h).filter(a => S.has(a.p.i) || S.has(a.h.i));
-  if (!T.length) {
+  const ahora = tapan(hoyo).filter(({ p, h }) => tocadas.has(p.i) || tocadas.has(h.i));
+  if (!ahora.length) {
     return [];
   }
 
-  const k = (a: { p: Pieza; h: Pieza }) => `${a.p.i}-${a.h.i}`;
-  const ya = new Set(tapan({ ...h, piezas: [...antes.values()].map(j => JSON.parse(j) as Pieza) }).map(k));
-  return T.filter(a => !ya.has(k(a))).map(a => (S.has(a.p.i) ? a.p : a.h));
+  const clave = ({ p, h }: Tapon) => `${p.i}-${h.i}`;
+  const comoEstaba = [...antes.values()].map(texto => JSON.parse(texto) as Pieza);
+  const yaTapaban = new Set(tapan({ ...hoyo, piezas: comoEstaba }).map(clave));
+  return ahora.filter(tapon => !yaTapaban.has(clave(tapon))).map(({ p, h }) => (tocadas.has(p.i) ? p : h));
 }
-/** Después de un cambio, nada queda tapando un hoyo. Lo que ya estaba vuelve a como estaba, sin correrse a otro lado; lo que apareció sin que nadie eligiera el lugar (una ficha tocada, una copia) busca uno libre. Devuelve cuántas piezas volvieron atrás */
-export function despejar(h: HoyoMapa, antes: Map<number, string>): number {
-  const n = new Set<number>();
-  for (let v = 0; v < 24; v++) {
-    const q = tapones(h, antes)[0];
-    if (!q) {
+/** Después de un cambio, nada queda tapando un hoyo. Lo que ya estaba vuelve a como estaba, sin correrse a otro lado; lo
+    que apareció sin que nadie eligiera el lugar (una ficha tocada, una copia) busca uno libre. Devuelve cuántas piezas
+    volvieron atrás */
+export function despejar(hoyo: HoyoMapa, antes: Map<number, string>): number {
+  const vueltasAtras = new Set<number>();
+  for (let intento = 0; intento < 24; intento++) {
+    const [pieza] = tapones(hoyo, antes);
+    if (!pieza) {
       break;
     }
 
-    const j = antes.get(q.i);
-    if (j) {
-      n.add(q.i);
-      h.piezas[h.piezas.indexOf(q)] = JSON.parse(j);
-    } else if (!destapar(h, q)) {
-      n.add(q.i);
-      h.piezas = h.piezas.filter(p => p !== q);
+    const comoEstaba = antes.get(pieza.i);
+    if (comoEstaba) {
+      vueltasAtras.add(pieza.i);
+      hoyo.piezas[hoyo.piezas.indexOf(pieza)] = JSON.parse(comoEstaba);
+    } else if (!destapar(hoyo, pieza)) {
+      vueltasAtras.add(pieza.i);
+      hoyo.piezas = hoyo.piezas.filter(p => p !== pieza);
     }
   }
 
-  return n.size;
+  return vueltasAtras.size;
 }

@@ -129,12 +129,12 @@ for (const [c, C] of CANCHAS.entries()) {
         p.entorno.puestos.map(puesto => puesto.p)
       );
       E.forEach((e, k) => {
-        if (E0[k].l.length && !e.l.length) {
+        if (E0[k].rumbos.length && !e.rumbos.length) {
           no.push(`${q}: siete ${id} cerraron la copa ${k + 1}`);
         }
       });
       if (
-        E[0].l.length &&
+        E[0].rumbos.length &&
         !m.aspas.length &&
         !m.moviles.length &&
         !m.ventiladores.length &&
@@ -142,7 +142,7 @@ for (const [c, C] of CANCHAS.entries()) {
       ) {
         tiros++;
         if (
-          E[0].l.some(([x, z]) =>
+          E[0].rumbos.some(([x, z]) =>
             [0, 0.05, -0.05, 0.1, -0.1, 0.16, -0.16, 0.24, -0.24].some(g =>
               [0.12, 0.16, 0.2, 0.25, 0.3, 0.4].some(f => {
                 const b = nuevaBola({

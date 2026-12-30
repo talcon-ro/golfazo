@@ -18,15 +18,8 @@ import { copaCerca } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { pensarBot } from './bots';
 import { usarPoderBot } from './poderesDeBot';
-import {
-  moverSiLaEmpujan,
-  moverSiSoplaWind,
-  olvidarPlan,
-  quedarSinTiempo,
-  rodarPelota,
-  sacarDeAbajoDelBumper,
-  volverDeLaCaida
-} from './movimiento';
+import { moverSiLaEmpujan, moverSiSoplaWind, sacarDeAbajoDelBumper } from './empujones';
+import { olvidarPlan, quedarSinTiempo, rodarPelota, volverDeLaCaida } from './movimiento';
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
 /** Segundos para un hoyo: lo que diga el mapa o lo que toca por su par */
@@ -392,7 +385,7 @@ export class Partida {
     return this.estado === 'juego' && j.fase === 'listo';
   }
 
-  hEntradas: { k: string; l: Entradas[] } | null = null;
+  entradasHechas: { clave: string; lista: Entradas[] } | null = null;
 }
 export function terminarHoyo(partida: Partida) {
   if (partida.estado !== 'juego') {
