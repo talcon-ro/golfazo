@@ -4,6 +4,23 @@ Minigolf 3D para el navegador: 8 canchas clásicas y una categoría de canchas e
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
+- **¿Querés cambiar algo?** La guía [¿Dónde está cada cosa?](GUIA.md) dice qué archivo tocar para cada cosa, con ejemplos.
+- **Es de código abierto**, con licencia [MIT](LICENSE): se puede usar, copiar, cambiar y compartir. Solo hay que conservar el aviso de la licencia.
+
+## Probarlo en tu compu
+
+Hace falta [Node](https://nodejs.org) 22 o más nuevo. Bajá el código (botón verde **Code → Download ZIP**), abrí una terminal en esa carpeta y corré:
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+El segundo comando muestra una dirección para abrir en el navegador. Cada cambio que guardes se ve en el momento.
+
 ## Modos
 
 - **Casual:** una cancha de 6 hoyos, o un mapa propio con los hoyos que tenga.
@@ -80,67 +97,38 @@ En cada hoyo, a cada jugador le puede tocar una pelota de otro deporte (una de c
 - Los que piden un lugar, una dirección o un rival (Teleport, Bumper Spawn, Black Hole Bumper, Tornado, Wind, Steal Power Up y Swap Places) muestran una vista previa en la cancha y se pueden cancelar sin gastarlos. Valen en cualquier parte de la cancha, también pegados al hoyo, encima o en la salida; van justo donde se apunta y nunca se corren solos: si ahí no entran, la vista previa se pone roja y no se gastan. Teleport también vale adentro del hoyo: la pelota emboca ahí mismo.
 - Wind es una ráfaga fina: nace donde elijas y llega hasta el final del mapa, para el lado que marques. Mide lo mismo que el chorro de un ventilador (2,2, el ancho de la hélice) y se lleva a las pelotas que toca, también a las quietas y a las que esperan en la salida, hasta que algo las frene. A las de al lado no las mueve. Mientras el viento la arrastra no corre el reloj, y si la tira al vacío no suma golpe: vuelve y se queda firme hasta el próximo tiro.
 - Si un bumper cae encima de una pelota quieta, la corre sin sumar golpes.
-- Nada puede tapar un hoyo (`src/copa.ts`): los bumpers y agujeros negros se pueden pegar hasta media pelota del borde, para molestar, pero siempre queda por lo menos una entrada derecha. Más cerca no se puede, y nada se acomoda solo. En el creador vale para todas las piezas macizas: la que taparía un hoyo se ve en rojo y, si se suelta ahí, vuelve a su lugar.
+- Nada puede tapar un hoyo: los bumpers y agujeros negros se pueden pegar hasta media pelota del borde, para molestar, pero siempre queda por lo menos una entrada derecha. Más cerca no se puede, y nada se acomoda solo. En el creador vale para todas las piezas macizas: la que taparía un hoyo se ve en rojo y, si se suelta ahí, vuelve a su lugar.
 - Con Super Size la pelota es más grande que el hoyo y no entra: queda trabada en la boca hasta que se le va el efecto. Ahí se achica, cae y cuenta, con los mismos golpes.
 
 Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen la lista de https://puttparty.fandom.com/wiki/Power-Up; Swap Places, que cambia tu pelota de lugar con la de un rival, es propio. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.
 
 ## Desarrollo
 
-```bash
-npm install
-```
+| Comando                             | Qué hace                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`                       | Abre el juego en tu compu y muestra los cambios al guardar                                        |
+| `npm test`                          | Corre todas las pruebas. Acepta una parte: `npm test -- reglas`, `hoyos`, `partidas` o una cancha |
+| `npm run formato`                   | Ordena el código (Prettier) y arregla lo que se puede arreglar solo                               |
+| `npm run revisar`                   | Revisa orden, buenas prácticas (oxlint) y tipos (TypeScript)                                      |
+| `npm run unos -- plaza 3`           | Busca el hoyo en uno de un hoyo y mide su dificultad con bots                                     |
+| `npm run oficial`                   | Convierte un mapa del creador en cancha del juego (ver más abajo)                                 |
+| `npm run publicar`                  | Compila el juego en `publicado/`                                                                  |
+| `npm run dibujar:fichas`            | Rehace las miniaturas del creador. Hace falta después de sumar una pieza o un adorno              |
+| `npm run dibujar:mano`              | Rehace el guante del creador                                                                      |
+| `npm run dibujar:tarjetas -- plaza` | Rehace la foto de una cancha para el menú                                                         |
 
-```bash
-npm run dev
-```
+Los tres `dibujar` abren un navegador solos y necesitan [Playwright](https://playwright.dev), que se instala aparte.
 
-```bash
-npm test
-```
+Está hecho con TypeScript, [Three.js](https://threejs.org) para el 3D, [PeerJS](https://peerjs.com) para jugar en línea y [Vite](https://vite.dev) para compilar. Las carpetas están explicadas en la [guía](GUIA.md#cómo-está-armado).
 
-```bash
-npm run publicar
-```
+### Qué cuidan las pruebas
 
-`npm test` acepta una parte: `npm test -- hoyos`, `reglas`, `partidas` o el `id` de una cancha. Juega cada hoyo con bots (también en espejo) y con cientos de tiros al azar para buscar pelotas trabadas o que atraviesen paredes, corre partidas completas y revisa reglas puntuales: rampas, saltadores, poderes, cambio de lugar y el sorteo de las cajas (`pruebas/reglas.ts`). También pasa los hoyos del juego por el formato de los mapas, los compara, y abre archivos dañados a propósito (`pruebas/mapas.ts`).
-
-Todos los hoyos admiten hoyo en uno sin poderes. `pruebas/unos.json` guarda un tiro que entra en cada uno, y `npm test` lo repite tal cual, con pulso humano y en espejo. Si cambiás un hoyo, buscá su tiro de nuevo (también mide la dificultad con bots):
-
-```bash
-npm run unos -- plaza 3
-```
-
-Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lugar de cada una) se regeneran con `node pruebas/fichas.cjs` mientras corre `npm run dev`; hace falta después de sumar una pieza o un adorno.
-
-| Archivo                                                                | Qué hace                                                                                                                                                    |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/canchas.ts`, `src/nuevas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las que se sumaron después, las especiales y las herramientas con que se dibujan: por losas en coordenadas, o con un lápiz que avanza |
-| `herramientas/unos.ts`, `pruebas/unos.ts`                              | Busca el hoyo en uno de cada hoyo y mide su dificultad; la prueba lo repite y cuida el carácter de cada cancha                                              |
-| `src/mundo.ts`                                                         | Convierte los datos en geometría física, terreno y mapa de caminos                                                                                          |
-| `src/fisica.ts`                                                        | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales                                                   |
-| `src/bot.ts`, `src/bot.worker.ts`                                      | Bots que prueban tiros con la física real, en un Web Worker                                                                                                 |
-| `src/partida.ts`                                                       | Reglas, turnos, puntaje y poderes, sin gráficos                                                                                                             |
-| `src/poderes.ts`, `src/iconos.ts`                                      | Los 24 poderes y todos los iconos                                                                                                                           |
-| `src/mapa.ts`                                                          | Los mapas del creador: piezas, formato `.golfazo`, imán, avisos con arreglo y conversión a cancha                                                           |
-| `src/guardado.ts`                                                      | Los mapas guardados en el navegador                                                                                                                         |
-| `src/editor/`                                                          | El creador: `editor.ts` (lienzo y herramientas), `hojas.ts` (paneles y biblioteca), `paleta.ts` (las fichas)                                                |
-| `src/editor/mano.ts`                                                   | El guante del creador: el puntero del mouse y la demostración de la primera vez. Los cuadros se rehacen con `pruebas/mano.cjs`                              |
-| `src/oficiales/`, `herramientas/oficial.ts`                            | Las canchas que nacieron en el creador y la herramienta que las convierte                                                                                   |
-| `src/menu.ts`                                                          | El director del menú: sorteo, cámara, frases y secretos                                                                                                     |
-| `src/escena/logo.ts`                                                   | El nombre en 3D, hecho con las mismas torres de la cancha                                                                                                   |
-| `src/escena/fenomenos.ts`                                              | Lo que pasa en el cielo del menú y, bien lejos, en las partidas                                                                                             |
-| `src/alrededor.ts`                                                     | El paso del día y las sorpresas durante la partida                                                                                                          |
-| `src/escena/campo.ts`                                                  | Los hoyos de una cancha en una sola escena, con mecanismos instanciados                                                                                     |
-| `src/escena/adornos.ts`                                                | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos                                                                                |
-| `src/escena/tinta.ts`                                                  | El contorno negro de las canchas con estilo de dibujito                                                                                                     |
-| `src/escena/materiales.ts`                                             | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos                                                                                                |
-| `src/escena/maximo.ts`                                                 | Lo que suman los gráficos máximos: reflejos en el piso, sombra de contacto y fondo fuera de foco                                                            |
-| `src/escena/efectos.ts`                                                | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers                                                                                          |
-| `src/escena/podio.ts`                                                  | El hoyo 19: la entrega de premios                                                                                                                           |
-| `src/escena/modelos.ts`, `src/escena/personajes.ts`                    | La gente del fondo: las piezas con que se arma y lo que hace cada personaje                                                                                 |
-| `src/escena/pelotas.ts`                                                | Las pelotas de otros deportes, dibujadas por código                                                                                                         |
-| `src/red.ts`                                                           | Salas en línea con PeerJS (WebRTC)                                                                                                                          |
+- **Hoyos:** los bots terminan cada uno, también en espejo, y cientos de tiros al azar buscan pelotas trabadas o que atraviesen paredes.
+- **Hoyo en uno:** todos lo admiten sin poderes. `pruebas/unos.json` guarda un tiro que entra en cada hoyo, y la prueba lo repite tal cual, con pulso humano y en espejo. Si cambiás un hoyo, buscá su tiro de nuevo con `npm run unos`.
+- **Reglas:** rampas, saltadores, aspas, viento, cada poder y el sorteo de las cajas. Hay un archivo por tema en `pruebas/reglas/`.
+- **Mapas:** todos los hoyos pasan por el formato de los mapas y vuelven iguales, y se abren archivos dañados a propósito.
+- **Partidas:** casual, por turnos, en solitario y torneo, de principio a fin.
+- **Archivos:** que no falte ninguna imagen, y que esta página y la guía no nombren archivos que ya no existen.
 
 ## Convertir un mapa en cancha oficial
 
@@ -171,14 +159,14 @@ Es lo que hay que hacer cuando alguien manda un archivo `.golfazo` y pide "conve
    npm run publicar
    ```
 
-La cancha aparece sola en **Canchas especiales**, en los torneos, en la votación y en línea. La herramienta escribe `src/oficiales/<id>.json`, la foto en `public/canchas/<id>.jpg`, el índice `src/oficiales/indice.ts` y guarda el archivo original en `src/oficiales/mapas/`, así que se puede volver a abrir en el creador. Si cambia el formato de las canchas, `npm run oficial -- --rehacer` convierte todas de nuevo desde sus originales, y `npm run oficial -- --quitar id` saca una.
+La cancha aparece sola en **Canchas especiales**, en los torneos, en la votación y en línea. La herramienta escribe `src/canchas/oficiales/<id>.json`, la foto en `public/canchas/<id>.jpg`, el índice `src/canchas/oficiales/indice.ts` y guarda el archivo original al lado, en una carpeta `mapas`, así que se puede volver a abrir en el creador. Si cambia el formato de las canchas, `npm run oficial -- --rehacer` convierte todas de nuevo desde sus originales, y `npm run oficial -- --quitar id` saca una.
 
 Antes de sumarlo conviene mirar el nombre del mapa y de los hoyos, porque se muestran tal cual a todo el mundo.
 
 ## Agregar una cancha especial a mano
 
-1. Dibujá sus hoyos en `src/especiales.ts` con las mismas herramientas de las demás (`T`), del más fácil al más difícil, y sumala a `ESPECIALES`.
-2. Agregá su tema en `src/escena/temas.ts` con el mismo `id`. Si el tema tiene `tinta`, la cancha se ve con contorno y luz plana.
+1. Creá su archivo en `src/canchas/`, parecido a `src/canchas/rosquilla.ts`, con los hoyos del más fácil al más difícil, y sumala a la lista de `src/canchas/indice.ts`.
+2. Agregá sus colores en `src/configuracion/colores/canchas.ts` con el mismo `id`. Si el tema tiene `tinta`, la cancha se ve con contorno y luz plana.
 3. Poné su foto en `public/canchas/<id>.jpg`.
 4. Corré `npm run unos -- <id>` para encontrar sus hoyos en uno, y después `npm test -- <id>`.
 
@@ -186,12 +174,16 @@ Aparece sola en el menú, en los torneos y en la votación. También sale de fon
 
 ## Publicación
 
-El sitio publicado vive en la carpeta `publicado/` y sale de `npm run publicar`. El workflow `.github/workflows/deploy.yml` vuelve a compilar y publica todo en cada push a `main`. Necesita, una sola vez, Settings → Pages → Source: "GitHub Actions".
+Cada cambio en la rama `main` pasa solo por `.github/workflows/deploy.yml`: revisa el código, corre las pruebas, compila y publica. Si algo falla, o si cambió el juego y la versión de `package.json` es la misma de antes, no publica y queda en línea la anterior. Los pasos están en la [guía](GUIA.md#antes-de-publicar).
+
+Para publicar una copia propia hay que activarlo una sola vez, en Settings → Pages → Source: "GitHub Actions". El repositorio se tiene que llamar `golfazo`; con otro nombre, hay que cambiarlo también en `vite.config.ts`.
 
 Los archivos de las últimas 8 versiones se conservan en `publicado/assets/` (la lista está en `herramientas/versiones.json`): el creador y los bots se bajan recién al usarlos, y quien tenía el juego abierto desde antes sigue pidiendo los de su versión. Si igual falta alguno, el juego avisa, se actualiza y abre el creador solo.
-
-El juego antes se llamaba Golpe Maestro 3D y vivía en otro repositorio, junto a un proyecto que no tenía nada que ver. El historial de commits de acá es el del juego desde el principio.
 
 ## En línea
 
 Las salas usan el servidor público de PeerJS solo para que los navegadores se encuentren; después se conectan directamente entre sí. Quien crea la sala puede elegir también uno de sus mapas: le llega solo al resto. Tiene que dejar el juego abierto. En redes muy restringidas (algunas empresas o escuelas) la conexión directa puede fallar. Para usar un servidor propio, se agrega `?broker=host:puerto` a la dirección.
+
+## Licencia
+
+Golfazo es de código abierto, con licencia [MIT](LICENSE). Las letras y bibliotecas de otras personas conservan la suya, que está en [`public/licencias.txt`](public/licencias.txt).

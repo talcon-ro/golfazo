@@ -1,4 +1,4 @@
-/* Que no falte ninguna imagen ni letra: lo que nombran los estilos y la foto de cada cancha */
+/* Que no falte ningún archivo: lo que nombran los estilos, la foto de cada cancha y lo que mencionan el README y la guía */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -31,4 +31,24 @@ const sinFoto = CANCHAS.filter(c => !existsSync(resolve(proyecto, `public/cancha
 comprobar(
   !sinFoto.length,
   `cada cancha tiene su foto para el menú${sinFoto.length ? `. Faltan: ${sinFoto.map(c => c.id).join(', ')}` : ''}`
+);
+
+/** Los archivos, carpetas y comandos que un texto nombra `así`. Los que tienen <algo> o *.algo son ejemplos */
+const TEXTOS = ['README.md', 'GUIA.md'];
+const comandos = Object.keys(JSON.parse(readFileSync(resolve(proyecto, 'package.json'), 'utf8')).scripts);
+const viejos = TEXTOS.flatMap(texto => {
+  const contenido = readFileSync(resolve(proyecto, texto), 'utf8');
+  const rutas = [
+    ...contenido.matchAll(/`((?:src|pruebas|herramientas|public|publicado|\.github)\/[^`\s<>*]*)`/g)
+  ]
+    .map(([, ruta]) => ruta)
+    .filter(ruta => !existsSync(resolve(proyecto, ruta)));
+  const pedidos = [...contenido.matchAll(/npm run ([\w:]+)/g)]
+    .map(([, comando]) => comando)
+    .filter(comando => !comandos.includes(comando));
+  return [...rutas, ...pedidos].map(nombre => `${nombre} (en ${texto})`);
+});
+comprobar(
+  !viejos.length,
+  `el README y la guía nombran cosas que existen${viejos.length ? `. No están: ${viejos.join(', ')}` : ''}`
 );
