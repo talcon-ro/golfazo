@@ -4,8 +4,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { Tema } from '../../configuracion/colores/tema';
 import type { Camara } from '../camara/camara';
+import { cuidarLaVista } from '../materiales/brillo';
 import { UNIFORMES } from '../materiales/uniformes';
-import { acabado } from './acabado';
+import { Acabado } from './acabado';
 import { Maximo } from './maximo';
 import { Tinta } from './tinta';
 
@@ -43,12 +44,13 @@ export class Imagen {
   private tinta: Tinta;
   private maximo: Maximo;
   private resplandor: UnrealBloomPass;
-  private saturacion = { value: 1.17 };
+  private acabado = new Acabado();
 
   private calidad: Calidad = 'auto';
   /** en el menú no van los efectos de los gráficos máximos */
   private jugando = false;
   private conTinta = false;
+  private fresco = false;
   private sinCancha = false;
   private retro = false;
 
@@ -86,7 +88,7 @@ export class Imagen {
     this.composer.addPass(this.tinta);
     this.composer.addPass(this.maximo);
     this.composer.addPass(this.resplandor);
-    this.composer.addPass(acabado(this.saturacion));
+    this.composer.addPass(this.acabado);
   }
 
   dibujar(dt: number) {
@@ -135,6 +137,7 @@ export class Imagen {
   /** El acabado de una cancha. sinCancha: solo el hoyo, sin nada alrededor (el creador de mapas) */
   acabar(tema: Tema, sinCancha: boolean) {
     this.conTinta = !!tema.tinta;
+    this.fresco = !!tema.aero;
     this.sinCancha = sinCancha;
     this.prender();
     if (tema.tinta) {
@@ -144,7 +147,7 @@ export class Imagen {
     const { tonos, saturacion, exposicion } = this.revelado(tema);
     this.renderer.toneMapping = tonos;
     this.renderer.toneMappingExposure = exposicion;
-    this.saturacion.value = tema.pleno ? 1.17 : saturacion;
+    this.acabado.saturar(tema.pleno ? 1.17 : saturacion);
     this.resplandor.strength = tema.pleno ? 0.2 : 0.1;
     UNIFORMES.uPleno.value = +!!tema.pleno;
   }
@@ -166,6 +169,8 @@ export class Imagen {
 
   /** Prende lo que le toca a esta cancha con esta calidad. El dibujito ya tiene su propio acabado */
   private prender() {
+    cuidarLaVista(this.jugando || this.sinCancha);
+    this.acabado.retocar(this.jugando && !this.sinCancha && !this.conTinta, this.fresco);
     this.tinta.enabled = this.conTinta;
     this.maximo.enabled = this.calidad === 'maxima' && this.jugando && !this.sinCancha && !this.conTinta;
     Tinta.guardarProfundidad(

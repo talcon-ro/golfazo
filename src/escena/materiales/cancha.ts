@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { M } from '../../configuracion/medidas';
 import { RUIDO } from './ruido';
 import { UNIFORMES } from './uniformes';
+import './brillo';
 import './niebla';
 
 /* En los shaders:

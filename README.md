@@ -74,6 +74,8 @@ El menú se sortea cada vez que se abre: cancha (clásicas, especiales y tus map
 
 ## Gráficos
 
+Mientras se juega, las superficies brillan y reflejan lo justo, y la imagen lleva retoques suaves: esquinas apenas más oscuras, un poco de contraste y blancos que no encandilan. El menú conserva todo su brillo.
+
 En **Ajustes → Video**: automático, máximos, altos o bajos. En automático, si el juego se traba, baja de a poco la resolución, las sombras y el resplandor. **Máximos** suma pisos que reflejan, sombra suave donde las cosas se tocan, el fondo lejano apenas fuera de foco y más nitidez; si se traba mucho afloja solo la resolución. Esos efectos van en la partida y en el podio, no en el menú ni al editar, y las canchas de dibujito conservan su propio acabado.
 
 ## Pelotas de otros deportes

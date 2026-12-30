@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
+import { uBrillo } from '../materiales/brillo';
 import { PANTALLA_ENTERA } from './pantalla';
 
 /* ------------------------------------------------------------------
@@ -46,7 +47,7 @@ const SUAVIZAR_SOMBRA = `varying vec2 v; uniform sampler2D tSom; uniform vec2 ej
   void main(){ vec4 c = texture2D( tSom, v ); float s = c.x, t = 1.; for ( int i = 1; i <= 4; i ++ ) for ( int k = -1; k <= 1; k += 2 ) { vec2 q = texture2D( tSom, v + eje * float( i * k ) ).xy; float w = exp( - float( i * i ) * .09 ) * exp( - abs( q.y - c.y ) * 5. / ( .4 + c.y * .06 ) ); s += q.x * w; t += w; } gl_FragColor = vec4( s / t, c.y, 0., 1. ); }`;
 
 /** Reflejo del piso: sigue el rebote de la mirada hasta que choca con algo ya dibujado. Alfa = cuánto se ve; negativo = acá no hay piso */
-const REFLEJO = `varying vec2 v; uniform sampler2D tDiffuse; uniform vec3 arriba; ${POSICION}
+const REFLEJO = `varying vec2 v; uniform sampler2D tDiffuse; uniform vec3 arriba, uBrillo; ${POSICION}
   void main(){
     gl_FragColor = vec4( 0., 0., 0., -1. ); float d0 = texture2D( tProf, v ).x; if ( d0 >= 1. ) return; vec3 p = en( v, d0 ), n = normalEn( v, p ); float lejos = - p.z, up = dot( n, arriba ); if ( lejos > 34. || up < .94 ) return; gl_FragColor.a = 0.;
     vec3 V = normalize( p ), r = reflect( V, normalize( mix( n, arriba, .8 ) ) ), q; float fr = pow( 1. - clamp( dot( - V, n ), 0., 1. ), 2.2 ), paso = .16, x = paso * ( .3 + gris( gl_FragCoord.xy ) ), ya = 0.; vec2 u = v;
@@ -57,7 +58,7 @@ const REFLEJO = `varying vec2 v; uniform sampler2D tDiffuse; uniform vec3 arriba
     if ( ya < .5 ) return;
     float a = x - paso, b = x; for ( int i = 0; i < 5; i ++ ) { float m = ( a + b ) * .5; q = p + r * m; vec4 w = pro * vec4( q, 1. ); u = w.xy / w.w * .5 + .5; if ( en( u ).z > q.z ) b = m; else a = m; }
     vec2 bo = smoothstep( vec2( 0. ), vec2( .08 ), u ) * smoothstep( vec2( 0. ), vec2( .08 ), 1. - u );
-    float k = ( .1 + .55 * fr ) * bo.x * bo.y * ( 1. - smoothstep( 1.6, 5.5, b ) ) * ( 1. - smoothstep( 20., 34., lejos ) ); gl_FragColor = vec4( min( texture2D( tDiffuse, u ).rgb, vec3( 2.5 ) ) * k, k );
+    float k = uBrillo.y * ( .07 + .5 * fr ) * bo.x * bo.y * ( 1. - smoothstep( 1.6, 5.5, b ) ) * ( 1. - smoothstep( 20., 34., lejos ) ); gl_FragColor = vec4( min( texture2D( tDiffuse, u ).rgb, vec3( 2.5 ) ) * k, k );
   }`;
 
 /** Borronea el reflejo, sin contar lo que no es piso */
@@ -102,7 +103,8 @@ export class Maximo extends Pass {
     medio: { value: new THREE.Vector2() },
     /** hacia dónde borronea */
     eje: { value: new THREE.Vector2() },
-    foco: { value: new THREE.Vector2(60, 160) }
+    foco: { value: new THREE.Vector2(60, 160) },
+    uBrillo
   };
   private sombra = this.material(SOMBRA);
   private suavizarSombra = this.material(SUAVIZAR_SOMBRA);
