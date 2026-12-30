@@ -4,6 +4,7 @@ import { RUIDO } from '../materiales/ruido';
 import { UNIFORMES } from '../materiales/uniformes';
 import { ALTO_PARED, HONDO } from './medidas';
 
+/** Los tres colores de una letra */
 export interface Colores {
   /** el costado, la pared y el piso */
   cL: { value: THREE.Color };
@@ -50,6 +51,7 @@ const COLOR = `
   // los costados se desvanecen hacia abajo
   diffuseColor.a = vK < .5 ? smoothstep( ${n(-HONDO)}, ${n(-HONDO * 0.3)}, vPos.y ) : 1.;`;
 
+/** El material de una letra. Si después se cambia un color, la letra cambia */
 export function matLetra(colores: Colores): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.46, transparent: true });
   material.onBeforeCompile = shader => {

@@ -21,6 +21,7 @@ const SECRETOS = {
   ochobits: ['Ocho bits', 'Arriba, arriba, abajo, abajo… ¿te suena? Con el dedo también vale.'],
   trasnoche: ['Trasnoche', 'Vení a visitar el menú cuando todos duermen.']
 } as const;
+/** El nombre corto de cada secreto */
 export type IdSecreto = keyof typeof SECRETOS;
 const TODOS = Object.keys(SECRETOS) as IdSecreto[];
 

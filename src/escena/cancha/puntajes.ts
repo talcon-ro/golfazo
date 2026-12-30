@@ -76,9 +76,9 @@ function entraCartel({ copa, mundo }: Pintura, [c, s]: Direccion) {
       const z = copa.z + s * (AL_CARTEL + lejos) + c * costado;
       return (
         Math.abs(suelo(mundo, x, z) - copa.y) < 0.6 &&
-        !mundo.cajas.some(k => {
-          const [u, v] = enCaja(k, x, z);
-          return Math.abs(u) < k.ancho / 2 && Math.abs(v) < k.largo / 2;
+        !mundo.cajas.some(caja => {
+          const [u, v] = enCaja(caja, x, z);
+          return Math.abs(u) < caja.ancho / 2 && Math.abs(v) < caja.largo / 2;
         })
       );
     })

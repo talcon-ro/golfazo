@@ -4,15 +4,18 @@ import type { Escena } from '../escena/escena';
 import type { Mapa, Pieza } from '../mapas/tipos';
 import type { Ficha } from './paleta';
 
+/** Lo que el creador le pide al juego */
 export interface Casa {
   escena: Escena;
-  probar(m: Mapa, k: number, bot: boolean): void;
+  probar(mapa: Mapa, k: number, bot: boolean): void;
   opciones(listo: () => void): void;
   /** bots con los que se prueba */ bots(): number;
-  jugar(m: Mapa): void;
+  jugar(mapa: Mapa): void;
   salir(): void;
 }
+/** Con qué se está trabajando */
 export type Herramienta = 'mano' | 'dibujo' | 'goma' | 'pared' | 'marco';
+/** Un punto de la pieza elegida que se puede arrastrar para cambiarla */
 export interface Manija {
   nombre: string;
   x: number;
@@ -137,18 +140,24 @@ export type Gesto =
   | GestoMover
   | GestoManija;
 
+/** De grados a radianes */
 export const G = Math.PI / 180;
+/** Redondea a dos decimales */
 export const r2 = (n: number) => Math.round(n * 100) / 100;
 export const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
+/** Con qué nombre se guardan las preferencias del creador en el navegador */
 export const PREF = 'golfazo-creador';
+/** Una copia de la pieza, con sus listas también copiadas */
 export const hechas = (p: Pieza): Pieza => ({
   ...p,
   ...(p.pts ? { pts: [...p.pts] } : {}),
   ...(p.ab ? { ab: [...p.ab] } : {}),
   ...(p.po ? { po: [...p.po] } : {})
 });
+/** Se reusan en cada cuadro, para no crear objetos nuevos */
 export const HSL = { h: 0, s: 0, l: 0 };
 export const CERO = { x: 0, y: 0, z: 0 };
+/** Gira (x, v) tantos grados alrededor del (0, 0) */
 export const giro = (x: number, v: number, g: number) => {
   const c = Math.cos(g * G);
   const s = Math.sin(g * G);

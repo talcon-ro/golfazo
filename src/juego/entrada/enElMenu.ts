@@ -18,6 +18,7 @@ let toque: {
   arrastra: boolean;
 } | null = null;
 
+/** Se apoyó un dedo o se apretó el mouse */
 export function empezarToque(e: PointerEvent) {
   const ahora = { x: e.clientX, y: e.clientY, t: e.timeStamp };
   toque = { id: e.pointerId, ...ahora, ultimo: ahora, arrastra: false };
@@ -26,6 +27,7 @@ export function olvidarToque() {
   toque = null;
 }
 
+/** Las cosas del menú miran al mouse. Si está apretado, además gira la cámara */
 export function moverEnElMenu(e: PointerEvent) {
   const { menu } = juego;
   menu.mirar(e.clientX, e.clientY);

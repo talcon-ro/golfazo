@@ -5,7 +5,9 @@ import type { Mundo } from '../mundo/tipos';
 import type { Entorno } from './entorno';
 import type { Bola, Evento } from './tipos';
 
-export type Aviso = (e: Evento) => void;
+/** A quién se le cuenta lo que va pasando */
+export type Aviso = (evento: Evento) => void;
+/** Para cuando a nadie le interesa */
 export const nada: Aviso = () => {};
 /** Lo que las partes de un paso se van pasando entre ellas */
 export interface Tramo {
@@ -14,19 +16,20 @@ export interface Tramo {
   entorno: Entorno;
   aviso: Aviso;
   /** es más grande que el hoyo: no entra */
-  xl: boolean;
+  esXL: boolean;
   /** cuánto más alto queda el centro de una XL que el de una pelota normal */
-  baja: number;
+  deMas: number;
   /** dónde estaba antes de este tramo */
-  x0: number;
-  z0: number;
+  antesX: number;
+  antesZ: number;
   /** sobre qué copa está (-1: ninguna) */
   copa: number;
-  piso: boolean;
+  /** está apoyada en el piso */
+  tocaPiso: boolean;
   /** cuán derecho está el piso más inclinado que toca: 1 = plano */
   derecho: number;
   /** tocó algo que no es el piso */
-  toca: boolean;
+  tocaAlgo: boolean;
   /** hacia dónde empuja la pared que está tocando (0, 0: ninguna) */
   paredX: number;
   paredZ: number;
@@ -36,12 +39,13 @@ export function rebotar(v: V3, vn: number, cuanto: number, nx: number, nz: numbe
   v.x -= cuanto * vn * nx;
   v.z -= cuanto * vn * nz;
 }
+/** La deja sin velocidad */
 export const parar = (v: V3) => {
   v.x = v.y = v.z = 0;
 };
 /** Gira un vector en planta */
-export function girar(u: V3, co: number, si: number) {
-  const x = u.x;
-  u.x = x * co - u.z * si;
-  u.z = x * si + u.z * co;
+export function girar(vector: V3, coseno: number, seno: number) {
+  const x = vector.x;
+  vector.x = x * coseno - vector.z * seno;
+  vector.z = x * seno + vector.z * coseno;
 }

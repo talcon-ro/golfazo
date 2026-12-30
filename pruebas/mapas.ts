@@ -44,19 +44,21 @@ const dice = (ok: boolean, t: string) => {
 
   console.log(`${ok ? '✓' : '✗'} ${t}`);
 };
-const ida = (m: Mapa) => leer(escribir(m));
-const area = (m: Mundo) => {
+const ida = (mapa: Mapa) => leer(escribir(mapa));
+const area = (mundo: Mundo) => {
   let s = 0;
-  for (let i = 0; i < m.piso.length; i += 9) {
-    const q = m.piso;
+  for (let i = 0; i < mundo.piso.length; i += 9) {
+    const q = mundo.piso;
     s += Math.abs((q[i + 3] - q[i]) * (q[i + 8] - q[i + 2]) - (q[i + 6] - q[i]) * (q[i + 5] - q[i + 2])) / 2;
   }
 
   return s;
 };
-const largo = (m: Mundo, p: boolean) =>
-  m.costados.filter(c => c.pared === p).reduce((a, c) => a + Math.hypot(c.a.x - c.b.x, c.a.z - c.b.z), 0);
-const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
+const largo = (mundo: Mundo, p: boolean) =>
+  mundo.costados
+    .filter(costado => costado.pared === p)
+    .reduce((a, costado) => a + Math.hypot(costado.a.x - costado.b.x, costado.a.z - costado.b.z), 0);
+const D = (mundo: Mundo) => distNav(mundo.nav, mundo.salida.x, mundo.salida.z);
 {
   // --- las canchas del juego, convertidas en mapa y de vuelta ---
   const dif: string[] = [];
@@ -67,26 +69,26 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
   let ms = 0;
   let peor = 0;
   for (const c of CANCHAS) {
-    c.hoyos.forEach((d, i) => {
-      const m0 = compilar(d);
-      const a: Mapa = { ...mapaNuevo('x'), hoyos: [deDatos(d)] };
-      const h = ida(a).hoyos[0];
-      const e = aDatos(h);
-      const m1 = compilar({ ...e, enlaces: d.enlaces }, true);
+    c.hoyos.forEach((datos, i) => {
+      const mundo = compilar(datos);
+      const mapa: Mapa = { ...mapaNuevo('x'), hoyos: [deDatos(datos)] };
+      const hoyo = ida(mapa).hoyos[0];
+      const e = aDatos(hoyo);
+      const m1 = compilar({ ...e, enlaces: datos.enlaces }, true);
       const t = performance.now();
       n++;
-      if (J(h) !== J(a.hoyos[0])) {
+      if (J(hoyo) !== J(mapa.hoyos[0])) {
         dif.push(`${c.id} ${i + 1}: el archivo cambió algo`);
       }
 
       const v = [
-        [area(m0), area(m1), 0.2],
-        [largo(m0, true), largo(m1, true), 2],
-        [largo(m0, false), largo(m1, false), 2],
-        [D(m0), D(m1), 0.8],
-        [m0.cajas.length, m1.cajas.length, 0],
-        [m0.portales.length, m1.portales.length, 0],
-        [m0.salida.y, m1.salida.y, 0.01]
+        [area(mundo), area(m1), 0.2],
+        [largo(mundo, true), largo(m1, true), 2],
+        [largo(mundo, false), largo(m1, false), 2],
+        [D(mundo), D(m1), 0.8],
+        [mundo.cajas.length, m1.cajas.length, 0],
+        [mundo.portales.length, m1.portales.length, 0],
+        [mundo.salida.y, m1.salida.y, 0.01]
       ];
       v.forEach(([p, q, tol], k) => {
         if (!(Math.abs(p - q) <= tol)) {
@@ -97,9 +99,9 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
       });
       // sin nada escrito a mano: los huecos, los saltadores y el par tienen que salir solos
       const s: HoyoMapa = {
-        ...h,
+        ...hoyo,
         par: 0,
-        piezas: h.piezas.map(p => {
+        piezas: hoyo.piezas.map(p => {
           if (p.t !== 'salto') {
             return p;
           }
@@ -114,9 +116,9 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
         solos.push(`${c.id} ${i + 1}`);
       }
 
-      pares.push(z.par - d.par);
-      if (Math.abs(z.par - d.par) > 2) {
-        lejos.push(`${c.id} ${i + 1} (${z.par} contra ${d.par})`);
+      pares.push(z.par - datos.par);
+      if (Math.abs(z.par - datos.par) > 2) {
+        lejos.push(`${c.id} ${i + 1} (${z.par} contra ${datos.par})`);
       }
 
       const q = performance.now() - t;
@@ -255,7 +257,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     ]
   ];
   for (const [n, h] of casos) {
-    const de = avisos(h).map(a => a.id);
+    const de = avisos(h).map(aviso => aviso.id);
     let v = 0;
     for (; v < 12; v++) {
       const aviso = avisos(h).find(a => a.arreglo);
@@ -267,10 +269,10 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     }
 
     const q = avisos(h);
-    const m = conectar(aDatos(h), h);
+    const mundo = conectar(aDatos(h), h);
     dice(
-      !q.length && D(m) < Infinity,
-      `${n}: ${de.join(', ')} → ${q.length ? 'quedan ' + q.map(a => a.id).join(', ') : 'jugable'} en ${v} arreglos`
+      !q.length && D(mundo) < Infinity,
+      `${n}: ${de.join(', ')} → ${q.length ? 'quedan ' + q.map(aviso => aviso.id).join(', ') : 'jugable'} en ${v} arreglos`
     );
   }
 }
@@ -349,8 +351,8 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     }
 
     const q = tapan(h).filter(par => par.p === p || par.h === p);
-    const M = compilar(aDatos(h, true), true);
-    const y = suelo(M, p.x, -p.v);
+    const mundo = compilar(aDatos(h, true), true);
+    const y = suelo(mundo, p.x, -p.v);
     if (q.length && !a) {
       m.push(`${que} queda tapando`);
     }
@@ -463,7 +465,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
   const ant = foto(h.piezas);
   h.piezas[3].c = 2;
   dice(
-    !despejar(h, ant) && h.piezas[3].x === 0.9 && avisos(h).some(a => a.id === 'estrecho'),
+    !despejar(h, ant) && h.piezas[3].x === 0.9 && avisos(h).some(aviso => aviso.id === 'estrecho'),
     'un mapa viejo con algo pegado al hoyo no se toca solo: avisa y ofrece correrlo'
   );
 }
@@ -483,11 +485,11 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     }
 
     try {
-      const m = leer(s);
+      const mapa = leer(s);
       n++;
       if (k % 8 === 0) {
-        for (const h of m.hoyos) {
-          conectar(aDatos(h), h);
+        for (const hoyo of mapa.hoyos) {
+          conectar(aDatos(hoyo), hoyo);
         }
       }
     } catch (e) {

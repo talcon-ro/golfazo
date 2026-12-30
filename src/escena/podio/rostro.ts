@@ -12,6 +12,7 @@ const esfera = (radio: number, a: number, b: number) => new THREE.SphereGeometry
 
 /** Lo que lleva cada cual en la cabeza. Van en el orden de los jugadores y se repiten cada cuatro */
 export const CABEZAS = ['gato', 'gorra', 'oso', 'bonete'] as const;
+/** Qué lleva en la cabeza ese jugador: lo mismo que en el tablero */
 export const cabezaDe = (jugador: number) => CABEZAS[jugador % CABEZAS.length];
 
 const ADORNO: Record<(typeof CABEZAS)[number], (oscuro: string, claro: string) => Pieza[]> = {

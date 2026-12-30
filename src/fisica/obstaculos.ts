@@ -9,157 +9,168 @@ import type { Evento } from './tipos';
 import { parar, rebotar, type Tramo } from './tramo';
 
 /** Bumpers de la cancha y los que pusieron los jugadores */
-export function chocarBumpers(t: Tramo) {
-  const { mundo: m, entorno: en } = t;
-  for (let i = 0; i < m.bumpers.length; i++) {
-    chocarBumper(t, m.bumpers[i], p => ({ tipo: 'bumper', p, i }));
+export function chocarBumpers(tramo: Tramo) {
+  const { mundo, entorno } = tramo;
+  for (let i = 0; i < mundo.bumpers.length; i++) {
+    chocarBumper(tramo, mundo.bumpers[i], p => ({ tipo: 'bumper', p, i }));
   }
 
-  for (let i = en.puestos.length - 1; i >= 0; i--) {
-    const c = en.puestos[i];
-    if (c) {
-      chocarBumper(t, c.p, p => ({ tipo: 'puesto', p, id: c.id }));
+  for (let i = entorno.puestos.length - 1; i >= 0; i--) {
+    const puesto = entorno.puestos[i];
+    if (puesto) {
+      chocarBumper(tramo, puesto.p, p => ({ tipo: 'puesto', p, id: puesto.id }));
     }
   }
 }
-function chocarBumper(t: Tramo, c: V3, evento: (p: V3) => Evento) {
-  const { bola: b, aviso } = t;
-  const { p, v } = b;
-  const dx = p.x - c.x;
-  const dz = p.z - c.z;
-  const d = Math.hypot(dx, dz);
-  const R = MEDIDAS.RADIO_BUMPER + b.r;
-  if (d >= R || d < 1e-6 || p.y - c.y > MEDIDAS.ALTO_BUMPER + b.r || p.y < c.y - 0.2) {
+function chocarBumper(tramo: Tramo, centro: V3, evento: (p: V3) => Evento) {
+  const { bola, aviso } = tramo;
+  const { p, v } = bola;
+  const dx = p.x - centro.x;
+  const dz = p.z - centro.z;
+  const distancia = Math.hypot(dx, dz);
+  const contacto = MEDIDAS.RADIO_BUMPER + bola.r;
+  if (
+    distancia >= contacto ||
+    distancia < 1e-6 ||
+    p.y - centro.y > MEDIDAS.ALTO_BUMPER + bola.r ||
+    p.y < centro.y - 0.2
+  ) {
     return;
   }
 
-  t.toca = true;
-  const nx = dx / d;
-  const nz = dz / d;
-  p.x = c.x + nx * R;
-  p.z = c.z + nz * R;
+  tramo.tocaAlgo = true;
+  const nx = dx / distancia;
+  const nz = dz / distancia;
+  p.x = centro.x + nx * contacto;
+  p.z = centro.z + nz * contacto;
   const vn = v.x * nx + v.z * nz;
   if (vn >= 0) {
     return;
   }
 
-  if (b.mods.sticky) {
+  if (bola.mods.sticky) {
     parar(v);
     aviso({ tipo: 'pegote', p: { ...p }, pared: false });
     return;
   }
 
   // cada empujón seguido es más flojo: así no queda rebotando para siempre
-  const sale = Math.max(-vn * 0.95, 9 * Math.pow(0.84, b.empujes));
-  v.x += (sale - vn) * nx;
-  v.z += (sale - vn) * nz;
-  rodar(b);
-  b.empujes++;
-  aviso(evento({ x: c.x + nx * MEDIDAS.RADIO_BUMPER, y: p.y, z: c.z + nz * MEDIDAS.RADIO_BUMPER }));
+  const velocidadDeSalida = Math.max(-vn * 0.95, 9 * Math.pow(0.84, bola.empujes));
+  v.x += (velocidadDeSalida - vn) * nx;
+  v.z += (velocidadDeSalida - vn) * nz;
+  rodar(bola);
+  bola.empujes++;
+  aviso(evento({ x: centro.x + nx * MEDIDAS.RADIO_BUMPER, y: p.y, z: centro.z + nz * MEDIDAS.RADIO_BUMPER }));
 }
 /** Aspas: cápsulas que giran con el reloj del hoyo */
-export function chocarAspas(t: Tramo, reloj: number) {
-  const { mundo: m, bola: b, baja } = t;
-  const p = b.p;
-  for (const a of m.aspas) {
-    const dx = p.x - a.x;
-    const dz = p.z - a.z;
-    const d = Math.hypot(dx, dz);
-    if (d > a.largo + 1 || Math.abs(p.y - baja - a.y - MEDIDAS.ALTO_ASPA) > 0.55) {
+export function chocarAspas(tramo: Tramo, reloj: number) {
+  const { mundo, bola, deMas } = tramo;
+  const p = bola.p;
+  for (const aspa of mundo.aspas) {
+    const dx = p.x - aspa.x;
+    const dz = p.z - aspa.z;
+    const distancia = Math.hypot(dx, dz);
+    if (distancia > aspa.largo + 1 || Math.abs(p.y - deMas - aspa.y - MEDIDAS.ALTO_ASPA) > 0.55) {
       continue;
     }
 
-    t.toca = true;
-    chocarEje(t, a, dx, dz, d);
-    for (let i = 0; i < a.brazos; i++) {
-      chocarBrazo(t, a, a.fase + a.velocidad * reloj + (i * Math.PI * 2) / a.brazos, dx, dz);
+    tramo.tocaAlgo = true;
+    chocarEje(tramo, aspa, dx, dz, distancia);
+    for (let i = 0; i < aspa.brazos; i++) {
+      chocarBrazo(tramo, aspa, aspa.fase + aspa.velocidad * reloj + (i * Math.PI * 2) / aspa.brazos, dx, dz);
     }
   }
 }
-function chocarEje({ bola: b, aviso }: Tramo, a: Aspa, dx: number, dz: number, d: number) {
-  const { p, v } = b;
-  const R = MEDIDAS.RADIO_EJE + b.r;
-  if (d >= R || d <= 1e-6) {
+function chocarEje({ bola, aviso }: Tramo, aspa: Aspa, dx: number, dz: number, distancia: number) {
+  const { p, v } = bola;
+  const contacto = MEDIDAS.RADIO_EJE + bola.r;
+  if (distancia >= contacto || distancia <= 1e-6) {
     return;
   }
 
-  const nx = dx / d;
-  const nz = dz / d;
+  const nx = dx / distancia;
+  const nz = dz / distancia;
   const vn = v.x * nx + v.z * nz;
-  p.x = a.x + nx * R;
-  p.z = a.z + nz * R;
+  p.x = aspa.x + nx * contacto;
+  p.z = aspa.z + nz * contacto;
   if (vn < 0) {
     rebotar(v, vn, 1.7, nx, nz);
-    rodar(b);
+    rodar(bola);
     aviso({ tipo: 'rebote', p: { ...p }, fuerza: -vn });
   }
 }
-function chocarBrazo({ bola: b, aviso }: Tramo, a: Aspa, an: number, dx: number, dz: number) {
-  const { p, v } = b;
-  const R = MEDIDAS.RADIO_ASPA + b.r;
-  const ux = Math.cos(an);
-  const uz = -Math.sin(an);
-  const s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));
-  const ex = p.x - a.x - ux * s;
-  const ez = p.z - a.z - uz * s;
-  const d = Math.hypot(ex, ez);
-  if (d >= R || d < 1e-6) {
+function chocarBrazo({ bola, aviso }: Tramo, aspa: Aspa, angulo: number, dx: number, dz: number) {
+  const { p, v } = bola;
+  const contacto = MEDIDAS.RADIO_ASPA + bola.r;
+  const haciaX = Math.cos(angulo);
+  const haciaZ = -Math.sin(angulo);
+  const largo = Math.max(0, Math.min(aspa.largo, dx * haciaX + dz * haciaZ));
+  const ex = p.x - aspa.x - haciaX * largo;
+  const ez = p.z - aspa.z - haciaZ * largo;
+  const distancia = Math.hypot(ex, ez);
+  if (distancia >= contacto || distancia < 1e-6) {
     return;
   }
 
-  const nx = ex / d;
-  const nz = ez / d;
-  p.x += nx * (R - d);
-  p.z += nz * (R - d);
+  const nx = ex / distancia;
+  const nz = ez / distancia;
+  p.x += nx * (contacto - distancia);
+  p.z += nz * (contacto - distancia);
   // velocidad del punto de contacto: giro antihorario visto desde arriba
-  const sx = -Math.sin(an) * a.velocidad * s;
-  const sz = -Math.cos(an) * a.velocidad * s;
-  const vn = (v.x - sx) * nx + (v.z - sz) * nz;
+  const suVx = -Math.sin(angulo) * aspa.velocidad * largo;
+  const suVz = -Math.cos(angulo) * aspa.velocidad * largo;
+  const vn = (v.x - suVx) * nx + (v.z - suVz) * nz;
   if (vn < 0) {
-    rebotar(v, vn, b.mods.sticky ? 1 : 1.6, nx, nz);
-    rodar(b);
+    rebotar(v, vn, bola.mods.sticky ? 1 : 1.6, nx, nz);
+    rodar(bola);
     if (vn < -0.8) {
       aviso({ tipo: 'aspa', p: { ...p }, fuerza: -vn });
     }
   }
 }
 /** Bloques que se deslizan */
-export function chocarBloques(t: Tramo, reloj: number) {
-  const { mundo: m, bola: b, xl, aviso } = t;
-  const { p, v, r } = b;
-  for (const c of m.moviles) {
-    if (p.y - c.y > c.alto + r || p.y < c.y - 0.3) {
+export function chocarBloques(tramo: Tramo, reloj: number) {
+  const { mundo, bola, esXL, aviso } = tramo;
+  const { p, v, r } = bola;
+  for (const movil of mundo.moviles) {
+    if (p.y - movil.y > movil.alto + r || p.y < movil.y - 0.3) {
       continue;
     }
 
-    const q = posMovil(c, reloj);
-    const dx = p.x - q.x;
-    const dz = p.z - q.z;
-    if (Math.hypot(dx, dz) > Math.hypot(c.ancho, c.largo) / 2 + r) {
+    const ahora = posMovil(movil, reloj);
+    const dx = p.x - ahora.x;
+    const dz = p.z - ahora.z;
+    if (Math.hypot(dx, dz) > Math.hypot(movil.ancho, movil.largo) / 2 + r) {
       continue;
     }
 
-    const co = Math.cos(c.giro);
-    const si = Math.sin(c.giro);
-    const lado = contraRectangulo(c.ancho / 2, c.largo / 2, dx * co - dz * si, -dx * si - dz * co, r);
+    const coseno = Math.cos(movil.giro);
+    const seno = Math.sin(movil.giro);
+    const lado = contraRectangulo(
+      movil.ancho / 2,
+      movil.largo / 2,
+      dx * coseno - dz * seno,
+      -dx * seno - dz * coseno,
+      r
+    );
     if (!lado) {
       continue;
     }
 
-    const nx = lado.u * co - lado.w * si;
-    const nz = -lado.u * si - lado.w * co;
+    const nx = lado.u * coseno - lado.w * seno;
+    const nz = -lado.u * seno - lado.w * coseno;
     // la XL no entra entre el bloque y la pared: se queda apretada hasta que el bloque vuelve
-    if (xl && nx * t.paredX + nz * t.paredZ < -0.3) {
+    if (esXL && nx * tramo.paredX + nz * tramo.paredZ < -0.3) {
       v.x = v.z = 0;
       continue;
     }
 
     p.x += nx * lado.hundida;
     p.z += nz * lado.hundida;
-    const vn = (v.x - q.vx) * nx + (v.z - q.vz) * nz;
+    const vn = (v.x - ahora.vx) * nx + (v.z - ahora.vz) * nz;
     if (vn < 0) {
-      rebotar(v, vn, b.mods.sticky ? 1 : 1.66, nx, nz);
-      rodar(b);
+      rebotar(v, vn, bola.mods.sticky ? 1 : 1.66, nx, nz);
+      rodar(bola);
       if (vn < -0.8) {
         aviso({ tipo: 'aspa', p: { ...p }, fuerza: -vn });
       }
@@ -167,25 +178,25 @@ export function chocarBloques(t: Tramo, reloj: number) {
   }
 }
 /** Un círculo de radio r en (u, w) contra un rectángulo centrado: hacia dónde sale y cuánto está metido */
-function contraRectangulo(mw: number, md: number, u: number, w: number, r: number) {
-  const nu = u - Math.max(-mw, Math.min(mw, u));
-  const nw = w - Math.max(-md, Math.min(md, w));
-  const d = Math.hypot(nu, nw);
-  if (d >= r) {
+function contraRectangulo(medioAncho: number, medioLargo: number, u: number, w: number, r: number) {
+  const afueraU = u - Math.max(-medioAncho, Math.min(medioAncho, u));
+  const afueraW = w - Math.max(-medioLargo, Math.min(medioLargo, w));
+  const distancia = Math.hypot(afueraU, afueraW);
+  if (distancia >= r) {
     return null;
   }
 
   // el centro ya está adentro: sale por el lado que le queda más cerca
-  if (d < 1e-6) {
-    const a = mw - Math.abs(u);
-    const f = md - Math.abs(w);
-    const porU = a < f;
+  if (distancia < 1e-6) {
+    const faltaEnU = medioAncho - Math.abs(u);
+    const faltaEnW = medioLargo - Math.abs(w);
+    const porU = faltaEnU < faltaEnW;
     return {
       u: porU ? Math.sign(u) || 1 : 0,
       w: porU ? 0 : Math.sign(w) || 1,
-      hundida: r + Math.min(a, f)
+      hundida: r + Math.min(faltaEnU, faltaEnW)
     };
   }
 
-  return { u: nu / d, w: nw / d, hundida: r - d };
+  return { u: afueraU / distancia, w: afueraW / distancia, hundida: r - distancia };
 }

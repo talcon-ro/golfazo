@@ -7,6 +7,7 @@ import { BLANCO, dibujarRedondel, dibujarRotulo, ELEGIDO, TINTA } from './pincel
 
 const RADIO: Partial<Record<Manija['dibujo'], number>> = { mas: 9, punto: 11 };
 
+/** Una manija: punto, flecha, giro o altura. `activa`: el mouse está encima o se la está moviendo */
 export function dibujarAsa(ed: Editor, a: Manija, activa: boolean) {
   const c = ed.pincel;
   const elegida = a.dibujo === 'punto' && a.nombre === 'v' + ed.puntoElegido;

@@ -48,20 +48,20 @@ const cuello = (
     return { p: [a[0], v0, b[0], v0, ...b, ...a], h: [h, h, h, h], c };
   });
 /** Puentecito curvo sin paredes entre dos filas de puntos; sube de h0 a h1 */
-const puente = (t: Trazo, der: number[][], izq: number[][], h0: number, h1: number) => {
+const puente = (trazo: Trazo, der: number[][], izq: number[][], h0: number, h1: number) => {
   const n = der.length - 1;
   for (let i = 0; i < n; i++) {
     const a = r3(h0 + ((h1 - h0) * i) / n);
     const b = r3(h0 + ((h1 - h0) * (i + 1)) / n);
-    t.crudo({ p: [...izq[i], ...der[i], ...der[i + 1], ...izq[i + 1]], h: [a, a, b, b] });
+    trazo.crudo({ p: [...izq[i], ...der[i], ...der[i + 1], ...izq[i + 1]], h: [a, a, b, b] });
     for (const l of [der, izq]) {
-      t.datos.abiertos!.push([l[i][0], l[i][1], l[i + 1][0], l[i + 1][1]]);
+      trazo.datos.abiertos!.push([l[i][0], l[i][1], l[i + 1][0], l[i + 1][1]]);
     }
   }
 };
 export const bahia: DatosHoyo[] = [
-  H('Gota de rocío', 2, t => {
-    t.colores('#58cf33', '#b9f28a').losa(-1.6, 0, 1.6, 5.4);
+  H('Gota de rocío', 2, trazo => {
+    trazo.colores('#58cf33', '#b9f28a').losa(-1.6, 0, 1.6, 5.4);
     const N = 18;
     const q = (i: number): [number, number, number] => {
       const f = i / N;
@@ -75,10 +75,10 @@ export const bahia: DatosHoyo[] = [
     for (let i = 0; i < N; i++) {
       const [a, v, w] = q(i);
       const [b, u, z] = q(i + 1);
-      t.crudo({ p: [a - w, v, a + w, v, b + z, u, b - z, u].map(r3), h: [0, 0, 0, 0] });
+      trazo.crudo({ p: [a - w, v, a + w, v, b + z, u, b - z, u].map(r3), h: [0, 0, 0, 0] });
     }
 
-    t.pon({
+    trazo.pon({
       salida: [0, 1.7],
       hoyos: [[-1.3, 18.9]],
       bumpers: [
@@ -96,8 +96,9 @@ export const bahia: DatosHoyo[] = [
     });
   }),
 
-  H('Ciudad brisa', 3, t => {
-    t.colores('#62cf3c', '#dff5ff', '#4fc3f0')
+  H('Ciudad brisa', 3, trazo => {
+    trazo
+      .colores('#62cf3c', '#dff5ff', '#4fc3f0')
       .losa(-2.2, 0, 2.2, 6.4, 2.4)
       .cuesta(-2.2, 6.4, 2.2, 12, 2.4, 0.6)
       .marco(
@@ -110,8 +111,9 @@ export const bahia: DatosHoyo[] = [
         [0, 2, 0, 2]
       )
       .cuesta(9.7, 22.6, 14, 26.6, 0.6, 1.8);
-    t.crudo(...cuello(11.85, 31.4, 4.3, 26.6, 16, 20, 1.8), ...anillo(11.85, 31.4, 0, 4.3, 1.8, 1.8, 24)).pon(
-      {
+    trazo
+      .crudo(...cuello(11.85, 31.4, 4.3, 26.6, 16, 20, 1.8), ...anillo(11.85, 31.4, 0, 4.3, 1.8, 1.8, 24))
+      .pon({
         hoyos: [[12.2, 32]],
         ventiladores: [
           [-2.6, 21.2, 0, 9, 2.2, 6],
@@ -147,12 +149,11 @@ export const bahia: DatosHoyo[] = [
         ],
         muros: [[12.9, 21.3, 14, 22.4]],
         aspas: [[12, 16.6, 3, 1.4, 5, 0]]
-      }
-    );
+      });
   }),
 
-  H('Dale play', 3, t => {
-    t.colores('#1d4f7c', '#e9f4fb', '#3fd0ff').losa(-6.6, 0, -2.2, 4.4).losa(-6.6, 4.4, 6.6, 15.4);
+  H('Dale play', 3, trazo => {
+    trazo.colores('#1d4f7c', '#e9f4fb', '#3fd0ff').losa(-6.6, 0, -2.2, 4.4).losa(-6.6, 4.4, 6.6, 15.4);
     const cv = 24.4;
     const barra = (
       x: number,
@@ -170,13 +171,13 @@ export const bahia: DatosHoyo[] = [
       per,
       f
     ];
-    t.crudo(
+    trazo.crudo(
       ...cuello(0, cv, 7, 15.4, 16, 18),
       ...anillo(0, cv, 2.9, 7, 0, 0, 24, '#f2f8fc'),
       ...anillo(0, cv, 1.7, 2.9, 0.45, 0, 24, '#cfe3ef'),
       ...anillo(0, cv, 0, 1.7, 0.45, 0.45, 24, '#f2f8fc')
     );
-    t.pon({
+    trazo.pon({
       salida: [-4.4, 1.7],
       hoyos: [[0, cv]],
       moviles: [
@@ -208,8 +209,8 @@ export const bahia: DatosHoyo[] = [
     });
   }),
 
-  H('El acuario', 3, t =>
-    t
+  H('El acuario', 3, trazo =>
+    trazo
       .colores('#27b6dc', '#8fe6f5', '#ff8f5a')
       .losa(-2.2, 0, 2.2, 6)
       .losa(-7, 6, 7, 11.6, 0, [1.2, 1.2, 0, 0])
@@ -245,20 +246,20 @@ export const bahia: DatosHoyo[] = [
       })
   ),
 
-  H('Dos burbujas', 4, t => {
-    t.colores('#2f9be0', '#c9f2ff', '#ffb02e').losa(-2.122, 0, 2.122, 4);
+  H('Dos burbujas', 4, trazo => {
+    trazo.colores('#2f9be0', '#c9f2ff', '#ffb02e').losa(-2.122, 0, 2.122, 4);
     const cv = 13.2;
     const R = (a: number, r: number, c: number) => [
       r3(r * Math.cos((a * Math.PI) / 180)),
       r3(c + r * Math.sin((a * Math.PI) / 180))
     ];
-    t.crudo(
+    trazo.crudo(
       ...cuello(0, cv, 8.2, 4, 17, 19),
       ...anillo(0, cv, 0, 8.2, 0, 0),
       ...anillo(0, 29, 0, 5, 0.6, 0.6)
     );
     puente(
-      t,
+      trazo,
       [R(30, 8.2, cv), [8.8, 19.6], [9.6, 22.4], [9, 25.4], [7.3, 28.7], R(15, 5, 29)],
       [R(45, 8.2, cv), [6.8, 20.7], [7.3, 22.6], [6.8, 24.3], [6, 26.2], R(-15, 5, 29)],
       0,
@@ -266,7 +267,7 @@ export const bahia: DatosHoyo[] = [
     );
     const ab = (c: number, r: number, i: number, n: number) => {
       for (let k = 0; k < n; k++) {
-        t.datos.abiertos!.push([...R((i + k) * 15, r, c), ...R((i + k + 1) * 15, r, c)] as [
+        trazo.datos.abiertos!.push([...R((i + k) * 15, r, c), ...R((i + k + 1) * 15, r, c)] as [
           number,
           number,
           number,
@@ -277,7 +278,7 @@ export const bahia: DatosHoyo[] = [
 
     ab(cv, 8.2, 5, 2);
     ab(29, 5, 16, 4);
-    t.pon({
+    trazo.pon({
       salida: [-1, 1.7],
       hoyos: [[-3.7, 30.4]],
       aspas: [[0, cv, 3, 2.9, -9, 0]],
@@ -299,8 +300,8 @@ export const bahia: DatosHoyo[] = [
   H(
     'Aurora',
     5,
-    t =>
-      t
+    trazo =>
+      trazo
         .colores('#123a7a', '#9ff5e0', '#b48cff')
         .ancho(4)
         .recto(5)
@@ -338,4 +339,4 @@ export const bahia: DatosHoyo[] = [
         }),
     4
   )
-].map((h, i) => ({ ...h, suelo: [0, 3, 2, 1, 4, 5][i] })); // el dibujo de cada piso, ver escena/vidrio.ts
+].map((datos, i) => ({ ...datos, suelo: [0, 3, 2, 1, 4, 5][i] })); // el dibujo de cada piso, ver escena/vidrio.ts

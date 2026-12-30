@@ -38,7 +38,7 @@ for (const esp of [false, true]) {
           const A = lado(0, 6, ga, 3);
           const B0 = lado(30, 6, gb, 3);
           const B = rev ? [B0[2], B0[3], B0[0], B0[1]] : B0;
-          const m = compilar(
+          const mundo = compilar(
             {
               nombre: 'x',
               par: 2,
@@ -50,29 +50,29 @@ for (const esp of [false, true]) {
             esp
           );
           for (const d of [-0.3, 0, 0.3]) {
-            const p = m.pasos[0];
-            const q = m.pasos[p.pareja];
+            const p = mundo.pasos[0];
+            const q = mundo.pasos[p.pareja];
             const x = p.x - p.nx * 5;
             const z = p.z - p.nz * 5;
-            const b = nuevaBola({ x, y: 0, z });
-            const e = nuevoEntorno(0);
+            const bola = nuevaBola({ x, y: 0, z });
+            const entorno = nuevoEntorno(0);
             const dx = p.nx * Math.cos(d) - p.nz * Math.sin(d);
             const dz = p.nz * Math.cos(d) + p.nx * Math.sin(d);
             let cr: { p: V3; q: V3 } | null = null;
             if (xl) {
-              b.p.y += MEDIDAS.RADIO_SUPER_SIZE - b.r;
-              b.r = MEDIDAS.RADIO_SUPER_SIZE;
+              bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - bola.r;
+              bola.r = MEDIDAS.RADIO_SUPER_SIZE;
             }
 
-            golpear(b, dx, dz, 0.5, {});
+            golpear(bola, dx, dz, 0.5, {});
             let v0 = 0;
             n++;
             for (let k = 0; k < 900 && !cr; k++) {
-              v0 = Math.hypot(b.v.x, b.v.z);
+              v0 = Math.hypot(bola.v.x, bola.v.z);
               if (
-                paso(m, b, e, a => {
-                  if (a.tipo === 'paso') {
-                    cr = { p: a.p, q: a.q };
+                paso(mundo, bola, entorno, evento => {
+                  if (evento.tipo === 'paso') {
+                    cr = { p: evento.p, q: evento.q };
                   }
                 }) !== 'rueda'
               ) {
@@ -87,8 +87,11 @@ for (const esp of [false, true]) {
               continue;
             }
 
-            const v = Math.hypot(b.v.x, b.v.z);
-            const sale = Math.atan2(-(b.v.x * -q.nz + b.v.z * q.nx), -(b.v.x * q.nx + b.v.z * q.nz));
+            const v = Math.hypot(bola.v.x, bola.v.z);
+            const sale = Math.atan2(
+              -(bola.v.x * -q.nz + bola.v.z * q.nx),
+              -(bola.v.x * q.nx + bola.v.z * q.nz)
+            );
             const sp = (c.p.x - p.x) * p.tx + (c.p.z - p.z) * p.tz;
             const sq = (c.q.x - q.x) * q.tx + (c.q.z - q.z) * q.tz;
             if (Math.abs(v - v0) > 0.2) {
@@ -105,8 +108,8 @@ for (const esp of [false, true]) {
 
             const [co, si] = giroPaso(q, p);
             const l = cruzar(q, p, sq, 0);
-            const u = b.v.x * co - b.v.z * si;
-            const w = b.v.x * si + b.v.z * co;
+            const u = bola.v.x * co - bola.v.z * si;
+            const w = bola.v.x * si + bola.v.z * co;
             if (Math.hypot(l.x - c.p.x, l.z - c.p.z) > 0.1 || Math.hypot(u / v - dx, w / v - dz) > 0.02) {
               mal.push(id + ': ida y vuelta no coincide');
             }
@@ -130,29 +133,29 @@ let largo = 0;
 for (const { n: id, m } of HOYOS.filter(q => q.m.pasos.length)) {
   for (const xl of [false, true]) {
     const sale = () => {
-      const b = nuevaBola(m.salida);
+      const bola = nuevaBola(m.salida);
       if (xl) {
-        b.p.y += MEDIDAS.RADIO_SUPER_SIZE - b.r;
-        b.r = MEDIDAS.RADIO_SUPER_SIZE;
+        bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - bola.r;
+        bola.r = MEDIDAS.RADIO_SUPER_SIZE;
       }
 
-      return b;
+      return bola;
     };
 
     let b = sale();
     for (let k = 0; k < 260; k++) {
-      const q = copiaBola(b);
-      const e = nuevoEntorno(Math.random() * 20);
+      const bola = copiaBola(b);
+      const entorno = nuevoEntorno(Math.random() * 20);
       const a = Math.random() * 6.283;
-      golpear(q, Math.cos(a), Math.sin(a), 0.15 + Math.random() * 0.85, {});
+      golpear(bola, Math.cos(a), Math.sin(a), 0.15 + Math.random() * 0.85, {});
       let r = 'rueda';
-      let x = q.p;
+      let x = bola.p;
       let T = 0;
       tiros++;
       while (r === 'rueda') {
-        x = { ...q.p };
-        r = paso(m, q, e, v => {
-          if (v.tipo === 'paso') {
+        x = { ...bola.p };
+        r = paso(m, bola, entorno, evento => {
+          if (evento.tipo === 'paso') {
             pasan[+xl]++;
           }
         });
@@ -170,10 +173,10 @@ for (const { n: id, m } of HOYOS.filter(q => q.m.pasos.length)) {
       if (r === 'afuera') {
         caen++;
         if (
-          q.p.y < -1 &&
+          bola.p.y < -1 &&
           m.pasos.some(
             p =>
-              Math.abs((q.p.x - p.x) * p.tx + (q.p.z - p.z) * p.tz) < p.largo / 2 - 0.3 &&
+              Math.abs((bola.p.x - p.x) * p.tx + (bola.p.z - p.z) * p.tz) < p.largo / 2 - 0.3 &&
               Math.abs((x.x - p.x) * p.nx + (x.z - p.z) * p.nz) < 0.6
           )
         ) {
@@ -182,13 +185,13 @@ for (const { n: id, m } of HOYOS.filter(q => q.m.pasos.length)) {
       }
 
       if (r === 'quieta') {
-        acomodar(m, q);
-        if (!(distNav(m.nav, q.p.x, q.p.z) < Infinity)) {
-          m2.push(`${id} quedó sin salida en ${q.p.x.toFixed(1)}, ${q.p.z.toFixed(1)}`);
+        acomodar(m, bola);
+        if (!(distNav(m.nav, bola.p.x, bola.p.z) < Infinity)) {
+          m2.push(`${id} quedó sin salida en ${bola.p.x.toFixed(1)}, ${bola.p.z.toFixed(1)}`);
         }
 
-        const h = copaCerca(m, q.p);
-        b = Math.hypot(h.x - q.p.x, h.z - q.p.z) < 1 ? sale() : q;
+        const h = copaCerca(m, bola.p);
+        b = Math.hypot(h.x - bola.p.x, h.z - bola.p.z) < 1 ? sale() : bola;
       } else {
         b = sale();
       }

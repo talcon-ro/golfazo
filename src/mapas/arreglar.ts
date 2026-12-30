@@ -14,12 +14,13 @@ import { puntas } from './puntas';
 import { destapar, pisoCerca, tapado } from './tapar';
 import type { HoyoMapa, Par, Pieza, Tipo } from './tipos';
 
-export const libreId = (h: HoyoMapa) => h.piezas.reduce((a, p) => Math.max(a, p.i), 0) + 1;
-const mundoDe = (h: HoyoMapa) => compilar(aDatos(h), true);
+/** Un número de pieza que todavía no se usó en el hoyo */
+export const libreId = (hoyo: HoyoMapa) => hoyo.piezas.reduce((a, p) => Math.max(a, p.i), 0) + 1;
+const mundoDe = (hoyo: HoyoMapa) => compilar(aDatos(hoyo), true);
 
-function agregar(h: HoyoMapa, q: Partial<Pieza> & { t: Tipo }): number {
-  const pieza: Pieza = { i: libreId(h), x: 0, v: 0, h: 0, g: 0, ...q };
-  h.piezas.push(pieza);
+function agregar(hoyo: HoyoMapa, q: Partial<Pieza> & { t: Tipo }): number {
+  const pieza: Pieza = { i: libreId(hoyo), x: 0, v: 0, h: 0, g: 0, ...q };
+  hoyo.piezas.push(pieza);
   return pieza.i;
 }
 
@@ -33,42 +34,42 @@ export function arreglar(h: HoyoMapa, a: Aviso): number | undefined {
 
   return pieza && DE_UNA_PIEZA[a.id]?.(h, pieza);
 }
-const DE_TODO_EL_HOYO: Partial<Record<string, (h: HoyoMapa) => number | undefined>> = {
+const DE_TODO_EL_HOYO: Partial<Record<string, (hoyo: HoyoMapa) => number | undefined>> = {
   sinpiso: ponerCamino,
   sinsalida: ponerSalida,
   sinhoyo: ponerHoyo,
   sincamino: tenderPuente
 };
-const DE_UNA_PIEZA: Partial<Record<string, (h: HoyoMapa, p: Pieza) => number | undefined>> = {
+const DE_UNA_PIEZA: Partial<Record<string, (hoyo: HoyoMapa, p: Pieza) => number | undefined>> = {
   aire: llevarAlPiso,
   tapado: llevarAlPiso,
   chueco: llevarAlPiso,
-  estrecho: (h, p) => (destapar(h, p) ? p.i : undefined),
+  estrecho: (hoyo, p) => (destapar(hoyo, p) ? p.i : undefined),
   portalsolo: ponerlePareja,
   cruzada: (_, p) => desenredar(p)
 };
 
-function ponerCamino(h: HoyoMapa): number {
-  const { x, v } = h.piezas.find(q => q.t === 'salida') ?? { x: 0, v: 0 };
-  return agregar(h, { t: 'recto', x, v: v + 4, la: 12 });
+function ponerCamino(hoyo: HoyoMapa): number {
+  const { x, v } = hoyo.piezas.find(q => q.t === 'salida') ?? { x: 0, v: 0 };
+  return agregar(hoyo, { t: 'recto', x, v: v + 4, la: 12 });
 }
 /** Cerca del principio del primer camino */
-function ponerSalida(h: HoyoMapa): number {
-  const camino = h.piezas.find(esCamino)!;
-  const m = mundoDe(h);
-  const [x, v] = lugarEnLaPunta(m, camino, 0, () => true);
-  return agregar(h, { t: 'salida', x, v });
+function ponerSalida(hoyo: HoyoMapa): number {
+  const camino = hoyo.piezas.find(esCamino)!;
+  const mundo = mundoDe(hoyo);
+  const [x, v] = lugarEnLaPunta(mundo, camino, 0, () => true);
+  return agregar(hoyo, { t: 'salida', x, v });
 }
 /** Cerca del final del último camino, y nunca pegado a la salida */
 function ponerHoyo(h: HoyoMapa): number {
   const camino = h.piezas.filter(esCamino).at(-1)!;
-  const m = mundoDe(h);
-  const lejosDeLaSalida = (x: number, v: number) => Math.hypot(x - m.salida.x, v + m.salida.z) > 2;
-  const [x, v] = lugarEnLaPunta(m, camino, 1, lejosDeLaSalida);
+  const mundo = mundoDe(h);
+  const lejosDeLaSalida = (x: number, v: number) => Math.hypot(x - mundo.salida.x, v + mundo.salida.z) > 2;
+  const [x, v] = lugarEnLaPunta(mundo, camino, 1, lejosDeLaSalida);
   return agregar(h, { t: 'hoyo', x, v });
 }
 function lugarEnLaPunta(
-  m: Mundo,
+  mundo: Mundo,
   camino: Pieza,
   cual: number,
   sirve: (x: number, v: number) => boolean
@@ -76,28 +77,28 @@ function lugarEnLaPunta(
   const todas = puntas(camino);
   const punta = todas[Math.min(cual, todas.length - 1)];
   const [x, v] = punta ? aHoyo(camino, punta.l * 0.75, punta.s * 0.75) : [camino.x, camino.v];
-  return pisoCerca(m, x, v, 0.9, true, (a, b) => !tapado(m, a, b, 0.6) && sirve(a, b)) ?? [x, v];
+  return pisoCerca(mundo, x, v, 0.9, true, (a, b) => !tapado(mundo, a, b, 0.6) && sirve(a, b)) ?? [x, v];
 }
 
 function llevarAlPiso(h: HoyoMapa, p: Pieza): number {
-  const m = mundoDe(h);
+  const mundo = mundoDe(h);
   const esHoyo = p.t === 'hoyo';
   const importa = esHoyo || p.t === 'salida';
   const libre = (x: number, v: number) =>
-    !importa || !tapado(m, x, v, esHoyo ? 0.55 : 0.3, esHoyo ? [p.x, p.v] : undefined);
-  const lugar = pisoCerca(m, p.x, p.v, esHoyo ? 0.95 : 0.7, importa, libre);
+    !importa || !tapado(mundo, x, v, esHoyo ? 0.55 : 0.3, esHoyo ? [p.x, p.v] : undefined);
+  const lugar = pisoCerca(mundo, p.x, p.v, esHoyo ? 0.95 : 0.7, importa, libre);
   if (lugar) {
     [p.x, p.v] = lugar;
   }
 
   return p.i;
 }
-function ponerlePareja(h: HoyoMapa, p: Pieza): number {
-  const m = mundoDe(h);
-  const lejosYLibre = (x: number, v: number) => Math.hypot(x - p.x, v - p.v) > 5 && !tapado(m, x, v, 0.8);
-  const [x, v] = pisoCerca(m, p.x, p.v, 0.9, true, lejosYLibre) ??
-    pisoCerca(m, p.x + 2, p.v, 0.7) ?? [p.x + 3, p.v];
-  return agregar(h, { t: 'portal', x, v, g: p.g, par: p.par });
+function ponerlePareja(hoyo: HoyoMapa, p: Pieza): number {
+  const mundo = mundoDe(hoyo);
+  const lejosYLibre = (x: number, v: number) => Math.hypot(x - p.x, v - p.v) > 5 && !tapado(mundo, x, v, 0.8);
+  const [x, v] = pisoCerca(mundo, p.x, p.v, 0.9, true, lejosYLibre) ??
+    pisoCerca(mundo, p.x + 2, p.v, 0.7) ?? [p.x + 3, p.v];
+  return agregar(hoyo, { t: 'portal', x, v, g: p.g, par: p.par });
 }
 /** Ordena los vértices girando alrededor del centro: así ningún borde cruza a otro */
 function desenredar(p: Pieza): number | undefined {
@@ -119,8 +120,8 @@ function desenredar(p: Pieza): number | undefined {
 
 /** El tramo más corto entre lo que se alcanza desde la salida y lo que llega al hoyo */
 function tenderPuente(h: HoyoMapa): number | undefined {
-  const d = aDatos(h);
-  const { desde, hasta } = lasDosOrillas(d, h);
+  const datos = aDatos(h);
+  const { desde, hasta } = lasDosOrillas(datos, h);
   let menor = Infinity;
   let mejor: [V3, V3] | undefined;
   for (const a of desde) {
@@ -154,15 +155,15 @@ function tenderPuente(h: HoyoMapa): number | undefined {
   });
 }
 /** Puntos del piso cada 80 cm: los que se alcanzan desde la salida y los que tienen camino hasta el hoyo */
-function lasDosOrillas(d: DatosHoyo, h: HoyoMapa): { desde: V3[]; hasta: V3[] } {
-  const m = conectar(d, h);
-  const haciaElHoyo = m.nav;
-  const haciaLaSalida = compilar({ ...d, hoyos: [d.salida] }, true).nav;
+function lasDosOrillas(datos: DatosHoyo, h: HoyoMapa): { desde: V3[]; hasta: V3[] } {
+  const mundo = conectar(datos, h);
+  const haciaElHoyo = mundo.nav;
+  const haciaLaSalida = compilar({ ...datos, hoyos: [datos.salida] }, true).nav;
   const desde: V3[] = [];
   const hasta: V3[] = [];
-  for (let x = m.caja.x0; x <= m.caja.x1; x += 0.8) {
-    for (let z = m.caja.z0; z <= m.caja.z1; z += 0.8) {
-      const y = suelo(m, x, z);
+  for (let x = mundo.caja.x0; x <= mundo.caja.x1; x += 0.8) {
+    for (let z = mundo.caja.z0; z <= mundo.caja.z1; z += 0.8) {
+      const y = suelo(mundo, x, z);
       if (Number.isNaN(y)) {
         continue;
       }

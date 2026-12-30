@@ -34,7 +34,7 @@ async function jugar(
   let fin = false;
   let errores = 0;
   let pasos = 0;
-  const p = new Partida(
+  const partida = new Partida(
     {
       modo,
       canchas,
@@ -45,16 +45,16 @@ async function jugar(
         tipo: 'bot' as const
       }))
     },
-    (a: Aviso) => {
-      const clase = claseDe(a);
+    (aviso: Aviso) => {
+      const clase = claseDe(aviso);
       cuenta[clase] = (cuenta[clase] || 0) + 1;
-      if (a.a === 'finHoyo') {
-        if (p.ultimoHoyo) {
+      if (aviso.a === 'finHoyo') {
+        if (partida.ultimoHoyo) {
           fin = true;
         } else {
           setImmediate(() => {
-            p.siguienteHoyo();
-            p.empezar();
+            partida.siguienteHoyo();
+            partida.empezar();
           });
         }
       }
@@ -62,40 +62,45 @@ async function jugar(
     async q => {
       const k = `${claveDe(q.cancha)}/${q.hoyo}/${q.cancha.espejo}`;
       if (!ms.has(k)) {
-        const d = hoyoDe(q.cancha, q.hoyo);
-        ms.set(k, compilar(q.cancha.espejo ? espejar(d) : d, !!q.cancha.m));
+        const datos = hoyoDe(q.cancha, q.hoyo);
+        ms.set(k, compilar(q.cancha.espejo ? espejar(datos) : datos, !!q.cancha.m));
       }
 
       return planear(ms.get(k)!, q.bola, q.mods, q.entorno, q.error, q.visto);
     }
   );
-  p.iniciarHoyo();
-  p.empezar();
+  partida.iniciarHoyo();
+  partida.empezar();
   while (!fin && pasos < 6e6) {
     for (let k = 0; k < 120 && !fin; k++) {
-      p.paso();
+      partida.paso();
       pasos++;
     }
 
-    for (const j of p.jugadores) {
+    for (const j of partida.jugadores) {
       if (j.golpes > 400 || j.poderes.length > 3 || !Number.isFinite(j.bola.p.x + j.bola.p.y + j.bola.v.z)) {
         errores++;
       }
     }
 
-    if (turnos && p.jugadores.filter(j => j.fase === 'rueda' && !j.empujado).length > 1) {
+    if (turnos && partida.jugadores.filter(j => j.fase === 'rueda' && !j.empujado).length > 1) {
       errores++;
     }
 
     await new Promise(r => setImmediate(r));
   }
 
-  const pos = posicionesFinales(p);
-  const par = p.pares.reduce((a, b) => a + b, 0);
+  const pos = posicionesFinales(partida);
+  const par = partida.pares.reduce((a, b) => a + b, 0);
   console.log(
-    `${fin && !errores ? '✓' : '✗'} ${nombre}: ${p.pares.length} hoyos, par ${par}, ${(pasos / 240 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.jugador.nombre} ${x.total}`).join(', ')}`
+    `${fin && !errores ? '✓' : '✗'} ${nombre}: ${partida.pares.length} hoyos, par ${par}, ${(pasos / 240 / 60).toFixed(1)} min de juego, errores ${errores} | ${pos.map(x => `${x.puesto}.º ${x.jugador.nombre} ${x.total}`).join(', ')}`
   );
-  if (!fin || errores || p.pares.length !== total || p.jugadores.some(j => j.tarjeta.length !== total)) {
+  if (
+    !fin ||
+    errores ||
+    partida.pares.length !== total ||
+    partida.jugadores.some(j => j.tarjeta.length !== total)
+  ) {
     console.log(`✗ ${nombre}: tenían que ser ${total} hoyos`);
     process.exitCode = 1;
   }

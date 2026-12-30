@@ -6,6 +6,7 @@ import type { Editor } from '../editor';
 
 /** Los colores de las ayudas */
 export const TINTA = '#1d1538';
+/** Colores de las marcas del creador */
 export const ELEGIDO = '#ffc83d';
 export const MAL = '#ff3d5e';
 export const BLANCO = '#ffffff';

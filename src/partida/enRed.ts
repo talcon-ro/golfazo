@@ -176,6 +176,7 @@ export function retirarJugador(partida: Partida, j: Jugador) {
     quedarSinTiempo(partida, j);
   }
 }
+/** Cómo está la partida en este momento, para quien entra tarde a mirar */
 export function fotoDeLaPartida(partida: Partida): Foto {
   return {
     iC: partida.iCancha,

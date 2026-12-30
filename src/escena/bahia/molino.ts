@@ -8,6 +8,7 @@ import { esfera, torno } from './piezas';
 /** Altura del eje de las aspas, y cuánto sale hacia adelante */
 export const EJE = { alto: 9.05, sale: 0.62 };
 
+/** El poste, más finito arriba */
 export const mastil = (): Pieza[] => [
   {
     forma: torno(
@@ -29,6 +30,7 @@ export const mastil = (): Pieza[] => [
   }
 ];
 
+/** Las tres aspas, aparte porque giran */
 export const aspasMolino = (tamano = 1): Pieza[] => [
   { forma: esfera(0.26 * tamano, 14), color: '#ffffff' },
   ...[0, 1, 2].map((i): Pieza => {

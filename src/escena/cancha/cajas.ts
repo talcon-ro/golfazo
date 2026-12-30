@@ -30,7 +30,7 @@ export class Cajas {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    const todas = deTodos(lugares, m => m.bloques);
+    const todas = deTodos(lugares, mundo => mundo.bloques);
     if (aero) {
       this.cajas = new Serie(gSignoGel('#ea975b'), matGel(), todas, padre);
     } else {

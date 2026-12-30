@@ -12,14 +12,17 @@ export type Terna = [number, number, number];
 
 export const TINTA = '#2a1f45';
 export const BLANCO = '#ffffff';
+/** Izquierda y derecha, para lo que va de a dos */
 export const LADOS = [-1, 1] as const;
 /** Altura de cada torre: la del 1.º, la del 2.º y la del 3.º */
 export const ALTO_TORRE = [2.45, 1.72, 1.12];
 /** El hoyo gigante de donde salen todos */
 export const HOYO = { z: 3.05, radio: 0.86 };
 
+/** Mezcla dos colores: 0 da el primero y 1 el segundo */
 export const tenir = (a: THREE.ColorRepresentation, b: THREE.ColorRepresentation, cuanto: number) =>
   new THREE.Color(a).lerp(new THREE.Color(b), cuanto);
+/** El color escrito como en CSS: #rrggbb */
 export const aTexto = (c: THREE.Color) => '#' + c.getHexString();
 
 /** Bloque de cantos redondeados */
@@ -83,6 +86,7 @@ export interface Taller {
   piso: THREE.Material;
 }
 
+/** Lo que usan todas las partes del podio para armarse. Con la misma semilla sale igual */
 export const nuevoTaller = (tema: Tema, semilla: number): Taller => ({
   tema,
   claro: aTexto(tenir(tema.pared, '#ffffff', 0.66)),

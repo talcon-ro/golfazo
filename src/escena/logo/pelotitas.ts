@@ -10,6 +10,7 @@ const CUANTAS = 4;
 /** Altura del centro cuando está apoyada */
 export const APOYADA = RADIO_PELOTA + 0.004;
 
+/** Un tramo del recorrido, de un apoyo a otro */
 export interface Salto {
   desde: THREE.Vector3;
   hasta: THREE.Vector3;
@@ -36,6 +37,7 @@ function vestir(malla: Pelotita['malla'], deFutbol: boolean) {
   malla.material = matDePelota(new THREE.Color(color), { piel: deFutbol ? FUTBOL : undefined });
 }
 
+/** Las pelotas del nombre, cada una en su parte del recorrido */
 export class Pelotitas {
   private lista: Pelotita[];
   private antes = new THREE.Vector3();

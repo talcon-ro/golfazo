@@ -6,6 +6,7 @@ import { cruzar } from '../mundo/pasos';
 import type { Mundo, Paso } from '../mundo/tipos';
 import { fuerzaPara } from './fuerza';
 
+/** Un tiro */
 export interface Plan {
   /** en radianes, sobre el plano (x, -z) */
   angulo: number;
@@ -17,31 +18,32 @@ interface Punto {
   z: number;
 }
 
-export function tirosPosibles(m: Mundo, b: Bola, hielo?: boolean): Plan[] {
-  const tiros = new Tiros(b.p, hielo);
-  for (const copa of m.hoyos) {
+/** Todos los tiros que vale la pena simular desde donde está la pelota */
+export function tirosPosibles(mundo: Mundo, bola: Bola, hielo?: boolean): Plan[] {
+  const tiros = new Tiros(bola.p, hielo);
+  for (const copa of mundo.hoyos) {
     tiros.hacia(copa, [1.6, 4.4, 7], [0, -0.04, 0.04]);
-    if (copa.y > b.p.y) {
+    if (copa.y > bola.p.y) {
       tiros.hacia(copa, [9, 12]);
     }
   }
 
-  porSaltadores(m, tiros);
-  for (const impulso of m.impulsos) {
+  porSaltadores(mundo, tiros);
+  for (const impulso of mundo.impulsos) {
     if (tiros.distancia(impulso) < 12) {
       tiros.hacia(impulso, [3, 9]);
     }
   }
 
-  for (const [desde] of m.enlaces) {
+  for (const [desde] of mundo.enlaces) {
     if (tiros.distancia(desde) < 20) {
       tiros.hacia(desde, [8, 11, 14], [0, 0.03, -0.03]);
     }
   }
 
-  porBordesPortal(m, tiros);
-  m.portales.forEach((portal, i) => {
-    if (i !== b.portal && tiros.distancia(portal) < 18) {
+  porBordesPortal(mundo, tiros);
+  mundo.portales.forEach((portal, i) => {
+    if (i !== bola.portal && tiros.distancia(portal) < 18) {
       tiros.hacia(portal, [1, 5, 10, 14], [0, 0.04]);
     }
   });
@@ -86,8 +88,8 @@ class Tiros {
 }
 
 /** La pelota sigue derecho, así que se busca pisar el saltador en el punto que alinea con el destino y con la velocidad justa para llegar */
-function porSaltadores(m: Mundo, tiros: Tiros) {
-  for (const t of m.trampolines) {
+function porSaltadores(mundo: Mundo, tiros: Tiros) {
+  for (const t of mundo.trampolines) {
     const l = tiros.distancia(t);
     if (l >= 20) {
       continue;
@@ -115,19 +117,19 @@ function porSaltadores(m: Mundo, tiros: Tiros) {
 }
 
 /** Al borde de frente, y al hoyo como se vería a través de uno o dos bordes seguidos */
-function porBordesPortal(m: Mundo, tiros: Tiros) {
-  const otroLado = (borde: Paso) => m.pasos[borde.pareja];
-  for (const borde of m.pasos) {
+function porBordesPortal(mundo: Mundo, tiros: Tiros) {
+  const otroLado = (borde: Paso) => mundo.pasos[borde.pareja];
+  for (const borde of mundo.pasos) {
     if (tiros.distancia(borde) > 24 || estaDelLadoDeAfuera(borde, tiros)) {
       continue;
     }
 
     tiros.hacia(borde, [2, 6, 10, 14]);
     const llega = otroLado(borde);
-    const siguientes = m.pasos.filter(q => q !== llega && Math.hypot(q.x - llega.x, q.z - llega.z) < 20);
+    const siguientes = mundo.pasos.filter(q => q !== llega && Math.hypot(q.x - llega.x, q.z - llega.z) < 20);
     for (const cadena of [[borde], ...siguientes.map(q => [borde, q])]) {
       const ultimo = otroLado(cadena[cadena.length - 1]);
-      for (const copa of m.hoyos) {
+      for (const copa of mundo.hoyos) {
         if (Math.hypot(copa.x - ultimo.x, copa.z - ultimo.z) < 22) {
           tiros.hacia(comoSeVe(copa, cadena, otroLado), [1.6, 4.4, 7]);
         }

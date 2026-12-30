@@ -494,7 +494,12 @@ function partirPozo(contorno: number[]) {
 }
 
 /** Un hoyo entero: su nombre, su par y cómo se dibuja. ancho: el del camino al empezar */
-export function hoyo(nombre: string, par: number, dibujar: (t: Trazo) => void, ancho?: number): DatosHoyo {
+export function hoyo(
+  nombre: string,
+  par: number,
+  dibujar: (trazo: Trazo) => void,
+  ancho?: number
+): DatosHoyo {
   const trazo = new Trazo(ancho);
   dibujar(trazo);
   return { ...trazo.datos, nombre, par };

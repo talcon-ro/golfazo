@@ -12,78 +12,80 @@ import type { Bola } from './tipos';
 import type { Aviso } from './tramo';
 
 /** ¿El piso está helado acá? Todo (Ice Rink) o solo la parte congelada del mapa */
-export const frio = (m: Mundo, b: Bola, en: Entorno) =>
-  en.hielo ||
-  (m.helados.length > 0 && m.helados.some(P => Math.abs(P[0].y - b.p.y) < 4 && adentro(P, b.p.x, b.p.z)));
+export const frio = (mundo: Mundo, bola: Bola, entorno: Entorno) =>
+  entorno.hielo ||
+  (mundo.helados.length > 0 &&
+    mundo.helados.some(P => Math.abs(P[0].y - bola.p.y) < 4 && adentro(P, bola.p.x, bola.p.z)));
 /** Roce con el piso: primero patina, después rueda y frena de a poco */
-export function frenarConElPiso(m: Mundo, b: Bola, en: Entorno) {
-  const { v, mods } = b;
-  const hielo = frio(m, b, en);
-  roce(b, 0, 1, 0, FISICA.ROCE_PATINANDO * (hielo ? FISICA.EN_HIELO.ROCE_PATINANDO : 1) * FISICA.PASO);
+export function frenarConElPiso(mundo: Mundo, bola: Bola, entorno: Entorno) {
+  const { v, mods } = bola;
+  const hielo = frio(mundo, bola, entorno);
+  roce(bola, 0, 1, 0, FISICA.ROCE_PATINANDO * (hielo ? FISICA.EN_HIELO.ROCE_PATINANDO : 1) * FISICA.PASO);
   const agarre = mods.zany ? 0.65 : 1;
-  let mu = FISICA.ROCE * (mods.sticky ? 1.5 : agarre) * (hielo ? FISICA.EN_HIELO.ROCE : 1);
-  let k = FISICA.ROCE_POR_VELOCIDAD * (hielo ? FISICA.EN_HIELO.ROCE_POR_VELOCIDAD : 1);
-  if (b.r < 0.15) {
-    mu *= 1.35;
-    k *= 1.5;
+  let freno = FISICA.ROCE * (mods.sticky ? 1.5 : agarre) * (hielo ? FISICA.EN_HIELO.ROCE : 1);
+  let frenoPorVelocidad = FISICA.ROCE_POR_VELOCIDAD * (hielo ? FISICA.EN_HIELO.ROCE_POR_VELOCIDAD : 1);
+  if (bola.r < 0.15) {
+    freno *= 1.35;
+    frenoPorVelocidad *= 1.5;
   }
 
-  if (b.t > FISICA.SEGUNDOS_HASTA_FRENAR && !llegando(m, b.p)) {
-    mu += (b.t - FISICA.SEGUNDOS_HASTA_FRENAR) * 4;
+  if (bola.t > FISICA.SEGUNDOS_HASTA_FRENAR && !llegando(mundo, bola.p)) {
+    freno += (bola.t - FISICA.SEGUNDOS_HASTA_FRENAR) * 4;
   }
 
   // en una rampa el roce frena, pero nunca sostiene: siempre termina cayendo hacia abajo
-  if (b.pendiente > FISICA.PENDIENTE_MINIMA) {
-    mu = Math.min(mu, 0.3 * FISICA.GRAVEDAD * b.pendiente);
+  if (bola.pendiente > FISICA.PENDIENTE_MINIMA) {
+    freno = Math.min(freno, 0.3 * FISICA.GRAVEDAD * bola.pendiente);
   }
 
-  const h = Math.hypot(v.x, v.z);
-  const n = Math.max(0, h - (mu + k * h) * FISICA.PASO);
-  if (h > 0) {
-    const q = n / h;
-    v.x *= q;
-    v.z *= q;
-    b.w.x *= q;
-    b.w.z *= q;
+  const rapidez = Math.hypot(v.x, v.z);
+  const queda = Math.max(0, rapidez - (freno + frenoPorVelocidad * rapidez) * FISICA.PASO);
+  if (rapidez > 0) {
+    const parte = queda / rapidez;
+    v.x *= parte;
+    v.z *= parte;
+    bola.w.x *= parte;
+    bola.w.z *= parte;
   }
 
-  b.w.y *= 1 - FISICA.PASO * 3;
+  bola.w.y *= 1 - FISICA.PASO * 3;
 }
 /** Aceleradores: empujan a lo largo del piso. En una rampa, cuesta arriba o cuesta abajo */
-export function acelerar(m: Mundo, b: Bola, aviso: Aviso) {
-  const { p, v } = b;
-  const i = b.t < FISICA.SEGUNDOS_HASTA_FRENAR ? m.impulsos.findIndex(c => pisaImpulso(c, b)) : -1;
-  if (i >= 0) {
-    const c = m.impulsos[i];
-    const [, sl] = enImpulso(c, ...enEjes(c, p));
-    const e = 1 / Math.hypot(1, sl);
-    const s = (v.x * c.dx + v.z * c.dz + v.y * sl) * e;
-    if (s < 15.5) {
-      const q = Math.min(15.5 - s, 105 * FISICA.PASO) * e;
-      v.x += c.dx * q;
-      v.z += c.dz * q;
-      v.y += sl * q;
-      rodar(b);
+export function acelerar(mundo: Mundo, bola: Bola, aviso: Aviso) {
+  const { p, v } = bola;
+  const cual =
+    bola.t < FISICA.SEGUNDOS_HASTA_FRENAR ? mundo.impulsos.findIndex(c => pisaImpulso(c, bola)) : -1;
+  if (cual >= 0) {
+    const acelerador = mundo.impulsos[cual];
+    const [, cuesta] = enImpulso(acelerador, ...enEjes(acelerador, p));
+    const enPlanta = 1 / Math.hypot(1, cuesta);
+    const rapidez = (v.x * acelerador.dx + v.z * acelerador.dz + v.y * cuesta) * enPlanta;
+    if (rapidez < 15.5) {
+      const suma = Math.min(15.5 - rapidez, 105 * FISICA.PASO) * enPlanta;
+      v.x += acelerador.dx * suma;
+      v.z += acelerador.dz * suma;
+      v.y += cuesta * suma;
+      rodar(bola);
     }
 
-    if (b.acelerador !== i) {
-      aviso({ tipo: 'impulso', p: { x: c.x, y: c.y, z: c.z }, i });
+    if (bola.acelerador !== cual) {
+      aviso({ tipo: 'impulso', p: { x: acelerador.x, y: acelerador.y, z: acelerador.z }, i: cual });
     }
   }
 
-  b.acelerador = i;
+  bola.acelerador = cual;
 }
 /** Un punto visto desde un acelerador: cuánto a lo largo y cuánto al costado */
-const enEjes = (c: Impulso, p: V3): [number, number] => {
-  const dx = p.x - c.x;
-  const dz = p.z - c.z;
-  return [dx * c.dx + dz * c.dz, dx * c.dz - dz * c.dx];
+const enEjes = (acelerador: Impulso, p: V3): [number, number] => {
+  const dx = p.x - acelerador.x;
+  const dz = p.z - acelerador.z;
+  return [dx * acelerador.dx + dz * acelerador.dz, dx * acelerador.dz - dz * acelerador.dx];
 };
-function pisaImpulso(c: Impulso, b: Bola) {
-  const [l, w] = enEjes(c, b.p);
-  if (Math.abs(l) > c.largo / 2 || Math.abs(w) > c.ancho / 2) {
+function pisaImpulso(acelerador: Impulso, bola: Bola) {
+  const [aLoLargo, alCostado] = enEjes(acelerador, bola.p);
+  if (Math.abs(aLoLargo) > acelerador.largo / 2 || Math.abs(alCostado) > acelerador.ancho / 2) {
     return false;
   }
 
-  return Math.abs(b.p.y - enImpulso(c, l, w)[0] - b.r) <= 0.6;
+  return Math.abs(bola.p.y - enImpulso(acelerador, aLoLargo, alCostado)[0] - bola.r) <= 0.6;
 }

@@ -27,32 +27,32 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
       y = suelo(m, x, z);
     } while (Number.isNaN(y) || !(distNav(m.nav, x, z) < Infinity));
 
-    let b = nuevaBola({ x, y, z });
+    let bola = nuevaBola({ x, y, z });
     let k = 0;
     let listo = false;
-    acomodar(m, b);
+    acomodar(m, bola);
     const visto: V3[] = [];
     while (k < 22 && !listo) {
-      const en = nuevoEntorno(Math.random() * 16);
-      en.moco = true;
-      en.hielo = (i + v) % 2 > 0;
-      const q = planear(m, b, {}, en, ERROR, visto);
+      const entorno = nuevoEntorno(Math.random() * 16);
+      entorno.moco = true;
+      entorno.hielo = (i + v) % 2 > 0;
+      const q = planear(m, bola, {}, entorno, ERROR, visto);
       const a = q.angulo + normal() * ERROR.angulo;
       const r = simular(
         m,
-        b,
+        bola,
         Math.cos(a),
         -Math.sin(a),
         Math.max(0.03, Math.min(1, q.fuerza * (1 + normal() * ERROR.fuerza))),
         {},
-        en
+        entorno
       );
-      visto.push({ ...b.p });
+      visto.push({ ...bola.p });
       k++;
       if (r.fin === 'hoyo') {
         listo = true;
       } else if (r.fin !== 'caida') {
-        b = r.b;
+        bola = r.b;
       }
     }
 

@@ -22,10 +22,10 @@ export class FichaDePoder {
     return this.piezas.dame('globo').classList.contains('no');
   }
 
-  actualizar(p: Partida, elegido: PoderALaVista | null, apuntado: PoderALaVista | null, dueno: number) {
+  actualizar(partida: Partida, elegido: PoderALaVista | null, apuntado: PoderALaVista | null, dueno: number) {
     const { piezas } = this;
     const cual = elegido ?? apuntado;
-    const j = cual && p.jugadores[cual.jugador];
+    const j = cual && partida.jugadores[cual.jugador];
     if (!cual || j?.poderes[cual.casillero] !== cual.id) {
       piezas.mostrar('globo', false);
       piezas.raiz.classList.remove('eligiendo');
@@ -34,7 +34,7 @@ export class FichaDePoder {
 
     const { id, casillero } = cual;
     const propio = cual.jugador === dueno;
-    const motivo = motivoNoUsar(p, j, id);
+    const motivo = motivoNoUsar(partida, j, id);
     const globo = piezas.dame('globo');
     piezas.raiz.classList.toggle('eligiendo', !!elegido);
     globo.classList.toggle('no', !!motivo);

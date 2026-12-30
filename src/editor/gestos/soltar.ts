@@ -137,5 +137,5 @@ function elegirLoDelMarco(ed: Editor, g: GestoMarco) {
 }
 const puntosEnPantalla = (ed: Editor, p: Pieza) =>
   esCamino(p)
-    ? caras(p).flatMap(c => c.puntos.map(([x, v], i) => enPantalla(ed, x, v, c.alturas[i])))
+    ? caras(p).flatMap(cara => cara.puntos.map(([x, v], i) => enPantalla(ed, x, v, cara.alturas[i])))
     : [enPantalla(ed, p.x, p.v, altoDePieza(ed, p))];

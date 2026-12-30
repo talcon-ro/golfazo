@@ -8,7 +8,7 @@ import { pisoProfundo } from '../comun/colores';
 import { aclara, enCancha, type HoyoEnObra, type Obra } from './obra';
 
 /** Las copas que se dibujan. En el creador, un mapa a medio hacer puede no tener */
-export const copasDe = (m: Mundo) => (m.datos.falta?.includes('h') ? [] : m.hoyos);
+export const copasDe = (mundo: Mundo) => (mundo.datos.falta?.includes('h') ? [] : mundo.hoyos);
 
 /** Los tres lados de un triángulo guardado como nueve números seguidos */
 const LADOS = [
@@ -76,6 +76,7 @@ function recortarCopas(
   recortarCopas(copas, [...medio, ...punta(b), ...punta(c)], dibujar, partido + 1);
 }
 
+/** Agrega el piso de un hoyo, con los agujeros de las copas */
 export function ponerPiso(obra: Obra, { mundo, origen, numero, colorPiso }: HoyoEnObra) {
   const copas = copasDe(mundo);
   const dibujo = obra.aero ? (mundo.datos.suelo ?? numero) % 6 : numero;
@@ -98,6 +99,7 @@ function colorDeSalida(piso: string): THREE.Color {
   return claridad < 0.3 ? aclara(piso, 0.14) : pisoProfundo(new THREE.Color(piso)).multiplyScalar(0.5);
 }
 
+/** La baldosa oscura de donde se sale. `falta` con una "s": el mapa no tiene salida */
 export function ponerBaldosaDeSalida(obra: Obra, { mundo, origen, colorPiso }: HoyoEnObra) {
   if (mundo.datos.falta?.includes('s')) {
     return;

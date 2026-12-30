@@ -102,7 +102,7 @@ for (const [c, C] of CANCHAS.entries()) {
         !a.embocada ||
         a.golpes !== Math.max(1, g) ||
         a.poderes.length ||
-        !l.some(e => e.a === 'embocada')
+        !l.some(aviso => aviso.a === 'embocada')
       ) {
         mal.push(`${q} ${a.fase}, golpes ${a.golpes}`);
       }
@@ -114,26 +114,26 @@ for (const [c, C] of CANCHAS.entries()) {
   // en línea: el otro equipo la ve embocar con los mismos golpes
   const cola: AvisoRed[] = [];
   const [A, B] = [0, 1].map(e => {
-    const p: Partida = new Partida(
+    const partida: Partida = new Partida(
       {
         modo: 'casual',
         canchas: [{ i: 0, espejo: false }],
         turnos: false,
         jugadores: jugadores(2).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' }))
       },
-      x => {
-        if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica' && !e) {
-          cola.push(JSON.parse(JSON.stringify(empacarAviso(x))));
+      aviso => {
+        if ('j' in aviso && partida && partida.propio(aviso.j) && aviso.a !== 'fisica' && !e) {
+          cola.push(JSON.parse(JSON.stringify(empacarAviso(aviso))));
         }
       },
       () => new Promise(() => {})
     );
-    return p;
+    return partida;
   });
-  for (const p of [A, B]) {
-    p.iniciarHoyo(0, 0);
-    p.empezar();
-    for (const j of p.jugadores) {
+  for (const partida of [A, B]) {
+    partida.iniciarHoyo(0, 0);
+    partida.empezar();
+    for (const j of partida.jugadores) {
       j.reloj = 1e6;
       j.golpes = 2;
       j.salio = true;

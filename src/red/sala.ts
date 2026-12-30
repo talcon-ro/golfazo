@@ -4,6 +4,7 @@
 import type { DataConnection, Peer } from 'peerjs';
 import { conectar } from './conexion';
 
+/** Alguien que está en la sala */
 export interface Persona {
   id: string;
   nombre: string;
@@ -41,6 +42,7 @@ interface Contacto {
   seFue: () => void;
 }
 
+/** Una sala, vista desde este navegador */
 export class Sala {
   gente: Persona[] = [];
   codigo = '';

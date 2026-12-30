@@ -4,8 +4,8 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const rebote: DatosHoyo[] = [
-  H('Primer rebote', 2, t =>
-    t
+  H('Primer rebote', 2, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 6)
       .losa(-16, 6, 4.4, 11, 0, [0, 0, 2.6, 1.6])
       .pon({
@@ -23,8 +23,8 @@ export const rebote: DatosHoyo[] = [
         ]
       })
   ),
-  H('El octógono', 3, t =>
-    t
+  H('El octógono', 3, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 9)
       .losa(-5, 9, 5, 19, 0, [2.4, 2.4, 2.4, 2.4])
       .cuesta(5, 11.8, 9.6, 16.2, 0, 1.2, 'x')
@@ -45,8 +45,8 @@ export const rebote: DatosHoyo[] = [
         ]
       })
   ),
-  H('Cinco bumpers', 3, t =>
-    t
+  H('Cinco bumpers', 3, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 4.4)
       .cuesta(-2.2, 4.4, 2.2, 8.4, 0, 1)
       .losa(-6, 8.4, 6, 20, 1, [1.6, 1.6, 2, 2])
@@ -74,8 +74,8 @@ export const rebote: DatosHoyo[] = [
         ]
       })
   ),
-  H('La escalera', 4, t =>
-    t
+  H('La escalera', 4, trazo =>
+    trazo
       .losa(0, 0, 7, 6.4, 2, [0, 1.8, 0, 1.6])
       .losa(4.4, 6.4, 11.4, 13, 2, [0, 1.8, 0, 1.6])
       .cuesta(8.6, 13, 11.4, 17.4, 2, 0.6)
@@ -107,8 +107,8 @@ export const rebote: DatosHoyo[] = [
         ]
       })
   ),
-  H('La fosa', 4, t =>
-    t
+  H('La fosa', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 5)
       .cuesta(-2.2, 5, 2.2, 10, 0, 1.6)
       .marco(-7, 10, 7, 23, [-2.5, 15, 2.5, 15, 2.5, 18.6, -2.5, 18.6], 1.6, [2, 2, 2.4, 2.4])
@@ -136,8 +136,8 @@ export const rebote: DatosHoyo[] = [
         ]
       })
   ),
-  H('Lluvia de bumpers', 5, t =>
-    t
+  H('Lluvia de bumpers', 5, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 5)
       .losa(-4.6, 5, 4.4, 13.4, 0, [0, 0, 3])
       .cuesta(-6.4, 5, -4.6, 13.4, 1, 0, 'x')

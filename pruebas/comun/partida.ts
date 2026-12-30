@@ -25,8 +25,8 @@ export function partidaNueva(cuantos: number, op: { turnos?: boolean; c?: number
   return { p, l };
 }
 /** Hace pasar tantos segundos de juego */
-export function correr(p: Partida, segundos: number) {
+export function correr(partida: Partida, segundos: number) {
   for (let i = 0; i < segundos / FISICA.PASO; i++) {
-    p.paso();
+    partida.paso();
   }
 }

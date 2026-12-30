@@ -4,6 +4,7 @@ import { uBrillo } from '../materiales/brillo';
 import { UNIFORMES } from '../materiales/uniformes';
 import { CIELO_AERO } from './cielo';
 
+/** A qué altura está el agua. La cancha está en 0 */
 export const NIVEL_MAR = -7.5;
 
 /** Se ve el fondo turquesa, con luces que bailan, y refleja el cielo de costado. arriba y abajo: los dos colores del cielo */

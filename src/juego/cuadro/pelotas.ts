@@ -21,6 +21,7 @@ export function seVe(j: Jugador, { actual, seguido }: Cuadro): boolean {
   return estaEnJuego && (demo || propia || (j.salio && (conRivales || j === seguido)));
 }
 
+/** Le pasa a la escena cómo se ve cada pelota en este cuadro */
 export function dibujarPelotas(cuadro: Cuadro) {
   const { escena, partida } = juego;
   const vistas = partida.jugadores.map((j): VistaBola => {

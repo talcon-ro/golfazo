@@ -44,6 +44,7 @@ function opacidadDelNombre(jugador: number, dt: number): number {
   return Math.min(1, t * 5 + 0.01, (DURA_EL_NOMBRE - t) * 2.5);
 }
 
+/** Pone los carteles de este cuadro */
 export function ponerCarteles(cuadro: Cuadro) {
   const { partida, hud } = juego;
   if (partida.estado === 'finHoyo') {

@@ -32,7 +32,9 @@ export const VIDAS_DEL_BUMPER = 3;
 export const ALCANCE_TELEPORT = 8;
 /** Separación entre las tres miras de One Too Many, en radianes */
 export const ABANICO_DE_MIRAS = 0.42;
+/** El viento del poder Wind: con qué fuerza sopla */
 export const FUERZA_WIND = 6;
+/** Cuánto dura cada poder que queda puesto */
 export const SEGUNDOS_WIND = 30;
 export const SEGUNDOS_TORNADO = 30;
 export const SEGUNDOS_GAS = 25;

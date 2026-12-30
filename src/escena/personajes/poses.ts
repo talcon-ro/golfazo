@@ -5,6 +5,7 @@ import type { Acto, Animo, Bicho } from './tipos';
 
 const { sin, abs, max } = Math;
 
+/** La postura de un personaje en este cuadro */
 export interface Cuerpo {
   salto: number;
   /** hacia dónde mira, cuánto se inclina hacia adelante y cuánto se ladea */
@@ -188,5 +189,7 @@ const duerme: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
   cuerpo.gala = 0.16 * f;
 };
 
+/** Cómo se mueve según cómo le fue a la pelota que mira */
 export const POSES_DE_ANIMO: Partial<Record<Animo, Pose>> = { festejo, emocion, lamento };
+/** Cómo se mueve según lo que está haciendo por su cuenta */
 export const POSES_DE_ACTO: Partial<Record<Acto, Pose>> = { saluda, mira, baila, aplaude, charla, duerme };

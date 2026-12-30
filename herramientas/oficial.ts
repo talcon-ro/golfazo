@@ -52,13 +52,13 @@ const corta = (t: string): never => {
   process.exit(1);
 };
 /** Lo revisa como si lo jugara alguien: cada hoyo, derecho y en espejo */
-function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
+function revisar(mapa: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
   const mal: string[] = [];
   const ojo: string[] = [];
-  c.hoyos.forEach((d, i) => {
-    const n = `Hoyo ${i + 1} (${d.nombre})`;
-    for (const q of avisos(m.hoyos[i])) {
-      (q.grave ? mal : ojo).push(`${n}: ${q.texto}`);
+  c.hoyos.forEach((datos, i) => {
+    const n = `Hoyo ${i + 1} (${datos.nombre})`;
+    for (const aviso of avisos(mapa.hoyos[i])) {
+      (aviso.grave ? mal : ojo).push(`${n}: ${aviso.texto}`);
     }
 
     if (mal.some(t => t.startsWith(n))) {
@@ -69,7 +69,7 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
     for (const esp of [false, true]) {
       let w;
       try {
-        w = compilar(esp ? espejar(d) : d);
+        w = compilar(esp ? espejar(datos) : datos);
       } catch (e) {
         mal.push(`${n}: no se puede armar${esp ? ' en espejo' : ''}: ${(e as Error).message}`);
         return;
@@ -83,21 +83,21 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
       const N = esp ? 2 : 6;
       const g: number[] = [];
       for (let k = 0; k < N; k++) {
-        let b = nuevaBola(w.salida);
+        let bola = nuevaBola(w.salida);
         let t = 0;
         let listo = false;
         while (t < 16 && !listo) {
-          const e = entornoDe(w, Math.random() * 16);
-          const p = planear(w, b, {}, e);
+          const entorno = entornoDe(w, Math.random() * 16);
+          const p = planear(w, bola, {}, entorno);
           const an = p.angulo + normal() * ERROR.angulo;
           const r = simular(
             w,
-            b,
+            bola,
             Math.cos(an),
             -Math.sin(an),
             Math.min(1, Math.max(0.04, p.fuerza * (1 + normal() * ERROR.fuerza))),
             {},
-            e
+            entorno
           );
           t++;
           if (r.fin === 'hoyo') {
@@ -105,7 +105,7 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
           } else if (r.fin === 'caida') {
             t++;
           } else {
-            b = r.b;
+            bola = r.b;
           }
         }
 
@@ -123,31 +123,31 @@ function revisar(m: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
       if (!esp && g.length) {
         const x = g.reduce((s, q) => s + q, 0) / g.length;
         res.push(`los bots tardan ${x.toFixed(1)} golpes`);
-        if (Math.abs(x - d.par) > 2.5) {
-          ojo.push(`${n}: el par es ${d.par} y los bots tardan ${x.toFixed(1)}`);
+        if (Math.abs(x - datos.par) > 2.5) {
+          ojo.push(`${n}: el par es ${datos.par} y los bots tardan ${x.toFixed(1)}`);
         }
       }
     }
 
-    console.log(`  ${n}: par ${d.par}, ${res.join(', ') || 'sin terminar'}`);
+    console.log(`  ${n}: par ${datos.par}, ${res.join(', ') || 'sin terminar'}`);
   });
   return { mal, ojo };
 }
 /** La cancha lista para jugar: lo mismo que arma el juego, ya calculado */
-function convertir(m: Mapa, id: string, foto: boolean): DatosCancha {
-  const { foto: _, ...c } = canchaDe({ i: 0, m });
+function convertir(mapa: Mapa, id: string, foto: boolean): DatosCancha {
+  const { foto: _, ...c } = canchaDe({ i: 0, m: mapa });
   return {
     ...c,
     id,
     especial: true,
-    amb: m.amb,
-    hoyos: c.hoyos.map((d, i) => ({ ...d, nombre: d.nombre || `Hoyo ${i + 1}` })),
+    amb: mapa.amb,
+    hoyos: c.hoyos.map((datos, i) => ({ ...datos, nombre: datos.nombre || `Hoyo ${i + 1}` })),
     ...(foto ? {} : { foto: '' })
   };
 }
 function guardar(id: string, texto: string) {
-  const m = leer(texto);
-  const f = /^data:image\/(\w+);base64,(.+)$/.exec(m.foto ?? '');
+  const mapa = leer(texto);
+  const f = /^data:image\/(\w+);base64,(.+)$/.exec(mapa.foto ?? '');
   const hay = !!f && f[1] === 'jpeg';
   if (hay) {
     writeFileSync(`${FOTOS}${id}.jpg`, Buffer.from(f![2], 'base64'));
@@ -158,7 +158,7 @@ function guardar(id: string, texto: string) {
   }
 
   writeFileSync(`${ORIG}${id}.golfazo`, texto);
-  writeFileSync(`${DIR}${id}.json`, JSON.stringify(convertir(m, id, hay)) + '\n');
+  writeFileSync(`${DIR}${id}.json`, JSON.stringify(convertir(mapa, id, hay)) + '\n');
 }
 function indice() {
   const l = oficiales();
@@ -212,8 +212,8 @@ if (CANCHAS.some(c => c.id === id) && !oficiales().includes(id)) {
   corta(`"${id}" ya es una cancha del juego. Elegí otro nombre con --id.`);
 }
 if (oficiales().includes(id) && !op('probar')) {
-  const v = leer(readFileSync(`${ORIG}${id}.golfazo`, 'utf8'));
-  if (v.id !== m.id && !op('igual')) {
+  const mapa = leer(readFileSync(`${ORIG}${id}.golfazo`, 'utf8'));
+  if (mapa.id !== m.id && !op('igual')) {
     corta(`Ya hay otra cancha oficial "${id}". Elegí otro nombre con --id, o reemplazala con --igual.`);
   }
 

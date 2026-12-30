@@ -107,12 +107,12 @@ export class Hud {
   }
 
   /** Se llama en cada cuadro. yo: a quién se sigue; por turnos, manda a quien le toca */
-  actualizar(p: Partida, yo: Jugador | null, camara: number, enUso: EnUso | null) {
+  actualizar(partida: Partida, yo: Jugador | null, camara: number, enUso: EnUso | null) {
     const { piezas } = this;
-    const q = p.turno || yo;
+    const q = partida.turno || yo;
     const segundos = q ? Math.max(0, Math.ceil(q.reloj)) : 0;
-    piezas.poner('hoyo', String(p.iTarjeta + 1));
-    piezas.poner('par', String(p.mundo.par));
+    piezas.poner('hoyo', String(partida.iTarjeta + 1));
+    piezas.poner('par', String(partida.mundo.par));
     if (piezas.poner('golpes', q ? String(q.golpes) : '–')) {
       piezas.saltar('golpes');
     }
@@ -120,11 +120,11 @@ export class Hud {
     piezas.poner('reloj', q ? textoReloj(segundos) : '–');
     piezas.dame('reloj').classList.toggle('apuro', !!q && segundos <= 10 && q.fase !== 'listo');
     piezas.poner('cam', String(camara));
-    const hoyos = hoyosALaVista(p);
+    const hoyos = hoyosALaVista(partida);
     piezas.dame('mini').style.setProperty('--n', String(hoyos.length));
-    piezas.poner('mini', miniTarjeta(p, hoyos, q));
-    piezas.poner('males', estados(p, q));
-    this.poderes.actualizar(p, q?.tipo === 'humano' ? q : null, enUso);
+    piezas.poner('mini', miniTarjeta(partida, hoyos, q));
+    piezas.poner('males', estados(partida, q));
+    this.poderes.actualizar(partida, q?.tipo === 'humano' ? q : null, enUso);
   }
 
   /** Un renglón de ayuda arriba de los poderes. Vacío: lo saca */

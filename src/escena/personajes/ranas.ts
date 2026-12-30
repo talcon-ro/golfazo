@@ -10,6 +10,7 @@ import type { Tropa } from './tropa';
 const { sin, min, sqrt } = Math;
 const COLORES = ['#7bba6a', '#e69b57', '#31b8a0', '#9c7fd6'];
 
+/** Una rana, quieta o en pleno salto */
 export interface Rana {
   desde: V3;
   hasta: V3;
@@ -33,6 +34,7 @@ export interface Charca {
 const MUNDO = new THREE.Matrix4();
 const cuerpo = new THREE.Matrix4();
 
+/** Las ranas de una cancha y las torres en las que se pueden parar */
 export function poblarCharca(pistas: V3[], sorteo: Sorteo): Charca {
   const ranas: Rana[] = [];
   const cuantas = min(COLORES.length, pistas.length - 1);
@@ -89,6 +91,7 @@ function pasarElTiempo(rana: Rana, charca: Charca, dt: number) {
   }
 }
 
+/** Un cuadro de una rana: descansa o salta */
 export function actualizarRana(rana: Rana, charca: Charca, tropa: Tropa, { dt, reloj }: Cuadro) {
   pasarElTiempo(rana, charca, dt);
   const { desde, hasta, avance, tamano, color } = rana;

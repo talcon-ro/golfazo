@@ -11,6 +11,7 @@ export interface Tapado {
   y: number;
 }
 
+/** Mueve la cámara durante la ceremonia */
 export class CamaraDelPodio {
   private primera = true;
   private tapado: Tapado = { x: 0, y: 0 };

@@ -1,7 +1,9 @@
 /* Cuentas chicas que se usan en todos lados */
 
+/** Una vuelta entera, en radianes */
 export const TAU = Math.PI * 2;
 
+/** El valor, sin pasarse de esos dos límites */
 export const clamp = (valor: number, minimo: number, maximo: number) =>
   Math.max(minimo, Math.min(maximo, valor));
 

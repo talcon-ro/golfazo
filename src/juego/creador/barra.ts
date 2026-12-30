@@ -11,6 +11,7 @@ interface Acciones {
 }
 let barra: HTMLElement | null = null;
 
+/** Pone la barra, con lo que tiene que hacer cada botón */
 export function ponerBarra({ editar, opciones, poderes }: Acciones) {
   sacarBarra();
   barra = el(`<div class="volver-ed">

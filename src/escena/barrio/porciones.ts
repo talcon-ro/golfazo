@@ -15,6 +15,7 @@ export interface Puesto {
   tamano: number;
 }
 
+/** Se le anotan copias de modelos y al final arma las mallas */
 export class Porciones {
   private copias: { modelo: THREE.BufferGeometry; puestos: Puesto[] }[] = [];
 

@@ -33,15 +33,15 @@ for (const [c, C] of CANCHAS.entries()) {
   for (let h = 0; h < C.hoyos.length; h++) {
     const { p } = partidaNueva(1, { c, h });
     const j = p.jugadores[0];
-    const m = p.mundo;
-    const H0 = m.hoyos[0];
+    const mundo = p.mundo;
+    const H0 = mundo.hoyos[0];
     const q = `${C.id} ${h + 1}`;
     j.salio = true;
     const enCopa = (x: number, z: number) =>
-      m.hoyos.find(o => Math.hypot(o.x - x, o.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
+      mundo.hoyos.find(o => Math.hypot(o.x - x, o.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
     const prueba = (id: IdPoder, x: number, z: number, donde: string) => {
       if (id === 'teleport') {
-        const y = suelo(m, x + 0.9, z);
+        const y = suelo(mundo, x + 0.9, z);
         Object.assign(j.bola.p, {
           x: x + 0.9,
           y: !Number.isNaN(y) ? y + MEDIDAS.RADIO_PELOTA : H0.y + MEDIDAS.RADIO_PELOTA,
@@ -79,19 +79,19 @@ for (const [c, C] of CANCHAS.entries()) {
         }
       }
 
-      for (let x = m.caja.x0; x < m.caja.x1; x += 1.13) {
-        for (let z = m.caja.z0; z < m.caja.z1; z += 1.13) {
-          if (suelo(m, x, z) === suelo(m, x, z)) {
+      for (let x = mundo.caja.x0; x < mundo.caja.x1; x += 1.13) {
+        for (let z = mundo.caja.z0; z < mundo.caja.z1; z += 1.13) {
+          if (suelo(mundo, x, z) === suelo(mundo, x, z)) {
             prueba(id, x, z, `en ${x.toFixed(1)}, ${z.toFixed(1)}`);
           }
         }
       }
 
-      prueba(id, m.salida.x, m.salida.z, 'en la salida');
+      prueba(id, mundo.salida.x, mundo.salida.z, 'en la salida');
     }
 
     // contra el hoyo: un pelito más cerca de lo permitido, nunca; un pelito más lejos, siempre que haya piso y nada en el medio
-    for (const H of m.hoyos) {
+    for (const H of mundo.hoyos) {
       for (let k = 0; k < 24; k++) {
         for (const id of ['bumper', 'negro'] as IdPoder[]) {
           const a = (k * Math.PI) / 12;
@@ -123,9 +123,9 @@ for (const [c, C] of CANCHAS.entries()) {
         }
       }
 
-      const E0 = entradas(m, []);
+      const E0 = entradas(mundo, []);
       const E = entradas(
-        m,
+        mundo,
         p.entorno.puestos.map(puesto => puesto.p)
       );
       E.forEach((e, k) => {
@@ -135,33 +135,33 @@ for (const [c, C] of CANCHAS.entries()) {
       });
       if (
         E[0].rumbos.length &&
-        !m.aspas.length &&
-        !m.moviles.length &&
-        !m.ventiladores.length &&
-        !m.impulsos.length
+        !mundo.aspas.length &&
+        !mundo.moviles.length &&
+        !mundo.ventiladores.length &&
+        !mundo.impulsos.length
       ) {
         tiros++;
         if (
           E[0].rumbos.some(([x, z]) =>
             [0, 0.05, -0.05, 0.1, -0.1, 0.16, -0.16, 0.24, -0.24].some(g =>
               [0.12, 0.16, 0.2, 0.25, 0.3, 0.4].some(f => {
-                const b = nuevaBola({
+                const bola = nuevaBola({
                   x: H0.x + x * 1.9,
-                  y: suelo(m, H0.x + x * 1.9, H0.z + z * 1.9),
+                  y: suelo(mundo, H0.x + x * 1.9, H0.z + z * 1.9),
                   z: H0.z + z * 1.9
                 });
-                const e = nuevoEntorno(0);
-                e.puestos = p.entorno.puestos.map(puesto => ({ ...puesto }));
+                const entorno = nuevoEntorno(0);
+                entorno.puestos = p.entorno.puestos.map(puesto => ({ ...puesto }));
                 return (
-                  !Number.isNaN(b.p.y) &&
+                  !Number.isNaN(bola.p.y) &&
                   simular(
-                    m,
-                    b,
+                    mundo,
+                    bola,
                     z * Math.sin(g) - x * Math.cos(g),
                     -z * Math.cos(g) - x * Math.sin(g),
                     f,
                     {},
-                    e
+                    entorno
                   ).fin === 'hoyo'
                 );
               })

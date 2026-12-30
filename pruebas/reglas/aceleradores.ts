@@ -22,7 +22,7 @@ const P = (i: number, q: Partial<Pieza>) => ({ i, x: 0, v: 0, h: 0, g: 0, ...q }
 for (const su of [-3, -1.2, -0.4, 0.4, 1.2, 3]) {
   for (const v of [0, -3, 3]) {
     for (const g of [0, 30, 45, 90, 180]) {
-      const m = compilar(
+      const mundo = compilar(
         aDatos({
           nombre: 'rampa',
           par: 2,
@@ -36,7 +36,7 @@ for (const su of [-3, -1.2, -0.4, 0.4, 1.2, 3]) {
           ]
         })
       );
-      const q = m.impulsos[0];
+      const q = mundo.impulsos[0];
       const e = `sube ${su}, en ${v}, a ${g}°`;
       n++;
       for (let l = -0.48; l <= 0.481; l += 0.08) {
@@ -44,7 +44,7 @@ for (const su of [-3, -1.2, -0.4, 0.4, 1.2, 3]) {
           const [y] = enImpulso(q, l * q.largo, w * q.ancho);
           const a = l * q.largo;
           const b = w * q.ancho;
-          const d = Math.abs(y - suelo(m, q.x + q.dx * a + q.dz * b, q.z + q.dz * a - q.dx * b));
+          const d = Math.abs(y - suelo(mundo, q.x + q.dx * a + q.dz * b, q.z + q.dz * a - q.dx * b));
           if (d > peor) {
             peor = d;
           }
@@ -56,25 +56,25 @@ for (const su of [-3, -1.2, -0.4, 0.4, 1.2, 3]) {
       }
 
       // una pelota que apenas entra tiene que salir rápido por donde apunta, sin despegar ni quedarse
-      const b = nuevaBola({ x: q.x - q.dx * 1.1, y: enImpulso(q, -1.1, 0)[0], z: q.z - q.dz * 1.1 });
-      const en = nuevoEntorno(0);
-      golpear(b, q.dx, q.dz, 0.05, {});
+      const bola = nuevaBola({ x: q.x - q.dx * 1.1, y: enImpulso(q, -1.1, 0)[0], z: q.z - q.dz * 1.1 });
+      const entorno = nuevoEntorno(0);
+      golpear(bola, q.dx, q.dz, 0.05, {});
       let toco = false;
       let vm = 0;
       for (let k = 0; k < 120; k++) {
-        paso(m, b, en, a => {
-          if (a.tipo === 'impulso') {
+        paso(mundo, bola, entorno, evento => {
+          if (evento.tipo === 'impulso') {
             toco = true;
           }
         });
-        en.t += FISICA.PASO;
-        const l = (b.p.x - q.x) * q.dx + (b.p.z - q.z) * q.dz;
+        entorno.t += FISICA.PASO;
+        const l = (bola.p.x - q.x) * q.dx + (bola.p.z - q.z) * q.dz;
         if (l > q.largo / 2) {
           break;
         }
 
-        vm = Math.max(vm, (b.v.x * q.dx + b.v.z * q.dz) * Math.hypot(1, enImpulso(q, l, 0)[1]));
-        lejos = Math.max(lejos, b.p.y - b.r - enImpulso(q, l, 0)[0]);
+        vm = Math.max(vm, (bola.v.x * q.dx + bola.v.z * q.dz) * Math.hypot(1, enImpulso(q, l, 0)[1]));
+        lejos = Math.max(lejos, bola.p.y - bola.r - enImpulso(q, l, 0)[0]);
       }
 
       floja = Math.min(floja, vm);

@@ -163,6 +163,7 @@ function caraSimple(color: string, giro: Terna): Pieza[] {
   ];
 }
 
+/** La caja, y la misma con menos detalle para cuando está lejos */
 export const gCaja = () =>
   fundir([...marco(), ...CARAS.flatMap(({ color, giro }) => cara(color, giro))], true);
 export const gCajaDeLejos = () =>

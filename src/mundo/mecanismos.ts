@@ -7,22 +7,30 @@ import { alturaLista } from './suelo';
 import type { Aspa, Movil, Portal, Trampolin, Ventilador } from './tipos';
 
 /** Centro de un bloque móvil en el instante t */
-export const posMovil = (b: Movil, t: number): { x: number; z: number; vx: number; vz: number } => {
-  const a = b.ritmo * t + b.fase;
+export const posMovil = (movil: Movil, t: number): { x: number; z: number; vx: number; vz: number } => {
+  const a = movil.ritmo * t + movil.fase;
   const s = Math.sin(a);
-  const c = Math.cos(a) * b.ritmo;
-  return { x: b.x + b.recorridoX * s, z: b.z + b.recorridoZ * s, vx: b.recorridoX * c, vz: b.recorridoZ * c };
+  const c = Math.cos(a) * movil.ritmo;
+  return {
+    x: movil.x + movil.recorridoX * s,
+    z: movil.z + movil.recorridoZ * s,
+    vx: movil.recorridoX * c,
+    vz: movil.recorridoZ * c
+  };
 };
+/** De grados a radianes */
 export const RAD = Math.PI / 180;
 /** Hacia dónde mira algo girado `grados` */
 export const rumbo = (grados: number) => ({ dx: Math.cos(grados * RAD), dz: -Math.sin(grados * RAD) });
-export const armarPortales = (d: DatosHoyo, en: EnPiso): Portal[] =>
-  (d.portales || []).flatMap((p, i) => [
+/** De a dos: cada uno sabe cuál es su pareja */
+export const armarPortales = (datos: DatosHoyo, en: EnPiso): Portal[] =>
+  (datos.portales || []).flatMap((p, i) => [
     { ...en(p[0], p[1]), ...rumbo(p[2]), pareja: i * 2 + 1, color: i },
     { ...en(p[3], p[4]), ...rumbo(p[5]), pareja: i * 2, color: i }
   ]);
-export const armarTrampolines = (d: DatosHoyo, en: EnPiso): Trampolin[] =>
-  (d.trampolines || []).map(t => {
+/** Con la velocidad justa para llegar a la altura pedida */
+export const armarTrampolines = (datos: DatosHoyo, en: EnPiso): Trampolin[] =>
+  (datos.trampolines || []).map(t => {
     const o = en(t[0], t[1]);
     const destino = en(t[2], t[3]);
     return {
@@ -32,8 +40,9 @@ export const armarTrampolines = (d: DatosHoyo, en: EnPiso): Trampolin[] =>
       impulso: Math.sqrt(2 * MEDIDAS.GRAVEDAD * (Math.max(0, destino.y - o.y) + t[4]))
     };
   });
-export const armarVentiladores = (d: DatosHoyo, piso: number[]): Ventilador[] =>
-  (d.ventiladores || []).map(f => {
+/** No hace falta que estén sobre el piso: pueden soplar desde afuera */
+export const armarVentiladores = (datos: DatosHoyo, piso: number[]): Ventilador[] =>
+  (datos.ventiladores || []).map(f => {
     const { dx, dz } = rumbo(f[2]);
     // está a la altura del primer piso que encuentra soplando
     let y = NaN;
@@ -52,16 +61,18 @@ export const armarVentiladores = (d: DatosHoyo, piso: number[]): Ventilador[] =>
       fuerza: f[5]
     };
   });
-export const armarAspas = (d: DatosHoyo, en: EnPiso): Aspa[] =>
-  (d.aspas || []).map(a => ({
+/** El período viene en segundos por vuelta */
+export const armarAspas = (datos: DatosHoyo, en: EnPiso): Aspa[] =>
+  (datos.aspas || []).map(a => ({
     ...en(a[0], a[1]),
     brazos: a[2],
     largo: a[3],
     velocidad: (Math.PI * 2) / a[4],
     fase: a[5] * Math.PI * 2
   }));
-export const armarMoviles = (d: DatosHoyo, en: EnPiso): Movil[] =>
-  (d.moviles || []).map(b => ({
+/** El período viene en segundos por ida y vuelta */
+export const armarMoviles = (datos: DatosHoyo, en: EnPiso): Movil[] =>
+  (datos.moviles || []).map(b => ({
     ...en(b[0], b[1]),
     ancho: b[2],
     largo: b[3],
@@ -74,8 +85,11 @@ export const armarMoviles = (d: DatosHoyo, en: EnPiso): Movil[] =>
     aspecto: b[10] ?? 0
   }));
 /** Cada cuántos segundos todo lo que se mueve vuelve a estar igual (0: nada se mueve) */
-export function cicloDe(d: DatosHoyo) {
-  const periodos = [...(d.aspas || []).map(a => Math.abs(a[4]) / a[2]), ...(d.moviles || []).map(a => a[8])];
+export function cicloDe(datos: DatosHoyo) {
+  const periodos = [
+    ...(datos.aspas || []).map(a => Math.abs(a[4]) / a[2]),
+    ...(datos.moviles || []).map(a => a[8])
+  ];
   if (!periodos.length) {
     return 0;
   }

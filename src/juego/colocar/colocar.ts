@@ -11,6 +11,7 @@ import { canjeables, usarPoder } from '../../partida/poderes';
 import type { Jugador, OpPoder } from '../../partida/tipos';
 import { juego, type Colocando } from '../estado';
 
+/** ¿El poder que se está por usar necesita que se elija a alguien? */
 export const pideRival = () => !!juego.coloca && PODERES[juego.coloca.id].pide === 'rival';
 
 /** A quiénes se les puede usar el poder que se está apuntando */
@@ -39,6 +40,7 @@ export function terminarColocar() {
   escena.previa.ocultar();
   Object.assign(escena.cam, coloca.camara);
 }
+/** Usa el poder con el lugar o el rival elegido */
 export function confirmar(opciones: OpPoder) {
   const { coloca, partida } = juego;
   if (!coloca) {

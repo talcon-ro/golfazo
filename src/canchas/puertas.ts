@@ -4,8 +4,8 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const puertas: DatosHoyo[] = [
-  H('Primer portal', 2, t =>
-    t
+  H('Primer portal', 2, trazo =>
+    trazo
       .losa(-2.4, 0, 2.4, 9.4)
       .losa(6, 11, 16, 14, 2)
       .cuesta(6, 4.4, 16, 11, 0.4, 2)
@@ -24,8 +24,8 @@ export const puertas: DatosHoyo[] = [
         ]
       })
   ),
-  H('El ascensor', 3, t =>
-    t
+  H('El ascensor', 3, trazo =>
+    trazo
       .losa(-2.4, 0, 2.4, 10)
       .losa(7, 18, 12, 24, 3, [0, 0, 1.2, 1.2])
       .cuesta(7, 10, 12, 18, 0.8, 3)
@@ -57,8 +57,8 @@ export const puertas: DatosHoyo[] = [
         ]
       })
   ),
-  H('La rotonda', 4, t =>
-    t
+  H('La rotonda', 4, trazo =>
+    trazo
       .losa(-2.4, -14, 2.4, -7)
       .losa(-5, -4, 5, 6, 0.6, [2.4, 2.4, 2.4, 2.4])
       .losa(9, -2.4, 17.6, 4.4, 0)
@@ -98,8 +98,8 @@ export const puertas: DatosHoyo[] = [
         ]
       })
   ),
-  H('Elegí un portal', 3, t =>
-    t
+  H('Elegí un portal', 3, trazo =>
+    trazo
       .losa(-4.4, 0, 4.4, 9, 0, [1.6, 1.6])
       .losa(-14, 3, -8, 13, 1, [0, 1.4, 1.4])
       .losa(-5, 13, 5, 23, 0, [2.6, 2.6, 2.6, 2.6])
@@ -128,8 +128,8 @@ export const puertas: DatosHoyo[] = [
         ]
       })
   ),
-  H('Portal tras portal', 4, t =>
-    t
+  H('Portal tras portal', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 9)
       .losa(6, 0, 15, 4.6, 0.8)
       .losa(9.6, 8, 15, 18, 0)
@@ -166,8 +166,8 @@ export const puertas: DatosHoyo[] = [
         ]
       })
   ),
-  H('Mil portales', 4, t =>
-    t
+  H('Mil portales', 4, trazo =>
+    trazo
       .losa(-4.6, 0, 4.6, 8, 0, [1.6, 1.6])
       .losa(8, 0, 13, 11, 1)
       .losa(-13, 0, -8, 11, 1)

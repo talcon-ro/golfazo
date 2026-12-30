@@ -4,8 +4,8 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const ventolera: DatosHoyo[] = [
-  H('Primera brisa', 2, t =>
-    t
+  H('Primera brisa', 2, trazo =>
+    trazo
       .losa(-2.4, 0, 2.4, 14.6)
       .losa(-2.4, 14.6, 9.4, 19.6, 0, [0, 1.4, 1.4, 3])
       .pon({
@@ -19,8 +19,8 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('La rueda', 3, t =>
-    t
+  H('La rueda', 3, trazo =>
+    trazo
       .marco(
         -7,
         0,
@@ -65,8 +65,8 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('Esquinas ventosas', 3, t =>
-    t
+  H('Esquinas ventosas', 3, trazo =>
+    trazo
       .losa(0, 0, 4.6, 11, 0, [0, 0, 0, 2.8])
       .losa(4.6, 6.4, 13.2, 11, 0, [0, 2.8])
       .losa(9.8, 11, 13.2, 19)
@@ -99,8 +99,8 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('Dos ventanas', 4, t =>
-    t
+  H('Dos ventanas', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 4.4)
       .marco(-6, 4.4, 6, 12.4, [-3, 7.2, 3, 7.2, 3, 10, -3, 10], 0, [1.6, 1.6])
       .marco(-6, 12.4, 6, 20.4, [-2.6, 14.8, 3, 14.8, 3, 17.8, -2.6, 17.8], 0, [0, 0, 0, 2.6])
@@ -129,8 +129,8 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('Pasillo y pozos', 4, t =>
-    t
+  H('Pasillo y pozos', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 11)
       .marco(-6.4, 11, 2.2, 19, [-3.8, 13.6, -1, 13.6, -1, 16.4, -3.8, 16.4], 0, [0, 0, 3])
       .marco(-14, 11, -6.4, 19, [-11.6, 13.6, -8.8, 13.6, -8.8, 16.4, -11.6, 16.4], 0, [0, 0, 0, 3])
@@ -159,8 +159,8 @@ export const ventolera: DatosHoyo[] = [
         ]
       })
   ),
-  H('Reloj de arena', 4, t =>
-    t
+  H('Reloj de arena', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 4.4)
       .marco(
         -5.5,

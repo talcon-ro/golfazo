@@ -70,6 +70,7 @@ export function recibirVoto(quien: string, opcion: number) {
 export function recibirVotos(votos: [quien: string, opcion: number][]) {
   votacion?.recibirTodos(votos);
 }
+/** Llegó por la red qué cancha ganó */
 export function recibirGanadora(opcion: number) {
   votacion?.anunciar(opcion, () => {});
 }

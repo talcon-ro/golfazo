@@ -34,6 +34,7 @@ export type Efecto =
   | 'twisted'
   | 'toomany'
   | 'reversi';
+/** Qué efectos tiene puestos */
 export type Efectos = Partial<Record<Efecto, boolean>>;
 
 /** Dónde se apoya una pelota quieta, y el portal que la trajo (-1 = ninguno) */

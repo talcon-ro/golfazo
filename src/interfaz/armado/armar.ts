@@ -11,6 +11,7 @@ import { selector } from './selector';
 import type { Armado } from './tipos';
 
 const MAXIMO = 8;
+/** El primer color que no tiene nadie. -1: están todos usados */
 export const colorLibre = (jugadores: { color: number }[]) =>
   COLORES.findIndex((_, i) => !jugadores.some(j => j.color === i));
 

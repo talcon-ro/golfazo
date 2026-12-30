@@ -20,6 +20,7 @@ export function ponerVertice(p: Pieza, i: number) {
     return n === i ? [n, n + 1] : [n + 1];
   });
 }
+/** Saca una punta. A una forma le quedan al menos tres; a un camino, dos */
 export function quitarVertice(ed: Editor, p: Pieza, i: number) {
   const esForma = p.t === 'forma';
   if (p.pts!.length / 3 <= (esForma ? 3 : 2)) {

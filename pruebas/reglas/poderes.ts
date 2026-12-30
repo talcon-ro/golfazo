@@ -27,7 +27,7 @@ import '../comun/azar';
 
   correr(p, 3);
   comprobar(
-    j.golpes === n && j.fase !== 'listo' && !l.some(a => a.a === 'limite'),
+    j.golpes === n && j.fase !== 'listo' && !l.some(aviso => aviso.a === 'limite'),
     `sin máximo de golpes: ${n} tiros seguidos y el hoyo sigue abierto`
   );
 }
@@ -64,13 +64,13 @@ for (const turnos of [false, true]) {
       p.turno = b;
     }
 
-    const m = p.mundo;
+    const mundo = p.mundo;
     const q = { x: 0, y: 0, z: 0 };
     if (PODERES[id].pide === 'punto') {
       let k = 0;
       do {
-        q.x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
-        q.z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
+        q.x = mundo.caja.x0 + Math.random() * (mundo.caja.x1 - mundo.caja.x0);
+        q.z = mundo.caja.z0 + Math.random() * (mundo.caja.z1 - mundo.caja.z0);
       } while (motivoNoLugar(p, a, id, q.x, q.z) && k++ < 4000);
     }
 
@@ -81,17 +81,17 @@ for (const turnos of [false, true]) {
     }
 
     (ok ? libres : no).push(id);
-    const en = p.entorno;
+    const entorno = p.entorno;
     const efecto: Partial<Record<IdPoder, boolean>> = {
       steal: a.poderes[0] === 'magnet' && !b.poderes.length,
       unlova: a.quedaUnlovaball > 0,
       gas: b.quedaGas > 0 && c.quedaGas > 0,
-      bumper: en.puestos.length === 1,
-      negro: en.puestos.length === 1,
-      tornado: en.tornados.length === 1,
-      wind: en.rafagas.length === 1,
-      walls: en.moco,
-      ice: en.hielo
+      bumper: entorno.puestos.length === 1,
+      negro: entorno.puestos.length === 1,
+      tornado: entorno.tornados.length === 1,
+      wind: entorno.rafagas.length === 1,
+      walls: entorno.moco,
+      ice: entorno.hielo
     };
     if (
       ok &&

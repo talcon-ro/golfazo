@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { uno } from '../../comun/azar';
 import type { Campo } from '../cancha/campo';
 
+/** Un pedazo de cielo sin nada adelante */
 export interface Hueco {
   x: number;
   y: number;

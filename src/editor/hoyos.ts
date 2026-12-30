@@ -18,6 +18,7 @@ import { ponerAlDia } from './paneles';
 import { clamp } from './tipos';
 
 /* ---------------- hoyos ---------------- */
+/** Pasa a otro hoyo. Tocar el que ya se está editando abre sus opciones */
 export function irAlHoyo(ed: Editor, k: number) {
   if (k === ed.iHoyo) {
     panelHoyos(ed);
@@ -31,9 +32,10 @@ export function irAlHoyo(ed: Editor, k: number) {
   encuadrar(ed);
   ponerAlDia(ed);
 }
-export function agregarHoyo(ed: Editor, h?: HoyoMapa, en = ed.mapa.hoyos.length) {
+/** Agrega un hoyo nuevo, o el que le pasen, en ese lugar de la lista */
+export function agregarHoyo(ed: Editor, hoyo?: HoyoMapa, en = ed.mapa.hoyos.length) {
   ed.hacer(() => {
-    ed.mapa.hoyos.splice(en, 0, h ?? hoyoNuevo(`Hoyo ${ed.mapa.hoyos.length + 1}`));
+    ed.mapa.hoyos.splice(en, 0, hoyo ?? hoyoNuevo(`Hoyo ${ed.mapa.hoyos.length + 1}`));
     ed.iHoyo = en;
     ed.seleccion.clear();
   });
@@ -42,14 +44,15 @@ export function agregarHoyo(ed: Editor, h?: HoyoMapa, en = ed.mapa.hoyos.length)
   sonar('bloque');
 }
 /* ---------------- probar ---------------- */
+/** Juega el mapa desde el hoyo que se está editando. Si le falta algo grave, primero lo dice */
 export function probarMapa(ed: Editor, bot = false) {
   revisarHoyo(ed);
-  const mal = ed.avisos.filter(a => a.grave);
+  const mal = ed.avisos.filter(aviso => aviso.grave);
   if (mal.length) {
     const { n, cuerpo } = ventana('Falta un detalle', 460, cerrarModal);
     cuerpo.append(
       el(
-        `<ul class="ed-lav">${mal.map(a => `<li>${E.alerta}<span>${txt(a.texto)}</span></li>`).join('')}</ul>`
+        `<ul class="ed-lav">${mal.map(aviso => `<li>${E.alerta}<span>${txt(aviso.texto)}</span></li>`).join('')}</ul>`
       )
     );
     const f = el(
@@ -87,10 +90,11 @@ export function cajasDelHoyo(ed: Editor, k = ed.iHoyo): Cajas {
     bots: () => ed.casa.bots()
   };
 }
-export function arreglarAviso(ed: Editor, a: Aviso) {
+/** Toca el hoyo para que el aviso desaparezca, y muestra qué cambió */
+export function arreglarAviso(ed: Editor, aviso: Aviso) {
   let i: number | undefined;
   ed.hacer(() => {
-    i = arreglar(ed.hoyo, a);
+    i = arreglar(ed.hoyo, aviso);
   });
   const p = i ? ed.pieza(i) : null;
   if (p) {

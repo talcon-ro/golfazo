@@ -1,48 +1,65 @@
-/* Un hoyo listo para jugar: qué guarda y qué forma tiene cada pieza */
+/* Un hoyo listo para jugar: qué guarda y qué forma tiene cada pieza.
+
+   En todas: x crece a la derecha, y para arriba y z para atrás, en metros. (dx, dz) es hacia dónde apunta, con largo 1.
+   Los giros y las fases van en radianes */
 
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 
+/** Una tira continua de pared: dos líneas de puntos, la de adentro (sobre el borde del piso) y la de afuera */
 export interface Pared {
-  /** tira continua: puntos internos (sobre el borde del piso) y externos */
   adentroX: number[];
   adentroZ: number[];
   afueraX: number[];
   afueraZ: number[];
+  /** altura del piso en cada punto */
   alturas: number[];
+  /** da toda la vuelta: del último punto sigue el primero */
   cerrada: boolean;
-  /** color propio de cada tramo */
+  /** color propio de cada tramo (sin color, el de la cancha) */
   colores: (string | undefined)[];
 }
+/** El costado de un piso, de a hasta b */
 export interface Costado {
   a: V3;
   b: V3;
+  /** cuánto baja: 40 si da al vacío */
   alto: number;
   color?: string;
-  /** ya lo tapa una pared */ pared: boolean;
-  /** lleva a otra isla: no es un hueco */ paso?: true;
+  /** ya lo tapa una pared */
+  pared: boolean;
+  /** lleva a otra isla: no es un hueco */
+  paso?: true;
 }
+/** Un bloque quieto o un pedazo de muro */
 export interface Caja {
   x: number;
-  z: number;
   y: number;
+  z: number;
   ancho: number;
   largo: number;
   alto: number;
   giro: number;
+  /** es parte de un muro */
   muro: boolean;
+  /** sus cuatro puntas en planta */
   esquinas: [number, number][];
+  /** qué dibujo le toca: ver mapas/aspectos.ts */
   aspecto: number;
 }
-/** El saltador no tiene dirección: vy es su único impulso. destino: adónde conviene ir, solo para el mapa de los bots */
+/** Un saltador. No tiene dirección: la pelota sigue con el rumbo que traía */
 export interface Trampolin {
   x: number;
   y: number;
   z: number;
+  /** adónde conviene ir. Solo lo miran los bots */
   destino: V3;
+  /** hasta qué altura sube la pelota */
   arco: number;
+  /** velocidad para arriba que le da */
   impulso: number;
 }
+/** Un ventilador y el chorro de aire que tira */
 export interface Ventilador {
   x: number;
   y: number;
@@ -53,28 +70,35 @@ export interface Ventilador {
   ancho: number;
   fuerza: number;
 }
+/** Un molino acostado: brazos que giran alrededor de un eje */
 export interface Aspa {
   x: number;
   y: number;
   z: number;
   brazos: number;
   largo: number;
+  /** radianes por segundo. Negativa: gira al revés */
   velocidad: number;
   fase: number;
 }
-/** Medio paso: un borde de isla. a → b es el borde, (nx, nz) mira para afuera y (tx, tz) lo recorre; par = el índice del otro borde */
+/** Un borde pintado de una isla: la pelota que lo cruza aparece por su pareja */
 export interface Paso {
+  /** el borde va de a hasta b, y (x, y, z) es su punto medio */
   a: V3;
   b: V3;
   x: number;
   y: number;
   z: number;
+  /** para afuera de la isla */
   nx: number;
   nz: number;
+  /** a lo largo del borde */
   tx: number;
   tz: number;
   largo: number;
+  /** metros que sube por cada metro a lo largo */
   sube: number;
+  /** número del otro borde en Mundo.pasos */
   pareja: number;
   color: number;
 }
@@ -82,12 +106,14 @@ export interface Portal {
   x: number;
   y: number;
   z: number;
+  /** hacia dónde sale la pelota */
   dx: number;
   dz: number;
+  /** número del otro portal en Mundo.portales */
   pareja: number;
   color: number;
 }
-/** ys: altura del piso debajo, en una malla de LI × AI cuadros (de atrás para adelante, y de un costado al otro). Así se acuesta sobre una rampa, una loma o un quiebre, esté girado como esté */
+/** Un acelerador */
 export interface Impulso {
   x: number;
   y: number;
@@ -96,9 +122,13 @@ export interface Impulso {
   dz: number;
   largo: number;
   ancho: number;
+  /** altura del piso debajo, punto por punto (ver impulsos.ts). Así se acuesta sobre una rampa, una loma o un quiebre,
+      esté girado como esté */
   alturas: number[];
 }
+/** Un bloque que va y viene */
 export interface Movil {
+  /** el medio del recorrido */
   x: number;
   y: number;
   z: number;
@@ -106,42 +136,54 @@ export interface Movil {
   largo: number;
   alto: number;
   giro: number;
+  /** cuánto se aleja del medio */
   recorridoX: number;
   recorridoZ: number;
+  /** radianes por segundo */
   ritmo: number;
   fase: number;
+  /** qué dibujo le toca */
   aspecto: number;
 }
+/** Metros de juego hasta el hoyo desde cada celda de una cuadrícula: ver navegar.ts */
 export interface Nav {
   x0: number;
   z0: number;
   columnas: number;
   filas: number;
+  /** metros de cada celda */
   lado: number;
+  /** fila por fila. Infinity: desde ahí no se llega */
   distancias: Float64Array;
 }
 /** suma: golpes de más por embocar ahí */
 export interface Copa extends V3 {
   suma: number;
 }
+/** El hoyo entero. Lo arma compilar() y después no cambia: lo que cambia mientras se juega está en el Entorno
+    (fisica/entorno.ts) */
 export interface Mundo {
+  /** de dónde salió: lo que está escrito en canchas/ o lo que se hizo en el creador */
   datos: DatosHoyo;
   par: number;
   salida: V3;
-  /** la que menos suma va primera: esa lleva la bandera */ hoyos: Copa[];
-  /** triángulos físicos: 9 números cada uno */
+  /** la que menos suma va primera: esa lleva la bandera */
+  hoyos: Copa[];
+
+  /** triángulos con los que choca la pelota: 9 números cada uno, x y z de cada punta */
   triangulos: Float64Array;
+  /** de qué es cada triángulo: ver Mat en malla.ts */
   materiales: Uint8Array;
   cuantosTriangulos: number;
-  /** triángulos de piso, para dibujo, y de qué piso sale cada uno */
+  /** solo los del piso, para dibujarlos y buscar alturas, y de qué piso de `datos` sale cada uno */
   piso: number[];
   pisoDeCadaUno: number[];
-  /** pisos congelados */
-  helados: V3[][];
-  /** contornos de cada piso, en el mundo */
+  /** contorno de cada piso, y de los que están congelados */
   contornos: V3[][];
+  helados: V3[][];
   costados: Costado[];
   paredes: Pared[];
+
   cajas: Caja[];
   bumpers: V3[];
   trampolines: Trampolin[];
@@ -151,17 +193,24 @@ export interface Mundo {
   pasos: Paso[];
   impulsos: Impulso[];
   moviles: Movil[];
+  /** cajas "?" */
   bloques: V3[];
+  /** saltos posibles de un piso a otro, para los bots: de dónde a dónde */
   enlaces: [V3, V3][];
   /** cada cuántos segundos se repite la posición de todo lo que se mueve */
   ciclo: number;
+
+  /** la caja que encierra todos los pisos */
   caja: { x0: number; z0: number; x1: number; z1: number; y0: number; y1: number };
-  /** triángulos cerca de cada celda, para una pelota normal. Las de una XL se arman recién cuando hace falta: ver celdasDe */
+  /** qué triángulos hay cerca de cada celda de 1 × 1, para una pelota normal: así no se prueban todos. Las de una XL se
+      arman recién cuando hace falta (ver celdasDe en malla.ts) */
   celdas: Int32Array[];
   celdasDeXL?: Int32Array[];
+  /** dónde empieza la cuadrícula de celdas y cuántas tiene */
   celdasX: number;
   celdasZ: number;
   columnas: number;
   filas: number;
+  /** distancias al hoyo. Se calcula la primera vez que alguien la pide */
   readonly nav: Nav;
 }

@@ -11,6 +11,7 @@ const ORO_CLARO = '#f3d879';
 const GEMAS = ['#d76e75', '#5890da', '#67c081'];
 const PUNTAS = 6;
 
+/** Un guante de caricatura */
 export const gGuante = () =>
   fundir(
     [
@@ -31,6 +32,7 @@ export const gGuante = () =>
     true
   );
 
+/** Un aro con cinco puntas y sus piedras */
 export function gCorona() {
   const piezas: Pieza[] = [
     { forma: new THREE.CylinderGeometry(0.68, 0.6, 0.34, 28, 1, true), color: '#e8bc5d' },

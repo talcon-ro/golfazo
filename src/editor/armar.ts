@@ -19,6 +19,7 @@ import type { Editor } from './editor';
 import { E } from './iconos';
 import { HSL } from './tipos';
 
+/** Vuelve a buscar los avisos del hoyo. Mientras se está arrastrando algo, espera */
 export function revisarHoyo(ed: Editor) {
   if (!ed.vivo || ed.gesto) {
     return;
@@ -35,11 +36,12 @@ export function revisarHoyo(ed: Editor) {
   b.hidden = !ed.avisos.length;
   b.classList.toggle(
     'mal',
-    ed.avisos.some(a => a.grave)
+    ed.avisos.some(aviso => aviso.grave)
   );
   b.innerHTML = `${E.alerta}<b>${ed.avisos.length}</b>`;
   b.setAttribute('aria-label', `${ed.avisos.length} ${ed.avisos.length > 1 ? 'cosas' : 'cosa'} para revisar`);
 }
+/** Saca la pieza transparente que se ve antes de soltar una nueva */
 export function soltarFantasma(ed: Editor) {
   if (!ed.fantasma) {
     return;
@@ -79,7 +81,7 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
 
     const c = canchaDe({ i: 0, m: ed.mapa });
     esc.cargar({
-      mundos: c.hoyos.map(d => compilar(d, true)),
+      mundos: c.hoyos.map(datos => compilar(datos, true)),
       hoyo: ed.iHoyo,
       cancha: c,
       clave: 'previa' + ++ed.vecesArmado,
@@ -123,8 +125,8 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
   for (const p of H.piezas) {
     if (esCamino(p)) {
       const l: number[] = [];
-      for (const c of caras(p)) {
-        const V = c.puntos.map(([x, v], i) => ({ x, y: c.alturas[i], z: -v }));
+      for (const cara of caras(p)) {
+        const V = cara.puntos.map(([x, v], i) => ({ x, y: cara.alturas[i], z: -v }));
         let A = 0;
         V.forEach((a, i) => {
           const b = V[(i + 1) % V.length];
@@ -146,6 +148,7 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
   clearTimeout(ed.esperaAvisos);
   ed.esperaAvisos = window.setTimeout(() => revisarHoyo(ed), 220);
 }
+/** Altura del piso en (x, v). NaN donde no hay */
 export function alturaDelPiso(ed: Editor, x: number, v: number) {
   return suelo(ed.mundo, x, -v);
 }
@@ -169,11 +172,15 @@ export function altoDePieza(ed: Editor, p: Pieza): number {
   }
 
   if (p.t === 'ventilador') {
-    return ed.mundo.ventiladores.find(f => Math.hypot(f.x - p.x, -f.z - p.v) < 0.01)?.y ?? 0;
+    return (
+      ed.mundo.ventiladores.find(ventilador => Math.hypot(ventilador.x - p.x, -ventilador.z - p.v) < 0.01)
+        ?.y ?? 0
+    );
   }
 
   return p.h;
 }
+/** Altura del camino que está más cerca, para lo que quedó en el aire */
 export function pisoMasCerca(ed: Editor, x: number, v: number) {
   let y = 0;
   let d = Infinity;
@@ -189,6 +196,7 @@ export function pisoMasCerca(ed: Editor, x: number, v: number) {
 
   return y;
 }
+/** La torre que hay en (x, v), sin contar las de `salvo` */
 export function torreDebajo(ed: Editor, x: number, v: number, salvo?: Set<number>) {
   let r: Pieza | null = null;
   for (const p of ed.hoyo.piezas) {

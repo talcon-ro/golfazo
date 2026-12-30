@@ -17,34 +17,34 @@ const mal: string[] = [];
 for (const [ic, c] of CANCHAS.entries()) {
   for (const h of c.hoyos.keys()) {
     const l: Aviso[] = [];
-    const p = new Partida(
+    const partida = new Partida(
       { modo: 'casual', canchas: [{ i: ic, espejo: false }], turnos: false, jugadores: jugadores(1) },
-      a => l.push(a),
+      aviso => l.push(aviso),
       () => new Promise(() => {})
     );
-    p.iniciarHoyo(0, h);
-    p.empezar();
-    const j = p.jugadores[0];
+    partida.iniciarHoyo(0, h);
+    partida.empezar();
+    const j = partida.jugadores[0];
     const en = { ...j.bola.p };
-    if (!p.mundo.costados.some(q => !q.pared)) {
+    if (!partida.mundo.costados.some(costado => !costado.pared)) {
       continue;
     }
 
     for (let k = 0; k < 40 && n < 400; k++) {
-      p.iniciarHoyo(0, h);
-      p.empezar();
+      partida.iniciarHoyo(0, h);
+      partida.empezar();
       l.length = 0;
-      p.disparar(j, Math.random() * 6.283, 0.5 + Math.random() * 0.5);
+      partida.disparar(j, Math.random() * 6.283, 0.5 + Math.random() * 0.5);
       let t = 0;
       for (
         ;
-        t < 30 && !l.some(a => a.a === 'vuelve' || a.a === 'quieta' || a.a === 'embocada');
+        t < 30 && !l.some(aviso => aviso.a === 'vuelve' || aviso.a === 'quieta' || aviso.a === 'embocada');
         t += FISICA.PASO
       ) {
-        p.paso();
+        partida.paso();
       }
 
-      if (!l.some(a => a.a === 'vuelve')) {
+      if (!l.some(aviso => aviso.a === 'vuelve')) {
         continue;
       }
 
@@ -71,13 +71,13 @@ let tarde = 0;
 const m = compilar(CANCHAS[0].hoyos[0]);
 const q = m.hoyos[0];
 for (const t of [1, 15, 17, 31, 33, 47]) {
-  const b = nuevaBola({ x: q.x, y: q.y, z: q.z + 0.9 });
-  const e = nuevoEntorno(0);
-  golpear(b, 0, -1, 0.25, {});
-  b.t = t;
+  const bola = nuevaBola({ x: q.x, y: q.y, z: q.z + 0.9 });
+  const entorno = nuevoEntorno(0);
+  golpear(bola, 0, -1, 0.25, {});
+  bola.t = t;
   let r = 'rueda';
   for (let k = 0; r === 'rueda' && k < 2400; k++) {
-    r = paso(m, b, e);
+    r = paso(m, bola, entorno);
   }
 
   if (r === 'hoyo') {

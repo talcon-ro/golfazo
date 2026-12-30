@@ -14,6 +14,7 @@ const miraActual = (): MiraDeTeclado =>
 export function girarMira(lado: 1 | -1, fino: boolean) {
   miraActual().angulo += lado * (fino ? GIRO_FINO : GIRO);
 }
+/** Se apretó la barra: la fuerza empieza a subir */
 export function empezarACargar() {
   const mira = miraActual();
   if (!mira.carga) {

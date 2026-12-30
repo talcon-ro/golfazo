@@ -26,15 +26,15 @@ import type { Copa, Mundo, Nav } from './tipos';
 
 /** Pone puntos del plano a la altura del piso */
 export type EnPiso = (x: number, v: number) => V3;
-function buscadorDePiso(d: DatosHoyo, { triangulos: tri, polis }: Pisos, blando: boolean): EnPiso {
+function buscadorDePiso(datos: DatosHoyo, { triangulos, contornos: polis }: Pisos, blando: boolean): EnPiso {
   return (x, v) => {
-    let y = alturaLista(tri, x, -v);
+    let y = alturaLista(triangulos, x, -v);
     if (Number.isNaN(y) && blando) {
       y = alturaDelBorde(polis, x, -v);
     }
 
     if (Number.isNaN(y)) {
-      throw new Error(`${d.nombre}: no hay piso en (${x.toFixed(1)}, ${v.toFixed(1)})`);
+      throw new Error(`${datos.nombre}: no hay piso en (${x.toFixed(1)}, ${v.toFixed(1)})`);
     }
 
     return { x, y, z: -v };
@@ -42,16 +42,16 @@ function buscadorDePiso(d: DatosHoyo, { triangulos: tri, polis }: Pisos, blando:
 }
 /** Fuera de los pisos: la altura del borde más cercano */
 function alturaDelBorde(polis: V3[][], x: number, z: number) {
-  let min = Infinity;
+  let menor = Infinity;
   let y = 0;
-  for (const p of polis) {
-    p.forEach((a, i) => {
-      const b = p[(i + 1) % p.length];
-      const q = distSeg(x, z, a.x, a.z, b.x, b.z);
-      if (q < min) {
-        min = q;
-        const l2 = (b.x - a.x) ** 2 + (b.z - a.z) ** 2 || 1;
-        const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / l2));
+  for (const contorno of polis) {
+    contorno.forEach((a, i) => {
+      const b = contorno[(i + 1) % contorno.length];
+      const distancia = distSeg(x, z, a.x, a.z, b.x, b.z);
+      if (distancia < menor) {
+        menor = distancia;
+        const largo2 = (b.x - a.x) ** 2 + (b.z - a.z) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / largo2));
         y = a.y + (b.y - a.y) * t;
       }
     });
@@ -65,23 +65,23 @@ function limitesDe(piso: number[]): Mundo['caja'] {
     return { x0: -2, z0: -2, x1: 2, z1: 2, y0: 0, y1: 0 };
   }
 
-  const c = { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity, y0: Infinity, y1: -Infinity };
+  const caja = { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity, y0: Infinity, y1: -Infinity };
   for (let i = 0; i < piso.length; i += 3) {
-    c.x0 = Math.min(c.x0, piso[i]);
-    c.x1 = Math.max(c.x1, piso[i]);
-    c.y0 = Math.min(c.y0, piso[i + 1]);
-    c.y1 = Math.max(c.y1, piso[i + 1]);
-    c.z0 = Math.min(c.z0, piso[i + 2]);
-    c.z1 = Math.max(c.z1, piso[i + 2]);
+    caja.x0 = Math.min(caja.x0, piso[i]);
+    caja.x1 = Math.max(caja.x1, piso[i]);
+    caja.y0 = Math.min(caja.y0, piso[i + 1]);
+    caja.y1 = Math.max(caja.y1, piso[i + 1]);
+    caja.z0 = Math.min(caja.z0, piso[i + 2]);
+    caja.z1 = Math.max(caja.z1, piso[i + 2]);
   }
 
-  return c;
+  return caja;
 }
 /** Convierte los datos de un hoyo en un mundo donde se puede jugar.
     blando: no se queja de lo que quedó en el aire; lo pone a la altura del piso más cercano (para el creador de mapas) */
-export function compilar(d: DatosHoyo, blando = false): Mundo {
+export function compilar(datos: DatosHoyo, blando = false): Mundo {
   const malla = new Malla();
-  const pisos = armarPisos(d);
+  const pisos = armarPisos(datos);
   const punta = (i: number): V3 => ({
     x: pisos.triangulos[i],
     y: pisos.triangulos[i + 1],
@@ -91,68 +91,76 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
     malla.triangulo(Mat.PISO, punta(i), punta(i + 3), punta(i + 6));
   }
 
-  const pasos = armarPasos(d, pisos.triangulos, blando);
-  const { costados, conPared } = armarBordes(d, pisos, pasos, malla);
+  const pasos = armarPasos(datos, pisos.triangulos, blando);
+  const { costados, conPared } = armarBordes(datos, pisos, pasos, malla);
   const paredes = armarParedes(conPared);
-  paredes.forEach(w => levantarPared(malla, w));
-  const en = buscadorDePiso(d, pisos, blando);
-  const cajas = armarCajas(d, en, malla);
+  paredes.forEach(pared => levantarPared(malla, pared));
+  const enPiso = buscadorDePiso(datos, pisos, blando);
+  const cajas = armarCajas(datos, enPiso, malla);
 
   // celdas de búsqueda: de 1 × 1, con un poco de aire alrededor
   const caja = limitesDe(pisos.triangulos);
-  const cx = Math.floor(caja.x0 - 2);
-  const cz = Math.floor(caja.z0 - 2);
-  const nx = Math.ceil(caja.x1 + 2) - cx;
-  const nz = Math.ceil(caja.z1 + 2) - cz;
+  const celdasX = Math.floor(caja.x0 - 2);
+  const celdasZ = Math.floor(caja.z0 - 2);
+  const columnas = Math.ceil(caja.x1 + 2) - celdasX;
+  const filas = Math.ceil(caja.z1 + 2) - celdasZ;
   let nav: Nav | null = null;
-  const m: Mundo = {
-    datos: d,
-    par: d.par,
-    salida: en(...d.salida),
-    hoyos: d.hoyos
-      .map((h, i): Copa => ({ ...en(...h), suma: d.suma?.[i] ?? 0 }))
+  const mundo: Mundo = {
+    datos,
+    par: datos.par,
+    salida: enPiso(...datos.salida),
+    hoyos: datos.hoyos
+      .map((h, i): Copa => ({ ...enPiso(...h), suma: datos.suma?.[i] ?? 0 }))
       .sort((a, b) => a.suma - b.suma),
     triangulos: Float64Array.from(malla.triangulos),
     materiales: Uint8Array.from(malla.materiales),
     cuantosTriangulos: malla.materiales.length,
     piso: pisos.triangulos,
     pisoDeCadaUno: pisos.de,
-    helados: pisos.polis.filter((_, i) => d.pisos[i].f),
-    contornos: pisos.polis,
+    helados: pisos.contornos.filter((_, i) => datos.pisos[i].f),
+    contornos: pisos.contornos,
     costados,
     paredes,
     cajas,
-    bumpers: (d.bumpers || []).map(b => en(...b)),
-    trampolines: armarTrampolines(d, en),
-    ventiladores: armarVentiladores(d, pisos.triangulos),
-    aspas: armarAspas(d, en),
-    portales: armarPortales(d, en),
+    bumpers: (datos.bumpers || []).map(b => enPiso(...b)),
+    trampolines: armarTrampolines(datos, enPiso),
+    ventiladores: armarVentiladores(datos, pisos.triangulos),
+    aspas: armarAspas(datos, enPiso),
+    portales: armarPortales(datos, enPiso),
     pasos,
-    impulsos: (d.impulsos || []).map(p => ({
-      ...en(p[0], p[1]),
+    impulsos: (datos.impulsos || []).map(p => ({
+      ...enPiso(p[0], p[1]),
       ...rumbo(p[2]),
       largo: p[3],
       ancho: p[4],
       alturas: []
     })),
-    moviles: armarMoviles(d, en),
-    bloques: (d.bloques || []).map(b => en(...b)),
-    enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]),
-    ciclo: cicloDe(d),
+    moviles: armarMoviles(datos, enPiso),
+    bloques: (datos.bloques || []).map(b => enPiso(...b)),
+    enlaces: (datos.enlaces || []).map(e => [enPiso(e[0], e[1]), enPiso(e[2], e[3])]),
+    ciclo: cicloDe(datos),
     caja,
-    celdas: repartir(malla.triangulos, malla.materiales.length, cx, cz, nx, nz, MEDIDAS.RADIO_PELOTA + 0.06),
-    celdasX: cx,
-    celdasZ: cz,
-    columnas: nx,
-    filas: nz,
+    celdas: repartir(
+      malla.triangulos,
+      malla.materiales.length,
+      celdasX,
+      celdasZ,
+      columnas,
+      filas,
+      MEDIDAS.RADIO_PELOTA + 0.06
+    ),
+    celdasX,
+    celdasZ,
+    columnas,
+    filas,
     // recién se calcula cuando hace falta
     get nav() {
-      return (nav ??= navegar(m, []));
+      return (nav ??= navegar(mundo, []));
     }
   };
-  for (const q of m.impulsos) {
-    asentar(m, q);
+  for (const impulso of mundo.impulsos) {
+    asentar(mundo, impulso);
   }
 
-  return m;
+  return mundo;
 }

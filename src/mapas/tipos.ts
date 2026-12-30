@@ -12,6 +12,7 @@ import type { ClaveColor } from './piezas';
 
 /** Versión del formato, para poder convertir los mapas viejos si algún día cambia */
 export const VERSION = 1;
+/** Qué clase de pieza es */
 export type Tipo =
   | 'recto'
   | 'curva'
@@ -131,6 +132,7 @@ export interface Pieza {
   fija?: boolean;
 }
 
+/** Un hoyo del creador */
 export interface HoyoMapa {
   nombre: string;
   /** 0 = se calcula */
@@ -176,6 +178,7 @@ export interface Ambiente {
   cada: number;
 }
 
+/** Un mapa entero, tal como se guarda y se comparte */
 export interface Mapa {
   id: string;
   /** cuándo se cambió por última vez, en milisegundos: así se sabe cuál de dos copias es la nueva */
@@ -191,4 +194,5 @@ export interface Mapa {
   creado: number;
 }
 
+/** Dos números: casi siempre un punto (x, v) */
 export type Par = [number, number];

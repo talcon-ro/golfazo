@@ -6,6 +6,7 @@ import { juego, yo } from './estado';
 
 /** Lo que mira la cámara: desde ahí se escucha */
 let oido: V3 = { x: 0, y: 0, z: 0 };
+/** Desde dónde se escucha: donde está la cámara */
 export function escucharDesde(p: V3) {
   oido = p;
 }

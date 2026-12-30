@@ -52,7 +52,7 @@ export function dibujarAyudas(ed: Editor) {
   }
 
   const conPoderes = quietas.filter(p => p.t === 'cubo' && p.po?.length);
-  conPoderes.filter(p => !ed.avisos.some(a => a.pieza === p.i)).forEach(p => dibujarChapa(ed, p));
+  conPoderes.filter(p => !ed.avisos.some(aviso => aviso.pieza === p.i)).forEach(p => dibujarChapa(ed, p));
   if (!g) {
     dibujarAvisos(ed);
   }

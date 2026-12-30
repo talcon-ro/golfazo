@@ -160,6 +160,7 @@ function sacarCercanos(linea: Linea, a: number[], por: 'principio' | 'final') {
   }
 }
 
+/** Agrega al hoyo el camino que se acaba de dibujar, a la altura h */
 export function agregarTrazo(ed: Editor, l: number[][], h: number) {
   const p = trazoAPieza(ed, l, h);
   if (!p) {
@@ -173,7 +174,7 @@ export function agregarTrazo(ed: Editor, l: number[][], h: number) {
   ed.hacer(() => {
     ed.hoyo.piezas.push(p);
     const u = puntaDe(p, 0)!;
-    if (base && Number.isNaN(y) && caras(base).some(c => dentroDe(c.puntos, u.x, u.v))) {
+    if (base && Number.isNaN(y) && caras(base).some(cara => dentroDe(cara.puntos, u.x, u.v))) {
       llevarHoyoALaPunta(ed, base, p);
     }
   });
@@ -189,6 +190,7 @@ export function agregarTrazo(ed: Editor, l: number[][], h: number) {
   yaVioLaMano(ed);
 }
 /* ---------------- goma y paredes ---------------- */
+/** La goma: borra la pieza que está debajo del dedo. Cada una, una sola vez por pasada */
 export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
   const g = ed.gesto;
   if (g?.tipo !== 'goma') {
@@ -213,6 +215,7 @@ export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
   sonar('caida', 0.4);
   armarHoyo(ed);
 }
+/** Saca o pone la pared de un borde. En la misma pasada hace con todos lo mismo que con el primero */
 export function cambiarPared(ed: Editor, b: BordeDebajo) {
   const g = ed.gesto;
   if (g?.tipo !== 'pared') {

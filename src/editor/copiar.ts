@@ -17,6 +17,7 @@ import { hechas, r2 } from './tipos';
 
 let copiadas: Pieza[] = [];
 
+/** Copia lo elegido. Sigue ahí aunque se cambie de hoyo o de mapa */
 export function copiarElegidas(ed: Editor) {
   if (!ed.seleccion.size) {
     return;
@@ -61,7 +62,7 @@ export function duplicarElegidas(ed: Editor) {
 function anchoDe(l: Pieza[]): number {
   const bordes = l.flatMap(p =>
     esCamino(p)
-      ? caras(p).flatMap(c => c.puntos.map(q => q[0]))
+      ? caras(p).flatMap(cara => cara.puntos.map(q => q[0]))
       : [p.x - huellaDe(p)[0], p.x + huellaDe(p)[0]]
   );
   return Math.max(...bordes) - Math.min(...bordes);
@@ -131,9 +132,11 @@ function poner(ed: Editor, l: Pieza[], dx: number, dv: number, elegido: boolean)
 }
 
 /* ---------------- grupos ---------------- */
+/** Un número de grupo que no se usó */
 export function numeroDeGrupo(ed: Editor) {
   return ed.hoyo.piezas.reduce((a, p) => Math.max(a, p.gru ?? 0), 0) + 1;
 }
+/** Junta lo elegido en un grupo, o lo separa si ya era uno */
 export function agruparElegidas(ed: Editor) {
   const l = ed.elegidas;
   if (l.length < 2 && !l[0]?.gru) {

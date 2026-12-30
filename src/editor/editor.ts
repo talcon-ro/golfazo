@@ -174,12 +174,12 @@ export class Editor {
   }
 
   /* ---------------- entrar, salir y guardar ---------------- */
-  abrir(m: Mapa, primera = false) {
+  abrir(mapa: Mapa, primera = false) {
     if (!primera) {
       guardarDespues(this, true);
     }
 
-    this.mapa = m;
+    this.mapa = mapa;
     this.iHoyo = 0;
     this.seleccion.clear();
     this.pasado = [];
@@ -189,7 +189,7 @@ export class Editor {
     this.vivo = true;
     this.raiz.hidden = false;
     this.casa.escena.logo?.salir();
-    temaMusical(m.amb.musica);
+    temaMusical(mapa.amb.musica);
     elegirHerramienta(this, 'mano');
     elegirCajon(this, this.cajon);
     armarHoyo(this);

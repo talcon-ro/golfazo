@@ -10,6 +10,7 @@ import { girarSobreElPiso } from './manijas/girar';
 import type { Editor } from './editor';
 import { clamp, r2 } from './tipos';
 
+/** Gira lo elegido `d` grados: una pieza, sobre sí misma; varias, alrededor de su centro */
 export function girarElegidas(ed: Editor, d: number) {
   ed.hacer(() => {
     const l = ed.elegidas;

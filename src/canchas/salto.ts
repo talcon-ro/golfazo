@@ -4,8 +4,8 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const salto: DatosHoyo[] = [
-  H('Primer salto', 2, t =>
-    t
+  H('Primer salto', 2, trazo =>
+    trazo
       .losa(-2.4, 0, 2.4, 8.6)
       .losa(1.2, 8.6, 2.4, 12.4)
       .losa(-2.4, 12.4, 2.4, 17)
@@ -26,8 +26,8 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Zigzag', 3, t =>
-    t
+  H('Zigzag', 3, trazo =>
+    trazo
       .losa(0, 0, 5, 9, 0, [0, 1.6])
       .losa(3, 12, 9, 19, 0.8)
       .losa(7, 19, 13, 25, 0.8, [0, 1.6, 1.6, 1.6])
@@ -51,8 +51,8 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('El cañón', 4, t =>
-    t
+  H('El cañón', 4, trazo =>
+    trazo
       .losa(-5, 0, 5, 6, 2, [1.6, 1.6])
       .cuesta(-5, 6, -3.2, 15, 2, 0)
       .cuesta(3.2, 6, 5, 15, 2, 0)
@@ -84,8 +84,8 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Las terrazas', 3, t =>
-    t
+  H('Las terrazas', 3, trazo =>
+    trazo
       .losa(-4, 0, 6.6, 6, 0, [1.4, 1.4])
       .losa(-4, 6, 4, 12, 1.2)
       .cuesta(4, 6, 6.6, 10, 0, 1.2)
@@ -116,8 +116,8 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('De isla en isla', 4, t =>
-    t
+  H('De isla en isla', 4, trazo =>
+    trazo
       .losa(-2.4, 0, 2.4, 9)
       .losa(-4.4, 13, 6, 20.4, 0.6, [0, 0, 0, 3.4])
       .losa(10, 13, 17, 20.4, 0.6)
@@ -148,8 +148,8 @@ export const salto: DatosHoyo[] = [
         ]
       })
   ),
-  H('Cinco trampolines', 5, t =>
-    t
+  H('Cinco trampolines', 5, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 5)
       .losa(-7, 5, 7, 11, 0, [1.6, 1.6])
       .cuesta(-7, 11, -5.6, 13.4, 0, 0.8)

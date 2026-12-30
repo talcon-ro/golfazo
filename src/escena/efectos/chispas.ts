@@ -44,6 +44,7 @@ interface Chispa {
   papel: boolean;
 }
 
+/** Un montón de partículas que se reusan: cuando no hay más, la nueva ocupa el lugar de la más vieja */
 export class Chispas {
   readonly malla: THREE.InstancedMesh;
   /** giro de la cámara, para la forma parada */

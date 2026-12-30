@@ -12,6 +12,7 @@ let falta = Infinity;
 export function empezarSorpresasDelMapa(clima: Ambientacion | undefined) {
   falta = clima?.sucesos.length ? entre(4, 12) : Infinity;
 }
+/** Cada tanto suelta una de las sorpresas que eligió el autor */
 export function moverSorpresasDelMapa(dt: number) {
   const { clima } = juego.partida.cancha;
   if (!clima) {

@@ -12,28 +12,31 @@ export class Atajos {
   /** de un trampolín o portal no se sale caminando */
   readonly bloqueadas = new Set<number>();
 
-  constructor(g: Grilla, m: Mundo) {
-    for (const t of m.trampolines) {
-      this.boca(g.firme(t.destino.x, t.destino.z), g.cercanas(t.x, t.z, MEDIDAS.RADIO_TRAMPOLIN - 0.1));
+  constructor(grilla: Grilla, mundo: Mundo) {
+    for (const t of mundo.trampolines) {
+      this.boca(
+        grilla.firme(t.destino.x, t.destino.z),
+        grilla.cercanas(t.x, t.z, MEDIDAS.RADIO_TRAMPOLIN - 0.1)
+      );
     }
 
-    for (const p of m.portales) {
-      const q = m.portales[p.pareja];
-      this.boca(g.firme(q.x + q.dx, q.z + q.dz), g.cercanas(p.x, p.z, MEDIDAS.RADIO_PORTAL - 0.1));
+    for (const p of mundo.portales) {
+      const q = mundo.portales[p.pareja];
+      this.boca(grilla.firme(q.x + q.dx, q.z + q.dz), grilla.cercanas(p.x, p.z, MEDIDAS.RADIO_PORTAL - 0.1));
     }
 
-    for (const p of m.pasos) {
-      const q = m.pasos[p.pareja];
+    for (const p of mundo.pasos) {
+      const q = mundo.pasos[p.pareja];
       for (let s = -p.largo / 2 + 0.3; s <= p.largo / 2 - 0.25; s += PASO) {
-        const desde = g.firme(p.x + p.tx * s - p.nx * 0.3, p.z + p.tz * s - p.nz * 0.3);
+        const desde = grilla.firme(p.x + p.tx * s - p.nx * 0.3, p.z + p.tz * s - p.nz * 0.3);
         const r = cruzar(p, q, s, 0.3);
-        this.unir(g.firme(r.x, r.z), desde, 0.6);
+        this.unir(grilla.firme(r.x, r.z), desde, 0.6);
       }
     }
 
-    for (const [o, q] of m.enlaces) {
-      const a = g.firme(q.x, q.z);
-      for (const k of g.cercanas(o.x, o.z, 1.3)) {
+    for (const [o, q] of mundo.enlaces) {
+      const a = grilla.firme(q.x, q.z);
+      for (const k of grilla.cercanas(o.x, o.z, 1.3)) {
         this.unir(a, k, 3);
       }
     }

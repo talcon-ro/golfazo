@@ -3,6 +3,7 @@
 import { el } from '../../interfaz/dom';
 import { LEJOS } from '../../mapas/archivo';
 
+/** Hasta dónde puede llegar el número */
 export interface Limites {
   /** cuánto suma o resta cada toque */
   paso: number;
@@ -11,6 +12,7 @@ export interface Limites {
   /** lo que se escribe al lado, como ° */
   unidad?: string;
 }
+/** El número armado, listo para poner en un panel */
 export interface CampoNumero {
   nodo: HTMLElement;
   /** vuelve a mostrar el valor, por si cambió desde otro lado */

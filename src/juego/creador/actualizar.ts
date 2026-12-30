@@ -5,6 +5,7 @@ import { borrarMemoria, guardarMemoria, leerMemoria } from '../../comun/memoria'
 
 const CLAVE = 'golfazo-abrir';
 
+/** Recarga la página y vuelve directo al creador */
 export function actualizarYAbrirCreador() {
   guardarMemoria(CLAVE, 'crear', 'sesion');
   setTimeout(() => location.reload(), 900);

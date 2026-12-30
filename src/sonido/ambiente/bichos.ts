@@ -87,6 +87,7 @@ export function lechuza(vol: number) {
   }
 }
 
+/** Dos croares seguidos */
 export function rana(vol: number) {
   const salida = lugar(0.8);
   const nota = 170 + Math.random() * 60;

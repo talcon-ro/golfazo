@@ -22,29 +22,35 @@ for (const { n, m } of HOYOS) {
         continue;
       }
 
-      if (m.cajas.some(c => Math.hypot(c.x - x, c.z - z) < Math.max(c.ancho, c.largo)) || m.moviles.length) {
+      if (
+        m.cajas.some(caja => Math.hypot(caja.x - x, caja.z - z) < Math.max(caja.ancho, caja.largo)) ||
+        m.moviles.length
+      ) {
         continue;
       }
 
       puntos++;
-      const b = nuevaBola({ x, y, z });
-      const en = nuevoEntorno();
-      empujar(b, 0, 0, 0);
+      const bola = nuevaBola({ x, y, z });
+      const entorno = nuevoEntorno();
+      empujar(bola, 0, 0, 0);
       let r = 'rueda';
       let t = 0;
       let a = 0;
       while (r === 'rueda' && t < 30) {
-        r = paso(m, b, en);
-        en.t += FISICA.PASO;
+        r = paso(m, bola, entorno);
+        entorno.t += FISICA.PASO;
         t += FISICA.PASO;
-        if (!a && Math.hypot(b.p.x - x, b.p.z - z) > 0.5) {
+        if (!a && Math.hypot(bola.p.x - x, bola.p.z - z) > 0.5) {
           a = t;
         }
       }
 
       if (
         r === 'rueda' ||
-        (r === 'quieta' && enPlena(m, b.p.x, b.p.z) && !conTope(m, b.p.x, b.p.z) && !recostada(m, b.p))
+        (r === 'quieta' &&
+          enPlena(m, bola.p.x, bola.p.z) &&
+          !conTope(m, bola.p.x, bola.p.z) &&
+          !recostada(m, bola.p))
       ) {
         mal.push(`${n} (${x.toFixed(1)}, ${z.toFixed(1)}) ${r}`);
       }

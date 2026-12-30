@@ -27,8 +27,8 @@ let traban = 0;
 let menos = 9;
 let mas = 0;
 /** Super Size, justo arriba de la copa y sin meterse */
-function estaApoyadaEnLaBoca({ mundo: m }: Partida, { bola }: Jugador): boolean {
-  const copa = copaCerca(m, bola.p);
+function estaApoyadaEnLaBoca({ mundo }: Partida, { bola }: Jugador): boolean {
+  const copa = copaCerca(mundo, bola.p);
   const alCostado = Math.hypot(bola.p.x - copa.x, bola.p.z - copa.z);
   return bola.r > MEDIDAS.RADIO_HOYO && alCostado <= 0.3 && bola.p.y - copa.y >= 0.1;
 }
@@ -54,13 +54,13 @@ CANCHAS.forEach((c, ic) =>
         continue;
       }
 
-      const b = nuevaBola({ x, y, z });
-      if (acomodar(p.mundo, b)) {
+      const bola = nuevaBola({ x, y, z });
+      if (acomodar(p.mundo, bola)) {
         continue;
       }
 
       p.entorno.t = k * 1.7;
-      Object.assign(j, { bola: b, salio: true, reloj: 1e6, golpes: 2 });
+      Object.assign(j, { bola, salio: true, reloj: 1e6, golpes: 2 });
       j.proximoTiro.super = true;
       ajustarTamano(p, j);
       if (j.bola.r <= MEDIDAS.RADIO_HOYO) {
@@ -73,7 +73,7 @@ CANCHAS.forEach((c, ic) =>
       for (let i = 0; i < 9 / FISICA.PASO && j.fase !== 'listo' && j.fase !== 'apunta'; i++) {
         p.paso();
         t += FISICA.PASO;
-        const q = l.splice(0).map(e => e.a);
+        const q = l.splice(0).map(aviso => aviso.a);
         if (q.includes('trabada')) {
           if (t0 >= 0) {
             mal.push(`${n}: se trabó dos veces`);
@@ -124,13 +124,13 @@ let afuera = 0;
 const donde = new Map<string, number>();
 for (const { n: q, m } of HOYOS) {
   for (let i = 0; i < 40; i++) {
-    const b = nuevaBola(m.salida);
-    b.p.y += MEDIDAS.RADIO_SUPER_SIZE - b.r;
-    b.r = MEDIDAS.RADIO_SUPER_SIZE;
+    const bola = nuevaBola(m.salida);
+    bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - bola.r;
+    bola.r = MEDIDAS.RADIO_SUPER_SIZE;
     const a = Math.random() * 6.283;
     const r = simular(
       m,
-      b,
+      bola,
       Math.cos(a),
       Math.sin(a),
       0.3 + Math.random() * 0.7,
@@ -143,7 +143,7 @@ for (const { n: q, m } of HOYOS) {
       raras++;
     }
 
-    if (r.fin === 'caida' && !m.costados.some(c => !c.pared)) {
+    if (r.fin === 'caida' && !m.costados.some(costado => !costado.pared)) {
       afuera++;
       donde.set(q, (donde.get(q) ?? 0) + 1);
     }
@@ -159,30 +159,30 @@ comprobar(
   const P: Partida[] = [];
   const visto: string[] = [];
   for (let e = 0; e < 2; e++) {
-    const p: Partida = new Partida(
+    const partida: Partida = new Partida(
       {
         modo: 'casual',
         canchas: [{ i: 0, espejo: false }],
         turnos: false,
         jugadores: jugadores(2).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' }))
       },
-      x => {
-        if (e && 'j' in x && x.j.i === 0) {
-          visto.push(x.a);
+      aviso => {
+        if (e && 'j' in aviso && aviso.j.i === 0) {
+          visto.push(aviso.a);
         }
 
-        if (!e && 'j' in x && p && p.propio(x.j) && P[1]) {
-          recibirAviso(P[1], JSON.parse(JSON.stringify(empacarAviso(x))) as AvisoRed);
+        if (!e && 'j' in aviso && partida && partida.propio(aviso.j) && P[1]) {
+          recibirAviso(P[1], JSON.parse(JSON.stringify(empacarAviso(aviso))) as AvisoRed);
         }
       },
       () => new Promise(() => {})
     );
-    P.push(p);
+    P.push(partida);
   }
 
-  for (const p of P) {
-    p.iniciarHoyo(0, 0);
-    p.empezar();
+  for (const partida of P) {
+    partida.iniciarHoyo(0, 0);
+    partida.empezar();
   }
 
   const j = P[0].jugadores[0];

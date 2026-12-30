@@ -12,6 +12,7 @@ import { esCamino, vaEnPiso } from './piezas';
 import { tapado, tapan } from './tapar';
 import type { HoyoMapa, Par, Pieza, Tipo } from './tipos';
 
+/** Algo que falta o que está mal */
 export interface Aviso {
   id: string;
   /** no se puede terminar así */
@@ -54,12 +55,12 @@ export function avisos(h: HoyoMapa): Aviso[] {
 
   const salidas = piezas.filter(p => p.t === 'salida');
   const hoyos = piezas.filter(p => p.t === 'hoyo');
-  const m = conectar(aDatos(h), h);
+  const mundo = conectar(aDatos(h), h);
   const l: Aviso[] = [
     ...queFalta(salidas, hoyos),
-    ...salidas.flatMap(p => deLaSalida(m, p)),
-    ...hoyos.flatMap(p => delHoyo(m, p, hoyos.length === 1)),
-    ...piezas.flatMap(p => deLoDemas(m, p, piezas)),
+    ...salidas.flatMap(p => deLaSalida(mundo, p)),
+    ...hoyos.flatMap(p => delHoyo(mundo, p, hoyos.length === 1)),
+    ...piezas.flatMap(p => deLoDemas(mundo, p, piezas)),
     ...caminos.filter(seCruza).map((p): Aviso => ({
       id: 'cruzada',
       grave: false,
@@ -68,7 +69,7 @@ export function avisos(h: HoyoMapa): Aviso[] {
       arreglo: 'Desenredarla'
     }))
   ];
-  if (!l.some(a => a.grave) && !(distNav(m.nav, m.salida.x, m.salida.z) < Infinity)) {
+  if (!l.some(aviso => aviso.grave) && !(distNav(mundo.nav, mundo.salida.x, mundo.salida.z) < Infinity)) {
     l.push({
       id: 'sincamino',
       grave: false,
@@ -80,7 +81,7 @@ export function avisos(h: HoyoMapa): Aviso[] {
 
   agregarEstrechos(l, h);
   l.push(...encimados(caminos));
-  if (esEnorme(piezas, m)) {
+  if (esEnorme(piezas, mundo)) {
     l.push({
       id: 'enorme',
       grave: false,
@@ -114,10 +115,10 @@ function queFalta(salidas: Pieza[], hoyos: Pieza[]): Aviso[] {
   return l;
 }
 
-const enElAire = (m: Mundo, p: Pieza) => Number.isNaN(suelo(m, p.x, -p.v));
+const enElAire = (mundo: Mundo, p: Pieza) => Number.isNaN(suelo(mundo, p.x, -p.v));
 
-function deLaSalida(m: Mundo, p: Pieza): Aviso[] {
-  if (enElAire(m, p)) {
+function deLaSalida(mundo: Mundo, p: Pieza): Aviso[] {
+  if (enElAire(mundo, p)) {
     return [
       {
         id: 'aire',
@@ -129,13 +130,13 @@ function deLaSalida(m: Mundo, p: Pieza): Aviso[] {
     ];
   }
 
-  return tapado(m, p.x, p.v, MEDIDAS.RADIO_PELOTA)
+  return tapado(mundo, p.x, p.v, MEDIDAS.RADIO_PELOTA)
     ? [{ id: 'tapado', grave: true, pieza: p.i, texto: 'Hay algo encima de la salida.', arreglo: 'Correrla' }]
     : [];
 }
 
-function delHoyo(m: Mundo, p: Pieza, esElUnico: boolean): Aviso[] {
-  if (enElAire(m, p)) {
+function delHoyo(mundo: Mundo, p: Pieza, esElUnico: boolean): Aviso[] {
+  if (enElAire(mundo, p)) {
     return [
       {
         id: 'aire',
@@ -147,13 +148,13 @@ function delHoyo(m: Mundo, p: Pieza, esElUnico: boolean): Aviso[] {
     ];
   }
 
-  if (tapado(m, p.x, p.v, 0.1, [p.x, p.v])) {
+  if (tapado(mundo, p.x, p.v, 0.1, [p.x, p.v])) {
     return [
       { id: 'tapado', grave: esElUnico, pieza: p.i, texto: 'Hay algo encima del hoyo.', arreglo: 'Correrlo' }
     ];
   }
 
-  return estaChueco(m, p)
+  return estaChueco(mundo, p)
     ? [
         {
           id: 'chueco',
@@ -166,18 +167,18 @@ function delHoyo(m: Mundo, p: Pieza, esElUnico: boolean): Aviso[] {
     : [];
 }
 /** Alguno de los cuatro costados de la copa está a otra altura, o no tiene piso */
-function estaChueco(m: Mundo, { x, v }: Pieza): boolean {
-  const altura = suelo(m, x, -v);
+function estaChueco(mundo: Mundo, { x, v }: Pieza): boolean {
+  const altura = suelo(mundo, x, -v);
   return [0, 1, 2, 3].some(k => {
     const a = (k * Math.PI) / 2;
-    const alLado = suelo(m, x + Math.cos(a) * 0.55, -(v + Math.sin(a) * 0.55));
+    const alLado = suelo(mundo, x + Math.cos(a) * 0.55, -(v + Math.sin(a) * 0.55));
     return !(Math.abs(alLado - altura) < 0.06);
   });
 }
 
-function deLoDemas(m: Mundo, p: Pieza, piezas: Pieza[]): Aviso[] {
+function deLoDemas(mundo: Mundo, p: Pieza, piezas: Pieza[]): Aviso[] {
   const l: Aviso[] = [];
-  if (vaEnPiso(p) && p.t !== 'salida' && p.t !== 'hoyo' && enElAire(m, p)) {
+  if (vaEnPiso(p) && p.t !== 'salida' && p.t !== 'hoyo' && enElAire(mundo, p)) {
     l.push({
       id: 'aire',
       grave: false,
@@ -220,7 +221,13 @@ function seCruza(p: Pieza): boolean {
 /** Lo que no deja entrar bien la pelota a un hoyo, si no se avisó ya de otra manera */
 function agregarEstrechos(l: Aviso[], h: HoyoMapa) {
   for (const { p, h: hoyo } of tapan(h)) {
-    if (l.some(a => (a.id === 'tapado' && a.pieza === hoyo.i) || (a.id === 'estrecho' && a.pieza === p.i))) {
+    if (
+      l.some(
+        aviso =>
+          (aviso.id === 'tapado' && aviso.pieza === hoyo.i) ||
+          (aviso.id === 'estrecho' && aviso.pieza === p.i)
+      )
+    ) {
       continue;
     }
 
@@ -261,14 +268,14 @@ const centroDe = ({ puntos: p }: Cara): Par => [
 /** La mayor, mirando en el centro de cada cara que cae adentro de una del otro. Cero si no se enciman */
 function diferenciaDeAltura(unas: Cara[], otras: Cara[]): number {
   let mayor = 0;
-  for (const a of unas) {
+  for (const cara of unas) {
     for (const b of otras) {
-      const alturas = (en: Par) => Math.abs(alturaCara(a, ...en) - alturaCara(b, ...en));
-      if (enCara(b, ...centroDe(a))) {
-        mayor = Math.max(mayor, alturas(centroDe(a)));
+      const alturas = (en: Par) => Math.abs(alturaCara(cara, ...en) - alturaCara(b, ...en));
+      if (enCara(b, ...centroDe(cara))) {
+        mayor = Math.max(mayor, alturas(centroDe(cara)));
       }
 
-      if (enCara(a, ...centroDe(b))) {
+      if (enCara(cara, ...centroDe(b))) {
         mayor = Math.max(mayor, alturas(centroDe(b)));
       }
     }

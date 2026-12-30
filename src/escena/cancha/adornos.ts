@@ -4,6 +4,7 @@ import type { V3 } from '../../comun/tipos';
 import { ADORNOS, geoAdorno } from '../adornos/adornos';
 import { matColor } from '../comun/colores';
 
+/** Un adorno y dónde va */
 export interface Puesto extends V3 {
   id: string;
   variante: number;

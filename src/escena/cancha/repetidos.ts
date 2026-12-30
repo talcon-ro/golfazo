@@ -14,7 +14,7 @@ export interface Repetido<T> {
 }
 
 /** Junta de todos los hoyos los mecanismos de un tipo */
-export const deTodos = <T>(lugares: Lugar[], cuales: (m: Mundo) => T[]): Repetido<T>[] =>
+export const deTodos = <T>(lugares: Lugar[], cuales: (mundo: Mundo) => T[]): Repetido<T>[] =>
   lugares.flatMap(({ mundo, origen }, hoyo) =>
     cuales(mundo).map((dato, indice) => ({ hoyo, indice, dato, origen }))
   );

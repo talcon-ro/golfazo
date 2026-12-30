@@ -63,8 +63,8 @@ const MOTIVOS: Partial<Record<IdPoder, (partida: Partida, j: Jugador) => string>
     partida.jugadores.some(q => q !== j && q.poderes.length) ? '' : 'Ningún rival tiene poderes ahora.',
   swap: (partida, j) =>
     canjeables(partida, j).length ? '' : 'Ningún rival tiene la pelota quieta en la cancha.',
-  walls: ({ entorno: en }) => (en.moco ? 'Las paredes ya están pegajosas.' : ''),
-  ice: ({ entorno: en }) => (en.hielo ? 'El piso ya está congelado.' : ''),
+  walls: ({ entorno }) => (entorno.moco ? 'Las paredes ya están pegajosas.' : ''),
+  ice: ({ entorno }) => (entorno.hielo ? 'El piso ya está congelado.' : ''),
   unlova: (partida, j) => {
     if (j.quedaUnlovaball > 0) {
       return YA_ACTIVO;
@@ -213,15 +213,20 @@ type EnLaCancha = (partida: Partida, j: Jugador, op: OpPoder) => void;
 const EN_LA_CANCHA: Partial<Record<IdPoder, EnLaCancha>> = {
   bumper: ponerEnElPiso('bumper'),
   negro: ponerEnElPiso('negro'),
-  tornado: ({ mundo: m, entorno: en }, j, { p }) => {
-    en.tornados.push({ p: apoyado(m, p!), t0: en.t, fin: en.t + SEGUNDOS_TORNADO, de: j.i });
+  tornado: ({ mundo, entorno }, j, { p }) => {
+    entorno.tornados.push({
+      p: apoyado(mundo, p!),
+      t0: entorno.t,
+      fin: entorno.t + SEGUNDOS_TORNADO,
+      de: j.i
+    });
   },
-  wind: ({ entorno: en, jugadores: jug }, j, { p, dir }) => {
-    en.rafagas.push({
+  wind: ({ entorno, jugadores: jug }, j, { p, dir }) => {
+    entorno.rafagas.push({
       dx: Math.cos(dir!),
       dz: -Math.sin(dir!),
       fuerza: FUERZA_WIND,
-      fin: en.t + SEGUNDOS_WIND,
+      fin: entorno.t + SEGUNDOS_WIND,
       de: j.i,
       ...(p ? { x: p.x, z: p.z } : {})
     });
@@ -230,20 +235,20 @@ const EN_LA_CANCHA: Partial<Record<IdPoder, EnLaCancha>> = {
       q.vecesQueLaLlevo = 0;
     }
   },
-  walls: ({ entorno: en }) => {
-    en.moco = true;
+  walls: ({ entorno }) => {
+    entorno.moco = true;
   },
-  ice: ({ entorno: en }) => {
-    en.hielo = true;
+  ice: ({ entorno }) => {
+    entorno.hielo = true;
   }
 };
 function ponerEnElPiso(tipo: Puesto['tipo']): EnLaCancha {
-  return ({ mundo: m, entorno: en }, j, { p, id }) => {
-    en.puestos.push({ id: id!, tipo, p: apoyado(m, p!), golpes: 0, de: j.i });
+  return ({ mundo, entorno }, j, { p, id }) => {
+    entorno.puestos.push({ id: id!, tipo, p: apoyado(mundo, p!), golpes: 0, de: j.i });
   };
 }
 /** A la altura del piso, si ahí hay piso */
-function apoyado(m: Mundo, { x, y, z }: V3): V3 {
-  const piso = alturaEn(m, x, z);
+function apoyado(mundo: Mundo, { x, y, z }: V3): V3 {
+  const piso = alturaEn(mundo, x, z);
   return { x, y: Number.isNaN(piso) ? y : piso, z };
 }

@@ -12,6 +12,7 @@ import { guardarPreferencias, preferencias } from '../preferencias';
 import { colorVivo, pintarPiso } from './comun';
 import type { Datos } from './tipos';
 
+/** Le pegaron: baldositas que saltan, sonido y a seguirla con la cámara */
 export function golpear({ j, fuerza }: Datos<'golpe'>) {
   const { escena, hoyo } = juego;
   const { p, r: radio } = j.bola;
@@ -146,6 +147,7 @@ export function soltarse({ j }: Datos<'suelta'>) {
   }
 }
 
+/** A alguien se le acabó el reloj del hoyo */
 export function sinTiempo({ j }: Datos<'limite'>) {
   const { demo, partida, hud, escena } = juego;
   if (demo) {

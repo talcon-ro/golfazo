@@ -21,21 +21,21 @@ import '../comun/azar';
 
 const mal: string[] = [];
 let n = 0;
-const ic = CANCHAS.findIndex(c => c.hoyos.some(d => d.suma));
-const emboca = (p: Partida, a: Jugador, H: V3, tele: boolean) => {
+const ic = CANCHAS.findIndex(c => c.hoyos.some(datos => datos.suma));
+const emboca = (partida: Partida, a: Jugador, H: V3, tele: boolean) => {
   Object.assign(a, { golpes: 2, salio: true, reloj: 1e6 });
   if (tele) {
     a.poderes = ['teleport'];
     Object.assign(a.bola.p, { x: H.x, y: H.y + a.bola.r, z: H.z + 2 });
-    if (!usarPoder(p, a, 0, { p: { ...H } })) {
+    if (!usarPoder(partida, a, 0, { p: { ...H } })) {
       return false;
     }
   } else {
     Object.assign(a, { bola: nuevaBola({ x: H.x, y: H.y, z: H.z + 0.9 }), golpes: 1 });
-    p.disparar(a, Math.PI / 2, 0.2);
+    partida.disparar(a, Math.PI / 2, 0.2);
   }
 
-  correr(p, 3);
+  correr(partida, 3);
   return true;
 };
 
@@ -45,23 +45,23 @@ for (const [h, d] of CANCHAS[ic].hoyos.entries()) {
       for (const tele of [false, true]) {
         const cola: AvisoRed[] = [];
         const [A, B] = [0, 1].map(e => {
-          const p: Partida = new Partida(
+          const partida: Partida = new Partida(
             {
               modo: 'casual',
               canchas: [{ i: ic, espejo: esp }],
               turnos: false,
               jugadores: jugadores(2).map((f, k) => ({ ...f, tipo: k === e ? 'humano' : 'remoto' }))
             },
-            x => {
-              if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica' && !e) {
-                cola.push(JSON.parse(JSON.stringify(empacarAviso(x))));
+            aviso => {
+              if ('j' in aviso && partida && partida.propio(aviso.j) && aviso.a !== 'fisica' && !e) {
+                cola.push(JSON.parse(JSON.stringify(empacarAviso(aviso))));
               }
             },
             () => new Promise(() => {})
           );
-          p.iniciarHoyo(0, h);
-          p.empezar();
-          return p;
+          partida.iniciarHoyo(0, h);
+          partida.empezar();
+          return partida;
         });
         const x = d.hoyos[i][0] * (esp ? -1 : 1);
         const C = A.mundo.hoyos.find(q => Math.abs(q.x - x) < 0.01)!;
@@ -105,9 +105,9 @@ const m = compilar({
 let bien = 0;
 const N = 40;
 for (let k = 0; k < N; k++) {
-  const b = nuevaBola(m.salida);
-  const q = planear(m, b, {}, nuevoEntorno(0));
-  const r = simular(m, b, Math.cos(q.angulo), -Math.sin(q.angulo), q.fuerza, {}, nuevoEntorno(0));
+  const bola = nuevaBola(m.salida);
+  const q = planear(m, bola, {}, nuevoEntorno(0));
+  const r = simular(m, bola, Math.cos(q.angulo), -Math.sin(q.angulo), q.fuerza, {}, nuevoEntorno(0));
   if (r.fin === 'hoyo' && !copaCerca(m, r.b.p).suma) {
     bien++;
   }

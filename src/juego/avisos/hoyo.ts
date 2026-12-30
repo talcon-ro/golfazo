@@ -14,6 +14,7 @@ export function empezarElJuego() {
   }
 }
 
+/** Le toca a otro: se suelta lo que hubiera a medio hacer y la cámara va con esa pelota */
 export function empezarElTurno({ j }: Datos<'turno'>) {
   const { hud, escena, hoyo, demo } = juego;
   hud.soltar();
@@ -27,6 +28,7 @@ export function empezarElTurno({ j }: Datos<'turno'>) {
   }
 }
 
+/** Se terminó el hoyo: a la tabla de golpes */
 export function terminarElHoyo() {
   soltarMira();
   terminarColocar();

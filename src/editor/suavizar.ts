@@ -5,6 +5,7 @@ import { distSeg } from '../mundo/geometria';
 /** Puntos [x, v] */
 export type Linea = number[][];
 
+/** Metros de una línea dibujada */
 export const largoDe = (l: Linea) =>
   l.reduce((suma, p, i) => (i ? suma + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), 0);
 

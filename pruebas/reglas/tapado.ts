@@ -19,8 +19,8 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
   }
 
   const h = m.hoyos[0];
-  const en = nuevoEntorno();
-  en.puestos = [
+  const entorno = nuevoEntorno();
+  entorno.puestos = [
     {
       id: 1,
       tipo: 'bumper',
@@ -29,23 +29,36 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
       de: 0
     } as never
   ];
-  let b = nuevaBola(m.salida);
+  let bola = nuevaBola(m.salida);
   let k = 0;
   let listo = false;
   n++;
   while (k < 22 && !listo) {
-    const q = planear(m, b, {}, en);
+    const q = planear(m, bola, {}, entorno);
     const a = q.angulo + normal() * ERROR.angulo;
-    const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.max(0.04, Math.min(1, q.fuerza)), {}, en, e => {
-      if (e.tipo === 'puesto' && en.puestos.length && ++en.puestos[0].golpes >= VIDAS_DEL_BUMPER) {
-        en.puestos = [];
+    const r = simular(
+      m,
+      bola,
+      Math.cos(a),
+      -Math.sin(a),
+      Math.max(0.04, Math.min(1, q.fuerza)),
+      {},
+      entorno,
+      evento => {
+        if (
+          evento.tipo === 'puesto' &&
+          entorno.puestos.length &&
+          ++entorno.puestos[0].golpes >= VIDAS_DEL_BUMPER
+        ) {
+          entorno.puestos = [];
+        }
       }
-    });
+    );
     k++;
     if (r.fin === 'hoyo') {
       listo = true;
     } else if (r.fin !== 'caida') {
-      b = r.b;
+      bola = r.b;
     }
   }
 
@@ -53,7 +66,7 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
     ok++;
     g += k;
   } else {
-    mal.push(`${nombre} (bumper con ${en.puestos[0]?.golpes ?? 'fuera'})`);
+    mal.push(`${nombre} (bumper con ${entorno.puestos[0]?.golpes ?? 'fuera'})`);
   }
 }
 

@@ -314,6 +314,7 @@ export interface Borde {
   afueraX: number;
   afueraV: number;
 }
+/** Los bordes de una pieza a los que se le puede enganchar otra. Los de adentro (las uniones) no cuentan */
 export function bordes(p: Pieza): Borde[] {
   return caras(p).flatMap(({ puntos, alturas, bordes: nombres }) => {
     const n = puntos.length;

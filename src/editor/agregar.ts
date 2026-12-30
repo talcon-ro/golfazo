@@ -22,6 +22,8 @@ import { ponerAlDia } from './paneles';
 import { dentroDe } from './rayos';
 import { r2 } from './tipos';
 
+/** Se tocó una ficha: la pieza nueva se engancha sola donde corresponde. Salida hay una sola: si ya está, la
+    muestra */
 export function agregarFicha(ed: Editor, ficha: Ficha) {
   const salida = ed.hoyo.piezas.find(p => p.t === 'salida');
   if (ficha.tipo === 'salida' && salida) {
@@ -126,7 +128,7 @@ const centroDe = ({ puntos: p }: Cara): Par => [
   p.reduce((s, z) => s + z[1], 0) / p.length
 ];
 const seEnciman = (nueva: Pieza, otra: Pieza) =>
-  caras(nueva).some(a => caras(otra).some(b => dentroDe(b.puntos, ...centroDe(a))));
+  caras(nueva).some(cara => caras(otra).some(b => dentroDe(b.puntos, ...centroDe(cara))));
 
 /* ---------- decorado: torres, público y adornos ---------- */
 function sumarDecorado(ed: Editor, p: Pieza, centro: Par) {
@@ -258,9 +260,9 @@ export function llevarHoyoALaPunta(ed: Editor, base: Pieza, nueva: Pieza) {
     return;
   }
 
-  const m = compilar(aDatos(ed.hoyo, true), true);
-  const lejosDeLaSalida = (x: number, v: number) => Math.hypot(x - m.salida.x, v + m.salida.z) > 1.5;
-  const lugar = pisoCerca(m, ...lugarParaElHoyo(nueva), 0.95, true, lejosDeLaSalida);
+  const mundo = compilar(aDatos(ed.hoyo, true), true);
+  const lejosDeLaSalida = (x: number, v: number) => Math.hypot(x - mundo.salida.x, v + mundo.salida.z) > 1.5;
+  const lugar = pisoCerca(mundo, ...lugarParaElHoyo(nueva), 0.95, true, lejosDeLaSalida);
   if (lugar) {
     [hoyos[0].x, hoyos[0].v] = lugar;
   }
@@ -283,7 +285,7 @@ function estabaAlFinal(ed: Editor, hoyo: Pieza, base: Pieza, nueva: Pieza): bool
         q !== actual &&
         q !== nueva &&
         esCamino(q) &&
-        caras(q).some(c => dentroDe(c.puntos, afuera[0], afuera[1]))
+        caras(q).some(cara => dentroDe(cara.puntos, afuera[0], afuera[1]))
     );
   }
 

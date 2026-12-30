@@ -46,7 +46,7 @@ export class BordesPortal {
   private color = new THREE.Color();
 
   constructor(lugares: Lugar[], padre: THREE.Group) {
-    const bordes = deTodos(lugares, m => m.pasos);
+    const bordes = deTodos(lugares, mundo => mundo.pasos);
     this.franjas = new Serie(gFranja(), material(flechasQueSalen), bordes, padre, false);
     this.cortinas = new Serie(gCortina(), material(cortinaDeLuz), bordes, padre, false);
     this.postes = new Serie(

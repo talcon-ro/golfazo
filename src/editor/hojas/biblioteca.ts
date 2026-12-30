@@ -173,7 +173,7 @@ function botonDesdeCero(biblio: Biblio): HTMLElement {
 }
 /** "Mi mapa", o "Mi mapa 2", "Mi mapa 3"… si ya está usado */
 function nombreLibre(): string {
-  const usados = new Set(misMapas().map(m => m.nombre));
+  const usados = new Set(misMapas().map(mapa => mapa.nombre));
   let nombre = 'Mi mapa';
   for (let i = 2; usados.has(nombre); i++) {
     nombre = `Mi mapa ${i}`;
@@ -181,6 +181,7 @@ function nombreLibre(): string {
 
   return nombre;
 }
+/** Una cancha del juego convertida en un mapa que se puede editar */
 export function copiaDe(cancha: DatosCancha): Mapa {
   const mapa = mapaNuevo(`${cancha.nombre} (copia)`.slice(0, 28));
   mapa.lema = cancha.lema;

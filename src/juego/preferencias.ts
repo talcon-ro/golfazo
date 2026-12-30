@@ -14,6 +14,7 @@ const CLAVE = 'golfazo';
 /** Así se llamaba el juego antes: quien ya había jugado conserva lo suyo */
 const CLAVE_VIEJA = 'golpe-maestro-3d';
 
+/** Lo elegido hasta ahora. Los valores de acá son los de la primera visita */
 export const preferencias = {
   nombre: '',
   color: 0,
@@ -53,4 +54,5 @@ function recuperar() {
 }
 recuperar();
 
+/** Las guarda en el navegador */
 export const guardarPreferencias = () => guardarMemoria(CLAVE, JSON.stringify(preferencias));

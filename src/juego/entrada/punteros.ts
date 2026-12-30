@@ -22,8 +22,10 @@ let recorrido = 0;
 /** Distancia entre dos dedos: para acercar la cámara */
 let pellizco = 0;
 
+/** ¿Hay un dedo o un botón del mouse apretado sobre la cancha? */
 export const hayAlgoApoyado = () => apoyados.size > 0;
 
+/** Empieza a escuchar el dedo y el mouse. Se llama una sola vez */
 export function escucharPunteros() {
   const { lienzo } = juego;
   lienzo.addEventListener('pointerdown', apoyar);

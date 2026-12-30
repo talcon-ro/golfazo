@@ -61,24 +61,24 @@ for (const c of CANCHAS) {
       let ms = 0;
       let planes = 0;
       for (let k = 0; k < N; k++) {
-        let b = nuevaBola(m.salida);
+        let bola = nuevaBola(m.salida);
         let g = 0;
         let listo = false;
         while (g < 14 && !listo) {
-          const e = en();
+          const entorno = en();
           const t0 = performance.now();
-          const p = planear(m, b, {}, e);
+          const p = planear(m, bola, {}, entorno);
           ms += performance.now() - t0;
           planes++;
           const a = p.angulo + normal() * ERROR.angulo;
           const r = simular(
             m,
-            b,
+            bola,
             Math.cos(a),
             -Math.sin(a),
             Math.min(1, Math.max(0.04, p.fuerza * (1 + normal() * ERROR.fuerza))),
             {},
-            e
+            entorno
           );
           g++;
           tMax = Math.max(tMax, r.b.t);
@@ -88,7 +88,7 @@ for (const c of CANCHAS) {
           } else if (r.fin === 'caida') {
             caidas++;
           } else {
-            b = r.b;
+            bola = r.b;
           }
         }
 
@@ -111,32 +111,32 @@ for (const c of CANCHAS) {
       const cerrado = !d.abiertos?.length && !d.trampolines?.length && !d.enlaces?.length;
       const baja = m.caja.y0 < m.salida.y - 2;
       for (let k = 0; k < (esp ? 60 : 300); k++) {
-        const q = copiaBola(b);
-        const e = en();
+        const bola = copiaBola(b);
+        const entorno = en();
         const a = Math.random() * 6.283;
         const f = k % 5 === 0;
-        e.moco = k % 11 === 0;
-        e.hielo = k % 17 === 0;
-        golpear(q, Math.cos(a), Math.sin(a), 0.1 + Math.random() * 0.9, {
+        entorno.moco = k % 11 === 0;
+        entorno.hielo = k % 17 === 0;
+        golpear(bola, Math.cos(a), Math.sin(a), 0.1 + Math.random() * 0.9, {
           ghost: f,
           sticky: k % 13 === 0,
           zany: k % 23 === 0
         });
         let r;
         do {
-          const px = q.p.x;
-          const pz = q.p.z;
-          r = paso(m, q, e);
-          e.t += FISICA.PASO;
+          const px = bola.p.x;
+          const pz = bola.p.z;
+          r = paso(m, bola, entorno);
+          entorno.t += FISICA.PASO;
           if (
             !f &&
             r === 'rueda' &&
-            q.p.y < suelo(m, q.p.x, q.p.z) + 0.35 &&
-            Math.hypot(px - q.p.x, pz - q.p.z) < 0.5
+            bola.p.y < suelo(m, bola.p.x, bola.p.z) + 0.35 &&
+            Math.hypot(px - bola.p.x, pz - bola.p.z) < 0.5
           ) {
-            for (const w of m.cajas) {
-              const [u, y] = enCaja(w, q.p.x, q.p.z);
-              if (Math.abs(u) < w.ancho / 2 && Math.abs(y) < w.largo / 2) {
+            for (const caja of m.cajas) {
+              const [u, y] = enCaja(caja, bola.p.x, bola.p.z);
+              if (Math.abs(u) < caja.ancho / 2 && Math.abs(y) < caja.largo / 2) {
                 cruces++;
                 break;
               }
@@ -144,17 +144,17 @@ for (const c of CANCHAS) {
           }
         } while (r === 'rueda');
 
-        tMax = Math.max(tMax, q.t);
+        tMax = Math.max(tMax, bola.t);
         if (r === 'quieta') {
-          if (acomodar(m, q) && !f && k % 13) {
+          if (acomodar(m, bola) && !f && k % 13) {
             acom++;
           }
 
-          if (!(distNav(m.nav, q.p.x, q.p.z) < Infinity)) {
+          if (!(distNav(m.nav, bola.p.x, bola.p.z) < Infinity)) {
             atrap++;
           }
 
-          b = q;
+          b = bola;
         } else {
           if (r === 'caida' && !f) {
             caidasAz++;

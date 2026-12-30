@@ -20,33 +20,33 @@ import '../comun/azar';
 
 const pie = (j: Jugador) => [j.bola.p.x, j.bola.p.y - j.bola.r, j.bola.p.z];
 const junto = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.02;
-const azarLibre = (p: Partida, j: Jugador) => {
-  const c = p.mundo.caja;
+const azarLibre = (partida: Partida, j: Jugador) => {
+  const c = partida.mundo.caja;
   let q;
   do {
     q = { x: c.x0 + Math.random() * (c.x1 - c.x0), y: 0, z: c.z0 + Math.random() * (c.z1 - c.z0) };
-  } while (Math.hypot(j.bola.p.x - q.x, j.bola.p.z - q.z) > 1e9 || !libre(p, q));
+  } while (Math.hypot(j.bola.p.x - q.x, j.bola.p.z - q.z) > 1e9 || !libre(partida, q));
 
   return q;
 };
 
-const libre = (p: Partida, q: V3) => {
-  const y = suelo(p.mundo, q.x, q.z);
-  const b = nuevaBola({ ...q, y });
+const libre = (partida: Partida, q: V3) => {
+  const y = suelo(partida.mundo, q.x, q.z);
+  const bola = nuevaBola({ ...q, y });
   if (
     !!Number.isNaN(y) ||
-    !(distNav(p.mundo.nav, q.x, q.z) < Infinity) ||
-    p.mundo.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)
+    !(distNav(partida.mundo.nav, q.x, q.z) < Infinity) ||
+    partida.mundo.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)
   ) {
     return false;
   }
 
-  return !acomodar(p.mundo, b) && !enPlena(p.mundo, q.x, q.z);
+  return !acomodar(partida.mundo, bola) && !enPlena(partida.mundo, q.x, q.z);
 };
 
-const poner = (p: Partida, j: Jugador) => {
-  const q = azarLibre(p, j);
-  j.bola = nuevaBola({ ...q, y: suelo(p.mundo, q.x, q.z) }, j.i);
+const poner = (partida: Partida, j: Jugador) => {
+  const q = azarLibre(partida, j);
+  j.bola = nuevaBola({ ...q, y: suelo(partida.mundo, q.x, q.z) }, j.i);
   j.salio = true;
   j.reloj = 1e6;
 };
@@ -88,7 +88,7 @@ const poner = (p: Partida, j: Jugador) => {
           a.golpes !== 3 ||
           b.golpes !== 1 ||
           a.poderes.join() !== 'ice' ||
-          !l.some(q => q.a === 'poder' && q.id === 'swap' && q.otro === b) ||
+          !l.some(aviso => aviso.a === 'poder' && aviso.id === 'swap' && aviso.otro === b) ||
           (k === 2 && b.bola.r !== MEDIDAS.RADIO_SUPER_SIZE)
         ) {
           mal.push(`${CANCHAS[c].id} ${h + 1}/${k}`);
@@ -186,16 +186,16 @@ const poner = (p: Partida, j: Jugador) => {
     const c = k % 6;
     const h = ((k / 6) | 0) % 6;
     for (let e = 0; e < 3; e++) {
-      const p: Partida = new Partida(
+      const partida: Partida = new Partida(
         {
           modo: 'casual',
           canchas: [{ i: c, espejo: false }],
           turnos: false,
           jugadores: jugadores(3).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' }))
         },
-        x => {
-          if ('j' in x && p && p.propio(x.j) && x.a !== 'fisica') {
-            const m = JSON.parse(JSON.stringify(empacarAviso(x))) as AvisoRed;
+        aviso => {
+          if ('j' in aviso && partida && partida.propio(aviso.j) && aviso.a !== 'fisica') {
+            const m = JSON.parse(JSON.stringify(empacarAviso(aviso))) as AvisoRed;
             for (let o = 0; o < 3; o++) {
               if (o !== e) {
                 cola.push({ t: t + (e === 0 || o === 0 ? lag : lag * 2), a: o, m });
@@ -205,19 +205,19 @@ const poner = (p: Partida, j: Jugador) => {
         },
         () => new Promise(() => {})
       );
-      P.push(p);
+      P.push(partida);
     }
 
-    for (const p of P) {
-      p.iniciarHoyo(0, h);
-      p.empezar();
+    for (const partida of P) {
+      partida.iniciarHoyo(0, h);
+      partida.empezar();
     }
 
     cola.length = 0;
     const sit = [0, 1, 2].map(() => azarLibre(P[0], P[0].jugadores[0]));
-    for (const p of P) {
-      p.jugadores.forEach((j, i) => {
-        j.bola = nuevaBola({ ...sit[i], y: suelo(p.mundo, sit[i].x, sit[i].z) }, i);
+    for (const partida of P) {
+      partida.jugadores.forEach((j, i) => {
+        j.bola = nuevaBola({ ...sit[i], y: suelo(partida.mundo, sit[i].x, sit[i].z) }, i);
         j.salio = true;
         j.reloj = 1e6;
         j.golpes = 2;
@@ -227,8 +227,8 @@ const poner = (p: Partida, j: Jugador) => {
     const anda = (s: number) => {
       for (let i = 0; i < s / FISICA.PASO; i++) {
         t += FISICA.PASO;
-        for (const p of P) {
-          p.paso();
+        for (const partida of P) {
+          partida.paso();
         }
 
         for (let q = 0; q < cola.length; q++) {
@@ -265,8 +265,8 @@ const poner = (p: Partida, j: Jugador) => {
     }
 
     anda(1.2);
-    const f = P.map(p =>
-      p.jugadores
+    const f = P.map(partida =>
+      partida.jugadores
         .map(
           j =>
             `${j.golpes} ${j.fase} ${

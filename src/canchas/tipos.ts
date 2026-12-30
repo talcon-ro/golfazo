@@ -87,6 +87,7 @@ export interface DatosHoyo {
   /** Colores propios del hoyo; lo que falta sale de la cancha */
   colores?: { piso?: string; pared?: string; obst?: string };
 }
+/** Un adorno: cuál, dónde y cómo. Los que hay están en escena/adornos */
 export type Adorno = [
   cual: string,
   x: number,
@@ -97,6 +98,7 @@ export type Adorno = [
   color: number
 ];
 
+/** Una cancha entera */
 export interface DatosCancha {
   /** nombre corto y fijo: con él se guarda y se busca su foto y sus colores */
   id: string;

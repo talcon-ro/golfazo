@@ -2,6 +2,7 @@
 
 import type { Par, Pieza, Tipo } from './tipos';
 
+/** Los colores que se pueden cambiar en un mapa, y cómo se llaman en el panel */
 export const COLORES_MAPA = {
   piso: 'Piso',
   pared: 'Paredes',
@@ -56,7 +57,9 @@ export const BRAZOS: Record<number, number[]> = {
   3: [0, 90],
   4: [0, 90, 180, 270]
 };
+/** Las piezas sobre las que rueda la pelota */
 export const CAMINO: Tipo[] = ['recto', 'curva', 'esquina', 'disco', 'anillo', 'escalera', 'forma', 'trazo'];
+/** Las que solo están para que se vea lindo */
 export const VISTA: Tipo[] = ['torre', 'adorno', 'gente'];
 export const esCamino = (p: Pieza) => CAMINO.includes(p.t);
 export const esVista = (p: Pieza) => VISTA.includes(p.t);
@@ -93,7 +96,9 @@ export type PiezaCompleta = Pieza &
   >;
 /** La pieza con lo que le falte completado */
 export const con = (p: Pieza) => ({ ...DEF[p.t], ...p }) as PiezaCompleta;
+/** De grados a radianes */
 export const G = Math.PI / 180;
+/** Redondea a tres decimales, así los mapas guardados ocupan poco */
 export const r3 = (n: number) => Math.round(n * 1000) / 1000;
 /** De las coordenadas de la pieza (l a la derecha, s adelante) a las del hoyo, y al revés */
 export const aHoyo = (p: { x: number; v: number; g: number }, l: number, s: number): Par => {
@@ -101,6 +106,7 @@ export const aHoyo = (p: { x: number; v: number; g: number }, l: number, s: numb
   const n = Math.sin(p.g * G);
   return [r3(p.x + l * c - s * n), r3(p.v + l * n + s * c)];
 };
+/** Al revés que aHoyo: de las coordenadas del hoyo a las de la pieza */
 export const aPieza = (p: { x: number; v: number; g: number }, x: number, v: number): Par => {
   const c = Math.cos(p.g * G);
   const n = Math.sin(p.g * G);

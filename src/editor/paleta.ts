@@ -9,12 +9,14 @@ import { E } from './iconos';
 import orden from './piezas.json';
 
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos se rehacen con npm run dibujar:fichas) */
+/** Una pieza tal como se ofrece: su nombre y las medidas con que arranca */
 export interface Ficha {
   id: string;
   nombre: string;
   tipo: Tipo;
   medidas: Partial<Pieza>;
 }
+/** Un grupo de fichas */
 export interface Cajon {
   id: string;
   nombre: string;
@@ -39,6 +41,7 @@ const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
       })
     )
 );
+/** Los cajones, en el orden en que se ven. Para ofrecer una pieza nueva se agrega acá su ficha */
 export const CAJONES: Cajon[] = [
   {
     id: 'camino',
@@ -124,7 +127,10 @@ export const CAJONES: Cajon[] = [
     ]
   }
 ];
+/** Todas las fichas, de corrido */
 export const FICHAS = CAJONES.flatMap(c => c.l);
+/** Los dibujos de las fichas vienen todos en una imagen: cuántos por fila, cuántos píxeles mide cada uno y en qué
+    orden están */
 export const COLS = 12;
 export const LADO = 112;
 export const ORDEN: string[] = orden;
@@ -138,6 +144,7 @@ export const dibujo = (id: string) => {
 
   return `background-position:${((i % COLS) / (COLS - 1)) * 100}% ${filas > 1 ? (((i / COLS) | 0) / (filas - 1)) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`;
 };
+/** Cómo se llama cada tipo de pieza en el panel */
 export const NOMBRES: Record<Tipo, string> = {
   recto: 'Recto',
   curva: 'Curva',
@@ -166,6 +173,7 @@ export const NOMBRES: Record<Tipo, string> = {
   adorno: 'Adorno',
   gente: 'Público'
 };
+/** Cómo se llama una pieza puesta. Un adorno, por lo que es */
 export const nombreDe = (p: Pieza) => {
   if (p.t === 'adorno') {
     return ADORNOS[p.q ?? '']?.nombre ?? 'Adorno';

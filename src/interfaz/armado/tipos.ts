@@ -13,6 +13,7 @@ export interface QueJugar {
   /** cuántos hoyos, en torneo */
   cuantas: number;
 }
+/** Lo que elige quien arma la partida: qué jugar y con quién */
 export interface Armado extends QueJugar {
   jugadores: Ficha[];
 }

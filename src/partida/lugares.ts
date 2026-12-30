@@ -31,6 +31,7 @@ export function distanciaAlHoyo({ mundo }: Partida, { bola: { p } }: Jugador) {
 }
 /** Dónde están los bumpers que pusieron los jugadores */
 const bumpersPuestos = ({ entorno }: Partida) => entorno.puestos.map(puesto => puesto.p);
+/** ¿Algo de ese radio se metería en una pared o en otro obstáculo? */
 export function lugarOcupado(partida: Partida, x: number, z: number, y: number, radio: number) {
   return ocupado(partida.mundo, bumpersPuestos(partida), x, z, y, radio);
 }

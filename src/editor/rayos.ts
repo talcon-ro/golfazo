@@ -2,6 +2,7 @@
 
 import { giro } from './tipos';
 
+/** ¿(x, v) está adentro del contorno P? */
 export const dentroDe = (P: number[][], x: number, v: number) => {
   let r = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
@@ -16,6 +17,7 @@ export const dentroDe = (P: number[][], x: number, v: number) => {
   return r;
 };
 type V = { x: number; y: number; z: number };
+/** A qué distancia choca una línea (sale de o, va hacia d) con el triángulo que empieza en l[i] */
 export function rayoTri(o: V, d: V, l: number[], i: number): number {
   const ax = l[i];
   const ay = l[i + 1];

@@ -11,13 +11,18 @@ export interface Puesto {
   tipo: 'bumper' | 'negro';
   p: V3;
   golpes: number;
+  /** El jugador que lo puso */
   de: number;
-  /** viene con el mapa: no se rompe */ fijo?: boolean;
+  /** Viene con el mapa: no se rompe */
+  fijo?: boolean;
 }
+/** Un tornado puesto en la cancha */
 export interface Torbellino {
   p: V3;
+  /** Cuándo empezó y cuándo termina, en el reloj del hoyo */
   t0: number;
   fin: number;
+  /** El jugador que lo puso */
   de: number;
 }
 /** Wind: un chorro fino que nace en (x, z) y llega hasta el final del mapa. Sin lugar, sopla en toda la cancha: así es el viento del creador de mapas */
@@ -30,15 +35,19 @@ export interface Rafaga {
   x?: number;
   z?: number;
 }
-export const enChorro = (f: Rafaga, p: V3) => {
-  if (f.x === undefined) {
+/** ¿Ese viento pasa por ahí? */
+export const enChorro = (rafaga: Rafaga, p: V3) => {
+  if (rafaga.x === undefined) {
     return true;
   }
 
-  const x = p.x - f.x;
-  const z = p.z - f.z!;
-  return x * f.dx + z * f.dz > 0 && Math.abs(x * f.dz - z * f.dx) < MEDIDAS.ANCHO_VIENTO / 2;
+  const x = p.x - rafaga.x;
+  const z = p.z - rafaga.z!;
+  return (
+    x * rafaga.dx + z * rafaga.dz > 0 && Math.abs(x * rafaga.dz - z * rafaga.dx) < MEDIDAS.ANCHO_VIENTO / 2
+  );
 };
+/** Todo lo que cambia mientras se juega un hoyo */
 export interface Entorno {
   /** reloj del hoyo: mueve aspas, bloques y tornados */
   t: number;
@@ -51,6 +60,7 @@ export interface Entorno {
   /** pelotas con Unlovaball activo */
   repelen: { de: number; p: V3 }[];
 }
+/** Una cancha sin nada puesto, con el reloj en t */
 export const nuevoEntorno = (t = 0): Entorno => ({
   t,
   puestos: [],
@@ -61,20 +71,20 @@ export const nuevoEntorno = (t = 0): Entorno => ({
   repelen: []
 });
 /** El entorno con que arranca un hoyo: los poderes que vienen puestos en el mapa no se terminan nunca */
-export const entornoDe = (m: Mundo, t = 0): Entorno => {
-  const d = m.datos;
-  const y = (x: number, v: number) => {
-    const h = suelo(m, x, -v);
-    return !Number.isNaN(h) ? h : m.salida.y;
+export const entornoDe = (mundo: Mundo, t = 0): Entorno => {
+  const datos = mundo.datos;
+  const altura = (x: number, v: number) => {
+    const h = suelo(mundo, x, -v);
+    return !Number.isNaN(h) ? h : mundo.salida.y;
   };
 
-  const l = (q?: [number, number][]) => (q ?? []).map(([x, v]) => ({ x, y: y(x, v), z: -v }));
-  const S = 1e9;
+  const enElPiso = (q?: [number, number][]) => (q ?? []).map(([x, v]) => ({ x, y: altura(x, v), z: -v }));
+  const SIEMPRE = 1e9;
   return {
     ...nuevoEntorno(t),
-    hielo: !!d.hielo,
-    moco: !!d.moco,
-    puestos: l(d.negros).map((p, i) => ({
+    hielo: !!datos.hielo,
+    moco: !!datos.moco,
+    puestos: enElPiso(datos.negros).map((p, i) => ({
       id: -1 - i,
       tipo: 'negro' as const,
       p,
@@ -82,25 +92,30 @@ export const entornoDe = (m: Mundo, t = 0): Entorno => {
       de: -9,
       fijo: true
     })),
-    tornados: l(d.tornados).map((p, i) => ({ p, t0: -7.3 * (i + 1), fin: S, de: -9 })),
-    rafagas: (d.vientos ?? []).map(([a, f]) => ({
+    tornados: enElPiso(datos.tornados).map((p, i) => ({ p, t0: -7.3 * (i + 1), fin: SIEMPRE, de: -9 })),
+    rafagas: (datos.vientos ?? []).map(([a, f]) => ({
       dx: Math.cos((a * Math.PI) / 180),
       dz: -Math.sin((a * Math.PI) / 180),
       fuerza: f,
-      fin: S,
+      fin: SIEMPRE,
       de: -9
     }))
   };
 };
-export const copiaEntorno = (e: Entorno): Entorno => ({
-  ...e,
-  puestos: e.puestos.map(p => ({ ...p })),
-  tornados: [...e.tornados],
-  rafagas: [...e.rafagas],
-  repelen: e.repelen.map(r => ({ de: r.de, p: { ...r.p } }))
+/** Una copia suelta, para probar sin tocar el de verdad */
+export const copiaEntorno = (entorno: Entorno): Entorno => ({
+  ...entorno,
+  puestos: entorno.puestos.map(p => ({ ...p })),
+  tornados: [...entorno.tornados],
+  rafagas: [...entorno.rafagas],
+  repelen: entorno.repelen.map(r => ({ de: r.de, p: { ...r.p } }))
 });
 /** Un tornado pasea alrededor de donde lo pusieron */
-export const posTornado = (q: Torbellino, t: number) => {
-  const s = t - q.t0;
-  return { x: q.p.x + Math.sin(s * 0.8) * 1.1, y: q.p.y, z: q.p.z + Math.sin(s * 1.27) * 1.1 };
+export const posTornado = (tornado: Torbellino, t: number) => {
+  const segundos = t - tornado.t0;
+  return {
+    x: tornado.p.x + Math.sin(segundos * 0.8) * 1.1,
+    y: tornado.p.y,
+    z: tornado.p.z + Math.sin(segundos * 1.27) * 1.1
+  };
 };

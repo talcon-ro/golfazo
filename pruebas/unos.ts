@@ -104,31 +104,32 @@ function probarCaracter() {
   type Lista = keyof DatosHoyo;
   const CARACTER: Record<string, { tiene: (datos: DatosHoyo) => boolean; ajeno: Lista[] }> = {
     rebote: {
-      tiene: d => cuantos(d, 'bumpers') > 1,
+      tiene: datos => cuantos(datos, 'bumpers') > 1,
       ajeno: ['trampolines', 'ventiladores', 'portales', 'moviles', 'aspas']
     },
     salto: {
-      tiene: d => cuantos(d, 'trampolines') > 0,
+      tiene: datos => cuantos(datos, 'trampolines') > 0,
       ajeno: ['ventiladores', 'portales', 'moviles', 'aspas']
     },
     ventolera: {
-      tiene: d => cuantos(d, 'ventiladores') > 0,
+      tiene: datos => cuantos(datos, 'ventiladores') > 0,
       ajeno: ['trampolines', 'portales', 'moviles', 'aspas']
     },
     neon: {
-      tiene: d => cuantos(d, 'moviles') + cuantos(d, 'aspas') > 0,
+      tiene: datos => cuantos(datos, 'moviles') + cuantos(datos, 'aspas') > 0,
       ajeno: ['trampolines', 'ventiladores', 'portales', 'bumpers']
     },
     puertas: {
-      tiene: d => cuantos(d, 'portales') > 0,
+      tiene: datos => cuantos(datos, 'portales') > 0,
       ajeno: ['trampolines', 'ventiladores', 'moviles']
     },
     rosquilla: {
-      tiene: d => cuantos(d, 'impulsos') > 0 && cuantos(d, 'cajas') + cuantos(d, 'moviles') > 0,
+      tiene: datos =>
+        cuantos(datos, 'impulsos') > 0 && cuantos(datos, 'cajas') + cuantos(datos, 'moviles') > 0,
       ajeno: ['trampolines', 'ventiladores', 'portales']
     },
-    jardin: { tiene: d => cuantos(d, 'muros') > 2, ajeno: ['portales'] },
-    cascada: { tiene: d => cuantos(d, 'suma') === 5, ajeno: ['trampolines', 'portales'] }
+    jardin: { tiene: datos => cuantos(datos, 'muros') > 2, ajeno: ['portales'] },
+    cascada: { tiene: datos => cuantos(datos, 'suma') === 5, ajeno: ['trampolines', 'portales'] }
   };
   const fallas: string[] = [];
   for (const { id, hoyos } of canchas) {

@@ -15,53 +15,53 @@ import '../comun/azar';
 const mal: string[] = [];
 const res: string[] = [];
 for (const [i, d] of CANCHAS.find(c => c.id === 'cascada')!.hoyos.entries()) {
-  const m = compilar(d);
-  const alto = m.salida.y - 0.02;
+  const mundo = compilar(d);
+  const alto = mundo.salida.y - 0.02;
   const copas = [0, 0, 0];
   let medio = 0;
   let bajan = 0;
   let cae = 0;
-  const vf = m.hoyos[0].z;
+  const vf = mundo.hoyos[0].z;
   const N = 500;
   // tiros al azar desde la salida y pelotas soltadas en la última rampa
   for (let k = 0; k < N; k++) {
     const suelta = k % 2 > 0;
     const z = vf + 1.5 + Math.random() * 7;
     const x = (Math.random() - 0.5) * 7;
-    const s = suelta ? { x, y: suelo(m, x, z), z } : m.salida;
+    const s = suelta ? { x, y: suelo(mundo, x, z), z } : mundo.salida;
     if (
       suelta &&
-      m.cajas.some(c => {
-        const [u, w] = enCaja(c, x, z);
-        return Math.abs(u) < c.ancho / 2 + 0.25 && Math.abs(w) < c.largo / 2 + 0.25;
+      mundo.cajas.some(caja => {
+        const [u, w] = enCaja(caja, x, z);
+        return Math.abs(u) < caja.ancho / 2 + 0.25 && Math.abs(w) < caja.largo / 2 + 0.25;
       })
     ) {
       continue;
     }
 
-    const b = nuevaBola(s);
-    const e = nuevoEntorno(Math.random() * 20);
+    const bola = nuevaBola(s);
+    const entorno = nuevoEntorno(Math.random() * 20);
     const a = Math.PI / 2 + (Math.random() - 0.5) * 1.3;
     if (suelta) {
-      empujar(b, 0, 0, 0);
+      empujar(bola, 0, 0, 0);
     } else {
-      golpear(b, Math.cos(a), -Math.sin(a), 0.25 + Math.random() * 0.75, {});
+      golpear(bola, Math.cos(a), -Math.sin(a), 0.25 + Math.random() * 0.75, {});
     }
 
     let r = 'rueda';
     let t = 0;
     while (r === 'rueda' && t < 60) {
-      r = paso(m, b, e);
-      e.t += FISICA.PASO;
+      r = paso(mundo, bola, entorno);
+      entorno.t += FISICA.PASO;
       t += FISICA.PASO;
     }
 
     if (r === 'hoyo') {
-      copas[copaCerca(m, b.p).suma]++;
+      copas[copaCerca(mundo, bola.p).suma]++;
       bajan++;
     } else if (r === 'caida') {
       cae++;
-    } else if (suelo(m, b.p.x, b.p.z) < alto) {
+    } else if (suelo(mundo, bola.p.x, bola.p.z) < alto) {
       medio++;
       bajan++;
     }

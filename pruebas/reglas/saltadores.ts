@@ -26,20 +26,20 @@ for (const { m } of HOYOS) {
         if (
           Number.isNaN(y) ||
           Math.abs(y - q.y) > 0.05 ||
-          m.cajas.some(c => Math.hypot(c.x - x, c.z - z) < 1.6)
+          m.cajas.some(caja => Math.hypot(caja.x - x, caja.z - z) < 1.6)
         ) {
           continue;
         }
 
-        const b = nuevaBola({ x, y, z });
-        const en = nuevoEntorno();
-        empujar(b, dx * v, 0, dz * v);
+        const bola = nuevaBola({ x, y, z });
+        const entorno = nuevoEntorno();
+        empujar(bola, dx * v, 0, dz * v);
         let antes = { x: 0, z: 0 };
         let sal = false;
         for (let i = 0; i < 400 && !sal; i++) {
-          antes = { x: b.v.x, z: b.v.z };
-          paso(m, b, en, e => {
-            if (e.tipo === 'trampolin') {
+          antes = { x: bola.v.x, z: bola.v.z };
+          paso(m, bola, entorno, evento => {
+            if (evento.tipo === 'trampolin') {
               sal = true;
             }
           });
@@ -51,12 +51,13 @@ for (const { m } of HOYOS) {
 
         saltos++;
         const va = Math.hypot(antes.x, antes.z);
-        const vd = Math.hypot(b.v.x, b.v.z);
-        const g = (Math.acos(Math.min(1, (antes.x * b.v.x + antes.z * b.v.z) / va / vd)) * 180) / Math.PI;
+        const vd = Math.hypot(bola.v.x, bola.v.z);
+        const g =
+          (Math.acos(Math.min(1, (antes.x * bola.v.x + antes.z * bola.v.z) / va / vd)) * 180) / Math.PI;
         peor = Math.max(peor, g);
         rMin = Math.min(rMin, vd / va);
         rMax = Math.max(rMax, vd / va);
-        vys.add(b.v.y.toFixed(1));
+        vys.add(bola.v.y.toFixed(1));
       }
     }
   }

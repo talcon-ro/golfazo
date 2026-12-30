@@ -8,8 +8,8 @@ import { hoyo as H } from './trazo';
 /* Islas Vaivén: islas sueltas, sin puentes. Los bordes pintados van de a pares: la pelota que cruza uno sigue de largo por el otro, con la misma velocidad.
    Salir de frente es entrar de frente, así que se puede apuntar "a través" del borde. */
 export const islas: DatosHoyo[] = [
-  H('El borde azul', 2, t =>
-    t
+  H('El borde azul', 2, trazo =>
+    trazo
       .losa(-3.4, 0, 3.4, 9.4, 0, [1.6, 1.6])
       .losa(6.4, 4, 13.2, 17.4, 0, [0, 0, 2, 2])
       .pon({
@@ -24,8 +24,8 @@ export const islas: DatosHoyo[] = [
         ]
       })
   ),
-  H('Da la vuelta', 3, t =>
-    t
+  H('Da la vuelta', 3, trazo =>
+    trazo
       .losa(-5.4, 0, 5.4, 12.6, 0, [1.6, 1.6, 1.6, 1.6])
       .losa(9, 9, 16.4, 21.4, 0, [0, 0, 2, 2])
       .pon({
@@ -49,8 +49,8 @@ export const islas: DatosHoyo[] = [
         ]
       })
   ),
-  H('Tres islas', 3, t =>
-    t
+  H('Tres islas', 3, trazo =>
+    trazo
       .losa(-3.2, 0, 3.2, 9, 0, [1.4, 1.4])
       .losa(6.6, 1.8, 17, 9, 0, [2.8, 0, 1.4, 0])
       .losa(6.6, 12.6, 17, 20, 0, [0, 1.6, 2, 0])
@@ -72,15 +72,15 @@ export const islas: DatosHoyo[] = [
         ]
       })
   ),
-  H('Los lomos', 3, t => {
+  H('Los lomos', 3, trazo => {
     for (const [x, v, w] of [
       [-3.2, 3.6, 6.4],
       [6.4, 4.2, 6.4]
     ]) {
-      t.cuesta(x, v, x + w, v + 1.6, 0, 0.3).cuesta(x, v + 1.6, x + w, v + 3.2, 0.3, 0);
+      trazo.cuesta(x, v, x + w, v + 1.6, 0, 0.3).cuesta(x, v + 1.6, x + w, v + 3.2, 0.3, 0);
     }
 
-    return t
+    return trazo
       .losa(-3.2, 0, 3.2, 3.6, 0, [1.4, 1.4])
       .losa(-3.2, 6.8, 3.2, 10)
       .losa(6.4, 1, 12.8, 4.2)
@@ -106,8 +106,8 @@ export const islas: DatosHoyo[] = [
         ]
       });
   }),
-  H('La escalera', 4, t =>
-    t
+  H('La escalera', 4, trazo =>
+    trazo
       .losa(-3.2, 0, 3.2, 8.4, 0, [1.4, 1.4])
       .losa(5.6, 5, 12.4, 13, 0.9, [0, 0, 0, 3])
       .losa(15, 8.4, 22.4, 16.4, 1.8, [0, 3, 0, 0])
@@ -135,8 +135,8 @@ export const islas: DatosHoyo[] = [
         ]
       })
   ),
-  H('La herradura', 4, t =>
-    t
+  H('La herradura', 4, trazo =>
+    trazo
       .planta([-9, 0, -3.4, 0, -3.4, 10.6, 3.4, 10.6, 3.4, 0, 9, 0, 9, 17, -9, 17])
       .losa(-5, 21, 5, 32.6, 0, [2, 2, 0, 0])
       .pon({

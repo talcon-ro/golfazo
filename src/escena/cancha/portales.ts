@@ -56,7 +56,7 @@ export class Portales {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    const portales = deTodos(lugares, m => m.portales);
+    const portales = deTodos(lugares, mundo => mundo.portales);
     const disco = new Serie(
       new THREE.CircleGeometry(0.62, 40).rotateX(-Math.PI / 2),
       material(aero ? VORTICE : remolino),

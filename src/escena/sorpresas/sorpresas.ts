@@ -68,6 +68,7 @@ export interface Copia {
 const CON_PERSONAJES = new Set<string>(['ballena', 'serpentina', 'ola', 'carpinchos']);
 const DEL_TIEMPO = new Set<string>(['luna', 'fugaces', 'nieve', 'lluvia', 'luciernagas']);
 
+/** Las sorpresas del cielo de una cancha */
 export class Sorpresas {
   raiz = new THREE.Group();
   chispas = new Chispas(620);

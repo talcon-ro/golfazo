@@ -179,6 +179,7 @@ export function acercarVista(ed: Editor, cuanto: number, x = innerWidth / 2, y =
   camara.dist = distancia;
 }
 
+/** Gira la cámara lo que se movió el dedo, en píxeles */
 export function girarVista(ed: Editor, dx: number, dy: number) {
   const camara = ed.camaraDeseada;
   camara.yaw -= dx * 0.0062;
@@ -216,6 +217,7 @@ export function enPantalla(ed: Editor, x: number, v: number, y: number) {
 
 /* ---- Cada cuadro ---- */
 
+/** Lo que hace el creador en cada cuadro: mover la cámara de a poco y hacer lo que quedó pendiente */
 export function cuadroDelEditor(ed: Editor, dt: number) {
   const { escena } = ed.casa;
   seguirLaCamara(ed, dt);

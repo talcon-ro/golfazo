@@ -8,6 +8,7 @@ import { llegoUnaPosicion } from '../pelotas';
 const CADA_CUANTO = 0.06;
 let pasaron = 0;
 
+/** Manda las de mis pelotas, unas cuantas veces por segundo */
 export function mandarPosiciones(dt: number) {
   const { sala, demo, partida, jugandoEnSala } = juego;
   if (!sala || demo || !jugandoEnSala) {
@@ -32,6 +33,7 @@ function empacar({ i, bola: { p, v } }: Jugador): number[] {
 }
 const alMilimetro = (metros: number) => Math.round(metros * 1000) / 1000;
 
+/** Llegaron las de otro equipo */
 export function ponerPosiciones(lista: number[][]) {
   const { partida } = juego;
   for (const [jugador, x, y, z, vx, vy, vz] of lista) {

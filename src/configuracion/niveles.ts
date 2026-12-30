@@ -1,6 +1,7 @@
 /* Los niveles de gráficos: qué lleva cada uno. Cambiá una línea de la tabla y ese nivel cambia en todas las canchas.
    Quien juega elige uno en Ajustes → Video y después puede retocar cada cosa por separado */
 
+/** Todo lo que se puede prender, apagar o achicar para que el juego vaya más rápido */
 export interface Detalle {
   /** cuánto de la pantalla se dibuja de verdad: 1 = todos sus píxeles, 0.5 = la mitad de ancho y de alto (se agranda después),
       más de 1 = de más, para que al achicarla quede más nítida. Es lo que más cuesta */
@@ -42,6 +43,7 @@ const medioAlto: Detalle = { ...medio, resolucion: 1, bordes: 4, resplandor: tru
 const alto: Detalle = { ...medioAlto, contacto: true, sombra: 4096 };
 const muyAlto: Detalle = { ...alto, resolucion: 1.75, reflejos: true, desenfoque: true, sombra: 8192 };
 
+/** Los niveles, de menor a mayor */
 export const NIVELES = { muyBajo, bajo, medio, medioAlto, alto, muyAlto };
 export type Nivel = keyof typeof NIVELES;
 /** Los mismos, en orden */

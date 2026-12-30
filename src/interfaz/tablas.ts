@@ -8,6 +8,7 @@ import { el, txt } from './dom';
 import { ICONO, ICONO_PODER } from './iconos';
 
 const sumar = (golpes: number[]) => golpes.reduce((a, b) => a + b, 0);
+/** Los golpes de todos los hoyos que jugó */
 export const totalDe = (j: Jugador) => sumar(j.tarjeta);
 
 /** Verde si es menos que el par, rojo si es más */
@@ -48,7 +49,7 @@ export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
       <th>Total</th>
     </tr></thead>
     <tbody>
-      <tr><td>Par</td>${hoyos.map((h, k) => `<td class="${marcaDe(k)}">${h.par}</td>`).join('')}<td>${sumar(p.pares)}</td></tr>
+      <tr><td>Par</td>${hoyos.map((datos, k) => `<td class="${marcaDe(k)}">${datos.par}</td>`).join('')}<td>${sumar(p.pares)}</td></tr>
       ${renglones.join('')}
     </tbody>
   </table></div>`);
@@ -73,10 +74,10 @@ function respectoDelPar(diferencia: number): string {
 }
 
 /** La tabla del podio, hoyo por hoyo */
-export function tablaFinal(p: Partida): HTMLElement {
-  const { pares } = p;
+export function tablaFinal(partida: Partida): HTMLElement {
+  const { pares } = partida;
   const par = sumar(pares);
-  const renglones = posicionesFinales(p).map(
+  const renglones = posicionesFinales(partida).map(
     ({ jugador, total, puesto }) => `<tr class="q${puesto}">
       <td><b class="pz p${Math.min(4, puesto)}">${puesto}</b></td>
       <td><span class="n">${caraDe(jugador)}<span>${txt(jugador.nombre)}</span></span></td>
@@ -85,7 +86,7 @@ export function tablaFinal(p: Partida): HTMLElement {
       <td><span class="dif ${claseSegunPar(total, par)}">${respectoDelPar(total - par)}</span></td>
     </tr>`
   );
-  const apretada = (p.jugadores.length > 6 ? ' muchos' : '') + (pares.length > 6 ? ' largos' : '');
+  const apretada = (partida.jugadores.length > 6 ? ' muchos' : '') + (pares.length > 6 ? ' largos' : '');
   return el(`<div class="tabla-c"><table class="tabla fin${apretada}">
     <thead><tr>
       <th></th><th>Hoyo</th>${pares.map((_, k) => `<th>${k + 1}</th>`).join('')}<th>Total</th><th>Par</th>

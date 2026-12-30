@@ -24,6 +24,7 @@ const EMPUJES: Partial<Record<Causa, Empuje>> = {
   bumper: { texto: 'Un bumper te corrió la pelota', sonido: 'bumper' }
 };
 
+/** Cada empujón con su efecto y su sonido */
 export function empujar({ j, por }: Datos<'empuje'>) {
   if (por === 'aspa') {
     llevar(j);

@@ -52,6 +52,7 @@ interface Luz {
   demora?: number;
 }
 
+/** La estela de todas las pelotas, en una sola malla */
 export class Estela {
   readonly malla: THREE.Mesh;
   private ultima = 0;

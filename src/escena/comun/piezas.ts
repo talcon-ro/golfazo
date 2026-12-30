@@ -2,9 +2,11 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 
+/** Tres números: x, y, z */
 export type Trio = [number, number, number];
 export const trio = (x: number, y: number, z: number): Trio => [x, y, z];
 
+/** Una forma con su color y su lugar dentro del modelo */
 export interface Pieza {
   forma: THREE.BufferGeometry;
   color: THREE.ColorRepresentation;

@@ -20,6 +20,7 @@ interface Lorito {
   giro: number;
 }
 
+/** Unos loritos que vuelan siempre juntos */
 export interface Bandada {
   desde: V3;
   hasta: V3;
@@ -58,6 +59,7 @@ function nuevoLorito(j: number, bandada: number, percha: V3, { azar }: Sorteo): 
   };
 }
 
+/** Hasta tres bandadas, cada una en su pilar */
 export function poblarCielo(pilares: V3[], sorteo: Sorteo): Cielo {
   const perchas = pilares.map(p => ({ ...p }));
   const bandadas: Bandada[] = [];
@@ -89,6 +91,7 @@ function despegar(bandada: Bandada, { perchas, bandadas }: Cielo) {
   bandada.avance = 0;
 }
 
+/** Un cuadro de vuelo o de descanso */
 export function actualizarBandada(bandada: Bandada, cielo: Cielo, tropa: Tropa, cuadro: Cuadro) {
   if (bandada.avance < 1) {
     bandada.avance = min(1, bandada.avance + cuadro.dt / bandada.dura);

@@ -139,32 +139,34 @@ export class PoderesDelHud {
   }
 
   /** Se llama en cada cuadro. juega: la persona a la que le toca */
-  actualizar(p: Partida, juega: Jugador | null, enUso: EnUso | null) {
+  actualizar(partida: Partida, juega: Jugador | null, enUso: EnUso | null) {
     this.enUso = enUso;
     this.dueno = juega?.i ?? -1;
     this.mano = juega?.poderes ?? [];
-    this.seguirElegido(p);
-    this.dibujarReserva(p, juega);
+    this.seguirElegido(partida);
+    this.dibujarReserva(partida, juega);
     this.piezas.mostrar('ranuras', !!juega);
     if (juega) {
-      this.dibujarCasilleros(p, juega);
+      this.dibujarCasilleros(partida, juega);
     }
 
-    this.ficha.actualizar(p, this.elegido, this.enUso ? null : this.apuntado, this.dueno);
+    this.ficha.actualizar(partida, this.elegido, this.enUso ? null : this.apuntado, this.dueno);
   }
 
   /** Lo elegido sigue a su poder aunque cambie de casillero; si ya no lo tiene o dejó de ser su turno, se suelta */
-  private seguirElegido(p: Partida) {
+  private seguirElegido(partida: Partida) {
     const { elegido } = this;
     if (!elegido) {
       return;
     }
 
     const { jugador, id, casillero } = elegido;
-    const poderes = p.jugadores[jugador]?.poderes ?? [];
+    const poderes = partida.jugadores[jugador]?.poderes ?? [];
     const ahora = poderes[casillero] === id ? casillero : poderes.indexOf(id);
     const sirve =
-      ahora >= 0 && p.estado === 'juego' && (jugador === this.dueno || p.esperando(p.jugadores[jugador]));
+      ahora >= 0 &&
+      partida.estado === 'juego' &&
+      (jugador === this.dueno || partida.esperando(partida.jugadores[jugador]));
     if (sirve) {
       elegido.casillero = ahora;
     } else {
@@ -178,12 +180,12 @@ export class PoderesDelHud {
     this.enUso?.jugador === jugador && this.enUso.id === id;
 
   /** Por turnos: los poderes de quienes ya embocaron quedan a mano para usarlos contra el resto */
-  private dibujarReserva(p: Partida, juega: Jugador | null) {
+  private dibujarReserva(partida: Partida, juega: Jugador | null) {
     const grupos: string[] = [];
-    for (const j of p.config.turnos ? p.jugadores : []) {
-      if (j.tipo === 'humano' && j !== juega && p.esperando(j)) {
+    for (const j of partida.config.turnos ? partida.jugadores : []) {
+      if (j.tipo === 'humano' && j !== juega && partida.esperando(j)) {
         const botones = j.poderes.map((id, k) =>
-          motivoNoUsar(p, j, id) ? '' : this.botonDeReserva(j, id, k)
+          motivoNoUsar(partida, j, id) ? '' : this.botonDeReserva(j, id, k)
         );
         if (botones.some(b => b)) {
           grupos.push(`<div>${caraDe(j)}${botones.join('')}</div>`);
@@ -202,14 +204,14 @@ export class PoderesDelHud {
     return `<button class="${elegido ? 'pre' : enUso}" data-j="${j.i}" data-k="${k}" data-id="${id}" aria-pressed="${elegido}" aria-label="${ayuda}">${cubo(id)}</button>`;
   }
 
-  private dibujarCasilleros(p: Partida, j: Jugador) {
+  private dibujarCasilleros(partida: Partida, j: Jugador) {
     const casilleros = [0, 1, 2].map(k => {
       const id = j.poderes[k] as IdPoder | undefined;
       return {
         id,
         elegido: !!id && this.esElElegido(j.i, k),
         enUso: !!id && this.estaEnUso(j.i, id) && j.poderes.indexOf(id) === k,
-        sirve: !id || !motivoNoUsar(p, j, id)
+        sirve: !id || !motivoNoUsar(partida, j, id)
       };
     });
     if (!this.piezas.esNuevo('casilleros', JSON.stringify(casilleros))) {

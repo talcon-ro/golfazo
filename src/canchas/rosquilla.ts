@@ -15,8 +15,8 @@ export const rosquilla: DatosHoyo[] = [
   H(
     'La cuadra',
     3,
-    t =>
-      t
+    trazo =>
+      trazo
         .colores('#85807d', '#bdbac4')
         .recto(10)
         .impulso(-5.1, -0.2)
@@ -106,8 +106,8 @@ export const rosquilla: DatosHoyo[] = [
   H(
     'El living',
     3,
-    t =>
-      t
+    trazo =>
+      trazo
         .colores('#1f8a72', '#d58496')
         .escalon(2.4)
         .recto(8)
@@ -167,8 +167,8 @@ export const rosquilla: DatosHoyo[] = [
   H(
     'La escuela',
     3,
-    t =>
-      t
+    trazo =>
+      trazo
         .colores('#9f7146', '#dba883')
         .recto(8)
         .bloques([-4, 0])
@@ -242,8 +242,8 @@ export const rosquilla: DatosHoyo[] = [
   H(
     'Vuelta a casa',
     4,
-    t =>
-      t
+    trazo =>
+      trazo
         .colores('#85807d', '#c28f4a', '#d9763f')
         .escalon(2.6)
         .recto(5)
@@ -337,13 +337,13 @@ export const rosquilla: DatosHoyo[] = [
   H(
     'La rosquillería',
     4,
-    t => {
-      t.colores('#99445f', '#d9a35f', '#e58fb5').recto(6).bloques([-2.6, 0]);
+    trazo => {
+      trazo.colores('#99445f', '#d9a35f', '#e58fb5').recto(6).bloques([-2.6, 0]);
       const n = 32;
       const R0 = 4;
       const R1 = 8.6;
       const cv = 13.4;
-      t.crudo(
+      trazo.crudo(
         ...Array.from({ length: n }, (_, i) => {
           const a = (i * 2 * Math.PI) / n;
           const b = ((i + 1) * 2 * Math.PI) / n;
@@ -351,7 +351,7 @@ export const rosquilla: DatosHoyo[] = [
           return { p: [...q(R0, a), ...q(R1, a), ...q(R1, b), ...q(R0, b)], h: [0, 0, 0, 0] };
         })
       );
-      t.ir(0, cv);
+      trazo.ir(0, cv);
       for (const [s, l, g] of [
         [-4.4, -4.4, 0],
         [-4.4, 4.4, 60],
@@ -360,10 +360,11 @@ export const rosquilla: DatosHoyo[] = [
         [4.4, -4.4, 10],
         [4.4, 4.4, 70]
       ]) {
-        t.adorno('granas', s, l, g, 0, 1.1, g % 3 ? 1 : 0);
+        trazo.adorno('granas', s, l, g, 0, 1.1, g % 3 ? 1 : 0);
       }
 
-      t.bumper([-3.1, -6.9], [-2.9, 6.5])
+      trazo
+        .bumper([-3.1, -6.9], [-2.9, 6.5])
         .impulso(1.4, -6.4, 0)
         .impulso(0.8, 6.8, 0)
         .bloques([3.4, -5.6], [3.4, 5.6], [-6.4, 0])
@@ -383,7 +384,7 @@ export const rosquilla: DatosHoyo[] = [
           ['taburete', -1.7, 1.8, 0, 1.2],
           ['taburete', -1.7, -1.8, 0, 1.2, 1]
         );
-      t.pon({
+      trazo.pon({
         abiertos: [
           [-4.2, 28, -4.2, 34],
           [4.2, 28, 4.2, 34],
@@ -395,7 +396,8 @@ export const rosquilla: DatosHoyo[] = [
           [2.7, 31.4, 0, 2, 1.8]
         ]
       });
-      t.ir(0, cv + 8.2)
+      trazo
+        .ir(0, cv + 8.2)
         .recto(4, 1.6)
         .ancho(8.4)
         .recto(10)
@@ -422,8 +424,8 @@ export const rosquilla: DatosHoyo[] = [
   H(
     'La usina',
     4,
-    t =>
-      t
+    trazo =>
+      trazo
         .colores('#6a767a', '#a8b858')
         .recto(8)
         .bloques([-2.4, 0])

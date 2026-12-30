@@ -94,6 +94,7 @@ function ponerPilar(obra: Obra, { x, y, z }: V3, lado: string, canto: number) {
   obra.ocupado.push({ x, z, r: 1.5, y: y + 2.4 });
 }
 
+/** Las tribunas que pide el hoyo (`gradas`), con el color de las torres */
 export function ponerTribunas(obra: Obra, { mundo, origen, numero }: HoyoEnObra) {
   for (const [x, v, y] of mundo.datos.gradas ?? []) {
     const lado = obra.tema.mono[(numero + obra.pilares.length) % 3];
@@ -105,7 +106,7 @@ export function ponerTribunas(obra: Obra, { mundo, origen, numero }: HoyoEnObra)
 export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: HoyoEnObra) {
   const { azar, tema } = obra;
   const tramos = mundo.paredes
-    .flatMap(p => p.adentroX.map((_, i) => ({ p, i, j: (i + 1) % p.adentroX.length })))
+    .flatMap(pared => pared.adentroX.map((_, i) => ({ p: pared, i, j: (i + 1) % pared.adentroX.length })))
     .filter(q => q.p.cerrada || q.j);
   if (tema.tinta || obra.aero || !tramos.length) {
     return;
@@ -149,6 +150,7 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
   }
 }
 
+/** Preguntas sobre el lugar que queda alrededor de los hoyos */
 export interface Alrededor {
   /** ¿Entra algo de ese radio sin tocar la cancha ni lo que ya está puesto? */
   libre: (x: number, z: number, r: number) => boolean;
@@ -178,6 +180,7 @@ function vistasDeCamara(obra: Obra) {
   });
 }
 
+/** Junta lo que ya está puesto y desde dónde mira la cámara, para saber dónde entra algo nuevo sin tapar nada */
 export function mirarAlrededor(obra: Obra): Alrededor {
   const vistas = vistasDeCamara(obra);
   return {
@@ -187,7 +190,9 @@ export function mirarAlrededor(obra: Obra): Alrededor {
         return (
           !bordeCerca(mundo.contornos, u, v, r) &&
           !mundo.contornos.some(p => dentro(p, u, v)) &&
-          mundo.ventiladores.every(q => Math.hypot(q.x + o.x - x, q.z + o.z - z) > r + 1)
+          mundo.ventiladores.every(
+            ventilador => Math.hypot(ventilador.x + o.x - x, ventilador.z + o.z - z) > r + 1
+          )
         );
       }) && obra.ocupado.every(q => Math.hypot(q.x - x, q.z - z) > r + q.r),
     estorba: (x, z) =>

@@ -1,6 +1,7 @@
 /* Atajos para armar y buscar elementos de la página. */
 
 export const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
+/** Todos los elementos que cumplen con un selector de CSS */
 export const todos = <T extends HTMLElement = HTMLElement>(q: string, en: ParentNode = document) => [
   ...en.querySelectorAll<T>(q)
 ];

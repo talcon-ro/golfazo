@@ -23,8 +23,9 @@ import { olvidarPlan, quedarSinTiempo, rodarPelota, volverDeLaCaida } from './mo
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
 /** Segundos para un hoyo: lo que diga el mapa o lo que toca por su par */
-const relojDe = (m: Mundo) =>
-  m.datos.reloj === -1 ? SIN_RELOJ * 2 : m.datos.reloj || segundosDelHoyo(m.par);
+const relojDe = (mundo: Mundo) =>
+  mundo.datos.reloj === -1 ? SIN_RELOJ * 2 : mundo.datos.reloj || segundosDelHoyo(mundo.par);
+/** El estado de una partida, y las acciones de quien juega */
 export class Partida {
   mundo!: Mundo;
   jugadores: Jugador[];
@@ -45,7 +46,7 @@ export class Partida {
 
   constructor(
     public config: Config,
-    private alAvisar: (x: Aviso) => void,
+    private alAvisar: (aviso: Aviso) => void,
     public pedirPlan: (q: PedidoPlan) => Promise<Plan>
   ) {
     this.jugadores = config.jugadores.map((f, i) => ({
@@ -83,14 +84,14 @@ export class Partida {
   }
 
   /** Todo lo que pasa sale por acá, también lo que llega por la red */
-  avisar(x: Aviso) {
-    if (x.a === 'poder') {
-      x.j.usados++;
-    } else if (x.a === 'caida' && x.sola) {
-      x.j.caidas++;
+  avisar(aviso: Aviso) {
+    if (aviso.a === 'poder') {
+      aviso.j.usados++;
+    } else if (aviso.a === 'caida' && aviso.sola) {
+      aviso.j.caidas++;
     }
 
-    this.alAvisar(x);
+    this.alAvisar(aviso);
   }
 
   get cancha() {
@@ -130,8 +131,8 @@ export class Partida {
     this.iCancha = iC;
     this.iHoyo = iH = c.hoyo ?? iH;
     this.hoyosArmados++;
-    const d = canchaDe(c).hoyos[iH];
-    this.mundo = compilar(c.espejo ? espejar(d) : d, !!c.m);
+    const datos = canchaDe(c).hoyos[iH];
+    this.mundo = compilar(c.espejo ? espejar(datos) : datos, !!c.m);
     this.entorno = entornoDe(this.mundo);
     this.ultimoPuesto = 0;
     this.bloques = this.mundo.bloques.map(p => ({ p, vuelve: 0 }));
@@ -283,22 +284,22 @@ export class Partida {
 
   /** Vuelven las cajas, se van los tornados y los vientos, y se les pasa a cada uno lo que tenía */
   private vencerEfectos(dt: number) {
-    const { entorno: en } = this;
+    const { entorno } = this;
     for (const b of this.bloques) {
       if (b.vuelve > 0) {
         b.vuelve -= dt;
       }
     }
 
-    if (en.tornados.some(q => en.t > q.fin)) {
-      en.tornados = en.tornados.filter(q => en.t <= q.fin);
+    if (entorno.tornados.some(q => entorno.t > q.fin)) {
+      entorno.tornados = entorno.tornados.filter(q => entorno.t <= q.fin);
     }
 
-    if (en.rafagas.some(q => en.t > q.fin)) {
-      en.rafagas = en.rafagas.filter(q => en.t <= q.fin);
+    if (entorno.rafagas.some(q => entorno.t > q.fin)) {
+      entorno.rafagas = entorno.rafagas.filter(q => entorno.t <= q.fin);
     }
 
-    en.repelen.length = 0;
+    entorno.repelen.length = 0;
     for (const j of this.jugadores) {
       if (j.quedaGas > 0) {
         j.quedaGas -= dt;
@@ -307,7 +308,7 @@ export class Partida {
       if (j.quedaUnlovaball > 0) {
         j.quedaUnlovaball -= dt;
         if (j.fase !== 'listo') {
-          en.repelen.push({ de: j.i, p: j.bola.p });
+          entorno.repelen.push({ de: j.i, p: j.bola.p });
         }
       }
     }
@@ -387,6 +388,7 @@ export class Partida {
 
   entradasHechas: { clave: string; lista: Entradas[] } | null = null;
 }
+/** Terminaron todos: anota los golpes y avisa */
 export function terminarHoyo(partida: Partida) {
   if (partida.estado !== 'juego') {
     return;

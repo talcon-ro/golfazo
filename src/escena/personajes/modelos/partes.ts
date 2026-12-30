@@ -12,6 +12,7 @@ import { RANAS } from './ranas';
 import { TOPOS } from './topos';
 import { VECINOS } from './vecinos';
 
+/** Todas las partes, por nombre. Cada una es una función que arma su forma */
 export const PARTES = {
   ...CARAS,
   ...CUERPO,

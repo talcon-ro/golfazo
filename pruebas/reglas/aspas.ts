@@ -27,12 +27,12 @@ let peorAtravesada = 0;
 function probarHoyo(ic: number, ih: number) {
   const nueva = () => partidaNueva(1, { c: ic, h: ih });
   let { p, l } = nueva();
-  const { mundo: m } = p;
-  const lugares = [...m.aspas.map(enElAspa), ...m.moviles.map(enElBloque)];
+  const { mundo } = p;
+  const lugares = [...mundo.aspas.map(enElAspa), ...mundo.moviles.map(enElBloque)];
   for (const lugarPara of lugares) {
     for (let k = 0; k < 14; k++) {
       const { x, z } = lugarPara(k);
-      if (!estaLibre(m, x, z)) {
+      if (!estaLibre(mundo, x, z)) {
         continue;
       }
 
@@ -65,18 +65,18 @@ function enElBloque(bloque: Movil) {
   });
 }
 /** Un lugar donde una pelota puede quedar quieta sin que otra cosa la moleste */
-function estaLibre(m: Mundo, x: number, z: number): boolean {
-  const y = suelo(m, x, z);
+function estaLibre(mundo: Mundo, x: number, z: number): boolean {
+  const y = suelo(mundo, x, z);
   const lejosDe = (cosas: { x: number; z: number }[], metros: number) =>
     cosas.every(q => Math.hypot(q.x - x, q.z - z) >= metros);
   return (
     !Number.isNaN(y) &&
-    distNav(m.nav, x, z) < Infinity &&
-    !acomodar(m, nuevaBola({ x, y, z })) &&
-    lejosDe(m.bumpers, MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA) &&
-    lejosDe(m.hoyos, 1) &&
-    lejosDe(m.trampolines, 1.2) &&
-    lejosDe(m.portales, 1)
+    distNav(mundo.nav, x, z) < Infinity &&
+    !acomodar(mundo, nuevaBola({ x, y, z })) &&
+    lejosDe(mundo.bumpers, MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA) &&
+    lejosDe(mundo.hoyos, 1) &&
+    lejosDe(mundo.trampolines, 1.2) &&
+    lejosDe(mundo.portales, 1)
   );
 }
 
@@ -87,20 +87,20 @@ interface Caso {
   t: number;
   nombre: string;
 }
-function probarPelota(p: Partida, avisos: Aviso[], { x, z, t, nombre }: Caso) {
-  const lugar = { x, y: suelo(p.mundo, x, z), z };
-  p.entorno.t = t;
+function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Caso) {
+  const lugar = { x, y: suelo(partida.mundo, x, z), z };
+  partida.entorno.t = t;
   // la dejamos cuando no hay nada encima
   for (let i = 0; i < 400; i++) {
     const bola = nuevaBola(lugar);
-    if (!laEmpujan(p.mundo, bola, p.entorno.t) && !atravesada(p, bola, 0)) {
+    if (!laEmpujan(partida.mundo, bola, partida.entorno.t) && !atravesada(partida, bola, 0)) {
       break;
     }
 
-    p.entorno.t += 0.05;
+    partida.entorno.t += 0.05;
   }
 
-  const j = p.jugadores[0];
+  const j = partida.jugadores[0];
   Object.assign(j, {
     bola: nuevaBola(lugar),
     salio: true,
@@ -111,7 +111,7 @@ function probarPelota(p: Partida, avisos: Aviso[], { x, z, t, nombre }: Caso) {
   });
   avisos.length = 0;
   const donde = `${nombre} (${x.toFixed(1)}, ${(-z).toFixed(1)})`;
-  const { empujon, atravesadaPor, cayo } = mirarla(p, j, avisos, nombre);
+  const { empujon, atravesadaPor, cayo } = mirarla(partida, j, avisos, nombre);
   if (empujon >= 0) {
     corridas++;
     laQueMasEspero = Math.max(laQueMasEspero, empujon);
@@ -139,18 +139,18 @@ function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
   for (; t < DURA && !j.embocada; t += FISICA.PASO) {
     p.paso();
     const hubo = avisos.splice(0);
-    if (empujon < 0 && hubo.some(e => e.a === 'empuje' && e.por === 'aspa')) {
+    if (empujon < 0 && hubo.some(aviso => aviso.a === 'empuje' && aviso.por === 'aspa')) {
       empujon = t;
     }
 
-    if (hubo.some(e => e.a === 'caida')) {
+    if (hubo.some(aviso => aviso.a === 'caida')) {
       cae = true;
       if (j.golpes > 2) {
         mal.push(`${nombre}: sumó golpe`);
       }
     }
 
-    if (hubo.some(e => e.a === 'vuelve')) {
+    if (hubo.some(aviso => aviso.a === 'vuelve')) {
       vuelve = true;
       const { p: lugar, r } = j.bola;
       if (barrido(p.mundo, lugar.x, lugar.z, lugar.y - r)) {
@@ -168,8 +168,8 @@ function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
   return { empujon, atravesadaPor, cayo: cae && (vuelve || t <= DURA - 1.5) };
 }
 /** ¿Algún brazo le está pasando por adentro? tolera: cuánto se perdona, en metros */
-function atravesada({ mundo: m, entorno: en }: Partida, bola: Bola, tolera: number): boolean {
-  return m.aspas.some(aspa => {
+function atravesada({ mundo, entorno }: Partida, bola: Bola, tolera: number): boolean {
+  return mundo.aspas.some(aspa => {
     const dx = bola.p.x - aspa.x;
     const dz = bola.p.z - aspa.z;
     if (Math.abs(bola.p.y - aspa.y - MEDIDAS.ALTO_ASPA) > 0.3) {
@@ -177,7 +177,7 @@ function atravesada({ mundo: m, entorno: en }: Partida, bola: Bola, tolera: numb
     }
 
     return Array.from({ length: aspa.brazos }).some((_, i) => {
-      const angulo = aspa.fase + aspa.velocidad * en.t + (i * Math.PI * 2) / aspa.brazos;
+      const angulo = aspa.fase + aspa.velocidad * entorno.t + (i * Math.PI * 2) / aspa.brazos;
       const [ux, uz] = [Math.cos(angulo), -Math.sin(angulo)];
       const alcance = Math.max(0, Math.min(aspa.largo, dx * ux + dz * uz));
       return Math.hypot(dx - ux * alcance, dz - uz * alcance) < MEDIDAS.RADIO_ASPA + bola.r - tolera;

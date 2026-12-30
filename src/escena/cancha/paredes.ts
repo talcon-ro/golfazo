@@ -13,19 +13,19 @@ const ARRIBA = 2;
 const POR_FUERA = 3;
 
 /** Tramos de una pared: de cada punto al que sigue */
-const tramosDe = (p: Pared) =>
-  Array.from({ length: p.cerrada ? p.adentroX.length : p.adentroX.length - 1 }, (_, i) => ({
+const tramosDe = (pared: Pared) =>
+  Array.from({ length: pared.cerrada ? pared.adentroX.length : pared.adentroX.length - 1 }, (_, i) => ({
     i,
-    j: (i + 1) % p.adentroX.length
+    j: (i + 1) % pared.adentroX.length
   }));
 
 /** Las dos puntas de una pared abierta, y si hay que dibujarla al revés para que mire hacia afuera */
-const puntasDe = (p: Pared) =>
-  p.cerrada
+const puntasDe = (pared: Pared) =>
+  pared.cerrada
     ? []
     : [
         { i: 0, alReves: true },
-        { i: p.adentroX.length - 1, alReves: false }
+        { i: pared.adentroX.length - 1, alReves: false }
       ];
 
 /** Tapa una punta con un abanico de triángulos */
@@ -175,6 +175,7 @@ function paredDeVidrio(malla: Malla, pared: Pared, hoyo: HoyoEnObra, fondo: numb
   }
 }
 
+/** Agrega a la obra todo lo macizo de un hoyo */
 export function ponerParedes(obra: Obra, hoyo: HoyoEnObra) {
   for (const pared of hoyo.mundo.paredes) {
     if (obra.aero) {

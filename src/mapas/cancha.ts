@@ -10,20 +10,20 @@ import type { Ambiente, Mapa } from './tipos';
 
 /** Hoyo k de un mapa, listo para jugar */
 const listos = new Map<string, DatosHoyo>();
-function hoyoListo(m: Mapa, k: number): DatosHoyo {
-  const c = `${m.id}@${m.rev}#${k}`;
-  let d = listos.get(c);
-  if (!d) {
-    d = aDatos(m.hoyos[k]);
-    conectar(d, m.hoyos[k]);
+function hoyoListo(mapa: Mapa, k: number): DatosHoyo {
+  const c = `${mapa.id}@${mapa.rev}#${k}`;
+  let datos = listos.get(c);
+  if (!datos) {
+    datos = aDatos(mapa.hoyos[k]);
+    conectar(datos, mapa.hoyos[k]);
     if (listos.size > 240) {
       listos.clear();
     }
 
-    listos.set(c, d);
+    listos.set(c, datos);
   }
 
-  return d;
+  return datos;
 }
 /* ---------- los colores ---------- */
 /** Cuánto hay de rojo, verde y azul en un '#rrggbb', de 0 a 255 */
@@ -140,7 +140,9 @@ export function canchaDe(c: { i: number; m?: Mapa }): DatosCancha {
 /** Un solo hoyo, sin preparar los demás (para el Worker de los bots) */
 export const hoyoDe = (c: { i: number; m?: Mapa }, k: number): DatosHoyo =>
   c.m ? hoyoListo(c.m, k) : CANCHAS[c.i].hoyos[k];
+/** Un texto que distingue a cada cancha: el número si es del juego, el id y la versión si es de un mapa */
 export const claveDe = (c: { i: number; m?: Mapa }) => (c.m ? `${c.m.id}@${c.m.rev}` : String(c.i));
+/** Los colores de una cancha: los propios de un mapa, o los que le tocan en configuracion/colores */
 export const temaDe = (c: DatosCancha): Tema => c.tema ?? TEMAS[c.id];
 /** Número propio de cada cancha, para el sorteo del decorado y la música */
 export const semillaDe = (c: { i: number; m?: Mapa }) =>

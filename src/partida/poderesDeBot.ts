@@ -63,7 +63,7 @@ function soloDeLejos(partida: Partida, j: Jugador): OpPoder | null {
 
 /** Entre muchos lugares al azar, el más cercano al hoyo, si le ahorra bastante camino */
 function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder | null {
-  const { mundo: m } = partida;
+  const { mundo } = partida;
   const { p: desde } = j.bola;
   let mejor: V3 | null = null;
   let menor = distanciaAlHoyo(partida, j) - 5;
@@ -71,11 +71,11 @@ function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder
     const a = Math.random() * 6.283;
     const r = ALCANCE_TELEPORT * Math.sqrt(Math.random());
     const p = { x: desde.x + Math.cos(a) * r, y: 0, z: desde.z + Math.sin(a) * r };
-    if (Number.isNaN(suelo(m, p.x, p.z))) {
+    if (Number.isNaN(suelo(mundo, p.x, p.z))) {
       continue;
     }
 
-    const d = distNav(m.nav, p.x, p.z);
+    const d = distNav(mundo.nav, p.x, p.z);
     if (d < menor && !motivoNoLugar(partida, j, id, p.x, p.z)) {
       menor = d;
       mejor = p;

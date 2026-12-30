@@ -19,7 +19,9 @@ export interface Pulso {
   fuerza: number;
   t?: number;
 }
+/** El pulso de un bot: cuánto le erra al ángulo (radianes) y a la fuerza (1 = toda) */
 export const ERROR: Pulso = { angulo: 0.045, fuerza: 0.08 };
+/** Un número al azar que casi siempre está cerca de 0, como los errores de verdad (campana de Gauss) */
 export const normal = (az: () => number = Math.random) =>
   Math.sqrt(-2 * Math.log(1 - az())) * Math.cos(6.28318 * az());
 
@@ -33,9 +35,16 @@ const TEMBLORES = [
 const FINALISTAS = 7;
 
 /** visto: desde dónde ya tiró en este hoyo. Volver ahí cuesta cada vez más, así nunca queda yendo y viniendo en un rincón */
-export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR, visto: V3[] = []): Plan {
-  const calificar = calificador(m, b, mods, en, visto);
-  const finalistas = tirosPosibles(m, b, en.hielo)
+export function planear(
+  mundo: Mundo,
+  bola: Bola,
+  mods: Mods,
+  entorno: Entorno,
+  err = ERROR,
+  visto: V3[] = []
+): Plan {
+  const calificar = calificador(mundo, bola, mods, entorno, visto);
+  const finalistas = tirosPosibles(mundo, bola, entorno.hielo)
     .map(tiro => ({ ...tiro, nota: calificar(tiro) }))
     .sort((x, y) => x.nota - y.nota)
     .slice(0, FINALISTAS);
@@ -58,10 +67,10 @@ export function planear(m: Mundo, b: Bola, mods: Mods, en: Entorno, err = ERROR,
 /** Lejos de todo: el camino más largo que se tiene en cuenta */
 const LEJISIMOS = 300;
 /** Devuelve la función que le pone nota a un tiro: cuánto camino le queda al hoyo. Menos es mejor */
-function calificador(m: Mundo, b: Bola, mods: Mods, en: Entorno, visto: V3[]) {
-  const { nav, tapado } = caminoLibre(m, b, en);
+function calificador(mundo: Mundo, bola: Bola, mods: Mods, en: Entorno, visto: V3[]) {
+  const { nav, tapado } = caminoLibre(mundo, bola, en);
   const camino = ({ x, z }: V3) => Math.min(LEJISIMOS, distNav(nav, x, z));
-  const antes = camino(b.p);
+  const antes = camino(bola.p);
   let toques = 0;
   const contarToques = ({ tipo }: Pick<Evento, 'tipo'>) => {
     if (tipo === 'puesto') {
@@ -73,8 +82,8 @@ function calificador(m: Mundo, b: Bola, mods: Mods, en: Entorno, visto: V3[]) {
     toques = 0;
     const entorno = demora ? { ...en, t: en.t + demora } : en;
     const { b: final, fin } = simular(
-      m,
-      b,
+      mundo,
+      bola,
       Math.cos(ang),
       -Math.sin(ang),
       Math.min(1, fuerza),
@@ -83,7 +92,7 @@ function calificador(m: Mundo, b: Bola, mods: Mods, en: Entorno, visto: V3[]) {
       tapado ? contarToques : undefined
     );
     if (fin === 'hoyo') {
-      return -14 + CAMINO_POR_GOLPE * copaCerca(m, final.p).suma;
+      return -14 + CAMINO_POR_GOLPE * copaCerca(mundo, final.p).suma;
     }
 
     // si de paso golpeó el bumper que tapa, algo avanzó
@@ -93,17 +102,17 @@ function calificador(m: Mundo, b: Bola, mods: Mods, en: Entorno, visto: V3[]) {
     }
 
     const muyLargo = final.t > 8 ? 1 : 0;
-    return camino(final.p) + muyLargo - avance + (toques ? 0 : porQuedarse(final.p, b.p, visto));
+    return camino(final.p) + muyLargo - avance + (toques ? 0 : porQuedarse(final.p, bola.p, visto));
   };
 }
 /** Un bumper puede tapar el hoyo o el único camino: ahí conviene ir a romperlo, que aguanta tres golpes */
-function caminoLibre(m: Mundo, b: Bola, { puestos }: Entorno) {
+function caminoLibre(mundo: Mundo, bola: Bola, { puestos }: Entorno) {
   const lugares = puestos.map(({ p }) => p);
-  const esquivando = lugares.length ? navegar(m, lugares) : m.nav;
-  const hayPaso = distNav(esquivando, b.p.x, b.p.z) < Infinity;
-  const tapaUnaCopa = lugares.some(p => m.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1));
+  const esquivando = lugares.length ? navegar(mundo, lugares) : mundo.nav;
+  const hayPaso = distNav(esquivando, bola.p.x, bola.p.z) < Infinity;
+  const tapaUnaCopa = lugares.some(p => mundo.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1));
   const tapado = !hayPaso || tapaUnaCopa;
-  return { nav: tapado ? m.nav : esquivando, tapado };
+  return { nav: tapado ? mundo.nav : esquivando, tapado };
 }
 /** Lo que se le suma por no moverse del lugar, o por volver a donde ya estuvo */
 function porQuedarse(final: V3, salida: V3, visto: V3[]): number {

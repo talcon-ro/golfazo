@@ -49,6 +49,7 @@ interface Gajos {
   costura: string;
   ancho?: number;
 }
+/** Pinta cada punto de la pelota según el gajo que le queda más cerca */
 export const deGajos = ({ pentagonos, hexagonos, costura, ancho = 0.022 }: Gajos): Dibujo => {
   const colores = CENTROS.map((_, i) =>
     tinta(i < PENTAGONOS.length ? pentagonos : hexagonos(i - PENTAGONOS.length))

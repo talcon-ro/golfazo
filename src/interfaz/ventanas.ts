@@ -42,6 +42,7 @@ let alCerrar: (() => void) | undefined;
 /** Lo que tenía el foco antes de abrir el modal: se le devuelve al cerrar */
 let teniaFoco: HTMLElement | null = null;
 
+/** Muestra una ventana encima de todo. `cerrar`: qué hacer cuando se cierra */
 export function modal(n: HTMLElement, cerrar?: () => void) {
   if (!hayModal()) {
     teniaFoco = document.activeElement as HTMLElement | null;
@@ -54,6 +55,7 @@ export function modal(n: HTMLElement, cerrar?: () => void) {
   alCerrar = cerrar;
   enfocar(n);
 }
+/** La cierra, y el foco del teclado vuelve a donde estaba */
 export function cerrarModal() {
   if (hayModal()) {
     $('#modal').replaceChildren();

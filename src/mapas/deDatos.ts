@@ -11,25 +11,25 @@ import type { HoyoMapa, Pieza, Tipo } from './tipos';
 type Suelta = Partial<Pieza> & { t: Tipo };
 
 /** Un hoyo ya hecho convertido en piezas, para usar una cancha del juego como punto de partida */
-export function deDatos(d: DatosHoyo): HoyoMapa {
+export function deDatos(datos: DatosHoyo): HoyoMapa {
   const sueltas: Suelta[] = [
-    ...d.pisos.map(piso => piezaDePiso(piso, d.abiertos ?? [])),
-    ...salidaYHoyos(d),
-    ...obstaculos(d),
-    ...mecanismos(d),
-    ...poderesPuestos(d),
-    ...decorado(d)
+    ...datos.pisos.map(piso => piezaDePiso(piso, datos.abiertos ?? [])),
+    ...salidaYHoyos(datos),
+    ...obstaculos(datos),
+    ...mecanismos(datos),
+    ...poderesPuestos(datos),
+    ...decorado(datos)
   ];
   return {
-    nombre: d.nombre,
-    par: d.par,
+    nombre: datos.nombre,
+    par: datos.par,
     piezas: sueltas.map((q, i): Pieza => ({ i: i + 1, x: 0, v: 0, h: 0, g: 0, ...q })),
-    ...(d.colores ? { col: { ...d.colores } } : {}),
-    ...(d.hielo ? { hielo: true } : {}),
-    ...(d.moco ? { moco: true } : {}),
-    ...(d.suelo !== undefined ? { suelo: d.suelo } : {}),
-    ...(d.poderes ? { poderes: d.poderes as IdPoder[] } : {}),
-    ...(d.reloj ? { reloj: d.reloj } : {})
+    ...(datos.colores ? { col: { ...datos.colores } } : {}),
+    ...(datos.hielo ? { hielo: true } : {}),
+    ...(datos.moco ? { moco: true } : {}),
+    ...(datos.suelo !== undefined ? { suelo: datos.suelo } : {}),
+    ...(datos.poderes ? { poderes: datos.poderes as IdPoder[] } : {}),
+    ...(datos.reloj ? { reloj: datos.reloj } : {})
   };
 }
 /** Los datos cuentan los grados desde la derecha y las piezas desde adelante. Queda entre -180 y 180 */
@@ -123,10 +123,10 @@ const obstaculos = ({ muros = [], cajas = [], bumpers = [], trampolines = [] }: 
   }))
 ];
 
-function mecanismos(d: DatosHoyo): Suelta[] {
-  const alturas = compilar(d, true).ventiladores.map(f => f.y);
+function mecanismos(datos: DatosHoyo): Suelta[] {
+  const alturas = compilar(datos, true).ventiladores.map(ventilador => ventilador.y);
   return [
-    ...(d.ventiladores ?? []).map(([x, v, dir, la, an, fz], i): Suelta => ({
+    ...(datos.ventiladores ?? []).map(([x, v, dir, la, an, fz], i): Suelta => ({
       t: 'ventilador',
       x,
       v,
@@ -136,12 +136,12 @@ function mecanismos(d: DatosHoyo): Suelta[] {
       an,
       fz
     })),
-    ...(d.aspas ?? []).map(([x, v, n, la, per, fase]): Suelta => ({ t: 'aspa', x, v, n, la, per, fase })),
-    ...(d.portales ?? []).flatMap(([x, v, dir, x2, v2, dir2], par): Suelta[] => [
+    ...(datos.aspas ?? []).map(([x, v, n, la, per, fase]): Suelta => ({ t: 'aspa', x, v, n, la, per, fase })),
+    ...(datos.portales ?? []).flatMap(([x, v, dir, x2, v2, dir2], par): Suelta[] => [
       { t: 'portal', x, v, g: giroDePieza(dir), par },
       { t: 'portal', x: x2, v: v2, g: giroDePieza(dir2), par }
     ]),
-    ...(d.impulsos ?? []).map(([x, v, dir, la, an]): Suelta => ({
+    ...(datos.impulsos ?? []).map(([x, v, dir, la, an]): Suelta => ({
       t: 'impulso',
       x,
       v,
@@ -149,26 +149,26 @@ function mecanismos(d: DatosHoyo): Suelta[] {
       la,
       an
     })),
-    ...(d.moviles ?? []).map(([x, v, an, la, al, g, haciaX, haciaV, per, fase, as]): Suelta => {
+    ...(datos.moviles ?? []).map(([x, v, an, la, al, g, haciaX, haciaV, per, fase, as]): Suelta => {
       const [rx, rv] = aHoyo({ x: 0, v: 0, g: -g }, haciaX, haciaV);
       return { t: 'movil', x, v, an, la, al, g, rx, rv, per, fase, as: as ?? 0 };
     })
   ];
 }
 
-const poderesPuestos = (d: DatosHoyo): Suelta[] => [
-  ...(d.bloques ?? []).map(([x, v], i): Suelta => ({
+const poderesPuestos = (datos: DatosHoyo): Suelta[] => [
+  ...(datos.bloques ?? []).map(([x, v], i): Suelta => ({
     t: 'cubo',
     x,
     v,
-    ...(d.deCubo?.[i] ? { po: d.deCubo[i] as IdPoder[] } : {})
+    ...(datos.deCubo?.[i] ? { po: datos.deCubo[i] as IdPoder[] } : {})
   })),
-  ...(d.negros ?? []).map(([x, v]): Suelta => ({ t: 'negro', x, v })),
-  ...(d.tornados ?? []).map(([x, v]): Suelta => ({ t: 'tornado', x, v })),
-  ...(d.vientos ?? []).map(([dir, fz]): Suelta => ({
+  ...(datos.negros ?? []).map(([x, v]): Suelta => ({ t: 'negro', x, v })),
+  ...(datos.tornados ?? []).map(([x, v]): Suelta => ({ t: 'tornado', x, v })),
+  ...(datos.vientos ?? []).map(([dir, fz]): Suelta => ({
     t: 'viento',
-    x: d.salida[0] - 4,
-    v: d.salida[1],
+    x: datos.salida[0] - 4,
+    v: datos.salida[1],
     g: giroDePieza(dir),
     fz
   }))

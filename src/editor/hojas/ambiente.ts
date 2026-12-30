@@ -25,6 +25,7 @@ const HORAS: [Hora, string, string][] = [
   ['noche', 'Noche', E.luna],
   ['nublado', 'Nublado', E.nube]
 ];
+/** Las sorpresas del cielo que se le pueden poner a un mapa */
 export const FENOMENOS: [IdFenomeno, string][] = [
   ['globos', 'Globos'],
   ['pelotas', 'Lluvia de pelotas'],
@@ -51,6 +52,7 @@ const CADA: Opcion[] = [
   ['120', '2 minutos']
 ];
 
+/** Abre el panel, o lo cierra si ya estaba abierto */
 export function panelAmbiente(ed: Editor) {
   if (ed.hojaAbierta === 'ambiente') {
     cerrarHoja(ed);

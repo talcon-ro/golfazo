@@ -55,7 +55,7 @@ export function rodarPelota(partida: Partida, j: Jugador) {
     return;
   }
 
-  const resultado = paso(partida.mundo, j.bola, partida.entorno, e => avisarChoque(partida, j, e));
+  const resultado = paso(partida.mundo, j.bola, partida.entorno, evento => avisarChoque(partida, j, evento));
   juntarCajas(partida, j);
   if (resultado === 'quieta' && (trabarEnLaBoca(partida, j) || seguirPorLaRampa(partida, j))) {
     return;
@@ -165,6 +165,7 @@ export function soltarDeLaBoca(partida: Partida, j: Jugador) {
   partida.avisar({ a: 'suelta', j });
 }
 
+/** Avisa un choque, y si fue contra un bumper puesto por alguien le saca una vida */
 export function avisarChoque(partida: Partida, j: Jugador, evento: Evento) {
   partida.avisar({ a: 'fisica', j, e: evento });
   if (evento.tipo === 'puesto') {
@@ -195,6 +196,7 @@ export function esperarTrasTiro(partida: Partida, segundos: number) {
   }
 }
 
+/** La devuelve al lugar de donde salió */
 export function volverDeLaCaida(partida: Partida, j: Jugador) {
   const { mundo, entorno } = partida;
   const laTiraron = j.empujado;

@@ -73,19 +73,28 @@ function conInglete(pts: V3[], col: (string | undefined)[], cerrada: boolean): P
   });
   return w;
 }
-export function levantarPared(malla: Malla, w: Pared) {
-  const n = w.adentroX.length;
+/** Agrega a la malla los triángulos con los que choca la pelota: la cara de adentro, la de arriba y las puntas */
+export function levantarPared(malla: Malla, pared: Pared) {
+  const n = pared.adentroX.length;
   const H = MEDIDAS.ALTO_PARED;
-  const adentro = (i: number, y: number): V3 => ({ x: w.adentroX[i], y: w.alturas[i] + y, z: w.adentroZ[i] });
-  const afuera = (i: number, y: number): V3 => ({ x: w.afueraX[i], y: w.alturas[i] + y, z: w.afueraZ[i] });
-  for (let i = 0; i < (w.cerrada ? n : n - 1); i++) {
+  const adentro = (i: number, y: number): V3 => ({
+    x: pared.adentroX[i],
+    y: pared.alturas[i] + y,
+    z: pared.adentroZ[i]
+  });
+  const afuera = (i: number, y: number): V3 => ({
+    x: pared.afueraX[i],
+    y: pared.alturas[i] + y,
+    z: pared.afueraZ[i]
+  });
+  for (let i = 0; i < (pared.cerrada ? n : n - 1); i++) {
     const j = (i + 1) % n;
     malla.cuadrado(Mat.BORDE, adentro(i, -0.1), adentro(j, -0.1), adentro(j, H), adentro(i, H));
     malla.cuadrado(Mat.BORDE, adentro(i, H), adentro(j, H), afuera(j, H), afuera(i, H));
     malla.cuadrado(Mat.BORDE, afuera(j, -7), afuera(i, -7), afuera(i, H), afuera(j, H));
   }
 
-  if (!w.cerrada) {
+  if (!pared.cerrada) {
     for (const i of [0, n - 1]) {
       malla.cuadrado(Mat.BORDE, adentro(i, -0.1), afuera(i, -0.1), afuera(i, H), adentro(i, H));
     }

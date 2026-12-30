@@ -14,6 +14,7 @@ import { gCopa, gCorona, gGuante } from './trofeos';
 const { sin, abs, floor, max, PI } = Math;
 const GRAVEDAD = 16;
 
+/** Una de las pelotas de la ceremonia */
 export interface Pelota {
   jugador: number;
   puesto: number;

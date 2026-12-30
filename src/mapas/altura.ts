@@ -7,37 +7,38 @@ import { caras, type Cara } from './caras';
 import { esCamino } from './piezas';
 import type { Pieza } from './tipos';
 
-export const enCara = (c: Cara, x: number, v: number) =>
+/** ¿(x, v) cae adentro de la cara? */
+export const enCara = (cara: Cara, x: number, v: number) =>
   adentro(
-    c.puntos.map(q => ({ x: q[0], z: q[1] })),
+    cara.puntos.map(q => ({ x: q[0], z: q[1] })),
     x,
     v
   );
 /** Altura de un polígono en un punto; afuera, la de la prolongación del borde más cercano */
-export const alturaCara = (c: Cara, x: number, v: number) => {
-  if (new Set(c.alturas).size === 1) {
-    return c.alturas[0];
+export const alturaCara = (cara: Cara, x: number, v: number) => {
+  if (new Set(cara.alturas).size === 1) {
+    return cara.alturas[0];
   }
 
-  const y = alturaDe([{ p: c.puntos.flat(), h: c.alturas }], x, v);
+  const y = alturaDe([{ p: cara.puntos.flat(), h: cara.alturas }], x, v);
   if (!Number.isNaN(y)) {
     return y;
   }
 
   let a = 0;
   let b = 0;
-  c.puntos.forEach((q, i) => {
+  cara.puntos.forEach((q, i) => {
     const w = 1 / (0.001 + (q[0] - x) ** 2 + (q[1] - v) ** 2);
     a += w;
-    b += w * c.alturas[i];
+    b += w * cara.alturas[i];
   });
   return b / a;
 };
 /** Altura del piso en un punto, la más alta si hay varios; NaN si no hay */
 export function alturaDe(P: Piso[], x: number, v: number): number {
   let r = NaN;
-  for (const q of P) {
-    const V = q.h.map((y, i) => ({ x: q.p[i * 2], y, z: -q.p[i * 2 + 1] }));
+  for (const piso of P) {
+    const V = piso.h.map((y, i) => ({ x: piso.p[i * 2], y, z: -piso.p[i * 2 + 1] }));
     if (!adentro(V, x, -v)) {
       continue;
     }
@@ -67,7 +68,7 @@ export function alturaDe(P: Piso[], x: number, v: number): number {
 /** Altura del camino de una lista de piezas en un punto */
 export const pisoEn = (l: Pieza[], x: number, v: number) =>
   alturaDe(
-    l.filter(esCamino).flatMap(p => caras(p).map(c => ({ p: c.puntos.flat(), h: c.alturas }))),
+    l.filter(esCamino).flatMap(p => caras(p).map(cara => ({ p: cara.puntos.flat(), h: cara.alturas }))),
     x,
     v
   );

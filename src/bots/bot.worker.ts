@@ -21,8 +21,8 @@ self.onmessage = (e: MessageEvent<PedidoPlan & { n: number; clave: string }>) =>
 
   if (k !== clave) {
     const o = { i: c.i, m: mapa && claveDe({ i: 0, m: mapa }) === q.clave ? mapa : undefined };
-    const d = hoyoDe(o, q.hoyo);
-    m = compilar(c.espejo ? espejar(d) : d, !!o.m);
+    const datos = hoyoDe(o, q.hoyo);
+    m = compilar(c.espejo ? espejar(datos) : datos, !!o.m);
     clave = k;
   }
 

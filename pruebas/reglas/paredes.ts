@@ -23,14 +23,14 @@ const mal: string[] = [];
 for (const [c, C] of CANCHAS.entries()) {
   for (let h = 0; h < C.hoyos.length; h++) {
     const { p } = partidaNueva(1, { c, h });
-    const m = p.mundo;
+    const mundo = p.mundo;
     const j = p.jugadores[0];
-    const en = nuevoEntorno();
+    const entorno = nuevoEntorno();
     for (let k = 0; k < 14; k++) {
       const q = apuntarLugar(p, j, 'bumper', {
-        x: m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0),
+        x: mundo.caja.x0 + Math.random() * (mundo.caja.x1 - mundo.caja.x0),
         y: 0,
-        z: m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0)
+        z: mundo.caja.z0 + Math.random() * (mundo.caja.z1 - mundo.caja.z0)
       });
       if (q.mal) {
         continue;
@@ -40,11 +40,11 @@ for (const [c, C] of CANCHAS.entries()) {
       p.entorno.puestos.push(u);
     }
 
-    let b = nuevaBola(m.salida);
+    let bola = nuevaBola(mundo.salida);
     for (let k = 0; k < 90; k++) {
-      en.puestos = p.entorno.puestos.map(q => ({ ...q, golpes: 0 }));
-      en.t = Math.random() * 16;
-      const q = copiaBola(b);
+      entorno.puestos = p.entorno.puestos.map(q => ({ ...q, golpes: 0 }));
+      entorno.t = Math.random() * 16;
+      const q = copiaBola(bola);
       const a = Math.random() * 6.283;
       n++;
       golpear(q, Math.cos(a), Math.sin(a), 0.1 + Math.random() * 0.9, {});
@@ -53,23 +53,23 @@ for (const [c, C] of CANCHAS.entries()) {
       do {
         const px = q.p.x;
         const pz = q.p.z;
-        r = paso(m, q, en, e => {
-          if (e.tipo === 'puesto') {
-            const i = en.puestos.findIndex(x => x.id === e.id);
-            if (i >= 0 && ++en.puestos[i].golpes >= VIDAS_DEL_BUMPER) {
-              en.puestos.splice(i, 1);
+        r = paso(mundo, q, entorno, evento => {
+          if (evento.tipo === 'puesto') {
+            const i = entorno.puestos.findIndex(x => x.id === evento.id);
+            if (i >= 0 && ++entorno.puestos[i].golpes >= VIDAS_DEL_BUMPER) {
+              entorno.puestos.splice(i, 1);
             }
           }
         });
-        en.t += FISICA.PASO;
+        entorno.t += FISICA.PASO;
         if (
           r === 'rueda' &&
-          q.p.y < suelo(m, q.p.x, q.p.z) + 0.35 &&
+          q.p.y < suelo(mundo, q.p.x, q.p.z) + 0.35 &&
           Math.hypot(px - q.p.x, pz - q.p.z) < 0.5
         ) {
-          for (const w of m.cajas) {
-            const [u, y] = enCaja(w, q.p.x, q.p.z);
-            if (Math.abs(u) < w.ancho / 2 && Math.abs(y) < w.largo / 2) {
+          for (const caja of mundo.cajas) {
+            const [u, y] = enCaja(caja, q.p.x, q.p.z);
+            if (Math.abs(u) < caja.ancho / 2 && Math.abs(y) < caja.largo / 2) {
               cr = true;
             }
           }
@@ -83,15 +83,15 @@ for (const [c, C] of CANCHAS.entries()) {
       }
 
       if (r === 'quieta') {
-        acomodar(m, q);
-        if (!(distNav(m.nav, q.p.x, q.p.z) < Infinity)) {
+        acomodar(mundo, q);
+        if (!(distNav(mundo.nav, q.p.x, q.p.z) < Infinity)) {
           atrap++;
           mal.push(`${C.id} ${h + 1} atrapada`);
         }
 
-        b = q;
+        bola = q;
       } else {
-        b = nuevaBola(m.salida);
+        bola = nuevaBola(mundo.salida);
       }
     }
   }

@@ -61,7 +61,8 @@ export function pintura(ed: Editor): HTMLElement {
 }
 export function paredesYPiso(ed: Editor): HTMLElement[] {
   const ponerlas = () => cambiar(ed, esCamino, p => delete p.ab);
-  const sacarlas = () => cambiar(ed, esCamino, p => (p.ab = [...new Set(bordes(p).map(b => b.nombre))]));
+  const sacarlas = () =>
+    cambiar(ed, esCamino, p => (p.ab = [...new Set(bordes(p).map(borde => borde.nombre))]));
   const helada = ed.elegidas.every(p => p.hie);
   return [
     titulo('Paredes y piso'),

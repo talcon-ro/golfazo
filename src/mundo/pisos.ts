@@ -2,11 +2,11 @@
 
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
-import { area2, triangular } from './geometria';
+import { dobleDelArea, triangular } from './geometria';
 
 /** Los pisos de un hoyo, ya unidos y cortados en triángulos */
 export interface Pisos {
-  polis: V3[][];
+  contornos: V3[][];
   /** triángulos de cada piso: x, y, z de cada punta */
   porPiso: number[][];
   /** los de todos, seguidos */
@@ -15,7 +15,7 @@ export interface Pisos {
   de: number[];
 }
 /** Los vértices casi iguales se unen para que no queden rendijas */
-export function armarPisos(d: DatosHoyo): Pisos {
+export function armarPisos(datos: DatosHoyo): Pisos {
   const vertices: V3[] = [];
   const unir = (x: number, y: number, z: number): V3 => {
     const ya = vertices.find(
@@ -30,15 +30,15 @@ export function armarPisos(d: DatosHoyo): Pisos {
     return n;
   };
 
-  const polis = d.pisos.map(q => {
-    const p = q.h
-      .map((y, i) => unir(q.p[i * 2], y, -q.p[i * 2 + 1]))
+  const polis = datos.pisos.map(piso => {
+    const p = piso.h
+      .map((y, i) => unir(piso.p[i * 2], y, -piso.p[i * 2 + 1]))
       .filter((v, i, l) => v !== l[(i + 1) % l.length]);
-    return area2(p) < 0 ? p.reverse() : p;
+    return dobleDelArea(p) < 0 ? p.reverse() : p;
   });
   const porPiso = polis.map(p => triangular(p).flatMap(i => [p[i].x, p[i].y, p[i].z]));
   return {
-    polis,
+    contornos: polis,
     porPiso,
     triangulos: porPiso.flat(),
     de: porPiso.flatMap((t, i) => Array<number>(t.length / 9).fill(i))

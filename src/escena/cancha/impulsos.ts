@@ -1,7 +1,7 @@
 /* Los aceleradores: alfombras con flechas que corren, acostadas sobre el piso que tienen debajo */
 import * as THREE from 'three';
 import type { Tema } from '../../configuracion/colores/tema';
-import { AI as PASOS_ANCHO, LI as PASOS_LARGO } from '../../mundo/impulsos';
+import { A_LO_ANCHO as PASOS_ANCHO, A_LO_LARGO as PASOS_LARGO } from '../../mundo/impulsos';
 import type { Impulso } from '../../mundo/tipos';
 import { brillo } from '../comun/colores';
 import { UNIFORMES } from '../materiales/uniformes';
@@ -70,7 +70,7 @@ function material(tema: Tema) {
 }
 
 export function ponerImpulsos(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
-  const impulsos = deTodos(lugares, m => m.impulsos);
+  const impulsos = deTodos(lugares, mundo => mundo.impulsos);
   if (!impulsos.length) {
     return;
   }

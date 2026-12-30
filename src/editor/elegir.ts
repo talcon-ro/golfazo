@@ -5,9 +5,11 @@ import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
 import type { Herramienta } from './tipos';
 
+/** La pieza y las que están agrupadas con ella */
 export function conSuGrupo(ed: Editor, p: Pieza) {
   return p.gru ? ed.hoyo.piezas.filter(q => q.gru === p.gru) : [p];
 }
+/** Elige una pieza con su grupo, o nada. `suma`: la agrega a lo que ya estaba elegido */
 export function elegirPieza(ed: Editor, p: Pieza | null, suma = false) {
   if (!p) {
     if (!suma) {
@@ -32,6 +34,7 @@ export function elegirPieza(ed: Editor, p: Pieza | null, suma = false) {
 
   ponerAlDia(ed);
 }
+/** Cambia de herramienta: mano, dibujo, goma, pared o marco */
 export function elegirHerramienta(ed: Editor, h: Herramienta) {
   ed.herramienta = h;
   if (h !== 'mano') {
@@ -49,6 +52,7 @@ export function elegirHerramienta(ed: Editor, h: Herramienta) {
   };
   mostrarPista(ed, T[h]);
 }
+/** El texto de ayuda de abajo. Vacío, lo esconde */
 export function mostrarPista(ed: Editor, t: string) {
   const p = ed.raiz.querySelector<HTMLElement>('.ed-pista')!;
   p.textContent = t;

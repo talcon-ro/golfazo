@@ -13,6 +13,7 @@ import type { Lugar } from './repartir';
 /** Cuánto baja una torre desde su techo */
 export const ALTO_TORRE = 42;
 
+/** Un círculo donde ya hay algo */
 export interface Ocupado {
   x: number;
   z: number;
@@ -21,6 +22,7 @@ export interface Ocupado {
   y?: number;
 }
 
+/** Todo lo que comparten las partes mientras se arma la cancha */
 export interface Obra {
   lugares: Lugar[];
   tema: Tema;
@@ -62,8 +64,10 @@ export interface HoyoEnObra extends Lugar {
   colorTapaObstaculo: THREE.Color;
 }
 
+/** Mezcla el color con blanco. k: cuánto, de 0 a 1 */
 export const aclara = (color: string, k: number) =>
   new THREE.Color(color).lerp(new THREE.Color('#ffffff'), k);
+/** Lo mismo, hacia el negro */
 export const oscurece = (color: string, k: number) => new THREE.Color(color).multiplyScalar(1 - k);
 
 /** Pasa un punto del hoyo a la cancha armada */
@@ -83,6 +87,7 @@ function cajaDe(lugares: Lugar[]) {
   return caja;
 }
 
+/** La obra vacía, con los colores del tema */
 export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo: boolean): Obra {
   const aero = !!tema.aero;
   const macizo = new Malla();
@@ -113,6 +118,7 @@ export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo:
   };
 }
 
+/** Un hoyo con los colores que le tocan: los suyos, si los tiene, o los de la cancha */
 export function hoyoEnObra(obra: Obra, numero: number): HoyoEnObra {
   const lugar = obra.lugares[numero];
   const { piso, pared, obst } = { ...obra.tema, ...lugar.mundo.datos.colores };

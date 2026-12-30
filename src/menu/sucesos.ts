@@ -155,9 +155,9 @@ export class Sucesos {
 
   private suceder(cual: Suceso) {
     const { sorpresas, cielo } = this.mandos.escena;
-    const p = this.mandos.partida();
-    const quien = uno(p.jugadores);
-    const jugando = p.jugadores.find(j => j.fase !== 'listo') ?? quien;
+    const partida = this.mandos.partida();
+    const quien = uno(partida.jugadores);
+    const jugando = partida.jugadores.find(j => j.fase !== 'listo') ?? quien;
     if (esDePoder(cual)) {
       this.acercar(jugando.i);
     }
@@ -184,34 +184,34 @@ export class Sucesos {
         sorpresas.lanzar(cual);
         break;
       case 'nieve':
-        aplicarPoder(p, quien, 'ice');
+        aplicarPoder(partida, quien, 'ice');
         sorpresas.lanzar(cual);
         break;
       case 'tornado':
         for (let i = 0; i < 2; i++) {
           const { x, y, z } = jugando.bola.p;
-          aplicarPoder(p, quien, 'tornado', { p: { x: x + entre(-5, 5), y, z: z + entre(-5, 5) } });
+          aplicarPoder(partida, quien, 'tornado', { p: { x: x + entre(-5, 5), y, z: z + entre(-5, 5) } });
         }
 
         break;
       case 'viento':
-        aplicarPoder(p, quien, 'wind', { dir: Math.random() * 6.283 });
+        aplicarPoder(partida, quien, 'wind', { dir: Math.random() * 6.283 });
         break;
       case 'gigantes':
-        for (const j of p.jugadores) {
+        for (const j of partida.jugadores) {
           j.proximoTiro.super = true;
         }
 
-        aplicarPoder(p, quien, 'super');
+        aplicarPoder(partida, quien, 'super');
         break;
       case 'chiquitas':
-        aplicarPoder(p, quien, 'fun');
+        aplicarPoder(partida, quien, 'fun');
         break;
       case 'moco':
-        aplicarPoder(p, quien, 'walls');
+        aplicarPoder(partida, quien, 'walls');
         break;
       case 'gas':
-        aplicarPoder(p, quien, 'gas');
+        aplicarPoder(partida, quien, 'gas');
         break;
       default:
         sorpresas.lanzar(cual);

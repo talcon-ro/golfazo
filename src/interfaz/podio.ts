@@ -4,6 +4,7 @@ import type { Jugador } from '../partida/tipos';
 import { caraDe } from './cara';
 import { $, el, txt } from './dom';
 
+/** golpe o golpes, según cuántos sean */
 export const enGolpes = (n: number) => (n === 1 ? 'golpe' : 'golpes');
 
 /** Quienes comparten un puesto */

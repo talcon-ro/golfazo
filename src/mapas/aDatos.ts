@@ -52,10 +52,10 @@ export function aDatos(h: HoyoMapa, borrador = false): DatosHoyo {
   return d;
 }
 
-function enBlanco(h: HoyoMapa): EnArmado {
+function enBlanco(hoyo: HoyoMapa): EnArmado {
   return {
-    nombre: h.nombre || 'Sin nombre',
-    par: h.par || 3,
+    nombre: hoyo.nombre || 'Sin nombre',
+    par: hoyo.par || 3,
     salida: [0, 0],
     hoyos: [],
     suma: [],
@@ -79,12 +79,12 @@ function enBlanco(h: HoyoMapa): EnArmado {
     adornos: [],
     gradas: [],
     deCubo: [],
-    ...(h.hielo ? { hielo: true } : {}),
-    ...(h.moco ? { moco: true } : {}),
-    ...(h.suelo !== undefined ? { suelo: h.suelo } : {}),
-    ...(h.poderes?.length ? { poderes: h.poderes } : {}),
-    ...(h.reloj ? { reloj: h.reloj } : {}),
-    ...(h.col && Object.keys(h.col).length ? { colores: { ...h.col } } : {})
+    ...(hoyo.hielo ? { hielo: true } : {}),
+    ...(hoyo.moco ? { moco: true } : {}),
+    ...(hoyo.suelo !== undefined ? { suelo: hoyo.suelo } : {}),
+    ...(hoyo.poderes?.length ? { poderes: hoyo.poderes } : {}),
+    ...(hoyo.reloj ? { reloj: hoyo.reloj } : {}),
+    ...(hoyo.col && Object.keys(hoyo.col).length ? { colores: { ...hoyo.col } } : {})
   };
 }
 

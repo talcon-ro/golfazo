@@ -12,6 +12,7 @@ const toque: Toque = { tema: 0, paso: 0, frase: [] };
 /** Momento en que va la próxima corchea */
 let proxima = 0;
 
+/** Cambia de tema. Empieza desde el principio */
 export function temaMusical(tema: number) {
   Object.assign(toque, { tema, paso: 0, frase: [] });
 }

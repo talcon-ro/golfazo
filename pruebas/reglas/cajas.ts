@@ -36,7 +36,7 @@ for (const [n, ids] of [
     empujar(j.bola, 1, 0, 0);
     l.length = 0;
     p.paso();
-    const a = l.find(q => q.a === 'bloque');
+    const a = l.find(aviso => aviso.a === 'bloque');
     if (!a || a.a !== 'bloque' || !a.poder) {
       comprobar(false, 'cajas: una caja no dio poder');
       break;
@@ -84,9 +84,9 @@ for (const [n, prueba, hoyo, propia, da] of [
     empujar(j.bola, 1, 0, 0);
     l.length = 0;
     p.paso();
-    for (const a of l) {
-      if (a.a === 'bloque' && a.poder) {
-        sale.add(a.poder);
+    for (const aviso of l) {
+      if (aviso.a === 'bloque' && aviso.poder) {
+        sale.add(aviso.poder);
       }
     }
   }

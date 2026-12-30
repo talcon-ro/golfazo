@@ -11,8 +11,8 @@ import { hoyo as H } from './trazo';
    ------------------------------------------------------------------ */
 
 export const plaza: DatosHoyo[] = [
-  H('Dos caminos', 2, t =>
-    t
+  H('Dos caminos', 2, trazo =>
+    trazo
       .losa(-2.2, 0, 8, 7, 0, [0, 1.8])
       .losa(-2.2, 7, 1.5, 12)
       .cuesta(4.5, 7, 8, 12, 0, 1.2)
@@ -34,8 +34,8 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('Barranca abajo', 3, t =>
-    t
+  H('Barranca abajo', 3, trazo =>
+    trazo
       .losa(-2.2, 0, 6, 4.6, 2.6, [1.6])
       .cuesta(-2.2, 4.6, 1.6, 13, 2.6, 0)
       .losa(1.6, 4.6, 6, 8.8, 1.7)
@@ -60,8 +60,8 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('Las compuertas', 4, t =>
-    t
+  H('Las compuertas', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 12)
       .marco(-2.2, 12, 13, 21, [1.8, 14.6, 9.2, 14.6, 9.2, 16.8, 1.8, 16.8], 0, [0, 0, 3, 3])
       .cuesta(9.2, 8, 13, 12, 0.5, 0)
@@ -91,8 +91,8 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('Sube y baja', 4, t =>
-    t
+  H('Sube y baja', 4, trazo =>
+    trazo
       .losa(0, 0, 4.4, 7.6)
       .cuesta(0, 7.6, 4.4, 12, 0, 1)
       .marco(0, 12, 17, 19.4, [5.4, 13.7, 11.6, 13.7, 11.6, 17.2, 5.4, 17.2], 1, [0, 0, 3, 3])
@@ -129,8 +129,8 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('Cuatro pozos', 3, t =>
-    t
+  H('Cuatro pozos', 3, trazo =>
+    trazo
       .losa(0, 0, 16.6, 3.6, 0, [0, 1.4])
       .losa(0, 13, 16.6, 16.6, 0, [0, 0, 1.4, 1.4])
       .losa(0, 3.6, 3.6, 13)
@@ -170,8 +170,8 @@ export const plaza: DatosHoyo[] = [
         ]
       })
   ),
-  H('De todo un poco', 5, t =>
-    t
+  H('De todo un poco', 5, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 4.2)
       .losa(-7, 4.2, 7.6, 12.4, 0, [1.8, 1.8])
       .losa(-7, 12.4, 2, 20.4, 1.2)

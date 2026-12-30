@@ -22,6 +22,7 @@ const claves = () => {
   return l;
 };
 export const hayMapas = () => claves().length > 0;
+/** Todos los guardados. Uno dañado no se muestra, pero tampoco se borra */
 export function misMapas(): Mapa[] {
   return claves()
     .flatMap(k => {
@@ -31,8 +32,9 @@ export function misMapas(): Mapa[] {
         return [];
       }
     })
-    .sort((a, b) => b.rev - a.rev);
+    .sort((mapa, b) => b.rev - mapa.rev);
 }
+/** Uno por su id. Nada si no está o no se puede leer */
 export function traerMapa(id: string): Mapa | null {
   try {
     const t = localStorage.getItem(K + id);
@@ -42,10 +44,10 @@ export function traerMapa(id: string): Mapa | null {
   }
 }
 /** false = no entró (el navegador tiene un cupo) */
-export function guardarMapa(m: Mapa): boolean {
+export function guardarMapa(mapa: Mapa): boolean {
   try {
-    localStorage.setItem(K + m.id, escribir(m));
-    localStorage.setItem(ULT, m.id);
+    localStorage.setItem(K + mapa.id, escribir(mapa));
+    localStorage.setItem(ULT, mapa.id);
     return true;
   } catch {
     return false;
@@ -58,6 +60,7 @@ export function borrarMapa(id: string) {
     /* sin permiso */
   }
 }
+/** El id del último que se abrió */
 export const ultimoMapa = () => {
   try {
     return localStorage.getItem(ULT) ?? '';

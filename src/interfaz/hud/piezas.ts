@@ -3,6 +3,7 @@
 import { $, el, reanimar, todos } from '../dom';
 import { PLANTILLA } from './plantilla';
 
+/** Las partes del marcador que cambian */
 export type Pieza =
   | 'hoyo'
   | 'par'

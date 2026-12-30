@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { fundir, type Pieza, type Trio } from '../../comun/piezas';
 import { PARTES, type Parte } from './partes';
 
+/** Una parte del personaje, con su lugar y su giro */
 export interface ParteEnPose {
   parte: Parte;
   color?: string;

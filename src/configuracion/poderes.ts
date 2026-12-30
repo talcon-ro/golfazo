@@ -6,6 +6,8 @@ import { ICONO_PODER } from '../interfaz/iconos';
 export type Clase = 'personal' | 'dirigido' | 'grupal' | 'entorno';
 /** Qué pide antes de activarse: nada, un punto de la cancha, una dirección, o un rival */
 export type Pide = '' | 'punto' | 'viento' | 'rival';
+/** Con qué nombre se conoce a cada poder adentro del código. Viaja por la red y se guarda en los mapas: no se
+    cambia */
 export type IdPoder =
   | 'ghost'
   | 'magnet'
@@ -31,6 +33,7 @@ export type IdPoder =
   | 'wind'
   | 'walls'
   | 'ice';
+/** Lo que se muestra de un poder y lo que hace falta para usarlo */
 export interface Poder {
   nombre: string;
   clase: Clase;
@@ -39,6 +42,7 @@ export interface Poder {
   icono: string;
   /** sirve jugando solo */ solo?: boolean;
 }
+/** Las familias de poderes. El color es el de la caja y el de la ficha */
 export const CLASES: Record<Clase, { nombre: string; color: string; desc: string }> = {
   personal: { nombre: 'Personales', color: '#4a9c66', desc: 'Te ayudan solo a vos.' },
   dirigido: { nombre: 'Dirigidos', color: '#c2566a', desc: 'Apuntan a un rival que elegís.' },
@@ -57,6 +61,7 @@ const P = (nombre: string, clase: Clase, pide: Pide, desc: string, icono: string
   icono,
   solo
 });
+/** Todos los poderes. Para sumar uno se empieza por acá */
 export const PODERES: Record<IdPoder, Poder> = {
   ghost: P(
     'Ghost Ball',
@@ -237,6 +242,8 @@ export const PODERES: Record<IdPoder, Poder> = {
     true
   )
 };
+/** Los nombres de todos, en orden */
 export const IDS = Object.keys(PODERES) as IdPoder[];
 export const colorDe = (id: IdPoder) => CLASES[PODERES[id].clase].color;
+/** Cuántos se pueden llevar a la vez */
 export const MAX_PODERES = 3;

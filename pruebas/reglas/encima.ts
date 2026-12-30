@@ -21,7 +21,7 @@ for (const [c, C] of CANCHAS.entries()) {
     for (let k = 0; k < 6; k++) {
       const tee = k < 2;
       const { p, l } = partidaNueva(tee ? 4 : 2, { c, h });
-      const m = p.mundo;
+      const mundo = p.mundo;
       const a = p.jugadores[0];
       const b = p.jugadores[1];
       for (const j of p.jugadores) {
@@ -29,8 +29,8 @@ for (const [c, C] of CANCHAS.entries()) {
       }
 
       if (!tee) {
-        const x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
-        const z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
+        const x = mundo.caja.x0 + Math.random() * (mundo.caja.x1 - mundo.caja.x0);
+        const z = mundo.caja.z0 + Math.random() * (mundo.caja.z1 - mundo.caja.z0);
         const q = apuntarLugar(p, b, 'bumper', { x, y: 0, z });
         if (q.mal) {
           k--;
@@ -40,20 +40,20 @@ for (const [c, C] of CANCHAS.entries()) {
         b.salio = true;
         const o = Math.random() * 6.3;
         const d = Math.random() * 0.5;
-        const B = nuevaBola(
+        const bola = nuevaBola(
           {
             x: q.p.x + Math.cos(o) * d,
-            y: suelo(m, q.p.x + Math.cos(o) * d, q.p.z + Math.sin(o) * d),
+            y: suelo(mundo, q.p.x + Math.cos(o) * d, q.p.z + Math.sin(o) * d),
             z: q.p.z + Math.sin(o) * d
           },
           1
         );
-        if (Number.isNaN(B.p.y) || acomodar(m, B)) {
+        if (Number.isNaN(bola.p.y) || acomodar(mundo, bola)) {
           k--;
           continue;
         }
 
-        b.bola = B;
+        b.bola = bola;
       }
 
       const id: IdPoder = k % 2 ? 'negro' : 'bumper';
@@ -71,11 +71,11 @@ for (const [c, C] of CANCHAS.entries()) {
       }
 
       correr(p, 0.1);
-      if (l.some(x => x.a === 'empuje' && x.por === 'bumper')) {
+      if (l.some(aviso => aviso.a === 'empuje' && aviso.por === 'bumper')) {
         corridas++;
       }
 
-      if (l.some(x => x.a === 'rompe')) {
+      if (l.some(aviso => aviso.a === 'rompe')) {
         rotos++;
       }
 

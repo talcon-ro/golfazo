@@ -9,11 +9,11 @@ import { RAD } from './mecanismos';
 import type { Caja } from './tipos';
 
 /** Cajas y muros interiores */
-export function armarCajas(d: DatosHoyo, en: EnPiso, malla: Malla): Caja[] {
-  const cajas = (d.cajas || []).map(c =>
+export function armarCajas(datos: DatosHoyo, en: EnPiso, malla: Malla): Caja[] {
+  const cajas = (datos.cajas || []).map(c =>
     nuevaCaja(en(c[0], c[1]), c[2], c[3], c[4], c[5] * RAD, false, c[6] ?? 0)
   );
-  const muros = (d.muros || []).map(m => {
+  const muros = (datos.muros || []).map(m => {
     const largo = Math.hypot(m[2] - m[0], m[3] - m[1]);
     const medio = en((m[0] + m[2]) / 2, (m[1] + m[3]) / 2);
     return nuevaCaja(
@@ -27,7 +27,7 @@ export function armarCajas(d: DatosHoyo, en: EnPiso, malla: Malla): Caja[] {
     );
   });
   const todas = [...cajas, ...muros];
-  todas.forEach(c => levantarCaja(malla, c));
+  todas.forEach(caja => levantarCaja(malla, caja));
   return todas;
 }
 function nuevaCaja(

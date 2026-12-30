@@ -10,6 +10,7 @@ import { armarHoyo } from './armar';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
 
+/** Guarda el mapa un ratito después del último cambio, o ya mismo si se lo piden */
 export function guardarDespues(ed: Editor, ya = false) {
   clearTimeout(ed.esperaGuardar);
   const f = () => {
@@ -33,7 +34,7 @@ export function retratarMapa(ed: Editor) {
   try {
     const c = canchaDe({ i: 0, m: ed.mapa });
     esc.cargar({
-      mundos: c.hoyos.map(d => compilar(d, true)),
+      mundos: c.hoyos.map(datos => compilar(datos, true)),
       hoyo: 0,
       cancha: c,
       clave: 'foto' + ++ed.vecesArmado,
@@ -61,6 +62,7 @@ export function retratarMapa(ed: Editor) {
   guardarDespues(ed, true);
 }
 /* ---------------- cambios, deshacer y rehacer ---------------- */
+/** El mapa escrito como texto, para poder volver atrás. Sin la foto, que ocupa mucho y no se edita */
 export function copiaDelHoyo(ed: Editor) {
   const { foto: _, ...m } = ed.mapa;
   return JSON.stringify(m);
@@ -71,12 +73,14 @@ export function despejarHoyos(ed: Editor, antes: Map<number, string>) {
     marcarQueNoTapa(ed);
   }
 }
+/** Avisa que ahí taparía el hoyo, sin repetirlo a cada rato */
 export function marcarQueNoTapa(ed: Editor) {
   if (performance.now() - ed.ultimoAviso > 1500) {
     ed.ultimoAviso = performance.now();
     aviso('Ahí taparía el hoyo: probá un poquito más lejos.');
   }
 }
+/** Algo cambió: nueva versión del mapa, a guardar, a dibujar y a revisar */
 export function avisarCambio(ed: Editor) {
   ed.mapa.rev = Math.max(ed.mapa.rev + 1, Date.now());
   for (const i of ed.seleccion) {
@@ -92,6 +96,7 @@ export function avisarCambio(ed: Editor) {
 
   guardarDespues(ed);
 }
+/** Deshacer y rehacer: saca el último mapa de una pila, y pone el de ahora en la otra */
 export function irAlCambio(ed: Editor, de: string[], a: string[]) {
   const q = de.pop();
   if (!q) {

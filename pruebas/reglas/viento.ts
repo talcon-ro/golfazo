@@ -29,7 +29,7 @@ for (let c = 0; c < CANCHAS.length; c++) {
   for (let h = 0; h < CANCHAS[c].hoyos.length; h++) {
     for (let k = 0; k < 4; k++) {
       const { p, l } = partidaNueva(4, { c, h, turnos: k === 3 });
-      const m = p.mundo;
+      const mundo = p.mundo;
       const en0 = p.entorno;
       const dir = (k * Math.PI) / 2 + 0.35 + h;
       p.entorno = nuevoEntorno();
@@ -42,15 +42,15 @@ for (let c = 0; c < CANCHAS.length; c++) {
         let y = NaN;
         do {
           q = {
-            x: m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0),
-            z: m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0)
+            x: mundo.caja.x0 + Math.random() * (mundo.caja.x1 - mundo.caja.x0),
+            z: mundo.caja.z0 + Math.random() * (mundo.caja.z1 - mundo.caja.z0)
           };
-          y = suelo(m, q.x, q.z);
-        } while (Number.isNaN(y) || !(distNav(m.nav, q.x, q.z) < Infinity));
+          y = suelo(mundo, q.x, q.z);
+        } while (Number.isNaN(y) || !(distNav(mundo.nav, q.x, q.z) < Infinity));
 
         j.salio = true;
         Object.assign(j.bola.p, { x: q.x, y: y + MEDIDAS.RADIO_PELOTA, z: q.z });
-        acomodar(m, j.bola);
+        acomodar(mundo, j.bola);
       });
       p.entorno = en0;
       const donde = `${CANCHAS[c].id} ${h + 1}`;
@@ -83,9 +83,9 @@ for (let c = 0; c < CANCHAS.length; c++) {
       }
 
       p.jugadores.forEach((j, i) => {
-        const cayo = l.some(a => a.a === 'caida' && a.j === j);
+        const cayo = l.some(aviso => aviso.a === 'caida' && aviso.j === j);
         const d = Math.hypot(j.bola.p.x - antes[i].x, j.bola.p.z - antes[i].z);
-        if (l.some(a => a.a === 'empuje' && a.j === j && a.por === 'aspa')) {
+        if (l.some(aviso => aviso.a === 'empuje' && aviso.j === j && aviso.por === 'aspa')) {
           aspas++;
           return;
         }
@@ -110,7 +110,7 @@ for (let c = 0; c < CANCHAS.length; c++) {
           mov++;
         }
 
-        if (j.golpes > (j.embocada ? 1 + copaCerca(m, j.bola.p).suma : 0)) {
+        if (j.golpes > (j.embocada ? 1 + copaCerca(mundo, j.bola.p).suma : 0)) {
           mal.push(`${donde}: le sumó ${j.golpes} golpes`);
         }
 
@@ -122,7 +122,7 @@ for (let c = 0; c < CANCHAS.length; c++) {
           j.fase === 'apunta' &&
           !j.vecesQueLaLlevo &&
           enChorro(p.entorno.rafagas[0], j.bola.p) &&
-          laLleva(m, j.bola, p.entorno)
+          laLleva(mundo, j.bola, p.entorno)
         ) {
           mal.push(`${donde}: quedó una sin mover en ${j.bola.p.x.toFixed(1)}, ${j.bola.p.z.toFixed(1)}`);
         }
@@ -149,7 +149,7 @@ comprobar(
 {
   // un tiro cruzado se corre; caerse por el viento no se repite
   const plano: Mundo = HOYOS[0].m;
-  const en = nuevoEntorno();
+  const entorno = nuevoEntorno();
   const s = plano.salida;
   const h = plano.hoyos[0];
   const l = Math.hypot(h.x - s.x, h.z - s.z);
@@ -157,9 +157,9 @@ comprobar(
   const uz = (h.z - s.z) / l;
   let min = 9;
   for (const lado of [1, -1]) {
-    en.rafagas = [{ dx: -uz * lado, dz: ux * lado, fuerza: 6, fin: 99, de: 0 }];
+    entorno.rafagas = [{ dx: -uz * lado, dz: ux * lado, fuerza: 6, fin: 99, de: 0 }];
     const A = simular(plano, nuevaBola(s), ux, uz, 0.3, {}, nuevoEntorno()).b.p;
-    const B = simular(plano, nuevaBola(s), ux, uz, 0.3, {}, en).b.p;
+    const B = simular(plano, nuevaBola(s), ux, uz, 0.3, {}, entorno).b.p;
     min = Math.min(min, (B.x - A.x) * -uz * lado + (B.z - A.z) * ux * lado);
   }
 
@@ -178,7 +178,7 @@ comprobar(
       !en(5, -1.2) &&
       !en(-0.1, 0) &&
       CANCHAS.every(c =>
-        c.hoyos.every(h => (h.ventiladores ?? []).every(v => v[4] === MEDIDAS.ANCHO_VIENTO))
+        c.hoyos.every(datos => (datos.ventiladores ?? []).every(v => v[4] === MEDIDAS.ANCHO_VIENTO))
       ),
     `viento: el chorro mide ${MEDIDAS.ANCHO_VIENTO} de ancho en todos los ventiladores y en Wind, y Wind llega hasta el final`
   );

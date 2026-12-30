@@ -98,14 +98,15 @@ function laMasCerca(ed: Editor, piezas: Pieza[], x: number, y: number): Pieza | 
   return mejor;
 }
 
+/** El borde de camino que está más cerca del dedo, a no más de 34 píxeles */
 export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | null {
   let r: BordeDebajo | null = null;
   let m = 34;
   for (const p of ed.hoyo.piezas) {
     if (esCamino(p)) {
-      for (const b of bordes(p)) {
-        const u = enPantalla(ed, b.a[0], b.a[1], b.alturaA);
-        const w = enPantalla(ed, b.b[0], b.b[1], b.alturaB);
+      for (const borde of bordes(p)) {
+        const u = enPantalla(ed, borde.a[0], borde.a[1], borde.alturaA);
+        const w = enPantalla(ed, borde.b[0], borde.b[1], borde.alturaB);
         if (u.z > 1 || w.z > 1) {
           continue;
         }
@@ -113,7 +114,7 @@ export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | nul
         const d = distSeg(x, y, u.x, u.y, w.x, w.y);
         if (d < m) {
           m = d;
-          r = { pieza: p, borde: b.nombre, abierto: !!p.ab?.includes(b.nombre), b };
+          r = { pieza: p, borde: borde.nombre, abierto: !!p.ab?.includes(borde.nombre), b: borde };
         }
       }
     }
@@ -121,6 +122,7 @@ export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | nul
 
   return r;
 }
+/** La manija que está debajo. Con el dedo se perdona más que con el mouse */
 export function asaDebajo(ed: Editor, x: number, y: number, dedo = false): Manija | null {
   let r: Manija | null = null;
   let m = dedo ? 28 : 19;

@@ -40,6 +40,7 @@ export function recordarLugares() {
     pasoAnterior.set(j.i, { ...j.bola.p });
   }
 }
+/** Llegó por la red dónde está la pelota de otro */
 export function llegoUnaPosicion(jugador: number, p: V3, v: V3) {
   llegadas.set(jugador, { p, v, t: performance.now() });
 }

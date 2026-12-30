@@ -15,6 +15,7 @@ const LUCES_POR_LADO = 9;
 const REFLECTORES = [-4.1, -1.9, 1.9, 4.1];
 const ARRIBA = new THREE.Vector3(0, 1, 0);
 
+/** Arma el arco y lo cuelga de `raiz` */
 export function ponerArco(raiz: THREE.Object3D, taller: Taller) {
   const { tema, claro, pared, liso } = taller;
   const estructura: Pieza[] = [
@@ -76,6 +77,7 @@ function lugaresDeLuces(): V3[] {
   return luces;
 }
 
+/** Las lámparas del travesaño, que se prenden en ola */
 export class Luces {
   private lamparas: THREE.InstancedMesh;
   private color = new THREE.Color();

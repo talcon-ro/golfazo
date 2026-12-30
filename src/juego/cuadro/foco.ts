@@ -43,6 +43,7 @@ export function mirarAlSiguiente() {
   }
 }
 
+/** El punto que tiene que mirar la cámara en este cuadro */
 export function aDondeMirar(cuadro: Cuadro): V3 {
   const { demo, menu, partida, hoyo } = juego;
   const { dt, actual, seguido, lugares } = cuadro;

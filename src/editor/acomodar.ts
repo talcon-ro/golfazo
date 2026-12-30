@@ -18,6 +18,7 @@ import { r2 } from './tipos';
 
 /* ---------------- piezas nuevas ---------------- */
 
+/** Una pieza nueva con las medidas de su ficha, todavía sin lugar */
 export function crearPieza(ed: Editor, ficha: Ficha): Pieza {
   return { i: libreId(ed.hoyo), t: ficha.tipo, x: 0, v: 0, h: 0, g: 0, ...structuredClone(ficha.medidas) };
 }
@@ -146,6 +147,7 @@ export function darleTorre(ed: Editor, p: Pieza) {
     ed.seleccion.add(torre.i);
   }
 }
+/** Las chispas que saltan al soltar una pieza */
 export function levantarPolvo(ed: Editor, p: Pieza) {
   ed.casa.escena.chispas.emitir(16, {
     p: { x: p.x, y: altoDePieza(ed, p) + 0.1, z: -p.v },

@@ -6,6 +6,7 @@ import type { Pieza } from '../../mapas/tipos';
 
 type Huella = [medioAncho: number, medioLargo: number, desde: number, hasta: number];
 
+/** El rectángulo o el círculo que ocupa una pieza vista de arriba */
 export function huellaDe(p: Pieza): Huella {
   const a = con(p);
   switch (p.t) {

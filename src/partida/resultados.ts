@@ -10,6 +10,7 @@ export interface Premio {
   jugador: Jugador;
   dato: string;
 }
+/** Cómo se llama en el golf hacer el hoyo en esa cantidad de golpes */
 export const nombreGolpe = (g: number, par: number): string => {
   if (g === 1) {
     return '¡Golfazo!';

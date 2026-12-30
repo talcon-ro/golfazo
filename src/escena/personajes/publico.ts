@@ -25,6 +25,7 @@ export interface Vista {
 }
 const ORIGEN: V3 = { x: 0, y: 0, z: 0 };
 
+/** Todos los personajes de una cancha */
 export class Publico {
   private tropa: Tropa;
   readonly raiz: THREE.Group;
