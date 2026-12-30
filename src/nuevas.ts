@@ -80,5 +80,5 @@ const islas: DatosHoyo[] = [
 export const NUEVAS: DatosCancha[] = [
   { id: 'jardin', nombre: 'Jardín Enredado', lema: 'Paredes por todos lados: siempre hay otra salida', hoyos: jardin },
   { id: 'cascada', nombre: 'Cascada de la Suerte', lema: 'Cinco copas al fondo: la del medio es la buena', hoyos: cascada },
-  { id: 'islas', nombre: 'Islas Vaivén', lema: 'Cruzá un borde y seguí de largo en otra isla', hoyos: islas }
+  { id: 'islas', nombre: 'Islas Vaivén', lema: 'Cruzá un borde y seguí de largo en otra isla', hoyos: islas, enObra: true }
 ];

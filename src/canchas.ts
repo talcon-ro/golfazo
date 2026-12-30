@@ -104,6 +104,7 @@ const puertas: DatosHoyo[] = [
     .pon({ salida: [0, 1.8], hoyos: [[14.4, 17.2]], abiertos: [[10.4, 15.6, 18, 15.6], [18, 15.6, 18, 21.4], [10.4, 21.4, 18, 21.4], [-13, 2.4, -13, 8.6], [-8, 2.4, -8, 8.6], [13, 2.4, 13, 8.6], [8, 2.4, 8, 8.6], [5, 14.6, 5, 17.4], [-5, 14.6, -5, 18.6], [-2.4, 21, 5, 21], [-15, 17, -15, 22]], portales: [[-3, 6.8, -90, -10.5, 1.3, 90], [3, 6.8, -90, 10.5, 1.3, 90], [10.5, 9.7, -90, 0, 13.4, 118], [-10.5, 9.7, -90, -12, 20.8, -90], [-12, 16.2, 90, 3.6, 18.6, 180], [-3.4, 19.8, 0, 10.2, 18.2, 6]], cajas: [[0, 4.6, 5.2, .9, .8, 0]], aspas: [[0.6, 17, 3, 2, 5, 0], [9.4, 5.6, 2, 1.8, 4, 0], [-9.9, 5.9, 2, 1.8, -4, 0], [14, 19.8, 2, 1.9, 3.2, 0], [16.8, 17, 2, 1.2, 3.4, 0.2]], bumpers: [[3, 20]], bloques: [[-3.6, 3.2], [3.6, 3.2], [10.5, 8], [-10.5, 8], [2.4, 14.4]] }))
 ];
 
+const OBRAS = typeof location === 'undefined' ? !!(globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.OBRAS : /[?&]obras\b/.test(location.search);
 export const CANCHAS: DatosCancha[] = [
   { id: 'plaza', nombre: 'Plaza Prisma', lema: 'Un poco de todo para entrar en calor', hoyos: plaza },
   { id: 'rebote', nombre: 'Villa Rebote', lema: 'Bumpers por todos lados', hoyos: rebote },
@@ -112,6 +113,6 @@ export const CANCHAS: DatosCancha[] = [
   { id: 'neon', nombre: 'Noche Neón', lema: 'Bloques y aspas en movimiento', hoyos: neon },
   { id: 'puertas', nombre: 'Mil Puertas', lema: 'Portales que cortan camino', hoyos: puertas },
   ...ESPECIALES, ...NUEVAS, ...OFICIALES
-];
+].filter(c => OBRAS || !c.enObra);
 /** Las clásicas: son las que aparecen de fondo en el menú */
 export const CLASICAS = CANCHAS.flatMap((c, i) => c.especial ? [] : [i]);

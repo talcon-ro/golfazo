@@ -70,7 +70,7 @@ export interface DatosHoyo {
 }
 export type Adorno = [string, number, number, number, number, number, number];
 
-export interface DatosCancha { id: string; nombre: string; lema: string; hoyos: DatosHoyo[]; /** va aparte, con las canchas especiales */ especial?: boolean; /** aspecto propio: si falta, es el de TEMAS[id] */ tema?: Tema; clima?: Ambientacion; /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string; /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object }
+export interface DatosCancha { id: string; nombre: string; lema: string; hoyos: DatosHoyo[]; /** va aparte, con las canchas especiales */ especial?: boolean; /** a medio hacer: solo se ve con ?obras en la dirección, o con OBRAS=1 en las pruebas */ enObra?: boolean; /** aspecto propio: si falta, es el de TEMAS[id] */ tema?: Tema; clima?: Ambientacion; /** imagen de la tarjeta; si falta, canchas/<id>.jpg; vacía, una bandera */ foto?: string; /** si salió del creador, su ambiente tal cual: para poder copiarla */ amb?: object }
 export type Hora = 'dia' | 'noche' | 'tarde' | 'nublado';
 /** Lo que rodea a la cancha. torres y gente: cuánto hay de cada cosa (1 = lo normal, 0 = nada). sucesos: lo que puede pasar en el cielo, cada tantos segundos */
 export interface Ambientacion { hora: Hora; torres: number; gente: number; bicho: boolean; musica: number; sucesos: string[]; cada: number; /** separa los hoyos contando también sus torres y adornos, para que ninguno tape a otro */ aire?: boolean }
