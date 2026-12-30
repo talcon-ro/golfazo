@@ -308,12 +308,11 @@ export class Partida {
     const h = this.enCopa(x, z); if (h) return this.en.puestos.some(q => Math.hypot(q.p.x - h.x, q.p.z - h.z) < M.R_BUMPER + j.bola.r) ? 'Hay algo tapando el hoyo' : '';   // adentro del hoyo, sí: va justo al centro
     return this.ocupado(x, z, y, j.bola.r + .04) || m.trampolines.some(t => l(t, M.R_TRAMPOLIN + .1)) || m.portales.some(t => l(t, M.R_PORTAL + .1)) || !(distNav(m.nav, x, z) < Infinity) ? 'Ese lugar está ocupado' : '';
   }
-  /** El lugar que vale más cerca de donde se apunta: contra una pared, en el borde del hoyo o en la orilla de la cancha se acomoda solo */
+  /** El punto exacto que se apunta y, si ahí no se puede, por qué. No se corre solo a ningún lado: el lugar lo elige quien juega.
+      Teleport apunta hasta donde llega su círculo y, adentro del hoyo, va al centro */
   lugar(j: Jugador, id: IdPoder, q: V3): { p: V3; mal: string } {
     let { x, z } = q; const b = j.bola.p, d = Math.hypot(x - b.x, z - b.z); if (id === 'teleport' && d > RANGO_TELE - .02) { const k = (RANGO_TELE - .02) / d; x = b.x + (x - b.x) * k; z = b.z + (z - b.z) * k; }
-    const mal = this.motivoNoLugar(j, id, x, z), h = !mal && id === 'teleport' && this.enCopa(x, z); if (h) return { p: { ...h }, mal }; if (!mal) return { p: { x, y: alturaEn(this.m, x, z), z }, mal };
-    for (let r = .1; r < 5; r += .1) for (let i = 0, n = Math.max(12, Math.ceil(r * 26)); i < n; i++) { const a = i / n * 2 * Math.PI, u = x + Math.cos(a) * r, w = z + Math.sin(a) * r; if (!this.motivoNoLugar(j, id, u, w)) return { p: { x: u, y: alturaEn(this.m, u, w), z: w }, mal: '' }; }
-    return { p: q, mal };
+    const mal = this.motivoNoLugar(j, id, x, z), h = !mal && id === 'teleport' && this.enCopa(x, z), y = alturaEn(this.m, x, z); return { p: h ? { ...h } : { x, y: y === y ? y : q.y, z }, mal };
   }
   /** Los bots son más educados: no tapan la salida, el hoyo, un mecanismo ni el único camino */
   private estorba(id: IdPoder, x: number, z: number): boolean {

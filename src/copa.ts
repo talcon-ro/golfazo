@@ -2,9 +2,9 @@ import { distSeg, enCaja, suelo, M, type Mundo } from './mundo';
 import type { V3 } from './tipos';
 
 /* Nada puede tapar un hoyo. La misma regla vale para los poderes que se ponen jugando y para las piezas del creador:
-   se puede poner casi pegado, pero siempre queda lugar para que pase la pelota y por lo menos una entrada derecha. */
-/** Lo que queda libre entre algo redondo y el borde del hoyo: una pelota y un pelito */
-export const AIRE = M.RB * 2 + .04;
+   se puede poner bien pegado, para molestar, pero la pelota siempre tiene por dónde entrar. Nada se corre solo: donde no entra, no se puede poner. */
+/** Lo que queda libre entre algo redondo y el borde del hoyo: media pelota, así la que pasa rozando el bumper va con el centro justo en el borde y puede caer */
+export const AIRE = M.RB;
 /** Entre algo recto (un muro, un bloque) y el centro del hoyo: lo justo para que la XL se apoye en la boca */
 export const AIRE_MURO = .62;
 /** Un tornado pasea hasta esto para cada lado y en el medio revolea: nunca pasa por arriba del hoyo */

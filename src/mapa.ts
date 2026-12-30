@@ -293,10 +293,14 @@ export function destapar(h: HoyoMapa, p: Pieza): boolean {
 }
 /** Cómo estaba cada pieza antes de un cambio, para saber cuáles se tocaron */
 export const foto = (P: Pieza[]) => new Map(P.map(p => [p.i, JSON.stringify(p)]));
-/** Después de un cambio: lo que se puso, se movió o se agrandó y quedó tapando un hoyo se corre; si no hay dónde, vuelve a como estaba. Lo que ya tapaba de antes no se toca. Devuelve cuántas piezas corrió */
+/** Qué piezas recién tocadas quedaron tapando un hoyo (o qué hoyo quedó tapado). Lo que ya tapaba de antes no cuenta */
+export function tapones(h: HoyoMapa, antes: Map<number, string>): Pieza[] {
+  const S = new Set(h.piezas.filter(p => !esCamino(p) && antes.get(p.i) !== JSON.stringify(p)).map(p => p.i)); if (!S.size) return []; const T = tapan(h).filter(a => S.has(a.p.i) || S.has(a.h.i)); if (!T.length) return [];
+  const k = (a: { p: Pieza; h: Pieza }) => `${a.p.i}-${a.h.i}`, ya = new Set(tapan({ ...h, piezas: [...antes.values()].map(j => JSON.parse(j) as Pieza) }).map(k)); return T.filter(a => !ya.has(k(a))).map(a => S.has(a.p.i) ? a.p : a.h);
+}
+/** Después de un cambio, nada queda tapando un hoyo. Lo que ya estaba vuelve a como estaba, sin correrse a otro lado; lo que apareció sin que nadie eligiera el lugar (una ficha tocada, una copia) busca uno libre. Devuelve cuántas piezas volvieron atrás */
 export function despejar(h: HoyoMapa, antes: Map<number, string>): number {
-  const S = new Set(h.piezas.filter(p => !esCamino(p) && antes.get(p.i) !== JSON.stringify(p)).map(p => p.i)); if (!S.size) return 0; const k = (a: { p: Pieza; h: Pieza }) => `${a.p.i}-${a.h.i}`, queda = () => tapan(h).filter(a => S.has(a.p.i) || S.has(a.h.i)); let T = queda(); if (!T.length) return 0;
-  const ya = new Set(tapan({ ...h, piezas: [...antes.values()].map(j => JSON.parse(j) as Pieza) }).map(k)), n = new Set<number>(); for (let v = 0; v < 12; v++, T = queda()) { const a = T.find(a => !ya.has(k(a))); if (!a) break; const q = S.has(a.p.i) ? a.p : a.h; n.add(q.i); if (destapar(h, q)) continue; const j = antes.get(q.i); S.delete(q.i); if (j) Object.assign(q, JSON.parse(j)); } return n.size;
+  const n = new Set<number>(); for (let v = 0; v < 24; v++) { const q = tapones(h, antes)[0]; if (!q) break; const j = antes.get(q.i); if (j) { n.add(q.i); h.piezas[h.piezas.indexOf(q)] = JSON.parse(j); } else if (!destapar(h, q)) { n.add(q.i); h.piezas = h.piezas.filter(p => p !== q); } } return n.size;
 }
 const NOMBRE: Partial<Record<Tipo, string>> = { muro: 'Un muro', caja: 'Un obstáculo', bumper: 'Un bumper', salto: 'Un trampolín', aspa: 'Un molino', portal: 'Un portal', impulso: 'Un acelerador', movil: 'Un bloque móvil', cubo: 'Un cubo "?"', negro: 'Un agujero negro', tornado: 'Un tornado' };
 export function avisos(h: HoyoMapa): Aviso[] {

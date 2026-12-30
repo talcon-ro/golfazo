@@ -261,12 +261,13 @@ window.addEventListener('keyup', e => { if (e.key === ' ' && tecla?.carga) { e.p
 addEventListener('resize', () => esc.tamano()); addEventListener('blur', () => { apunte = null; punteros.clear(); });
 
 /* ---------- pantallas ---------- */
+/** El proyecto entero, para el que quiera verlo o bajárselo */ const REPO = 'https://github.com/talcon-ro/talcon-ro.github.io';
 function inicio() {
   if (p?.cfg.prueba) { volverAlCreador(); return; } red?.salir(); red = null; hud.ver(false); if (!demo || !p) menuDemo(); $('#avisos').replaceChildren(); $('#anuncio').replaceChildren();
   const op = (v: string, i: string, t: string, sub: string, k: number) => `<button class="b${k ? '' : ' p'}" data-v="${v}" style="--i:${k}">${i}<span>${t}<small>${sub}</small></span></button>`;
   const n = el(`<section class="portada"><h1 class="logo">Golfazo</h1><p class="frase"><span></span></p>
   <div class="menu">${op('bots', I.bots, 'Contra bots', 'Todos tiran a la vez', 0)}${op('turnos', I.turnos, 'Pasar el turno', 'De 2 a 8 en este equipo', 1)}${op('red', I.red, 'En línea', 'Sala con código para compartir', 2)}${op('solo', I.solo, 'Solitario', 'Vos contra el par', 3)}${op('crear', I.lapiz, 'Creador de mapas', 'Armá tus propios hoyos', 4)}</div>
-  <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button><button class="b oro" data-v="secretos" hidden></button></div><small class="version">v${__VERSION__}</small></section>`);
+  <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button><button class="b oro" data-v="secretos" hidden></button></div><div class="esquina"><a class="repo" href="${REPO}" target="_blank" rel="noopener noreferrer" title="Ver el código y descargar los archivos">${I.github}<span>Código en GitHub</span></a><small class="version">v${__VERSION__}</small></div></section>`);
   const f: Record<string, () => void> = { solo: () => preparar('solo'), bots: () => preparar('bots'), turnos: () => preparar('turnos'), red: enLinea, crear: () => creador(), ayuda: () => ajustes('ayuda'), ajustes: () => ajustes(), secretos: () => menu.lista() }; n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => b.onclick = f[b.dataset.v!]); pantalla(n); menu.abrir(n);
 }
 function preparar(t: 'solo' | 'bots' | 'turnos', mapa?: Mapa) {
