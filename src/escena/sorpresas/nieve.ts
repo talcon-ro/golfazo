@@ -1,9 +1,10 @@
 /* Nevada: el cielo se nubla mientras dura */
 import * as THREE from 'three';
+import { entre } from '../../comun/azar';
 import { bola } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import type { Sorpresas } from './sorpresas';
-import { entre, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 const DURA = 15;
 const COPOS = 420;

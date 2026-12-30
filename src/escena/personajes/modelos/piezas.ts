@@ -1,7 +1,7 @@
 /* Formas sueltas para armar personajes. Con menos detalle se hacen más simples, para los que están lejos */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { caja, type Pieza, type Trio } from '../../comun/piezas';
 
 export const NEGRO = '#1c1626';

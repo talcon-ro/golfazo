@@ -1,6 +1,6 @@
 /* La cámara de la ceremonia: baja del cielo, se arrima a cada torre y se abre al final */
 import * as THREE from 'three';
-import { clamp } from '../comun/numeros';
+import { clamp } from '../../comun/numeros';
 import type { Pelota } from './pelotas';
 
 const { sin, cos, tan, max, exp, PI } = Math;

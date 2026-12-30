@@ -1,6 +1,6 @@
 /* Tres luces en arco sobre el disco y un número que flota: las vidas que le quedan a un bumper puesto */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 
 const { max, sin, PI } = Math;
 /** Con una vida, con dos y con tres */

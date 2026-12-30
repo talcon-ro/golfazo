@@ -1,6 +1,6 @@
 /* Los modelos se arman con piezas: una forma, un color y dónde va. Después se funden en una sola malla */
 import * as THREE from 'three';
-import { TAU } from './numeros';
+import { TAU } from '../../comun/numeros';
 
 export type Trio = [number, number, number];
 export const trio = (x: number, y: number, z: number): Trio => [x, y, z];

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { fundir, type Pieza } from '../comun/piezas';
 
 /** Portal: remolino de agua con espuma en espiral */

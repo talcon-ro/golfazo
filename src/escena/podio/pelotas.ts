@@ -1,7 +1,7 @@
 /* Las pelotas con cara de la ceremonia: salen disparadas del hoyo gigante, caen en su lugar, rebotan, miran, pestañean y mueven las manos */
 import * as THREE from 'three';
+import { clamp, mezcla, TAU } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
-import { clamp, mezcla, TAU } from '../comun/numeros';
 import { normalesGolf } from '../pelotas/hoyuelos';
 import { matDeporte } from '../pelotas/material';
 import { COLORES } from '../temas';

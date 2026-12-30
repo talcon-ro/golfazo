@@ -1,10 +1,11 @@
 /* Lluvia y, cuando para, un arcoíris */
 import * as THREE from 'three';
+import { entre, uno } from '../../comun/azar';
 import { suelo } from '../../mundo/suelo';
 import { caja } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import type { Sorpresas } from './sorpresas';
-import { entre, uno, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 const GOTAS = 360;
 /** Las gotas caen en una columna de esta altura y vuelven a empezar arriba */

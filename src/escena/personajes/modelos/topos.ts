@@ -1,6 +1,6 @@
 /* Topos: viven en un hoyo */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { aLosLados, caja, cilindro, cono, enRonda, fundir, trio } from '../../comun/piezas';
 import { aro, BLANCO, capsula, esfera, redondeada, tramos } from './piezas';
 

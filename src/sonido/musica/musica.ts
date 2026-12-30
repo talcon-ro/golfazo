@@ -1,0 +1,33 @@
+import { mesa, volumenes } from '../mesa';
+import { tocarBahia } from './bahia';
+import { tocarMarimba } from './marimba';
+import type { Toque } from './notas';
+
+/** El número de la música de Bahía Burbuja */
+export const MUSICA_BAHIA = 7;
+
+const toque: Toque = { tema: 0, paso: 0, frase: [] };
+/** Momento en que va la próxima corchea */
+let proxima = 0;
+
+export function temaMusical(tema: number) {
+  Object.assign(toque, { tema, paso: 0, frase: [] });
+}
+
+/** Se llama en cada cuadro; agenda las notas un poco antes de que tengan que sonar */
+export function tocarMusica() {
+  if (mesa?.audio.state !== 'running' || volumenes.vMus <= 0 || toque.tema < 0) {
+    return;
+  }
+
+  const ahora = mesa.audio.currentTime;
+  if (proxima < ahora - 1) {
+    proxima = ahora + 0.1;
+  }
+
+  const tocar = toque.tema === MUSICA_BAHIA ? tocarBahia : tocarMarimba;
+  while (proxima < ahora + 0.15) {
+    proxima += tocar(toque, proxima - ahora);
+    toque.paso++;
+  }
+}

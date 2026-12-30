@@ -1,6 +1,6 @@
 /* Carpinchos, y lo que se ponen */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { aLosLados, caja, cilindro, cono, fundir, trio } from '../../comun/piezas';
 import { aro, BLANCO, capsula, esfera, hoja, redondeada } from './piezas';
 

@@ -1,11 +1,11 @@
 /* Portales redondos: el remolino del piso, la luz que sube y el aro */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../comun/numeros';
 import type { Portal } from '../../mundo/tipos';
 import { matGel } from '../bahia/materiales';
 import { CHORRO, gAroPortal, VORTICE } from '../bahia/portal';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { fundir, type Pieza } from '../comun/piezas';
 import { RUIDO } from '../materiales/ruido';
 import { UNIFORMES } from '../materiales/uniformes';

@@ -1,12 +1,13 @@
 /* Lluvia de carpinchos en paracaídas. Solo se ve si el público se entusiasma lo suficiente */
 import * as THREE from 'three';
+import { entre } from '../../comun/azar';
+import { TAU } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { cilindro, type Pieza } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import { posar } from '../personajes/modelos/posar';
 import type { Sorpresas } from './sorpresas';
-import { entre, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 const PELO = '#c08350';
 const CUANTOS = 18;

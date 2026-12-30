@@ -1,11 +1,11 @@
 /* Las banderas con el número de cada hoyo: miran a la cámara y suben cuando la pelota se acerca */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../comun/numeros';
 import type { Copa } from '../../mundo/tipos';
 import type { V3 } from '../../tipos';
 import { banderas as numerosDeVidrio } from '../bahia/numeros';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { fundir } from '../comun/piezas';
 import type { Tema } from '../temas';
 import { copasDe } from './piso';

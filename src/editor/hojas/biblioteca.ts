@@ -1,15 +1,17 @@
 /* Mis mapas: abrirlos, copiarlos, bajarlos y borrarlos */
 
-import { sonar } from '../../audio';
 import { CANCHAS } from '../../canchas/indice';
 import { TEMAS } from '../../escena/temas';
-import { I } from '../../iconos';
+import { el, txt } from '../../interfaz/dom';
+import { ICONO } from '../../interfaz/iconos';
+import { botonCancha } from '../../interfaz/tarjetaCancha';
+import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import { canchaDe } from '../../mapas/cancha';
 import { deDatos } from '../../mapas/deDatos';
 import { borrarMapa, guardarMapa, misMapas } from '../../mapas/guardado';
 import { ambienteNuevo, mapaNuevo, nuevoId } from '../../mapas/nuevo';
 import type { Ambiente, Mapa } from '../../mapas/tipos';
-import { botonCancha, cerrarModal, el, modal, txt, ventana } from '../../ui';
+import { sonar } from '../../sonido/sonar';
 import { armarHoyo } from '../armar';
 import { retratarMapa } from '../cambios';
 import type { Editor } from '../editor';
@@ -33,7 +35,7 @@ export function panelBiblioteca(b: Biblio, nuevo = false): HTMLElement {
     const l = misMapas();
     const g = el('<div class="canchas ed-bib"></div>');
     const top = el(
-      `<div class="fila"><button class="b p g">${I.mas}<span>Mapa nuevo</span></button><button class="b">${E.abrir}<span>Abrir un archivo</span></button></div>`
+      `<div class="fila"><button class="b p g">${ICONO.mas}<span>Mapa nuevo</span></button><button class="b">${E.abrir}<span>Abrir un archivo</span></button></div>`
     );
     const [nu, ab] = top.querySelectorAll('button');
     nu.onclick = crear;
@@ -50,7 +52,7 @@ export function panelBiblioteca(b: Biblio, nuevo = false): HTMLElement {
         a.append(q);
       };
 
-      A(I.lapiz, 'Editar', () => b.editar(m));
+      A(ICONO.lapiz, 'Editar', () => b.editar(m));
       A(E.probar, 'Jugar', () => b.jugar(m));
       A(E.descargar, 'Descargar', () => bajar(m));
       A(E.copiar, 'Duplicar', () => {
@@ -99,7 +101,7 @@ export function panelBiblioteca(b: Biblio, nuevo = false): HTMLElement {
   const crear = () => {
     tit.textContent = 'Mapa nuevo';
     const v = el(
-      `<button class="ed-vacio">${I.mas}<span>Desde cero<small>Un hoyo cortito para empezar a armar</small></span></button>`
+      `<button class="ed-vacio">${ICONO.mas}<span>Desde cero<small>Un hoyo cortito para empezar a armar</small></span></button>`
     );
     const g = el('<div class="canchas"></div>');
     v.onclick = () => b.editar(mapaNuevo(nombreLibre()));

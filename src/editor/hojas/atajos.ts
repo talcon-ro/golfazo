@@ -1,6 +1,7 @@
 /* La lista de atajos de teclado */
 
-import { cerrarModal, el, modal, ventana } from '../../ui';
+import { el } from '../../interfaz/dom';
+import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import type { Editor } from '../editor';
 
 /* ---------- atajos ---------- */

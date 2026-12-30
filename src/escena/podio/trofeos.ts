@@ -1,6 +1,6 @@
 /* Lo que lleva cada pelota: el guante, y para quien gana la corona y la copa */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { cilindro, cono, fundir, type Pieza } from '../comun/piezas';
 import { BLANCO, bloque, LADOS, TINTA } from './piezas';
 

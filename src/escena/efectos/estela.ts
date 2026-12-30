@@ -1,7 +1,7 @@
 /* Estela de baldositas de luz: la pelota las enciende al pasar y se apagan solas */
 import * as THREE from 'three';
+import { clamp } from '../../comun/numeros';
 import type { V3 } from '../../tipos';
-import { clamp } from '../comun/numeros';
 import { UNIFORMES } from '../materiales/uniformes';
 
 const { round, hypot, ceil, random } = Math;

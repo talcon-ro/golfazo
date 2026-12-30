@@ -1,6 +1,6 @@
 /* Agregar piezas tocando su ficha, y que el camino se arme solo */
 
-import { sonar } from '../audio';
+import { aviso } from '../interfaz/avisos';
 import { aDatos } from '../mapas/aDatos';
 import { encima } from '../mapas/altura';
 import { caras } from '../mapas/caras';
@@ -9,7 +9,7 @@ import { pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
 import { pisoCerca } from '../mapas/tapar';
 import type { Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
-import { aviso } from '../ui';
+import { sonar } from '../sonido/sonar';
 import { altoDePieza, alturaDelPiso, torreDebajo } from './armar';
 import { alturaBase, colorDeParLibre, crearPieza, darleTorre, levantarPolvo, parejaDe } from './arrastrar';
 import { limitesDelHoyo, mirarLugar, puntoDelHoyo } from './camara';

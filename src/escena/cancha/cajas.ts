@@ -1,13 +1,13 @@
 /* Las cajas "?" que dan poderes, con cuatro chispas que les dan vueltas */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../comun/numeros';
 import { CLASES } from '../../configuracion/poderes';
 import type { V3 } from '../../tipos';
 import { matBurbuja } from '../bahia/burbuja';
 import { gCubo, gSignoGel, matCubo } from '../bahia/cajaPoder';
 import { matGel } from '../bahia/materiales';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import type { Tema } from '../temas';
 import { gCaja } from './modeloCaja';
 import type { Lugar } from './repartir';

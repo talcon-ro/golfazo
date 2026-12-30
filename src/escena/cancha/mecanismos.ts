@@ -1,6 +1,7 @@
 /* Lo que se mueve en la cancha: bumpers, saltadores, molinetes, bloques móviles y ventiladores */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../comun/numeros';
 import { M } from '../../configuracion/medidas';
 import { posMovil } from '../../mundo/mecanismos';
 import type { Aspa, Movil, Trampolin, Ventilador } from '../../mundo/tipos';
@@ -11,7 +12,6 @@ import { matBarra } from '../bahia/barra';
 import { matGel } from '../bahia/materiales';
 import { alturaMastil, gAroViento, gBumperGel, gHelice, gSaltadorGel } from '../bahia/mecanismos';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { Corrientes } from '../efectos/corrientes';
 import type { Tema } from '../temas';
 import { rayado } from './materiales';

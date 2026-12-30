@@ -1,10 +1,11 @@
 /* Estrellas fugaces */
 import * as THREE from 'three';
+import { entre, uno } from '../../comun/azar';
 import { brillo } from '../comun/colores';
 import { bola } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import type { Sorpresas } from './sorpresas';
-import { entre, uno, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 const CUANTAS = 9;
 /** Segundos que dura cada una */

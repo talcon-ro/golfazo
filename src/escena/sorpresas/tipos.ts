@@ -35,6 +35,3 @@ export interface Sorpresa {
 }
 
 export const CONFETI = ['#ff3d5e', '#ffd21f', '#22e06a', '#2f8cff', '#b14dff', '#ffffff'];
-
-export const uno = <T>(lista: readonly T[]) => lista[(Math.random() * lista.length) | 0];
-export const entre = (a: number, b: number) => a + Math.random() * (b - a);

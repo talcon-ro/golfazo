@@ -1,6 +1,6 @@
 /* Botones y atajos: girar, agrandar, subir, copiar, pegar, agrupar y quitar */
 
-import { sonar } from '../audio';
+import { aviso } from '../interfaz/avisos';
 import { encima } from '../mapas/altura';
 import { libreId } from '../mapas/arreglar';
 import { caras } from '../mapas/caras';
@@ -8,7 +8,7 @@ import { espejo, mover } from '../mapas/mover';
 import { con, esCamino } from '../mapas/piezas';
 import { conCola, pegar, puntasLibres } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
-import { aviso } from '../ui';
+import { sonar } from '../sonido/sonar';
 import { altoDePieza } from './armar';
 import { colorDeParLibre, parejaDe } from './arrastrar';
 import { girarSobreElPiso } from './asas';

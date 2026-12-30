@@ -1,8 +1,8 @@
 /* Mecanismos de la bahía. Miden exactamente lo mismo que los de siempre: solo cambia de qué están hechos */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../comun/numeros';
 import { M } from '../../configuracion/medidas';
-import { TAU } from '../comun/numeros';
 import { cilindro, fundir, type Pieza } from '../comun/piezas';
 import { NIVEL_MAR } from './mar';
 import { torno } from './piezas';

@@ -1,8 +1,9 @@
 /* Fuegos artificiales */
 import type * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { entre, uno } from '../../comun/azar';
+import { TAU } from '../../comun/numeros';
 import type { Sorpresas } from './sorpresas';
-import { entre, uno, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 const COLORES = ['#ff3d5e', '#ffd21f', '#22e06a', '#39a8ff', '#c24dff', '#ff8a1f'];
 const CHISPAS = 52;

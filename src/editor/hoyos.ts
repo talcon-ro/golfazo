@@ -1,11 +1,12 @@
 /* Pasar de un hoyo a otro, agregar y probar */
 
-import { sonar } from '../audio';
+import { el, txt } from '../interfaz/dom';
+import { cerrarModal, modal, ventana } from '../interfaz/ventanas';
 import { arreglar } from '../mapas/arreglar';
 import { avisos, type Aviso } from '../mapas/avisos';
 import { hoyoNuevo } from '../mapas/nuevo';
 import type { HoyoMapa } from '../mapas/tipos';
-import { cerrarModal, el, modal, txt, ventana } from '../ui';
+import { sonar } from '../sonido/sonar';
 import { altoDePieza, armarHoyo, revisarHoyo } from './armar';
 import { encuadrar, mirarLugar } from './camara';
 import type { Editor } from './editor';

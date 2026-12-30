@@ -1,6 +1,6 @@
 /* Sortea cómo es cada uno: especie, colores, gorro y qué tiene en la mano */
+import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../tipos';
-import { TAU } from '../comun/numeros';
 import type { Tema } from '../temas';
 import type { Parte } from './modelos/partes';
 import type { Bicho, Especie, Objeto, Pila } from './tipos';

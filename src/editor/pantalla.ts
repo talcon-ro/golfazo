@@ -1,9 +1,9 @@
 /* Mouse y dedos: lo que pasa al bajar, mover y soltar */
 
-import { sonar } from '../audio';
 import { caras } from '../mapas/caras';
 import { esCamino } from '../mapas/piezas';
 import { foto } from '../mapas/tapar';
+import { sonar } from '../sonido/sonar';
 import { hacerAccion } from './acciones';
 import { agregarFicha } from './agregar';
 import { altoDePieza, armarHoyo, revisarHoyo } from './armar';

@@ -1,6 +1,6 @@
 /* Los que están parados en los pilares y las islas, solos o uno arriba del otro. Miran la pelota, parpadean, reaccionan a lo que pasa y, mientras tanto, cada quien hace lo suyo */
 import * as THREE from 'three';
-import { clamp, giro } from '../comun/numeros';
+import { clamp, giro } from '../../comun/numeros';
 import type { Tema } from '../temas';
 import { SIN_CEJAS, type Gesto } from './cara';
 import { ALTO, ponerBicho } from './cuerpos';

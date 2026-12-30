@@ -1,6 +1,6 @@
 /* Hoyuelos: pelotas de golf con brazos y piernas */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { fundir } from '../../comun/piezas';
 import { aro, BLANCO, esfera, redondeada, tramos } from './piezas';
 

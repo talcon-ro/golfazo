@@ -1,6 +1,6 @@
 /* Cosas para tener en la mano: cuelgan de donde termina el brazo */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { aLosLados, caja, cilindro, fundir, trio } from '../../comun/piezas';
 import { aro, BLANCO, capsula, redondeada } from './piezas';
 

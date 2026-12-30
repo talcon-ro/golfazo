@@ -11,16 +11,7 @@ import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import type { Sitio } from '../personajes/tipos';
 import type { Tema } from '../temas';
 import { AdornosPuestos } from './adornos';
-import {
-  mirarAlrededor,
-  ponerAdornosDelMapa,
-  ponerCubosSalientes,
-  ponerIslasDeFondo,
-  ponerPilaresConPublico,
-  ponerTorres,
-  ponerTribunas,
-  type Alrededor
-} from './alrededor';
+import { mirarAlrededor, ponerAdornosDelMapa, ponerCubosSalientes, ponerIslasDeFondo, ponerPilaresConPublico, ponerTorres, ponerTribunas, type Alrededor } from './alrededor';
 import { Banderas } from './banderas';
 import { BordesPortal } from './bordesPortal';
 import { Cajas } from './cajas';

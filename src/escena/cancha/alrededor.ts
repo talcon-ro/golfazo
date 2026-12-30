@@ -1,10 +1,10 @@
 /* Lo que rodea a los hoyos: torres, tribunas, bloques gigantes de fondo y los lugares para el público */
+import { TAU } from '../../comun/numeros';
 import { distSeg } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import type { Ambientacion, V3 } from '../../tipos';
 import { ADORNOS } from '../adornos/adornos';
 import { rumbo as haciaHoyo } from '../camara/rumbo';
-import { TAU } from '../comun/numeros';
 import type { Sitio } from '../personajes/tipos';
 import { aclara, ALTO_TORRE, oscurece, type HoyoEnObra, type Obra } from './obra';
 import { dentro } from './piso';

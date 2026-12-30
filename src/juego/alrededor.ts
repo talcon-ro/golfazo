@@ -1,0 +1,128 @@
+import { entre, uno } from '../comun/azar';
+import type { Escena } from '../escena/escena';
+import type { IdFenomeno } from '../escena/sorpresas/tipos';
+import { actualizarFondo, sonidoDeFondo } from '../sonido/ambiente/ambiente';
+import type { Ambientacion, Momento } from '../tipos';
+
+/** El día, en orden. Cada hoyo que pasa avanza uno */
+const DIA: Momento[] = ['amanecer', 'dia', 'tarde', 'noche'];
+/** Si el hoyo se hace largo, a los tantos segundos el día sigue avanzando */
+const HOYO_LARGO = 55;
+/** Con qué momento puede empezar una partida, contado desde el natural de la cancha */
+const COMIENZOS = [0, 0, 1, 2, 3];
+/** Las sorpresas que pueden cruzar. Las que caen sobre la cancha (nieve, lluvia, pelotas, confeti) quedan solo en el menú */
+const DE_DIA: IdFenomeno[] = ['globos', 'avioneta', 'ovni', 'ballena'];
+const DE_NOCHE: IdFenomeno[] = ['luna', 'fugaces', 'fuegos', 'luciernagas'];
+
+/** Lo que pasa alrededor mientras se juega: el día avanza de hoyo en hoyo y cada tanto cruza una sorpresa del
+ * menú, siempre lejos de la cancha. No cambia nada de la partida. En Bahía Burbuja no pasa nada de esto, y un
+ * mapa del creador usa la hora y las sorpresas que eligió su autor */
+export class Alrededor {
+  momento: Momento | null = null;
+  private activo = false;
+  /** cuántos momentos pasaron. -1: todavía no empezó */
+  private avance = -1;
+  /** y cuántos llevaba al empezar este hoyo */
+  private alEmpezar = 0;
+  /** segundos que lleva el hoyo */
+  private tiempo = 0;
+  /** segundos para la próxima sorpresa */
+  private prox = 0;
+  private vistas = new Set<IdFenomeno>();
+  private ultima: IdFenomeno | null = null;
+  private calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  constructor(private esc: Escena) {}
+
+  /** Empieza un hoyo. semilla: la misma en todos los equipos, para que en línea sea la misma hora para todos */
+  empezarHoyo(semilla: number, hoyo: number, clima?: Ambientacion) {
+    const { sorpresas, tema, cielo } = this.esc;
+    sorpresas.cortar();
+    this.tiempo = 0;
+    this.prox = entre(7, 15);
+    this.activo = !tema.aero && !clima?.aire;
+    sorpresas.enPartida = this.activo;
+    if (!this.activo) {
+      this.momento = null;
+      this.avance = -1;
+      sonidoDeFondo(tema.aero ? null : clima!.hora);
+      return;
+    }
+
+    const natural = DIA.indexOf(cielo.siempreNoche ? 'noche' : 'dia');
+    const toca = natural + COMIENZOS[Math.abs(semilla) % COMIENZOS.length] + hoyo;
+    const esNuevo = this.avance < 0 || !hoyo;
+    if (esNuevo || this.avance < toca) {
+      this.avanzar(toca, esNuevo ? 0 : 4);
+    }
+
+    this.alEmpezar = this.avance;
+  }
+
+  private avanzar(hasta: number, segundos: number) {
+    this.avance = hasta;
+    this.momento = DIA[hasta % DIA.length];
+    this.esc.cielo.momento(this.momento, segundos);
+    sonidoDeFondo(this.momento);
+  }
+
+  /** Un cuadro de la partida */
+  actualizar(dt: number, jugando: boolean) {
+    actualizarFondo();
+    if (!this.activo || !jugando) {
+      return;
+    }
+
+    this.tiempo += dt;
+    if (this.tiempo > HOYO_LARGO && this.avance === this.alEmpezar) {
+      this.avanzar(this.avance + 1, 22);
+    }
+
+    if (!this.calmo) {
+      this.prox -= dt;
+      if (this.prox <= 0) {
+        this.prox = this.sorprender();
+      }
+    }
+  }
+
+  /** Lanza una sorpresa, si hay lugar en el cielo. Devuelve cuántos segundos esperar para la próxima */
+  private sorprender(): number {
+    const { sorpresas } = this.esc;
+    if (sorpresas.activas.length) {
+      return 3;
+    }
+
+    sorpresas.mirar();
+    const todas = this.momento === 'noche' ? [...DE_NOCHE, ...DE_DIA] : DE_DIA;
+    const entran = todas.filter(s => sorpresas.cabe(s));
+    if (!entran.length) {
+      return 5;
+    }
+
+    this.ultima = uno(this.sinRepetir(entran));
+    this.vistas.add(this.ultima);
+    sorpresas.lanzar(this.ultima);
+    return entre(24, 42);
+  }
+
+  /** No se repite ninguna hasta que pasaron todas las que entran, y nunca la misma dos veces seguidas */
+  private sinRepetir(entran: IdFenomeno[]): IdFenomeno[] {
+    const nuevas = entran.filter(s => !this.vistas.has(s));
+    if (nuevas.length) {
+      return nuevas;
+    }
+
+    entran.forEach(s => this.vistas.delete(s));
+    return entran.length > 1 ? entran.filter(s => s !== this.ultima) : entran;
+  }
+
+  /** Se terminó la partida: el menú vuelve a manejar el cielo */
+  terminar() {
+    this.activo = false;
+    this.avance = -1;
+    this.momento = null;
+    this.esc.sorpresas.enPartida = false;
+    sonidoDeFondo(null);
+  }
+}

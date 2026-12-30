@@ -1,12 +1,14 @@
 /* Panel de hoyos */
 
 import { CANCHAS } from '../../canchas/indice';
-import { I } from '../../iconos';
+import { el, txt } from '../../interfaz/dom';
+import { ICONO } from '../../interfaz/iconos';
+import { botonCancha } from '../../interfaz/tarjetaCancha';
+import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import { aDatos } from '../../mapas/aDatos';
 import { conectar } from '../../mapas/conectar';
 import { deDatos } from '../../mapas/deDatos';
 import type { HoyoMapa } from '../../mapas/tipos';
-import { botonCancha, cerrarModal, el, modal, txt, ventana } from '../../ui';
 import { encuadrar } from '../camara';
 import type { Editor } from '../editor';
 import { agregarHoyo } from '../hoyos';
@@ -167,7 +169,7 @@ export function panelHoyos(ed: Editor) {
         agregarHoyo(ed, q, k + 1);
         panelHoyos(ed);
       }),
-      A(I.bandera, 'Copiar uno del juego', () => copiarHoyo(ed)),
+      A(ICONO.bandera, 'Copiar uno del juego', () => copiarHoyo(ed)),
       (() => {
         const b = A(
           E.basura,
@@ -204,7 +206,7 @@ function copiarHoyo(ed: Editor) {
     const b = botonCancha(c, () => {
       const D = cuadro('ed-ops');
       for (const h of c.hoyos) {
-        const q = el(`<button class="ed-op">${I.bandera}<span>${txt(h.nombre)}</span></button>`);
+        const q = el(`<button class="ed-op">${ICONO.bandera}<span>${txt(h.nombre)}</span></button>`);
         q.onclick = () => {
           cerrarModal();
           agregarHoyo(ed, deDatos(h));

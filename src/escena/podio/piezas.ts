@@ -1,8 +1,9 @@
 /* Colores, medidas y piezas que comparten todas las partes del podio */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { azar } from '../../comun/azar';
+import { clamp } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
-import { azar, clamp } from '../comun/numeros';
 import type { Pieza } from '../comun/piezas';
 import { matCancha } from '../materiales/cancha';
 import type { Tema } from '../temas';

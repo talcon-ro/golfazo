@@ -1,7 +1,7 @@
 /* Piezas con que se arman los adornos. Apoyan en y = 0 y miran hacia +z, que es de donde viene la pelota cuando el giro es 0 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { aLosLados, caja, enRonda, type Pieza, type Trio } from '../comun/piezas';
 
 /* ---- colores que se repiten ---- */

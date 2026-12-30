@@ -1,12 +1,13 @@
 /* Un ovni que se lleva una bandera. En el menú levanta la de un hoyo; en una partida, una perdida en el vacío: no toca los hoyos */
 import * as THREE from 'three';
+import { entre, uno } from '../../comun/azar';
+import { TAU } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { bola, cilindro, fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import type { Marco } from './cieloLibre';
 import type { Sorpresas } from './sorpresas';
-import { CONFETI, entre, uno, type Sorpresa } from './tipos';
+import { CONFETI, type Sorpresa } from './tipos';
 
 /* Segundos de cada parte */
 const LLEGA = 3;

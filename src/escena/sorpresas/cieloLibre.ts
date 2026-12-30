@@ -1,7 +1,7 @@
 /* En una partida todo pasa lejos, en un plano que está siempre más allá del hoyo que se juega: nunca puede taparlo. Si se ve bastante cielo, ese plano va detrás de todas las torres; si no, justo detrás del hoyo. Las medidas del plano van en medias pantallas de alto, desde el centro */
 import * as THREE from 'three';
+import { uno } from '../../comun/azar';
 import type { Campo } from '../cancha/campo';
-import { uno } from './tipos';
 
 export interface Hueco {
   x: number;

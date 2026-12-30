@@ -1,7 +1,7 @@
 /* La ciudad: edificios de vidrio con terrazas verdes */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { cilindro, type Pieza } from '../comun/piezas';
 import { esfera, torno } from './piezas';
 import { arbolito } from './plantas';

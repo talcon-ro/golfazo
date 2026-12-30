@@ -1,6 +1,6 @@
 /* Una letra del nombre: se hunde, salta, gira y vuelve sola a su lugar */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { anchoDe } from '../letras';
 import { gTorreLetra } from './formaLetra';
 import { matLetra, type Colores } from './materialLetra';

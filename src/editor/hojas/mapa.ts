@@ -1,11 +1,13 @@
 /* Panel del mapa: nombre, archivo y descarga */
 
-import { sonar } from '../../audio';
+import { aviso } from '../../interfaz/avisos';
+import { el, txt } from '../../interfaz/dom';
+import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import { escribir, leer } from '../../mapas/archivo';
 import { guardarMapa, traerMapa } from '../../mapas/guardado';
 import { nuevoId } from '../../mapas/nuevo';
 import type { Mapa } from '../../mapas/tipos';
-import { aviso, cerrarModal, el, modal, txt, ventana } from '../../ui';
+import { sonar } from '../../sonido/sonar';
 import { armarHoyo } from '../armar';
 import { retratarMapa } from '../cambios';
 import type { Editor } from '../editor';

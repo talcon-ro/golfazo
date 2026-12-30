@@ -1,7 +1,7 @@
 /* Ovejas nube que dan la vuelta a la cancha, medio dormidas */
 import * as THREE from 'three';
+import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../tipos';
-import { TAU } from '../comun/numeros';
 import { GESTO, ponerCara } from './cara';
 import type { Sorteo } from './nacer';
 import type { Anillo, Cuadro } from './tipos';

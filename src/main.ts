@@ -1,5 +1,3 @@
-import { Alrededor } from './alrededor';
-import { ajustarAudio, iniciarAudio, musica, nivelSalida, sonar, sonidoAero, temaMusical } from './audio';
 import { planear, type Plan } from './bots/planear';
 import { CANCHAS } from './canchas/indice';
 import { F } from './configuracion/fisica';
@@ -19,74 +17,49 @@ import { pielDe, sorteo } from './escena/pelotas/sorteo';
 import type { IdFenomeno } from './escena/sorpresas/tipos';
 import { COLOR_PORTAL, COLORES, temaMenu, VIVO } from './escena/temas';
 import { vuelo } from './fisica/simular';
-import { I } from './iconos';
+import { armar, colorLibre } from './interfaz/armado/armar';
+import { nickLibre } from './interfaz/armado/nicks';
+import { selector } from './interfaz/armado/selector';
+import type { Armado } from './interfaz/armado/tipos';
+import { anuncio, aviso, insignia } from './interfaz/avisos';
+import { comoSeJuega, manualPoderes } from './interfaz/ayuda';
+import { sonarBotones } from './interfaz/botones';
+import { cara } from './interfaz/cara';
+import { $, el, txt } from './interfaz/dom';
+import { Hud } from './interfaz/hud/hud';
+import type { Rotulo } from './interfaz/hud/rotulos';
+import { ICONO } from './interfaz/iconos';
+import { gala, rotulosPodio } from './interfaz/podio';
+import { tablaFinal, tablaPuntos, tiraPremios } from './interfaz/tablas';
+import { botonCancha } from './interfaz/tarjetaCancha';
+import { ponerTema } from './interfaz/tema';
+import { cerrarModal, hayModal, hayPantalla, modal, pantalla, ventana } from './interfaz/ventanas';
+import { Alrededor } from './juego/alrededor';
 import { leer } from './mapas/archivo';
 import { avisos } from './mapas/avisos';
 import { canchaDe, claveDe, semillaDe, temaDe } from './mapas/cancha';
 import { hayMapas, misMapas } from './mapas/guardado';
 import { VERSION, type Mapa } from './mapas/tipos';
-import { Menu } from './menu';
+import { Menu } from './menu/menu';
 import { compilar } from './mundo/compilar';
 import { espejar } from './mundo/espejar';
 import { copaCerca, suelo } from './mundo/suelo';
 import type { Mundo } from './mundo/tipos';
-import {
-  empacarAviso,
-  fotoDeLaPartida,
-  recibirAviso,
-  retirarJugador,
-  seguirDesdeFoto
-} from './partida/enRed';
+import { empacarAviso, fotoDeLaPartida, recibirAviso, retirarJugador, seguirDesdeFoto } from './partida/enRed';
 import { apuntarLugar, distanciaAlHoyo } from './partida/lugares';
 import { balanceo, tresMiras } from './partida/mira';
 import { Partida } from './partida/partida';
 import { canjeables, motivoNoUsar, usarPoder } from './partida/poderes';
 import { nombreGolpe, posicionesFinales } from './partida/resultados';
-import type {
-  Aviso,
-  AvisoRed,
-  CanchaElegida,
-  Config,
-  Efecto,
-  Ficha,
-  Foto,
-  Jugador,
-  PedidoPlan
-} from './partida/tipos';
+import type { Aviso, AvisoRed, CanchaElegida, Config, Efecto, Ficha, Foto, Jugador, PedidoPlan } from './partida/tipos';
 import { hoyosTorneo } from './partida/torneo';
-import { Red, type Mensaje, type Persona } from './red';
+import { Sala, type Mensaje, type Persona } from './red/sala';
+import { ajustarAudio, iniciarAudio, nivelSalida } from './sonido/mesa';
+import { temaMusical, tocarMusica } from './sonido/musica/musica';
+import { sonar, sonidosDeBahia } from './sonido/sonar';
 import type { V3 } from './tipos';
-import {
-  $,
-  anuncio,
-  armar,
-  aviso,
-  botonCancha,
-  cara,
-  cerrarModal,
-  comoSeJuega,
-  el,
-  gala,
-  hayModal,
-  hayPantalla,
-  Hud,
-  insignia,
-  libre,
-  manualPoderes,
-  modal,
-  nombreBot,
-  pantalla,
-  rotulosPodio,
-  selector,
-  tablaFinal,
-  tablaPuntos,
-  tema,
-  tiraPremios,
-  txt,
-  ventana,
-  type Armado,
-  type Rotulo
-} from './ui';
+import './estilos.css';
+import './aero.css';
 import '@fontsource/bungee/latin-400.css';
 import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-700.css';
@@ -201,7 +174,7 @@ let seguido: Jugador | null = null;
 let fijo: { p: V3; t: number } | null = null;
 let gt = 0;
 let ultTic = 0;
-let red: Red | null = null;
+let red: Sala | null = null;
 let tPos = 0;
 let luego: (() => void) | null = null;
 let tLuego = 0;
@@ -264,30 +237,29 @@ const programar = (s: number, f: () => void) => {
   luego = f;
   tLuego = s;
 };
-const hud = new Hud(
-  {
-    camara: () => esc.cam.cambiar(),
-    centrar,
-    ojo: () => hud.alternarLimpia(),
-    tabla: verTabla,
-    ajustes: () => ajustes(),
-    usar: tocarPoder,
-    cancelar: () => terminarColocar(),
-    apurar: () => {
-      apurar = true;
-    },
-    jugadores: si => {
-      conRivales = si;
-    },
-    seguir: () => {
-      const l = p.jug.filter(j => j.fase !== 'listo');
-      if (l.length) {
-        seguido = l[(l.indexOf(seguido!) + 1) % l.length];
-      }
+sonarBotones();
+const hud = new Hud({
+  camara: () => esc.cam.cambiar(),
+  centrar,
+  ojo: () => hud.alternarLimpia(),
+  tabla: verTabla,
+  ajustes: () => ajustes(),
+  usar: tocarPoder,
+  cancelar: () => terminarColocar(),
+  apurar: () => {
+    apurar = true;
+  },
+  jugadores: si => {
+    conRivales = si;
+  },
+  seguir: () => {
+    const l = p.jug.filter(j => j.fase !== 'listo');
+    if (l.length) {
+      seguido = l[(l.indexOf(seguido!) + 1) % l.length];
     }
   },
-  i => elegirRival(p.jug[i])
-);
+  elegirRival: i => elegirRival(p.jug[i])
+});
 function centrar() {
   const j = yo();
   esc.cam.cambiar(1);
@@ -323,7 +295,7 @@ function comenzar(cfg: Config, foto?: Foto, desde = 0) {
     hud.ver(true);
   }
 
-  alr.fin();
+  alr.terminar();
   if (!demo) {
     esc.serio();
   }
@@ -504,7 +476,7 @@ function alAviso(a: Aviso) {
       const c = p.cfg.canchas[p.iC];
       const tor = p.cfg.modo === 'torneo';
       const ca = demo ? { ...p.cancha, tema: temaMenu(p.cancha.id, temaDe(p.cancha)) } : p.cancha;
-      tema(ca.tema ?? temaDe(ca), !demo);
+      ponerTema(ca.tema ?? temaDe(ca), !demo);
       const corre = esc.cargar({
         mundos: mundos(c),
         hoyo: p.iH,
@@ -515,12 +487,12 @@ function alAviso(a: Aviso) {
       });
       prox = ca.clima?.sucesos.length ? 4 + Math.random() * 8 : Infinity;
       if (!demo) {
-        alr.hoyo(c.hora ?? 0, tor ? 0 : p.iH, ca.clima);
+        alr.empezarHoyo(c.hora ?? 0, tor ? 0 : p.iH, ca.clima);
       }
 
       esc.cam.correr(demo && innerWidth > 820 ? 0.2 : 0);
       temaMusical(ca.clima?.musica ?? c.i);
-      sonidoAero(!demo && !!(ca.tema ?? temaDe(ca)).aero);
+      sonidosDeBahia(!demo && !!(ca.tema ?? temaDe(ca)).aero);
       previos.clear();
       vistas.clear();
       remoto.clear();
@@ -874,7 +846,11 @@ function alAviso(a: Aviso) {
       }
 
       sonar(g === 1 ? 'uno' : 'hoyo', Math.max(0.35, vol(h, a.j)));
-      hud.linea(H, `{a} embocó en ${g}${a.suma ? `, con +${a.suma} por la copa` : ''}`, a.j);
+      hud.anotar({
+        hoyo: H,
+        texto: `{a} embocó en ${g}${a.suma ? `, con +${a.suma} por la copa` : ''}`,
+        a: a.j
+      });
       if (mio) {
         anuncio(
           nombreGolpe(g, m.par),
@@ -908,7 +884,7 @@ function alAviso(a: Aviso) {
         aviso('Así de grande no entrás: esperá a que se te vaya Super Size');
       }
 
-      hud.linea(H, '{a} quedó en la boca del hoyo: no entra', a.j);
+      hud.anotar({ hoyo: H, texto: '{a} quedó en la boca del hoyo: no entra', a: a.j });
       break;
     case 'suelta':
       E.emitir(26, {
@@ -952,7 +928,7 @@ function alAviso(a: Aviso) {
         sonar('malo');
       }
 
-      hud.linea(H, `{a} se quedó sin tiempo (${a.j.golpes})`, a.j);
+      hud.anotar({ hoyo: H, texto: `{a} se quedó sin tiempo (${a.j.golpes})`, a: a.j });
       esc.animar('lamento', 2);
       break;
     case 'bloque': {
@@ -1077,16 +1053,16 @@ function alAviso(a: Aviso) {
 
       insignia(a.id, a.j, contra);
       if (a.id === 'steal') {
-        hud.linea(H, `{a} le sacó un poder a {b} con {p}`, a.j, a.otro, a.id);
+        hud.anotar({ hoyo: H, texto: `{a} le sacó un poder a {b} con {p}`, a: a.j, b: a.otro, poder: a.id });
       } else if (a.id === 'swap') {
-        hud.linea(H, '{a} cambió de lugar con {b} con {p}', a.j, a.otro, a.id);
+        hud.anotar({ hoyo: H, texto: '{a} cambió de lugar con {b} con {p}', a: a.j, b: a.otro, poder: a.id });
         if (mio) {
           aviso(`Cambiaste de lugar con ${a.otro?.nombre}`);
         } else if (a.otro?.tipo === 'humano') {
           aviso(`${a.j.nombre} cambió de lugar con vos`);
         }
       } else {
-        hud.linea(H, '{a} activó {p}', a.j, undefined, a.id);
+        hud.anotar({ hoyo: H, texto: '{a} activó {p}', a: a.j, poder: a.id });
       }
 
       if (a.id === 'steal' && a.robado && (mio || a.otro === v)) {
@@ -1587,7 +1563,7 @@ lienzo.addEventListener('pointerup', e => {
     if (!q.lejos) {
       menu.tocar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 26 : 40);
     } else if (e.timeStamp - q.t < 800 && Math.hypot(dx, dy) > 36) {
-      menu.codigo(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u');
+      menu.deslizar(dx, dy);
     }
 
     return;
@@ -1732,8 +1708,8 @@ function inicio() {
   const op = (v: string, i: string, t: string, sub: string, k: number) =>
     `<button class="b${k ? '' : ' p'}" data-v="${v}" style="--i:${k}">${i}<span>${t}<small>${sub}</small></span></button>`;
   const n = el(`<section class="portada"><h1 class="logo">Golfazo</h1><p class="frase"><span></span></p>
-  <div class="menu">${op('bots', I.bots, 'Contra bots', 'Todos tiran a la vez', 0)}${op('turnos', I.turnos, 'Pasar el turno', 'De 2 a 8 en este equipo', 1)}${op('red', I.red, 'En línea', 'Sala con código para compartir', 2)}${op('solo', I.solo, 'Solitario', 'Vos contra el par', 3)}${op('crear', I.lapiz, 'Creador de mapas', 'Armá tus propios hoyos', 4)}</div>
-  <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button><button class="b oro" data-v="secretos" hidden></button></div><div class="esquina"><a class="repo" href="${REPO}" target="_blank" rel="noopener noreferrer" title="Ver el código y descargar los archivos" aria-label="Código en GitHub">${I.github}<span>Código en GitHub</span></a><small class="version">v${__VERSION__}</small></div></section>`);
+  <div class="menu">${op('bots', ICONO.bots, 'Contra bots', 'Todos tiran a la vez', 0)}${op('turnos', ICONO.turnos, 'Pasar el turno', 'De 2 a 8 en este equipo', 1)}${op('red', ICONO.red, 'En línea', 'Sala con código para compartir', 2)}${op('solo', ICONO.solo, 'Solitario', 'Vos contra el par', 3)}${op('crear', ICONO.lapiz, 'Creador de mapas', 'Armá tus propios hoyos', 4)}</div>
+  <div class="pie"><button class="b" data-v="ayuda">Cómo se juega</button><button class="b" data-v="ajustes">Ajustes</button><button class="b oro" data-v="secretos" hidden></button></div><div class="esquina"><a class="repo" href="${REPO}" target="_blank" rel="noopener noreferrer" title="Ver el código y descargar los archivos" aria-label="Código en GitHub">${ICONO.github}<span>Código en GitHub</span></a><small class="version">v${__VERSION__}</small></div></section>`);
   const f: Record<string, () => void> = {
     solo: () => preparar('solo'),
     bots: () => preparar('bots'),
@@ -1742,7 +1718,7 @@ function inicio() {
     crear: () => creador(),
     ayuda: () => ajustes('ayuda'),
     ajustes: () => ajustes(),
-    secretos: () => menu.lista()
+    secretos: () => menu.verSecretos()
   };
   n.querySelectorAll<HTMLElement>('[data-v]').forEach(b => (b.onclick = f[b.dataset.v!]));
   pantalla(n);
@@ -1754,12 +1730,12 @@ function preparar(t: 'solo' | 'bots' | 'turnos', mapa?: Mapa) {
   ];
   if (t === 'bots') {
     for (let i = 0; i < 3; i++) {
-      l.push({ nombre: nombreBot(l), color: libre(l), tipo: 'bot' });
+      l.push({ nombre: nickLibre(l), color: colorLibre(l), tipo: 'bot' });
     }
   }
 
   if (t === 'turnos') {
-    l.push({ nombre: 'Jugador 2', color: libre(l), tipo: 'humano' });
+    l.push({ nombre: 'Jugador 2', color: colorLibre(l), tipo: 'humano' });
   }
 
   const st: Armado = {
@@ -1772,7 +1748,7 @@ function preparar(t: 'solo' | 'bots' | 'turnos', mapa?: Mapa) {
   armar(
     { solo: 'Solitario', bots: 'Contra bots', turnos: 'Pasar el turno' }[t],
     st,
-    { min: t === 'solo' ? 1 : 2, soloUno: t === 'solo' },
+    { minimo: t === 'solo' ? 1 : 2, soloUno: t === 'solo' },
     () => {
       const h = st.jugadores.find(j => j.tipo === 'humano')!;
       pref.nombre = ['Vos', 'Jugador 1'].includes(h.nombre) ? '' : h.nombre;
@@ -1896,7 +1872,7 @@ function probar(m: Mapa, k: number, bot: boolean) {
   ];
   if (!bot) {
     for (let i = 0; i < q.bots; i++) {
-      l.push({ nombre: nombreBot(l), color: libre(l), tipo: 'bot' });
+      l.push({ nombre: nickLibre(l), color: colorLibre(l), tipo: 'bot' });
     }
   }
 
@@ -1981,7 +1957,7 @@ function vuelta(si: boolean) {
   }
 
   bVuelta = el(
-    `<div class="volver-ed"><button class="b p">${I.lapiz}<span>Seguir editando</span><span class="co">Editar</span></button><button class="b s" data-v="prueba" aria-label="Bots y poderes">${I.bots}<span>Bots y poderes</span><span class="co">Bots</span></button><button class="b s" data-v="mano" aria-label="Darme poderes">${I.poder}<span>Darme poderes</span><span class="co">Poderes</span></button></div>`
+    `<div class="volver-ed"><button class="b p">${ICONO.lapiz}<span>Seguir editando</span><span class="co">Editar</span></button><button class="b s" data-v="prueba" aria-label="Bots y poderes">${ICONO.bots}<span>Bots y poderes</span><span class="co">Bots</span></button><button class="b s" data-v="mano" aria-label="Darme poderes">${ICONO.poder}<span>Darme poderes</span><span class="co">Poderes</span></button></div>`
   );
   const [a, b, d] = bVuelta.querySelectorAll('button');
   d.hidden = !yo();
@@ -2040,19 +2016,19 @@ function finPrueba() {
     f.append(b);
   };
 
-  B('Seguir editando', I.lapiz, 'p', volverAlCreador);
-  B('Otra vez', I.turnos, 's', () => probar(m, k, bot));
+  B('Seguir editando', ICONO.lapiz, 'p', volverAlCreador);
+  B('Otra vez', ICONO.turnos, 's', () => probar(m, k, bot));
   if (hay) {
-    B('Siguiente hoyo', I.bandera, 's', () => probar(m, k + 1, bot));
+    B('Siguiente hoyo', ICONO.bandera, 's', () => probar(m, k + 1, bot));
   }
 
   if (!bot) {
-    B('Que lo pruebe un bot', I.bots, 's', () => probar(m, k, true));
+    B('Que lo pruebe un bot', ICONO.bots, 's', () => probar(m, k, true));
   } else {
-    B('Probarlo yo', I.solo, 's', () => probar(m, k, false));
+    B('Probarlo yo', ICONO.solo, 's', () => probar(m, k, false));
   }
 
-  B('Bots y poderes', I.ajustes, 's', () =>
+  B('Bots y poderes', ICONO.ajustes, 's', () =>
     elegirPrueba(true, k, () => probar(structuredClone(ed!.mapa), k, false))
   );
   cuerpo.append(f);
@@ -2076,7 +2052,7 @@ function ajustes(abre = 'audio') {
     ['poderes', 'Poderes']
   ];
   const n = el(
-    `<section class="vent ajus" style="--an:800px" aria-label="Ajustes"><header><div class="pest" role="tablist">${T.map(([k, t]) => `<button role="tab" data-t="${k}">${t}</button>`).join('')}</div><button class="cierra" aria-label="Cerrar">${I.x}</button></header><div class="cuerpo" role="tabpanel"></div></section>`
+    `<section class="vent ajus" style="--an:800px" aria-label="Ajustes"><header><div class="pest" role="tablist">${T.map(([k, t]) => `<button role="tab" data-t="${k}">${t}</button>`).join('')}</div><button class="cierra" aria-label="Cerrar">${ICONO.x}</button></header><div class="cuerpo" role="tabpanel"></div></section>`
   );
   const c = n.querySelector<HTMLElement>('.cuerpo')!;
   n.querySelector<HTMLElement>('.cierra')!.onclick = cerrarModal;
@@ -2266,7 +2242,7 @@ function final() {
   esc.cam.picado = false;
   fijo = null;
   conTabla = false;
-  alr.fin();
+  alr.terminar();
   esc.serio();
   let ult = 9;
   const G = gala(() => esc.podio?.saltar());
@@ -2367,10 +2343,10 @@ function panelFinal() {
   }
 
   if (manda) {
-    boton('Votar siguiente campo', I.bandera, () => votar(), 'p');
-    boton('Jugar de nuevo', I.turnos, otraVez);
+    boton('Votar siguiente campo', ICONO.bandera, () => votar(), 'p');
+    boton('Jugar de nuevo', ICONO.turnos, otraVez);
     if (red) {
-      boton('Volver a la sala', I.red, () => {
+      boton('Volver a la sala', ICONO.red, () => {
         red!.enviar({ k: 'sala' });
         sala();
       });
@@ -2379,7 +2355,7 @@ function panelFinal() {
     sal.append(el('<p class="nota">El anfitrión elige cómo sigue: votar, repetir o volver a la sala.</p>'));
   }
 
-  boton('Volver al menú', I.casa, inicio);
+  boton('Volver al menú', ICONO.casa, inicio);
   pantalla(n);
 }
 /** Los mismos jugadores y el mismo modo. En Torneo se sortean hoyos nuevos */
@@ -2578,7 +2554,7 @@ function enLinea() {
   const bs = n.querySelectorAll<HTMLButtonElement>('button');
   nom.value = pref.nombre;
   c.value = cod;
-  const probar = async (f: () => Promise<Red>) => {
+  const probar = async (f: () => Promise<Sala>) => {
     pref.nombre = nom.value.trim();
     guardar();
     err.textContent = '';
@@ -2604,14 +2580,14 @@ function enLinea() {
   };
 
   n.querySelector<HTMLElement>('[data-c]')!.onclick = () =>
-    probar(() => Red.crear(nom.value || 'Anfitrión', pref.color));
+    probar(() => Sala.crear(nom.value || 'Anfitrión', pref.color));
   const unir = () => {
     if (c.value.trim().length < 5) {
       err.textContent = 'El código tiene 5 letras o números.';
       return;
     }
 
-    void probar(() => Red.unirse(c.value, nom.value || 'Invitado', pref.color));
+    void probar(() => Sala.unirse(c.value, nom.value || 'Invitado', pref.color));
   };
 
   n.querySelector<HTMLElement>('[data-u]')!.onclick = unir;
@@ -2627,7 +2603,7 @@ function enLinea() {
     (nom.value ? n.querySelector<HTMLElement>('[data-u]')! : nom).focus();
   }
 }
-function conectar(r: Red) {
+function conectar(r: Sala) {
   r.alCerrar = m => {
     red = null;
     inicio();
@@ -2644,7 +2620,7 @@ function conectar(r: Red) {
       if (enPartida && q.id !== r.yo && !p.jug.some(j => j.red === q.id)) {
         if (!avisados.has(q.id)) {
           avisados.add(q.id);
-          r.a(q.id, { ...paquete(), f: fotoDeLaPartida(p) });
+          r.enviarA(q.id, { ...paquete(), f: fotoDeLaPartida(p) });
           aviso(`${q.nombre} entró a mirar`);
         }
       }
@@ -2654,7 +2630,7 @@ function conectar(r: Red) {
   r.alSalir = id => {
     const j = p.jug.find(q => q.red === id);
     if (j && enPartida) {
-      hud.linea(p.iT + 1, '{a} se desconectó', j);
+      hud.anotar({ hoyo: p.iT + 1, texto: '{a} se desconectó', a: j });
       retirarJugador(p, j);
     }
   };
@@ -2770,7 +2746,7 @@ function empezarRed(s: { modo: 'casual' | 'torneo'; cancha: number; cuantas: num
     red: q.id
   }));
   for (let i = 0; i < estSala.bots && l.length < 8; i++) {
-    l.push({ nombre: nombreBot(l), color: libre(l), tipo: 'bot' });
+    l.push({ nombre: nickLibre(l), color: colorLibre(l), tipo: 'bot' });
   }
 
   enPartida = true;
@@ -3141,7 +3117,7 @@ function dibujar(dt: number) {
             .map(c => ({ ...tot.find(x => x.j.i === c.i)!, abajo: c.abajo, ...esc.aPantalla(c.p) }))
         : []
     );
-    musica();
+    tocarMusica();
     return;
   }
 
@@ -3180,7 +3156,7 @@ function dibujar(dt: number) {
   const h = copaCerca(m, (fijo?.p ?? act?.bola.p) || m.salida);
   const q = act && act.fase !== 'listo' ? act : p.cfg.turnos ? act : seguido;
   let foco: V3 = demo
-    ? menu.camara(dt, i => {
+    ? menu.moverCamara(dt, i => {
         const b = p.jug[i];
         return b && b.fase !== 'listo' && b.fase !== 'cae' ? vs.get(b.i)! : null;
       })
@@ -3199,7 +3175,7 @@ function dibujar(dt: number) {
 
   focoActual = foco;
   if (demo) {
-    menu.paso(dt);
+    menu.actualizar(dt);
   }
 
   const efec = (b: Jugador) => (b.fase === 'rueda' && !b.empujado ? b.tiro : b.prox);
@@ -3296,7 +3272,7 @@ function dibujar(dt: number) {
     cerca
   });
   if (!demo) {
-    alr.paso(dt, p.estado === 'juego' && !esc.cam.enIntro);
+    alr.actualizar(dt, p.estado === 'juego' && !esc.cam.enIntro);
   }
 
   if (!demo && p.cancha.clima && (prox -= dt) <= 0) {
@@ -3309,7 +3285,7 @@ function dibujar(dt: number) {
   } // un mapa puede traer sus propias sorpresas en el cielo
 
   if (!demo) {
-    hud.actualizar(p, j, esc.cam.modo, coloca && { j: coloca.j.i, id: coloca.id });
+    hud.actualizar(p, j, esc.cam.modo, coloca && { jugador: coloca.j.i, id: coloca.id });
     coloca?.pintar?.();
     const tactil = matchMedia('(hover:none)').matches;
     if (coloca) {
@@ -3372,9 +3348,8 @@ function dibujar(dt: number) {
               const e = efec(b);
               const s = esc.aPantalla({ ...v, y: v.y + b.bola.r + 0.22 });
               return {
-                i: b.i,
                 j: b,
-                fx: EFECTOS.filter(k => e[k]),
+                efectos: EFECTOS.filter(k => e[k]),
                 nombre:
                   b === act || s.z >= 1 || s.x < 0 || s.y < 0 || s.x > innerWidth || s.y > innerHeight
                     ? 0
@@ -3384,13 +3359,13 @@ function dibujar(dt: number) {
                 ...s
               };
             })
-            .filter(b => b.z < 1 && (b.nombre || b.blanco || b.fx.length))
+            .filter(b => b.z < 1 && (b.nombre || b.blanco || b.efectos.length))
     );
   } else {
     hud.rotulos([]);
   }
 
-  musica();
+  tocarMusica();
 }
 let ult = performance.now();
 function cuadro(t: number) {

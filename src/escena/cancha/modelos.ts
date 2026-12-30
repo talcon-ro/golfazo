@@ -1,8 +1,8 @@
 /* Formas de los mecanismos: bumper, saltador, eje, hélice y su aro */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../comun/numeros';
 import { M } from '../../configuracion/medidas';
-import { TAU } from '../comun/numeros';
 import { caja, cilindro, fundir, type Pieza } from '../comun/piezas';
 
 /** Botón de pinball: base clara, faldón grueso de color y tapa casi plana con un aro fino. Más bajo que una pelota */

@@ -1,6 +1,6 @@
 /* Las tres torres del podio, con su número, que suben del piso cuando les toca */
 import * as THREE from 'three';
-import { mezcla } from '../comun/numeros';
+import { mezcla } from '../../comun/numeros';
 import { fundir, type Pieza } from '../comun/piezas';
 import { SUBIDA } from './orden';
 import { BLANCO, bloque, borde, conRebote, dePista, LADOS, malla, tenir, TINTA, type Taller } from './piezas';

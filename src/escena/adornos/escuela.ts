@@ -1,23 +1,8 @@
 /* Escuela y plaza */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { aLosLados, caja, cilindro, cono } from '../comun/piezas';
-import {
-  alternar,
-  aro,
-  BLANCO,
-  bloque,
-  enFila,
-  esfera,
-  MADERA,
-  METAL,
-  NEGRO,
-  pieza,
-  redondeada,
-  techo,
-  ventana,
-  VIDRIO
-} from './piezas';
+import { alternar, aro, BLANCO, bloque, enFila, esfera, MADERA, METAL, NEGRO, pieza, redondeada, techo, ventana, VIDRIO } from './piezas';
 import type { Adorno } from './tipos';
 
 export const ESCUELA: Record<string, Adorno> = {

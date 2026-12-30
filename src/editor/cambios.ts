@@ -1,11 +1,11 @@
 /* Guardar, deshacer y avisar que algo cambió */
 
-import { sonar } from '../audio';
+import { aviso } from '../interfaz/avisos';
 import { canchaDe, semillaDe } from '../mapas/cancha';
 import { guardarMapa } from '../mapas/guardado';
 import { despejar } from '../mapas/tapar';
 import { compilar } from '../mundo/compilar';
-import { aviso } from '../ui';
+import { sonar } from '../sonido/sonar';
 import { armarHoyo } from './armar';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';

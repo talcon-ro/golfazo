@@ -1,6 +1,6 @@
 /* El tirador: el aro se aleja al estirar y la banda lo une a la pelota */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { hayLugar } from './camino';
 import { alturaCerca, type Cuadro } from './cuadro';
 import type { Apunte } from './fuerza';

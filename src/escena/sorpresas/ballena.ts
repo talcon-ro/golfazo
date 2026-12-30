@@ -1,10 +1,11 @@
 /* Una ballena con gorro de fiesta que salta de un lado al otro */
 import * as THREE from 'three';
+import { entre, uno } from '../../comun/azar';
 import { matColor } from '../comun/colores';
 import { bola, cilindro, fundir, type Pieza } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import type { Sorpresas } from './sorpresas';
-import { CONFETI, entre, uno, type Sorpresa } from './tipos';
+import { CONFETI, type Sorpresa } from './tipos';
 
 const AZUL = '#3f7be0';
 const PANZA = '#eaf2ff';

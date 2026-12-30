@@ -1,7 +1,7 @@
 /* Partículas en una sola malla instanciada: cubitos y papelitos, o la forma que se le pase (parada, mirando a la cámara) */
 import * as THREE from 'three';
+import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../tipos';
-import { TAU } from '../comun/numeros';
 
 const { sin, cos, min, max, sqrt, random } = Math;
 const SIN_PISO = -1e9;

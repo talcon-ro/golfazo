@@ -1,8 +1,5 @@
 export const TAU = Math.PI * 2;
 
-/** Números al azar de 0 a 1, siempre los mismos para la misma semilla */
-export const azar = (semilla: number) => () => (semilla = (semilla * 16807 + 11) % 2147483647) / 2147483647;
-
 export const clamp = (valor: number, minimo: number, maximo: number) =>
   Math.max(minimo, Math.min(maximo, valor));
 

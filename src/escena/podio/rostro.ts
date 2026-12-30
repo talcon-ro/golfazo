@@ -1,6 +1,6 @@
 /* La cara de cada pelota, la misma que en el tablero: con orejas de gato, gorra, orejas de oso o bonete. Las pupilas y los párpados van aparte, porque se mueven */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { cono, type Pieza } from '../comun/piezas';
 import { posar } from '../personajes/modelos/posar';
 import { aTexto, LADOS, tenir, type Terna } from './piezas';

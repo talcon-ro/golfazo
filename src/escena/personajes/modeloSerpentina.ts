@@ -1,6 +1,6 @@
 /* Las piezas de la Serpentina: farol, aleta, borla, cabeza, lengua y moño */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { caja, cilindro, fundir, type Pieza } from '../comun/piezas';
 
 const { sin, cos, PI } = Math;

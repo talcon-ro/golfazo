@@ -1,9 +1,9 @@
 /* La cámara del creador: moverla, acercarla, girarla y encuadrar el hoyo */
 
 import type * as THREE from 'three';
-import { musica } from '../audio';
 import { caras } from '../mapas/caras';
 import { esCamino, esVista } from '../mapas/piezas';
+import { tocarMusica } from '../sonido/musica/musica';
 import { altoDePieza, armarHoyo } from './armar';
 import { mirarSiTapa } from './arrastrar';
 import { dibujarAyudas } from './dibujo';
@@ -222,7 +222,7 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
 
   esc.dibujar(dt, { foco: CERO, rapida: false, tiempo: ed.en.t, cajas: [], cerca: [] });
   dibujarAyudas(ed);
-  musica();
+  tocarMusica();
   // pide otro armado si un arrastre lo dejó pendiente
   if (ed.tArm && performance.now() > ed.tArm) {
     ed.tArm = 0;

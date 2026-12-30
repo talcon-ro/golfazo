@@ -1,5 +1,5 @@
 /* Brazos y piernas */
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { caja, fundir, trio } from '../../comun/piezas';
 import { aro, BLANCO, capsula, esfera, redondeada } from './piezas';
 

@@ -1,6 +1,5 @@
 /* Arrastrar piezas y soltarlas en su lugar */
 
-import { sonar } from '../audio';
 import { ADORNOS } from '../escena/adornos/adornos';
 import { aDatos } from '../mapas/aDatos';
 import { encima } from '../mapas/altura';
@@ -12,17 +11,10 @@ import { foto, pisoCerca, tapones } from '../mapas/tapar';
 import type { Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
 import { suelo } from '../mundo/suelo';
+import { sonar } from '../sonido/sonar';
 import { numeroDeGrupo, quitarPiezas } from './acciones';
 import { buscarLugarLibre } from './agregar';
-import {
-  altoDePieza,
-  alturaDelPiso,
-  armarFantasma,
-  armarHoyo,
-  pisoMasCerca,
-  soltarFantasma,
-  torreDebajo
-} from './armar';
+import { altoDePieza, alturaDelPiso, armarFantasma, armarHoyo, pisoMasCerca, soltarFantasma, torreDebajo } from './armar';
 import { puntoDelHoyo } from './camara';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';

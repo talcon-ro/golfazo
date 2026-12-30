@@ -1,7 +1,7 @@
 /* Un globo que es una pelota de golf, con alguien saludando en la canasta */
 import * as THREE from 'three';
+import { TAU } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { caja, cilindro, fundir, type Pieza } from '../comun/piezas';
 import { normalesGolf } from '../pelotas/hoyuelos';
 import type { Tema } from '../temas';

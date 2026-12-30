@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import type { Pieza } from '../comun/piezas';
 import { esfera, torno } from './piezas';
 

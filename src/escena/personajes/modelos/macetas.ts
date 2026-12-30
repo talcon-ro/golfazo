@@ -1,16 +1,6 @@
 /* Macetas y lo que tienen plantado */
-import { TAU } from '../../comun/numeros';
-import {
-  aLosLados,
-  caja,
-  cilindro,
-  cono,
-  enRonda,
-  fundir,
-  trio,
-  type Pieza,
-  type Trio
-} from '../../comun/piezas';
+import { TAU } from '../../../comun/numeros';
+import { aLosLados, caja, cilindro, cono, enRonda, fundir, trio, type Pieza, type Trio } from '../../comun/piezas';
 import { aro, BLANCO, capsula, esfera, hoja, torno } from './piezas';
 
 export const MACETAS = {

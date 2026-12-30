@@ -1,6 +1,6 @@
 /* Pintados en el piso */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import type { Trio } from '../comun/piezas';
 import { alternar, BLANCO, enFila, NEGRO, ovalo, pintura, rectangulo } from './piezas';
 import type { Adorno } from './tipos';

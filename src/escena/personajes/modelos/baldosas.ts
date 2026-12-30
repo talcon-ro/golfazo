@@ -1,6 +1,6 @@
 /* Baldosas: bichos de bloque con cuernitos y la bandera de un hoyo en la cabeza */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { aLosLados, caja, cilindro, cono, fundir, trio, type Pieza } from '../../comun/piezas';
 import { aro, BLANCO, esfera, redondeada } from './piezas';
 

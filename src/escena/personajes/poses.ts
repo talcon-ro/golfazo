@@ -1,5 +1,5 @@
 /* Qué hace el cuerpo y qué cara pone cada uno, según su ánimo o lo que esté haciendo */
-import { mezcla } from '../comun/numeros';
+import { mezcla } from '../../comun/numeros';
 import type { Gesto } from './cara';
 import type { Acto, Animo, Bicho } from './tipos';
 

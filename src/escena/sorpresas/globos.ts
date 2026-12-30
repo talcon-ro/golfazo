@@ -1,11 +1,12 @@
 /* Una suelta de globos. El dorado explota más grande */
 import * as THREE from 'three';
+import { entre, uno } from '../../comun/azar';
 import { matColor } from '../comun/colores';
 import { cilindro, cono, fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import { COLORES } from '../temas';
 import type { Sorpresas } from './sorpresas';
-import { CONFETI, entre, uno, type Sorpresa } from './tipos';
+import { CONFETI, type Sorpresa } from './tipos';
 
 const gGlobo = () =>
   fundir(

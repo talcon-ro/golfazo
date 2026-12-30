@@ -1,6 +1,5 @@
 /* Camino dibujado a mano, goma y paredes */
 
-import { sonar } from '../audio';
 import { encima } from '../mapas/altura';
 import { libreId } from '../mapas/arreglar';
 import { bordes, caras } from '../mapas/caras';
@@ -8,6 +7,7 @@ import { esCamino } from '../mapas/piezas';
 import { puntaDe, puntas } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
 import { distSeg } from '../mundo/geometria';
+import { sonar } from '../sonido/sonar';
 import { sePuedeQuitar } from './acciones';
 import { llevarHoyoALaPunta } from './agregar';
 import { altoDePieza, alturaDelPiso, armarHoyo } from './armar';

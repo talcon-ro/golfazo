@@ -1,8 +1,8 @@
 /* Los paneles y botones del creador: abrirlos, cerrarlos y ponerlos al día */
 
-import { I } from '../iconos';
+import { el, txt } from '../interfaz/dom';
+import { ICONO } from '../interfaz/iconos';
 import { esCamino } from '../mapas/piezas';
-import { el, txt } from '../ui';
 import type { Editor } from './editor';
 import { panelPropiedades } from './hojas/propiedades';
 import { resumen, ventanaCajas } from './hojas/prueba';
@@ -28,7 +28,7 @@ export function abrirHoja(
   ed.alCerrar = alCerrar ?? null;
   const c = el(`<div class="cuerpo"></div>`);
   const H = el(
-    `<header><h2>${titulo}</h2><button class="cierra" aria-label="Cerrar">${I.x}</button></header>`
+    `<header><h2>${titulo}</h2><button class="cierra" aria-label="Cerrar">${ICONO.x}</button></header>`
   );
   H.querySelector<HTMLElement>('.cierra')!.onclick = () => cerrarHoja(ed);
   c.append(cuerpo);
@@ -165,7 +165,7 @@ export function ponerAlDia(ed: Editor, conHoja = true) {
         (h, i) =>
           `<button role="tab" data-k="${i}" aria-selected="${i === ed.k}" aria-label="Hoyo ${i + 1}: ${txt(h.nombre)}">${i + 1}</button>`
       )
-      .join('') + `<button data-a="mas-hoyo" class="mas" aria-label="Agregar un hoyo">${I.mas}</button>`;
+      .join('') + `<button data-a="mas-hoyo" class="mas" aria-label="Agregar un hoyo">${ICONO.mas}</button>`;
   H.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (S.length) {
     ed.ultSel = S[0].i;

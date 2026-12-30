@@ -1,6 +1,6 @@
 /* La torre con forma de letra: costados, pared alrededor y piso */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { ALTO_LETRA, anchoDe, contornosDe, type Punto } from '../letras';
 import { ALTO_PARED, ESTIRA, HONDO, PARED, RADIO_HOYO } from './medidas';
 

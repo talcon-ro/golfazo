@@ -1,6 +1,6 @@
 /* Puntería 3D: tirador dorado que se estira detrás de la pelota, aro de segmentos en el piso y, adelante, una punta blanca por cada escalón de fuerza */
 import * as THREE from 'three';
-import { clamp } from '../../comun/numeros';
+import { clamp } from '../../../comun/numeros';
 import { Aro } from './aro';
 import { caminoDerecho, caminoPorElAire, Saltitos } from './camino';
 import type { Cuadro, Punteria } from './cuadro';

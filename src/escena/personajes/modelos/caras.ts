@@ -1,6 +1,6 @@
 /* Caras: ojos, cejas y bocas. Sirven para todos */
 import * as THREE from 'three';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { aLosLados, fundir, type Pieza } from '../../comun/piezas';
 import { aro, BLANCO, capsula, esfera, NEGRO, redondeada } from './piezas';
 

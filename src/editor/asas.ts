@@ -1,12 +1,12 @@
 /* Las manijas de una pieza: dónde van y qué pasa al tirar de ellas */
 
 import { ADORNOS } from '../escena/adornos/adornos';
+import { aviso } from '../interfaz/avisos';
 import { encima } from '../mapas/altura';
 import { mover } from '../mapas/mover';
 import { aHoyo, aPieza, con, esCamino } from '../mapas/piezas';
 import { cola, conCola, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
-import { aviso } from '../ui';
 import { altoDePieza, alturaDelPiso, armarHoyo } from './armar';
 import { aLaGrilla } from './arrastrar';
 import { enPantalla, puntoDelHoyo } from './camara';

@@ -1,6 +1,6 @@
 /* Las plantas de la bahía. En todas, (x, y, z) es el pie */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 import { cilindro, type Pieza } from '../comun/piezas';
 import { esfera } from './piezas';
 

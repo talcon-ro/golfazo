@@ -1,9 +1,11 @@
 /* Con qué bots y poderes se prueba un mapa, y qué dan las cajas de cada hoyo */
 
 import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from '../../configuracion/poderes';
-import { I } from '../../iconos';
+import { cubo } from '../../interfaz/cubo';
+import { el, txt } from '../../interfaz/dom';
+import { ICONO } from '../../interfaz/iconos';
+import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import type { HoyoMapa, Pieza } from '../../mapas/tipos';
-import { cerrarModal, cubo, el, modal, txt, ventana } from '../../ui';
 
 /** Cómo se prueba un mapa propio: cuántos bots juegan con vos. Lo que dan las cajas no va acá: es parte del mapa */
 export interface Prueba {
@@ -75,7 +77,7 @@ export function ventanaCajas(c: Cajas, volver?: () => void) {
   const cab = el(
     `<div class="fila entre"><h3 class="grupo">${!S.length ? 'Todas las de este hoyo' : varias ? `Estas ${S.length} cajas dan` : 'Esta caja da'}</h3></div>`
   );
-  const cual = el(`<button class="b s" data-v="cualquiera">${I.turnos}<span>Cualquiera</span></button>`);
+  const cual = el(`<button class="b s" data-v="cualquiera">${ICONO.turnos}<span>Cualquiera</span></button>`);
   const L = el('<div class="ed-pods"></div>');
   const nota = el('<p class="nota" role="status"></p>');
   const ojo = el('<p class="nota ojo"></p>');
@@ -231,7 +233,7 @@ export function opcionesPrueba(
     const q = propias(c).length;
     const ojo = el('<p class="nota ojo" role="status"></p>');
     const r = el(
-      `<div class="fila entre"><h3 class="grupo">Qué dan las cajas</h3><button class="b s" data-v="cajas">${I.lapiz}<span>Cambiar</span></button></div>`
+      `<div class="fila entre"><h3 class="grupo">Qué dan las cajas</h3><button class="b s" data-v="cajas">${ICONO.lapiz}<span>Cambiar</span></button></div>`
     );
     const l = el(
       `<div class="res-cajas">${h.length ? h.map(k => `<span title="${PODERES[k].nombre}">${cubo(k)}<small>${PODERES[k].nombre}</small></span>`).join('') : '<b>Cualquier poder</b>'}</div>`
@@ -258,7 +260,7 @@ export function opcionesPrueba(
     );
     r.querySelector('button')!.onclick = () => ventanaCajas(c, abrir);
     const pie = el(
-      `<div class="fila fin pegada"><button class="b p g">${op.corriendo ? I.turnos : I.solo}<span>${op.corriendo ? 'Empezar de nuevo así' : 'Probar así'}</span></button></div>`
+      `<div class="fila fin pegada"><button class="b p g">${op.corriendo ? ICONO.turnos : ICONO.solo}<span>${op.corriendo ? 'Empezar de nuevo así' : 'Probar así'}</span></button></div>`
     );
     pie.querySelector('button')!.onclick = () => {
       ya = true;

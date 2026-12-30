@@ -1,7 +1,7 @@
 /* Los controles que usan todos los paneles: números, llaves, colores y botones */
 
+import { el, txt } from '../../interfaz/dom';
 import { LEJOS } from '../../mapas/archivo';
-import { el, txt } from '../../ui';
 import { E } from '../iconos';
 
 /* Paneles del creador. El fácil y el experto usan los mismos; el de números solo aparece en el experto */

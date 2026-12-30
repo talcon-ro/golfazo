@@ -1,7 +1,7 @@
 import { ADORNOS } from '../escena/adornos/adornos';
 import { ASPECTOS } from '../escena/adornos/aspectos';
 import { GRUPOS, type Grupo } from '../escena/adornos/tipos';
-import { I } from '../iconos';
+import { ICONO } from '../interfaz/iconos';
 import type { Pieza, Tipo } from '../mapas/tipos';
 import { E } from './iconos';
 import orden from './piezas.json';
@@ -61,7 +61,7 @@ export const CAJONES: Cajon[] = [
   {
     id: 'juego',
     n: 'Juego',
-    ic: I.bandera,
+    ic: ICONO.bandera,
     l: [
       f('salida', 'Salida', 'salida'),
       f('hoyo', 'Hoyo', 'hoyo'),

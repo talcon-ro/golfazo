@@ -1,6 +1,6 @@
 /* La cara de todos: ojos con pupila y párpado, cejas y boca */
 import * as THREE from 'three';
-import { clamp } from '../comun/numeros';
+import { clamp } from '../../comun/numeros';
 import type { Parte } from './modelos/partes';
 import type { Tropa } from './tropa';
 

@@ -1,7 +1,7 @@
 /* Panel con la lista de piezas del hoyo */
 
+import { el, txt } from '../../interfaz/dom';
 import type { Aviso } from '../../mapas/avisos';
-import { el, txt } from '../../ui';
 import { altoDePieza } from '../armar';
 import { mirarLugar } from '../camara';
 import type { Editor } from '../editor';

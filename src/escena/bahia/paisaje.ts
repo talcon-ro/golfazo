@@ -1,6 +1,7 @@
 /* Bahía Burbuja: el mundo optimista de los 2000. Mar transparente, islas, una ciudad de vidrio con molinos de viento y burbujas con peces adentro. Todo dibujado por código */
 import * as THREE from 'three';
-import { azar, TAU } from '../comun/numeros';
+import { azar } from '../../comun/azar';
+import { TAU } from '../../comun/numeros';
 import { fundir, type Pieza } from '../comun/piezas';
 import { matBurbuja } from './burbuja';
 import { destello } from './destello';

@@ -1,6 +1,6 @@
 /* Las banderas de la bahía: un botón brillante con su número */
 import * as THREE from 'three';
-import { TAU } from '../comun/numeros';
+import { TAU } from '../../comun/numeros';
 
 const POR_FILA = 6;
 /** Medidas con que se dibuja cada una */

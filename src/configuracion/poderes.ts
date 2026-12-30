@@ -1,4 +1,4 @@
-import { IP } from '../iconos';
+import { ICONO_PODER } from '../interfaz/iconos';
 
 /** Los 24 poderes. 23 llevan el nombre y el efecto que da la wiki de referencia (puttparty.fandom.com/wiki/Power-Up); Swap Places es propio de Golfazo. */
 export type Clase = 'personal' | 'dirigido' | 'grupal' | 'entorno';
@@ -61,7 +61,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'personal',
     '',
     'Tu próximo tiro atraviesa paredes y obstáculos y flota sobre los huecos. Si frena en el vacío, cae.',
-    IP.ghost,
+    ICONO_PODER.ghost,
     true
   ),
   magnet: P(
@@ -69,7 +69,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'personal',
     '',
     'En tu próximo tiro, el hoyo atrae la pelota si pasa cerca.',
-    IP.magnet,
+    ICONO_PODER.magnet,
     true
   ),
   rewind: P(
@@ -77,7 +77,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'personal',
     '',
     'Volvés a donde estabas antes del último tiro y se descuenta ese golpe.',
-    IP.rewind,
+    ICONO_PODER.rewind,
     true
   ),
   teleport: P(
@@ -85,7 +85,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'personal',
     'punto',
     'Elegís un punto dentro del círculo y tu pelota aparece ahí. Vale adentro del hoyo. No cuenta como golpe.',
-    IP.teleport,
+    ICONO_PODER.teleport,
     true
   ),
   steady: P(
@@ -93,7 +93,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'personal',
     '',
     'Tu próxima flecha se queda quieta, sin balanceo.',
-    IP.steady,
+    ICONO_PODER.steady,
     true
   ),
   unlova: P(
@@ -101,14 +101,14 @@ export const PODERES: Record<IdPoder, Poder> = {
     'personal',
     '',
     'Por 20 segundos tu pelota larga corazones y espanta con mucha fuerza a las rivales que se acercan.',
-    IP.unlova
+    ICONO_PODER.unlova
   ),
   chip: P(
     'Chip Shot',
     'personal',
     '',
     'Tu próximo tiro sale por el aire, en globo. La mira se curva y te muestra dónde cae.',
-    IP.chip,
+    ICONO_PODER.chip,
     true
   ),
   steal: P(
@@ -116,84 +116,84 @@ export const PODERES: Record<IdPoder, Poder> = {
     'dirigido',
     'rival',
     'Elegís un rival, esté donde esté, y le sacás un poder al azar.',
-    IP.steal
+    ICONO_PODER.steal
   ),
   swap: P(
     'Swap Places',
     'dirigido',
     'rival',
     'Elegís un rival con la pelota quieta y cambian de lugar: la tuya va adonde está la suya, y la suya adonde estaba la tuya. No cuenta como golpe.',
-    IP.swap
+    ICONO_PODER.swap
   ),
   gas: P(
     'Gas Giant',
     'grupal',
     '',
     'Por 25 segundos, un gas empuja cada tanto las pelotas rivales que están quietas.',
-    IP.gas
+    ICONO_PODER.gas
   ),
   zany: P(
     'Zanyball',
     'grupal',
     '',
     'El próximo tiro de los rivales sale más rápido y rebota como loco.',
-    IP.zany
+    ICONO_PODER.zany
   ),
   guess: P(
     'Guess Work',
     'grupal',
     '',
     'Les borra a los rivales la flecha y el tirador en su próximo tiro.',
-    IP.guess
+    ICONO_PODER.guess
   ),
   sticky: P(
     'Sticky Ball',
     'grupal',
     '',
     'En su próximo tiro, las pelotas rivales se pegan a lo primero que tocan.',
-    IP.sticky
+    ICONO_PODER.sticky
   ),
   super: P(
     'Super Size',
     'grupal',
     '',
     'Agranda las pelotas rivales en su próximo tiro. No entran en el hoyo: quedan trabadas en la boca hasta que se les va el efecto.',
-    IP.super
+    ICONO_PODER.super
   ),
   fun: P(
     'Fun Size',
     'grupal',
     '',
     'Achica las pelotas rivales en su próximo tiro. Frenan antes y el viento las lleva.',
-    IP.fun
+    ICONO_PODER.fun
   ),
   twisted: P(
     'Twisted Aim',
     'grupal',
     '',
     'La flecha de los rivales gira sin parar en su próximo tiro.',
-    IP.twisted
+    ICONO_PODER.twisted
   ),
   toomany: P(
     'One Too Many',
     'grupal',
     '',
     'Los rivales ven tres miras que se balancean cada una por su lado, y la pelota sale por una al azar.',
-    IP.toomany
+    ICONO_PODER.toomany
   ),
   reversi: P(
     'Reversiball',
     'grupal',
     '',
     'La flecha de los rivales apunta para el otro lado en su próximo tiro.',
-    IP.reversi
+    ICONO_PODER.reversi
   ),
   bumper: P(
     'Bumper Spawn',
     'entorno',
     'punto',
     'Ponés un bumper donde quieras. Tiene tres vidas a la vista: pierde una con cada choque.',
-    IP.bumper,
+    ICONO_PODER.bumper,
     true
   ),
   negro: P(
@@ -201,21 +201,21 @@ export const PODERES: Record<IdPoder, Poder> = {
     'entorno',
     'punto',
     'Un bumper que atrae a las pelotas cercanas. Tiene tres vidas a la vista.',
-    IP.negro
+    ICONO_PODER.negro
   ),
   tornado: P(
     'Tornado',
     'entorno',
     'punto',
     'Un tornado que por 30 segundos revolea a los rivales que se acercan.',
-    IP.tornado
+    ICONO_PODER.tornado
   ),
   wind: P(
     'Wind',
     'entorno',
     'viento',
     'Por 30 segundos sopla una ráfaga fina desde donde elijas hasta el final del mapa. Se lleva las pelotas que toca, también las quietas, hasta que algo las frene.',
-    IP.wind,
+    ICONO_PODER.wind,
     true
   ),
   walls: P(
@@ -223,7 +223,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'entorno',
     '',
     'Las paredes quedan pegajosas para todos hasta que termina el hoyo.',
-    IP.walls,
+    ICONO_PODER.walls,
     true
   ),
   ice: P(
@@ -231,7 +231,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'entorno',
     '',
     'El piso se congela hasta que termina el hoyo: las pelotas patinan y tardan más en frenar.',
-    IP.ice,
+    ICONO_PODER.ice,
     true
   )
 };

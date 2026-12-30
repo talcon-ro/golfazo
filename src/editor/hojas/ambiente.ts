@@ -1,15 +1,15 @@
 /* Panel de ambiente: colores, hora, clima y música */
 
-import { temaMusical } from '../../audio';
 import { CANCHAS } from '../../canchas/indice';
 import type { IdFenomeno } from '../../escena/sorpresas/tipos';
 import { TEMAS } from '../../escena/temas';
-import { I } from '../../iconos';
+import { el, txt } from '../../interfaz/dom';
+import { ICONO } from '../../interfaz/iconos';
 import { temaDeMapa } from '../../mapas/cancha';
 import { COLORES_MAPA, type ClaveColor } from '../../mapas/piezas';
 import type { Ambiente } from '../../mapas/tipos';
+import { temaMusical } from '../../sonido/musica/musica';
 import type { Hora } from '../../tipos';
-import { el, txt } from '../../ui';
 import { armarHoyo } from '../armar';
 import type { Editor } from '../editor';
 import { elegirHerramienta } from '../elegir';
@@ -160,7 +160,7 @@ export function panelAmbiente(ed: Editor) {
     const S = cuadro(
       'ed-ops',
       ...FENOMENOS.map(([k, n]) =>
-        llave(n, I.estrella, a.sucesos.includes(k), v => {
+        llave(n, ICONO.estrella, a.sucesos.includes(k), v => {
           T('s', x => {
             x.sucesos = v ? [...x.sucesos, k] : x.sucesos.filter(z => z !== k);
           });
@@ -191,7 +191,7 @@ export function panelAmbiente(ed: Editor) {
             x.tinta = v;
           })
         ),
-        llave('Estrellas', I.estrella, !!t.estrellas, v =>
+        llave('Estrellas', ICONO.estrella, !!t.estrellas, v =>
           T('es', x => {
             x.estrellas = v;
           })

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
+import { TAU } from '../../comun/numeros';
 import { F } from '../../configuracion/fisica';
 import type { V3 } from '../../tipos';
-import { TAU } from '../comun/numeros';
 import { gCorazon } from '../efectos/corazon';
 
 const POR_VUELTA = 34;

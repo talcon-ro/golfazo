@@ -1,7 +1,7 @@
 /* El aro del piso: dos vueltas de baldositas blancas alrededor de la pelota, que se van tiñendo con cada punta */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { TAU } from '../../comun/numeros';
+import { TAU } from '../../../comun/numeros';
 import { alturaCerca, type Cuadro } from './cuadro';
 import { PUNTAS } from './fuerza';
 

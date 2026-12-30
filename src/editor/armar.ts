@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Campo } from '../escena/cancha/campo';
 import { entornoDe } from '../fisica/entorno';
+import { ponerTema } from '../interfaz/tema';
 import { aDatos } from '../mapas/aDatos';
 import { avisos } from '../mapas/avisos';
 import { canchaDe, semillaDe, temaDeMapa } from '../mapas/cancha';
@@ -13,7 +14,6 @@ import { compilar } from '../mundo/compilar';
 import { triangular } from '../mundo/geometria';
 import { suelo } from '../mundo/suelo';
 import type { DatosCancha } from '../tipos';
-import { tema as ponerTema } from '../ui';
 import { limitesDelHoyo } from './camara';
 import type { Editor } from './editor';
 import { E } from './iconos';

@@ -3,11 +3,11 @@
 import { ADORNOS } from '../../escena/adornos/adornos';
 import { ASPECTOS } from '../../escena/adornos/aspectos';
 import { GRUPOS, type Grupo } from '../../escena/adornos/tipos';
+import { el, txt } from '../../interfaz/dom';
 import { bordes } from '../../mapas/caras';
 import { con, esCamino } from '../../mapas/piezas';
 import { conCola } from '../../mapas/puntas';
 import type { Pieza, Tipo } from '../../mapas/tipos';
-import { el, txt } from '../../ui';
 import { girarElegidas, hacerAccion } from '../acciones';
 import { quitarVertice } from '../asas';
 import type { Editor } from '../editor';

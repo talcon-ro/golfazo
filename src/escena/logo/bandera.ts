@@ -1,7 +1,7 @@
 /* La bandera de la última O, como la de la cancha: palo grueso y paño con cola de golondrina, que acá flamea */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { clamp, TAU } from '../comun/numeros';
+import { clamp, TAU } from '../../comun/numeros';
 import type { Animo } from './letra';
 import { LA_BANDERA } from './medidas';
 import { Resorte } from './resorte';

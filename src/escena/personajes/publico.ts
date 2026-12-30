@@ -1,6 +1,6 @@
 /* Toda la gente del fondo de una cancha: los de los pilares y las islas (pilas.ts), topos, ranas, loritos, ovejas nube y el globo. Acá se reparte quién va en cada lugar y se avisa a cada grupo lo que pasa en la partida */
+import { azar } from '../../comun/azar';
 import type { V3 } from '../../tipos';
-import { azar } from '../comun/numeros';
 import type { Tema } from '../temas';
 import { Globo } from './globo';
 import { actualizarBandada, poblarCielo, type Cielo } from './loritos';

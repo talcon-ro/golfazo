@@ -1,13 +1,14 @@
 /* Una avioneta con un cartel. Al tocarla hace un rulo y cambia el mensaje */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { entre, uno } from '../../comun/azar';
+import { TAU } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
-import { TAU } from '../comun/numeros';
 import { bola, cilindro, fundir, type Pieza } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import { COLORES } from '../temas';
 import type { Sorpresas } from './sorpresas';
-import { entre, uno, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 /** Mensajes que valen en cualquier momento */
 const CARTELES = [

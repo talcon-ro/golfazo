@@ -1,11 +1,12 @@
 /* Lluvia de pelotas de golf que rebotan en los hoyos */
 import * as THREE from 'three';
+import { entre, uno } from '../../comun/azar';
 import { suelo } from '../../mundo/suelo';
 import { soltar } from '../comun/soltar';
 import { normalesGolf } from '../pelotas/hoyuelos';
 import { COLORES } from '../temas';
 import type { Sorpresas } from './sorpresas';
-import { entre, uno, type Sorpresa } from './tipos';
+import type { Sorpresa } from './tipos';
 
 export function pelotas(s: Sorpresas): Sorpresa {
   const radio = 0.24 * s.tamano;

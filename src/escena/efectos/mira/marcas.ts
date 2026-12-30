@@ -1,8 +1,8 @@
 /* Las piezas que marcan el camino: puntas blancas, bolitas, sus sombras y el aro de donde cae el tiro */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { TAU } from '../../../comun/numeros';
 import type { V3 } from '../../../tipos';
-import { TAU } from '../../comun/numeros';
 
 const { sin, cos, atan2, hypot, PI } = Math;
 /** Hasta tres miras a la vez */

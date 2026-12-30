@@ -1,5 +1,5 @@
 /* Qué pelota le toca a cada uno en cada hoyo */
-import { azar } from '../comun/numeros';
+import { azar } from '../../comun/azar';
 import { DEPORTES } from './deportes';
 
 /** A cuántos les toca una de otro deporte: a uno de cada tres */

@@ -1,0 +1,81 @@
+import type { Jugador } from '../partida/tipos';
+import { caraDe } from './cara';
+import { $, el, txt } from './dom';
+
+export const enGolpes = (n: number) => (n === 1 ? 'golpe' : 'golpes');
+
+/** Quienes comparten un puesto */
+type Empatados = { j: Jugador; total: number }[];
+function nombreDelPuesto(puesto: number, cuantos: number): string {
+  if (puesto === 1) {
+    return cuantos > 1 ? 'Empate en la punta' : 'Ganó la partida';
+  }
+
+  return puesto === 2 ? 'Segundo puesto' : 'Tercer puesto';
+}
+
+/** Lo que se lee abajo mientras dura la ceremonia: una placa por puesto, y el botón para saltarla */
+export function gala(alSaltar: () => void) {
+  const n = el(`<section class="gala">
+    <div class="placa" role="status"></div>
+    <button class="b s saltar">Saltar</button>
+  </section>`);
+  const placa = n.querySelector<HTMLElement>('.placa')!;
+  n.querySelector('button')!.onclick = alSaltar;
+  const poner = (html: string, clase: string) => {
+    placa.className = 'placa ' + clase;
+    placa.innerHTML = html;
+    placa.style.animation = 'none';
+    void placa.offsetWidth;
+    placa.style.animation = '';
+  };
+
+  const titulo = (texto: string, arriba: string) =>
+    poner(`<span class="tx"><small>${arriba}</small><strong>${txt(texto)}</strong></span>`, 'aper');
+  const puesto = (cual: number, quienes: Empatados) => {
+    const { total } = quienes[0];
+    const caras = quienes.map(q => caraDe(q.j)).join('');
+    const nombres = quienes.map(q => txt(q.j.nombre)).join(' y ');
+    poner(
+      `<b class="pz p${cual}">${cual}</b><span class="cs">${caras}</span>` +
+        `<span class="tx"><small>${nombreDelPuesto(cual, quienes.length)}</small><strong>${nombres}</strong></span>` +
+        `<span class="gs"><b>${total}</b>${enGolpes(total)}</span>`,
+      'q' + cual
+    );
+  };
+
+  return { n, titulo, puesto };
+}
+
+interface Cartel {
+  j: Jugador;
+  total: number;
+  /** punto de la pantalla */
+  x: number;
+  y: number;
+  /** va debajo de la pelota en lugar de arriba */
+  abajo: boolean;
+}
+const carteles = new Map<number, HTMLElement>();
+/** Nombre y total de cada pelota en la ceremonia. Se llama en cada cuadro; una lista vacía los saca */
+export function rotulosPodio(lista: Cartel[]) {
+  for (const cartel of lista) {
+    const { j, x, y, abajo } = cartel;
+    const n = carteles.get(j.i) ?? nuevoCartel(cartel);
+    n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${abajo ? 0 : -100}%)`;
+  }
+
+  for (const [i, n] of carteles) {
+    if (!lista.some(c => c.j.i === i)) {
+      n.remove();
+      carteles.delete(i);
+    }
+  }
+}
+function nuevoCartel({ j, total, abajo }: Cartel): HTMLElement {
+  const golpes = abajo ? '' : `<small>${total} ${enGolpes(total)}</small>`;
+  const n = el(`<div class="rot cartel${abajo ? ' abajo' : ''}"><b>${txt(j.nombre)}</b>${golpes}</div>`);
+  carteles.set(j.i, n);
+  $('#rotulos').append(n);
+  return n;
+}

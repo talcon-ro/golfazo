@@ -15,15 +15,7 @@ import { copaCerca } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import type { DatosHoyo, Mods, V3 } from '../tipos';
 import { pensarBot, usarPoderBot } from './bots';
-import {
-  moverSiLaEmpujan,
-  moverSiSoplaWind,
-  olvidarPlan,
-  quedarSinTiempo,
-  rodarPelota,
-  sacarDeAbajoDelBumper,
-  volverDeLaCaida
-} from './movimiento';
+import { moverSiLaEmpujan, moverSiSoplaWind, olvidarPlan, quedarSinTiempo, rodarPelota, sacarDeAbajoDelBumper, volverDeLaCaida } from './movimiento';
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
 /** Segundos para un hoyo: lo que diga el mapa o lo que toca por su par */

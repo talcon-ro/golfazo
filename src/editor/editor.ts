@@ -1,28 +1,23 @@
 /* El creador de mapas: qué se está editando y cómo se entra, se sale y se deshace. Cada cosa que hace está en los archivos de al lado */
 
 import * as THREE from 'three';
-import { sonidoAero, temaMusical } from '../audio';
 import type { Campo } from '../escena/cancha/campo';
 import { soltar } from '../escena/comun/soltar';
 import { nuevoEntorno, type Entorno } from '../fisica/entorno';
-import { I } from '../iconos';
+import { el } from '../interfaz/dom';
+import { ICONO } from '../interfaz/iconos';
+import { ponerTema } from '../interfaz/tema';
+import { hayModal } from '../interfaz/ventanas';
 import type { Aviso } from '../mapas/avisos';
 import { temaDeMapa } from '../mapas/cancha';
 import { foto, tapones } from '../mapas/tapar';
 import type { HoyoMapa, Mapa, Pieza } from '../mapas/tipos';
 import type { Mundo } from '../mundo/tipos';
-import { el, hayModal, tema as ponerTema } from '../ui';
+import { temaMusical } from '../sonido/musica/musica';
+import { sonidosDeBahia } from '../sonido/sonar';
 import { armarHoyo, soltarFantasma } from './armar';
 import { encuadrar } from './camara';
-import {
-  avisarCambio,
-  copiaDelHoyo,
-  despejarHoyos,
-  guardarDespues,
-  irAlCambio,
-  marcarQueNoTapa,
-  retratarMapa
-} from './cambios';
+import { avisarCambio, copiaDelHoyo, despejarHoyos, guardarDespues, irAlCambio, marcarQueNoTapa, retratarMapa } from './cambios';
 import { elegirHerramienta } from './elegir';
 import { E } from './iconos';
 import { Demostracion, Puntero } from './mano';
@@ -96,9 +91,9 @@ export class Editor {
     }
 
     this.n =
-      el(`<section id="editor" aria-label="Creador de mapas"><canvas></canvas><div class="ed-arriba"><button class="cu" data-a="salir" aria-label="Volver al menú">${E.volver}</button><button class="cu" data-a="archivo" aria-label="Mis mapas y archivos">${E.carpeta}</button><button class="ed-nombre" data-a="nombre" aria-label="Nombre del mapa"></button><div class="ed-hoyos" role="tablist" aria-label="Hoyos"></div><i></i><div class="seg ed-modo"><button data-m="1">Fácil</button><button data-m="0">Experto</button></div><button class="cu" data-a="deshacer" aria-label="Deshacer">${E.deshacer}</button><button class="cu" data-a="rehacer" aria-label="Rehacer">${E.rehacer}</button><button class="b p g ed-probar" data-a="probar">${E.probar}<span>Probar</span></button><button class="cu ed-como" data-a="como" aria-label="Bots y poderes para la prueba" title="Bots y poderes para la prueba">${I.bots}</button></div>
+      el(`<section id="editor" aria-label="Creador de mapas"><canvas></canvas><div class="ed-arriba"><button class="cu" data-a="salir" aria-label="Volver al menú">${E.volver}</button><button class="cu" data-a="archivo" aria-label="Mis mapas y archivos">${E.carpeta}</button><button class="ed-nombre" data-a="nombre" aria-label="Nombre del mapa"></button><div class="ed-hoyos" role="tablist" aria-label="Hoyos"></div><i></i><div class="seg ed-modo"><button data-m="1">Fácil</button><button data-m="0">Experto</button></div><button class="cu" data-a="deshacer" aria-label="Deshacer">${E.deshacer}</button><button class="cu" data-a="rehacer" aria-label="Rehacer">${E.rehacer}</button><button class="b p g ed-probar" data-a="probar">${E.probar}<span>Probar</span></button><button class="cu ed-como" data-a="como" aria-label="Bots y poderes para la prueba" title="Bots y poderes para la prueba">${ICONO.bots}</button></div>
     <div class="ed-lado iz"><button class="cu" data-h="mano" aria-label="Mover y elegir">${E.mano}</button><button class="cu" data-h="dibujo" aria-label="Dibujar un camino">${E.dibujo}</button><button class="cu" data-h="pared" aria-label="Poner y sacar paredes">${E.pared}</button><button class="cu" data-h="goma" aria-label="Borrar">${E.goma}</button><button class="cu exp" data-h="marco" aria-label="Elegir varias">${E.marco}</button></div>
-    <div class="ed-lado de"><button class="cu" data-a="vista" aria-label="Ver desde arriba o en 3D"></button><button class="cu" data-a="encuadrar" aria-label="Ver todo">${I.centro}</button><button class="cu" data-a="cerca" aria-label="Acercar">${I.mas}</button><button class="cu" data-a="lejos" aria-label="Alejar">${E.menos}</button><button class="cu exp" data-a="grilla" aria-label="Cuadrícula">${E.grilla}</button><button class="cu exp" data-a="iman" aria-label="Imán">${E.iman}</button><button class="cu exp" data-a="datos" aria-label="Números de lo elegido">${E.perillas}</button><button class="cu" data-a="modo" aria-label="Modo experto" title="Modo experto">${E.llave}</button></div>
+    <div class="ed-lado de"><button class="cu" data-a="vista" aria-label="Ver desde arriba o en 3D"></button><button class="cu" data-a="encuadrar" aria-label="Ver todo">${ICONO.centro}</button><button class="cu" data-a="cerca" aria-label="Acercar">${ICONO.mas}</button><button class="cu" data-a="lejos" aria-label="Alejar">${E.menos}</button><button class="cu exp" data-a="grilla" aria-label="Cuadrícula">${E.grilla}</button><button class="cu exp" data-a="iman" aria-label="Imán">${E.iman}</button><button class="cu exp" data-a="datos" aria-label="Números de lo elegido">${E.perillas}</button><button class="cu" data-a="modo" aria-label="Modo experto" title="Modo experto">${E.llave}</button></div>
     <button class="ed-av" data-a="avisos" hidden></button><div class="ed-sel" role="toolbar" hidden></div><p class="ed-pista" hidden></p>
     <div class="ed-abajo"><div class="ed-cajones" role="tablist">${CAJONES.map(c => `<button data-c="${c.id}" role="tab" aria-label="${c.n}">${c.ic}<span>${c.n}</span></button>`).join('')}<button data-a="ambiente" role="tab" aria-label="Ambiente">${E.ambiente}<span>Ambiente</span></button></div><div class="ed-estante"><button class="ed-ir iz" data-ir="-1" tabindex="-1" aria-label="Ver las piezas de antes">${E.volver}</button><div class="ed-tira"></div><button class="ed-ir de" data-ir="1" tabindex="-1" aria-label="Ver más piezas"><span class="da-vuelta">${E.volver}</span></button></div><div class="ed-basura" aria-hidden="true">${E.basura}</div></div><aside class="ed-hoja vent" hidden></aside><div class="ed-mano no" hidden aria-hidden="true"></div></section>`);
     this.lz = this.n.querySelector('canvas')!;
@@ -209,7 +204,7 @@ export class Editor {
   volver() {
     this.vivo = true;
     ponerTema(this.tema, false);
-    sonidoAero(false);
+    sonidosDeBahia(false);
     this.n.hidden = false;
     temaMusical(this.mapa.amb.musica);
     this.previa = false;
