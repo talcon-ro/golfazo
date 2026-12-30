@@ -1,8 +1,9 @@
-/* Panel de ambiente: colores, hora, clima y música */
+/* Panel de ambiente: colores, hora, clima y música. Mientras está abierto se ve la cancha entera */
 
 import { CANCHAS } from '../../canchas/indice';
-import type { Hora } from '../../canchas/tipos';
+import type { DatosCancha, Hora } from '../../canchas/tipos';
 import { TEMAS } from '../../configuracion/colores/canchas';
+import type { Tema } from '../../configuracion/colores/tema';
 import type { IdFenomeno } from '../../escena/sorpresas/tipos';
 import { el, txt } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
@@ -15,9 +16,9 @@ import type { Editor } from '../editor';
 import { elegirHerramienta } from '../elegir';
 import { E } from '../iconos';
 import { abrirHoja, cerrarHoja } from '../paneles';
-import { calma, color, cuadro, elegidor, llave, titulo } from './campos';
+import { color } from './campoColor';
+import { calma, cuadro, elegidor, llave, titulo, type Opcion } from './campos';
 
-/* ---------- ambiente: se ve la cancha entera mientras se cambia ---------- */
 const HORAS: [Hora, string, string][] = [
   ['dia', 'Día', E.sol],
   ['tarde', 'Atardecer', E.tarde],
@@ -41,6 +42,15 @@ export const FENOMENOS: [IdFenomeno, string][] = [
   ['serpentina', 'Paso de la Serpentina'],
   ['carpinchos', 'Carpinchos']
 ];
+/** Cada cuántos segundos hay una sorpresa */
+const CADA: Opcion[] = [
+  ['15', '15 segundos'],
+  ['25', '25 segundos'],
+  ['40', '40 segundos'],
+  ['60', '1 minuto'],
+  ['120', '2 minutos']
+];
+
 export function panelAmbiente(ed: Editor) {
   if (ed.hojaAbierta === 'ambiente') {
     cerrarHoja(ed);
@@ -52,197 +62,175 @@ export function panelAmbiente(ed: Editor) {
   ed.previa = true;
   armarHoyo(ed);
   temaMusical(ed.mapa.amb.musica);
-  const g = cuadro('ed-pan');
-  const T = (c: string, f: (a: Ambiente) => void) => ed.hacer(() => f(ed.mapa.amb), 'amb' + c);
-  const pintar = () => {
-    const a = ed.mapa.amb;
-    const t = temaDeMapa(a);
-    const base = temaDeMapa({ ...a, col: {} });
-    const L = el('<div class="ed-temas"></div>');
-    for (const c of CANCHAS) {
-      if (c.id in TEMAS) {
-        const q = TEMAS[c.id];
-        const b = el(
-          `<button aria-pressed="${a.tema === c.id}" style="--piso:${q.piso};--pared:${q.pared};--c1:${q.cielo[0]};--c2:${q.cielo[1]};--m1:${q.mono[0]};--m2:${q.mono[2]}"><i></i><span>${txt(c.nombre)}</span></button>`
-        );
-        b.onclick = () => {
-          T('t', x => {
-            x.tema = c.id;
-            x.col = {};
-            delete x.tinta;
-            delete x.estrellas;
-            x.musica = CANCHAS.indexOf(c);
-            if (c.clima) {
-              x.hora = c.clima.hora;
-              x.sucesos = [...c.clima.sucesos];
-            }
-          });
-          temaMusical(ed.mapa.amb.musica);
-          pintar();
-        };
-
-        L.append(b);
-      }
-    }
-
-    const H = el('<div class="seg ed-horas"></div>');
-    for (const [k, n, ic] of HORAS) {
-      const b = el(`<button aria-pressed="${a.hora === k}" aria-label="${n}" title="${n}">${ic}</button>`);
-      b.onclick = () => {
-        T('h', x => {
-          x.hora = k;
-        });
-        pintar();
-      };
-
-      H.append(b);
-    }
-
-    const R = (n: string, k: 'luz' | 'torres' | 'gente', min: number, max: number) => {
-      const f = el(
-        `<label class="op vol ed-rango"><span>${n}</span><input type="range" min="${min * 100}" max="${max * 100}" step="10" value="${a[k] * 100}"><i class="banderin"></i></label>`
-      );
-      const r = f.querySelector('input')!;
-      const ver = () => r.style.setProperty('--v', `${((+r.value / 100 - min) / (max - min)) * 100}%`);
-      const manda = calma(
-        () =>
-          T(k, x => {
-            x[k] = +r.value / 100;
-          }),
-        120
-      );
-      ver();
-      r.oninput = () => {
-        ver();
-        manda();
-      };
-
-      return f;
-    };
-
-    const CO = cuadro(
-      'ed-cols',
-      ...(Object.keys(COLORES_MAPA) as ClaveColor[]).map(k => {
-        const de: Record<ClaveColor, string> = {
-          piso: base.piso,
-          pared: base.pared,
-          obst: base.obst,
-          bandera: base.bandera,
-          mec1: base.mec[0],
-          mec2: base.mec[1],
-          cielo1: base.cielo[0],
-          cielo2: base.cielo[1],
-          mono1: base.mono[0],
-          mono2: base.mono[1],
-          mono3: base.mono[2],
-          bicho1: base.bicho[0],
-          bicho2: base.bicho[1],
-          bicho3: base.bicho[2],
-          sol: base.sol
-        };
-        return color(
-          COLORES_MAPA[k],
-          a.col[k],
-          de[k],
-          c =>
-            T('c' + k, x => {
-              x.col = { ...x.col };
-              if (c) {
-                x.col[k] = c;
-              } else {
-                delete x.col[k];
-              }
-            }),
-          true
-        );
-      })
-    );
-    const S = cuadro(
-      'ed-ops',
-      ...FENOMENOS.map(([k, n]) =>
-        llave(n, ICONO.estrella, a.sucesos.includes(k), v => {
-          T('s', x => {
-            x.sucesos = v ? [...x.sucesos, k] : x.sucesos.filter(z => z !== k);
-          });
-          if (v) {
-            ed.casa.esc.sorpresas.lanzar(k);
-          }
-        })
-      )
-    );
-    g.replaceChildren(
-      titulo('Estilo'),
-      L,
-      titulo('Momento del día'),
-      H,
-      R('Luz', 'luz', 0.3, 2),
-      titulo('Alrededor'),
-      R('Torres', 'torres', 0, 2),
-      R('Público', 'gente', 0, 2),
-      cuadro(
-        'ed-ops',
-        llave('La Serpentina vuela', E.cambiar, a.bicho, v =>
-          T('b', x => {
-            x.bicho = v;
-          })
-        ),
-        llave('Contorno de dibujito', E.dibujo, !!t.tinta, v =>
-          T('ti', x => {
-            x.tinta = v;
-          })
-        ),
-        llave('Estrellas', ICONO.estrella, !!t.estrellas, v =>
-          T('es', x => {
-            x.estrellas = v;
-          })
-        )
-      ),
-      titulo('Música'),
-      elegidor(
-        'Tema',
-        [...CANCHAS.map((c, i): [string, string] => [String(i), c.nombre]), ['-1', 'Silencio']],
-        String(a.musica),
-        v => {
-          T('m', x => {
-            x.musica = +v;
-          });
-          temaMusical(+v);
-        }
-      ),
-      titulo('Sorpresas en el cielo'),
-      S,
-      ...(a.sucesos.length || !ed.facil
-        ? [
-            elegidor(
-              'Cada',
-              [
-                ['15', '15 segundos'],
-                ['25', '25 segundos'],
-                ['40', '40 segundos'],
-                ['60', '1 minuto'],
-                ['120', '2 minutos'],
-                ...(![15, 25, 40, 60, 120].includes(a.cada)
-                  ? [[String(a.cada), `${a.cada} segundos`] as [string, string]]
-                  : [])
-              ],
-              String(a.cada),
-              v =>
-                T('ca', x => {
-                  x.cada = +v;
-                })
-            )
-          ]
-        : []),
-      titulo('Colores'),
-      CO
-    );
-  };
-
-  pintar();
-  abrirHoja(ed, 'ambiente', 'Ambiente', g, () => {
+  const panel = cuadro('ed-pan');
+  mostrar(ed, panel);
+  abrirHoja(ed, 'ambiente', 'Ambiente', panel, () => {
     ed.previa = false;
     if (ed.vivo) {
       armarHoyo(ed);
     }
   });
 }
+/** Los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
+const cambiar = (ed: Editor, que: string, cambio: (a: Ambiente) => void) =>
+  ed.hacer(() => cambio(ed.mapa.amb), 'amb' + que);
+
+function mostrar(ed: Editor, panel: HTMLElement) {
+  const a = ed.mapa.amb;
+  const tema = temaDeMapa(a);
+  const otraVez = () => mostrar(ed, panel);
+  panel.replaceChildren(
+    titulo('Estilo'),
+    estilos(ed, otraVez),
+    titulo('Momento del día'),
+    horas(ed, otraVez),
+    perilla(ed, 'Luz', 'luz', [0.3, 2]),
+    titulo('Alrededor'),
+    perilla(ed, 'Torres', 'torres', [0, 2]),
+    perilla(ed, 'Público', 'gente', [0, 2]),
+    cuadro(
+      'ed-ops',
+      llave('La Serpentina vuela', E.cambiar, a.bicho, si => cambiar(ed, 'b', q => (q.bicho = si))),
+      llave('Contorno de dibujito', E.dibujo, !!tema.tinta, si => cambiar(ed, 'ti', q => (q.tinta = si))),
+      llave('Estrellas', ICONO.estrella, !!tema.estrellas, si => cambiar(ed, 'es', q => (q.estrellas = si)))
+    ),
+    titulo('Música'),
+    musica(ed),
+    titulo('Sorpresas en el cielo'),
+    sorpresas(ed),
+    ...(a.sucesos.length || !ed.facil ? [cadaCuanto(ed)] : []),
+    titulo('Colores'),
+    colores(ed)
+  );
+}
+
+/* ---------- las partes del panel ---------- */
+/** Una muestra por cancha. Elegirla trae también su hora, sus sorpresas y su música */
+function estilos(ed: Editor, otraVez: () => void): HTMLElement {
+  const lista = el('<div class="ed-temas"></div>');
+  for (const cancha of CANCHAS.filter(c => c.id in TEMAS)) {
+    const { piso, pared, cielo, mono } = TEMAS[cancha.id];
+    const elegida = ed.mapa.amb.tema === cancha.id;
+    const b = el(
+      `<button aria-pressed="${elegida}" style="--piso:${piso};--pared:${pared};--c1:${cielo[0]};--c2:${cielo[1]};--m1:${mono[0]};--m2:${mono[2]}"><i></i><span>${txt(cancha.nombre)}</span></button>`
+    );
+    b.onclick = () => {
+      cambiar(ed, 't', a => copiarEstilo(a, cancha));
+      temaMusical(ed.mapa.amb.musica);
+      otraVez();
+    };
+
+    lista.append(b);
+  }
+
+  return lista;
+}
+function copiarEstilo(a: Ambiente, cancha: DatosCancha) {
+  a.tema = cancha.id;
+  a.col = {};
+  delete a.tinta;
+  delete a.estrellas;
+  a.musica = CANCHAS.indexOf(cancha);
+  if (cancha.clima) {
+    a.hora = cancha.clima.hora;
+    a.sucesos = [...cancha.clima.sucesos];
+  }
+}
+function horas(ed: Editor, otraVez: () => void): HTMLElement {
+  const lista = el('<div class="seg ed-horas"></div>');
+  for (const [hora, nombre, dibujo] of HORAS) {
+    const b = el(
+      `<button aria-pressed="${ed.mapa.amb.hora === hora}" aria-label="${nombre}" title="${nombre}">${dibujo}</button>`
+    );
+    b.onclick = () => {
+      cambiar(ed, 'h', a => (a.hora = hora));
+      otraVez();
+    };
+
+    lista.append(b);
+  }
+
+  return lista;
+}
+function perilla(
+  ed: Editor,
+  nombre: string,
+  que: 'luz' | 'torres' | 'gente',
+  [min, max]: [number, number]
+): HTMLElement {
+  const nodo = el(
+    `<label class="op vol ed-rango"><span>${nombre}</span><input type="range" min="${min * 100}" max="${max * 100}" step="10" value="${ed.mapa.amb[que] * 100}"><i class="banderin"></i></label>`
+  );
+  const barra = nodo.querySelector('input')!;
+  const pintar = () => barra.style.setProperty('--v', `${((+barra.value / 100 - min) / (max - min)) * 100}%`);
+  const aplicar = calma(() => cambiar(ed, que, a => (a[que] = +barra.value / 100)), 120);
+  pintar();
+  barra.oninput = () => {
+    pintar();
+    aplicar();
+  };
+
+  return nodo;
+}
+function musica(ed: Editor): HTMLElement {
+  const temas = CANCHAS.map((c, i): Opcion => [String(i), c.nombre]);
+  return elegidor('Tema', [...temas, ['-1', 'Silencio']], String(ed.mapa.amb.musica), valor => {
+    cambiar(ed, 'm', a => (a.musica = +valor));
+    temaMusical(+valor);
+  });
+}
+function sorpresas(ed: Editor): HTMLElement {
+  const llaves = FENOMENOS.map(([id, nombre]) =>
+    llave(nombre, ICONO.estrella, ed.mapa.amb.sucesos.includes(id), si => {
+      cambiar(ed, 's', a => {
+        a.sucesos = si ? [...a.sucesos, id] : a.sucesos.filter(s => s !== id);
+      });
+      if (si) {
+        ed.casa.esc.sorpresas.lanzar(id);
+      }
+    })
+  );
+  return cuadro('ed-ops', ...llaves);
+}
+function cadaCuanto(ed: Editor): HTMLElement {
+  const actual = String(ed.mapa.amb.cada);
+  const estaEnLaLista = CADA.some(([valor]) => valor === actual);
+  const opciones: Opcion[] = estaEnLaLista ? CADA : [...CADA, [actual, `${actual} segundos`]];
+  return elegidor('Cada', opciones, actual, valor => cambiar(ed, 'ca', a => (a.cada = +valor)));
+}
+function colores(ed: Editor): HTMLElement {
+  const a = ed.mapa.amb;
+  const deLaCancha = coloresDe(temaDeMapa({ ...a, col: {} }));
+  const campos = (Object.keys(COLORES_MAPA) as ClaveColor[]).map(clave =>
+    color(
+      { nombre: COLORES_MAPA[clave], valor: a.col[clave], base: deLaCancha[clave], chico: true },
+      elegido =>
+        cambiar(ed, 'c' + clave, q => {
+          q.col = { ...q.col };
+          if (elegido) {
+            q.col[clave] = elegido;
+          } else {
+            delete q.col[clave];
+          }
+        })
+    )
+  );
+  return cuadro('ed-cols', ...campos);
+}
+const coloresDe = (t: Tema): Record<ClaveColor, string> => ({
+  piso: t.piso,
+  pared: t.pared,
+  obst: t.obst,
+  bandera: t.bandera,
+  mec1: t.mec[0],
+  mec2: t.mec[1],
+  cielo1: t.cielo[0],
+  cielo2: t.cielo[1],
+  mono1: t.mono[0],
+  mono2: t.mono[1],
+  mono3: t.mono[2],
+  bicho1: t.bicho[0],
+  bicho2: t.bicho[1],
+  bicho3: t.bicho[2],
+  sol: t.sol
+});

@@ -6,7 +6,7 @@ import { esCamino, esVista } from '../mapas/piezas';
 import { tocarMusica } from '../sonido/musica/musica';
 import { altoDePieza, armarHoyo } from './armar';
 import { mirarSiTapa } from './arrastrar';
-import { dibujarAyudas } from './dibujo';
+import { dibujarAyudas } from './dibujos/ayudas';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
 import { CERO, clamp, G } from './tipos';
@@ -19,16 +19,14 @@ export function limitesDelHoyo(ed: Editor) {
   let y = 0;
   let n = 0;
   for (const p of ed.hoyo.piezas) {
-    const l = esCamino(p)
-      ? caras(p).flatMap(c => {
-          y += c.h[0];
-          n++;
-          return c.p;
-        })
-      : esVista(p)
-        ? []
-        : [[p.x, p.v]];
-    for (const [x, v] of l) {
+    const lados = esCamino(p) ? caras(p) : [];
+    for (const { h } of lados) {
+      y += h[0];
+      n++;
+    }
+
+    const puntos = esCamino(p) || esVista(p) ? lados.flatMap(c => c.p) : [[p.x, p.v]];
+    for (const [x, v] of puntos) {
       x0 = Math.min(x0, x);
       x1 = Math.max(x1, x);
       v0 = Math.min(v0, v);

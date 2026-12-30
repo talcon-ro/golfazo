@@ -28,10 +28,11 @@ import {
 } from './cambios';
 import { elegirHerramienta } from './elegir';
 import { E } from './iconos';
-import { Demostracion, Puntero } from './mano';
+import { Demostracion } from './mano/demostracion';
+import { Puntero } from './mano/puntero';
 import { CAJONES } from './paleta';
 import { cerrarHoja, demostrar, elegirCajon, ponerAlDia, quitarDemostracion } from './paneles';
-import { escucharPantalla } from './pantalla';
+import { escucharPantalla } from './gestos/escuchar';
 import { atajoDeTeclado } from './teclado';
 import { PREF, type Casa, type Gesto, type Herr } from './tipos';
 import './estilos/indice.css';

@@ -134,7 +134,7 @@
 .ed-tira [data-f] i {
   position: absolute;
   inset: 3px 3px 5px;
-  background-image: url(./piezas.webp);
+  background-image: url(../piezas.webp);
   background-repeat: no-repeat;
   border-radius: 6px;
 }

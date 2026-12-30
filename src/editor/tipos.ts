@@ -16,7 +16,7 @@ export type Herr = 'mano' | 'dibujo' | 'goma' | 'pared' | 'marco';
 export interface Asa {
   k: string;
   x: number;
-  y: number;
+  v: number;
   h: number;
   sx: number;
   sy: number;

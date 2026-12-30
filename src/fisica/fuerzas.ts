@@ -12,7 +12,13 @@ export const empuje = { x: 0, z: 0 };
 const alcance = (d: number, dy: number, radio: number, alto: number) =>
   d < radio && d > 0.01 && Math.abs(dy) < alto;
 /** Una pelota chica vuela más con el viento; una XL, menos */
-const liviandad = (b: Bola) => (b.r < 0.15 ? 1.7 : b.r > 0.3 ? 0.6 : 1);
+function liviandad(b: Bola): number {
+  if (b.r < 0.15) {
+    return 1.7;
+  }
+
+  return b.r > 0.3 ? 0.6 : 1;
+}
 /** Suma en `empuje` lo que hacen los ventiladores, el viento, los agujeros negros, el rechazo y el imán */
 export function fuerzas(m: Mundo, b: Bola, en: Entorno) {
   empuje.x = empuje.z = 0;

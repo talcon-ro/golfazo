@@ -103,10 +103,10 @@ function ponerEnHora(pieza: Pieza, m: Mundo) {
   escena.poderes.actualizar(entorno, 0.3);
 }
 async function pegar(foto: string, i: number) {
-  const imagen = new Image();
-  imagen.src = foto;
-  await imagen.decode();
-  pincel.drawImage(imagen, (i % COLS) * GRANDE, Math.floor(i / COLS) * GRANDE);
+  const dibujo = new Image();
+  dibujo.src = foto;
+  await dibujo.decode();
+  pincel.drawImage(dibujo, (i % COLS) * GRANDE, Math.floor(i / COLS) * GRANDE);
 }
 
 /** La hoja terminada, a una vez y media el tamaño con que se ve en la paleta */

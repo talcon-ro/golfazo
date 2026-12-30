@@ -1,171 +1,197 @@
+/* Una pelota quieta donde pasa un aspa o un bloque: siempre la corre, nunca la atraviesa, y si la tira al vacío
+   no suma golpe y vuelve donde ya no la alcanza */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import type { V3 } from '../../src/comun/tipos';
 import { F } from '../../src/configuracion/fisica';
 import { M } from '../../src/configuracion/medidas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar, barrido, laEmpujan } from '../../src/fisica/lugares';
+import type { Bola } from '../../src/fisica/tipos';
 import { distNav } from '../../src/mundo/navegar';
 import { suelo } from '../../src/mundo/suelo';
-import type { Mundo } from '../../src/mundo/tipos';
+import type { Aspa, Movil, Mundo } from '../../src/mundo/tipos';
+import type { Partida } from '../../src/partida/partida';
+import type { Aviso, Jugador } from '../../src/partida/tipos';
 import { comprobar } from '../comun/comprobar';
 import { partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// una pelota quieta donde pasa un aspa o un bloque: siempre la corre, nunca la atraviesa, y si la tira al vacío no suma golpe y vuelve donde ya no la alcanza
+const DURA = 9;
 const mal: string[] = [];
-let n = 0;
+let pelotas = 0;
 let corridas = 0;
-let espera = 0;
+let laQueMasEspero = 0;
 let cayeron = 0;
-let largo = 0;
-const libre = (m: Mundo, x: number, z: number) => {
+let peorAtravesada = 0;
+
+function probarHoyo(ic: number, ih: number) {
+  const nueva = () => partidaNueva(1, { c: ic, h: ih });
+  let { p, l } = nueva();
+  const { m } = p;
+  const lugares = [...m.aspas.map(enElAspa), ...m.moviles.map(enElBloque)];
+  for (const lugarPara of lugares) {
+    for (let k = 0; k < 14; k++) {
+      const { x, z } = lugarPara(k);
+      if (!estaLibre(m, x, z)) {
+        continue;
+      }
+
+      if (p.estado !== 'juego') {
+        ({ p, l } = nueva());
+      }
+
+      pelotas++;
+      probarPelota(p, l, { x, z, t: k * 1.31, nombre: `${CANCHAS[ic].id} ${ih + 1}` });
+    }
+  }
+}
+/** Catorce lugares alrededor del eje, a distintas distancias, hasta donde llegan los brazos */
+function enElAspa(aspa: Aspa) {
+  const cerca = M.R_EJE + M.RB + 0.05;
+  const lejos = aspa.largo + M.R_ASPA;
+  return (k: number) => {
+    const distancia = cerca + (lejos - cerca) * ((k * 0.37) % 1);
+    return {
+      x: aspa.x + Math.cos(k * 2.4) * distancia,
+      z: aspa.z + Math.sin(k * 2.4) * distancia
+    };
+  };
+}
+/** Catorce lugares del recorrido de un bloque */
+function enElBloque(bloque: Movil) {
+  return (k: number) => ({
+    x: bloque.x + bloque.mx * Math.cos(k * 2.4),
+    z: bloque.z + bloque.mz * Math.cos(k * 2.4)
+  });
+}
+/** Un lugar donde una pelota puede quedar quieta sin que otra cosa la moleste */
+function estaLibre(m: Mundo, x: number, z: number): boolean {
   const y = suelo(m, x, z);
-  const b = nuevaBola({ x, y, z });
+  const lejosDe = (cosas: { x: number; z: number }[], metros: number) =>
+    cosas.every(q => Math.hypot(q.x - x, q.z - z) >= metros);
   return (
     !Number.isNaN(y) &&
     distNav(m.nav, x, z) < Infinity &&
-    !acomodar(m, b) &&
-    !m.bumpers.some(q => Math.hypot(q.x - x, q.z - z) < M.R_BUMPER + M.RB) &&
-    !m.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < 1) &&
-    !m.trampolines.some(q => Math.hypot(q.x - x, q.z - z) < 1.2) &&
-    !m.portales.some(q => Math.hypot(q.x - x, q.z - z) < 1)
+    !acomodar(m, nuevaBola({ x, y, z })) &&
+    lejosDe(m.bumpers, M.R_BUMPER + M.RB) &&
+    lejosDe(m.hoyos, 1) &&
+    lejosDe(m.trampolines, 1.2) &&
+    lejosDe(m.portales, 1)
   );
-};
+}
 
-CANCHAS.forEach((c, ic) =>
-  c.hoyos.forEach((_, ih) => {
-    let { p, l } = partidaNueva(1, { c: ic, h: ih });
-    let j = p.jug[0];
-    const m = p.m;
-    if (!m.aspas.length && !m.moviles.length) {
-      return;
+interface Caso {
+  x: number;
+  z: number;
+  /** en qué momento del giro se la deja */
+  t: number;
+  nombre: string;
+}
+function probarPelota(p: Partida, avisos: Aviso[], { x, z, t, nombre }: Caso) {
+  const lugar = { x, y: suelo(p.m, x, z), z };
+  p.en.t = t;
+  // la dejamos cuando no hay nada encima
+  for (let i = 0; i < 400; i++) {
+    const bola = nuevaBola(lugar);
+    if (!laEmpujan(p.m, bola, p.en.t) && !atravesada(p, bola, 0)) {
+      break;
     }
 
-    for (const [q, r] of [
-      ...m.aspas.map(a => [a, a.largo + M.R_ASPA] as const),
-      ...m.moviles.map(b => [b, Math.hypot(b.mx, b.mz) + Math.min(b.w, b.d) / 2] as const)
-    ]) {
-      for (let k = 0; k < 14; k++) {
-        const a = k * 2.4;
-        const d = q.hasOwnProperty('n')
-          ? M.R_EJE + M.RB + 0.05 + (r - M.R_EJE - M.RB - 0.05) * ((k * 0.37) % 1)
-          : 0;
-        const x = q.x + (d ? Math.cos(a) * d : (q as { mx: number }).mx * Math.cos(a));
-        const z = q.z + (d ? Math.sin(a) * d : (q as { mz: number }).mz * Math.cos(a));
-        if (!libre(m, x, z)) {
-          continue;
-        }
+    p.en.t += 0.05;
+  }
 
-        if (p.estado !== 'juego') {
-          ({ p, l } = partidaNueva(1, { c: ic, h: ih }));
-          j = p.jug[0];
-        }
+  const j = p.jug[0];
+  Object.assign(j, {
+    bola: nuevaBola(lugar),
+    salio: true,
+    reloj: 1e6,
+    golpes: 2,
+    fase: 'apunta',
+    empujado: false
+  });
+  avisos.length = 0;
+  const donde = `${nombre} (${x.toFixed(1)}, ${(-z).toFixed(1)})`;
+  const { empujon, atravesadaPor, cayo } = mirarla(p, j, avisos, nombre);
+  if (empujon >= 0) {
+    corridas++;
+    laQueMasEspero = Math.max(laQueMasEspero, empujon);
+  } else {
+    mal.push(`${donde}: no la corrió`);
+  }
 
-        const y = suelo(m, x, z);
-        p.en.t = k * 1.31;
-        const hondo = (b: { p: V3; r: number }, f: number) =>
-          m.aspas.some(a => {
-            const dx = b.p.x - a.x;
-            const dz = b.p.z - a.z;
-            if (Math.abs(b.p.y - a.y - M.ALTO_ASPA) > 0.3) {
-              return false;
-            }
+  if (cayo) {
+    cayeron++;
+  }
 
-            for (let i = 0; i < a.n; i++) {
-              const an = a.fase + a.w * p.en.t + (i * Math.PI * 2) / a.n;
-              const ux = Math.cos(an);
-              const uz = -Math.sin(an);
-              const s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));
-              if (Math.hypot(dx - ux * s, dz - uz * s) < M.R_ASPA + b.r - f) {
-                return true;
-              }
-            }
+  peorAtravesada = Math.max(peorAtravesada, atravesadaPor);
+  if (atravesadaPor > 0.12) {
+    mal.push(`${donde}: el brazo le pasó por adentro ${atravesadaPor.toFixed(2)} s`);
+  }
+}
+/** Deja correr la partida y anota qué le pasó: cuándo la empujaron (-1: nunca) y cuánto tiempo tuvo un brazo adentro */
+function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
+  let empujon = -1;
+  let seguido = 0;
+  let atravesadaPor = 0;
+  let cae = false;
+  let vuelve = false;
+  let t = 0;
+  for (; t < DURA && !j.embocada; t += F.DT) {
+    p.paso();
+    const hubo = avisos.splice(0);
+    if (empujon < 0 && hubo.some(e => e.a === 'empuje' && e.por === 'aspa')) {
+      empujon = t;
+    }
 
-            return false;
-          });
-        for (let i = 0; i < 400; i++) {
-          if (!laEmpujan(m, nuevaBola({ x, y, z }), p.en.t) && !hondo(nuevaBola({ x, y, z }), 0)) {
-            break;
-          }
-
-          p.en.t += 0.05;
-        } // la dejamos cuando no hay nada encima
-
-        Object.assign(j, {
-          bola: nuevaBola({ x, y, z }),
-          salio: true,
-          reloj: 1e6,
-          golpes: 2,
-          fase: 'apunta',
-          empujado: false
-        });
-        l.length = 0;
-        n++;
-        let t = 0;
-        let t0 = -1;
-        let dentro = 0;
-        let peor = 0;
-        let cae = false;
-        let vuelve = false;
-        const T = 9;
-        for (; t < T; t += F.DT) {
-          p.paso();
-          const L = l.splice(0);
-          if (t0 < 0 && L.some(e => e.a === 'empuje' && e.por === 'aspa')) {
-            t0 = t;
-          }
-
-          if (L.some(e => e.a === 'caida') && j.golpes > 2) {
-            mal.push(`${c.id} ${ih + 1}: sumó golpe`);
-          }
-
-          if (L.some(e => e.a === 'caida')) {
-            cae = true;
-          }
-
-          if (L.some(e => e.a === 'vuelve')) {
-            vuelve = true;
-            if (barrido(m, j.bola.p.x, j.bola.p.z, j.bola.p.y - j.bola.r)) {
-              mal.push(`${c.id} ${ih + 1}: vuelve donde la alcanza`);
-            }
-          }
-
-          const b = j.bola;
-          if (j.fase !== 'cae' && j.fase !== 'listo') {
-            dentro = hondo(b, 0.09) ? dentro + F.DT : 0;
-            peor = Math.max(peor, dentro);
-          }
-
-          if (j.embocada) {
-            break;
-          }
-        }
-
-        if (t0 >= 0) {
-          corridas++;
-          espera = Math.max(espera, t0);
-        } else {
-          mal.push(`${c.id} ${ih + 1} (${x.toFixed(1)}, ${(-z).toFixed(1)}): no la corrió`);
-        }
-
-        if (cae) {
-          cayeron++;
-          if (!vuelve && t > T - 1.5) {
-            cayeron--;
-          }
-        }
-
-        largo = Math.max(largo, peor);
-        if (peor > 0.12) {
-          mal.push(
-            `${c.id} ${ih + 1} (${x.toFixed(1)}, ${(-z).toFixed(1)}): el brazo le pasó por adentro ${peor.toFixed(2)} s`
-          );
-        }
+    if (hubo.some(e => e.a === 'caida')) {
+      cae = true;
+      if (j.golpes > 2) {
+        mal.push(`${nombre}: sumó golpe`);
       }
     }
-  })
-);
+
+    if (hubo.some(e => e.a === 'vuelve')) {
+      vuelve = true;
+      const { p: lugar, r } = j.bola;
+      if (barrido(p.m, lugar.x, lugar.z, lugar.y - r)) {
+        mal.push(`${nombre}: vuelve donde la alcanza`);
+      }
+    }
+
+    if (j.fase !== 'cae' && j.fase !== 'listo') {
+      seguido = atravesada(p, j.bola, 0.09) ? seguido + F.DT : 0;
+      atravesadaPor = Math.max(atravesadaPor, seguido);
+    }
+  }
+
+  // si se cayó recién al final, no hubo tiempo de verla volver
+  return { empujon, atravesadaPor, cayo: cae && (vuelve || t <= DURA - 1.5) };
+}
+/** ¿Algún brazo le está pasando por adentro? tolera: cuánto se perdona, en metros */
+function atravesada({ m, en }: Partida, bola: Bola, tolera: number): boolean {
+  return m.aspas.some(aspa => {
+    const dx = bola.p.x - aspa.x;
+    const dz = bola.p.z - aspa.z;
+    if (Math.abs(bola.p.y - aspa.y - M.ALTO_ASPA) > 0.3) {
+      return false;
+    }
+
+    return Array.from({ length: aspa.n }).some((_, i) => {
+      const angulo = aspa.fase + aspa.w * en.t + (i * Math.PI * 2) / aspa.n;
+      const [ux, uz] = [Math.cos(angulo), -Math.sin(angulo)];
+      const alcance = Math.max(0, Math.min(aspa.largo, dx * ux + dz * uz));
+      return Math.hypot(dx - ux * alcance, dz - uz * alcance) < M.R_ASPA + bola.r - tolera;
+    });
+  });
+}
+
+for (const [ic, cancha] of CANCHAS.entries()) {
+  for (const [ih] of cancha.hoyos.entries()) {
+    probarHoyo(ic, ih);
+  }
+}
+
 comprobar(
-  !mal.length && corridas === n,
-  `aspas: ${n} pelotas quietas en el camino de aspas y bloques, ${corridas} corridas (la que más esperó, ${espera.toFixed(1)} s) y ${cayeron} al vacío sin sumar golpe; un brazo encima de la pelota, ${largo.toFixed(3)} s como mucho${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
+  !mal.length && corridas === pelotas,
+  `aspas: ${pelotas} pelotas quietas en el camino de aspas y bloques, ${corridas} corridas (la que más esperó, ${laQueMasEspero.toFixed(1)} s) y ${cayeron} al vacío sin sumar golpe; un brazo encima de la pelota, ${peorAtravesada.toFixed(3)} s como mucho${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
 );

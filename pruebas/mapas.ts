@@ -104,7 +104,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
             return p;
           }
 
-          const { dx, dv, ...q } = p;
+          const { dx: _dx, dv: _dv, ...q } = p;
           return q;
         })
       };
@@ -258,12 +258,12 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     const de = avisos(h).map(a => a.id);
     let v = 0;
     for (; v < 12; v++) {
-      const a = avisos(h).find(a => a.arreglo);
-      if (!a) {
+      const aviso = avisos(h).find(a => a.arreglo);
+      if (!aviso) {
         break;
       }
 
-      arreglar(h, a);
+      arreglar(h, aviso);
     }
 
     const q = avisos(h);
@@ -315,30 +315,30 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     const antes = foto(h.piezas);
     const i = f().i;
     const puesta = JSON.stringify(h.piezas.find(p => p.i === i));
-    const mal = tapones(h, antes).some(p => p.i === i);
+    const tapaba = tapones(h, antes).some(p => p.i === i);
     const t = performance.now();
     despejar(h, antes);
     ms = Math.max(ms, performance.now() - t);
     n++;
-    const p = h.piezas.find(p => p.i === i);
+    const p = h.piezas.find(q => q.i === i);
     const a = antes.get(i);
     if (!p) {
       m.push(`${que} desapareció`);
       return;
     }
 
-    if (!mal && JSON.stringify(p) !== puesta) {
+    if (!tapaba && JSON.stringify(p) !== puesta) {
       m.push(`${que} se corrió sin tapar nada`);
     }
 
-    if (mal && a) {
+    if (tapaba && a) {
       vuelven++;
       if (JSON.stringify(p) !== a) {
         m.push(`${que} no volvió a su lugar`);
       }
     }
 
-    if (mal && !a) {
+    if (tapaba && !a) {
       movidas++;
       const o = JSON.parse(puesta);
       const d = Math.hypot(p.x - o.x, p.v - o.v);
@@ -348,7 +348,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
       }
     }
 
-    const q = tapan(h).filter(a => a.p === p || a.h === p);
+    const q = tapan(h).filter(par => par.p === p || par.h === p);
     const M = compilar(aDatos(h, true), true);
     const y = suelo(M, p.x, -p.v);
     if (q.length && !a) {
@@ -387,7 +387,7 @@ const D = (m: Mundo) => distNav(m.nav, m.salida.x, m.salida.z);
     }
   }
 
-  for (const t of T.filter(t => t !== 'tornado')) {
+  for (const t of T.filter(tipo => tipo !== 'tornado')) {
     for (let k = 0; k < 12; k++) {
       const h: HoyoMapa = {
         nombre: '',

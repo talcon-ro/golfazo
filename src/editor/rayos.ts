@@ -53,45 +53,40 @@ export function rayoTri(o: V, d: V, l: number[], i: number): number {
   const t = (e2x * qx + e2y * qy + e2z * qz) / D;
   return t > 0 ? t : Infinity;
 }
-/** Rayo contra una caja girada con centro en (x, v), base en h + y0 y tapa en h + y1 */
-export function rayoCaja(
-  o: V,
-  d: V,
-  x: number,
-  h: number,
-  v: number,
-  g: number,
-  a: number,
-  b: number,
-  y0: number,
-  y1: number
-): number {
-  const [ol, os] = giro(o.x - x, -o.z - v, g);
-  const [dl, ds] = giro(d.x, -d.z, g);
-  let t0 = 0;
-  let t1 = Infinity;
-  for (const [p, q, m, n] of [
-    [ol, dl, -a, a],
-    [os, ds, -b, b],
-    [o.y - h, d.y, y0, y1]
+/** Una caja apoyada en la cancha: centro (x, v), piso h, giro g y sus medidas desde el centro */
+export interface CajaGirada {
+  x: number;
+  v: number;
+  h: number;
+  g: number;
+  medioAncho: number;
+  medioLargo: number;
+  desde: number;
+  hasta: number;
+}
+/** A cuántos metros choca un rayo con la caja. Infinity si no la toca */
+export function rayoCaja(ojo: V, haciaDonde: V, caja: CajaGirada): number {
+  const [ol, os] = giro(ojo.x - caja.x, -ojo.z - caja.v, caja.g);
+  const [dl, ds] = giro(haciaDonde.x, -haciaDonde.z, caja.g);
+  let entra = 0;
+  let sale = Infinity;
+  for (const [origen, avance, min, max] of [
+    [ol, dl, -caja.medioAncho, caja.medioAncho],
+    [os, ds, -caja.medioLargo, caja.medioLargo],
+    [ojo.y - caja.h, haciaDonde.y, caja.desde, caja.hasta]
   ]) {
-    if (Math.abs(q) < 1e-9) {
-      if (p < m || p > n) {
+    if (Math.abs(avance) < 1e-9) {
+      // va paralelo a esas dos caras: si está afuera, nunca entra
+      if (origen < min || origen > max) {
         return Infinity;
       }
-
-      continue;
+    } else {
+      const una = (min - origen) / avance;
+      const otra = (max - origen) / avance;
+      entra = Math.max(entra, Math.min(una, otra));
+      sale = Math.min(sale, Math.max(una, otra));
     }
-
-    let u = (m - p) / q;
-    let w = (n - p) / q;
-    if (u > w) {
-      [u, w] = [w, u];
-    }
-
-    t0 = Math.max(t0, u);
-    t1 = Math.min(t1, w);
   }
 
-  return t0 <= t1 ? t0 : Infinity;
+  return entra <= sale ? entra : Infinity;
 }

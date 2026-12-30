@@ -11,7 +11,7 @@ import { copaCerca, suelo } from '../../src/mundo/suelo';
 import { empacarAviso, recibirAviso } from '../../src/partida/enRed';
 import { ajustarTamano } from '../../src/partida/movimiento';
 import { Partida } from '../../src/partida/partida';
-import type { AvisoRed } from '../../src/partida/tipos';
+import type { AvisoRed, Jugador } from '../../src/partida/tipos';
 import { comprobar } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
 import { jugadores, partidaNueva } from '../comun/partida';
@@ -24,6 +24,12 @@ const sin: string[] = [];
 let traban = 0;
 let menos = 9;
 let mas = 0;
+/** Super Size, justo arriba de la copa y sin meterse */
+function estaApoyadaEnLaBoca({ m }: Partida, { bola }: Jugador): boolean {
+  const copa = copaCerca(m, bola.p);
+  const alCostado = Math.hypot(bola.p.x - copa.x, bola.p.z - copa.z);
+  return bola.r > M.RH && alCostado <= 0.3 && bola.p.y - copa.y >= 0.1;
+}
 CANCHAS.forEach((c, ic) =>
   c.hoyos.forEach((_, ih) => {
     let aca = 0;
@@ -72,12 +78,7 @@ CANCHAS.forEach((c, ic) =>
           }
 
           t0 = t;
-          const h = copaCerca(p.m, j.bola.p);
-          if (
-            j.bola.r <= M.RH ||
-            Math.hypot(j.bola.p.x - h.x, j.bola.p.z - h.z) > 0.3 ||
-            j.bola.p.y - h.y < 0.1
-          ) {
+          if (!estaApoyadaEnLaBoca(p, j)) {
             mal.push(`${n}: mal apoyada`);
           }
         }

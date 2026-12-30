@@ -92,9 +92,9 @@ for (const [c, C] of CANCHAS.entries()) {
         } else if (
           j.fase === 'apunta' &&
           p.en.puestos.some(
-            q =>
-              Math.hypot(q.p.x - P.x, q.p.z - P.z) < M.R_BUMPER + j.bola.r - 0.05 &&
-              Math.abs(q.p.y - P.y + j.bola.r) < 0.3
+            ({ p: bumper }) =>
+              Math.hypot(bumper.x - P.x, bumper.z - P.z) < M.R_BUMPER + j.bola.r - 0.05 &&
+              Math.abs(bumper.y - P.y + j.bola.r) < 0.3
           )
         ) {
           mal.push(`${C.id} ${h + 1} quedó adentro`);

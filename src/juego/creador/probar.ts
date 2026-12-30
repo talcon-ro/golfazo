@@ -1,6 +1,7 @@
 import { barajar } from '../../comun/azar';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../../configuracion/poderes';
-import { opcionesPrueba, pruebaSana, ventanaMano } from '../../editor/hojas/prueba';
+import { ventanaMano } from '../../editor/hojas/poderes/mano';
+import { opcionesPrueba, pruebaSana } from '../../editor/hojas/poderes/prueba';
 import { cajasDelHoyo } from '../../editor/hoyos';
 import { aviso } from '../../interfaz/avisos';
 import { $ } from '../../interfaz/dom';

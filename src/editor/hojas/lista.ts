@@ -1,4 +1,4 @@
-/* Panel con la lista de piezas del hoyo */
+/* Panel "Para revisar": lo que le falta al hoyo o está mal, con un toque para ir a verlo o arreglarlo */
 
 import { el, txt } from '../../interfaz/dom';
 import type { Aviso } from '../../mapas/avisos';
@@ -11,41 +11,41 @@ import { E } from '../iconos';
 import { abrirHoja, cerrarHoja, ponerAlDia } from '../paneles';
 import { cuadro } from './campos';
 
-/* ---------- avisos ---------- */
-export function panelLista(ed: Editor, l: Aviso[]) {
+export function panelLista(ed: Editor, avisos: Aviso[]) {
   if (ed.hojaAbierta === 'avisos') {
     cerrarHoja(ed);
     return;
   }
 
-  const ul = el('<ul class="ed-lav"></ul>');
-  for (const a of l) {
-    const li = el(`<li class="${a.mal ? 'mal' : ''}">${E.alerta}<span>${txt(a.t)}</span></li>`);
-    if (a.p) {
-      li.onclick = () => {
-        const p = ed.pieza(a.p!);
-        if (p) {
-          elegirHerramienta(ed, 'mano');
-          ed.sel = new Set([p.i]);
-          ponerAlDia(ed);
-          mirarLugar(ed, p.x, p.v, altoDePieza(ed, p));
-        }
-      };
-    }
-
-    if (a.arreglo) {
-      const b = el(`<button class="b s">${a.arreglo}</button>`);
-      b.onclick = e => {
-        e.stopPropagation();
-        arreglarAviso(ed, a);
-        cerrarHoja(ed);
-      };
-
-      li.append(b);
-    }
-
-    ul.append(li);
+  const lista = el('<ul class="ed-lav"></ul>');
+  lista.append(...avisos.map(aviso => renglon(ed, aviso)));
+  abrirHoja(ed, 'avisos', 'Para revisar', cuadro('ed-pan', lista));
+}
+function renglon(ed: Editor, aviso: Aviso): HTMLElement {
+  const nodo = el(`<li class="${aviso.mal ? 'mal' : ''}">${E.alerta}<span>${txt(aviso.t)}</span></li>`);
+  if (aviso.p) {
+    nodo.onclick = () => irALaPieza(ed, aviso.p!);
   }
 
-  abrirHoja(ed, 'avisos', 'Para revisar', cuadro('ed-pan', ul));
+  if (aviso.arreglo) {
+    const b = el(`<button class="b s">${aviso.arreglo}</button>`);
+    b.onclick = e => {
+      e.stopPropagation();
+      arreglarAviso(ed, aviso);
+      cerrarHoja(ed);
+    };
+
+    nodo.append(b);
+  }
+
+  return nodo;
+}
+function irALaPieza(ed: Editor, numero: number) {
+  const pieza = ed.pieza(numero);
+  if (pieza) {
+    elegirHerramienta(ed, 'mano');
+    ed.sel = new Set([pieza.i]);
+    ponerAlDia(ed);
+    mirarLugar(ed, pieza.x, pieza.v, altoDePieza(ed, pieza));
+  }
 }

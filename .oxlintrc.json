@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error" },
+  "env": { "browser": true, "node": true, "es2022": true },
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "ignorePatterns": ["node_modules", "dist", "publicado"],
+  "rules": {
+    "curly": "error",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-var": "error",
+    "prefer-const": ["error", { "destructuring": "all" }],
+    "one-var": ["error", "never"],
+    "no-sequences": "error",
+    "no-nested-ternary": "error",
+    "no-cond-assign": ["error", "always"],
+    "no-unused-expressions": "error",
+    "no-shadow": "error",
+    "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": ["error", { "max": 120, "skipBlankLines": true, "skipComments": true }],
+    "max-params": ["error", { "max": 8 }],
+    "complexity": ["error", 25],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "off",
+    "typescript/consistent-type-imports": "error",
+    "import/no-cycle": "error",
+    "unicorn/no-useless-spread": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/editor/**"],
+      "rules": { "import/no-cycle": "off" }
+    },
+    {
+      "files": ["src/canchas/**", "src/escena/**/piezas.ts"],
+      "rules": { "max-params": "off" }
+    }
+  ]
+}

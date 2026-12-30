@@ -5,7 +5,7 @@ import { encima } from '../mapas/altura';
 import { mover } from '../mapas/mover';
 import { esCamino } from '../mapas/piezas';
 import { hacerAccion } from './acciones';
-import { quitarVertice } from './asas';
+import { quitarVertice } from './manijas/vertices';
 import { acercarVista, cambiarVista, encuadrar } from './camara';
 import { agruparElegidas, copiarElegidas, duplicarElegidas, pegarCopiadas } from './copiar';
 import type { Editor } from './editor';
@@ -90,7 +90,7 @@ const CON_CONTROL: Atajos = {
   },
   g: agruparElegidas,
   s: ed => {
-    void descargar(ed);
+    descargar(ed);
   }
 };
 

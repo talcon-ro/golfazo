@@ -119,7 +119,7 @@ for (const [c, C] of CANCHAS.entries()) {
       const E0 = entradas(m, []);
       const E = entradas(
         m,
-        p.en.puestos.map(q => q.p)
+        p.en.puestos.map(puesto => puesto.p)
       );
       E.forEach((e, k) => {
         if (E0[k].l.length && !e.l.length) {
@@ -144,7 +144,7 @@ for (const [c, C] of CANCHAS.entries()) {
                   z: H0.z + z * 1.9
                 });
                 const e = nuevoEntorno(0);
-                e.puestos = p.en.puestos.map(q => ({ ...q }));
+                e.puestos = p.en.puestos.map(puesto => ({ ...puesto }));
                 return (
                   !Number.isNaN(b.p.y) &&
                   simular(

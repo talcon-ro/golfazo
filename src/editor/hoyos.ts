@@ -12,7 +12,7 @@ import { encuadrar, mirarLugar } from './camara';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';
 import { panelHoyos } from './hojas/hoyos';
-import type { Cajas } from './hojas/prueba';
+import type { Cajas } from './hojas/poderes/resumen';
 import { E } from './iconos';
 import { ponerAlDia } from './paneles';
 import { clamp } from './tipos';
@@ -57,12 +57,12 @@ export function probarMapa(ed: Editor, bot = false) {
       cerrarModal();
       ed.hacer(() => {
         for (let i = 0; i < 9; i++) {
-          const a = avisos(ed.hoyo).find(a => a.mal && a.arreglo);
-          if (!a) {
+          const aviso = avisos(ed.hoyo).find(a => a.mal && a.arreglo);
+          if (!aviso) {
             break;
           }
 
-          arreglar(ed.hoyo, a);
+          arreglar(ed.hoyo, aviso);
         }
       });
       probarMapa(ed, bot);

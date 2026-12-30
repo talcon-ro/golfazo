@@ -33,7 +33,7 @@ const num = (v: unknown, d: number, a = -400, b = 400) => (esNum(v) ? Math.max(a
 const txt = (v: unknown, n: number) =>
   typeof v === 'string'
     ? v
-        .replace(/[\u0000-\u001f]/g, ' ')
+        .replace(/\p{Cc}/gu, ' ')
         .trim()
         .slice(0, n)
     : '';

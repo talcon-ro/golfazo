@@ -35,17 +35,17 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 
 ## Controles
 
-| Acción | Mouse o dedo | Teclado |
-| --- | --- | --- |
-| Apuntar y tirar | Arrastrar hacia atrás con el botón izquierdo o un dedo, desde cualquier parte de la pantalla, y soltar | Flechas para apuntar; mantener y soltar Espacio |
-| Cancelar un tiro o un poder | Clic derecho, o apoyar un segundo dedo | Esc |
-| Girar la cámara | Arrastrar con el botón derecho o con dos dedos | Q, E |
-| Acercar | Rueda o pellizco | |
-| Cámara de seguimiento / vista aérea | Botón de cámara | C |
-| Volver detrás de la pelota | Botón de mira | F |
-| Usar poderes | Un clic (o toque) en el cubo lo elige y muestra qué hace; el segundo lo activa. Tocar afuera, elegir otro o tirar lo suelta sin gastarlo | 1, 2, 3 (dos veces) |
-| Ocultar la interfaz | Botón del ojo | H |
-| Tabla de puntajes | Copa de la tarjeta | T |
+| Acción                              | Mouse o dedo                                                                                                                             | Teclado                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Apuntar y tirar                     | Arrastrar hacia atrás con el botón izquierdo o un dedo, desde cualquier parte de la pantalla, y soltar                                   | Flechas para apuntar; mantener y soltar Espacio |
+| Cancelar un tiro o un poder         | Clic derecho, o apoyar un segundo dedo                                                                                                   | Esc                                             |
+| Girar la cámara                     | Arrastrar con el botón derecho o con dos dedos                                                                                           | Q, E                                            |
+| Acercar                             | Rueda o pellizco                                                                                                                         |                                                 |
+| Cámara de seguimiento / vista aérea | Botón de cámara                                                                                                                          | C                                               |
+| Volver detrás de la pelota          | Botón de mira                                                                                                                            | F                                               |
+| Usar poderes                        | Un clic (o toque) en el cubo lo elige y muestra qué hace; el segundo lo activa. Tocar afuera, elegir otro o tirar lo suelta sin gastarlo | 1, 2, 3 (dos veces)                             |
+| Ocultar la interfaz                 | Botón del ojo                                                                                                                            | H                                               |
+| Tabla de puntajes                   | Copa de la tarjeta                                                                                                                       | T                                               |
 
 ## Lo que pasa alrededor
 
@@ -113,34 +113,34 @@ npm run unos -- plaza 3
 
 Las miniaturas del creador (`src/editor/piezas.webp`, y `piezas.json` con el lugar de cada una) se regeneran con `node pruebas/fichas.cjs` mientras corre `npm run dev`; hace falta después de sumar una pieza o un adorno.
 
-| Archivo | Qué hace |
-| --- | --- |
+| Archivo                                                                | Qué hace                                                                                                                                                    |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/canchas.ts`, `src/nuevas.ts`, `src/especiales.ts`, `src/trazo.ts` | Las canchas clásicas, las que se sumaron después, las especiales y las herramientas con que se dibujan: por losas en coordenadas, o con un lápiz que avanza |
-| `herramientas/unos.ts`, `pruebas/unos.ts` | Busca el hoyo en uno de cada hoyo y mide su dificultad; la prueba lo repite y cuida el carácter de cada cancha |
-| `src/mundo.ts` | Convierte los datos en geometría física, terreno y mapa de caminos |
-| `src/fisica.ts` | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales |
-| `src/bot.ts`, `src/bot.worker.ts` | Bots que prueban tiros con la física real, en un Web Worker |
-| `src/partida.ts` | Reglas, turnos, puntaje y poderes, sin gráficos |
-| `src/poderes.ts`, `src/iconos.ts` | Los 24 poderes y todos los iconos |
-| `src/mapa.ts` | Los mapas del creador: piezas, formato `.golfazo`, imán, avisos con arreglo y conversión a cancha |
-| `src/guardado.ts` | Los mapas guardados en el navegador |
-| `src/editor/` | El creador: `editor.ts` (lienzo y herramientas), `hojas.ts` (paneles y biblioteca), `paleta.ts` (las fichas) |
-| `src/editor/mano.ts` | El guante del creador: el puntero del mouse y la demostración de la primera vez. Los cuadros se rehacen con `pruebas/mano.cjs` |
-| `src/oficiales/`, `herramientas/oficial.ts` | Las canchas que nacieron en el creador y la herramienta que las convierte |
-| `src/menu.ts` | El director del menú: sorteo, cámara, frases y secretos |
-| `src/escena/logo.ts` | El nombre en 3D, hecho con las mismas torres de la cancha |
-| `src/escena/fenomenos.ts` | Lo que pasa en el cielo del menú y, bien lejos, en las partidas |
-| `src/alrededor.ts` | El paso del día y las sorpresas durante la partida |
-| `src/escena/campo.ts` | Los hoyos de una cancha en una sola escena, con mecanismos instanciados |
-| `src/escena/adornos.ts` | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos |
-| `src/escena/tinta.ts` | El contorno negro de las canchas con estilo de dibujito |
-| `src/escena/materiales.ts` | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos |
-| `src/escena/maximo.ts` | Lo que suman los gráficos máximos: reflejos en el piso, sombra de contacto y fondo fuera de foco |
-| `src/escena/efectos.ts` | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers |
-| `src/escena/podio.ts` | El hoyo 19: la entrega de premios |
-| `src/escena/modelos.ts`, `src/escena/personajes.ts` | La gente del fondo: las piezas con que se arma y lo que hace cada personaje |
-| `src/escena/pelotas.ts` | Las pelotas de otros deportes, dibujadas por código |
-| `src/red.ts` | Salas en línea con PeerJS (WebRTC) |
+| `herramientas/unos.ts`, `pruebas/unos.ts`                              | Busca el hoyo en uno de cada hoyo y mide su dificultad; la prueba lo repite y cuida el carácter de cada cancha                                              |
+| `src/mundo.ts`                                                         | Convierte los datos en geometría física, terreno y mapa de caminos                                                                                          |
+| `src/fisica.ts`                                                        | Motor propio a 240 pasos por segundo: rodadura con giro, rampas, saltos, rebotes, viento, aspas, portales                                                   |
+| `src/bot.ts`, `src/bot.worker.ts`                                      | Bots que prueban tiros con la física real, en un Web Worker                                                                                                 |
+| `src/partida.ts`                                                       | Reglas, turnos, puntaje y poderes, sin gráficos                                                                                                             |
+| `src/poderes.ts`, `src/iconos.ts`                                      | Los 24 poderes y todos los iconos                                                                                                                           |
+| `src/mapa.ts`                                                          | Los mapas del creador: piezas, formato `.golfazo`, imán, avisos con arreglo y conversión a cancha                                                           |
+| `src/guardado.ts`                                                      | Los mapas guardados en el navegador                                                                                                                         |
+| `src/editor/`                                                          | El creador: `editor.ts` (lienzo y herramientas), `hojas.ts` (paneles y biblioteca), `paleta.ts` (las fichas)                                                |
+| `src/editor/mano.ts`                                                   | El guante del creador: el puntero del mouse y la demostración de la primera vez. Los cuadros se rehacen con `pruebas/mano.cjs`                              |
+| `src/oficiales/`, `herramientas/oficial.ts`                            | Las canchas que nacieron en el creador y la herramienta que las convierte                                                                                   |
+| `src/menu.ts`                                                          | El director del menú: sorteo, cámara, frases y secretos                                                                                                     |
+| `src/escena/logo.ts`                                                   | El nombre en 3D, hecho con las mismas torres de la cancha                                                                                                   |
+| `src/escena/fenomenos.ts`                                              | Lo que pasa en el cielo del menú y, bien lejos, en las partidas                                                                                             |
+| `src/alrededor.ts`                                                     | El paso del día y las sorpresas durante la partida                                                                                                          |
+| `src/escena/campo.ts`                                                  | Los hoyos de una cancha en una sola escena, con mecanismos instanciados                                                                                     |
+| `src/escena/adornos.ts`                                                | Decoración (casas, muebles, árboles, juguetes) y disfraces de los obstáculos                                                                                |
+| `src/escena/tinta.ts`                                                  | El contorno negro de las canchas con estilo de dibujito                                                                                                     |
+| `src/escena/materiales.ts`                                             | Texturas por shader: bloques, moco, hielo, niebla y hoyuelos                                                                                                |
+| `src/escena/maximo.ts`                                                 | Lo que suman los gráficos máximos: reflejos en el piso, sombra de contacto y fondo fuera de foco                                                            |
+| `src/escena/efectos.ts`                                                | Mira 3D, estela, partículas, viento, tornado, vidas de los bumpers                                                                                          |
+| `src/escena/podio.ts`                                                  | El hoyo 19: la entrega de premios                                                                                                                           |
+| `src/escena/modelos.ts`, `src/escena/personajes.ts`                    | La gente del fondo: las piezas con que se arma y lo que hace cada personaje                                                                                 |
+| `src/escena/pelotas.ts`                                                | Las pelotas de otros deportes, dibujadas por código                                                                                                         |
+| `src/red.ts`                                                           | Salas en línea con PeerJS (WebRTC)                                                                                                                          |
 
 ## Convertir un mapa en cancha oficial
 

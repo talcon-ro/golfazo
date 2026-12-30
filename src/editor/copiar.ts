@@ -10,7 +10,7 @@ import { sonar } from '../sonido/sonar';
 import { altoDePieza } from './armar';
 import { colorDeParLibre, parejaDe } from './arrastrar';
 import { mirarLugar, puntoDelHoyo } from './camara';
-import { huellaDe } from './dibujo';
+import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
 import { hechas, r2 } from './tipos';

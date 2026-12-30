@@ -1,0 +1,76 @@
+/* Colores, paredes y hielo de lo elegido. Se ve en "Números" y también solo, en "Pintar" */
+
+import { bordes } from '../../../mapas/caras';
+import { esCamino } from '../../../mapas/piezas';
+import type { Pieza } from '../../../mapas/tipos';
+import type { Editor } from '../../editor';
+import { E } from '../../iconos';
+import { abrirHoja, cerrarHoja } from '../../paneles';
+import { color } from '../campoColor';
+import { boton, cuadro, llave, pon, titulo } from '../campos';
+
+const esTorre = (p: Pieza) => p.t === 'torre';
+
+/** que: los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
+function cambiar(ed: Editor, cuales: (p: Pieza) => boolean, cambio: (p: Pieza) => void, que?: string) {
+  ed.hacer(() => ed.elegidas.filter(cuales).forEach(cambio), que && que + [...ed.sel].join());
+}
+
+export function panelColores(ed: Editor) {
+  if (ed.hojaAbierta === 'colores') {
+    cerrarHoja(ed);
+    return;
+  }
+
+  const panel = pintura(ed);
+  const caminos = ed.elegidas.filter(esCamino);
+  if (caminos.length) {
+    const helados = caminos.every(p => p.hie);
+    panel.append(
+      cuadro(
+        'ed-ops',
+        llave('Piso de hielo', E.hielo, helados, si => cambiar(ed, esCamino, p => pon(p, 'hie', si)))
+      )
+    );
+  }
+
+  abrirHoja(ed, 'colores', 'Pintar', panel);
+}
+export function pintura(ed: Editor): HTMLElement {
+  const camino = ed.elegidas.find(esCamino);
+  const torre = ed.elegidas.find(esTorre);
+  const { col: delHoyo } = ed.hoyo;
+  return cuadro(
+    'ed-pan',
+    camino
+      ? color({ nombre: 'Piso', valor: camino.col, base: delHoyo?.piso ?? ed.tema.piso }, c =>
+          cambiar(ed, esCamino, p => pon(p, 'col', c), 'col')
+        )
+      : null,
+    camino
+      ? color({ nombre: 'Pared', valor: camino.cw, base: delHoyo?.pared ?? ed.tema.pared }, c =>
+          cambiar(ed, esCamino, p => pon(p, 'cw', c), 'cw')
+        )
+      : null,
+    torre
+      ? color({ nombre: 'Torre', valor: torre.col, base: ed.tema.mono[0] }, c =>
+          cambiar(ed, esTorre, p => pon(p, 'col', c), 'colt')
+        )
+      : null
+  );
+}
+export function paredesYPiso(ed: Editor): HTMLElement[] {
+  const ponerlas = () => cambiar(ed, esCamino, p => delete p.ab);
+  const sacarlas = () => cambiar(ed, esCamino, p => (p.ab = [...new Set(bordes(p).map(b => b.k))]));
+  const helada = ed.elegidas.every(p => p.hie);
+  return [
+    titulo('Paredes y piso'),
+    cuadro(
+      'ed-ops',
+      boton(E.pared, 'Todas las paredes', ponerlas),
+      boton(E.goma, 'Sin paredes', sacarlas),
+      llave('Hielo', E.hielo, helada, si => cambiar(ed, esCamino, p => pon(p, 'hie', si), 'hie'))
+    ),
+    pintura(ed)
+  ];
+}

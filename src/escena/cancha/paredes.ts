@@ -147,7 +147,8 @@ function paredDeVidrio(malla: Malla, pared: Pared, hoyo: HoyoEnObra, fondo: numb
       const a = perfil[q];
       const b = perfil[q + 1];
       const arriba = q > 0 && q < ultimo;
-      const parte = q === 0 ? POR_DENTRO : arriba ? ARRIBA : POR_FUERA;
+      const deCostado = q === 0 ? POR_DENTRO : POR_FUERA;
+      const parte = arriba ? ARRIBA : deCostado;
       malla.alReves(en(i, a), en(j, a), en(j, b), en(i, b), arriba ? tapa : color, [
         [numero, u, a[1], parte],
         [numero, u + largo, a[1], parte],

@@ -20,7 +20,8 @@ export function frenarConElPiso(m: Mundo, b: Bola, en: Entorno) {
   const { v, mods } = b;
   const hielo = frio(m, b, en);
   roce(b, 0, 1, 0, F.PATINA * (hielo ? F.HIELO.patina : 1) * F.DT);
-  let mu = F.MU * (mods.sticky ? 1.5 : mods.zany ? 0.65 : 1) * (hielo ? F.HIELO.mu : 1);
+  const agarre = mods.zany ? 0.65 : 1;
+  let mu = F.MU * (mods.sticky ? 1.5 : agarre) * (hielo ? F.HIELO.mu : 1);
   let k = F.K * (hielo ? F.HIELO.k : 1);
   if (b.r < 0.15) {
     mu *= 1.35;

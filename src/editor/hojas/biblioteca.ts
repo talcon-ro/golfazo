@@ -1,6 +1,7 @@
-/* Mis mapas: abrirlos, copiarlos, bajarlos y borrarlos */
+/* Ventana "Mis mapas": abrirlos, jugarlos, copiarlos, bajarlos, borrarlos y empezar uno nuevo */
 
 import { CANCHAS } from '../../canchas/indice';
+import type { DatosCancha } from '../../canchas/tipos';
 import { TEMAS } from '../../configuracion/colores/canchas';
 import { el, txt } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
@@ -17,139 +18,19 @@ import { retratarMapa } from '../cambios';
 import type { Editor } from '../editor';
 import { E } from '../iconos';
 import { cerrarHoja } from '../paneles';
-import { cuadro, titulo } from './campos';
+import { cuadro, nota, titulo } from './campos';
 import { bajar, elegirArchivo } from './mapa';
 
-/* ---------- mis mapas ---------- */
+/** Qué hacer con lo que se elige: la abren el menú y también el creador */
 export interface Biblio {
-  editar(m: Mapa): void;
-  jugar(m: Mapa): void;
+  editar(mapa: Mapa): void;
+  jugar(mapa: Mapa): void;
   volver(): void;
-  /** el que se está editando: no se puede borrar */ abierto?: string;
+  /** el que se está editando: no se puede borrar */
+  abierto?: string;
 }
-export function panelBiblioteca(b: Biblio, nuevo = false): HTMLElement {
-  const { n, cuerpo } = ventana('Mis mapas', 860, b.volver);
-  const tit = n.querySelector('h2')!;
-  const ver = () => {
-    tit.textContent = 'Mis mapas';
-    const l = misMapas();
-    const g = el('<div class="canchas ed-bib"></div>');
-    const top = el(
-      `<div class="fila"><button class="b p g">${ICONO.mas}<span>Mapa nuevo</span></button><button class="b">${E.abrir}<span>Abrir un archivo</span></button></div>`
-    );
-    const [nu, ab] = top.querySelectorAll('button');
-    nu.onclick = crear;
-    ab.onclick = () => elegirArchivo(b.editar);
-    for (const m of l) {
-      const c = canchaDe({ i: 0, m });
-      const t = botonCancha({ ...c, lema: `${m.hoyos.length} hoyo${m.hoyos.length > 1 ? 's' : ''}` }, () =>
-        b.editar(m)
-      );
-      const a = el('<div class="ed-acc"></div>');
-      const A = (ic: string, n: string, f: (q: HTMLElement) => void) => {
-        const q = el(`<button class="cu" aria-label="${n}: ${txt(m.nombre)}" title="${n}">${ic}</button>`);
-        q.onclick = () => f(q);
-        a.append(q);
-      };
 
-      A(ICONO.lapiz, 'Editar', () => b.editar(m));
-      A(E.probar, 'Jugar', () => b.jugar(m));
-      A(E.descargar, 'Descargar', () => bajar(m));
-      A(E.copiar, 'Duplicar', () => {
-        guardarMapa({
-          ...structuredClone(m),
-          id: nuevoId(),
-          nombre: `${m.nombre} (copia)`.slice(0, 28),
-          rev: Date.now(),
-          creado: Date.now()
-        });
-        ver();
-      });
-      if (m.id !== b.abierto) {
-        A(E.basura, 'Borrar', q => {
-          if (!q.dataset.ok) {
-            q.dataset.ok = '1';
-            q.innerHTML = '¿Sí?';
-            q.classList.add('rojo');
-            setTimeout(() => {
-              if (q.isConnected) {
-                delete q.dataset.ok;
-                q.innerHTML = E.basura;
-                q.classList.remove('rojo');
-              }
-            }, 3500);
-            return;
-          }
-
-          borrarMapa(m.id);
-          sonar('caida', 0.5);
-          ver();
-        });
-      }
-
-      g.append(cuadro('ed-carta', t, a));
-    }
-
-    cuerpo.replaceChildren(
-      top,
-      l.length
-        ? g
-        : el('<p class="nota">Todavía no hiciste ninguno. Los mapas quedan guardados en este navegador.</p>')
-    );
-  };
-
-  const crear = () => {
-    tit.textContent = 'Mapa nuevo';
-    const v = el(
-      `<button class="ed-vacio">${ICONO.mas}<span>Desde cero<small>Un hoyo cortito para empezar a armar</small></span></button>`
-    );
-    const g = el('<div class="canchas"></div>');
-    v.onclick = () => b.editar(mapaNuevo(nombreLibre()));
-    for (const c of CANCHAS) {
-      g.append(botonCancha(c, () => b.editar(copiaDe(c))));
-    }
-
-    const w = el('<div><button class="b s">Volver a mis mapas</button></div>');
-    w.firstElementChild!.addEventListener('click', ver);
-    cuerpo.replaceChildren(
-      v,
-      titulo('O arrancá con una copia de una cancha del juego'),
-      g,
-      ...(misMapas().length ? [w] : [])
-    );
-  };
-
-  if (nuevo) {
-    crear();
-  } else {
-    ver();
-  }
-
-  return n;
-}
-const nombreLibre = () => {
-  const s = new Set(misMapas().map(m => m.nombre));
-  for (let i = 1; ; i++) {
-    const n = i > 1 ? `Mi mapa ${i}` : 'Mi mapa';
-    if (!s.has(n)) {
-      return n;
-    }
-  }
-};
-export function copiaDe(c: (typeof CANCHAS)[number]): Mapa {
-  const m = mapaNuevo(`${c.nombre} (copia)`.slice(0, 28));
-  m.lema = c.lema;
-  m.hoyos = c.hoyos.map(deDatos);
-  m.amb = ambienteNuevo(c.id in TEMAS ? c.id : 'plaza');
-  m.amb.musica = CANCHAS.indexOf(c);
-  if (c.amb) {
-    m.amb = structuredClone(c.amb) as Ambiente;
-  } else if (c.clima) {
-    Object.assign(m.amb, structuredClone(c.clima));
-  }
-
-  return m;
-}
+/** Desde el creador */
 export function panelMisMapas(ed: Editor) {
   cerrarHoja(ed);
   retratarMapa(ed);
@@ -157,18 +38,160 @@ export function panelMisMapas(ed: Editor) {
   modal(
     panelBiblioteca({
       abierto: ed.mapa.id,
-      editar: m => {
+      editar: mapa => {
         cerrarModal();
-        if (m.id !== ed.mapa.id || m.rev !== ed.mapa.rev) {
-          ed.abrir(m);
+        if (mapa.id !== ed.mapa.id || mapa.rev !== ed.mapa.rev) {
+          ed.abrir(mapa);
         }
       },
-      jugar: m => {
+      jugar: mapa => {
         cerrarModal();
         ed.pausar();
-        ed.casa.jugar(m);
+        ed.casa.jugar(mapa);
       },
       volver: cerrarModal
     })
   );
+}
+/** empezarNuevo: va directo a elegir cómo arrancar uno */
+export function panelBiblioteca(biblio: Biblio, empezarNuevo = false): HTMLElement {
+  const { n: nodo, cuerpo } = ventana('Mis mapas', 860, biblio.volver);
+  const mostrar = (nombre: string, ...contenido: HTMLElement[]) => {
+    nodo.querySelector('h2')!.textContent = nombre;
+    cuerpo.replaceChildren(...contenido);
+  };
+
+  const verMisMapas = () => {
+    const mapas = misMapas();
+    const cartas = mapas.map(mapa => cartaDe(mapa, biblio, verMisMapas));
+    mostrar(
+      'Mis mapas',
+      botonesDeArriba(biblio, verNuevo),
+      mapas.length
+        ? cuadro('canchas ed-bib', ...cartas)
+        : nota('Todavía no hiciste ninguno. Los mapas quedan guardados en este navegador.')
+    );
+  };
+
+  const verNuevo = () => {
+    const volver = el('<div><button class="b s">Volver a mis mapas</button></div>');
+    volver.firstElementChild!.addEventListener('click', verMisMapas);
+    mostrar(
+      'Mapa nuevo',
+      botonDesdeCero(biblio),
+      titulo('O arrancá con una copia de una cancha del juego'),
+      cuadro('canchas', ...CANCHAS.map(c => botonCancha(c, () => biblio.editar(copiaDe(c))))),
+      ...(misMapas().length ? [volver] : [])
+    );
+  };
+
+  if (empezarNuevo) {
+    verNuevo();
+  } else {
+    verMisMapas();
+  }
+
+  return nodo;
+}
+
+/* ---------- mis mapas ---------- */
+function botonesDeArriba(biblio: Biblio, alCrear: () => void): HTMLElement {
+  const nodo = el(
+    `<div class="fila"><button class="b p g">${ICONO.mas}<span>Mapa nuevo</span></button><button class="b">${E.abrir}<span>Abrir un archivo</span></button></div>`
+  );
+  const [nuevo, abrir] = nodo.querySelectorAll('button');
+  nuevo.onclick = alCrear;
+  abrir.onclick = () => elegirArchivo(biblio.editar);
+  return nodo;
+}
+function cartaDe(mapa: Mapa, biblio: Biblio, alCambiar: () => void): HTMLElement {
+  const cuantos = mapa.hoyos.length;
+  const lema = `${cuantos} hoyo${cuantos > 1 ? 's' : ''}`;
+  const foto = botonCancha({ ...canchaDe({ i: 0, m: mapa }), lema }, () => biblio.editar(mapa));
+  const accion = (dibujo: string, nombre: string, hacer: () => void) => {
+    const b = el(
+      `<button class="cu" aria-label="${nombre}: ${txt(mapa.nombre)}" title="${nombre}">${dibujo}</button>`
+    );
+    b.onclick = hacer;
+    return b;
+  };
+
+  const duplicar = () => {
+    guardarMapa({
+      ...structuredClone(mapa),
+      id: nuevoId(),
+      nombre: `${mapa.nombre} (copia)`.slice(0, 28),
+      rev: Date.now(),
+      creado: Date.now()
+    });
+    alCambiar();
+  };
+
+  const borrar = accion(E.basura, 'Borrar', () =>
+    pedirOtroToque(borrar, E.basura, () => {
+      borrarMapa(mapa.id);
+      sonar('caida', 0.5);
+      alCambiar();
+    })
+  );
+  const acciones = cuadro(
+    'ed-acc',
+    accion(ICONO.lapiz, 'Editar', () => biblio.editar(mapa)),
+    accion(E.probar, 'Jugar', () => biblio.jugar(mapa)),
+    accion(E.descargar, 'Descargar', () => bajar(mapa)),
+    accion(E.copiar, 'Duplicar', duplicar),
+    mapa.id === biblio.abierto ? null : borrar
+  );
+  return cuadro('ed-carta', foto, acciones);
+}
+/** El primer toque pregunta "¿Sí?"; el segundo, si llega enseguida, lo hace */
+function pedirOtroToque(b: HTMLElement, dibujo: string, hacer: () => void) {
+  if (b.dataset.ok) {
+    hacer();
+    return;
+  }
+
+  b.dataset.ok = '1';
+  b.innerHTML = '¿Sí?';
+  b.classList.add('rojo');
+  setTimeout(() => {
+    if (b.isConnected) {
+      delete b.dataset.ok;
+      b.innerHTML = dibujo;
+      b.classList.remove('rojo');
+    }
+  }, 3500);
+}
+
+/* ---------- mapa nuevo ---------- */
+function botonDesdeCero(biblio: Biblio): HTMLElement {
+  const b = el(
+    `<button class="ed-vacio">${ICONO.mas}<span>Desde cero<small>Un hoyo cortito para empezar a armar</small></span></button>`
+  );
+  b.onclick = () => biblio.editar(mapaNuevo(nombreLibre()));
+  return b;
+}
+/** "Mi mapa", o "Mi mapa 2", "Mi mapa 3"… si ya está usado */
+function nombreLibre(): string {
+  const usados = new Set(misMapas().map(m => m.nombre));
+  let nombre = 'Mi mapa';
+  for (let i = 2; usados.has(nombre); i++) {
+    nombre = `Mi mapa ${i}`;
+  }
+
+  return nombre;
+}
+export function copiaDe(cancha: DatosCancha): Mapa {
+  const mapa = mapaNuevo(`${cancha.nombre} (copia)`.slice(0, 28));
+  mapa.lema = cancha.lema;
+  mapa.hoyos = cancha.hoyos.map(deDatos);
+  mapa.amb = ambienteNuevo(cancha.id in TEMAS ? cancha.id : 'plaza');
+  mapa.amb.musica = CANCHAS.indexOf(cancha);
+  if (cancha.amb) {
+    mapa.amb = structuredClone(cancha.amb) as Ambiente;
+  } else if (cancha.clima) {
+    Object.assign(mapa.amb, structuredClone(cancha.clima));
+  }
+
+  return mapa;
 }

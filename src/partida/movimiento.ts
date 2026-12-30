@@ -26,7 +26,8 @@ export function olvidarPlan(j: Jugador) {
 /** Tamaño que le toca según los efectos vigentes */
 export function ajustarTamano(partida: Partida, j: Jugador) {
   const e = j.fase === 'rueda' && !j.empujado ? j.tiro : j.prox;
-  const r = e.super ? M.RXL : e.fun ? M.RXS : M.RB;
+  const comun = e.fun ? M.RXS : M.RB;
+  const r = e.super ? M.RXL : comun;
   if (r === j.bola.r) {
     return;
   }
@@ -96,7 +97,11 @@ export function moverSiLaEmpujan(partida: Partida, j: Jugador, dt: number): bool
     return true; // hace rato que la llevan y la traen sin dejarla tirar: la sueltan al lado, donde no llegan
   }
 
-  if (j.gas > 0 && (j.tGas -= dt) <= 0) {
+  if (j.gas > 0) {
+    j.tGas -= dt;
+  }
+
+  if (j.gas > 0 && j.tGas <= 0) {
     j.tGas = 1.8 + Math.random() * 3;
     const a = Math.random() * 6.283;
     const v = 1.8 + Math.random() * 2.2;
@@ -145,8 +150,9 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
   const p = b.p;
   const pie = p.y - b.r;
   const q = partida.en.puestos.find(
-    q =>
-      Math.hypot(p.x - q.p.x, p.z - q.p.z) < M.R_BUMPER + b.r - 0.03 && Math.abs(pie - q.p.y) < M.ALTO_BUMPER
+    ({ p: suyo }) =>
+      Math.hypot(p.x - suyo.x, p.z - suyo.z) < M.R_BUMPER + b.r - 0.03 &&
+      Math.abs(pie - suyo.y) < M.ALTO_BUMPER
   );
   if (!q) {
     return false;

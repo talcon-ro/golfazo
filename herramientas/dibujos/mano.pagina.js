@@ -53,7 +53,7 @@ const rot = (x, y, z) => {
     [Math.sin(c), Math.cos(c), 0],
     [0, 0, 1]
   ];
-  const m = (p, q) => p.map((f, i) => q[0].map((_, j) => f.reduce((s, v, k) => s + v * q[k][j], 0)));
+  const m = (p, q) => p.map(f => q[0].map((_, j) => f.reduce((s, v, k) => s + v * q[k][j], 0)));
   return m(m(X, Y), Z);
 };
 
@@ -241,31 +241,33 @@ POSES.punta3 = { ...PUNTA, d: [0.2, 0.8, 0.84], g: [-20, 10, 8] };
 POSES.pulgar1 = { d: [0.9, 0.9, 0.9], ab: 1, p: [70, 0.3, 10], g: [-8, 180, -82] };
 POSES.pulgar2 = { d: [1, 1, 1], ab: 1, p: [88, -0.1, 0], g: [-8, 180, -82] };
 /** Arriba los cuadros grandes de la demostración; abajo los del puntero del mouse, con el contorno más grueso para que se lean chiquitos */
-export function hoja(G = 176, C = 88) {
-  const n = Object.keys(POSES);
-  const pu = n.filter(k => !k.startsWith('pulgar') && k !== 'punta1');
-  const c = document.createElement('canvas');
-  const x = c.getContext('2d');
-  c.width = n.length * G;
-  c.height = G + C;
-  n.forEach((k, i) => x.drawImage(dibujar(POSES[k], G), i * G, 0));
-  pu.forEach((k, i) => x.drawImage(dibujar(POSES[k], C, 1.5), i * C, G));
-  const { A, B } = huesos(PUNTA);
-  const a = A[1];
-  const b = B[1];
-  const l = Math.hypot(...[0, 1, 2].map(i => b[i] - a[i]));
-  const yema = [0, 1, 2].map(i => b[i] + ((b[i] - a[i]) / l) * b[3]);
-  const dos = q => q.map(v => +v.toFixed(3));
+export function hoja(grande = 176, chico = 88) {
+  const cuadros = Object.keys(POSES);
+  const puntero = cuadros.filter(k => !k.startsWith('pulgar') && k !== 'punta1');
+  const lienzo = document.createElement('canvas');
+  const c = lienzo.getContext('2d');
+  lienzo.width = cuadros.length * grande;
+  lienzo.height = grande + chico;
+  cuadros.forEach((k, i) => c.drawImage(dibujar(POSES[k], grande), i * grande, 0));
+  puntero.forEach((k, i) => c.drawImage(dibujar(POSES[k], chico, 1.5), i * chico, grande));
+  const redondeado = lugar => lugar.map(v => +v.toFixed(3));
   return {
-    imagen: c.toDataURL('image/webp', 0.92),
+    imagen: lienzo.toDataURL('image/webp', 0.92),
     datos: {
-      grande: G,
-      chico: C,
-      cuadros: n,
-      puntero: pu,
-      yema: dos(donde(PUNTA, yema)),
-      palma: dos(donde(ABIERTA, [0, 0.15, 0])),
-      agarre: dos(donde(CERRADA, [0, 0.55, 0]))
+      grande,
+      chico,
+      cuadros,
+      puntero,
+      yema: redondeado(donde(PUNTA, yemaDelIndice())),
+      palma: redondeado(donde(ABIERTA, [0, 0.15, 0])),
+      agarre: redondeado(donde(CERRADA, [0, 0.55, 0]))
     }
   };
+}
+/** La punta de verdad del dedo que señala: el final del hueso, más lo gordito de la yema */
+function yemaDelIndice() {
+  const { A, B } = huesos(PUNTA);
+  const [desde, hasta] = [A[1], B[1]];
+  const largo = Math.hypot(...[0, 1, 2].map(i => hasta[i] - desde[i]));
+  return [0, 1, 2].map(i => hasta[i] + ((hasta[i] - desde[i]) / largo) * hasta[3]);
 }

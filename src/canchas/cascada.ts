@@ -13,7 +13,7 @@ const caida = (t: Trazo, v0: number, v1: number, h: number, lomo: number) => {
   const vf = v1 - 1.4;
   const hf = (h * 1.4) / (v1 - v0);
   const m = (v0 + vf) / 2;
-  const H = (h + hf) / 2 + lomo; // el lomo no llega a las paredes ni a las bocas: apretaba a la pelota contra la pared y ahí se frenaba
+  const cima = (h + hf) / 2 + lomo; // el lomo no llega a las paredes ni a las bocas: apretaba a la pelota contra la pared y ahí se frenaba
   return t
     .cuesta(-3.9, v0, -2.6, vf, h, hf)
     .cuesta(2.6, v0, 3.9, vf, h, hf)
@@ -24,9 +24,9 @@ const caida = (t: Trazo, v0: number, v1: number, h: number, lomo: number) => {
           h: x < 0 ? q : [q[1], q[0], q[2]]
         });
         return [
-          l([x, v0, 0, v0, 0, m], [h, h, H]),
-          l([x, v0, 0, m, x, vf], [h, H, hf]),
-          l([x, vf, 0, m, 0, vf], [hf, H, hf])
+          l([x, v0, 0, v0, 0, m], [h, h, cima]),
+          l([x, v0, 0, m, x, vf], [h, cima, hf]),
+          l([x, vf, 0, m, 0, vf], [hf, cima, hf])
         ];
       })
     )

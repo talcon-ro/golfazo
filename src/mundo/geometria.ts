@@ -74,8 +74,7 @@ export const distSeg = (x: number, z: number, ax: number, az: number, bx: number
   const dx = bx - ax;
   const dz = bz - az;
   const l = dx * dx + dz * dz;
-  let t = l ? ((x - ax) * dx + (z - az) * dz) / l : 0;
-  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const t = l ? Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / l)) : 0;
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 };
 /** Punto del mundo en coordenadas propias de una caja (u = ancho, w = largo) */

@@ -1,59 +1,78 @@
-/* Corre todas las pruebas sin gráficos, repartidas en procesos paralelos: npm test. Una parte: npm test -- hoyos, reglas, partidas o el nombre de una cancha */
+/* Corre todas las pruebas sin gráficos, repartidas en procesos paralelos: npm test.
+   Una parte: npm test -- hoyos, reglas, partidas o el nombre de una cancha */
 
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { CANCHAS } from '../src/canchas/indice';
 
-const una = process.argv[2];
-const partes = ['hoyos', 'reglas', 'partidas'];
-const hoyos = CANCHAS.filter(c => !una || partes.includes(una) || c.id === una).flatMap(c =>
-  c.hoyos.map((_, h) => ['pruebas/hoyos.ts', c.id, String(h + 1), '8'])
-);
-if (una && !hoyos.length) {
-  console.error(`No hay ninguna cancha "${una}".`);
+/** Un archivo y lo que se le pasa */
+type Prueba = [archivo: string, ...datos: string[]];
+
+const pedida = process.argv[2];
+const PARTES = ['hoyos', 'reglas', 'partidas'];
+
+/* ---------- qué pruebas hay ---------- */
+const canchas = CANCHAS.filter(c => !pedida || PARTES.includes(pedida) || c.id === pedida);
+if (!canchas.length) {
+  console.error(`No hay ninguna cancha "${pedida}".`);
   process.exit(1);
 }
-const unos = CANCHAS.filter(c => !una || partes.includes(una) || c.id === una).map(c => [
-  'pruebas/unos.ts',
-  c.id
-]);
-const partidas = ['casual', 'turnos', 'solo', 'torneo'].map(c => ['pruebas/partidas.ts', c]);
-/** Una prueba por archivo: agregar uno a la carpeta alcanza para que se corra */
-const archivosDeReglas = readdirSync(new URL('reglas', import.meta.url)).filter(f => f.endsWith('.ts'));
-const reglas = [['pruebas/mapas.ts'], ...archivosDeReglas.map(f => [`pruebas/reglas/${f}`])];
-const cola =
-  una === 'reglas'
-    ? reglas
-    : una === 'partidas'
-      ? partidas
-      : una
-        ? [...unos, ...hoyos]
-        : [...reglas, ...unos, ...hoyos, ...partidas];
-let mal = 0;
-const uno = (a: string[]) =>
-  new Promise<void>(ok => {
-    // la prueba de los pasos usa una cancha que todavía está a medio hacer
-    const env = { ...process.env, OBRAS: a[0].endsWith('pasos.ts') ? '1' : (process.env.OBRAS ?? '') };
-    const p = spawn(process.execPath, ['--import', 'tsx', ...a], { env });
-    let s = '';
-    p.stdout.on('data', d => (s += d));
-    p.stderr.on('data', d => (s += d));
-    p.on('close', c => {
-      if (c) {
-        mal++;
-      }
 
-      console.log(s.trim() + '\n');
-      ok();
+const unos = canchas.map((c): Prueba => ['pruebas/unos.ts', c.id]);
+const hoyos = canchas.flatMap(c =>
+  c.hoyos.map((_, i): Prueba => ['pruebas/hoyos.ts', c.id, String(i + 1), '8'])
+);
+const partidas = ['casual', 'turnos', 'solo', 'torneo'].map((modo): Prueba => ['pruebas/partidas.ts', modo]);
+/** Una prueba por archivo: agregar uno a la carpeta alcanza para que se corra */
+const deReglas = readdirSync(new URL('reglas', import.meta.url)).filter(f => f.endsWith('.ts'));
+const reglas: Prueba[] = [
+  ['pruebas/archivos.ts'],
+  ['pruebas/mapas.ts'],
+  ...deReglas.map((archivo): Prueba => [`pruebas/reglas/${archivo}`])
+];
+
+function elegidas(): Prueba[] {
+  switch (pedida) {
+    case undefined:
+      return [...reglas, ...unos, ...hoyos, ...partidas];
+    case 'reglas':
+      return reglas;
+    case 'partidas':
+      return partidas;
+    default:
+      return [...unos, ...hoyos];
+  }
+}
+
+/* ---------- correrlas ---------- */
+/** Cada una en su proceso: lo que dice sale entero al terminar. Devuelve si pasó */
+function correr([archivo, ...datos]: Prueba): Promise<boolean> {
+  return new Promise(terminar => {
+    // la prueba de los pasos usa una cancha que todavía está a medio hacer
+    const obras = archivo.endsWith('pasos.ts') ? '1' : (process.env.OBRAS ?? '');
+    const proceso = spawn(process.execPath, ['--import', 'tsx', archivo, ...datos], {
+      env: { ...process.env, OBRAS: obras }
+    });
+    let salida = '';
+    proceso.stdout.on('data', texto => (salida += texto));
+    proceso.stderr.on('data', texto => (salida += texto));
+    proceso.on('close', codigo => {
+      console.log(salida.trim() + '\n');
+      terminar(codigo === 0);
     });
   });
-await Promise.all(
-  Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
-    while (cola.length) {
-      await uno(cola.shift()!);
+}
+
+const cola = elegidas();
+let fallaron = 0;
+async function atenderLaCola() {
+  for (let prueba = cola.shift(); prueba; prueba = cola.shift()) {
+    if (!(await correr(prueba))) {
+      fallaron++;
     }
-  })
-);
-console.log(mal ? `${mal} pruebas fallaron` : 'Todas las pruebas pasaron');
-process.exitCode = mal ? 1 : 0;
+  }
+}
+await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, atenderLaCola));
+console.log(fallaron ? `${fallaron} pruebas fallaron` : 'Todas las pruebas pasaron');
+process.exitCode = fallaron ? 1 : 0;

@@ -1,14 +1,15 @@
 /* Qué pieza, borde o manija hay debajo del dedo */
 
+import type { V3 } from '../comun/tipos';
 import { bordes } from '../mapas/caras';
 import type { bordeCerca } from '../mapas/enganche';
 import { esCamino } from '../mapas/piezas';
 import type { Pieza } from '../mapas/tipos';
 import { distSeg } from '../mundo/geometria';
 import { altoDePieza } from './armar';
-import { asasDeLaPieza } from './asas';
+import { asasDeLaPieza } from './manijas/lugares';
 import { enPantalla } from './camara';
-import { huellaDe } from './dibujo';
+import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';
 import { rayoCaja, rayoTri } from './rayos';
 import type { Asa } from './tipos';
@@ -20,65 +21,83 @@ export interface BordeDebajo {
   abierto: boolean;
   b: NonNullable<ReturnType<typeof bordeCerca>>['b'];
 }
-/* ---------------- qué hay debajo del dedo ---------------- */
-export function piezaDebajo(ed: Editor, x: number, y: number, dedo = false, conFijas = false): Pieza | null {
-  const { o, d } = ed.casa.esc.rayo(x, y);
-  let r: Pieza | null = null;
-  let m = Infinity;
-  for (const p of ed.hoyo.piezas) {
-    if (p.fija && !conFijas) {
-      continue;
-    }
-
-    if (esCamino(p)) {
-      const l = ed.tris.get(p.i);
-      if (l) {
-        for (let i = 0; i < l.length; i += 9) {
-          const t = rayoTri(o, d, l, i);
-          if (t < m) {
-            m = t;
-            r = p;
-          }
-        }
-      }
-
-      continue;
-    }
-
-    const [a, b, y0, y1] = huellaDe(p);
-    const h = altoDePieza(ed, p);
-    const ho =
-      p.t === 'hoyo' && !ed.arriba
-        ? [
-            [a, b, -0.1, 0.3],
-            [0.35, 0.35, 0, 3.3]
-          ]
-        : [[a + (dedo ? 0.15 : 0), b + (dedo ? 0.15 : 0), y0 - 0.1, y1 + 0.1]];
-    for (const [u, w, e, f] of ho) {
-      const t = rayoCaja(o, d, p.x, h, p.v, p.g, u, w, e, f) - 0.6;
-      if (t < m) {
-        m = t;
-        r = p;
-      }
+/** La pieza que se ve en ese punto de la pantalla. dedo: vale con pasar cerca. conTrabadas: también las que tienen candado */
+export function piezaDebajo(
+  ed: Editor,
+  x: number,
+  y: number,
+  dedo = false,
+  conTrabadas = false
+): Pieza | null {
+  const posibles = ed.hoyo.piezas.filter(p => !p.fija || conTrabadas);
+  const { o: ojo, d: haciaDonde } = ed.casa.esc.rayo(x, y);
+  let mejor: Pieza | null = null;
+  let menor = Infinity;
+  for (const p of posibles) {
+    const distancia = esCamino(p)
+      ? hastaElCamino(ed, p, ojo, haciaDonde)
+      : hastaLaPieza(ed, p, ojo, haciaDonde, dedo ? 0.15 : 0);
+    if (distancia < menor) {
+      menor = distancia;
+      mejor = p;
     }
   }
 
-  if (dedo && (!r || esCamino(r) || r.t === 'torre')) {
-    let c = 27;
-    for (const p of ed.hoyo.piezas) {
-      if (!esCamino(p) && p.t !== 'torre' && (!p.fija || conFijas)) {
-        const s = enPantalla(ed, p.x, p.v, altoDePieza(ed, p) + 0.3);
-        const q = Math.hypot(s.x - x, s.y - y);
-        if (s.z < 1 && q < c) {
-          c = q;
-          r = p;
-        }
-      }
-    }
-  }
-
-  return r;
+  // lo chico se elige aunque el dedo caiga al lado, sobre el camino
+  const esGrande = !mejor || esCamino(mejor) || mejor.t === 'torre';
+  return (dedo && esGrande && laMasCerca(ed, posibles, x, y)) || mejor;
 }
+/** Metros desde el ojo hasta donde el rayo toca el camino. Infinity si no lo toca */
+function hastaElCamino(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3): number {
+  const triangulos = ed.tris.get(p.i) ?? [];
+  let menor = Infinity;
+  for (let i = 0; i < triangulos.length; i += 9) {
+    menor = Math.min(menor, rayoTri(ojo, haciaDonde, triangulos, i));
+  }
+
+  return menor;
+}
+/** Lo mismo con lo que va sobre la cancha. Le gana por 60 cm al camino donde está apoyado */
+function hastaLaPieza(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3, margen: number): number {
+  const [ancho, largo, desde, hasta] = huellaDe(p);
+  const alto = altoDePieza(ed, p);
+  // del hoyo se puede agarrar la copa o el palo de la bandera
+  const cajas =
+    p.t === 'hoyo' && !ed.arriba
+      ? [
+          [ancho, largo, -0.1, 0.3],
+          [0.35, 0.35, 0, 3.3]
+        ]
+      : [[ancho + margen, largo + margen, desde - 0.1, hasta + 0.1]];
+  const distancias = cajas.map(([medioAncho, medioLargo, abajo, arriba]) =>
+    rayoCaja(ojo, haciaDonde, {
+      x: p.x,
+      v: p.v,
+      h: alto,
+      g: p.g,
+      medioAncho,
+      medioLargo,
+      desde: abajo,
+      hasta: arriba
+    })
+  );
+  return Math.min(...distancias) - 0.6;
+}
+function laMasCerca(ed: Editor, piezas: Pieza[], x: number, y: number): Pieza | null {
+  let mejor: Pieza | null = null;
+  let menor = 27;
+  for (const p of piezas.filter(q => !esCamino(q) && q.t !== 'torre')) {
+    const lugar = enPantalla(ed, p.x, p.v, altoDePieza(ed, p) + 0.3);
+    const distancia = Math.hypot(lugar.x - x, lugar.y - y);
+    if (lugar.z < 1 && distancia < menor) {
+      menor = distancia;
+      mejor = p;
+    }
+  }
+
+  return mejor;
+}
+
 export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | null {
   let r: BordeDebajo | null = null;
   let m = 34;

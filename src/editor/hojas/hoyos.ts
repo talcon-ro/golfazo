@@ -1,6 +1,7 @@
-/* Panel de hoyos */
+/* Panel del hoyo: nombre, par, tiempo, colores y su lugar en el mapa */
 
 import { CANCHAS } from '../../canchas/indice';
+import type { DatosCancha } from '../../canchas/tipos';
 import { el, txt } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { botonCancha } from '../../interfaz/tarjetaCancha';
@@ -14,213 +15,196 @@ import type { Editor } from '../editor';
 import { agregarHoyo } from '../hoyos';
 import { E } from '../iconos';
 import { abrirHoja } from '../paneles';
-import { color, cuadro, elegidor, llave, numero, pon, titulo } from './campos';
+import { color } from './campoColor';
+import { numero } from './campoNumero';
+import { boton, cuadro, elegidor, llave, pon, texto, titulo, type Opcion } from './campos';
 
-/* ---------- hoyos ---------- */
+/** El TIMER del hoyo, en segundos */
+const TIEMPOS: Opcion[] = [
+  ['0', 'Según el par'],
+  ['20', '20 segundos'],
+  ['30', '30 segundos'],
+  ['45', '45 segundos'],
+  ['60', '1 minuto'],
+  ['90', '1 minuto y medio'],
+  ['120', '2 minutos'],
+  ['180', '3 minutos'],
+  ['300', '5 minutos'],
+  ['-1', 'Sin límite']
+];
+/** Los pisos de vidrio de Bahía Burbuja */
+const PISOS_DE_VIDRIO: Opcion[] = [
+  ['', 'Uno distinto en cada hoyo'],
+  ['0', 'Hoja con rocío'],
+  ['1', 'Fondo de acuario'],
+  ['2', 'Ecualizador'],
+  ['3', 'Ciudad verde'],
+  ['4', 'Globo de vidrio'],
+  ['5', 'Aurora']
+];
+
 export function panelHoyos(ed: Editor) {
-  const h = ed.hoyo;
-  const m = ed.mapa;
-  const g = cuadro('ed-pan');
-  const T = (c: string, f: (h: HoyoMapa) => void) => ed.hacer(() => f(ed.hoyo), 'h' + c + ed.k);
-  const nom = el<HTMLLabelElement>(
-    `<label class="ed-txt"><span>Nombre</span><input maxlength="32" autocomplete="off" spellcheck="false"></label>`
-  );
-  const i = nom.querySelector('input')!;
-  i.value = h.nombre;
-  i.oninput = () =>
-    T('n', q => {
-      q.nombre = i.value;
-    });
-  let auto = 3;
-  try {
-    const d = aDatos({ ...h, par: 0 });
-    auto = conectar(d, { ...h, par: 0 }).par;
-  } catch {
-    /* todavía no se puede calcular */
-  }
-
-  const par = numero(
-    'PAR',
-    () => h.par || auto,
-    v =>
-      T('p', q => {
-        q.par = Math.round(v);
-      }),
-    { paso: 1, min: 1, max: 99 }
-  );
-  const pa = llave(`Automático (${auto})`, E.tilde, !h.par, v => {
-    T('p', q => {
-      q.par = v ? 0 : auto;
-    });
-    par.al();
-  });
-  g.append(nom, cuadro('ed-nums', par.n, pa));
-  g.append(
-    elegidor(
-      'TIMER',
-      [
-        ['0', 'Según el par'],
-        ['20', '20 segundos'],
-        ['30', '30 segundos'],
-        ['45', '45 segundos'],
-        ['60', '1 minuto'],
-        ['90', '1 minuto y medio'],
-        ['120', '2 minutos'],
-        ['180', '3 minutos'],
-        ['300', '5 minutos'],
-        ['-1', 'Sin límite'],
-        ...(h.reloj && ![-1, 20, 30, 45, 60, 90, 120, 180, 300].includes(h.reloj)
-          ? [[String(h.reloj), `${h.reloj} segundos`] as [string, string]]
-          : [])
-      ],
-      String(h.reloj ?? 0),
-      v => T('r', q => pon(q, 'reloj', +v || undefined))
-    )
-  );
-  if (!ed.facil) {
-    g.append(
-      cuadro(
-        'ed-nums',
-        numero(
-          'Segundos',
-          () => (h.reloj && h.reloj > 0 ? h.reloj : 0),
-          v => T('r', q => pon(q, 'reloj', Math.round(v) || undefined)),
-          { paso: 5, min: 0, max: 3600 }
-        ).n
-      )
-    );
-  }
-
-  g.append(
+  const { hoyo } = ed;
+  const nombre = texto('Nombre', 32, hoyo.nombre, valor => cambiar(ed, 'n', h => (h.nombre = valor)));
+  const panel = cuadro(
+    'ed-pan',
+    nombre.nodo,
+    par(ed),
+    tiempo(ed),
+    ed.facil ? null : segundos(ed),
     cuadro(
       'ed-ops',
-      llave('Piso helado', E.hielo, !!h.hielo, v => T('hi', q => pon(q, 'hielo', v))),
-      llave('Paredes pegajosas', E.pared, !!h.moco, v => T('mo', q => pon(q, 'moco', v)))
-    )
-  );
-  if (ed.tema.aero) {
-    g.append(
-      elegidor(
-        'Dibujo del piso',
-        [
-          ['', 'Uno distinto en cada hoyo'],
-          ['0', 'Hoja con rocío'],
-          ['1', 'Fondo de acuario'],
-          ['2', 'Ecualizador'],
-          ['3', 'Ciudad verde'],
-          ['4', 'Globo de vidrio'],
-          ['5', 'Aurora']
-        ],
-        String(h.suelo ?? ''),
-        v => T('su', q => pon(q, 'suelo', v === '' ? undefined : +v))
-      )
-    );
-  }
-
-  const C = (k: 'piso' | 'pared' | 'obst', n: string) =>
-    color(
-      n,
-      h.col?.[k],
-      ed.tema[k],
-      c =>
-        T('c' + k, q => {
-          const o = { ...q.col };
-          if (c) {
-            o[k] = c;
-          } else {
-            delete o[k];
-          }
-
-          pon(q, 'col', Object.keys(o).length ? o : undefined);
-        }),
-      true
-    );
-  g.append(
+      llave('Piso helado', E.hielo, !!hoyo.hielo, si => cambiar(ed, 'hi', h => pon(h, 'hielo', si))),
+      llave('Paredes pegajosas', E.pared, !!hoyo.moco, si => cambiar(ed, 'mo', h => pon(h, 'moco', si)))
+    ),
+    ed.tema.aero ? pisoDeVidrio(ed) : null,
     titulo('Colores de este hoyo'),
-    cuadro('ed-cols', C('piso', 'Piso'), C('pared', 'Paredes'), C('obst', 'Obstáculos'))
+    cuadro(
+      'ed-cols',
+      colorDelHoyo(ed, 'piso', 'Piso'),
+      colorDelHoyo(ed, 'pared', 'Paredes'),
+      colorDelHoyo(ed, 'obst', 'Obstáculos')
+    ),
+    titulo(`Hoyo ${ed.k + 1} de ${ed.mapa.hoyos.length}`),
+    enElMapa(ed)
   );
-  const A = (ic: string, t: string, f: () => void, no = false) => {
-    const b = el<HTMLButtonElement>(`<button class="ed-op">${ic}<span>${t}</span></button>`);
-    b.disabled = no;
-    b.onclick = f;
-    return b;
-  };
+  abrirHoja(ed, 'hoyos', `Hoyo ${ed.k + 1}`, panel);
+}
+/** Los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
+const cambiar = (ed: Editor, que: string, cambio: (h: HoyoMapa) => void) =>
+  ed.hacer(() => cambio(ed.hoyo), 'h' + que + ed.k);
 
-  const k = ed.k;
-  const va = (d: number) => {
+/* ---------- las partes del panel ---------- */
+function par(ed: Editor): HTMLElement {
+  const { hoyo } = ed;
+  const automatico = parAutomatico(hoyo);
+  const elegido = numero(
+    'PAR',
+    () => hoyo.par || automatico,
+    valor => cambiar(ed, 'p', h => (h.par = Math.round(valor))),
+    { paso: 1, min: 1, max: 99 }
+  );
+  const solo = llave(`Automático (${automatico})`, E.tilde, !hoyo.par, si => {
+    cambiar(ed, 'p', h => (h.par = si ? 0 : automatico));
+    elegido.ponerAlDia();
+  });
+  return cuadro('ed-nums', elegido.nodo, solo);
+}
+/** El que sale de lo largo y difícil del camino. A medio armar todavía no se puede calcular: 3 */
+function parAutomatico(hoyo: HoyoMapa): number {
+  const sinPar = { ...hoyo, par: 0 };
+  try {
+    return conectar(aDatos(sinPar), sinPar).par;
+  } catch {
+    return 3;
+  }
+}
+function tiempo(ed: Editor): HTMLElement {
+  const actual = String(ed.hoyo.reloj ?? 0);
+  const estaEnLaLista = TIEMPOS.some(([valor]) => valor === actual);
+  const opciones: Opcion[] = estaEnLaLista ? TIEMPOS : [...TIEMPOS, [actual, `${actual} segundos`]];
+  return elegidor('TIMER', opciones, actual, valor =>
+    cambiar(ed, 'r', h => pon(h, 'reloj', +valor || undefined))
+  );
+}
+/** En modo experto, cualquier cantidad de segundos */
+function segundos(ed: Editor): HTMLElement {
+  const { hoyo } = ed;
+  const campo = numero(
+    'Segundos',
+    () => (hoyo.reloj && hoyo.reloj > 0 ? hoyo.reloj : 0),
+    valor => cambiar(ed, 'r', h => pon(h, 'reloj', Math.round(valor) || undefined)),
+    { paso: 5, min: 0, max: 3600 }
+  );
+  return cuadro('ed-nums', campo.nodo);
+}
+const pisoDeVidrio = (ed: Editor) =>
+  elegidor('Dibujo del piso', PISOS_DE_VIDRIO, String(ed.hoyo.suelo ?? ''), valor =>
+    cambiar(ed, 'su', h => pon(h, 'suelo', valor === '' ? undefined : +valor))
+  );
+const colorDelHoyo = (ed: Editor, clave: 'piso' | 'pared' | 'obst', nombre: string) =>
+  color({ nombre, valor: ed.hoyo.col?.[clave], base: ed.tema[clave], chico: true }, elegido =>
+    cambiar(ed, 'c' + clave, h => {
+      const propios = { ...h.col };
+      if (elegido) {
+        propios[clave] = elegido;
+      } else {
+        delete propios[clave];
+      }
+
+      pon(h, 'col', Object.keys(propios).length ? propios : undefined);
+    })
+  );
+
+/* ---------- mover, duplicar y borrar ---------- */
+function enElMapa(ed: Editor): HTMLElement {
+  const { k: numeroDeHoyo, hoyo } = ed;
+  const { hoyos } = ed.mapa;
+  const mover = (lugares: number) => {
     ed.hacer(() => {
-      const [q] = m.hoyos.splice(k, 1);
-      m.hoyos.splice(k + d, 0, q);
-      ed.k = k + d;
+      const [este] = hoyos.splice(numeroDeHoyo, 1);
+      hoyos.splice(numeroDeHoyo + lugares, 0, este);
+      ed.k = numeroDeHoyo + lugares;
     });
     panelHoyos(ed);
   };
 
-  let seguro = false;
-  g.append(
-    titulo(`Hoyo ${k + 1} de ${m.hoyos.length}`),
-    cuadro(
-      'ed-ops',
-      A(E.volver, 'Antes', () => va(-1), !k),
-      A(`<span class="da-vuelta">${E.volver}</span>`, 'Después', () => va(1), k === m.hoyos.length - 1),
-      A(E.copiar, 'Duplicar', () => {
-        const q = structuredClone(h);
-        q.nombre = `${h.nombre} (copia)`.slice(0, 32);
-        agregarHoyo(ed, q, k + 1);
-        panelHoyos(ed);
-      }),
-      A(ICONO.bandera, 'Copiar uno del juego', () => copiarHoyo(ed)),
-      (() => {
-        const b = A(
-          E.basura,
-          'Borrar hoyo',
-          () => {
-            if (!seguro) {
-              seguro = true;
-              b.querySelector('span')!.textContent = '¿Seguro? Tocá otra vez';
-              b.classList.add('rojo');
-              return;
-            }
-
-            ed.hacer(() => {
-              m.hoyos.splice(k, 1);
-              ed.k = Math.min(k, m.hoyos.length - 1);
-              ed.sel.clear();
-            });
-            encuadrar(ed);
-            panelHoyos(ed);
-          },
-          m.hoyos.length < 2
-        );
-        return b;
-      })()
-    )
-  );
-  abrirHoja(ed, 'hoyos', `Hoyo ${k + 1}`, g);
+  const antes = boton(E.volver, 'Antes', () => mover(-1));
+  antes.disabled = !numeroDeHoyo;
+  const despues = boton(`<span class="da-vuelta">${E.volver}</span>`, 'Después', () => mover(1));
+  despues.disabled = numeroDeHoyo === hoyos.length - 1;
+  const duplicar = boton(E.copiar, 'Duplicar', () => {
+    const copia = structuredClone(hoyo);
+    copia.nombre = `${hoyo.nombre} (copia)`.slice(0, 32);
+    agregarHoyo(ed, copia, numeroDeHoyo + 1);
+    panelHoyos(ed);
+  });
+  const copiar = boton(ICONO.bandera, 'Copiar uno del juego', () => copiarHoyo(ed));
+  return cuadro('ed-ops', antes, despues, duplicar, copiar, botonBorrar(ed));
 }
+/** Pide un segundo toque antes de borrar */
+function botonBorrar(ed: Editor): HTMLElement {
+  const { hoyos } = ed.mapa;
+  let seguro = false;
+  const b = boton(E.basura, 'Borrar hoyo', () => {
+    if (!seguro) {
+      seguro = true;
+      b.querySelector('span')!.textContent = '¿Seguro? Tocá otra vez';
+      b.classList.add('rojo');
+      return;
+    }
+
+    ed.hacer(() => {
+      hoyos.splice(ed.k, 1);
+      ed.k = Math.min(ed.k, hoyos.length - 1);
+      ed.sel.clear();
+    });
+    encuadrar(ed);
+    panelHoyos(ed);
+  });
+  b.disabled = hoyos.length < 2;
+  return b;
+}
+
 /** Un hoyo oficial como punto de partida */
 function copiarHoyo(ed: Editor) {
-  const { n, cuerpo } = ventana('Copiar un hoyo del juego', 760, cerrarModal);
-  const L = el('<div class="canchas"></div>');
-  for (const c of CANCHAS) {
-    const b = botonCancha(c, () => {
-      const D = cuadro('ed-ops');
-      for (const h of c.hoyos) {
-        const q = el(`<button class="ed-op">${ICONO.bandera}<span>${txt(h.nombre)}</span></button>`);
-        q.onclick = () => {
-          cerrarModal();
-          agregarHoyo(ed, deDatos(h));
-          panelHoyos(ed);
-        };
+  const { n: nodo, cuerpo } = ventana('Copiar un hoyo del juego', 760, cerrarModal);
+  const elegirHoyo = (cancha: DatosCancha) => {
+    const hoyos = cancha.hoyos.map(h =>
+      boton(ICONO.bandera, txt(h.nombre), () => {
+        cerrarModal();
+        agregarHoyo(ed, deDatos(h));
+        panelHoyos(ed);
+      })
+    );
+    cuerpo.replaceChildren(
+      el(`<p class="lema">${txt(cancha.nombre)}: ¿cuál?</p>`),
+      cuadro('ed-ops', ...hoyos)
+    );
+  };
 
-        D.append(q);
-      }
-
-      cuerpo.replaceChildren(el(`<p class="lema">${txt(c.nombre)}: ¿cuál?</p>`), D);
-    });
-    L.append(b);
-  }
-
-  cuerpo.append(L);
-  modal(n);
+  const lista = el('<div class="canchas"></div>');
+  lista.append(...CANCHAS.map(c => botonCancha(c, () => elegirHoyo(c))));
+  cuerpo.append(lista);
+  modal(nodo);
 }

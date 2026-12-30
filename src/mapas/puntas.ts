@@ -125,8 +125,8 @@ export function cola(p: Pieza, k: number, l: Pieza[]): Pieza[] {
       const e = (u.a + 90) * G;
       return junto(b, u.x + Math.cos(e) * 0.2, u.v + Math.sin(e) * 0.2, u.h);
     });
-  const U = (k: number) => {
-    const u = puntaDe(p, k)!;
+  const enganchadas = (punta: number) => {
+    const u = puntaDe(p, punta)!;
     const e = (u.a + 90) * G;
     return C.filter(q => junto(q, u.x + Math.cos(e) * 0.3, u.v + Math.sin(e) * 0.3, u.h));
   };
@@ -135,7 +135,7 @@ export function cola(p: Pieza, k: number, l: Pieza[]): Pieza[] {
     return [];
   }
 
-  const r = new Set(U(k));
+  const r = new Set(enganchadas(k));
   const pend = [...r];
   while (pend.length) {
     const a = pend.pop()!;
@@ -147,7 +147,7 @@ export function cola(p: Pieza, k: number, l: Pieza[]): Pieza[] {
     }
   }
 
-  const o = puntas(p).length === 2 ? U(1 - k) : [];
+  const o = puntas(p).length === 2 ? enganchadas(1 - k) : [];
   return o.some(q => r.has(q)) ? [] : [...r];
 }
 /** Cambia una pieza de camino y hace que todo lo que sigue después de su punta final la acompañe */

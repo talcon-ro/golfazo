@@ -1,0 +1,170 @@
+/* Al apoyar el dedo o el botón del mouse sobre el hoyo: qué gesto empieza */
+
+import type { Pieza } from '../../mapas/tipos';
+import { altoDePieza, armarHoyo } from '../armar';
+import { soltarPiezas } from '../arrastrar';
+import { enPantalla, puntoDelHoyo } from '../camara';
+import { copiaDelHoyo } from '../cambios';
+import { asaDebajo, bordeDebajo, piezaDebajo } from '../debajo';
+import type { Editor } from '../editor';
+import { elegirPieza } from '../elegir';
+import { ponerVertice } from '../manijas/vertices';
+import { ponerAlDia } from '../paneles';
+import { G, type Asa, type Herr } from '../tipos';
+import { borrarDebajo, cambiarPared, empezarTrazo } from '../trazo';
+import { medirPinza } from './pinza';
+
+interface Toque {
+  x: number;
+  y: number;
+  /** es un dedo: hay que ser más generoso con la puntería */
+  dedo: boolean;
+  /** con Shift, Ctrl o Cmd se suma a lo que ya está elegido */
+  suma: boolean;
+  /** con Alt se pueden elegir también las piezas trabadas */
+  conTrabadas: boolean;
+}
+
+export function alBajar(ed: Editor, e: PointerEvent) {
+  const { clientX: x, clientY: y } = e;
+  ed.lz.setPointerCapture(e.pointerId);
+  ed.dedos.set(e.pointerId, { x, y });
+  if (ed.previa) {
+    ed.gesto = { t: 'camara', orbita: true };
+    return;
+  }
+
+  (document.activeElement as HTMLElement | null)?.blur?.();
+  ed.cursor = { x, y };
+  if (ed.dedos.size > 1) {
+    if (ed.dedos.size === 2) {
+      empezarPinza(ed);
+    }
+
+    return;
+  }
+
+  const [medio, derecho] = [e.button === 1, e.button === 2];
+  if (medio || derecho || ed.espacio) {
+    ed.gesto = { t: 'camara', orbita: derecho };
+  } else if (!e.button) {
+    CON_CADA_HERRAMIENTA[ed.herr](ed, {
+      x,
+      y,
+      dedo: e.pointerType !== 'mouse',
+      suma: e.shiftKey || e.ctrlKey || e.metaKey,
+      conTrabadas: e.altKey
+    });
+  }
+}
+
+/** El segundo dedo corta lo que estaba haciendo el primero */
+function empezarPinza(ed: Editor) {
+  const g = ed.gesto;
+  ed.gesto = null;
+  if (g?.t === 'mover') {
+    soltarPiezas(ed, g, true);
+  } else if (g?.t === 'asa') {
+    armarHoyo(ed);
+  }
+
+  ed.pinza = medirPinza(ed);
+}
+
+const CON_CADA_HERRAMIENTA: Record<Herr, (ed: Editor, toque: Toque) => void> = {
+  dibujo: (ed, { x, y }) => {
+    const h = empezarTrazo(ed, x, y);
+    const lugar = puntoDelHoyo(ed, x, y, h);
+    if (lugar) {
+      ed.gesto = { t: 'dibujo', l: [lugar], h };
+    }
+  },
+  goma: (ed, { x, y, dedo }) => {
+    ed.gesto = { t: 'goma', n: 0 };
+    borrarDebajo(ed, x, y, dedo);
+  },
+  pared: (ed, { x, y }) => {
+    const borde = bordeDebajo(ed, x, y);
+    if (borde) {
+      ed.gesto = { t: 'pared', pone: borde.abierto, vistos: new Set() };
+      cambiarPared(ed, borde);
+    } else {
+      ed.gesto = { t: 'camara', orbita: false };
+    }
+  },
+  marco: elegirVarias,
+  mano: (ed, toque) => {
+    const manija = asaDebajo(ed, toque.x, toque.y, toque.dedo);
+    const pieza = ed.una;
+    if (manija && pieza) {
+      agarrarManija(ed, pieza, manija, toque);
+    } else if (!ed.facil && toque.suma) {
+      elegirVarias(ed, toque);
+    } else {
+      tocarPieza(ed, toque);
+    }
+  }
+};
+
+function elegirVarias(ed: Editor, { x, y, dedo, suma, conTrabadas }: Toque) {
+  const pieza = suma ? piezaDebajo(ed, x, y, dedo, conTrabadas) : null;
+  if (pieza) {
+    elegirPieza(ed, pieza, true);
+  } else {
+    ed.gesto = { t: 'marco', x, y, x1: x, y1: y, suma };
+  }
+}
+/** Tocar afuera de todo suelta lo elegido y mueve la vista */
+function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
+  const pieza = piezaDebajo(ed, x, y, dedo, conTrabadas);
+  if (pieza) {
+    const ya = ed.sel.has(pieza.i);
+    ed.gesto = { t: 'toque', p: pieza, x, y, ya };
+    if (!ya) {
+      elegirPieza(ed, pieza);
+    }
+
+    return;
+  }
+
+  ed.gesto = { t: 'camara', orbita: false };
+  if (ed.sel.size) {
+    ed.sel.clear();
+    ed.vert = -1;
+    ponerAlDia(ed);
+  }
+}
+
+function agarrarManija(ed: Editor, p: Pieza, manija: Asa, { x, y }: Toque) {
+  const esMas = manija.k[0] === 'm';
+  const k = esMas ? agregarVertice(ed, p, +manija.k.slice(1)) : manija.k;
+  if (!esMas && /^v\d/.test(k)) {
+    ed.vert = +k.slice(1);
+    ponerAlDia(ed);
+  }
+
+  const alto = altoDePieza(ed, p);
+  const abajo = enPantalla(ed, p.x, p.v, alto);
+  const unMetroArriba = enPantalla(ed, p.x, p.v, alto + 1);
+  const [x0, v0] = puntoDelHoyo(ed, x, y, manija.h) ?? [p.x, p.v];
+  ed.gesto = {
+    t: 'asa',
+    k,
+    ini: JSON.stringify(ed.hoyo.piezas),
+    i: p.i,
+    h: manija.h,
+    y,
+    esc: Math.max(9, Math.hypot(unMetroArriba.x - abajo.x, unMetroArriba.y - abajo.y)),
+    a0: Math.atan2(v0 - p.v, x0 - p.x) / G,
+    x0: x,
+    movio: esMas
+  };
+}
+/** Tocar el "+" de un borde crea una punta y la deja agarrada. Devuelve su manija */
+function agregarVertice(ed: Editor, p: Pieza, borde: number): string {
+  ed.pasado.push(copiaDelHoyo(ed));
+  ed.futuro = [];
+  ponerVertice(p, borde);
+  ed.vert = borde + 1;
+  return 'v' + ed.vert;
+}

@@ -6,7 +6,7 @@ import { con, esCamino, type PiezaCompleta } from '../mapas/piezas';
 import { conCola } from '../mapas/puntas';
 import type { Pieza, Tipo } from '../mapas/tipos';
 import { sonar } from '../sonido/sonar';
-import { girarSobreElPiso } from './asas';
+import { girarSobreElPiso } from './manijas/girar';
 import type { Editor } from './editor';
 import { clamp, r2 } from './tipos';
 

@@ -53,15 +53,15 @@ for (const c of CANCHAS) {
           break;
         }
 
-        const tanda = (n: number) => {
+        const tanda = (cuantos: number) => {
           let k = 0;
-          for (let j = 0; j < n; j++) {
+          for (let j = 0; j < cuantos; j++) {
             if (va(u[0] + normal() * 0.012, u[1] * (1 + normal() * 0.025), u[2] + normal() * 0.1)) {
               k++;
             }
           }
 
-          return k / n;
+          return k / cuantos;
         };
 
         let r = tanda(200);

@@ -2,9 +2,8 @@ node_modules
 dist
 publicado
 package-lock.json
-# datos que escriben las herramientas
-src/canchas/oficiales
-src/editor/*.json
-pruebas/unos.json
 herramientas/versiones.json
-*.md
+pruebas/unos.json
+src/editor/mano.json
+src/editor/piezas.json
+LICENSE

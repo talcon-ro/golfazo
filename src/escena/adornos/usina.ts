@@ -58,10 +58,10 @@ export const USINA: Record<string, Adorno> = {
         pieza(aro(2.16, 0.13, TAU, 36, 8), BLANCO, 0, 7, 0, [Math.PI / 2, 0, 0]),
         pieza(aro(2, 0.1, TAU, 36, 6), '#ff7fb6', 0, 5.2, 0, [Math.PI / 2, 0, 0]),
         pieza(aro(2.03, 0.1, TAU, 36, 6), '#ff7fb6', 0, 4.2, 0, [Math.PI / 2, 0, 0]),
-        ...enRonda(10, a =>
-          bloque(0.5, 0.7, 0.2, '#6d638f', Math.cos(a) * 2.76, 0, Math.sin(a) * 2.76, 0.04, [
+        ...enRonda(10, angulo =>
+          bloque(0.5, 0.7, 0.2, '#6d638f', Math.cos(angulo) * 2.76, 0, Math.sin(angulo) * 2.76, 0.04, [
             0,
-            -a + Math.PI / 2,
+            -angulo + Math.PI / 2,
             0
           ])
         )

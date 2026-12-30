@@ -1,7 +1,7 @@
 /* Lo que eligió el jugador y se recuerda entre visitas, y lo que viene en la dirección */
 
 import { guardarMemoria, leerJson } from '../comun/memoria';
-import type { Prueba } from '../editor/hojas/prueba';
+import type { Prueba } from '../editor/hojas/poderes/prueba';
 import type { Calidad } from '../escena/imagen/imagen';
 
 /** ?sala=CÓDIGO entra a una sala. ?calidad=baja elige los gráficos. ?prueba deja el juego a mano en la consola */

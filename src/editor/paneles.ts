@@ -4,10 +4,12 @@ import { el, txt } from '../interfaz/dom';
 import { ICONO } from '../interfaz/iconos';
 import { esCamino } from '../mapas/piezas';
 import type { Editor } from './editor';
-import { panelPropiedades } from './hojas/propiedades';
-import { resumen, ventanaCajas } from './hojas/prueba';
+import { panelPropiedades } from './hojas/propiedades/panel';
+import { ventanaCajas } from './hojas/poderes/cajas';
+import { resumen } from './hojas/poderes/resumen';
 import { cajasDelHoyo } from './hoyos';
 import { E } from './iconos';
+import type { Gesto as GestoDeLaMano } from './mano/puntero';
 import { CAJONES, dibujo } from './paleta';
 import { PREF } from './tipos';
 
@@ -224,27 +226,26 @@ export function quitarDemostracion(ed: Editor) {
 }
 /** Qué hace la mano del mouse según lo que tiene abajo */
 export function ponerMano(ed: Editor, e: PointerEvent) {
-  if (e.pointerType !== 'mouse') {
-    return;
+  if (e.pointerType === 'mouse') {
+    ed.guante.poner(gestoPara(ed, e.target as HTMLElement));
   }
-
-  const t = e.target as HTMLElement;
+}
+function gestoPara(ed: Editor, debajo: HTMLElement): GestoDeLaMano {
   const g = ed.gesto;
-  const f = t.closest?.('[data-f]');
   if (g?.t === 'mover' && g.basura) {
-    ed.guante.poner('tira');
-    return;
+    return 'tira';
   }
 
-  ed.guante.poner(
-    g && g.t !== 'dibujo' && g.t !== 'goma' && g.t !== 'pared' && g.t !== 'marco'
-      ? 'cierra'
-      : f
-        ? 'lista'
-        : t === ed.lz && ed.herr === 'mano' && ed.lz.classList.contains('sobre')
-          ? 'punta'
-          : 'abre'
-  );
+  if (g && ['camara', 'toque', 'mover', 'asa', 'ficha'].includes(g.t)) {
+    return 'cierra';
+  }
+
+  if (debajo.closest?.('[data-f]')) {
+    return 'lista';
+  }
+
+  const seAgarra = debajo === ed.lz && ed.herr === 'mano' && ed.lz.classList.contains('sobre');
+  return seAgarra ? 'punta' : 'abre';
 }
 export function yaVioLaMano(ed: Editor) {
   quitarDemostracion(ed);

@@ -199,8 +199,8 @@ export function bots(m: Mundo, N = 16) {
 const [, yo, id, hoyo, solo] = process.argv;
 if (yo && import.meta.url === pathToFileURL(yo).href) {
   if (solo) {
-    const c = CANCHAS.find(c => c.id === id)!;
-    const m = compilar(c.hoyos[+hoyo - 1]);
+    const cancha = CANCHAS.find(c => c.id === id)!;
+    const m = compilar(cancha.hoyos[+hoyo - 1]);
     const u = buscar(m);
     const b = bots(m);
     process.stdout.write(JSON.stringify({ id, h: +hoyo, u, b }));

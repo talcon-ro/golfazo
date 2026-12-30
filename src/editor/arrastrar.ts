@@ -154,10 +154,9 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
     }
   }
 
-  const e = alturaDelPiso(ed, d.x, d.v);
   if (d.t === 'adorno') {
-    const t = torreDebajo(ed, d.x, d.v, s);
-    d.h = !Number.isNaN(e) ? e : t ? t.h : t0.h;
+    const piso = alturaDelPiso(ed, d.x, d.v);
+    d.h = Number.isNaN(piso) ? (torreDebajo(ed, d.x, d.v, s) ?? t0).h : piso;
   }
 
   g.mira = true;

@@ -45,7 +45,7 @@ for (const c of CANCHAS) {
       s += m.paredes
         .map(
           w =>
-            `<polygon points="${[...w.ix.map((x, i) => pt(x, w.iz[i])), ...(w.cerrada ? [pt(w.ix[0], w.iz[0]), pt(w.ox[0], w.oz[0])] : []), ...w.ox.map((x, i) => pt(x, w.oz[i])).reverse()].join(' ')}" fill="#fff" stroke="#222" stroke-width=".05"/>`
+            `<polygon points="${[...w.ix.map((x, punto) => pt(x, w.iz[punto])), ...(w.cerrada ? [pt(w.ix[0], w.iz[0]), pt(w.ox[0], w.oz[0])] : []), ...w.ox.map((x, punto) => pt(x, w.oz[punto])).reverse()].join(' ')}" fill="#fff" stroke="#222" stroke-width=".05"/>`
         )
         .join('');
       s +=

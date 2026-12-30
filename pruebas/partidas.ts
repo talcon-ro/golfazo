@@ -11,6 +11,15 @@ import './comun/azar';
 
 const caso = process.argv[2] || 'todos';
 const cuenta: Record<string, number> = {};
+/** Los poderes y los choques se cuentan por separado; el resto, por el nombre del aviso */
+function claseDe(aviso: Aviso): string {
+  if (aviso.a === 'poder') {
+    return 'poder:' + aviso.id;
+  }
+
+  return aviso.a === 'fisica' ? 'f:' + aviso.e.tipo : aviso.a;
+}
+
 async function jugar(
   nombre: string,
   n: number,
@@ -35,8 +44,8 @@ async function jugar(
       }))
     },
     (a: Aviso) => {
-      const k = a.a === 'poder' ? 'poder:' + a.id : a.a === 'fisica' ? 'f:' + a.e.tipo : a.a;
-      cuenta[k] = (cuenta[k] || 0) + 1;
+      const clase = claseDe(a);
+      cuenta[clase] = (cuenta[clase] || 0) + 1;
       if (a.a === 'finHoyo') {
         if (p.ultimoHoyo) {
           fin = true;

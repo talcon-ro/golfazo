@@ -1,4 +1,4 @@
-/* Panel del mapa: nombre, archivo y descarga */
+/* Panel del mapa: nombre, autor y frase; bajarlo a un archivo y abrir uno */
 
 import { aviso } from '../../interfaz/avisos';
 import { el, txt } from '../../interfaz/dom';
@@ -15,154 +15,156 @@ import { E } from '../iconos';
 import { abrirHoja, cerrarHoja } from '../paneles';
 import { panelAtajos } from './atajos';
 import { panelMisMapas } from './biblioteca';
-import { cuadro } from './campos';
+import { boton, cuadro, nota, texto } from './campos';
 
-/* ---------- el mapa: nombre, autor y archivo ---------- */
+const SIN_NOMBRE = 'Mapa sin nombre';
+const PESO_MAXIMO = 20_000_000;
+
 export function panelMapa(ed: Editor) {
   if (ed.hojaAbierta === 'mapa') {
     cerrarHoja(ed);
     return;
   }
 
-  const m = ed.mapa;
-  const g = cuadro('ed-pan');
-  for (const [k, n, l] of [
-    ['nombre', 'Nombre', 28],
-    ['autor', 'Lo hizo', 24],
-    ['lema', 'Frase', 60]
-  ] as const) {
-    const f = el(
-      `<label class="ed-txt"><span>${n}</span><input maxlength="${l}" autocomplete="off" spellcheck="false"></label>`
-    );
-    const i = f.querySelector('input')!;
-    i.value = m[k];
-    i.oninput = () =>
-      ed.hacer(() => {
-        ed.mapa[k] = i.value;
-      }, 'm' + k);
-    i.onblur = () => {
-      if (k === 'nombre' && !i.value.trim()) {
-        i.value = 'Mapa sin nombre';
-        ed.hacer(() => {
-          ed.mapa.nombre = i.value;
-        });
-      }
-    };
-
-    g.append(f);
-  }
-
-  const A = (ic: string, t: string, f: () => void) => {
-    const b = el(`<button class="ed-op">${ic}<span>${t}</span></button>`);
-    b.onclick = f;
-    return b;
-  };
-
-  g.append(
+  const panel = cuadro(
+    'ed-pan',
+    campoNombre(ed),
+    campo(ed, 'autor', 'Lo hizo', 24).nodo,
+    campo(ed, 'lema', 'Frase', 60).nodo,
     cuadro(
       'ed-ops',
-      A(E.descargar, 'Descargar el mapa', () => void descargar(ed)),
-      A(E.carpeta, 'Mis mapas', () => panelMisMapas(ed)),
-      A(E.teclas, 'Atajos de teclado', () => panelAtajos(ed))
+      boton(E.descargar, 'Descargar el mapa', () => descargar(ed)),
+      boton(E.carpeta, 'Mis mapas', () => panelMisMapas(ed)),
+      boton(E.teclas, 'Atajos de teclado', panelAtajos)
     ),
-    el(
-      '<p class="nota">Se guarda solo en este navegador. Descargalo para tener una copia, pasárselo a alguien o convertirlo en una cancha oficial.</p>'
+    nota(
+      'Se guarda solo en este navegador. Descargalo para tener una copia, pasárselo a alguien o convertirlo en una cancha oficial.'
     )
   );
-  abrirHoja(ed, 'mapa', 'El mapa', g);
+  abrirHoja(ed, 'mapa', 'El mapa', panel);
 }
-const archivo = (m: Mapa) =>
-  (m.nombre || 'mapa')
+const campo = (ed: Editor, dato: 'nombre' | 'autor' | 'lema', nombre: string, largo: number) =>
+  texto(nombre, largo, ed.mapa[dato], valor => ed.hacer(() => (ed.mapa[dato] = valor), 'm' + dato));
+/** No puede quedar vacío */
+function campoNombre(ed: Editor): HTMLElement {
+  const { nodo, campo: entrada } = campo(ed, 'nombre', 'Nombre', 28);
+  entrada.onblur = () => {
+    if (!entrada.value.trim()) {
+      entrada.value = SIN_NOMBRE;
+      ed.hacer(() => (ed.mapa.nombre = SIN_NOMBRE));
+    }
+  };
+
+  return nodo;
+}
+
+/* ---------- bajar a un archivo ---------- */
+export function descargar(ed: Editor) {
+  cerrarHoja(ed);
+  retratarMapa(ed);
+  bajar(ed.mapa);
+  armarHoyo(ed);
+}
+export function bajar(mapa: Mapa) {
+  const enlace = document.createElement('a');
+  const direccion = URL.createObjectURL(new Blob([escribir(mapa)], { type: 'application/octet-stream' }));
+  enlace.href = direccion;
+  enlace.download = `${nombreDeArchivo(mapa)}.golfazo`;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(direccion), 30000);
+  sonar('bloque');
+  aviso(`Se descargó ${enlace.download}`);
+}
+/** "¡Mi Ñandú!" → "mi-nandu" */
+const nombreDeArchivo = (mapa: Mapa) =>
+  (mapa.nombre || 'mapa')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 40) || 'mapa';
-export function bajar(m: Mapa) {
-  const a = document.createElement('a');
-  const u = URL.createObjectURL(new Blob([escribir(m)], { type: 'application/octet-stream' }));
-  a.href = u;
-  a.download = `${archivo(m)}.golfazo`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 30000);
-  sonar('bloque');
-  aviso(`Se descargó ${a.download}`);
+
+/* ---------- abrir un archivo ---------- */
+export function elegirArchivo(alAbrir: (mapa: Mapa) => void) {
+  const entrada = document.createElement('input');
+  entrada.type = 'file';
+  entrada.onchange = () => {
+    if (entrada.files?.[0]) {
+      void traer(entrada.files[0], alAbrir);
+    }
+  };
+
+  entrada.click();
 }
-export async function descargar(ed: Editor) {
-  cerrarHoja(ed);
-  retratarMapa(ed);
-  bajar(ed.mapa);
-  armarHoyo(ed);
-}
-/** Lee un archivo elegido por la persona. Si ya hay un mapa con la misma identidad y cambió, pregunta */
-export async function traer(f: File, listo: (m: Mapa) => void) {
-  let m: Mapa;
+export const abrirArchivo = (ed: Editor, archivo: File) =>
+  traer(archivo, mapa => {
+    ed.abrir(mapa);
+    aviso(`Se abrió ${mapa.nombre}`);
+  });
+/** Lo lee y lo guarda en el navegador. Si ya estaba y es distinto, pregunta */
+async function traer(archivo: File, alAbrir: (mapa: Mapa) => void) {
+  let mapa: Mapa;
   try {
-    if (f.size > 2e7) {
+    if (archivo.size > PESO_MAXIMO) {
       throw new Error('Ese archivo es demasiado grande para ser un mapa.');
     }
 
-    m = leer(await f.text());
-  } catch (e) {
-    const { n, cuerpo } = ventana('No se pudo abrir', 440, cerrarModal);
-    const b = el('<button class="b p">Entendido</button>');
-    cuerpo.append(el(`<p>${txt((e as Error).message)}</p>`), b);
-    b.onclick = cerrarModal;
-    modal(n);
+    mapa = leer(await archivo.text());
+  } catch (error) {
+    avisarQueNoSePudo((error as Error).message);
     return;
   }
 
-  const ya = traerMapa(m.id);
-  const sin = (q: Mapa) => {
-    const { foto: _, rev: __, ...r } = q;
-    return JSON.stringify(r);
-  };
-
-  const fin = (q: Mapa) => {
+  const guardar = (elegido: Mapa) => {
     cerrarModal();
-    if (!guardarMapa(q)) {
+    if (!guardarMapa(elegido)) {
       aviso('No entró en el navegador: borrá algún mapa viejo.');
     }
 
-    listo(q);
+    alAbrir(elegido);
   };
 
-  if (!ya || sin(ya) === sin(m)) {
-    fin(ya ? { ...m, rev: ya.rev } : { ...m, rev: Date.now() });
-    return;
+  const elQueYaEstaba = traerMapa(mapa.id);
+  if (elQueYaEstaba && loEditable(elQueYaEstaba) !== loEditable(mapa)) {
+    preguntarCual(mapa, elQueYaEstaba, guardar);
+  } else {
+    guardar({ ...mapa, rev: elQueYaEstaba?.rev ?? Date.now() });
   }
-
-  const { n, cuerpo } = ventana('Ya tenés este mapa', 480, cerrarModal);
-  const F = el(
+}
+/** Todo menos la foto y la fecha: si es igual, es el mismo mapa */
+function loEditable(mapa: Mapa): string {
+  const { foto: _foto, rev: _rev, ...resto } = mapa;
+  return JSON.stringify(resto);
+}
+function avisarQueNoSePudo(motivo: string) {
+  const { n: nodo, cuerpo } = ventana('No se pudo abrir', 440, cerrarModal);
+  const entendido = el('<button class="b p">Entendido</button>');
+  entendido.onclick = cerrarModal;
+  cuerpo.append(el(`<p>${txt(motivo)}</p>`), entendido);
+  modal(nodo);
+}
+function preguntarCual(delArchivo: Mapa, mio: Mapa, guardar: (mapa: Mapa) => void) {
+  const { n: nodo, cuerpo } = ventana('Ya tenés este mapa', 480, cerrarModal);
+  const botones = el(
     `<div class="fila"><button class="b p">Guardar como copia</button><button class="b s">Reemplazar el mío</button></div>`
   );
-  const [c, r] = F.querySelectorAll('button');
+  const [copia, reemplazo] = botones.querySelectorAll('button');
+  copia.onclick = () =>
+    guardar({
+      ...delArchivo,
+      id: nuevoId(),
+      nombre: `${delArchivo.nombre} (copia)`.slice(0, 28),
+      rev: Date.now()
+    });
+  reemplazo.onclick = () => guardar({ ...delArchivo, rev: Date.now() });
   cuerpo.append(
     el(
-      `<p>En este navegador hay otra versión de <b>${txt(ya.nombre)}</b>. ¿Qué hago con la del archivo?</p>`
+      `<p>En este navegador hay otra versión de <b>${txt(mio.nombre)}</b>. ¿Qué hago con la del archivo?</p>`
     ),
-    F
+    botones
   );
-  c.onclick = () => fin({ ...m, id: nuevoId(), nombre: `${m.nombre} (copia)`.slice(0, 28), rev: Date.now() });
-  r.onclick = () => fin({ ...m, rev: Date.now() });
-  modal(n);
+  modal(nodo);
 }
-export function elegirArchivo(listo: (m: Mapa) => void) {
-  const i = document.createElement('input');
-  i.type = 'file';
-  i.onchange = () => {
-    if (i.files?.[0]) {
-      void traer(i.files[0], listo);
-    }
-  };
-
-  i.click();
-}
-export const abrirArchivo = (ed: Editor, f: File) =>
-  traer(f, m => {
-    ed.abrir(m);
-    aviso(`Se abrió ${m.nombre}`);
-  });

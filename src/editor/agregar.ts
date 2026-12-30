@@ -1,19 +1,19 @@
-/* Agregar piezas tocando su ficha, y que el camino se arme solo */
+/* Agregar piezas tocando su ficha, y que el camino se arme solo, como vías de tren */
 
 import { aviso } from '../interfaz/avisos';
 import { aDatos } from '../mapas/aDatos';
 import { encima } from '../mapas/altura';
-import { caras } from '../mapas/caras';
+import { caras, type Cara } from '../mapas/caras';
 import { aHoyo, aPieza, con, esCamino, esVista } from '../mapas/piezas';
 import { pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
 import { pisoCerca } from '../mapas/tapar';
-import type { Pieza } from '../mapas/tipos';
+import type { Par, Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
 import { sonar } from '../sonido/sonar';
 import { altoDePieza, alturaDelPiso, torreDebajo } from './armar';
 import { alturaBase, colorDeParLibre, crearPieza, darleTorre, levantarPolvo, parejaDe } from './arrastrar';
 import { limitesDelHoyo, mirarLugar, puntoDelHoyo } from './camara';
-import { huellaDe } from './dibujo';
+import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';
 import type { Ficha } from './paleta';
@@ -21,184 +21,27 @@ import { ponerAlDia, quitarDemostracion, yaVioLaMano } from './paneles';
 import { dentroDe } from './rayos';
 import { G, r2 } from './tipos';
 
-/* ---- agregar tocando la ficha: el camino se arma solo, como vías de tren ---- */
-export function buscarLugarLibre(
-  ed: Editor,
-  x: number,
-  v: number,
-  vale: (x: number, v: number) => boolean = () => true
-) {
-  const O = ed.hoyo.piezas.filter(p => !esCamino(p) && !esVista(p) && p.t !== 'viento');
-  for (const d of [1.7, 1.1]) {
-    const q = pisoCerca(
-      ed.m,
-      x,
-      v,
-      d > 1.5 ? 1 : 0.6,
-      true,
-      (a, b) =>
-        vale(a, b) &&
-        !O.some(p => Math.hypot(p.x - a, p.v - b) < d + Math.max(...huellaDe(p).slice(0, 2)) * 0.5)
-    );
-    if (q) {
-      return q;
-    }
+export function agregarFicha(ed: Editor, ficha: Ficha) {
+  const salida = ed.hoyo.piezas.find(p => p.t === 'salida');
+  if (ficha.t === 'salida' && salida) {
+    mostrarLaQueYaEsta(ed, salida);
+    return;
   }
 
-  return null;
-}
-export function agregarFicha(ed: Editor, f: Ficha) {
-  if (f.t === 'salida') {
-    const s = ed.hoyo.piezas.find(p => p.t === 'salida');
-    if (s) {
-      elegirHerramienta(ed, 'mano');
-      ed.sel = new Set([s.i]);
-      ponerAlDia(ed);
-      mirarLugar(ed, s.x, s.v, altoDePieza(ed, s));
-      aviso('Ya hay una salida: arrastrala adonde quieras.');
-      return;
-    }
-  }
-
-  const c = puntoDelHoyo(ed, innerWidth / 2, innerHeight * 0.45, alturaBase(ed)) ?? [0, 0];
-  const p = crearPieza(ed, f);
+  // apenas arriba del medio: abajo están las fichas
+  const centro = puntoDelHoyo(ed, innerWidth / 2, innerHeight * 0.45, alturaBase(ed)) ?? [0, 0];
+  const p = crearPieza(ed, ficha);
   quitarDemostracion(ed);
   elegirHerramienta(ed, 'mano');
   ed.hacer(() => {
-    const P = ed.hoyo.piezas;
-    const C = P.filter(esCamino);
-    const sel = ed.ultSel && ed.pieza(ed.ultSel);
     if (esCamino(p)) {
-      const cand = [...(sel && esCamino(sel) ? [sel] : []), ...[...C].reverse()];
-      const w =
-        puntas(p).length > 2
-          ? puntas(p).reduce(
-              (b, u, i, l) => (Math.abs(Math.abs(u.a) - 180) < Math.abs(Math.abs(l[b].a) - 180) ? i : b),
-              0
-            )
-          : 0;
-      let ok = false;
-      let base: Pieza | null = null;
-      for (const b of cand) {
-        const ks = puntasLibres(b, P).sort((x, y) =>
-          puntas(b).length === 2 ? y - x : Math.abs(puntas(b)[x].a) - Math.abs(puntas(b)[y].a)
-        );
-        for (const k of ks) {
-          pegar(p, w, b, k);
-          if (
-            !C.some(q =>
-              caras(p).some(a => {
-                const x = a.p.reduce((s, z) => s + z[0], 0) / a.p.length;
-                const v = a.p.reduce((s, z) => s + z[1], 0) / a.p.length;
-                return caras(q).some(z => dentroDe(z.p, x, v));
-              })
-            )
-          ) {
-            ok = true;
-            base = b;
-            break;
-          }
-        }
-
-        if (ok) {
-          break;
-        }
-      }
-
-      if (!ok) {
-        const b = limitesDelHoyo(ed);
-        p.g = 0;
-        p.x = C.length ? r2(b.x1 + 8) : r2(c[0]);
-        p.v = r2(C.length ? (b.v0 + b.v1) / 2 : c[1]);
-        p.h = alturaBase(ed);
-      }
-
-      P.push(p);
-      if (base) {
-        llevarHoyoALaPunta(ed, base, p);
-      }
-    } else if (f.t === 'torre' || f.t === 'gente' || f.t === 'adorno') {
-      const r = Math.max(...huellaDe({ ...p, h: 0 }).slice(0, 2));
-      const T =
-        f.t === 'adorno'
-          ? P.find(
-              t =>
-                t.t === 'torre' &&
-                !P.some(a => a.t === 'adorno' && torreDebajo(ed, a.x, a.v) === t) &&
-                Math.min(con(t).an, con(t).la) / 2 >= r * 0.8
-            )
-          : null;
-      if (T) {
-        p.x = T.x;
-        p.v = T.v;
-        p.h = T.h;
-      } else {
-        p.h = r2(alturaBase(ed) - 0.6);
-        const libre = (x: number, v: number) => {
-          for (let k = 0; k < 12; k++) {
-            for (const e of [0, 0.5, 1]) {
-              const y = alturaDelPiso(
-                ed,
-                x + Math.cos((k * Math.PI) / 6) * (r + 1.2) * e,
-                v + Math.sin((k * Math.PI) / 6) * (r + 1.2) * e
-              );
-              if (!Number.isNaN(y)) {
-                return false;
-              }
-            }
-          }
-
-          return !P.some(
-            t =>
-              (t.t === 'torre' || t.t === 'gente') &&
-              Math.hypot(t.x - x, t.v - v) < r + Math.max(con(t).an ?? 2, con(t).la ?? 2) * 0.7
-          );
-        };
-
-        let ok = false;
-        for (let R = 0; R < 60 && !ok; R += 1) {
-          for (let k = 0; k < 16 && !ok; k++) {
-            const x = c[0] + Math.cos((k * Math.PI) / 8 + 0.3) * R;
-            const v = c[1] + Math.sin((k * Math.PI) / 8 + 0.3) * R;
-            if (libre(x, v)) {
-              p.x = r2(x);
-              p.v = r2(v);
-              ok = true;
-            }
-          }
-        }
-      }
-
-      P.push(p);
-      ed.sel = new Set([p.i]);
-      if (f.t === 'adorno') {
-        darleTorre(ed, p);
-      }
-    } else if (f.t === 'viento') {
-      const s = P.find(q => q.t === 'salida') ?? { x: 0, v: 0 };
-      p.x = r2(s.x - 5 - P.filter(q => q.t === 'viento').length * 2.5);
-      p.v = s.v;
-      P.push(p);
+      sumarCamino(ed, p, centro);
+    } else if (esVista(p)) {
+      sumarDecorado(ed, p, centro);
+    } else if (p.t === 'viento') {
+      sumarViento(ed, p);
     } else {
-      const b = sel && esCamino(sel) ? [sel.x, sel.v] : c;
-      const q =
-        buscarLugarLibre(ed, b[0], b[1]) ??
-        buscarLugarLibre(ed, c[0], c[1]) ??
-        pisoCerca(ed.m, b[0], b[1]) ??
-        b;
-      p.x = r2(q[0]);
-      p.v = r2(q[1]);
-      if (['muro', 'ventilador', 'impulso', 'portal'].includes(f.t)) {
-        p.g = rumboDelCamino(ed, p.x, p.v);
-      }
-
-      if (f.t === 'portal') {
-        p.par = colorDeParLibre(ed);
-        P.push(p);
-        parejaDe(ed, p);
-      } else {
-        P.push(p);
-      }
+      sumarObjeto(ed, p, centro);
     }
 
     if (!ed.sel.has(p.i)) {
@@ -211,6 +54,187 @@ export function agregarFicha(ed: Editor, f: Ficha) {
   mirarLugar(ed, p.x, p.v, altoDePieza(ed, p));
   yaVioLaMano(ed);
 }
+function mostrarLaQueYaEsta(ed: Editor, salida: Pieza) {
+  elegirHerramienta(ed, 'mano');
+  ed.sel = new Set([salida.i]);
+  ponerAlDia(ed);
+  mirarLugar(ed, salida.x, salida.v, altoDePieza(ed, salida));
+  aviso('Ya hay una salida: arrastrala adonde quieras.');
+}
+/** La última que se eligió o se agregó: lo nuevo va cerca de ella */
+const ultimaElegida = (ed: Editor) => (ed.ultSel ? ed.pieza(ed.ultSel) : undefined);
+
+/* ---------- caminos ---------- */
+/** Se engancha a la primera punta libre donde entre, empezando por la última pieza elegida */
+function sumarCamino(ed: Editor, p: Pieza, centro: Par) {
+  const { piezas } = ed.hoyo;
+  const caminos = piezas.filter(esCamino);
+  const base = engancharDondeEntre(ed, p, caminos);
+  if (!base) {
+    const { x1, v0, v1 } = limitesDelHoyo(ed);
+    p.g = 0;
+    p.x = r2(caminos.length ? x1 + 8 : centro[0]);
+    p.v = r2(caminos.length ? (v0 + v1) / 2 : centro[1]);
+    p.h = alturaBase(ed);
+  }
+
+  piezas.push(p);
+  if (base) {
+    llevarHoyoALaPunta(ed, base, p);
+  }
+}
+/** Devuelve a cuál quedó enganchada, si a alguna */
+function engancharDondeEntre(ed: Editor, p: Pieza, caminos: Pieza[]): Pieza | null {
+  const ultima = ultimaElegida(ed);
+  const candidatas = [...caminos].reverse();
+  if (ultima && esCamino(ultima)) {
+    candidatas.unshift(ultima);
+  }
+
+  const punta = puntaDeAtras(p);
+  for (const base of candidatas) {
+    for (const libre of puntasEnOrden(base, ed.hoyo.piezas)) {
+      pegar(p, punta, base, libre);
+      if (!caminos.some(q => seEnciman(p, q))) {
+        return base;
+      }
+    }
+  }
+
+  return null;
+}
+/** Con qué punta se engancha una pieza nueva: la que mira para atrás */
+function puntaDeAtras(p: Pieza): number {
+  const todas = puntas(p);
+  if (todas.length <= 2) {
+    return 0;
+  }
+
+  const lejosDeAtras = (k: number) => Math.abs(Math.abs(todas[k].a) - 180);
+  return todas.reduce((mejor, _, k) => (lejosDeAtras(k) < lejosDeAtras(mejor) ? k : mejor), 0);
+}
+/** Primero la que sigue para adelante */
+function puntasEnOrden(base: Pieza, piezas: Pieza[]): number[] {
+  const todas = puntas(base);
+  return puntasLibres(base, piezas).sort((a, b) =>
+    todas.length === 2 ? b - a : Math.abs(todas[a].a) - Math.abs(todas[b].a)
+  );
+}
+const centroDe = ({ p }: Cara): Par => [
+  p.reduce((s, z) => s + z[0], 0) / p.length,
+  p.reduce((s, z) => s + z[1], 0) / p.length
+];
+const seEnciman = (nueva: Pieza, otra: Pieza) =>
+  caras(nueva).some(a => caras(otra).some(b => dentroDe(b.p, ...centroDe(a))));
+
+/* ---------- decorado: torres, público y adornos ---------- */
+function sumarDecorado(ed: Editor, p: Pieza, centro: Par) {
+  const { piezas } = ed.hoyo;
+  const radio = Math.max(...huellaDe({ ...p, h: 0 }).slice(0, 2));
+  const torre = p.t === 'adorno' ? torreVacia(ed, radio) : undefined;
+  if (torre) {
+    Object.assign(p, { x: torre.x, v: torre.v, h: torre.h });
+  } else {
+    p.h = r2(alturaBase(ed) - 0.6);
+    const lugar = lugarAfuera(ed, centro, radio);
+    if (lugar) {
+      [p.x, p.v] = lugar;
+    }
+  }
+
+  piezas.push(p);
+  ed.sel = new Set([p.i]);
+  if (p.t === 'adorno') {
+    darleTorre(ed, p);
+  }
+}
+/** Una torre sin nada encima donde entre un adorno de ese radio */
+const torreVacia = (ed: Editor, radio: number) =>
+  ed.hoyo.piezas.find(
+    torre =>
+      torre.t === 'torre' &&
+      !ed.hoyo.piezas.some(a => a.t === 'adorno' && torreDebajo(ed, a.x, a.v) === torre) &&
+      Math.min(con(torre).an, con(torre).la) / 2 >= radio * 0.8
+  );
+/** Busca en círculos cada vez más grandes un lugar que no toque el camino ni otras torres */
+function lugarAfuera(ed: Editor, [x0, v0]: Par, radio: number): Par | null {
+  for (let R = 0; R < 60; R++) {
+    for (let k = 0; k < 16; k++) {
+      const angulo = (k * Math.PI) / 8 + 0.3;
+      const [x, v] = [x0 + Math.cos(angulo) * R, v0 + Math.sin(angulo) * R];
+      if (estaLibreAfuera(ed, x, v, radio)) {
+        return [r2(x), r2(v)];
+      }
+    }
+  }
+
+  return null;
+}
+function estaLibreAfuera(ed: Editor, x: number, v: number, radio: number): boolean {
+  const margen = radio + 1.2;
+  for (let k = 0; k < 12; k++) {
+    const angulo = (k * Math.PI) / 6;
+    for (const parte of [0, 0.5, 1]) {
+      const [a, b] = [x + Math.cos(angulo) * margen * parte, v + Math.sin(angulo) * margen * parte];
+      if (!Number.isNaN(alturaDelPiso(ed, a, b))) {
+        return false;
+      }
+    }
+  }
+
+  return !ed.hoyo.piezas.some(t => {
+    const { an = 2, la = 2 } = con(t);
+    const estorba = t.t === 'torre' || t.t === 'gente';
+    return estorba && Math.hypot(t.x - x, t.v - v) < radio + Math.max(an, la) * 0.7;
+  });
+}
+
+/* ---------- lo que va sobre la cancha ---------- */
+/** Los vientos no ocupan lugar: se ponen en fila al costado de la salida */
+function sumarViento(ed: Editor, p: Pieza) {
+  const { piezas } = ed.hoyo;
+  const salida = piezas.find(q => q.t === 'salida') ?? { x: 0, v: 0 };
+  p.x = r2(salida.x - 5 - piezas.filter(q => q.t === 'viento').length * 2.5);
+  p.v = salida.v;
+  piezas.push(p);
+}
+function sumarObjeto(ed: Editor, p: Pieza, centro: Par) {
+  const ultima = ultimaElegida(ed);
+  const cerca: Par = ultima && esCamino(ultima) ? [ultima.x, ultima.v] : centro;
+  const [x, v] =
+    buscarLugarLibre(ed, ...cerca) ?? buscarLugarLibre(ed, ...centro) ?? pisoCerca(ed.m, ...cerca) ?? cerca;
+  p.x = r2(x);
+  p.v = r2(v);
+  if (['muro', 'ventilador', 'impulso', 'portal'].includes(p.t)) {
+    p.g = rumboDelCamino(ed, p.x, p.v);
+  }
+
+  if (p.t === 'portal') {
+    p.par = colorDeParLibre(ed);
+  }
+
+  ed.hoyo.piezas.push(p);
+  if (p.t === 'portal') {
+    parejaDe(ed, p);
+  }
+}
+/** Un lugar plano y despejado: primero con bastante aire alrededor y, si no hay, con menos */
+export function buscarLugarLibre(
+  ed: Editor,
+  x: number,
+  v: number,
+  vale: (x: number, v: number) => boolean = () => true
+): Par | null {
+  const objetos = ed.hoyo.piezas.filter(p => !esCamino(p) && !esVista(p) && p.t !== 'viento');
+  const buscar = (separacion: number, aire: number) =>
+    pisoCerca(ed.m, x, v, aire, true, (a, b) => {
+      const estorba = (p: Pieza) =>
+        Math.hypot(p.x - a, p.v - b) < separacion + Math.max(...huellaDe(p).slice(0, 2)) * 0.5;
+      return vale(a, b) && !objetos.some(estorba);
+    });
+  return buscar(1.7, 1) ?? buscar(1.1, 0.6);
+}
+/** Hacia dónde va el tramo recto que pasa por ahí */
 export function rumboDelCamino(ed: Editor, x: number, v: number) {
   for (const p of ed.hoyo.piezas) {
     if (p.t === 'recto' || p.t === 'escalera') {
@@ -224,53 +248,50 @@ export function rumboDelCamino(ed: Editor, x: number, v: number) {
   return 0;
 }
 /** Al alargar el recorrido en modo fácil, el hoyo se va solo a la punta nueva */
-export function llevarHoyoALaPunta(ed: Editor, base: Pieza, p: Pieza) {
-  if (!ed.facil) {
+export function llevarHoyoALaPunta(ed: Editor, base: Pieza, nueva: Pieza) {
+  const hoyos = ed.hoyo.piezas.filter(q => q.t === 'hoyo');
+  if (!ed.facil || hoyos.length !== 1 || !estabaAlFinal(ed, hoyos[0], base, nueva)) {
     return;
-  }
-
-  const H = ed.hoyo.piezas.filter(q => q.t === 'hoyo');
-  if (H.length !== 1) {
-    return;
-  }
-
-  let b: Pieza | undefined = base;
-  for (let k = 0; b && !encima([b], ed.hoyo.piezas).includes(H[0]); k++) {
-    const e = puntaDe(b, 0);
-    const q: Pieza = b;
-    if (k > 3 || !e || (!con(b).su && b.t !== 'escalera' && b.t !== 'trazo')) {
-      return;
-    }
-
-    const a = (e.a + 90) * G;
-    b = ed.hoyo.piezas.find(
-      o =>
-        o !== q &&
-        o !== p &&
-        esCamino(o) &&
-        caras(o).some(c => dentroDe(c.p, e.x + Math.cos(a) * 0.3, e.v + Math.sin(a) * 0.3))
-    );
-  }
-
-  if (!b) {
-    return;
-  }
-
-  const u = puntas(p);
-  const z = u.length === 2 ? u[1] : null;
-  let q: [number, number] = aHoyo(p, 0, 0);
-  if (z) {
-    const e = puntaDe(p, 1)!;
-    const a = (e.a + 90) * G;
-    q = [e.x - Math.cos(a) * 1.7, e.v - Math.sin(a) * 1.7];
-  } else if (p.t === 'anillo') {
-    q = aHoyo(p, 0, (con(p).r + con(p).ri) / 2);
   }
 
   const m = compilar(aDatos(ed.hoyo, true), true);
-  const w = pisoCerca(m, q[0], q[1], 0.95, true, (x, v) => Math.hypot(x - m.salida.x, v + m.salida.z) > 1.5);
-  if (w) {
-    H[0].x = w[0];
-    H[0].v = w[1];
+  const lejosDeLaSalida = (x: number, v: number) => Math.hypot(x - m.salida.x, v + m.salida.z) > 1.5;
+  const lugar = pisoCerca(m, ...lugarParaElHoyo(nueva), 0.95, true, lejosDeLaSalida);
+  if (lugar) {
+    [hoyos[0].x, hoyos[0].v] = lugar;
   }
 }
+/** El hoyo está en la pieza a la que se enganchó la nueva, o un poco antes si en el medio solo hay cuestas */
+function estabaAlFinal(ed: Editor, hoyo: Pieza, base: Pieza, nueva: Pieza): boolean {
+  const { piezas } = ed.hoyo;
+  let tramo: Pieza | undefined = base;
+  for (let atras = 0; tramo && !encima([tramo], piezas).includes(hoyo); atras++) {
+    const esCuesta = !!con(tramo).su || tramo.t === 'escalera' || tramo.t === 'trazo';
+    const entrada = puntaDe(tramo, 0);
+    if (atras > 3 || !entrada || !esCuesta) {
+      return false;
+    }
+
+    const afuera = correrse(entrada, 0.3);
+    const actual: Pieza = tramo;
+    tramo = piezas.find(
+      q =>
+        q !== actual && q !== nueva && esCamino(q) && caras(q).some(c => dentroDe(c.p, afuera[0], afuera[1]))
+    );
+  }
+
+  return !!tramo;
+}
+/** Cerca del final si la pieza tiene dos puntas; si no, en el medio */
+function lugarParaElHoyo(p: Pieza): Par {
+  if (puntas(p).length === 2) {
+    return correrse(puntaDe(p, 1)!, -1.7);
+  }
+
+  return aHoyo(p, 0, p.t === 'anillo' ? (con(p).r + con(p).ri) / 2 : 0);
+}
+/** Tantos metros hacia afuera de una punta (negativo: hacia adentro) */
+const correrse = ({ x, v, a }: { x: number; v: number; a: number }, metros: number): Par => {
+  const angulo = (a + 90) * G;
+  return [x + Math.cos(angulo) * metros, v + Math.sin(angulo) * metros];
+};

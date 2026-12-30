@@ -1,22 +1,31 @@
 {
   "name": "golfazo",
-  "version": "2.17.5",
+  "version": "2.17.6",
   "private": true,
   "type": "module",
   "description": "Minigolf party original en 3D para el navegador",
+  "license": "MIT",
+  "author": "talcon-ro",
+  "homepage": "https://talcon-ro.github.io/golfazo/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/talcon-ro/golfazo.git"
+  },
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "test": "tsx pruebas/todo.ts",
+    "revisar": "prettier --check . && oxlint && tsc --noEmit",
+    "formato": "prettier --write . && oxlint --fix",
+    "revisar:version": "tsx herramientas/revisarVersion.ts",
+    "publicar": "tsc --noEmit && vite build && tsx herramientas/publicar.ts",
     "oficial": "tsx herramientas/oficial.ts",
     "unos": "tsx herramientas/unos.ts",
     "planos": "tsx herramientas/dibujos/planos.ts",
     "dibujar:fichas": "tsx herramientas/dibujos/fichas.ts",
     "dibujar:mano": "tsx herramientas/dibujos/mano.ts",
-    "dibujar:tarjetas": "tsx herramientas/dibujos/tarjetas.ts",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "publicar": "tsc --noEmit && vite build && tsx herramientas/publicar.ts"
+    "dibujar:tarjetas": "tsx herramientas/dibujos/tarjetas.ts"
   },
   "dependencies": {
     "@fontsource/bungee": "^6.0.1",

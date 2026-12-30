@@ -1,5 +1,5 @@
 import type * as Creador from '../../editor/entrada';
-import { pruebaSana } from '../../editor/hojas/prueba';
+import { pruebaSana } from '../../editor/hojas/poderes/prueba';
 import type { Casa } from '../../editor/tipos';
 import { aviso } from '../../interfaz/avisos';
 import { cerrarModal, pantalla } from '../../interfaz/ventanas';

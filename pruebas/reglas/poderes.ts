@@ -177,7 +177,7 @@ for (const turnos of [false, true]) {
   }
 
   comprobar(
-    vidas.join() === '2,1,0' && l.some(a => a.a === 'rompe'),
+    vidas.join() === '2,1,0' && l.some(aviso => aviso.a === 'rompe'),
     `bumper puesto: vidas después de cada choque ${vidas.join(', ')}`
   );
 }
@@ -187,7 +187,7 @@ for (const turnos of [false, true]) {
   const T = Array.from({ length: 4000 }, (_, i) => tresMiras(i * 0.01));
   const med = (k: number) => T.reduce((a, t) => a + t[k], 0) / T.length;
   const m = [0, 1, 2].map(med);
-  const sd = m.map((q, k) => Math.sqrt(T.reduce((a, t) => a + (t[k] - q) ** 2, 0) / T.length));
+  const sd = m.map((media, k) => Math.sqrt(T.reduce((a, t) => a + (t[k] - media) ** 2, 0) / T.length));
   const cor = (i: number, j: number) =>
     T.reduce((a, t) => a + (t[i] - m[i]) * (t[j] - m[j]), 0) / T.length / sd[i] / sd[j];
   const c = [cor(0, 1), cor(0, 2), cor(1, 2)];
