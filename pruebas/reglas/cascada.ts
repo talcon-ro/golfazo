@@ -1,5 +1,8 @@
+/* Cascada de la Suerte: después de la salida es todo bajada hasta las copas. Si hubiera un descanso antes,
+   alcanzaría con frenar ahí y apuntarle al 0 */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
+import { FISICA } from '../../src/configuracion/fisica';
 import { empujar, golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { paso } from '../../src/fisica/paso';
@@ -9,7 +12,6 @@ import { copaCerca, suelo } from '../../src/mundo/suelo';
 import { comprobar } from '../comun/comprobar';
 import '../comun/azar';
 
-// Cascada de la Suerte: después de la salida es todo bajada hasta las copas. Si hubiera un descanso antes, alcanzaría con frenar ahí y apuntarle al 0
 const mal: string[] = [];
 const res: string[] = [];
 for (const [i, d] of CANCHAS.find(c => c.id === 'cascada')!.hoyos.entries()) {
@@ -50,8 +52,8 @@ for (const [i, d] of CANCHAS.find(c => c.id === 'cascada')!.hoyos.entries()) {
     let t = 0;
     while (r === 'rueda' && t < 60) {
       r = paso(m, b, e);
-      e.t += F.DT;
-      t += F.DT;
+      e.t += FISICA.PASO;
+      t += FISICA.PASO;
     }
 
     if (r === 'hoyo') {

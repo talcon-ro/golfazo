@@ -1,3 +1,5 @@
+/* Lo que los poderes le agregan a la cancha */
+
 import type { Object3D } from 'three';
 import { posTornado, type Entorno } from '../../fisica/entorno';
 import { soltar } from '../comun/soltar';

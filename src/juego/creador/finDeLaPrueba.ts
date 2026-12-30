@@ -1,3 +1,5 @@
+/* La ventana que aparece al terminar de probar un mapa */
+
 import { cara } from '../../interfaz/cara';
 import { el, txt } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';

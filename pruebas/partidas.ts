@@ -1,3 +1,5 @@
+/* Juega partidas enteras de punta a punta, solo con bots, y revisa que terminen bien */
+
 import { planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import { claveDe, hoyoDe } from '../src/mapas/cancha';

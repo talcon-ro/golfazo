@@ -1,3 +1,5 @@
+/* Qué hacer con lo que pasa en una sala en línea */
+
 import { aviso } from '../../interfaz/avisos';
 import { el } from '../../interfaz/dom';
 import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';

@@ -1,6 +1,6 @@
 /* Una cuadrícula con los lugares donde entra la pelota */
 
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { distSeg, enCaja } from './geometria';
 import { yTri } from './suelo';
 import type { Mundo } from './tipos';
@@ -109,7 +109,7 @@ export function grillaDe(m: Mundo): Grilla {
   grillas.set(m, g);
   return g;
 }
-export const MARGEN = M.RB + 0.04;
+export const MARGEN = MEDIDAS.RADIO_PELOTA + 0.04;
 function marcarPisos(g: Grilla, m: Mundo) {
   const t = m.piso;
   for (let k = 0; k < t.length; k += 9) {
@@ -142,7 +142,7 @@ function sacarParedes(g: Grilla, m: Mundo) {
         Math.max(a, c) + MARGEN,
         Math.max(b, e) + MARGEN,
         (k, x, z) => {
-          if (Math.abs(w.y[i] - g.y[k]) < 1 && distSeg(x, z, a, b, c, e) < M.RB * 0.9) {
+          if (Math.abs(w.y[i] - g.y[k]) < 1 && distSeg(x, z, a, b, c, e) < MEDIDAS.RADIO_PELOTA * 0.9) {
             g.y[k] = NaN;
           }
         }
@@ -162,7 +162,7 @@ function sacarCajas(g: Grilla, m: Mundo) {
   }
 }
 function sacarBumpers(g: Grilla, m: Mundo) {
-  const r = M.R_BUMPER + MARGEN;
+  const r = MEDIDAS.RADIO_BUMPER + MARGEN;
   for (const b of m.bumpers) {
     g.cada(b.x - r, b.z - r, b.x + r, b.z + r, (k, x, z) => {
       if (Math.hypot(x - b.x, z - b.z) < r) {

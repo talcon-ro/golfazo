@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { posMovil } from '../../mundo/mecanismos';
 import type { Aspa, Movil, Trampolin, Ventilador } from '../../mundo/tipos';
 import { geoAdorno } from '../adornos/adornos';
@@ -178,9 +178,9 @@ export class Mecanismos {
   private moverMolinetes(relojDe: (hoyo: number) => number) {
     this.barras.lista.forEach(({ hoyo, dato: { aspa: a, brazo }, origen: o }, i) =>
       this.barras.poner(i, q => {
-        q.position.set(a.x + o.x, a.y + o.y + M.ALTO_ASPA, a.z + o.z);
+        q.position.set(a.x + o.x, a.y + o.y + MEDIDAS.ALTO_ASPA, a.z + o.z);
         q.rotation.y = a.fase + a.w * relojDe(hoyo) + (brazo * TAU) / a.n;
-        q.scale.set(a.largo + M.R_ASPA * 0.5, 1, 1);
+        q.scale.set(a.largo + MEDIDAS.RADIO_ASPA * 0.5, 1, 1);
       })
     );
     this.ejes.lista.forEach(({ hoyo, dato: d, origen: o }, i) =>

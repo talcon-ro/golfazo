@@ -1,3 +1,5 @@
+/* La pantalla para crear una sala o entrar con un código */
+
 import { el } from '../../interfaz/dom';
 import { pantalla, ventana } from '../../interfaz/ventanas';
 import { Sala } from '../../red/sala';

@@ -1,3 +1,5 @@
+/* Los 24 poderes: nombre, clase, texto e ícono. Lo que hace cada uno está en partida/poderes.ts */
+
 import { ICONO_PODER } from '../interfaz/iconos';
 
 /** Los 24 poderes. 23 llevan el nombre y el efecto que da la wiki de referencia (puttparty.fandom.com/wiki/Power-Up); Swap Places es propio de Golfazo. */

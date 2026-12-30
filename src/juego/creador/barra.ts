@@ -1,3 +1,5 @@
+/* La barra que se ve mientras se prueba un mapa */
+
 import { el } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 

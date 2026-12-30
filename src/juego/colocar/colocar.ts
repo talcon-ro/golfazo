@@ -1,14 +1,15 @@
+/* Los poderes que piden un lugar o un rival se resuelven en la
+   cancha, sin ventanas. Hasta confirmar no se gasta nada */
+
 import { clamp } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { PODERES } from '../../configuracion/poderes';
-import { RANGO_TELE } from '../../configuracion/reglas';
+import { ALCANCE_TELEPORT } from '../../configuracion/reglas';
 import { aviso } from '../../interfaz/avisos';
 import { apuntarLugar } from '../../partida/lugares';
 import { canjeables, usarPoder } from '../../partida/poderes';
 import type { Jugador, OpPoder } from '../../partida/tipos';
 import { juego, type Colocando } from '../estado';
-
-/* Los poderes que piden un lugar o un rival se resuelven en la cancha, sin ventanas. Hasta confirmar no se gasta nada */
 
 export const pideRival = () => !!juego.coloca && PODERES[juego.coloca.id].pide === 'rival';
 
@@ -71,7 +72,7 @@ export function moverPrevia() {
     }
   }
 
-  const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: RANGO_TELE };
+  const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: ALCANCE_TELEPORT };
   escena.previa.mostrar(id, coloca.p, {
     ok: !coloca.mal,
     dir: coloca.dir,

@@ -2,7 +2,7 @@
 
 import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
-import { M } from '../../src/configuracion/medidas';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import type { Apunte } from '../../src/escena/efectos/mira/fuerza';
 import { Escena } from '../../src/escena/escena';
 import { nuevoEntorno, type Entorno } from '../../src/fisica/entorno';
@@ -61,7 +61,7 @@ function visor(cancha: number, hoyo: number, op: Opciones = {}) {
     clave: String(cancha),
     semilla: cancha + 1
   });
-  const p = { x: m.salida.x, y: m.salida.y + M.RB, z: m.salida.z };
+  const p = { x: m.salida.x, y: m.salida.y + MEDIDAS.RADIO_PELOTA, z: m.salida.z };
   const foco = focoDe(op, hoyo) ?? (op.rueda ? p : { ...p });
   ponerCamara(m, foco, op);
   if (op.animo) {
@@ -140,10 +140,10 @@ function ponerPelota(p: V3, { rueda, sinBola, ef = {} }: Opciones) {
 }
 function radioCon(ef: Efectos): number {
   if (ef.super) {
-    return M.RXL;
+    return MEDIDAS.RADIO_SUPER_SIZE;
   }
 
-  return ef.fun ? M.RXS : M.RB;
+  return ef.fun ? MEDIDAS.RADIO_FUN_SIZE : MEDIDAS.RADIO_PELOTA;
 }
 function ponerMira(p: V3, m: Mundo, entorno: Entorno, { mira, miras }: Opciones) {
   if (mira === undefined) {
@@ -153,7 +153,7 @@ function ponerMira(p: V3, m: Mundo, entorno: Entorno, { mira, miras }: Opciones)
   const { cam, reloj, altura } = escena;
   escena.mira.poner({
     p,
-    radio: M.RB,
+    radio: MEDIDAS.RADIO_PELOTA,
     fuerza: mira,
     tira: mira > 0,
     miras: miras?.(p, m, cam.yaw, entorno, reloj) ?? [{ dir: cam.yaw, jala: cam.yaw }],

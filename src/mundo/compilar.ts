@@ -2,7 +2,7 @@
 
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { armarBordes } from './bordes';
 import { armarCajas } from './cajas';
 import { distSeg } from './geometria';
@@ -136,7 +136,7 @@ export function compilar(d: DatosHoyo, blando = false): Mundo {
     enlaces: (d.enlaces || []).map(e => [en(e[0], e[1]), en(e[2], e[3])]),
     ciclo: cicloDe(d),
     caja,
-    celdas: repartir(malla.tri, malla.mat.length, cx, cz, nx, nz, M.RB + 0.06),
+    celdas: repartir(malla.tri, malla.mat.length, cx, cz, nx, nz, MEDIDAS.RADIO_PELOTA + 0.06),
     cx,
     cz,
     nx,

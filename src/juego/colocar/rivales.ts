@@ -1,3 +1,5 @@
+/* Elegir contra quién se usa un poder */
+
 import { aviso } from '../../interfaz/avisos';
 import { cara } from '../../interfaz/cara';
 import { el, txt } from '../../interfaz/dom';

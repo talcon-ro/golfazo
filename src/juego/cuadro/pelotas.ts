@@ -1,4 +1,6 @@
-import { T_COPA, T_TRABA } from '../../configuracion/reglas';
+/* Junta lo que hace falta para dibujar cada pelota */
+
+import { SEGUNDOS_EN_LA_COPA, SEGUNDOS_TRABADA } from '../../configuracion/reglas';
 import type { VistaBola } from '../../escena/bolas/bolas';
 import type { Efectos, Jugador } from '../../partida/tipos';
 import { juego } from '../estado';
@@ -6,7 +8,7 @@ import { pelotaDeporteDe } from '../sorteos';
 import type { Cuadro } from './tipos';
 
 /** Embocó recién y todavía se la ve caer hasta el fondo */
-export const entraEnLaCopa = (j: Jugador) => j.embocada && j.tCopa < T_COPA;
+export const entraEnLaCopa = (j: Jugador) => j.embocada && j.tCopa < SEGUNDOS_EN_LA_COPA;
 /** Los efectos a la vista: los del tiro mientras rueda, y si no, los del próximo */
 export const efectosALaVista = (j: Jugador): Efectos => (j.fase === 'rueda' && !j.empujado ? j.tiro : j.prox);
 
@@ -29,7 +31,7 @@ export function dibujarPelotas(cuadro: Cuadro) {
       v: j.bola.v,
       w: j.bola.w,
       // en la copa se achica hasta desaparecer
-      radio: j.bola.r * (j.embocada ? Math.max(0.01, Math.min(1, (T_COPA - j.tCopa) * 3)) : 1),
+      radio: j.bola.r * (j.embocada ? Math.max(0.01, Math.min(1, (SEGUNDOS_EN_LA_COPA - j.tCopa) * 3)) : 1),
       propia: partida.propio(j),
       visible: seVe(j, cuadro),
       rueda: j.fase === 'rueda' || j.fase === 'cae' || seHunde,
@@ -38,7 +40,7 @@ export function dibujarPelotas(cuadro: Cuadro) {
       piel: pelotaDeporteDe(j.i),
       repele: j.repele > 0 && j.fase !== 'listo',
       gas: j.gas > 0,
-      traba: j.fase === 'rueda' ? j.traba / T_TRABA : 0
+      traba: j.fase === 'rueda' ? j.traba / SEGUNDOS_TRABADA : 0
     };
   });
   escena.bolas.poner(vistas, cuadro.dt);

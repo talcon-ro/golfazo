@@ -1,3 +1,5 @@
+/* Junta las partes de un personaje quieto en una sola pieza */
+
 import * as THREE from 'three';
 import { fundir, type Pieza, type Trio } from '../../comun/piezas';
 import { PARTES, type Parte } from './partes';

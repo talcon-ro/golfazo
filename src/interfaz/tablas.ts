@@ -1,3 +1,5 @@
+/* Las tablas de puntaje, con la notación del golf */
+
 import type { Partida } from '../partida/partida';
 import { posicionesFinales, premiosDeLaPartida } from '../partida/resultados';
 import type { Jugador } from '../partida/tipos';

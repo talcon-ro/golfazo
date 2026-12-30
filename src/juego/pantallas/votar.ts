@@ -1,3 +1,5 @@
+/* La votación de la próxima cancha */
+
 import { CANCHAS } from '../../canchas/indice';
 import type { DatosCancha } from '../../canchas/tipos';
 import { barajar } from '../../comun/azar';

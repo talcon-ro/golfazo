@@ -1,3 +1,5 @@
+/* Actualiza las partes del HUD solo cuando cambian, para no frenar el juego */
+
 import { $, el, reanimar, todos } from '../dom';
 import { PLANTILLA } from './plantilla';
 

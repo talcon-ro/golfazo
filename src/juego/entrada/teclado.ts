@@ -1,3 +1,5 @@
+/* El teclado durante la partida */
+
 import { puntas } from '../../escena/efectos/mira/fuerza';
 import { cerrarModal, hayModal, hayPantalla } from '../../interfaz/ventanas';
 import { centrarCamara, girarCamara } from '../camara';

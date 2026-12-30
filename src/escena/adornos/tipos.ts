@@ -1,3 +1,5 @@
+/* Qué datos tiene un adorno, y los grupos en que se ordenan */
+
 import type { Pieza } from '../comun/piezas';
 
 /** Los grupos en que se ordenan en el creador, con el nombre que se muestra */

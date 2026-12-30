@@ -1,3 +1,5 @@
+/* Cómo suena cada cosa del juego */
+
 import { fanfarria } from './fanfarria';
 import { arpegio, soplo, tono } from './instrumentos';
 

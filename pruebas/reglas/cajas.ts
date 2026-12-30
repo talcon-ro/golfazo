@@ -1,10 +1,12 @@
+/* Cada caja "?" se rompe en una partida de verdad; el azar va
+   con semilla para que la prueba dé siempre lo mismo */
+
 import { IDS, PODERES, type IdPoder } from '../../src/configuracion/poderes';
 import { empujar, nuevaBola } from '../../src/fisica/bola';
 import { comprobar } from '../comun/comprobar';
 import { partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// cada caja "?" se rompe en una partida de verdad; el azar va con semilla para que la prueba dé siempre lo mismo
 const azar = Math.random;
 let s = 20260704;
 Math.random = () => {

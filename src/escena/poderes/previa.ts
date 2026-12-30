@@ -1,6 +1,8 @@
+/* La vista previa de un poder antes de confirmarlo */
+
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
-import { F } from '../../configuracion/fisica';
+import { FISICA } from '../../configuracion/fisica';
 import type { IdPoder } from '../../configuracion/poderes';
 import { ESFERA } from '../bolas/bolita';
 import { gBumper } from '../cancha/modelos';
@@ -82,7 +84,7 @@ export class Previa {
   private aire = new Corrientes(24);
   private pelota = new THREE.Mesh(ESFERA, this.cuerpo);
   private bumper = new THREE.Mesh(gBumper('#ffffff', '#ffffff').deleteAttribute('color'), this.cuerpo);
-  private negro = agujeroNegro(F.R_NEGRO);
+  private negro = agujeroNegro(FISICA.RADIO_AGUJERO_NEGRO);
   private tornado = new Vortice('#1fbf6a', 0.85);
   private flecha = new THREE.Mesh(gFlecha(), matEncima(0.8, THREE.DoubleSide));
   private rango = new THREE.Mesh(new THREE.CircleGeometry(1, 96).rotateX(-Math.PI / 2), matRango());

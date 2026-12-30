@@ -1,3 +1,5 @@
+/* Con Sticky Walls (y hielo la mitad de las veces) ningún bot se queda yendo y viniendo en un rincón */
+
 import { ERROR, normal, planear } from '../../src/bots/planear';
 import type { V3 } from '../../src/comun/tipos';
 import { nuevaBola } from '../../src/fisica/bola';
@@ -10,7 +12,6 @@ import { comprobar } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
 import '../comun/azar';
 
-// con Sticky Walls (y hielo la mitad de las veces) ningún bot se queda yendo y viniendo en un rincón
 let n = 0;
 let suma = 0;
 let peor = 0;

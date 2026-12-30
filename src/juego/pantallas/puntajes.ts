@@ -1,3 +1,5 @@
+/* La tarjeta de puntajes durante la partida */
+
 import { tablaPuntos } from '../../interfaz/tablas';
 import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import { juego } from '../estado';

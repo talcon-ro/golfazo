@@ -1,10 +1,10 @@
+/* Los textos de ayuda que se leen en la ventana de ajustes. */
+
 import { CLASES, colorDe, IDS, PODERES, type Clase, type IdPoder } from '../configuracion/poderes';
-import { PENA, PISO_TIEMPO } from '../configuracion/reglas';
+import { GOLPES_DE_CASTIGO, MINIMO_SOBRE_EL_PAR } from '../configuracion/reglas';
 import { cubo } from './cubo';
 import { el } from './dom';
 import { ICONO } from './iconos';
-
-/* Los textos de ayuda que se leen en la ventana de ajustes. */
 
 const CONTROLES = [
   {
@@ -29,7 +29,7 @@ const CONTROLES = [
 const REGLAS = [
   'La mira se mueve de lado a lado: el tirador dorado marca el centro y las puntas blancas van y vienen. La pelota sale para donde estén las puntas cuando soltás.',
   'Gana quien suma menos golpes en los 6 hoyos. No hay límite de tiros. Si caés al vacío, volvés a donde estabas y solo cuenta el tiro que hiciste.',
-  `Si se te acaba el reloj sin embocar, anotás los golpes que llevabas más ${PENA}, con un mínimo de ${PISO_TIEMPO} sobre el par.`,
+  `Si se te acaba el reloj sin embocar, anotás los golpes que llevabas más ${GOLPES_DE_CASTIGO}, con un mínimo de ${MINIMO_SOBRE_EL_PAR} sobre el par.`,
   'En las rampas la pelota siempre se va para abajo, y los saltadores la levantan hacia donde venía rodando.',
   'Si hay varias copas con un número pintado, embocar suma esos golpes: la verde (<b>+0</b>) es la buena, la naranja suma 1 y la roja, 2.',
   'Los cubos <b>?</b> dan un poder al azar. Podés llevar 3; con las manos llenas, el nuevo se pierde.'

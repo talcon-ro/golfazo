@@ -1,3 +1,5 @@
+/* El cielo, la niebla y las luces */
+
 import * as THREE from 'three';
 import type { Hora, Momento } from '../../canchas/tipos';
 import type { Tema } from '../../configuracion/colores/tema';

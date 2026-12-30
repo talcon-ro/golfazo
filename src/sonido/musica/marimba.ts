@@ -1,3 +1,5 @@
+/* La música de casi todas las canchas */
+
 import { tono } from '../instrumentos';
 import { mesa } from '../mesa';
 import { afinar, inventarFrase, type Toque } from './notas';

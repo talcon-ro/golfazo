@@ -1,7 +1,7 @@
+/* Apuntar como con una resortera: se arrastra hacia atrás desde cualquier parte y se suelta */
+
 import { clamp, TAU } from '../../comun/numeros';
 import { juego, type MiraDeArrastre } from '../estado';
-
-/* Apuntar como con una resortera: se arrastra hacia atrás desde cualquier parte y se suelta */
 
 /** Píxeles que se pueden mover sin que cuente como fuerza, y desde cuándo empieza a girar la mira */
 const SIN_FUERZA = 12;

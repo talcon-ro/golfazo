@@ -2,8 +2,8 @@
    no suma golpe y vuelve donde ya no la alcanza */
 
 import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
-import { M } from '../../src/configuracion/medidas';
+import { FISICA } from '../../src/configuracion/fisica';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar, barrido, laEmpujan } from '../../src/fisica/lugares';
 import type { Bola } from '../../src/fisica/tipos';
@@ -47,8 +47,8 @@ function probarHoyo(ic: number, ih: number) {
 }
 /** Catorce lugares alrededor del eje, a distintas distancias, hasta donde llegan los brazos */
 function enElAspa(aspa: Aspa) {
-  const cerca = M.R_EJE + M.RB + 0.05;
-  const lejos = aspa.largo + M.R_ASPA;
+  const cerca = MEDIDAS.RADIO_EJE + MEDIDAS.RADIO_PELOTA + 0.05;
+  const lejos = aspa.largo + MEDIDAS.RADIO_ASPA;
   return (k: number) => {
     const distancia = cerca + (lejos - cerca) * ((k * 0.37) % 1);
     return {
@@ -73,7 +73,7 @@ function estaLibre(m: Mundo, x: number, z: number): boolean {
     !Number.isNaN(y) &&
     distNav(m.nav, x, z) < Infinity &&
     !acomodar(m, nuevaBola({ x, y, z })) &&
-    lejosDe(m.bumpers, M.R_BUMPER + M.RB) &&
+    lejosDe(m.bumpers, MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA) &&
     lejosDe(m.hoyos, 1) &&
     lejosDe(m.trampolines, 1.2) &&
     lejosDe(m.portales, 1)
@@ -136,7 +136,7 @@ function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
   let cae = false;
   let vuelve = false;
   let t = 0;
-  for (; t < DURA && !j.embocada; t += F.DT) {
+  for (; t < DURA && !j.embocada; t += FISICA.PASO) {
     p.paso();
     const hubo = avisos.splice(0);
     if (empujon < 0 && hubo.some(e => e.a === 'empuje' && e.por === 'aspa')) {
@@ -159,7 +159,7 @@ function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
     }
 
     if (j.fase !== 'cae' && j.fase !== 'listo') {
-      seguido = atravesada(p, j.bola, 0.09) ? seguido + F.DT : 0;
+      seguido = atravesada(p, j.bola, 0.09) ? seguido + FISICA.PASO : 0;
       atravesadaPor = Math.max(atravesadaPor, seguido);
     }
   }
@@ -172,7 +172,7 @@ function atravesada({ m, en }: Partida, bola: Bola, tolera: number): boolean {
   return m.aspas.some(aspa => {
     const dx = bola.p.x - aspa.x;
     const dz = bola.p.z - aspa.z;
-    if (Math.abs(bola.p.y - aspa.y - M.ALTO_ASPA) > 0.3) {
+    if (Math.abs(bola.p.y - aspa.y - MEDIDAS.ALTO_ASPA) > 0.3) {
       return false;
     }
 
@@ -180,7 +180,7 @@ function atravesada({ m, en }: Partida, bola: Bola, tolera: number): boolean {
       const angulo = aspa.fase + aspa.w * en.t + (i * Math.PI * 2) / aspa.n;
       const [ux, uz] = [Math.cos(angulo), -Math.sin(angulo)];
       const alcance = Math.max(0, Math.min(aspa.largo, dx * ux + dz * uz));
-      return Math.hypot(dx - ux * alcance, dz - uz * alcance) < M.R_ASPA + bola.r - tolera;
+      return Math.hypot(dx - ux * alcance, dz - uz * alcance) < MEDIDAS.RADIO_ASPA + bola.r - tolera;
     });
   });
 }

@@ -1,3 +1,5 @@
+/* Empieza una partida en línea para todos a la vez */
+
 import { colorLibre } from '../../interfaz/armado/armar';
 import { nickLibre } from '../../interfaz/armado/nicks';
 import type { QueJugar } from '../../interfaz/armado/tipos';

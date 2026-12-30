@@ -1,9 +1,9 @@
 /* Dónde se puede poner un bumper, un tornado o un Teleport */
 
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { IdPoder } from '../configuracion/poderes';
-import { RANGO_TELE } from '../configuracion/reglas';
+import { ALCANCE_TELEPORT } from '../configuracion/reglas';
 import { bumperTapa, entradas, ocupado, pisaTornado, type Entradas } from '../fisica/entradas';
 import { distNav, navegar } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
@@ -14,7 +14,9 @@ import type { Jugador } from './tipos';
 /** Altura de la cancha en (x, z), contando la boca del hoyo */
 export const alturaEn = (m: Mundo, x: number, z: number): number => {
   const y = suelo(m, x, z);
-  return !Number.isNaN(y) ? y : (m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) <= M.RH + 0.05)?.y ?? NaN);
+  return !Number.isNaN(y)
+    ? y
+    : (m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) <= MEDIDAS.RADIO_HOYO + 0.05)?.y ?? NaN);
 };
 /** Metros que le faltan por el camino de la cancha */
 export function distanciaAlHoyo(partida: Partida, j: Jugador) {
@@ -32,7 +34,7 @@ export function lugarOcupado(partida: Partida, x: number, z: number, y: number, 
 }
 /** El hoyo que está justo ahí, con un margen en el borde donde una pelota no se podría sostener */
 export function copaEn(partida: Partida, x: number, z: number): V3 | undefined {
-  return partida.m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) < M.RH + 0.06);
+  return partida.m.hoyos.find(h => Math.hypot(h.x - x, h.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
 }
 /** Por dónde se llega derecho a cada copa. Se rehace cuando se pone o se rompe un bumper */
 export function entradasLibres(partida: Partida): Entradas[] {
@@ -63,7 +65,7 @@ export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: numb
   }
 
   if (id !== 'teleport') {
-    if (lugarOcupado(partida, x, z, y, M.R_BUMPER - 0.01)) {
+    if (lugarOcupado(partida, x, z, y, MEDIDAS.RADIO_BUMPER - 0.01)) {
       return 'Ahí no entra';
     }
 
@@ -74,20 +76,22 @@ export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: numb
     return '';
   }
 
-  if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > RANGO_TELE) {
+  if (Math.hypot(j.bola.p.x - x, j.bola.p.z - z) > ALCANCE_TELEPORT) {
     return 'Está fuera de tu alcance';
   }
 
   const h = copaEn(partida, x, z);
   if (h) {
-    return partida.en.puestos.some(q => Math.hypot(q.p.x - h.x, q.p.z - h.z) < M.R_BUMPER + j.bola.r)
+    return partida.en.puestos.some(
+      q => Math.hypot(q.p.x - h.x, q.p.z - h.z) < MEDIDAS.RADIO_BUMPER + j.bola.r
+    )
       ? 'Hay algo tapando el hoyo'
       : '';
   } // adentro del hoyo, sí: va justo al centro
 
   return lugarOcupado(partida, x, z, y, j.bola.r + 0.04) ||
-    m.trampolines.some(t => l(t, M.R_TRAMPOLIN + 0.1)) ||
-    m.portales.some(t => l(t, M.R_PORTAL + 0.1)) ||
+    m.trampolines.some(t => l(t, MEDIDAS.RADIO_TRAMPOLIN + 0.1)) ||
+    m.portales.some(t => l(t, MEDIDAS.RADIO_PORTAL + 0.1)) ||
     !(distNav(m.nav, x, z) < Infinity)
     ? 'Ese lugar está ocupado'
     : '';
@@ -98,8 +102,8 @@ export function apuntarLugar(partida: Partida, j: Jugador, id: IdPoder, q: V3): 
   let { x, z } = q;
   const b = j.bola.p;
   const d = Math.hypot(x - b.x, z - b.z);
-  if (id === 'teleport' && d > RANGO_TELE - 0.02) {
-    const k = (RANGO_TELE - 0.02) / d;
+  if (id === 'teleport' && d > ALCANCE_TELEPORT - 0.02) {
+    const k = (ALCANCE_TELEPORT - 0.02) / d;
     x = b.x + (x - b.x) * k;
     z = b.z + (z - b.z) * k;
   }
@@ -114,7 +118,7 @@ export function estorbaMucho(partida: Partida, id: IdPoder, x: number, z: number
   const m = partida.m;
   const l = (p: { x: number; z: number }, d: number) => Math.hypot(p.x - x, p.z - z) < d;
   const torn = id === 'tornado';
-  const R = M.R_BUMPER;
+  const R = MEDIDAS.RADIO_BUMPER;
   if (l(m.salida, torn ? 3 : 1.4) || m.hoyos.some(h => l(h, torn ? 2.4 : 1.4))) {
     return true;
   }

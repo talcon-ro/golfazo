@@ -3,7 +3,7 @@
 import { entre, mezclar, uno } from '../comun/azar';
 import type { V3 } from '../comun/tipos';
 import type { IdPoder } from '../configuracion/poderes';
-import { RANGO_TELE } from '../configuracion/reglas';
+import { ALCANCE_TELEPORT } from '../configuracion/reglas';
 import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import { distanciaAlHoyo, estorbaMucho, motivoNoLugar } from './lugares';
@@ -69,7 +69,7 @@ function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder
   let menor = distanciaAlHoyo(partida, j) - 5;
   for (let n = 0; n < 60; n++) {
     const a = Math.random() * 6.283;
-    const r = RANGO_TELE * Math.sqrt(Math.random());
+    const r = ALCANCE_TELEPORT * Math.sqrt(Math.random());
     const p = { x: desde.x + Math.cos(a) * r, y: 0, z: desde.z + Math.sin(a) * r };
     if (Number.isNaN(suelo(m, p.x, p.z))) {
       continue;

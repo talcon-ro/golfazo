@@ -1,3 +1,5 @@
+/* El hilo aparte donde piensan los bots: recibe una pregunta, prueba tiros y contesta con el mejor */
+
 import { claveDe, hoyoDe } from '../mapas/cancha';
 import type { Mapa } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';

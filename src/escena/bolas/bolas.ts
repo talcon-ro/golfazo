@@ -1,3 +1,5 @@
+/* Todas las pelotas de la partida en la escena */
+
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
 import { VIVO } from '../../configuracion/colores/jugadores';

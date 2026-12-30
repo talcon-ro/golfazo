@@ -1,7 +1,7 @@
 /* De la pantalla al mundo 3D, y al revés */
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import type { Mundo } from '../../mundo/tipos';
 
 /** Un punto de la pantalla, de -1 a 1 */
@@ -58,7 +58,7 @@ export function alPiso(lente: THREE.Camera, mundo: Mundo, x: number, y: number, 
   for (const hoyo of mundo.hoyos) {
     const boca = enPlano(puntero.ray, hoyo.y);
     const adelante = boca.k > 0 && boca.k * boca.k < lejos;
-    if (adelante && Math.hypot(boca.x - hoyo.x, boca.z - hoyo.z) < M.RH + 0.05) {
+    if (adelante && Math.hypot(boca.x - hoyo.x, boca.z - hoyo.z) < MEDIDAS.RADIO_HOYO + 0.05) {
       return { x: boca.x, y: boca.y, z: boca.z };
     }
   }

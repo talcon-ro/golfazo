@@ -1,3 +1,5 @@
+/* Los secretos del menú: cuáles hay y cuáles se encontraron */
+
 import { anuncio } from '../interfaz/avisos';
 import { el } from '../interfaz/dom';
 import { cerrarModal, modal, ventana } from '../interfaz/ventanas';

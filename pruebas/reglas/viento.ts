@@ -1,6 +1,9 @@
+/* Wind es un chorro fino, del ancho de una hélice, que llega hasta el final del mapa: se lleva a las quietas
+   que toca, también en la salida, hasta que algo las ataja, y no mueve a las de al lado */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
-import { M } from '../../src/configuracion/medidas';
+import { FISICA } from '../../src/configuracion/fisica';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { enChorro, nuevoEntorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
@@ -14,7 +17,6 @@ import { HOYOS } from '../comun/hoyos';
 import { correr, partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// Wind es un chorro fino, del ancho de una hélice, que llega hasta el final del mapa: se lleva a las quietas que toca, también en la salida, hasta que algo las ataja, y no mueve a las de al lado
 let n = 0;
 let afuera = 0;
 let aspas = 0;
@@ -47,7 +49,7 @@ for (let c = 0; c < CANCHAS.length; c++) {
         } while (Number.isNaN(y) || !(distNav(m.nav, q.x, q.z) < Infinity));
 
         j.salio = true;
-        Object.assign(j.bola.p, { x: q.x, y: y + M.RB, z: q.z });
+        Object.assign(j.bola.p, { x: q.x, y: y + MEDIDAS.RADIO_PELOTA, z: q.z });
         acomodar(m, j.bola);
       });
       p.en = en0;
@@ -71,7 +73,7 @@ for (let c = 0; c < CANCHAS.length; c++) {
         mal.push(`${donde}: no llega a la pelota elegida`);
       }
 
-      for (let t = 0; t < 27; t += F.DT) {
+      for (let t = 0; t < 27; t += FISICA.PASO) {
         p.paso();
         p.jug.forEach((j, i) => {
           if (j.fase === 'rueda') {
@@ -175,7 +177,9 @@ comprobar(
       !en(5, 1.2) &&
       !en(5, -1.2) &&
       !en(-0.1, 0) &&
-      CANCHAS.every(c => c.hoyos.every(h => (h.ventiladores ?? []).every(v => v[4] === M.ANCHO_AIRE))),
-    `viento: el chorro mide ${M.ANCHO_AIRE} de ancho en todos los ventiladores y en Wind, y Wind llega hasta el final`
+      CANCHAS.every(c =>
+        c.hoyos.every(h => (h.ventiladores ?? []).every(v => v[4] === MEDIDAS.ANCHO_VIENTO))
+      ),
+    `viento: el chorro mide ${MEDIDAS.ANCHO_VIENTO} de ancho en todos los ventiladores y en Wind, y Wind llega hasta el final`
   );
 }

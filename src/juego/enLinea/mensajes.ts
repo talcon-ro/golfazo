@@ -1,3 +1,10 @@
+/* Qué hace cada mensaje que llega de otro equipo.
+   En cada mensaje, k dice cuál es; las demás letras no se cambian, para que se entiendan versiones distintas
+   del juego:
+     av  un aviso de las reglas      pos  dónde están las pelotas    voto  alguien votó
+     gente  quiénes están            partida  empieza una partida    hoyo  empieza otro hoyo
+     fin  la ceremonia               votar, votos, gana  la votación sala  volver a la sala de espera */
+
 import { aviso } from '../../interfaz/avisos';
 import { pantalla } from '../../interfaz/ventanas';
 import { leer } from '../../mapas/archivo';
@@ -13,12 +20,6 @@ import { recibirGanadora, recibirVoto, recibirVotos, votar } from '../pantallas/
 import { eleccion } from './empezar';
 import { ponerPosiciones } from './posiciones';
 import { salaDeEspera } from './salaDeEspera';
-
-/* Los mensajes que van por la sala. k dice cuál es; las demás letras se mantienen para que se entiendan versiones
-   distintas del juego:
-     av  un aviso de las reglas      pos  dónde están las pelotas    voto  alguien votó
-     gente  quiénes están            partida  empieza una partida    hoyo  empieza otro hoyo
-     fin  la ceremonia               votar, votos, gana  la votación sala  volver a la sala de espera */
 
 export function atenderMensaje(mensaje: Mensaje, de: string) {
   const sala = juego.sala!;

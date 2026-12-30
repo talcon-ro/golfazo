@@ -1,3 +1,5 @@
+/* Arma todos los hoyos de una cancha y guarda la última que se pidió */
+
 import { compilar } from '../mundo/compilar';
 import { espejar } from '../mundo/espejar';
 import type { Mundo } from '../mundo/tipos';

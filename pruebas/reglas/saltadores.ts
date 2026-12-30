@@ -1,3 +1,5 @@
+/* Los trampolines devuelven la pelota con el mismo rumbo y casi la misma velocidad */
+
 import { empujar, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { paso } from '../../src/fisica/paso';

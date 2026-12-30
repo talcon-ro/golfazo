@@ -1,6 +1,6 @@
 /* Los tiros que un bot prueba antes de elegir: al hoyo, a cada cosa que lo puede acercar y un abanico para todos lados */
 
-import { F } from '../configuracion/fisica';
+import { FISICA } from '../configuracion/fisica';
 import type { Bola } from '../fisica/tipos';
 import { cruzar } from '../mundo/pasos';
 import type { Mundo, Paso } from '../mundo/tipos';
@@ -95,7 +95,10 @@ function porSaltadores(m: Mundo, tiros: Tiros) {
 
     const { destino, vy } = t;
     const enElAire =
-      vy / F.G + Math.sqrt(Math.max(0.01, (2 * ((vy * vy) / 2 / F.G - (destino.y - t.y))) / F.G));
+      vy / FISICA.GRAVEDAD +
+      Math.sqrt(
+        Math.max(0.01, (2 * ((vy * vy) / 2 / FISICA.GRAVEDAD - (destino.y - t.y))) / FISICA.GRAVEDAD)
+      );
     const d = Math.hypot(destino.x - t.x, destino.z - t.z);
     const alSaltador = tiros.angulo(t);
     const alDestino = tiros.angulo(destino);

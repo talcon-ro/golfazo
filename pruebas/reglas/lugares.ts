@@ -1,5 +1,8 @@
+/* Los poderes van justo donde se apunta: nunca se corren
+   solos. Donde no entran, o taparían un hoyo, no se puede */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { M } from '../../src/configuracion/medidas';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import type { IdPoder } from '../../src/configuracion/poderes';
 import { nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
@@ -15,11 +18,10 @@ import '../comun/azar';
 
 const PUNTO: IdPoder[] = ['bumper', 'negro', 'tornado', 'teleport'];
 
-// los poderes van justo donde se apunta: nunca se corren solos. Donde no entran, o taparían un hoyo, no se puede
 const no: string[] = [];
 const vale: Record<string, number> = {};
 const total: Record<string, number> = {};
-const R = M.RH + M.R_BUMPER + M.RB;
+const R = MEDIDAS.RADIO_HOYO + MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA;
 let n = 0;
 let ms = 0;
 let peor = 0;
@@ -35,11 +37,16 @@ for (const [c, C] of CANCHAS.entries()) {
     const H0 = m.hoyos[0];
     const q = `${C.id} ${h + 1}`;
     j.salio = true;
-    const enCopa = (x: number, z: number) => m.hoyos.find(o => Math.hypot(o.x - x, o.z - z) < M.RH + 0.06);
+    const enCopa = (x: number, z: number) =>
+      m.hoyos.find(o => Math.hypot(o.x - x, o.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
     const prueba = (id: IdPoder, x: number, z: number, donde: string) => {
       if (id === 'teleport') {
         const y = suelo(m, x + 0.9, z);
-        Object.assign(j.bola.p, { x: x + 0.9, y: !Number.isNaN(y) ? y + M.RB : H0.y + M.RB, z });
+        Object.assign(j.bola.p, {
+          x: x + 0.9,
+          y: !Number.isNaN(y) ? y + MEDIDAS.RADIO_PELOTA : H0.y + MEDIDAS.RADIO_PELOTA,
+          z
+        });
       }
 
       const t0 = performance.now();

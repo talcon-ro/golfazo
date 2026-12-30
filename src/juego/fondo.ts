@@ -1,3 +1,5 @@
+/* La partida de bots que se ve detrás del menú */
+
 import { CANCHAS } from '../canchas/indice';
 import { barajar } from '../comun/azar';
 import { guardarMemoria, leerJson } from '../comun/memoria';

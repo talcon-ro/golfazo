@@ -1,3 +1,5 @@
+/* Lo que suman los gráficos máximos */
+
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 import { uBrillo } from '../materiales/brillo';

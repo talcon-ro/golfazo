@@ -1,7 +1,7 @@
 /* Paredes, bordes sin pared y obstáculos macizos de cada hoyo */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import type { Pared } from '../../mundo/tipos';
 import { ASPECTOS } from '../adornos/aspectos';
 import type { Malla } from './malla';
@@ -39,12 +39,12 @@ function cerrarPunta(malla: Malla, perfil: number[][], alReves: boolean, color: 
 /** Pared de siempre: canto biselado de los dos lados, y por fuera baja hasta el vacío */
 function paredBiselada(malla: Malla, pared: Pared, hoyo: HoyoEnObra) {
   const { origen, numero, colorPared } = hoyo;
-  const alto = M.ALTO_PARED;
+  const alto = MEDIDAS.ALTO_PARED;
   const canto = 0.06 * malla.bisel;
   /** el ancho de la pared, contado en cantos */
-  const ancho = M.ANCHO_PARED / canto;
+  const ancho = MEDIDAS.ANCHO_PARED / canto;
   const en = (i: number, cantos: number, y: number) => {
-    const s = (cantos * canto) / M.ANCHO_PARED;
+    const s = (cantos * canto) / MEDIDAS.ANCHO_PARED;
     return enCancha(
       origen,
       pared.ix[i] + (pared.ox[i] - pared.ix[i]) * s,
@@ -98,8 +98,8 @@ type PuntoDePerfil = [afuera: number, y: number];
 
 /** El corte de la pared de vidrio: sube por dentro, redondea como un tubo y baja por fuera */
 function perfilDeVidrio(): PuntoDePerfil[] {
-  const alto = M.ALTO_PARED;
-  const ancho = M.ANCHO_PARED;
+  const alto = MEDIDAS.ALTO_PARED;
+  const ancho = MEDIDAS.ANCHO_PARED;
   const radio = 0.17;
   const cuartos = [0, 1, 2, 3, 4].map(i => ((i / 4) * Math.PI) / 2);
   return [
@@ -118,9 +118,9 @@ function paredDeVidrio(malla: Malla, pared: Pared, hoyo: HoyoEnObra, fondo: numb
   const { origen, numero, colorPared } = hoyo;
   const perfil = perfilDeVidrio();
   const ultimo = perfil.length - 2;
-  const pie: PuntoDePerfil = [M.ANCHO_PARED, fondo];
+  const pie: PuntoDePerfil = [MEDIDAS.ANCHO_PARED, fondo];
   const horizontal = (i: number, afuera: number) => {
-    const s = afuera / M.ANCHO_PARED;
+    const s = afuera / MEDIDAS.ANCHO_PARED;
     return [
       pared.ix[i] + (pared.ox[i] - pared.ix[i]) * s + origen.x,
       pared.iz[i] + (pared.oz[i] - pared.iz[i]) * s + origen.z

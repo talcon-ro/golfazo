@@ -1,3 +1,5 @@
+/* Las fichas del creador: qué piezas ofrece, en qué cajón y con qué medidas arrancan */
+
 import { ADORNOS } from '../escena/adornos/adornos';
 import { ASPECTOS } from '../escena/adornos/aspectos';
 import { GRUPOS, type Grupo } from '../escena/adornos/tipos';

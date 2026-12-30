@@ -1,4 +1,7 @@
-import { F } from '../../src/configuracion/fisica';
+/* Una pelota apoyada en cualquier punto de cualquier rampa tiene que irse para abajo y terminar en un piso
+   plano, en el hoyo o afuera */
+
+import { FISICA } from '../../src/configuracion/fisica';
 import { empujar, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { paso } from '../../src/fisica/paso';
@@ -8,7 +11,6 @@ import { HOYOS } from '../comun/hoyos';
 import { conTope, enPlena, recostada } from '../comun/rampas';
 import '../comun/azar';
 
-// una pelota apoyada en cualquier punto de cualquier rampa tiene que irse para abajo y terminar en un piso plano, en el hoyo o afuera
 let puntos = 0;
 let lentas = 0;
 const mal: string[] = [];
@@ -33,8 +35,8 @@ for (const { n, m } of HOYOS) {
       let a = 0;
       while (r === 'rueda' && t < 30) {
         r = paso(m, b, en);
-        en.t += F.DT;
-        t += F.DT;
+        en.t += FISICA.PASO;
+        t += FISICA.PASO;
         if (!a && Math.hypot(b.p.x - x, b.p.z - z) > 0.5) {
           a = t;
         }

@@ -1,3 +1,6 @@
+/* Las copas que suman golpes: cada una agrega lo suyo y nada más, también en espejo, con Teleport, en un mapa
+   del creador y en la otra pantalla de una partida en línea */
+
 import { planear } from '../../src/bots/planear';
 import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
@@ -16,7 +19,6 @@ import { comprobar } from '../comun/comprobar';
 import { correr, jugadores } from '../comun/partida';
 import '../comun/azar';
 
-// las copas que suman golpes: cada una agrega lo suyo y nada más, también en espejo, con Teleport, en un mapa del creador y en la otra pantalla de una partida en línea
 const mal: string[] = [];
 let n = 0;
 const ic = CANCHAS.findIndex(c => c.hoyos.some(d => d.suma));

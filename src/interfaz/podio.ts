@@ -1,3 +1,5 @@
+/* Los carteles de la entrega de premios */
+
 import type { Jugador } from '../partida/tipos';
 import { caraDe } from './cara';
 import { $, el, txt } from './dom';

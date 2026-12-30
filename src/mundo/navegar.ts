@@ -1,6 +1,6 @@
 /* Cuánto falta para el hoyo desde cada lugar, por el camino de la cancha */
 
-import { GOLPE, M } from '../configuracion/medidas';
+import { CAMINO_POR_GOLPE, MEDIDAS } from '../configuracion/medidas';
 import { Atajos } from './atajos';
 import { ColaOrdenada } from './cola';
 import { grillaDe, MARGEN, PASO } from './grilla';
@@ -21,7 +21,7 @@ const VECINOS = [
 export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
   const g = grillaDe(m).copia();
   for (const e of extra) {
-    for (const k of g.cercanas(e.x, e.z, M.R_BUMPER + MARGEN)) {
+    for (const k of g.cercanas(e.x, e.z, MEDIDAS.RADIO_BUMPER + MARGEN)) {
       g.y[k] = NaN;
     }
   }
@@ -43,7 +43,7 @@ export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
       y[i] = h.y;
     }
 
-    poner(i, h.suma * GOLPE);
+    poner(i, h.suma * CAMINO_POR_GOLPE);
   }
 
   while (!cola.vacia) {

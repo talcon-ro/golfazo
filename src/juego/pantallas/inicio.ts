@@ -1,3 +1,5 @@
+/* La portada: los botones del menú y la versión */
+
 import { $, el, todos } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { pantalla } from '../../interfaz/ventanas';

@@ -1,5 +1,7 @@
+/* Caerse no suma golpes: cuenta el tiro y nada más, y la pelota vuelve a donde estaba */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
+import { FISICA } from '../../src/configuracion/fisica';
 import { golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { paso } from '../../src/fisica/paso';
@@ -10,7 +12,6 @@ import { comprobar } from '../comun/comprobar';
 import { jugadores } from '../comun/partida';
 import '../comun/azar';
 
-// caerse no suma golpes: cuenta el tiro y nada más, y la pelota vuelve a donde estaba
 let n = 0;
 const mal: string[] = [];
 for (const [ic, c] of CANCHAS.entries()) {
@@ -35,7 +36,11 @@ for (const [ic, c] of CANCHAS.entries()) {
       l.length = 0;
       p.disparar(j, Math.random() * 6.283, 0.5 + Math.random() * 0.5);
       let t = 0;
-      for (; t < 30 && !l.some(a => a.a === 'vuelve' || a.a === 'quieta' || a.a === 'embocada'); t += F.DT) {
+      for (
+        ;
+        t < 30 && !l.some(a => a.a === 'vuelve' || a.a === 'quieta' || a.a === 'embocada');
+        t += FISICA.PASO
+      ) {
         p.paso();
       }
 

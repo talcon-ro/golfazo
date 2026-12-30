@@ -2,7 +2,7 @@
 
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { EnPiso } from './compilar';
 import { Mat, type Malla } from './malla';
 import { RAD } from './mecanismos';
@@ -16,7 +16,15 @@ export function armarCajas(d: DatosHoyo, en: EnPiso, malla: Malla): Caja[] {
   const muros = (d.muros || []).map(m => {
     const largo = Math.hypot(m[2] - m[0], m[3] - m[1]);
     const medio = en((m[0] + m[2]) / 2, (m[1] + m[3]) / 2);
-    return nuevaCaja(medio, largo, M.ANCHO_MURO, M.ALTO_PARED, Math.atan2(m[3] - m[1], m[2] - m[0]), true, 0);
+    return nuevaCaja(
+      medio,
+      largo,
+      MEDIDAS.ANCHO_MURO,
+      MEDIDAS.ALTO_PARED,
+      Math.atan2(m[3] - m[1], m[2] - m[0]),
+      true,
+      0
+    );
   });
   const todas = [...cajas, ...muros];
   todas.forEach(c => levantarCaja(malla, c));

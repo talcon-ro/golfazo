@@ -1,7 +1,8 @@
+/* Abrir y cerrar pantallas y ventanas.
+   Hay dos lugares donde mostrar algo: la pantalla (portada, armado de partida, podio) y, encima, el modal. */
+
 import { $, el } from './dom';
 import { ICONO } from './iconos';
-
-/* Hay dos lugares donde mostrar algo: la pantalla (portada, armado de partida, podio) y, encima, el modal. */
 
 const vigiladas = new WeakSet<HTMLElement>();
 /** Las barras de desplazamiento no se muestran nunca: si queda algo más abajo, lo avisa una flechita (`.hay-mas` en los estilos) */

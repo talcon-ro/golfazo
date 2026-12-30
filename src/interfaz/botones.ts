@@ -1,3 +1,5 @@
+/* El sonido de los botones */
+
 import { iniciarAudio } from '../sonido/mesa';
 import { sonar } from '../sonido/sonar';
 

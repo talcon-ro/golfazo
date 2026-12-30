@@ -1,3 +1,5 @@
+/* La placa de video: calidad de los gráficos y todo lo que se le hace a la imagen antes de mostrarla */
+
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';

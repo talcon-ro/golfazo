@@ -1,3 +1,5 @@
+/* La ventana de ajustes: video, sonido y ayuda */
+
 import type { Calidad } from '../../escena/imagen/imagen';
 import { aviso } from '../../interfaz/avisos';
 import { comoSeJuega, manualPoderes } from '../../interfaz/ayuda';

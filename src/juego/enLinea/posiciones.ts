@@ -1,8 +1,8 @@
+/* Mientras rueda una pelota, su equipo cuenta dónde está: [jugador, x, y, z, velocidad x, y, z] */
+
 import type { Jugador } from '../../partida/tipos';
 import { juego } from '../estado';
 import { llegoUnaPosicion } from '../pelotas';
-
-/* Mientras rueda una pelota, su equipo cuenta dónde está: [jugador, x, y, z, velocidad x, y, z] */
 
 /** Cada cuántos segundos se mandan */
 const CADA_CUANTO = 0.06;

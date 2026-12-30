@@ -1,7 +1,7 @@
+/* La fanfarria de estadio para cuando ganás: órgano y trompetas que cargan, y la tribuna que contesta. */
+
 import { eco, soplo, tono } from './instrumentos';
 import { gananciaDeMusica, mesa } from './mesa';
-
-/* La fanfarria de estadio para cuando ganás: órgano y trompetas que cargan, y la tribuna que contesta. */
 
 /** Lo que dura un tiempo de la melodía */
 const TIEMPO = 0.125;

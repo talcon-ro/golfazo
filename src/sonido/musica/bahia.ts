@@ -1,8 +1,8 @@
+/* Música de Bahía Burbuja: acordes que respiran, marimba, campanitas de vidrio y agua. */
+
 import { eco, gota, tono, vidrio } from '../instrumentos';
 import { mesa } from '../mesa';
 import { afinar, inventarFrase, type Toque } from './notas';
-
-/* Música de Bahía Burbuja: acordes que respiran, marimba, campanitas de vidrio y agua. */
 
 const RAIZ = 146.83;
 const CORCHEA = 60 / 84 / 2;

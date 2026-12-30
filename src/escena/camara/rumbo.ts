@@ -1,3 +1,5 @@
+/* Hacia dónde conviene mirar desde un lugar para ver el camino al hoyo */
+
 import { copaCerca } from '../../mundo/suelo';
 import type { Mundo } from '../../mundo/tipos';
 

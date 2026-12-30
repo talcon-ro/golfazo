@@ -1,7 +1,7 @@
+/* Apuntar con el teclado: las flechas giran la mira y la barra carga la fuerza mientras está apretada */
+
 import { PUNTAS } from '../../escena/efectos/mira/fuerza';
 import { juego, type MiraDeTeclado } from '../estado';
-
-/* Apuntar con el teclado: las flechas giran la mira y la barra carga la fuerza mientras está apretada */
 
 /** Cuánto gira cada toque de flecha, en radianes, y cuánto con Mayúsculas */
 const GIRO = 0.045;

@@ -1,11 +1,11 @@
+/* Lo que se lee encima de cada pelota: su nombre, sus efectos y, con algunos poderes, que se la puede elegir */
+
 import type { Rotulo } from '../../interfaz/hud/rotulos';
 import type { Efecto, Jugador } from '../../partida/tipos';
 import { rivalesPosibles } from '../colocar/colocar';
 import { juego } from '../estado';
 import { efectosALaVista, seVe } from './pelotas';
 import type { Cuadro } from './tipos';
-
-/* Lo que se lee encima de cada pelota: su nombre, sus efectos y, con algunos poderes, que se la puede elegir */
 
 /** En el orden en que se muestran */
 const EFECTOS: Efecto[] = [

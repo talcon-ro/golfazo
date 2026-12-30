@@ -1,15 +1,15 @@
 /* La pelota: crearla, pegarle, empujarla y cambiarle el tamaño */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { Bola, Mods, Resultado } from './tipos';
 
 export const nuevaBola = (s: V3, de = -1): Bola => ({
-  p: { x: s.x, y: s.y + M.RB, z: s.z },
+  p: { x: s.x, y: s.y + MEDIDAS.RADIO_PELOTA, z: s.z },
   v: { x: 0, y: 0, z: 0 },
   w: { x: 0, y: 0, z: 0 },
-  r: M.RB,
+  r: MEDIDAS.RADIO_PELOTA,
   t: 0,
   enPiso: true,
   portal: -1,
@@ -49,7 +49,7 @@ function preparar(b: Bola, mods: Mods) {
 }
 export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: Mods) {
   const l = Math.hypot(dx, dz) || 1;
-  const v = F.VMAX * fuerza * (mods.zany ? 1.1 + Math.random() * 0.45 : 1);
+  const v = FISICA.VELOCIDAD_MAXIMA * fuerza * (mods.zany ? 1.1 + Math.random() * 0.45 : 1);
   preparar(b, mods);
   dx /= l;
   dz /= l;
@@ -67,9 +67,9 @@ export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: M
   b.v.x = dx * v;
   b.v.y = 0;
   b.v.z = dz * v;
-  b.w.x = (b.v.z / b.r) * F.GIRO0;
+  b.w.x = (b.v.z / b.r) * FISICA.GIRO_INICIAL;
   b.w.y = 0;
-  b.w.z = (-b.v.x / b.r) * F.GIRO0;
+  b.w.z = (-b.v.x / b.r) * FISICA.GIRO_INICIAL;
 }
 /** Empujón que no cuenta como golpe */
 export function empujar(b: Bola, x: number, y: number, z: number) {

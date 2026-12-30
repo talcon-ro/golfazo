@@ -1,3 +1,5 @@
+/* Elegir entre casual y torneo, y la cancha */
+
 import { CANCHAS } from '../../canchas/indice';
 import type { DatosCancha } from '../../canchas/tipos';
 import { canchaDe, temaDe } from '../../mapas/cancha';

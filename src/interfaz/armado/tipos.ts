@@ -1,3 +1,5 @@
+/* Lo que se elige antes de jugar */
+
 import type { Mapa } from '../../mapas/tipos';
 import type { Ficha } from '../../partida/tipos';
 

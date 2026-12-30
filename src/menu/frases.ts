@@ -1,3 +1,5 @@
+/* Las frases que pasan debajo del nombre. Para sumar una, se agrega a la lista */
+
 import { mezclar } from '../comun/azar';
 
 /** Las que van pasando debajo del nombre. La primera es la que ve quien llega por primera vez */

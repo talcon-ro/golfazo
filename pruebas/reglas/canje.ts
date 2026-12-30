@@ -1,7 +1,9 @@
+/* Swap Places: las dos pelotas cambian de lugar, también en línea y con demora */
+
 import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
-import { F } from '../../src/configuracion/fisica';
-import { M } from '../../src/configuracion/medidas';
+import { FISICA } from '../../src/configuracion/fisica';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar } from '../../src/fisica/lugares';
 import { distNav } from '../../src/mundo/navegar';
@@ -71,8 +73,8 @@ const poner = (p: Partida, j: Jugador) => {
         a.poderes = ['ice', 'swap'];
         if (k === 2) {
           b.prox.super = true;
-          b.bola.r = M.RXL;
-          b.bola.p.y += M.RXL - M.RB;
+          b.bola.r = MEDIDAS.RADIO_SUPER_SIZE;
+          b.bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - MEDIDAS.RADIO_PELOTA;
         }
 
         const A = pie(a);
@@ -87,7 +89,7 @@ const poner = (p: Partida, j: Jugador) => {
           b.golpes !== 1 ||
           a.poderes.join() !== 'ice' ||
           !l.some(q => q.a === 'poder' && q.id === 'swap' && q.otro === b) ||
-          (k === 2 && b.bola.r !== M.RXL)
+          (k === 2 && b.bola.r !== MEDIDAS.RADIO_SUPER_SIZE)
         ) {
           mal.push(`${CANCHAS[c].id} ${h + 1}/${k}`);
         }
@@ -223,8 +225,8 @@ const poner = (p: Partida, j: Jugador) => {
     }
 
     const anda = (s: number) => {
-      for (let i = 0; i < s / F.DT; i++) {
-        t += F.DT;
+      for (let i = 0; i < s / FISICA.PASO; i++) {
+        t += FISICA.PASO;
         for (const p of P) {
           p.paso();
         }

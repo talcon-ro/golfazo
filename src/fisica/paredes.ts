@@ -1,8 +1,8 @@
 /* Choques contra pisos y paredes */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import { enCaja } from '../mundo/geometria';
 import { Mat } from '../mundo/malla';
 import { suelo } from '../mundo/suelo';
@@ -47,7 +47,7 @@ function buscarContacto(t: Tramo, lista: ArrayLike<number>): boolean {
     if (
       mat === Mat.PISO &&
       copa >= 0 &&
-      Math.hypot(cerca.x - m.hoyos[copa].x, cerca.z - m.hoyos[copa].z) < M.RH
+      Math.hypot(cerca.x - m.hoyos[copa].x, cerca.z - m.hoyos[copa].z) < MEDIDAS.RADIO_HOYO
     ) {
       continue;
     }
@@ -140,7 +140,7 @@ function apoyar({ b, aviso }: Tramo, n: V3, vn: number) {
   }
 
   // pica y el roce le cambia el giro
-  const el = mods.zany ? 0.82 : F.PIQUE;
+  const el = mods.zany ? 0.82 : FISICA.PIQUE;
   roce(b, n.x, n.y, n.z, 0.32 * (1 + el) * -vn);
   const vm = v.x * n.x + v.y * n.y + v.z * n.z;
   v.x -= vm * n.x + vn * el * n.x;
@@ -181,14 +181,14 @@ function chocarPared({ m, b, en, aviso }: Tramo, n: V3, vn: number) {
 }
 function rebotarEnPared(b: Bola, n: V3, vn: number) {
   const { v, mods } = b;
-  let el = F.REBOTE;
+  let el = FISICA.REBOTE;
   if (mods.zany) {
     el = b.t < 6 ? 0.9 + Math.random() * 0.35 : 0.5;
   }
 
-  v.x = (v.x - vn * n.x) * F.TANG - vn * el * n.x;
-  v.y = (v.y - vn * n.y) * F.TANG - vn * el * n.y;
-  v.z = (v.z - vn * n.z) * F.TANG - vn * el * n.z;
+  v.x = (v.x - vn * n.x) * FISICA.CONSERVA_AL_ROZAR - vn * el * n.x;
+  v.y = (v.y - vn * n.y) * FISICA.CONSERVA_AL_ROZAR - vn * el * n.y;
+  v.z = (v.z - vn * n.z) * FISICA.CONSERVA_AL_ROZAR - vn * el * n.z;
   // Zany Ball sale para cualquier lado
   if (mods.zany && vn < -1) {
     const a = (Math.random() - 0.5) * 0.9;

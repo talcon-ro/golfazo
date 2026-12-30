@@ -1,4 +1,7 @@
-import { F } from '../../src/configuracion/fisica';
+/* Un acelerador puesto en una rampa, o en el quiebre entre la rampa y lo plano, se apoya en el piso y empuja
+   siguiendo la pendiente */
+
+import { FISICA } from '../../src/configuracion/fisica';
 import { golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { paso } from '../../src/fisica/paso';
@@ -10,7 +13,6 @@ import { suelo } from '../../src/mundo/suelo';
 import { comprobar } from '../comun/comprobar';
 import '../comun/azar';
 
-// un acelerador puesto en una rampa, o en el quiebre entre la rampa y lo plano, se apoya en el piso y empuja siguiendo la pendiente
 let peor = 0;
 let n = 0;
 let lejos = 0;
@@ -65,7 +67,7 @@ for (const su of [-3, -1.2, -0.4, 0.4, 1.2, 3]) {
             toco = true;
           }
         });
-        en.t += F.DT;
+        en.t += FISICA.PASO;
         const l = (b.p.x - q.x) * q.dx + (b.p.z - q.z) * q.dz;
         if (l > q.largo / 2) {
           break;

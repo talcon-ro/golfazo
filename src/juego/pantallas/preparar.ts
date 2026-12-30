@@ -1,3 +1,5 @@
+/* La pantalla para elegir jugadores y cancha */
+
 import { armar, colorLibre } from '../../interfaz/armado/armar';
 import { nickLibre } from '../../interfaz/armado/nicks';
 import type { Armado } from '../../interfaz/armado/tipos';

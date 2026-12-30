@@ -1,6 +1,6 @@
 /* El piso de cada hoyo, recortado alrededor de las copas, y la baldosa de salida */
 import type { V3 } from '../../comun/tipos';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { distSeg } from '../../mundo/geometria';
 import type { Mundo } from '../../mundo/tipos';
 import { aclara, enCancha, type HoyoEnObra, type Obra } from './obra';
@@ -45,7 +45,10 @@ function recortarCopas(
       [0, 3, 6].map(i => ({ x: t[i], y: 0, z: t[i + 2] })),
       copa.x,
       copa.z
-    ) || LADOS.some(([i, j]) => distSeg(copa.x, copa.z, t[i], t[i + 2], t[j], t[j + 2]) < M.RH + 0.06);
+    ) ||
+    LADOS.some(
+      ([i, j]) => distSeg(copa.x, copa.z, t[i], t[i + 2], t[j], t[j + 2]) < MEDIDAS.RADIO_HOYO + 0.06
+    );
   const tocadas = copas.length > 1 ? copas.filter(toca) : copas;
   if (tocadas.length < 2 || partido > 14) {
     dibujar(t, tocadas[0] ?? copas[0] ?? SIN_COPA);

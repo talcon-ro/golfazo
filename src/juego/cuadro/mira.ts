@@ -1,3 +1,5 @@
+/* Dibuja la mira y elige la forma del cursor */
+
 import { puntas, PUNTAS } from '../../escena/efectos/mira/fuerza';
 import { vuelo } from '../../fisica/simular';
 import type { Jugador } from '../../partida/tipos';

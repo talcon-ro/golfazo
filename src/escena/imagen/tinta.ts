@@ -1,3 +1,5 @@
+/* El contorno negro de las canchas de dibujito */
+
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 import { SENAL_DIBUJO } from '../materiales/niebla';

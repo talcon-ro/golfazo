@@ -1,8 +1,8 @@
 /* El hoyo: cuándo entra, cómo la escupe el borde y qué hace adentro */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { Mundo } from '../mundo/tipos';
 import { rodar } from './bola';
 import type { Bola } from './tipos';
@@ -19,7 +19,7 @@ export function pasarPorLasCopas(t: Tramo, h: number): boolean {
     const dz = p.z - c.z;
     const d = Math.hypot(dx, dz);
     const dy = p.y - c.y;
-    if (d >= M.RH || dy > 1 || dy < -M.PROF) {
+    if (d >= MEDIDAS.RADIO_HOYO || dy > 1 || dy < -MEDIDAS.PROFUNDIDAD_HOYO) {
       continue;
     }
 
@@ -29,7 +29,7 @@ export function pasarPorLasCopas(t: Tramo, h: number): boolean {
     }
 
     const s = Math.hypot(v.x, v.z);
-    const vc = mods.magnet ? 30 : F.VCAP;
+    const vc = mods.magnet ? 30 : FISICA.VELOCIDAD_QUE_EMBOCA;
     if (dy < r + 0.06 && s < vc) {
       const f = mods.magnet ? 1 : 1 - Math.pow(s / vc, 4);
       v.y -= 62 * f * h;
@@ -46,7 +46,7 @@ export function pasarPorLasCopas(t: Tramo, h: number): boolean {
     if (xl && d < 0.04 && s < 1.5 && dy < r) {
       p.x = c.x;
       p.z = c.z;
-      p.y = c.y + Math.sqrt(r * r - M.RH * M.RH);
+      p.y = c.y + Math.sqrt(r * r - MEDIDAS.RADIO_HOYO * MEDIDAS.RADIO_HOYO);
       parar(v);
       t.piso = true;
       continue;
@@ -60,7 +60,7 @@ export function pasarPorLasCopas(t: Tramo, h: number): boolean {
 /** El borde redondo del hoyo */
 function chocarLabio({ b, aviso }: Tramo, dx: number, dy: number, dz: number, d: number) {
   const { p, v, r } = b;
-  const hd = M.RH - d;
+  const hd = MEDIDAS.RADIO_HOYO - d;
   const dist = Math.hypot(hd, dy);
   if (dist >= r || d <= 1e-6) {
     return;
@@ -91,21 +91,21 @@ function chocarLabio({ b, aviso }: Tramo, dx: number, dy: number, dz: number, d:
 export const llegando = (m: Mundo, p: V3) => m.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1.2);
 /** Una pelota XL no entra en el hoyo: ¿está trabada en la boca? */
 export const enBoca = (m: Mundo, b: Bola) =>
-  b.r > M.RH &&
+  b.r > MEDIDAS.RADIO_HOYO &&
   m.hoyos.some(h => {
     const y = b.p.y - h.y;
-    return y > 0 && y < b.r - 0.02 && Math.hypot(h.x - b.p.x, h.z - b.p.z) < M.RH;
+    return y > 0 && y < b.r - 0.02 && Math.hypot(h.x - b.p.x, h.z - b.p.z) < MEDIDAS.RADIO_HOYO;
   });
 /** Ya embocó: sigue cayendo adentro del hoyo, choca contra la pared del cilindro y se queda en el fondo. No afecta las reglas */
 export function pasoCopa(h: V3, b: Bola) {
   const p = b.p;
   const v = b.v;
   const r = b.r;
-  const R = Math.max(0.02, M.RH - r);
-  v.y -= F.G * F.DT;
-  p.x += v.x * F.DT;
-  p.y += v.y * F.DT;
-  p.z += v.z * F.DT;
+  const R = Math.max(0.02, MEDIDAS.RADIO_HOYO - r);
+  v.y -= FISICA.GRAVEDAD * FISICA.PASO;
+  p.x += v.x * FISICA.PASO;
+  p.y += v.y * FISICA.PASO;
+  p.z += v.z * FISICA.PASO;
   const dx = p.x - h.x;
   const dz = p.z - h.z;
   const d = Math.hypot(dx, dz);
@@ -122,14 +122,14 @@ export function pasoCopa(h: V3, b: Bola) {
     }
   }
 
-  const f = h.y - M.PROF + r;
+  const f = h.y - MEDIDAS.PROFUNDIDAD_HOYO + r;
   if (p.y < f) {
     p.y = f;
     if (v.y < 0) {
       v.y = v.y < -1.2 ? -v.y * 0.36 : 0;
     }
 
-    const q = 1 - 3.5 * F.DT;
+    const q = 1 - 3.5 * FISICA.PASO;
     v.x *= q;
     v.z *= q;
     rodar(b);

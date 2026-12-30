@@ -1,3 +1,5 @@
+/* Todo lo que el juego tiene que recordar en este momento. Si algo cambia de una pantalla a otra, está acá */
+
 import type { V3 } from '../comun/tipos';
 import { COLORES } from '../configuracion/colores/jugadores';
 import type { IdPoder } from '../configuracion/poderes';

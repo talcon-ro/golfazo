@@ -1,5 +1,7 @@
+/* Un bumper justo en el hoyo: los bots lo rompen y embocan */
+
 import { ERROR, normal, planear } from '../../src/bots/planear';
-import { VIDAS } from '../../src/configuracion/reglas';
+import { VIDAS_DEL_BUMPER } from '../../src/configuracion/reglas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { simular } from '../../src/fisica/simular';
@@ -7,7 +9,6 @@ import { comprobar } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
 import '../comun/azar';
 
-// un bumper justo en el hoyo: los bots lo rompen y embocan
 let n = 0;
 let ok = 0;
 let g = 0;
@@ -36,7 +37,7 @@ for (const [i, { n: nombre, m }] of HOYOS.entries()) {
     const q = planear(m, b, {}, en);
     const a = q.ang + normal() * ERROR.ang;
     const r = simular(m, b, Math.cos(a), -Math.sin(a), Math.max(0.04, Math.min(1, q.fuerza)), {}, en, e => {
-      if (e.tipo === 'puesto' && en.puestos.length && ++en.puestos[0].golpes >= VIDAS) {
+      if (e.tipo === 'puesto' && en.puestos.length && ++en.puestos[0].golpes >= VIDAS_DEL_BUMPER) {
         en.puestos = [];
       }
     });

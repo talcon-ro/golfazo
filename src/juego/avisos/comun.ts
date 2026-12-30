@@ -1,3 +1,5 @@
+/* Lo que comparten varios avisos */
+
 import type { V3 } from '../../comun/tipos';
 import { VIVO } from '../../configuracion/colores/jugadores';
 import type { Jugador } from '../../partida/tipos';

@@ -1,5 +1,7 @@
+/* Un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { M } from '../../src/configuracion/medidas';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import type { IdPoder } from '../../src/configuracion/poderes';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar } from '../../src/fisica/lugares';
@@ -10,7 +12,6 @@ import { comprobar } from '../comun/comprobar';
 import { correr, partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla
 let n = 0;
 let corridas = 0;
 let rotos = 0;
@@ -93,7 +94,7 @@ for (const [c, C] of CANCHAS.entries()) {
           j.fase === 'apunta' &&
           p.en.puestos.some(
             ({ p: bumper }) =>
-              Math.hypot(bumper.x - P.x, bumper.z - P.z) < M.R_BUMPER + j.bola.r - 0.05 &&
+              Math.hypot(bumper.x - P.x, bumper.z - P.z) < MEDIDAS.RADIO_BUMPER + j.bola.r - 0.05 &&
               Math.abs(bumper.y - P.y + j.bola.r) < 0.3
           )
         ) {

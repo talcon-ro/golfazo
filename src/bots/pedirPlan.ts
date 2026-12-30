@@ -1,9 +1,9 @@
+/* Los bots piensan en otro hilo (bot.worker.ts) para no frenar la imagen */
+
 import { claveDe } from '../mapas/cancha';
 import { mundosDe } from '../mapas/mundos';
 import type { CanchaElegida, PedidoPlan } from '../partida/tipos';
 import { planear, type Plan } from './planear';
-
-/* Los bots piensan en otro hilo (bot.worker.ts) para no frenar la imagen */
 
 interface Pregunta {
   pedido: PedidoPlan;

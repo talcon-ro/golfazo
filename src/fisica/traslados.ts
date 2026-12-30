@@ -1,7 +1,7 @@
 /* Saltadores, pasos, portales y tornados: lo que manda la pelota a otro lado */
 
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import { cruzar, giroPaso } from '../mundo/pasos';
 import { rodar } from './bola';
 import { posTornado, type Entorno } from './entorno';
@@ -20,7 +20,7 @@ export function arrastranTornados(b: Bola, en: Entorno, aviso: Aviso) {
     const dx = p.x - c.x;
     const dz = p.z - c.z;
     const d = Math.hypot(dx, dz);
-    if (d > F.R_TORNADO || p.y - c.y > 4 || p.y < c.y - 0.6) {
+    if (d > FISICA.RADIO_TORNADO || p.y - c.y > 4 || p.y < c.y - 0.6) {
       continue;
     }
 
@@ -33,7 +33,7 @@ export function arrastranTornados(b: Bola, en: Entorno, aviso: Aviso) {
       b.espera = 1.1;
       aviso({ tipo: 'tornado', p: { ...p } });
     } else {
-      const k = (1 - d / F.R_TORNADO) * F.DT;
+      const k = (1 - d / FISICA.RADIO_TORNADO) * FISICA.PASO;
       v.x += ((-dz / d) * 34 - (dx / d) * 24) * k;
       v.z += ((dx / d) * 34 - (dz / d) * 24) * k;
     }
@@ -45,8 +45,8 @@ export function saltar(t: Tramo) {
   const { p, v } = b;
   const i = m.trampolines.findIndex(
     c =>
-      Math.abs(p.x - c.x) <= M.R_TRAMPOLIN &&
-      Math.abs(p.z - c.z) <= M.R_TRAMPOLIN &&
+      Math.abs(p.x - c.x) <= MEDIDAS.RADIO_TRAMPOLIN &&
+      Math.abs(p.z - c.z) <= MEDIDAS.RADIO_TRAMPOLIN &&
       Math.abs(p.y - c.y - b.r) <= 0.3
   );
   if (i < 0 || b.botes >= 4) {
@@ -109,18 +109,20 @@ export function cruzarPortal({ m, b, aviso }: Tramo) {
   // recién se puede volver a usar el portal por el que salió cuando se aleja
   if (b.portal >= 0) {
     const c = m.portales[b.portal];
-    if (Math.hypot(p.x - c.x, p.z - c.z) > M.R_PORTAL + 0.25) {
+    if (Math.hypot(p.x - c.x, p.z - c.z) > MEDIDAS.RADIO_PORTAL + 0.25) {
       b.portal = -1;
     }
   }
 
-  if (b.saltosPortal >= F.MAX_PORTALES) {
+  if (b.saltosPortal >= FISICA.MAX_PORTALES) {
     return;
   }
 
   const i = m.portales.findIndex(
     (c, k) =>
-      k !== b.portal && Math.hypot(p.x - c.x, p.z - c.z) <= M.R_PORTAL - 0.08 && Math.abs(p.y - c.y) <= 1.2
+      k !== b.portal &&
+      Math.hypot(p.x - c.x, p.z - c.z) <= MEDIDAS.RADIO_PORTAL - 0.08 &&
+      Math.abs(p.y - c.y) <= 1.2
   );
   if (i < 0) {
     return;

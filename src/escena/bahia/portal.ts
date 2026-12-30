@@ -1,3 +1,5 @@
+/* Los portales de la bahía: un remolino de agua */
+
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { fundir, type Pieza } from '../comun/piezas';

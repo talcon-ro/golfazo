@@ -1,3 +1,5 @@
+/* Lo que comparten las partes del menú */
+
 import type { V3 } from '../comun/tipos';
 import type { Escena } from '../escena/escena';
 import type { Partida } from '../partida/partida';

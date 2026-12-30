@@ -1,7 +1,7 @@
+/* Los animales que se escuchan de fondo. Cada llamada inventa su frase y sale de otro lado. */
+
 import { tono } from '../instrumentos';
 import { mesa } from '../mesa';
-
-/* Los animales que se escuchan de fondo. Cada llamada inventa su frase y sale de otro lado. */
 
 /** Un lugar en el espacio para un bicho: de un lado y a lo lejos */
 function lugar(cerca: number): AudioNode {

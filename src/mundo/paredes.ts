@@ -1,7 +1,7 @@
 /* Las paredes del borde: tiras seguidas con las esquinas en inglete */
 
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { TramoPared } from './bordes';
 import { Mat, type Malla } from './malla';
 import type { Pared } from './tipos';
@@ -60,14 +60,14 @@ function conInglete(pts: V3[], col: (string | undefined)[], cerrada: boolean): P
     w.ix.push(p.x);
     w.iz.push(p.z);
     w.y.push(p.y);
-    w.ox.push(p.x + ((a[0] + b[0]) / k) * M.ANCHO_PARED);
-    w.oz.push(p.z + ((a[1] + b[1]) / k) * M.ANCHO_PARED);
+    w.ox.push(p.x + ((a[0] + b[0]) / k) * MEDIDAS.ANCHO_PARED);
+    w.oz.push(p.z + ((a[1] + b[1]) / k) * MEDIDAS.ANCHO_PARED);
   });
   return w;
 }
 export function levantarPared(malla: Malla, w: Pared) {
   const n = w.ix.length;
-  const H = M.ALTO_PARED;
+  const H = MEDIDAS.ALTO_PARED;
   const adentro = (i: number, y: number): V3 => ({ x: w.ix[i], y: w.y[i] + y, z: w.iz[i] });
   const afuera = (i: number, y: number): V3 => ({ x: w.ox[i], y: w.y[i] + y, z: w.oz[i] });
   for (let i = 0; i < (w.cerrada ? n : n - 1); i++) {

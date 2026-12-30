@@ -1,7 +1,7 @@
 /* Tiros completos sin dibujarlos: para los bots, la mira de Chip Shot y las pruebas */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
+import { FISICA } from '../configuracion/fisica';
 import type { Mundo } from '../mundo/tipos';
 import { copiaBola, empujar, golpear } from './bola';
 import { copiaEntorno, type Entorno } from './entorno';
@@ -32,7 +32,7 @@ export function vuelo(
         fin = true;
       }
     });
-    e.t += F.DT;
+    e.t += FISICA.PASO;
     if (r !== 'rueda' || b.enPiso) {
       fin = true;
     }
@@ -62,7 +62,7 @@ export function simular(
   let k = 0;
   do {
     r = paso(m, b, e, aviso);
-    e.t += F.DT;
+    e.t += FISICA.PASO;
     k++;
   } while (r === 'rueda' && k < 8000);
 
@@ -86,8 +86,8 @@ export function laLleva(m: Mundo, q: Bola, en: Entorno): boolean {
   empujar(b, 0, 0, 0);
   e.tornados = [];
   e.repelen = [];
-  for (let t = 0; t < 0.8; t += F.DT) {
-    e.t += F.DT;
+  for (let t = 0; t < 0.8; t += FISICA.PASO) {
+    e.t += FISICA.PASO;
     const r = paso(m, b, e);
     if (r === 'quieta') {
       break;

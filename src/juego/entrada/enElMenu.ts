@@ -1,6 +1,6 @@
-import { juego } from '../estado';
-
 /* El dedo o el mouse sobre la escena de la portada: arrastrar gira la cámara y tocar toca lo que haya ahí */
+
+import { juego } from '../estado';
 
 /** Píxeles desde los que deja de ser un toque */
 const ES_ARRASTRE = 9;

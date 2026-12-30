@@ -1,10 +1,12 @@
+/* Todo lo que se ve en 3D. Junta la cancha, el cielo, las pelotas y los efectos, y los dibuja */
+
 import * as THREE from 'three';
 import type { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import type { DatosCancha } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 import { TEMAS } from '../configuracion/colores/canchas';
 import type { Tema } from '../configuracion/colores/tema';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { Bolas } from './bolas/bolas';
@@ -198,7 +200,9 @@ export class Escena {
   altura = (x: number, z: number) => suelo(this.mundo, x, z);
   /** Igual, pero sin piso adentro del hoyo: para no pintar baldosas en el aire */
   pintable = (x: number, z: number) =>
-    this.mundo.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < M.RH + 0.1) ? NaN : this.altura(x, z);
+    this.mundo.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < MEDIDAS.RADIO_HOYO + 0.1)
+      ? NaN
+      : this.altura(x, z);
 
   /* ---- el podio y la portada ---- */
 

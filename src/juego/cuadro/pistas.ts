@@ -1,3 +1,5 @@
+/* La ayuda de una línea que se lee abajo mientras se juega */
+
 import { PODERES } from '../../configuracion/poderes';
 import { txt } from '../../interfaz/dom';
 import type { Jugador } from '../../partida/tipos';

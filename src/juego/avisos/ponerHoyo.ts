@@ -1,3 +1,5 @@
+/* Carga un hoyo en la escena y lo presenta con la cámara */
+
 import type { DatosCancha } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import { temaMenu } from '../../configuracion/colores/menu';

@@ -1,7 +1,7 @@
 /* Lo que empuja sin tocar: viento, ventiladores, agujeros negros, imán y rechazo */
 
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { Mundo } from '../mundo/tipos';
 import { enChorro, type Entorno } from './entorno';
 import { frio } from './suelo';
@@ -34,8 +34,8 @@ export function fuerzas(m: Mundo, b: Bola, en: Entorno) {
   }
 
   // si no se queda quieta nunca, el aire se va apagando
-  if (b.t > F.T_FRENO) {
-    const q = Math.max(0, 1 - (b.t - F.T_FRENO) * 0.5);
+  if (b.t > FISICA.SEGUNDOS_HASTA_FRENAR) {
+    const q = Math.max(0, 1 - (b.t - FISICA.SEGUNDOS_HASTA_FRENAR) * 0.5);
     empuje.x *= q;
     empuje.z *= q;
   }
@@ -48,8 +48,8 @@ function soplanVentiladores(m: Mundo, b: Bola) {
     const dz = p.z - f.z;
     const l = dx * f.dx + dz * f.dz;
     const enElChorro = l > 0 && l < f.largo && Math.abs(dx * f.dz - dz * f.dx) < f.ancho / 2;
-    if (enElChorro && p.y > f.y - 0.5 && p.y < f.y + M.ALTO_AIRE) {
-      const q = f.fuerza * F.SOPLO * liviana * (1 - (0.45 * l) / f.largo);
+    if (enElChorro && p.y > f.y - 0.5 && p.y < f.y + MEDIDAS.ALTO_VIENTO) {
+      const q = f.fuerza * FISICA.VIENTO * liviana * (1 - (0.45 * l) / f.largo);
       empuje.x += f.dx * q;
       empuje.z += f.dz * q;
     }
@@ -64,7 +64,7 @@ function soplaWind(m: Mundo, b: Bola, en: Entorno) {
       continue;
     }
 
-    const q = Math.abs(f.fuerza) * F.SOPLO * liviana;
+    const q = Math.abs(f.fuerza) * FISICA.VIENTO * liviana;
     const g = Math.sign(f.fuerza);
     const dx = f.dx * g;
     const dz = f.dz * g;
@@ -74,8 +74,8 @@ function soplaWind(m: Mundo, b: Bola, en: Entorno) {
       continue;
     }
 
-    const va = q * F.ARRASTRE;
-    const roce = (F.MU + F.K * h) * (frio(m, b, en) ? F.HIELO.mu : 1);
+    const va = q * FISICA.ARRASTRE_DE_WIND;
+    const roce = (FISICA.ROCE + FISICA.ROCE_POR_VELOCIDAD * h) * (frio(m, b, en) ? FISICA.EN_HIELO.ROCE : 1);
     const tope = h < va ? roce + 3 * (va - h) : roce * (1 - 0.2 * Math.min(2, h - va));
     if (h > 0.3) {
       const l = (dx * b.v.x + dz * b.v.z) / h;
@@ -86,7 +86,7 @@ function soplaWind(m: Mundo, b: Bola, en: Entorno) {
     }
 
     const e = Math.min(q, tope);
-    if (e > F.MU * 1.05 || frio(m, b, en)) {
+    if (e > FISICA.ROCE * 1.05 || frio(m, b, en)) {
       empuje.x += dx * e;
       empuje.z += dz * e;
     }
@@ -101,8 +101,8 @@ function tiranAgujerosNegros(b: Bola, en: Entorno) {
     const dx = q.p.x - b.p.x;
     const dz = q.p.z - b.p.z;
     const d = Math.hypot(dx, dz);
-    if (alcance(d, b.p.y - q.p.y, F.R_NEGRO, 1.5)) {
-      const k = 19 * (1 - d / F.R_NEGRO) + 3;
+    if (alcance(d, b.p.y - q.p.y, FISICA.RADIO_AGUJERO_NEGRO, 1.5)) {
+      const k = 19 * (1 - d / FISICA.RADIO_AGUJERO_NEGRO) + 3;
       empuje.x += (dx / d) * k;
       empuje.z += (dz / d) * k;
     }
@@ -118,8 +118,8 @@ function rechazan(b: Bola, en: Entorno) {
     const dx = b.p.x - q.p.x;
     const dz = b.p.z - q.p.z;
     const d = Math.hypot(dx, dz);
-    if (alcance(d, b.p.y - q.p.y, F.R_REPELE, 1.8)) {
-      const k = F.REPELE * Math.pow(1 - d / F.R_REPELE, 0.8);
+    if (alcance(d, b.p.y - q.p.y, FISICA.RADIO_RECHAZO, 1.8)) {
+      const k = FISICA.FUERZA_RECHAZO * Math.pow(1 - d / FISICA.RADIO_RECHAZO, 0.8);
       empuje.x += (dx / d) * k;
       empuje.z += (dz / d) * k;
     }
@@ -135,7 +135,7 @@ function atraeElHoyo(m: Mundo, b: Bola) {
     if (alcance(d, p.y - h.y, 4, 1.2)) {
       const q = 30 * (1 - d / 6);
       const lat = (v.x * dz - v.z * dx) / d;
-      const fr = Math.min(1, F.DT * 7);
+      const fr = Math.min(1, FISICA.PASO * 7);
       v.x -= (dz / d) * lat * fr;
       v.z += (dx / d) * lat * fr;
       empuje.x += (dx / d) * q;

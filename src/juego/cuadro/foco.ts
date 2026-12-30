@@ -1,10 +1,10 @@
+/* A quién sigue la cámara y a dónde mira */
+
 import type { V3 } from '../../comun/tipos';
 import { copaCerca } from '../../mundo/suelo';
 import type { Jugador } from '../../partida/tipos';
 import { juego, soloMira } from '../estado';
 import type { Cuadro } from './tipos';
-
-/* A quién sigue la cámara y a dónde mira */
 
 const primeroQueJuega = () => juego.partida.jug.find(j => j.fase !== 'listo') ?? null;
 

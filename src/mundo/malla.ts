@@ -1,7 +1,7 @@
 /* Los triángulos con los que choca la pelota */
 
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { Mundo } from './tipos';
 
 export const enum Mat {
@@ -37,7 +37,9 @@ export function repartir(
 }
 /** Las celdas que le tocan a una pelota de radio r: la XL mira más lejos */
 export const celdasDe = (m: Mundo, r: number) =>
-  r <= M.RB + 0.001 ? m.celdas : (m.anchas ??= repartir(m.tri, m.nTri, m.cx, m.cz, m.nx, m.nz, M.RXL + 0.06));
+  r <= MEDIDAS.RADIO_PELOTA + 0.001
+    ? m.celdas
+    : (m.anchas ??= repartir(m.tri, m.nTri, m.cx, m.cz, m.nx, m.nz, MEDIDAS.RADIO_SUPER_SIZE + 0.06));
 /** Los triángulos con los que choca la pelota, a medida que se arma el hoyo */
 export class Malla {
   readonly tri: number[] = [];

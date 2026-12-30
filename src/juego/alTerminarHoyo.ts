@@ -1,3 +1,5 @@
+/* Qué sigue cuando todos terminaron un hoyo */
+
 import { finDeLaPrueba } from './creador/finDeLaPrueba';
 import { programar } from './espera';
 import { juego } from './estado';

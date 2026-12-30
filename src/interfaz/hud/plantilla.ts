@@ -1,10 +1,10 @@
-import { ICONO } from '../iconos';
-
-/* El HUD está armado con piezas de la cancha: el marcador es un tramo de torre que flota, los números van en
+/* El HTML del HUD.
+   El HUD está armado con piezas de la cancha: el marcador es un tramo de torre que flota, los números van en
    cubos como los de los "?", el hoyo en su bandera, y las esquinas de abajo son torres que suben del vacío.
-
    data-q: pieza que cambia durante el juego (las maneja `Piezas`)
    data-h: botón, con el nombre de su acción en `AccionesHud` */
+
+import { ICONO } from '../iconos';
 
 const BANDERA = `<svg viewBox="0 0 56 48" aria-hidden="true">
   <path class="as" d="M4 2.500a2.500 2.500 0 0 1 5 0V48H4z"/>

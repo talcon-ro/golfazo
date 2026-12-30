@@ -1,3 +1,5 @@
+/* Abre y cierra el creador de mapas */
+
 import type * as Creador from '../../editor/entrada';
 import { pruebaSana } from '../../editor/hojas/poderes/prueba';
 import type { Casa } from '../../editor/tipos';

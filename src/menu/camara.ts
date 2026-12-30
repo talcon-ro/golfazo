@@ -1,3 +1,5 @@
+/* Cómo se mueve la cámara del menú */
+
 import { entre, uno } from '../comun/azar';
 import { clamp } from '../comun/numeros';
 import type { V3 } from '../comun/tipos';

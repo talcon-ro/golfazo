@@ -1,3 +1,5 @@
+/* Cuentas chicas que se usan en todos lados */
+
 export const TAU = Math.PI * 2;
 
 export const clamp = (valor: number, minimo: number, maximo: number) =>

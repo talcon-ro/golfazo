@@ -1,7 +1,7 @@
 /* El hoyo donde se emboca: las paredes de la copa y su aro */
 import * as THREE from 'three';
 import type { Tema } from '../../configuracion/colores/tema';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { fundir } from '../comun/piezas';
 import { matCopa } from './materiales';
 import { oscurece } from './obra';
@@ -13,14 +13,21 @@ const gCopa = () =>
   fundir(
     [
       {
-        forma: new THREE.CylinderGeometry(M.RH, M.RH, M.PROF, 36, 1, true),
+        forma: new THREE.CylinderGeometry(
+          MEDIDAS.RADIO_HOYO,
+          MEDIDAS.RADIO_HOYO,
+          MEDIDAS.PROFUNDIDAD_HOYO,
+          36,
+          1,
+          true
+        ),
         color: '#ffffff',
-        lugar: [0, -M.PROF / 2, 0]
+        lugar: [0, -MEDIDAS.PROFUNDIDAD_HOYO / 2, 0]
       },
       {
-        forma: new THREE.CircleGeometry(M.RH, 36),
+        forma: new THREE.CircleGeometry(MEDIDAS.RADIO_HOYO, 36),
         color: '#ffffff',
-        lugar: [0, -M.PROF, 0],
+        lugar: [0, -MEDIDAS.PROFUNDIDAD_HOYO, 0],
         giro: [-Math.PI / 2, 0, 0]
       }
     ],
@@ -32,7 +39,7 @@ export function ponerCopas(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
   const pared = matCopa(oscurece(tema.piso, 0.1), oscurece(tema.pared, 0.3));
   const copa = new Serie(gCopa(), pared, copas, padre, false);
   const aro = new Serie(
-    new THREE.RingGeometry(M.RH - 0.012, M.RH + 0.05, 56).rotateX(-Math.PI / 2),
+    new THREE.RingGeometry(MEDIDAS.RADIO_HOYO - 0.012, MEDIDAS.RADIO_HOYO + 0.05, 56).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({
       color: '#e6e8ef',
       polygonOffset: true,

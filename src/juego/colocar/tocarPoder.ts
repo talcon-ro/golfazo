@@ -1,3 +1,5 @@
+/* Qué pasa al activar un poder desde el HUD */
+
 import { PODERES, type IdPoder } from '../../configuracion/poderes';
 import { aviso } from '../../interfaz/avisos';
 import { motivoNoUsar, usarPoder } from '../../partida/poderes';

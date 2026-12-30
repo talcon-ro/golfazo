@@ -1,5 +1,7 @@
+/* Deja el juego a mano para las pruebas automáticas */
+
 import { planear } from '../bots/planear';
-import { F } from '../configuracion/fisica';
+import { FISICA } from '../configuracion/fisica';
 import { suelo } from '../mundo/suelo';
 import { nivelSalida } from '../sonido/mesa';
 import { tocarPoder } from './colocar/tocarPoder';
@@ -44,7 +46,7 @@ export function abrirParaPruebas() {
     final: ceremonia,
     planear,
     suelo,
-    F,
+    F: FISICA,
     nivelSalida
   };
   Object.assign(window, { gm });

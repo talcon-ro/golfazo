@@ -1,3 +1,5 @@
+/* La sala de espera: quiénes están y a qué se va a jugar */
+
 import { selector } from '../../interfaz/armado/selector';
 import { cara } from '../../interfaz/cara';
 import { el, txt } from '../../interfaz/dom';

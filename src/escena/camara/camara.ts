@@ -1,3 +1,5 @@
+/* La cámara: seguir la pelota, ver el hoyo entero y presentarlo */
+
 import * as THREE from 'three';
 import { clamp, giro, mezcla } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';

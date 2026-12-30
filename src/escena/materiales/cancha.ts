@@ -1,16 +1,18 @@
+/* La textura de las paredes y los pisos, y cómo se ven el moco y el hielo.
+   En los shaders:
+   vPos: el punto, en unidades de la cancha.
+   aux (vAux): lo que cada vértice sabe de su pared o su piso. En las paredes: hoyo, posición a lo largo,
+   altura (0 a 1) y
+   si lleva moco (1 = cara, 2 = tapa). En el piso: el centro del hoyo (y, z) y su altura (w).
+   ih (vIh): a qué hoyo pertenece el piso; más de 900 = helado para siempre.
+   kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
+
 import * as THREE from 'three';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { RUIDO } from './ruido';
 import { UNIFORMES } from './uniformes';
 import './brillo';
 import './niebla';
-
-/* En los shaders:
-   vPos: el punto, en unidades de la cancha.
-   aux (vAux): lo que cada vértice sabe de su pared o su piso. En las paredes: hoyo, posición a lo largo, altura (0 a 1) y
-   si lleva moco (1 = cara, 2 = tapa). En el piso: el centro del hoyo (y, z) y su altura (w).
-   ih (vIh): a qué hoyo pertenece el piso; más de 900 = helado para siempre.
-   kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
 
 /** Paredes: bloques de distinto tono, y el moco que chorrea desde arriba */
 const COLOR_PARED = `
@@ -26,7 +28,7 @@ const COLOR_PARED = `
 
 /** Pisos: el agujero del hoyo, la cuadrícula que deja leer la distancia, y el hielo con sus grietas */
 const COLOR_PISO = `
-  if ( distance( vPos.xz, vAux.yz ) < ${M.RH.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
+  if ( distance( vPos.xz, vAux.yz ) < ${MEDIDAS.RADIO_HOYO.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
   vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
   float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
   if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas

@@ -1,3 +1,5 @@
+/* Lo que se escribe en cada parte del marcador. */
+
 import { COLORES } from '../../configuracion/colores/jugadores';
 import { colorDe, PODERES, type IdPoder } from '../../configuracion/poderes';
 import { SIN_RELOJ } from '../../configuracion/reglas';
@@ -6,8 +8,6 @@ import type { Efecto, Jugador } from '../../partida/tipos';
 import { caraDe } from '../cara';
 import { txt } from '../dom';
 import { golpesEn, totalDe } from '../tablas';
-
-/* Lo que se escribe en cada parte del marcador. */
 
 export function textoReloj(segundos: number): string {
   if (segundos > SIN_RELOJ) {

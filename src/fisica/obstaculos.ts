@@ -1,7 +1,7 @@
 /* Choques contra bumpers, aspas y bloques que se mueven */
 
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { posMovil } from '../mundo/mecanismos';
 import type { Aspa } from '../mundo/tipos';
 import { rodar } from './bola';
@@ -28,8 +28,8 @@ function chocarBumper(t: Tramo, c: V3, evento: (p: V3) => Evento) {
   const dx = p.x - c.x;
   const dz = p.z - c.z;
   const d = Math.hypot(dx, dz);
-  const R = M.R_BUMPER + b.r;
-  if (d >= R || d < 1e-6 || p.y - c.y > M.ALTO_BUMPER + b.r || p.y < c.y - 0.2) {
+  const R = MEDIDAS.RADIO_BUMPER + b.r;
+  if (d >= R || d < 1e-6 || p.y - c.y > MEDIDAS.ALTO_BUMPER + b.r || p.y < c.y - 0.2) {
     return;
   }
 
@@ -55,7 +55,7 @@ function chocarBumper(t: Tramo, c: V3, evento: (p: V3) => Evento) {
   v.z += (sale - vn) * nz;
   rodar(b);
   b.empujes++;
-  aviso(evento({ x: c.x + nx * M.R_BUMPER, y: p.y, z: c.z + nz * M.R_BUMPER }));
+  aviso(evento({ x: c.x + nx * MEDIDAS.RADIO_BUMPER, y: p.y, z: c.z + nz * MEDIDAS.RADIO_BUMPER }));
 }
 /** Aspas: cápsulas que giran con el reloj del hoyo */
 export function chocarAspas(t: Tramo, reloj: number) {
@@ -65,7 +65,7 @@ export function chocarAspas(t: Tramo, reloj: number) {
     const dx = p.x - a.x;
     const dz = p.z - a.z;
     const d = Math.hypot(dx, dz);
-    if (d > a.largo + 1 || Math.abs(p.y - baja - a.y - M.ALTO_ASPA) > 0.55) {
+    if (d > a.largo + 1 || Math.abs(p.y - baja - a.y - MEDIDAS.ALTO_ASPA) > 0.55) {
       continue;
     }
 
@@ -78,7 +78,7 @@ export function chocarAspas(t: Tramo, reloj: number) {
 }
 function chocarEje({ b, aviso }: Tramo, a: Aspa, dx: number, dz: number, d: number) {
   const { p, v } = b;
-  const R = M.R_EJE + b.r;
+  const R = MEDIDAS.RADIO_EJE + b.r;
   if (d >= R || d <= 1e-6) {
     return;
   }
@@ -96,7 +96,7 @@ function chocarEje({ b, aviso }: Tramo, a: Aspa, dx: number, dz: number, d: numb
 }
 function chocarBrazo({ b, aviso }: Tramo, a: Aspa, an: number, dx: number, dz: number) {
   const { p, v } = b;
-  const R = M.R_ASPA + b.r;
+  const R = MEDIDAS.RADIO_ASPA + b.r;
   const ux = Math.cos(an);
   const uz = -Math.sin(an);
   const s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));

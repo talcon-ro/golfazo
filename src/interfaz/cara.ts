@@ -1,3 +1,5 @@
+/* La carita de cada jugador */
+
 import { COLORES } from '../configuracion/colores/jugadores';
 
 /** Dónde va cada ojo */

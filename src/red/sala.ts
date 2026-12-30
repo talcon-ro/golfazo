@@ -1,8 +1,8 @@
-import type { DataConnection, Peer } from 'peerjs';
-import { conectar } from './conexion';
-
 /* Salas en línea: conexión directa entre navegadores (WebRTC) con PeerJS.
    Todos se conectan al anfitrión, que reenvía los mensajes. */
+
+import type { DataConnection, Peer } from 'peerjs';
+import { conectar } from './conexion';
 
 export interface Persona {
   id: string;

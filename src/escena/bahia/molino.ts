@@ -1,3 +1,5 @@
+/* Los molinos de viento del fondo */
+
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import type { Pieza } from '../comun/piezas';

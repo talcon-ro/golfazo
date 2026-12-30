@@ -1,6 +1,6 @@
 /* Vidrio, gel y agua. Los reflejos son baratos (sin segunda pasada): el brillo sale del cielo que ya se usa como reflejo, de un borde claro según el ángulo y de luces pintadas */
 import * as THREE from 'three';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { RUIDO } from '../materiales/ruido';
 import { UNIFORMES } from '../materiales/uniformes';
 import { PISOS } from './pisos';
@@ -40,7 +40,7 @@ export function matAero(
         '#include <color_fragment>\n' +
           (piso
             ? `
-        if ( distance( vPos.xz, vAux.yz ) < ${M.RH.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
+        if ( distance( vPos.xz, vAux.yz ) < ${MEDIDAS.RADIO_HOYO.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
         diffuseColor.rgb = cPiso( diffuseColor.rgb, vPos.xz, vIh > 900. ? 1. : vAux.x, kLuz, kRug );
         // onda que sale del hoyo, como una gota en el agua
         { float r = distance( vPos.xz, vAux.yz ), o = sin( r * 9. - uT * 3.2 ) * exp( - r * 1.15 ) * smoothstep( .5, .62, r ) * step( abs( vPos.y - vAux.w ), .6 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .9, 1., 1. ), clamp( o, 0., 1. ) * .75 ); kLuz += vec3( .5, .8, .85 ) * max( o, 0. ) * .35; }

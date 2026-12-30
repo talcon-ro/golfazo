@@ -9,7 +9,7 @@ import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
-import { F } from '../src/configuracion/fisica';
+import { FISICA } from '../src/configuracion/fisica';
 import { copiaBola, golpear, nuevaBola } from '../src/fisica/bola';
 import { nuevoEntorno } from '../src/fisica/entorno';
 import { paso } from '../src/fisica/paso';
@@ -49,7 +49,7 @@ function cerca(m: Mundo, a: number, f: number, t: number): number {
   let r = 'rueda';
   for (let k = 0; r === 'rueda' && k < 3600; k++) {
     r = paso(m, b, e);
-    e.t += F.DT;
+    e.t += FISICA.PASO;
     if (k % 4 === 0) {
       for (const h of m.hoyos) {
         if (!h.suma && Math.abs(b.p.y - h.y) < 0.8) {

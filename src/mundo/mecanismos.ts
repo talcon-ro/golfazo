@@ -1,7 +1,7 @@
 /* Saltadores, ventiladores, aspas, bloques que se mueven y portales, en su lugar */
 
 import type { DatosHoyo } from '../canchas/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { EnPiso } from './compilar';
 import { alturaLista } from './suelo';
 import type { Aspa, Movil, Portal, Trampolin, Ventilador } from './tipos';
@@ -25,7 +25,12 @@ export const armarTrampolines = (d: DatosHoyo, en: EnPiso): Trampolin[] =>
   (d.trampolines || []).map(t => {
     const o = en(t[0], t[1]);
     const destino = en(t[2], t[3]);
-    return { ...o, destino, arco: t[4], vy: Math.sqrt(2 * M.G * (Math.max(0, destino.y - o.y) + t[4])) };
+    return {
+      ...o,
+      destino,
+      arco: t[4],
+      vy: Math.sqrt(2 * MEDIDAS.GRAVEDAD * (Math.max(0, destino.y - o.y) + t[4]))
+    };
   });
 export const armarVentiladores = (d: DatosHoyo, piso: number[]): Ventilador[] =>
   (d.ventiladores || []).map(f => {

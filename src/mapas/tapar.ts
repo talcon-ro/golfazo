@@ -1,6 +1,6 @@
 /* Que nada tape un hoyo */
 
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { AIRE_MURO, entradas, ocupado, pisaCopa, pisaTornado } from '../fisica/entradas';
 import { compilar } from '../mundo/compilar';
 import { distSeg, enCaja } from '../mundo/geometria';
@@ -73,21 +73,23 @@ export const tapado = (m: Mundo, x: number, v: number, r: number, salvo?: Par) =
       ) < r
     );
   }) ||
-  m.bumpers.some(b => Math.hypot(b.x - x, -b.z - v) < M.R_BUMPER + r) ||
-  m.portales.some(b => Math.hypot(b.x - x, -b.z - v) < M.R_PORTAL + r) ||
-  m.trampolines.some(b => Math.hypot(b.x - x, -b.z - v) < M.R_TRAMPOLIN + r) ||
+  m.bumpers.some(b => Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_BUMPER + r) ||
+  m.portales.some(b => Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_PORTAL + r) ||
+  m.trampolines.some(b => Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_TRAMPOLIN + r) ||
   (!!salvo &&
     m.hoyos.some(
-      b => Math.hypot(b.x - salvo[0], -b.z - salvo[1]) > 0.01 && Math.hypot(b.x - x, -b.z - v) < M.RH * 2
+      b =>
+        Math.hypot(b.x - salvo[0], -b.z - salvo[1]) > 0.01 &&
+        Math.hypot(b.x - x, -b.z - v) < MEDIDAS.RADIO_HOYO * 2
     ));
 /* ---------- nada tapa un hoyo ---------- */
 /** Medio ancho de lo redondo y macizo */
 const REDONDO: Partial<Record<Tipo, number>> = {
-  bumper: M.R_BUMPER,
-  negro: M.R_BUMPER,
-  salto: M.R_TRAMPOLIN,
-  portal: M.R_PORTAL,
-  aspa: M.R_EJE
+  bumper: MEDIDAS.RADIO_BUMPER,
+  negro: MEDIDAS.RADIO_BUMPER,
+  salto: MEDIDAS.RADIO_TRAMPOLIN,
+  portal: MEDIDAS.RADIO_PORTAL,
+  aspa: MEDIDAS.RADIO_EJE
 };
 /** La pieza q pisa el hoyo o no deja que la pelota pase entre ella y el borde. Un bloque que va y viene lo destapa solo, así que no cuenta */
 function pisa(q: Pieza, h: { x: number; v: number }): boolean {
@@ -113,7 +115,7 @@ function pisa(q: Pieza, h: { x: number; v: number }): boolean {
   };
 
   if (q.t === 'muro') {
-    return d.muros!.some(m => distSeg(h.x, h.v, m[0], m[1], m[2], m[3]) < AIRE_MURO + M.ANCHO_MURO / 2);
+    return d.muros!.some(m => distSeg(h.x, h.v, m[0], m[1], m[2], m[3]) < AIRE_MURO + MEDIDAS.ANCHO_MURO / 2);
   }
 
   if (q.t === 'adorno') {

@@ -1,3 +1,5 @@
+/* Pinta una imagen para envolver una pelota */
+
 import * as THREE from 'three';
 
 const ANCHO = 512;

@@ -1,3 +1,5 @@
+/* Juega el mapa que se está armando */
+
 import { barajar } from '../../comun/azar';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../../configuracion/poderes';
 import { ventanaMano } from '../../editor/hojas/poderes/mano';

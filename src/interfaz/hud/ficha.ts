@@ -1,3 +1,5 @@
+/* La ficha que explica el poder elegido */
+
 import { CLASES, colorDe, PODERES, type IdPoder, type Pide } from '../../configuracion/poderes';
 import type { Partida } from '../../partida/partida';
 import { motivoNoUsar } from '../../partida/poderes';

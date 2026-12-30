@@ -1,3 +1,5 @@
+/* Empieza una partida, sea de verdad o la que se ve de fondo en el menú */
+
 import { pedirPlan } from '../bots/pedirPlan';
 import { cerrarModal, pantalla } from '../interfaz/ventanas';
 import { seguirDesdeFoto } from '../partida/enRed';

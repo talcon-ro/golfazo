@@ -1,3 +1,5 @@
+/* Materiales y cuentas de color que se usan en toda la escena */
+
 import * as THREE from 'three';
 
 /** Material que toma el color de cada vértice */

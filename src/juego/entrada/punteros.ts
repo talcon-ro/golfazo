@@ -1,3 +1,5 @@
+/* El dedo o el mouse sobre la cancha: tirar, girar la cámara y elegir dónde va un poder */
+
 import { puntas } from '../../escena/efectos/mira/fuerza';
 import { aviso } from '../../interfaz/avisos';
 import { iniciarAudio } from '../../sonido/mesa';
@@ -7,8 +9,6 @@ import { juego, soltarMira, tiroEnMano, yo } from '../estado';
 import { empezarArrastre, estirar } from '../punteria/arrastre';
 import { tirar } from '../punteria/miras';
 import { empezarToque, moverEnElMenu, olvidarToque, terminarToque } from './enElMenu';
-
-/* El dedo o el mouse sobre la cancha: tirar, girar la cámara y elegir dónde va un poder */
 
 const BOTON_IZQUIERDO = 0;
 const BOTON_DERECHO = 2;

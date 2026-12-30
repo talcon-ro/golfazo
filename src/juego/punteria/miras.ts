@@ -1,5 +1,7 @@
+/* Cuántas miras hay, cuánto se balancean y por cuál sale la pelota */
+
 import { uno } from '../../comun/azar';
-import { ABANICO } from '../../configuracion/reglas';
+import { ABANICO_DE_MIRAS } from '../../configuracion/reglas';
 import type { Apunte } from '../../escena/efectos/mira/fuerza';
 import { balanceo, tresMiras } from '../../partida/mira';
 import type { Jugador } from '../../partida/tipos';
@@ -21,7 +23,7 @@ export function punteria(j: Jugador, base: number, fuerza: number): { dirs: numb
 function desvios({ prox: efectos }: Jugador, fuerza: number): number[] {
   const { reloj } = juego.escena;
   if (efectos.toomany) {
-    return efectos.steady ? [-ABANICO, 0, ABANICO] : tresMiras(reloj);
+    return efectos.steady ? [-ABANICO_DE_MIRAS, 0, ABANICO_DE_MIRAS] : tresMiras(reloj);
   }
 
   return [efectos.steady ? 0 : balanceo(reloj, fuerza)];

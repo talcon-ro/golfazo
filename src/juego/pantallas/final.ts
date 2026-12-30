@@ -1,3 +1,5 @@
+/* La tabla final y los botones para seguir */
+
 import { el } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { tablaFinal, tiraPremios } from '../../interfaz/tablas';

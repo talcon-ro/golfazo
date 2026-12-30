@@ -1,3 +1,6 @@
+/* Las reglas (partida/) no dibujan ni suenan: cuentan lo que pasó con un aviso. Acá se decide qué se ve
+   y qué se escucha con cada uno. Las canchas de fondo del menú usan lo mismo, sin carteles ni sonido. */
+
 import { empacarAviso } from '../../partida/enRed';
 import type { Aviso } from '../../partida/tipos';
 import { juego } from '../estado';
@@ -8,9 +11,6 @@ import { abrirCubo, verPoder } from './poder';
 import { ponerHoyo } from './ponerHoyo';
 import type { Datos } from './tipos';
 import { aparecer, caer, embocar, golpear, quedarQuieta, sinTiempo, soltarse, trabarse } from './tiro';
-
-/* Las reglas (partida/) no dibujan ni suenan: cuentan lo que pasó con un aviso. Acá se decide qué se ve y qué se
-   escucha con cada uno. Las canchas de fondo del menú usan lo mismo, sin carteles ni sonido. */
 
 const QUE_HACER: { [Nombre in Aviso['a']]?: (aviso: Datos<Nombre>) => void } = {
   hoyo: ponerHoyo,

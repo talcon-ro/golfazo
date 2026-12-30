@@ -1,6 +1,6 @@
 /* Lo que lleva de un lugar a otro sin rodar, para medir distancias */
 
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { PASO, type Grilla } from './grilla';
 import { cruzar } from './pasos';
 import type { Mundo } from './tipos';
@@ -14,12 +14,12 @@ export class Atajos {
 
   constructor(g: Grilla, m: Mundo) {
     for (const t of m.trampolines) {
-      this.boca(g.firme(t.destino.x, t.destino.z), g.cercanas(t.x, t.z, M.R_TRAMPOLIN - 0.1));
+      this.boca(g.firme(t.destino.x, t.destino.z), g.cercanas(t.x, t.z, MEDIDAS.RADIO_TRAMPOLIN - 0.1));
     }
 
     for (const p of m.portales) {
       const q = m.portales[p.par];
-      this.boca(g.firme(q.x + q.dx, q.z + q.dz), g.cercanas(p.x, p.z, M.R_PORTAL - 0.1));
+      this.boca(g.firme(q.x + q.dx, q.z + q.dz), g.cercanas(p.x, p.z, MEDIDAS.RADIO_PORTAL - 0.1));
     }
 
     for (const p of m.pasos) {

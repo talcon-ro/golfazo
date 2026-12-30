@@ -1,3 +1,5 @@
+/* Pasa los colores de la cancha a los botones y ventanas */
+
 import type { Tema } from '../configuracion/colores/tema';
 import { $ } from './dom';
 

@@ -1,3 +1,5 @@
+/* El material de las burbujas */
+
 import * as THREE from 'three';
 import { UNIFORMES } from '../materiales/uniformes';
 

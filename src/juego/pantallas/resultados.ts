@@ -1,3 +1,5 @@
+/* La tabla que se ve entre un hoyo y el siguiente */
+
 import { el } from '../../interfaz/dom';
 import { tablaPuntos } from '../../interfaz/tablas';
 import { pantalla, ventana } from '../../interfaz/ventanas';

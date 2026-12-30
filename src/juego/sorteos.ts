@@ -1,3 +1,5 @@
+/* Lo que se sortea al empezar: canchas, hora del día y pelotas de otros deportes */
+
 import { pielDe, sorteo } from '../escena/pelotas/sorteo';
 import type { QueJugar } from '../interfaz/armado/tipos';
 import type { Mapa } from '../mapas/tipos';

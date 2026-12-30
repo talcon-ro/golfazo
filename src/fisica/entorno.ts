@@ -1,7 +1,7 @@
 /* Lo que cambia mientras se juega: bumpers puestos, tornados, viento, hielo y paredes pegajosas */
 
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 
@@ -37,7 +37,7 @@ export const enChorro = (f: Rafaga, p: V3) => {
 
   const x = p.x - f.x;
   const z = p.z - f.z!;
-  return x * f.dx + z * f.dz > 0 && Math.abs(x * f.dz - z * f.dx) < M.ANCHO_AIRE / 2;
+  return x * f.dx + z * f.dz > 0 && Math.abs(x * f.dz - z * f.dx) < MEDIDAS.ANCHO_VIENTO / 2;
 };
 export interface Entorno {
   /** reloj del hoyo: mueve aspas, bloques y tornados */

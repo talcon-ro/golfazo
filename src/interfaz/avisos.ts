@@ -1,3 +1,5 @@
+/* Los mensajes que aparecen y se van solos */
+
 import { colorDe, PODERES, type IdPoder } from '../configuracion/poderes';
 import type { Jugador } from '../partida/tipos';
 import { caraDe } from './cara';

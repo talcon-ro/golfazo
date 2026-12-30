@@ -2,10 +2,15 @@
 
 import { uno } from '../comun/azar';
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../configuracion/poderes';
-import { sinTiempo, T_BLOQUE, T_TRABA, VIDAS } from '../configuracion/reglas';
+import {
+  golpesSinTiempo,
+  SEGUNDOS_SIN_CUBO,
+  SEGUNDOS_TRABADA,
+  VIDAS_DEL_BUMPER
+} from '../configuracion/reglas';
 import { cambiarRadio, empujar, nuevaBola } from '../fisica/bola';
 import { enChorro, posTornado } from '../fisica/entorno';
 import { enBoca } from '../fisica/hoyo';
@@ -26,8 +31,8 @@ export function olvidarPlan(j: Jugador) {
 /** Tamaño que le toca según los efectos vigentes */
 export function ajustarTamano(partida: Partida, j: Jugador) {
   const e = j.fase === 'rueda' && !j.empujado ? j.tiro : j.prox;
-  const comun = e.fun ? M.RXS : M.RB;
-  const r = e.super ? M.RXL : comun;
+  const comun = e.fun ? MEDIDAS.RADIO_FUN_SIZE : MEDIDAS.RADIO_PELOTA;
+  const r = e.super ? MEDIDAS.RADIO_SUPER_SIZE : comun;
   if (r === j.bola.r) {
     return;
   }
@@ -44,7 +49,7 @@ export function moverSiLaEmpujan(partida: Partida, j: Jugador, dt: number): bool
   const p = b.p;
   const t = partida.en.t;
   const va = (por: 'gas' | 'tornado' | 'repele' | 'aspa', x: number, y: number, z: number) => {
-    j.previa = { p: { ...p, y: p.y - b.r + M.RB }, portal: b.portal };
+    j.previa = { p: { ...p, y: p.y - b.r + MEDIDAS.RADIO_PELOTA }, portal: b.portal };
     j.fase = 'rueda';
     j.empujado = true;
     olvidarPlan(j);
@@ -71,8 +76,8 @@ export function moverSiLaEmpujan(partida: Partida, j: Jugador, dt: number): bool
       const dx = p.x - q.p.x;
       const dz = p.z - q.p.z;
       const d = Math.hypot(dx, dz) || 1;
-      if (d < F.R_REPELE * 0.8 && Math.abs(p.y - q.p.y) < 1.2) {
-        const v = 5 + 8 * (1 - d / F.R_REPELE);
+      if (d < FISICA.RADIO_RECHAZO * 0.8 && Math.abs(p.y - q.p.y) < 1.2) {
+        const v = 5 + 8 * (1 - d / FISICA.RADIO_RECHAZO);
         return va('repele', (dx / d) * v, 0, (dz / d) * v);
       }
     }
@@ -132,7 +137,7 @@ export function moverSiSoplaWind(partida: Partida, j: Jugador) {
     return;
   }
 
-  j.previa = { p: { ...b.p, y: b.p.y - b.r + M.RB }, portal: b.portal };
+  j.previa = { p: { ...b.p, y: b.p.y - b.r + MEDIDAS.RADIO_PELOTA }, portal: b.portal };
   j.soplos++;
   j.corrida = 0;
   j.salio = true;
@@ -151,14 +156,14 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
   const pie = p.y - b.r;
   const q = partida.en.puestos.find(
     ({ p: suyo }) =>
-      Math.hypot(p.x - suyo.x, p.z - suyo.z) < M.R_BUMPER + b.r - 0.03 &&
-      Math.abs(pie - suyo.y) < M.ALTO_BUMPER
+      Math.hypot(p.x - suyo.x, p.z - suyo.z) < MEDIDAS.RADIO_BUMPER + b.r - 0.03 &&
+      Math.abs(pie - suyo.y) < MEDIDAS.ALTO_BUMPER
   );
   if (!q) {
     return false;
   }
 
-  const R = M.R_BUMPER + b.r + 0.02;
+  const R = MEDIDAS.RADIO_BUMPER + b.r + 0.02;
   const a0 = Math.hypot(p.x - q.p.x, p.z - q.p.z) > 0.05 ? Math.atan2(p.z - q.p.z, p.x - q.p.x) : j.i * 2.4;
   for (let k = 0; k < 24; k++) {
     const a = a0 + ((k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 12;
@@ -175,7 +180,7 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
     p.y = y + b.r;
     p.z = z;
     b.portal = -1;
-    j.previa = { p: { x, y: y + M.RB, z }, portal: -1 };
+    j.previa = { p: { x, y: y + MEDIDAS.RADIO_PELOTA, z }, portal: -1 };
     j.corrida = 0;
     j.salio = true;
     j.fase = 'rueda';
@@ -191,7 +196,7 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
     return false;
   }
 
-  for (let n = q.golpes; n < VIDAS; n++) {
+  for (let n = q.golpes; n < VIDAS_DEL_BUMPER; n++) {
     avisarChoque(partida, j, { tipo: 'puesto', p: { ...q.p }, id: q.id });
   }
 
@@ -201,7 +206,7 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
 export function rodarPelota(partida: Partida, j: Jugador) {
   // trabada en la boca del hoyo: nada la saca de ahí
   if (j.traba > 0) {
-    j.traba -= F.DT;
+    j.traba -= FISICA.PASO;
     if (j.traba <= 0) {
       soltarDeLaBoca(partida, j);
     }
@@ -236,7 +241,7 @@ function juntarCajas(partida: Partida, j: Jugador) {
       return;
     }
 
-    caja.vuelve = T_BLOQUE;
+    caja.vuelve = SEGUNDOS_SIN_CUBO;
     const poder = j.poderes.length < MAX_PODERES ? sortearPoder(partida, i) : null;
     if (poder) {
       j.poderes.push(poder);
@@ -261,7 +266,7 @@ function trabarEnLaBoca(partida: Partida, j: Jugador): boolean {
     return false;
   }
 
-  j.traba = T_TRABA;
+  j.traba = SEGUNDOS_TRABADA;
   partida.avisar({ a: 'trabada', j });
   return true;
 }
@@ -325,7 +330,7 @@ export function avisarChoque(partida: Partida, j: Jugador, e: Evento) {
 export function golpearPuesto(partida: Partida, j: Jugador, id: number) {
   const i = partida.en.puestos.findIndex(p => p.id === id);
   const q = partida.en.puestos[i];
-  if (q && !q.fijo && ++q.golpes >= VIDAS) {
+  if (q && !q.fijo && ++q.golpes >= VIDAS_DEL_BUMPER) {
     partida.en.puestos.splice(i, 1);
     partida.avisar({ a: 'rompe', j, p: q.p, id });
   }
@@ -338,7 +343,7 @@ export function esperarTrasTiro(partida: Partida, s: number) {
 export function volverDeLaCaida(partida: Partida, j: Jugador) {
   const emp = j.empujado;
   j.empujado = false;
-  const q = { x: j.previa.p.x, y: j.previa.p.y - M.RB, z: j.previa.p.z };
+  const q = { x: j.previa.p.x, y: j.previa.p.y - MEDIDAS.RADIO_PELOTA, z: j.previa.p.z };
   const l = emp && barrido(partida.m, q.x, q.z, q.y) ? lugarLibre(partida.m, q.x, q.z, q.y) : q; // la tiró un aspa: vuelve cerca, donde el aspa no llega
   j.bola = nuevaBola(l, j.i);
   j.bola.portal = l === q ? j.previa.portal : -1;
@@ -356,7 +361,7 @@ export function volverDeLaCaida(partida: Partida, j: Jugador) {
 }
 /** Se le acabó el reloj (o se fue) sin embocar */
 export function quedarSinTiempo(partida: Partida, j: Jugador) {
-  j.golpes = sinTiempo(j.golpes, partida.m.par);
+  j.golpes = golpesSinTiempo(j.golpes, partida.m.par);
   j.fase = 'listo';
   j.salio = false;
   partida.avisar({ a: 'limite', j });
@@ -378,7 +383,7 @@ export function mudar(partida: Partida, j: Jugador, l: Lugar) {
     soplos: 0,
     corrida: 0,
     traba: 0,
-    previa: { p: { ...l.p, y: l.p.y + M.RB }, portal: l.portal }
+    previa: { p: { ...l.p, y: l.p.y + MEDIDAS.RADIO_PELOTA }, portal: l.portal }
   });
   ajustarTamano(partida, j);
   olvidarPlan(j);

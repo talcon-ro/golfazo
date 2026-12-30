@@ -1,3 +1,5 @@
+/* Lo que se ve y suena con las cajas "?" y los poderes */
+
 import type { V3 } from '../../comun/tipos';
 import { colorDe, PODERES, type IdPoder } from '../../configuracion/poderes';
 import { aviso, insignia } from '../../interfaz/avisos';
@@ -9,8 +11,6 @@ import { seOye } from '../oido';
 import { cruzarPorElAire, olvidarCamino } from '../pelotas';
 import { colorVivo, enElPiso, pintarPiso } from './comun';
 import type { Datos } from './tipos';
-
-/* Los cubos "?" y los poderes */
 
 /** Tocó un cubo "?". poder: el que salió, o null si ya tenía tres */
 export function abrirCubo({ j, i, poder }: Datos<'bloque'>) {

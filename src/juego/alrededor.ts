@@ -1,3 +1,5 @@
+/* El paso del día y las sorpresas del cielo durante una partida */
+
 import type { Ambientacion, Momento } from '../canchas/tipos';
 import { entre, uno } from '../comun/azar';
 import type { Escena } from '../escena/escena';

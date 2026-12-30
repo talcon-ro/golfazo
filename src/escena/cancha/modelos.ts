@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TAU } from '../../comun/numeros';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { caja, cilindro, fundir, type Pieza } from '../comun/piezas';
 
 /** Botón de pinball: base clara, faldón grueso de color y tapa casi plana con un aro fino. Más bajo que una pelota */
 export const gBumper = (a: string, b: string) => {
-  const R = M.R_BUMPER;
-  const H = M.ALTO_BUMPER;
+  const R = MEDIDAS.RADIO_BUMPER;
+  const H = MEDIDAS.ALTO_BUMPER;
   const V = (l: number[][]) =>
     new THREE.LatheGeometry(
       l.map(([x, y]) => new THREE.Vector2(x, y)),
@@ -88,7 +88,7 @@ export const gSaltador = (a: string, b: string) => {
 
 /** Barra redonda de un molinete, de largo 1: se estira al ponerla */
 export const gBarra = () => {
-  const barra = cilindro(M.R_ASPA, M.R_ASPA, 1, 14);
+  const barra = cilindro(MEDIDAS.RADIO_ASPA, MEDIDAS.RADIO_ASPA, 1, 14);
   barra.rotateZ(Math.PI / 2).translate(0.5, 0, 0);
   return barra;
 };
@@ -97,8 +97,16 @@ export const gBarra = () => {
 export const gEje = (base: string, color: string) =>
   fundir(
     [
-      { forma: cilindro(M.R_EJE, M.R_EJE + 0.05, 0.52, 20), color: base, lugar: [0, 0.26, 0] },
-      { forma: cilindro(M.R_EJE * 0.8, M.R_EJE, 0.1, 20), color: color, lugar: [0, 0.57, 0] },
+      {
+        forma: cilindro(MEDIDAS.RADIO_EJE, MEDIDAS.RADIO_EJE + 0.05, 0.52, 20),
+        color: base,
+        lugar: [0, 0.26, 0]
+      },
+      {
+        forma: cilindro(MEDIDAS.RADIO_EJE * 0.8, MEDIDAS.RADIO_EJE, 0.1, 20),
+        color: color,
+        lugar: [0, 0.57, 0]
+      },
       { forma: new THREE.SphereGeometry(0.12, 14, 10), color: '#ffffff', lugar: [0, 0.64, 0] }
     ],
     true

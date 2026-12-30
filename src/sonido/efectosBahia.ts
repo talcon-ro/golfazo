@@ -1,3 +1,5 @@
+/* Cómo suena cada cosa en Bahía Burbuja */
+
 import type { Efecto, Sonido } from './efectos';
 import { arpegio, gota, soplo, tono, vidrio } from './instrumentos';
 

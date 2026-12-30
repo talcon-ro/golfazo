@@ -1,3 +1,5 @@
+/* Lo que se ve y suena cuando la pelota choca o pasa por algo */
+
 import type { V3 } from '../../comun/tipos';
 import { COLOR_PORTAL } from '../../configuracion/colores/canchas';
 import type { Evento } from '../../fisica/tipos';
@@ -8,8 +10,6 @@ import { seOye } from '../oido';
 import { olvidarCamino } from '../pelotas';
 import { colorVivo, enElPiso, pintarPiso } from './comun';
 import type { Datos } from './tipos';
-
-/* Cada cosa que toca la pelota mientras rueda */
 
 type Choque<Tipo extends Evento['tipo']> = Extract<Evento, { tipo: Tipo }>;
 /** Con cuánto volumen suena lo que hizo este jugador ahí */

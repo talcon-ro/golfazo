@@ -1,3 +1,5 @@
+/* El material de las pelotas de otros deportes */
+
 import * as THREE from 'three';
 import { DEPORTES } from './deportes';
 import { normalesGolf } from './hoyuelos';

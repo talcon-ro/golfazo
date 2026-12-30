@@ -1,6 +1,8 @@
+/* Tiros al azar con bumpers apretados contra las paredes: nada las atraviesa ni queda atrapado */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
-import { VIDAS } from '../../src/configuracion/reglas';
+import { FISICA } from '../../src/configuracion/fisica';
+import { VIDAS_DEL_BUMPER } from '../../src/configuracion/reglas';
 import { copiaBola, golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
@@ -13,7 +15,6 @@ import { comprobar } from '../comun/comprobar';
 import { partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// tiros al azar con bumpers apretados contra las paredes: nada las atraviesa ni queda atrapado
 let n = 0;
 let cruces = 0;
 let atrap = 0;
@@ -55,12 +56,12 @@ for (const [c, C] of CANCHAS.entries()) {
         r = paso(m, q, en, e => {
           if (e.tipo === 'puesto') {
             const i = en.puestos.findIndex(x => x.id === e.id);
-            if (i >= 0 && ++en.puestos[i].golpes >= VIDAS) {
+            if (i >= 0 && ++en.puestos[i].golpes >= VIDAS_DEL_BUMPER) {
               en.puestos.splice(i, 1);
             }
           }
         });
-        en.t += F.DT;
+        en.t += FISICA.PASO;
         if (
           r === 'rueda' &&
           q.p.y < suelo(m, q.p.x, q.p.z) + 0.35 &&

@@ -1,3 +1,5 @@
+/* Empieza la entrega de premios */
+
 import type { V3 } from '../../comun/tipos';
 import { gala } from '../../interfaz/podio';
 import { cerrarModal, pantalla } from '../../interfaz/ventanas';

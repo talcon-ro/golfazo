@@ -1,6 +1,8 @@
-import { M } from '../../src/configuracion/medidas';
+/* Reglas sueltas de los poderes: hasta cuándo se pueden usar, a quién alcanzan y cuánto empujan */
+
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import { IDS, PODERES, type IdPoder } from '../../src/configuracion/poderes';
-import { sinTiempo, VIDAS } from '../../src/configuracion/reglas';
+import { golpesSinTiempo, VIDAS_DEL_BUMPER } from '../../src/configuracion/reglas';
 import { suelo } from '../../src/mundo/suelo';
 import { motivoNoLugar } from '../../src/partida/lugares';
 import { balanceo, tresMiras } from '../../src/partida/mira';
@@ -37,7 +39,7 @@ import '../comun/azar';
   j.reloj = 0.01;
   correr(p, 0.1);
   comprobar(
-    j.fase === 'listo' && j.golpes === sinTiempo(7, p.m.par) && j.golpes === 9,
+    j.fase === 'listo' && j.golpes === golpesSinTiempo(7, p.m.par) && j.golpes === 9,
     `reloj agotado con 7 golpes: anota ${j.golpes}`
   );
 }
@@ -128,7 +130,7 @@ for (const turnos of [false, true]) {
       continue;
     }
 
-    Object.assign(b.bola.p, { x: s.x + ux * d, y: y + M.RB, z: s.z + uz * d });
+    Object.assign(b.bola.p, { x: s.x + ux * d, y: y + MEDIDAS.RADIO_PELOTA, z: s.z + uz * d });
     a.poderes = ['unlova'];
     usarPoder(p, a, 0);
     correr(p, 4);
@@ -164,7 +166,7 @@ for (const turnos of [false, true]) {
   const vidas: number[] = [];
   let n = 0;
   while (p.en.puestos.length && n++ < 12) {
-    Object.assign(b.bola.p, { x: s.x, y: s.y + M.RB, z: s.z });
+    Object.assign(b.bola.p, { x: s.x, y: s.y + MEDIDAS.RADIO_PELOTA, z: s.z });
     b.fase = 'apunta';
     p.disparar(b, Math.atan2(-(q.z - s.z), q.x - s.x), 0.5);
     const g0 = p.en.puestos[0].golpes;
@@ -172,7 +174,7 @@ for (const turnos of [false, true]) {
       p.paso();
     }
 
-    vidas.push(p.en.puestos.length ? VIDAS - p.en.puestos[0].golpes : 0);
+    vidas.push(p.en.puestos.length ? VIDAS_DEL_BUMPER - p.en.puestos[0].golpes : 0);
     b.bola.v = { x: 0, y: 0, z: 0 };
   }
 

@@ -1,9 +1,16 @@
 /* Usar un poder: cuándo se puede y qué hace */
 
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { PODERES, type IdPoder } from '../configuracion/poderes';
-import { F_VIENTO, T_GAS, T_REPELE, T_TORNADO, T_TRABA, T_VIENTO } from '../configuracion/reglas';
+import {
+  FUERZA_WIND,
+  SEGUNDOS_GAS,
+  SEGUNDOS_UNLOVABALL,
+  SEGUNDOS_TORNADO,
+  SEGUNDOS_TRABADA,
+  SEGUNDOS_WIND
+} from '../configuracion/reglas';
 import { empujar, nuevaBola } from '../fisica/bola';
 import type { Puesto } from '../fisica/entorno';
 import { enBoca } from '../fisica/hoyo';
@@ -122,7 +129,7 @@ function canjear(partida: Partida, j: Jugador, otro: Jugador): Lugar {
 }
 function rebobinar(partida: Partida, j: Jugador) {
   const { p, portal } = j.hist.pop()!;
-  j.bola = nuevaBola({ x: p.x, y: p.y - M.RB, z: p.z }, j.i);
+  j.bola = nuevaBola({ x: p.x, y: p.y - MEDIDAS.RADIO_PELOTA, z: p.z }, j.i);
   j.bola.portal = portal;
   j.golpes = Math.max(0, j.golpes - 1);
   j.salio = j.golpes > 0;
@@ -133,7 +140,7 @@ function teletransportar(partida: Partida, j: Jugador, elegido: V3): boolean {
   const copa = copaEn(partida, elegido.x, elegido.z);
   const { x, z } = copa || elegido;
   const { r } = j.bola;
-  const bajoTierra = copa && r <= M.RH;
+  const bajoTierra = copa && r <= MEDIDAS.RADIO_HOYO;
   const y = copa ? copa.y : suelo(partida.m, x, z);
   j.bola = nuevaBola({ x, y, z }, j.i);
   j.bola.r = r;
@@ -141,7 +148,7 @@ function teletransportar(partida: Partida, j: Jugador, elegido: V3): boolean {
     j.bola.p.y = y - r;
   } else {
     // una XL no entra: queda apoyada en el borde
-    j.bola.p.y = copa ? y + Math.sqrt(r * r - M.RH * M.RH) : y + r;
+    j.bola.p.y = copa ? y + Math.sqrt(r * r - MEDIDAS.RADIO_HOYO * MEDIDAS.RADIO_HOYO) : y + r;
   }
 
   j.salio = true;
@@ -149,14 +156,14 @@ function teletransportar(partida: Partida, j: Jugador, elegido: V3): boolean {
 }
 /** Sobre una rampa no se queda quieta, y en el hoyo cae y cuenta (si está XL, queda trabada en la boca) */
 function dejarCaer(partida: Partida, j: Jugador, enLaCopa: boolean) {
-  j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + M.RB }, portal: -1 };
+  j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + MEDIDAS.RADIO_PELOTA }, portal: -1 };
   j.corrida = 0;
   j.fase = 'rueda';
   j.empujado = true;
   empujar(j.bola, 0, 0, 0);
   partida.avisar({ a: 'empuje', j, por: 'rampa' });
   if (enLaCopa && enBoca(partida.m, j.bola)) {
-    j.traba = T_TRABA;
+    j.traba = SEGUNDOS_TRABADA;
     partida.avisar({ a: 'trabada', j });
   }
 }
@@ -171,10 +178,10 @@ export function aplicarPoder(partida: Partida, j: Jugador, id: IdPoder, op: OpPo
   } else if (EN_UNO_MISMO.includes(id)) {
     j.prox[id as Efecto] = true;
   } else if (id === 'unlova') {
-    j.repele = T_REPELE;
+    j.repele = SEGUNDOS_UNLOVABALL;
   } else if (id === 'gas') {
     for (const q of partida.rivales(j)) {
-      q.gas = T_GAS;
+      q.gas = SEGUNDOS_GAS;
       q.tGas = 0.8 + Math.random() * 1.5;
     }
   } else if (!SOLO_AL_USARLO.includes(id)) {
@@ -207,14 +214,14 @@ const EN_LA_CANCHA: Partial<Record<IdPoder, EnLaCancha>> = {
   bumper: ponerEnElPiso('bumper'),
   negro: ponerEnElPiso('negro'),
   tornado: ({ m, en }, j, { p }) => {
-    en.tornados.push({ p: apoyado(m, p!), t0: en.t, fin: en.t + T_TORNADO, de: j.i });
+    en.tornados.push({ p: apoyado(m, p!), t0: en.t, fin: en.t + SEGUNDOS_TORNADO, de: j.i });
   },
   wind: ({ en, jug }, j, { p, dir }) => {
     en.rafagas.push({
       dx: Math.cos(dir!),
       dz: -Math.sin(dir!),
-      fuerza: F_VIENTO,
-      fin: en.t + T_VIENTO,
+      fuerza: FUERZA_WIND,
+      fin: en.t + SEGUNDOS_WIND,
       de: j.i,
       ...(p ? { x: p.x, z: p.z } : {})
     });

@@ -1,3 +1,5 @@
+/* Las cosas que pasan solas en el menú: cuáles hay, cuándo y cuánto duran */
+
 import { entre, mezclar, uno } from '../comun/azar';
 import type { IdFenomeno } from '../escena/sorpresas/tipos';
 import { aplicarPoder } from '../partida/poderes';

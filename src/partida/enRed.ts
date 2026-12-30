@@ -2,7 +2,7 @@
 
 import type { V3 } from '../comun/tipos';
 import type { IdPoder } from '../configuracion/poderes';
-import { T_BLOQUE, T_TRABA } from '../configuracion/reglas';
+import { SEGUNDOS_SIN_CUBO, SEGUNDOS_TRABADA } from '../configuracion/reglas';
 import { copiaEntorno } from '../fisica/entorno';
 import type { Evento } from '../fisica/tipos';
 import { ajustarTamano, golpearPuesto, mudar, quedarSinTiempo } from './movimiento';
@@ -84,7 +84,7 @@ const AL_RECIBIR: Partial<Record<Aviso['a'], AlRecibir>> = {
     quedarQuieta(partida, j);
   },
   trabada: (_, j) => {
-    j.traba = T_TRABA;
+    j.traba = SEGUNDOS_TRABADA;
   },
   suelta: (partida, j) => {
     j.tiro.super = false;
@@ -106,7 +106,7 @@ const AL_RECIBIR: Partial<Record<Aviso['a'], AlRecibir>> = {
   bloque: ({ bloques }, _, { i }) => {
     const caja = bloques[i as number];
     if (caja) {
-      caja.vuelve = T_BLOQUE;
+      caja.vuelve = SEGUNDOS_SIN_CUBO;
     }
   },
   fisica: (partida, j, { e }) => {

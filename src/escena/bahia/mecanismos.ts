@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TAU } from '../../comun/numeros';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { cilindro, fundir, type Pieza } from '../comun/piezas';
 import { NIVEL_MAR } from './mar';
 import { torno } from './piezas';
@@ -16,8 +16,8 @@ const aclarar = (color: string, cuanto: number) =>
 
 /** Botón de gel: aro cromado y una gota gorda de color, con su reflejo blanco arriba */
 export const gBumperGel = (color: string): THREE.BufferGeometry => {
-  const R = M.R_BUMPER;
-  const H = M.ALTO_BUMPER;
+  const R = MEDIDAS.RADIO_BUMPER;
+  const H = MEDIDAS.ALTO_BUMPER;
   const aro = torno(
     [
       [R * 1.08, 0],

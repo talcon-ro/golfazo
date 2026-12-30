@@ -1,6 +1,6 @@
 /* Materiales propios de la cancha */
 import * as THREE from 'three';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 
 /** Paredes del hoyo: del color de la cancha en el borde y cada vez más oscuras hacia el fondo, para que se note lo hondo */
 export function matCopa(a: THREE.Color, b: THREE.Color): THREE.MeshStandardMaterial {
@@ -15,7 +15,7 @@ export function matCopa(a: THREE.Color, b: THREE.Color): THREE.MeshStandardMater
       .replace('#include <common>', '#include <common>\nuniform vec3 ca, cb; varying float vH;')
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>\nfloat h = clamp( vH / ${M.PROF.toFixed(3)}, 0., 1. ); diffuseColor.rgb = mix( ca, cb, smoothstep( 0., .35, h ) ) * mix( .85, .3, h ) * ( 1. - .18 * step( .5, fract( vH * 3.4 ) ) );`
+        `#include <color_fragment>\nfloat h = clamp( vH / ${MEDIDAS.PROFUNDIDAD_HOYO.toFixed(3)}, 0., 1. ); diffuseColor.rgb = mix( ca, cb, smoothstep( 0., .35, h ) ) * mix( .85, .3, h ) * ( 1. - .18 * step( .5, fract( vH * 3.4 ) ) );`
       );
   };
 

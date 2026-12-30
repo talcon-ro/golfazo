@@ -1,3 +1,5 @@
+/* Todos los hoyos del juego, listos para probarlos */
+
 import { CANCHAS } from '../../src/canchas/indice';
 import { compilar } from '../../src/mundo/compilar';
 

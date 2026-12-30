@@ -1,6 +1,9 @@
+/* Teleport vale adentro del hoyo: cae al centro, emboca y no suma golpes; una XL queda trabada hasta
+   achicarse; con un bumper encima, no */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { M } from '../../src/configuracion/medidas';
-import { T_TRABA } from '../../src/configuracion/reglas';
+import { MEDIDAS } from '../../src/configuracion/medidas';
+import { SEGUNDOS_TRABADA } from '../../src/configuracion/reglas';
 import { empacarAviso, recibirAviso } from '../../src/partida/enRed';
 import { apuntarLugar, motivoNoLugar } from '../../src/partida/lugares';
 import { Partida } from '../../src/partida/partida';
@@ -11,7 +14,6 @@ import { HOYOS } from '../comun/hoyos';
 import { correr, jugadores, partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// Teleport vale adentro del hoyo: cae al centro, emboca y no suma golpes; una XL queda trabada hasta achicarse; con un bumper encima, no
 let n = 0;
 const mal: string[] = [];
 for (const [c, C] of CANCHAS.entries()) {
@@ -32,7 +34,7 @@ for (const [c, C] of CANCHAS.entries()) {
       a.poderes = ['teleport'];
       if (k === 2) {
         a.prox.super = true;
-        a.bola.r = M.RXL;
+        a.bola.r = MEDIDAS.RADIO_SUPER_SIZE;
       }
 
       if (k === 3) {
@@ -42,7 +44,7 @@ for (const [c, C] of CANCHAS.entries()) {
       }
 
       const an = Math.random() * 6.283;
-      const d = Math.random() * (M.RH + 0.04);
+      const d = Math.random() * (MEDIDAS.RADIO_HOYO + 0.04);
       const x = H0.x + Math.cos(an) * d;
       const z = H0.z + Math.sin(an) * d;
       Object.assign(a.bola.p, { x: H0.x + 3, y: H0.y + a.bola.r, z: H0.z + 2 });
@@ -91,7 +93,7 @@ for (const [c, C] of CANCHAS.entries()) {
           mal.push(`${q} la XL no quedó trabada`);
         }
 
-        correr(p, T_TRABA + 2);
+        correr(p, SEGUNDOS_TRABADA + 2);
       } else {
         correr(p, 2);
       }

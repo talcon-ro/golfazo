@@ -1,3 +1,5 @@
+/* Lo que flota arriba de cada pelota */
+
 import { colorDe, PODERES } from '../../configuracion/poderes';
 import type { Efecto, Jugador } from '../../partida/tipos';
 import { caraDe } from '../cara';

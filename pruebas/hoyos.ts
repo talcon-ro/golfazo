@@ -3,8 +3,8 @@
 
 import { ERROR, normal, planear } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
-import { F } from '../src/configuracion/fisica';
-import { M } from '../src/configuracion/medidas';
+import { FISICA } from '../src/configuracion/fisica';
+import { MEDIDAS } from '../src/configuracion/medidas';
 import { copiaBola, golpear, nuevaBola } from '../src/fisica/bola';
 import { nuevoEntorno } from '../src/fisica/entorno';
 import { acomodar } from '../src/fisica/lugares';
@@ -127,7 +127,7 @@ for (const c of CANCHAS) {
           const px = q.p.x;
           const pz = q.p.z;
           r = paso(m, q, e);
-          e.t += F.DT;
+          e.t += FISICA.PASO;
           if (
             !f &&
             r === 'rueda' &&
@@ -194,6 +194,6 @@ for (const c of CANCHAS) {
     }
   }
 }
-void M;
+void MEDIDAS;
 console.log(mal ? `${mal} hoyos con problemas` : 'Todos los hoyos pasan');
 process.exitCode = mal ? 1 : 0;

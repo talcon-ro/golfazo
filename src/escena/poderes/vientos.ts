@@ -1,5 +1,5 @@
 /* Por dónde se dibuja el aire del poder Viento: en tramos, y solo donde hay piso */
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import type { Mundo } from '../../mundo/tipos';
 import type { Corriente } from '../efectos/corrientes';
 
@@ -49,7 +49,7 @@ export function chorro(
   let { y } = salida;
   return Array.from({ length: tramos }, (_, i) => {
     const puntos = [0.1, 0.35, 0.6, 0.85].flatMap(u =>
-      [-0.35, 0, 0.35].map(v => correr(desde, hacia, (i + u) * largo, v * M.ANCHO_AIRE))
+      [-0.35, 0, 0.35].map(v => correr(desde, hacia, (i + u) * largo, v * MEDIDAS.ANCHO_VIENTO))
     );
     // donde no hay piso sigue a la altura del último
     y = masAlto(puntos, altura) ?? y;
@@ -59,7 +59,7 @@ export function chorro(
       dx: hacia.x,
       dz: hacia.z,
       largo: largo + 2,
-      ancho: M.ANCHO_AIRE,
+      ancho: MEDIDAS.ANCHO_VIENTO,
       fuerza: FUERZA
     };
   });

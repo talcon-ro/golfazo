@@ -1,3 +1,5 @@
+/* Todo lo que responde el nombre en 3D cuando se lo toca */
+
 import type { Logo3D } from '../escena/logo/logo';
 import { iniciarAudio } from '../sonido/mesa';
 import { sonar, sonarLetra } from '../sonido/sonar';

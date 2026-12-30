@@ -1,3 +1,5 @@
+/* De que se le pega a la pelota hasta que queda quieta, emboca o se cae */
+
 import type { V3 } from '../../comun/tipos';
 import { anuncio, aviso } from '../../interfaz/avisos';
 import { copaCerca } from '../../mundo/suelo';
@@ -9,8 +11,6 @@ import { olvidarCamino } from '../pelotas';
 import { guardarPreferencias, preferencias } from '../preferencias';
 import { colorVivo, pintarPiso } from './comun';
 import type { Datos } from './tipos';
-
-/* De que se le pega a la pelota hasta que queda quieta, emboca o se cae */
 
 export function golpear({ j, fuerza }: Datos<'golpe'>) {
   const { escena, hoyo } = juego;

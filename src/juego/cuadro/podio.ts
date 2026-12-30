@@ -1,3 +1,5 @@
+/* Dibuja un cuadro de la entrega de premios */
+
 import { rotulosPodio } from '../../interfaz/podio';
 import { posicionesFinales } from '../../partida/resultados';
 import { juego } from '../estado';

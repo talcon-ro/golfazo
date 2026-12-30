@@ -1,7 +1,7 @@
 /* Con la pelota apoyada: roce, hielo y aceleradores */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
+import { FISICA } from '../configuracion/fisica';
 import { adentro } from '../mundo/geometria';
 import { enImpulso } from '../mundo/impulsos';
 import type { Impulso, Mundo } from '../mundo/tipos';
@@ -19,26 +19,26 @@ export const frio = (m: Mundo, b: Bola, en: Entorno) =>
 export function frenarConElPiso(m: Mundo, b: Bola, en: Entorno) {
   const { v, mods } = b;
   const hielo = frio(m, b, en);
-  roce(b, 0, 1, 0, F.PATINA * (hielo ? F.HIELO.patina : 1) * F.DT);
+  roce(b, 0, 1, 0, FISICA.ROCE_PATINANDO * (hielo ? FISICA.EN_HIELO.ROCE_PATINANDO : 1) * FISICA.PASO);
   const agarre = mods.zany ? 0.65 : 1;
-  let mu = F.MU * (mods.sticky ? 1.5 : agarre) * (hielo ? F.HIELO.mu : 1);
-  let k = F.K * (hielo ? F.HIELO.k : 1);
+  let mu = FISICA.ROCE * (mods.sticky ? 1.5 : agarre) * (hielo ? FISICA.EN_HIELO.ROCE : 1);
+  let k = FISICA.ROCE_POR_VELOCIDAD * (hielo ? FISICA.EN_HIELO.ROCE_POR_VELOCIDAD : 1);
   if (b.r < 0.15) {
     mu *= 1.35;
     k *= 1.5;
   }
 
-  if (b.t > F.T_FRENO && !llegando(m, b.p)) {
-    mu += (b.t - F.T_FRENO) * 4;
+  if (b.t > FISICA.SEGUNDOS_HASTA_FRENAR && !llegando(m, b.p)) {
+    mu += (b.t - FISICA.SEGUNDOS_HASTA_FRENAR) * 4;
   }
 
   // en una rampa el roce frena, pero nunca sostiene: siempre termina cayendo hacia abajo
-  if (b.inc > F.PLANO) {
-    mu = Math.min(mu, 0.3 * F.G * b.inc);
+  if (b.inc > FISICA.PENDIENTE_MINIMA) {
+    mu = Math.min(mu, 0.3 * FISICA.GRAVEDAD * b.inc);
   }
 
   const h = Math.hypot(v.x, v.z);
-  const n = Math.max(0, h - (mu + k * h) * F.DT);
+  const n = Math.max(0, h - (mu + k * h) * FISICA.PASO);
   if (h > 0) {
     const q = n / h;
     v.x *= q;
@@ -47,19 +47,19 @@ export function frenarConElPiso(m: Mundo, b: Bola, en: Entorno) {
     b.w.z *= q;
   }
 
-  b.w.y *= 1 - F.DT * 3;
+  b.w.y *= 1 - FISICA.PASO * 3;
 }
 /** Aceleradores: empujan a lo largo del piso. En una rampa, cuesta arriba o cuesta abajo */
 export function acelerar(m: Mundo, b: Bola, aviso: Aviso) {
   const { p, v } = b;
-  const i = b.t < F.T_FRENO ? m.impulsos.findIndex(c => pisaImpulso(c, b)) : -1;
+  const i = b.t < FISICA.SEGUNDOS_HASTA_FRENAR ? m.impulsos.findIndex(c => pisaImpulso(c, b)) : -1;
   if (i >= 0) {
     const c = m.impulsos[i];
     const [, sl] = enImpulso(c, ...enEjes(c, p));
     const e = 1 / Math.hypot(1, sl);
     const s = (v.x * c.dx + v.z * c.dz + v.y * sl) * e;
     if (s < 15.5) {
-      const q = Math.min(15.5 - s, 105 * F.DT) * e;
+      const q = Math.min(15.5 - s, 105 * FISICA.PASO) * e;
       v.x += c.dx * q;
       v.z += c.dz * q;
       v.y += sl * q;

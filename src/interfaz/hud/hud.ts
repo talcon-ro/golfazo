@@ -1,3 +1,5 @@
+/* El HUD: todo lo que se ve encima de la cancha mientras se juega */
+
 import type { Partida } from '../../partida/partida';
 import type { Jugador } from '../../partida/tipos';
 import { $, todos } from '../dom';

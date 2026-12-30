@@ -1,3 +1,5 @@
+/* Dibuja un cuadro entero, en orden */
+
 import { rotulosPodio } from '../../interfaz/podio';
 import { tocarMusica } from '../../sonido/musica/musica';
 import { moverPrevia } from '../colocar/colocar';

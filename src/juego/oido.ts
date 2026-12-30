@@ -1,3 +1,5 @@
+/* Desde dónde se escucha, y qué tan fuerte llega cada cosa */
+
 import type { V3 } from '../comun/tipos';
 import type { Jugador } from '../partida/tipos';
 import { juego, yo } from './estado';

@@ -1,3 +1,5 @@
+/* Dirige el menú: une la cámara, las sorpresas, las frases y los secretos */
+
 import type { V3 } from '../comun/tipos';
 import { $ } from '../interfaz/dom';
 import { hayModal } from '../interfaz/ventanas';

@@ -1,3 +1,5 @@
+/* Qué responde cada cosa del menú cuando se la toca */
+
 import type { V3 } from '../comun/tipos';
 import { sonar } from '../sonido/sonar';
 import type { Secretos } from './secretos';

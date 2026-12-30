@@ -3,9 +3,9 @@
 import type { Plan } from '../bots/planear';
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
-import { relojHoyo, SIN_RELOJ, T_COPA } from '../configuracion/reglas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
+import { segundosDelHoyo, SIN_RELOJ, SEGUNDOS_EN_LA_COPA } from '../configuracion/reglas';
 import { golpear, nuevaBola } from '../fisica/bola';
 import { entornoDe, nuevoEntorno, type Entorno } from '../fisica/entorno';
 import type { Entradas } from '../fisica/entradas';
@@ -30,7 +30,8 @@ import {
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
 /** Segundos para un hoyo: lo que diga el mapa o lo que toca por su par */
-const relojDe = (m: Mundo) => (m.datos.reloj === -1 ? SIN_RELOJ * 2 : m.datos.reloj || relojHoyo(m.par));
+const relojDe = (m: Mundo) =>
+  m.datos.reloj === -1 ? SIN_RELOJ * 2 : m.datos.reloj || segundosDelHoyo(m.par);
 export class Partida {
   m!: Mundo;
   jug: Jugador[];
@@ -144,7 +145,7 @@ export class Partida {
     for (const j of this.jug) {
       Object.assign(j, {
         bola: nuevaBola(this.m.salida, j.i),
-        previa: { p: { ...this.m.salida, y: this.m.salida.y + M.RB }, portal: -1 },
+        previa: { p: { ...this.m.salida, y: this.m.salida.y + MEDIDAS.RADIO_PELOTA }, portal: -1 },
         hist: [],
         fase: 'apunta',
         golpes: 0,
@@ -233,7 +234,7 @@ export class Partida {
     }
 
     const mods = this.mods(j);
-    j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + M.RB }, portal: j.bola.portal };
+    j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + MEDIDAS.RADIO_PELOTA }, portal: j.bola.portal };
     j.hist.push(j.previa);
     j.tiro = j.prox;
     j.prox = {};
@@ -251,10 +252,10 @@ export class Partida {
 
   /** Avanza la partida un paso fijo de física */
   paso() {
-    const dt = F.DT;
+    const dt = FISICA.PASO;
     this.en.t += dt;
     for (const j of this.jug) {
-      if (j.embocada && j.tCopa < T_COPA) {
+      if (j.embocada && j.tCopa < SEGUNDOS_EN_LA_COPA) {
         j.tCopa += dt;
         pasoCopa(copaCerca(this.m, j.bola.p), j.bola);
       }

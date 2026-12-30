@@ -1,3 +1,5 @@
+/* Elige la música y la hace sonar a tiempo */
+
 import { mesa, volumenes } from '../mesa';
 import { tocarBahia } from './bahia';
 import { tocarMarimba } from './marimba';

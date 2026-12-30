@@ -1,4 +1,6 @@
-import { F } from '../../src/configuracion/fisica';
+/* Atajos para armar una partida de prueba y hacerla avanzar */
+
+import { FISICA } from '../../src/configuracion/fisica';
 import { Partida } from '../../src/partida/partida';
 import type { Aviso, Ficha } from '../../src/partida/tipos';
 
@@ -24,7 +26,7 @@ export function partidaNueva(cuantos: number, op: { turnos?: boolean; c?: number
 }
 /** Hace pasar tantos segundos de juego */
 export function correr(p: Partida, segundos: number) {
-  for (let i = 0; i < segundos / F.DT; i++) {
+  for (let i = 0; i < segundos / FISICA.PASO; i++) {
     p.paso();
   }
 }

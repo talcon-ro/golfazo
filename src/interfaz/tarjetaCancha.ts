@@ -1,3 +1,5 @@
+/* La tarjeta de una cancha: foto y nombre */
+
 import type { DatosCancha } from '../canchas/tipos';
 import { temaDe } from '../mapas/cancha';
 import { el, txt } from './dom';

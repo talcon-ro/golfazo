@@ -1,3 +1,5 @@
+/* Prepara el juego al abrir la página */
+
 import { Escena } from '../escena/escena';
 import type { Calidad } from '../escena/imagen/imagen';
 import { sonarBotones } from '../interfaz/botones';

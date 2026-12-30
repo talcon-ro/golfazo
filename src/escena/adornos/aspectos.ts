@@ -1,3 +1,5 @@
+/* Qué adorno viste a cada obstáculo: un sofá, un auto, una mesa… */
+
 import type { Trio } from '../comun/piezas';
 
 /**

@@ -1,3 +1,5 @@
+/* Para hacer sonar algo: sonar('golpe') */
+
 import { EFECTOS, type Sonido } from './efectos';
 import { EFECTOS_BAHIA } from './efectosBahia';
 import { tono } from './instrumentos';

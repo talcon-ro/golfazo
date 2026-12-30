@@ -1,3 +1,5 @@
+/* La lista de jugadores antes de empezar: nombres, colores y bots */
+
 import { COLORES } from '../../configuracion/colores/jugadores';
 import type { Ficha } from '../../partida/tipos';
 import { cara } from '../cara';

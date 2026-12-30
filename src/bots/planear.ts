@@ -1,7 +1,7 @@
 /* Cómo elige un bot su tiro: prueba muchos con la física real y se queda con el que mejor sale aunque le falle el pulso */
 
 import type { V3 } from '../comun/tipos';
-import { GOLPE } from '../configuracion/medidas';
+import { CAMINO_POR_GOLPE } from '../configuracion/medidas';
 import type { Entorno } from '../fisica/entorno';
 import { simular } from '../fisica/simular';
 import type { Bola, Evento, Mods } from '../fisica/tipos';
@@ -83,7 +83,7 @@ function calificador(m: Mundo, b: Bola, mods: Mods, en: Entorno, visto: V3[]) {
       tapado ? contarToques : undefined
     );
     if (fin === 'hoyo') {
-      return -14 + GOLPE * copaCerca(m, final.p).suma;
+      return -14 + CAMINO_POR_GOLPE * copaCerca(m, final.p).suma;
     }
 
     // si de paso golpeó el bumper que tapa, algo avanzó

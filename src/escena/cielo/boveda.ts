@@ -1,3 +1,5 @@
+/* El cielo pintado: degradé, estrellas y nubes */
+
 import * as THREE from 'three';
 import { CIELO_AERO } from '../bahia/cielo';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';

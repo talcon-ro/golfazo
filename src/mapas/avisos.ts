@@ -1,6 +1,6 @@
 /* Los avisos del creador: qué falta o qué está mal en un hoyo. Nunca prohíben nada: dicen qué pasa y ofrecen arreglarlo */
 
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
@@ -123,7 +123,7 @@ function deLaSalida(m: Mundo, p: Pieza): Aviso[] {
     ];
   }
 
-  return tapado(m, p.x, p.v, M.RB)
+  return tapado(m, p.x, p.v, MEDIDAS.RADIO_PELOTA)
     ? [{ id: 'tapado', mal: true, p: p.i, t: 'Hay algo encima de la salida.', arreglo: 'Correrla' }]
     : [];
 }

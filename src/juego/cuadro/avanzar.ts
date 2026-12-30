@@ -1,4 +1,6 @@
-import { F } from '../../configuracion/fisica';
+/* Hace pasar el tiempo: mueve la partida, los bots y la mira. No dibuja nada */
+
+import { FISICA } from '../../configuracion/fisica';
 import { hayModal } from '../../interfaz/ventanas';
 import { motivoNoUsar } from '../../partida/poderes';
 import type { Jugador } from '../../partida/tipos';
@@ -76,14 +78,14 @@ function moverMira(j: Jugador | null, dt: number) {
 /** Las reglas van siempre de a pasos iguales, sin importar cuántos cuadros por segundo dé la computadora */
 function darPasos() {
   const { partida, hoyo } = juego;
-  for (let n = 0; hoyo.acumulado >= F.DT && n < PASOS; n++) {
-    if (hoyo.acumulado < F.DT * 2) {
+  for (let n = 0; hoyo.acumulado >= FISICA.PASO && n < PASOS; n++) {
+    if (hoyo.acumulado < FISICA.PASO * 2) {
       recordarLugares();
     }
 
     const { estado } = partida;
     partida.paso();
-    hoyo.acumulado -= F.DT;
+    hoyo.acumulado -= FISICA.PASO;
     if (partida.estado !== estado) {
       hoyo.acumulado = 0;
       return;

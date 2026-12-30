@@ -1,10 +1,11 @@
+/* Dónde se dibuja cada pelota. Las reglas la mueven de a
+   saltitos, o llega por la red cada tanto: acá se ve seguido */
+
 import type { V3 } from '../comun/tipos';
 import { VIVO } from '../configuracion/colores/jugadores';
-import { F } from '../configuracion/fisica';
+import { FISICA } from '../configuracion/fisica';
 import type { Jugador } from '../partida/tipos';
 import { juego } from './estado';
-
-/* Dónde se dibuja cada pelota. Las reglas la mueven de a saltitos, o llega por la red cada tanto: acá se ve seguido */
 
 /** Dónde estaba un paso antes: se dibuja en el medio */
 const pasoAnterior = new Map<number, V3>();
@@ -69,7 +70,7 @@ function seguido(j: Jugador, dt: number): V3 {
 function entreDosPasos(j: Jugador): V3 {
   const b = j.bola.p;
   const a = pasoAnterior.get(j.i);
-  const k = juego.hoyo.acumulado / F.DT;
+  const k = juego.hoyo.acumulado / FISICA.PASO;
   if (!a || Math.hypot(a.x - b.x, a.z - b.z) > 1 || k >= 1 || k < 0) {
     return b;
   }

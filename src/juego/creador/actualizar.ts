@@ -1,7 +1,7 @@
-import { borrarMemoria, guardarMemoria, leerMemoria } from '../../comun/memoria';
+/* El creador se descarga recién cuando se abre. Si la página quedó abierta desde antes de una
+   actualización, ese archivo ya no existe: se actualiza la página y el creador se abre solo */
 
-/* El creador se descarga recién cuando se abre. Si la página quedó abierta desde antes de una actualización, ese
-   archivo ya no existe: se actualiza la página y el creador se abre solo */
+import { borrarMemoria, guardarMemoria, leerMemoria } from '../../comun/memoria';
 
 const CLAVE = 'golfazo-abrir';
 

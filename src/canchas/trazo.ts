@@ -1,3 +1,5 @@
+/* Las herramientas para dibujar un hoyo con pocas palabras: losas, cuestas, muros y un lápiz que avanza */
+
 import type { DatosHoyo, Piso } from './tipos';
 
 const G = Math.PI / 180;

@@ -1,4 +1,5 @@
-/* Que no falte ningún archivo: lo que nombran los estilos, la foto de cada cancha y lo que mencionan el README y la guía */
+/* Que no falte ningún archivo: lo que nombran los estilos, la foto de cada cancha y lo que mencionan el README y la guía.
+   También que cada archivo de código empiece contando para qué sirve */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -51,4 +52,17 @@ const viejos = TEXTOS.flatMap(texto => {
 comprobar(
   !viejos.length,
   `el README y la guía nombran cosas que existen${viejos.length ? `. No están: ${viejos.join(', ')}` : ''}`
+);
+
+const sinExplicar = ['src', 'pruebas', 'herramientas']
+  .flatMap(carpeta =>
+    readdirSync(resolve(proyecto, carpeta), { recursive: true, encoding: 'utf8' }).map(
+      archivo => `${carpeta}/${archivo}`
+    )
+  )
+  .filter(archivo => archivo.endsWith('.ts'))
+  .filter(archivo => !readFileSync(resolve(proyecto, archivo), 'utf8').startsWith('/*'));
+comprobar(
+  !sinExplicar.length,
+  `cada archivo de código empieza contando para qué sirve${sinExplicar.length ? `. Faltan: ${sinExplicar.join(', ')}` : ''}`
 );

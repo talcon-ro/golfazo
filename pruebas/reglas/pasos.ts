@@ -1,7 +1,10 @@
+/* Bordes que llevan a otra isla: se sale con el mismo rumbo respecto del borde, la misma velocidad y del
+   mismo lado; volviendo sobre los pasos se llega a donde se empezó */
+
 import type { DatosHoyo } from '../../src/canchas/tipos';
 import type { V3 } from '../../src/comun/tipos';
-import { F } from '../../src/configuracion/fisica';
-import { M } from '../../src/configuracion/medidas';
+import { FISICA } from '../../src/configuracion/fisica';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import { copiaBola, golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
@@ -14,7 +17,6 @@ import { comprobar } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
 import '../comun/azar';
 
-// bordes que llevan a otra isla: se sale con el mismo rumbo respecto del borde, la misma velocidad y del mismo lado; volviendo sobre los pasos se llega a donde se empezó
 const mal: string[] = [];
 let n = 0;
 const isla = (x: number, v: number): NonNullable<DatosHoyo['pisos']>[number] => ({
@@ -58,8 +60,8 @@ for (const esp of [false, true]) {
             const dz = p.nz * Math.cos(d) + p.nx * Math.sin(d);
             let cr: { p: V3; q: V3 } | null = null;
             if (xl) {
-              b.p.y += M.RXL - b.r;
-              b.r = M.RXL;
+              b.p.y += MEDIDAS.RADIO_SUPER_SIZE - b.r;
+              b.r = MEDIDAS.RADIO_SUPER_SIZE;
             }
 
             golpear(b, dx, dz, 0.5, {});
@@ -130,8 +132,8 @@ for (const { n: id, m } of HOYOS.filter(q => q.m.pasos.length)) {
     const sale = () => {
       const b = nuevaBola(m.salida);
       if (xl) {
-        b.p.y += M.RXL - b.r;
-        b.r = M.RXL;
+        b.p.y += MEDIDAS.RADIO_SUPER_SIZE - b.r;
+        b.r = MEDIDAS.RADIO_SUPER_SIZE;
       }
 
       return b;
@@ -154,7 +156,7 @@ for (const { n: id, m } of HOYOS.filter(q => q.m.pasos.length)) {
             pasan[+xl]++;
           }
         });
-        T += F.DT;
+        T += FISICA.PASO;
         if (T > 60) {
           break;
         }

@@ -1,3 +1,5 @@
+/* Lo que pasa en pantalla al empezar y al terminar un hoyo o un turno */
+
 import { anuncio } from '../../interfaz/avisos';
 import { sonar } from '../../sonido/sonar';
 import { terminarColocar } from '../colocar/colocar';

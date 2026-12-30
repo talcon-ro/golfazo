@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { enCaja } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import type { Copa, Mundo } from '../../mundo/tipos';
@@ -12,7 +12,7 @@ import type { Lugar } from './repartir';
 /** Verde para el +0, naranja para el +1 y rojo desde el +2 */
 const COLORES = ['#3c9a5f', '#e08a34', '#d24a43'];
 const ANCHO_ARO = 0.11;
-const RADIO_ARO = M.RH + 0.05;
+const RADIO_ARO = MEDIDAS.RADIO_HOYO + 0.05;
 /** Del centro de la copa al centro del cartel */
 const AL_CARTEL = RADIO_ARO + ANCHO_ARO + 0.4;
 /* La textura: 5 cuadros por fila, dos filas */

@@ -1,7 +1,10 @@
+/* Super Size: no entra en el hoyo. Se traba en la boca, espera a que se le vaya el efecto, se achica y recién
+   ahí cae y cuenta, sin sumar golpes */
+
 import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
-import { M } from '../../src/configuracion/medidas';
-import { T_TRABA } from '../../src/configuracion/reglas';
+import { FISICA } from '../../src/configuracion/fisica';
+import { MEDIDAS } from '../../src/configuracion/medidas';
+import { SEGUNDOS_TRABADA } from '../../src/configuracion/reglas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
@@ -18,7 +21,6 @@ import { jugadores, partidaNueva } from '../comun/partida';
 import { enPlena } from '../comun/rampas';
 import '../comun/azar';
 
-// Super Size: no entra en el hoyo. Se traba en la boca, espera a que se le vaya el efecto, se achica y recién ahí cae y cuenta, sin sumar golpes
 const mal: string[] = [];
 const sin: string[] = [];
 let traban = 0;
@@ -28,7 +30,7 @@ let mas = 0;
 function estaApoyadaEnLaBoca({ m }: Partida, { bola }: Jugador): boolean {
   const copa = copaCerca(m, bola.p);
   const alCostado = Math.hypot(bola.p.x - copa.x, bola.p.z - copa.z);
-  return bola.r > M.RH && alCostado <= 0.3 && bola.p.y - copa.y >= 0.1;
+  return bola.r > MEDIDAS.RADIO_HOYO && alCostado <= 0.3 && bola.p.y - copa.y >= 0.1;
 }
 CANCHAS.forEach((c, ic) =>
   c.hoyos.forEach((_, ih) => {
@@ -61,16 +63,16 @@ CANCHAS.forEach((c, ic) =>
       Object.assign(j, { bola: b, salio: true, reloj: 1e6, golpes: 2 });
       j.prox.super = true;
       ajustarTamano(p, j);
-      if (j.bola.r <= M.RH) {
+      if (j.bola.r <= MEDIDAS.RADIO_HOYO) {
         mal.push(`${n}: no creció`);
       }
 
       p.disparar(j, Math.atan2(-(h.z - j.bola.p.z), h.x - j.bola.p.x), 0.26);
       let t = 0;
       let t0 = -1;
-      for (let i = 0; i < 9 / F.DT && j.fase !== 'listo' && j.fase !== 'apunta'; i++) {
+      for (let i = 0; i < 9 / FISICA.PASO && j.fase !== 'listo' && j.fase !== 'apunta'; i++) {
         p.paso();
-        t += F.DT;
+        t += FISICA.PASO;
         const q = l.splice(0).map(e => e.a);
         if (q.includes('trabada')) {
           if (t0 >= 0) {
@@ -91,7 +93,7 @@ CANCHAS.forEach((c, ic) =>
             mas = Math.max(mas, t - t0);
           }
 
-          if (j.bola.r !== M.RB) {
+          if (j.bola.r !== MEDIDAS.RADIO_PELOTA) {
             mal.push(`${n}: cayó sin achicarse`);
           }
         }
@@ -112,7 +114,7 @@ CANCHAS.forEach((c, ic) =>
   })
 );
 comprobar(
-  !mal.length && !sin.length && menos >= T_TRABA && mas < T_TRABA + 0.3,
+  !mal.length && !sin.length && menos >= SEGUNDOS_TRABADA && mas < SEGUNDOS_TRABADA + 0.3,
   `Super Size: ${traban} pelotas trabadas en la boca de los ${HOYOS.length} hoyos; todas caen entre ${menos.toFixed(2)} y ${mas.toFixed(2)} s después, sin sumar golpes${sin.length ? '; en ningún tiro se trabó: ' + sin.join(', ') : ''}${mal.length ? ' | MAL: ' + mal.slice(0, 6).join('; ') : ''}`
 );
 // tirada a cualquier lado: ni se trepa a las paredes ni termina en un lugar imposible (a fondo en las lomas de Neón puede volar, como cualquier pelota)
@@ -123,8 +125,8 @@ const donde = new Map<string, number>();
 for (const { n: q, m } of HOYOS) {
   for (let i = 0; i < 40; i++) {
     const b = nuevaBola(m.salida);
-    b.p.y += M.RXL - b.r;
-    b.r = M.RXL;
+    b.p.y += MEDIDAS.RADIO_SUPER_SIZE - b.r;
+    b.r = MEDIDAS.RADIO_SUPER_SIZE;
     const a = Math.random() * 6.283;
     const r = simular(
       m,
@@ -191,7 +193,7 @@ comprobar(
   ajustarTamano(P[0], j);
   P[0].disparar(j, Math.PI / 2, 0.24);
   let grande = false;
-  for (let i = 0; i < 9 / F.DT && j.fase !== 'listo'; i++) {
+  for (let i = 0; i < 9 / FISICA.PASO && j.fase !== 'listo'; i++) {
     P[0].paso();
     P[1].paso();
     if (r.traba > 0 && r.tiro.super) {
@@ -203,7 +205,7 @@ comprobar(
     grande &&
       r.fase === 'listo' &&
       r.embocada &&
-      r.bola.r === M.RB &&
+      r.bola.r === MEDIDAS.RADIO_PELOTA &&
       r.golpes === j.golpes &&
       visto.indexOf('trabada') < visto.indexOf('suelta') &&
       visto.indexOf('suelta') < visto.indexOf('embocada'),

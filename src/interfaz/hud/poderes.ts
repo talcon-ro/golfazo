@@ -1,3 +1,5 @@
+/* Los casilleros de los poderes en el HUD */
+
 import { colorDe, PODERES, type IdPoder } from '../../configuracion/poderes';
 import type { Partida } from '../../partida/partida';
 import { motivoNoUsar } from '../../partida/poderes';

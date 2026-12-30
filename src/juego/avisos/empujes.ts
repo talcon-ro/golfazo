@@ -1,11 +1,11 @@
+/* Lo que se ve y suena cuando algo empuja a una pelota quieta */
+
 import { aviso } from '../../interfaz/avisos';
 import type { Sonido } from '../../sonido/efectos';
 import { sonar } from '../../sonido/sonar';
 import { esDeAca, juego } from '../estado';
 import { seOye } from '../oido';
 import type { Datos } from './tipos';
-
-/* Lo que mueve a una pelota que estaba quieta */
 
 type Causa = Datos<'empuje'>['por'];
 interface Empuje {

@@ -1,3 +1,5 @@
+/* El destello que aparece cuando el sol entra en la pantalla */
+
 import * as THREE from 'three';
 import { uBrillo } from '../materiales/brillo';
 import { SOL } from './cielo';

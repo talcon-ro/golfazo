@@ -1,6 +1,7 @@
-import { mesa } from './mesa';
+/* Los instrumentos con que se arman los sonidos. Las notas van en hercios, los tiempos en segundos y los
+   volúmenes de 0 a 1. */
 
-/* Los instrumentos con que se arman los sonidos. Las notas van en hercios, los tiempos en segundos y los volúmenes de 0 a 1. */
+import { mesa } from './mesa';
 
 interface Tono {
   /** nota con que empieza y, si se desliza, con la que termina */
