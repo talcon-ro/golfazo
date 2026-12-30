@@ -15,6 +15,9 @@ import { ponerPlataforma, ponerTorresDelPublico } from './plataforma';
 import type { Puesto3D, Salvas, SonidoDePodio } from './tipos';
 import { Torres } from './torres';
 
+/** En el medio, el papel picado sale de abajo del cartel, para no taparlo */
+const alturaDeLluvia = (x: number) => (Math.abs(x) < 3.6 ? 5.2 : 8.6);
+
 export class Podio3D {
   readonly raiz = new THREE.Group();
   /** segundos desde que empezó */
@@ -162,7 +165,7 @@ export class Podio3D {
     if (falta.lluvia <= 0) {
       falta.lluvia = 0.1;
       const x = (Math.random() - 0.5) * 15;
-      salva({ x, y: 8.6 + Math.random(), z: -2 + Math.random() * 5.5 }, 2, 'lluvia');
+      salva({ x, y: alturaDeLluvia(x) + Math.random(), z: -2 + Math.random() * 5.5 }, 2, 'lluvia');
     }
 
     falta.canon -= dt;

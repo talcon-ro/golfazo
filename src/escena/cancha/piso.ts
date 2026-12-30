@@ -1,8 +1,10 @@
 /* El piso de cada hoyo, recortado alrededor de las copas, y la baldosa de salida */
+import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
 import { M } from '../../configuracion/medidas';
 import { distSeg } from '../../mundo/geometria';
 import type { Mundo } from '../../mundo/tipos';
+import { pisoProfundo } from '../comun/colores';
 import { aclara, enCancha, type HoyoEnObra, type Obra } from './obra';
 
 /** Las copas que se dibujan. En el creador, un mapa a medio hacer puede no tener */
@@ -87,6 +89,12 @@ export function ponerPiso(obra: Obra, { mundo, origen, numero, colorPiso }: Hoyo
   }
 }
 
+/** Un tono del mismo piso: más oscuro, o más claro si el piso ya es muy oscuro. Nunca blanco: se perdería la pelota blanca */
+function colorDeSalida(piso: string): THREE.Color {
+  const { l: claridad } = new THREE.Color(piso).getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
+  return claridad < 0.3 ? aclara(piso, 0.14) : pisoProfundo(new THREE.Color(piso)).multiplyScalar(0.5);
+}
+
 export function ponerBaldosaDeSalida(obra: Obra, { mundo, origen, colorPiso }: HoyoEnObra) {
   if (mundo.datos.falta?.includes('s')) {
     return;
@@ -100,6 +108,6 @@ export function ponerBaldosaDeSalida(obra: Obra, { mundo, origen, colorPiso }: H
     en(lado, lado),
     en(lado, -lado),
     en(-lado, -lado),
-    aclara(colorPiso, 0.55)
+    colorDeSalida(colorPiso)
   );
 }

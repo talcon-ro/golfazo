@@ -21,6 +21,8 @@ export const preferencias = {
   vMun: 0.8,
   vMus: 0.4,
   calidad: 'auto' as Calidad,
+  /** el sol hace sombra */
+  sol: false,
   /** ya tiró alguna vez: no hace falta explicarle cómo */
   visto: false,
   /** para el menú: secretos encontrados, sorpresas que faltan salir y visitas */

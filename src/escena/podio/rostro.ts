@@ -1,4 +1,5 @@
-/* La cara de cada pelota, la misma que en el tablero: con orejas de gato, gorra, orejas de oso o bonete. Las pupilas y los párpados van aparte, porque se mueven */
+/* La cara de cada pelota, la misma que en el tablero: con orejas de gato, gorra, orejas de oso o bonete. Los ojos van aparte, porque
+   miran y pestañean */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { cono, type Pieza } from '../comun/piezas';
@@ -65,6 +66,12 @@ const ADORNO: Record<(typeof CABEZAS)[number], (oscuro: string, claro: string) =
   ]
 };
 
+/** Los ojos: a qué altura están, y a qué ángulo del medio */
+const ALTO_DE_LOS_OJOS = 0.14;
+/** A qué altura se juntan los párpados */
+export const ALTO_AL_CERRARSE = 0.07;
+const SEPARACION = 0.36;
+
 /** Un punto de la superficie de la pelota, por ángulos */
 const enLaPelota = (costado: number, alto: number, radio: number): Terna => [
   sin(costado) * cos(alto) * radio,
@@ -78,22 +85,16 @@ export function rostro(jugador: number, color: string, puesto: number): THREE.Bu
   const claro = aTexto(tenir(color, NOCHE, 0.34));
   const gana = puesto === 1;
   const enPodio = puesto <= 3;
-  const y = 0.14;
+  const y = ALTO_DE_LOS_OJOS;
   const sonrisa = enPodio ? 2.8 : 2.9;
   return posar(
     [
       ...LADOS.flatMap(s => [
         {
-          parte: 'ojo' as const,
-          lugar: enLaPelota(s * 0.36, y, 0.945),
-          giro: [-y, s * 0.36, 0] as Terna,
-          escala: 2.55
-        },
-        {
           parte: 'ceja' as const,
           color: oscuro,
           lugar: enLaPelota(s * 0.37, y + (gana ? 0.43 : 0.39), 1.005),
-          giro: [-y - 0.3, s * 0.36, s * (gana ? -0.16 : -0.05)] as Terna,
+          giro: [-y - 0.3, s * SEPARACION, s * (gana ? -0.16 : -0.05)] as Terna,
           escala: 2.7
         },
         {
@@ -118,19 +119,30 @@ export const gPupilas = () =>
   posar(
     LADOS.map(s => ({
       parte: 'pupila' as const,
-      lugar: [sin(s * 0.36) * 1.045, 0.165, cos(s * 0.36) * 1.045] as Terna,
-      giro: [-0.14, s * 0.36, 0] as Terna,
+      lugar: [sin(s * SEPARACION) * 1.045, 0.165, cos(s * SEPARACION) * 1.045] as Terna,
+      giro: [-0.14, s * SEPARACION, 0] as Terna,
       escala: 2.5
     }))
   );
 
-export const gParpados = (color: string) =>
+/** Lo blanco de los ojos */
+export const gOjos = () =>
   posar(
     LADOS.map(s => ({
-      parte: 'parpado' as const,
-      color: aTexto(tenir(color, NOCHE, 0.22)),
-      lugar: [sin(s * 0.36) * 0.945, 0.135, cos(s * 0.36) * 0.945] as Terna,
-      giro: [-0.14, s * 0.36, 0] as Terna,
-      escala: 2.62
+      parte: 'ojo' as const,
+      lugar: enLaPelota(s * SEPARACION, ALTO_DE_LOS_OJOS, 0.945),
+      giro: [-ALTO_DE_LOS_OJOS, s * SEPARACION, 0] as Terna,
+      escala: 2.55
+    }))
+  );
+
+/** Cerrados: una rayita curva cada uno. No llevan color, así sirven para cualquier pelota */
+export const gOjosCerrados = () =>
+  posar(
+    LADOS.map(s => ({
+      parte: 'bSon' as const,
+      lugar: enLaPelota(s * SEPARACION, ALTO_AL_CERRARSE, 1.005),
+      giro: [-ALTO_AL_CERRARSE, s * SEPARACION, 0] as Terna,
+      escala: [2.7, 1.5, 2.2] as Terna
     }))
   );

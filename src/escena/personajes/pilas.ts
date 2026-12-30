@@ -2,13 +2,14 @@
 import * as THREE from 'three';
 import { clamp, giro } from '../../comun/numeros';
 import type { Tema } from '../../configuracion/colores/tema';
+import { cierreDeOjos, contarPestaneo } from '../comun/pestaneo';
 import { SIN_CEJAS, type Gesto } from './cara';
 import { ALTO, ponerBicho } from './cuerpos';
 import { POSES_DE_ACTO, POSES_DE_ANIMO, sostener, type Cuerpo } from './poses';
 import type { Acto, Animo, Bicho, Cuadro, Especie, Pila } from './tipos';
 import type { Tropa } from './tropa';
 
-const { sin, abs, max, min, sqrt } = Math;
+const { sin, max, min, sqrt } = Math;
 
 /** Lo que hace cada especie cuando no pasa nada: lo repetido sale más seguido */
 const ACTOS: Record<Especie, Acto[]> = {
@@ -56,10 +57,7 @@ function pasarElTiempo(b: Bicho, dt: number) {
     b.tAnimo = 0;
   }
 
-  b.faltaParpadeo -= dt;
-  if (b.faltaParpadeo < -0.16) {
-    b.faltaParpadeo = 0.9 + Math.random() * 4;
-  }
+  b.faltaParpadeo = contarPestaneo(b.faltaParpadeo, dt);
 
   b.faltaMirada -= dt;
   if (b.faltaMirada < 0 && dt) {
@@ -116,7 +114,7 @@ function posar(
     estira: 1 + sin(t * 2.2) * 0.018
   };
   const gesto: Gesto = {
-    parpado: bicho.faltaParpadeo < 0 ? 1 - abs(bicho.faltaParpadeo / 0.08 + 1) : 0,
+    parpado: cierreDeOjos(bicho.faltaParpadeo),
     boca: 'bSon',
     miraX: bicho.mira.x,
     miraY: bicho.mira.y,

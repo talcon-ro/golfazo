@@ -105,31 +105,50 @@ const CALIDADES: Record<Calidad, string> = {
   alta: 'Altos',
   baja: 'Bajos'
 };
+const SOL = { no: 'Apagado', si: 'Prendido' };
 function video() {
-  const botones = Object.entries(CALIDADES)
-    .map(([id, titulo]) => `<button data-x="${id}">${titulo}</button>`)
-    .join('');
-  const n = el(`<div class="ops">
-    <div class="op"><span>Gráficos</span><div class="seg">${botones}</div></div>
-    <p class="nota">En automático, si el juego se traba baja de a poco la resolución, las sombras y el resplandor. <b>Máximos</b> suma pisos que reflejan, sombras donde las cosas se tocan y más nitidez: se nota al jugar y pide una buena placa de video.</p>
-  </div>`);
-  const opciones = todos('[data-x]', n);
-  const marcarElegida = () => opciones.forEach(b => marcar(b, b.dataset.x === preferencias.calidad));
-  marcarElegida();
-  for (const boton of opciones) {
-    boton.onclick = () => {
-      preferencias.calidad = boton.dataset.x as Calidad;
-      juego.escena.imagen.ponerCalidad(preferencias.calidad);
-      guardarPreferencias();
-      marcarElegida();
-    };
-  }
+  const n = el('<div class="ops"></div>');
+  n.append(
+    eleccion('Gráficos', CALIDADES, preferencias.calidad, calidad => {
+      preferencias.calidad = calidad;
+      juego.escena.imagen.ponerCalidad(calidad);
+    }),
+    el(
+      '<p class="nota">En automático, si el juego se traba baja de a poco la resolución y el resplandor. <b>Máximos</b> suma pisos que reflejan, sombras donde las cosas se tocan y más nitidez: se nota al jugar y pide una buena placa de video.</p>'
+    ),
+    eleccion('Sol', SOL, preferencias.sol ? 'si' : 'no', prendido => {
+      preferencias.sol = prendido === 'si';
+      juego.escena.imagen.ponerSol(preferencias.sol);
+    }),
+    el('<p class="nota">Prendido, las cosas hacen una sombra suave. Apagado, el juego corre más liviano.</p>')
+  );
 
   // en los iPhone no existe
   if ('requestFullscreen' in document.documentElement) {
     n.append(botonPantallaCompleta());
   }
 
+  return n;
+}
+/** Un renglón con varios botones, de los que se elige uno. Lo elegido se guarda */
+function eleccion<Id extends string>(
+  titulo: string,
+  opciones: Record<Id, string>,
+  elegida: Id,
+  alElegir: (id: Id) => void
+) {
+  const n = el(`<div class="op"><span>${titulo}</span><div class="seg"></div></div>`);
+  const botones = Object.keys(opciones).map(id => {
+    const boton = el<HTMLButtonElement>(`<button>${opciones[id as Id]}</button>`);
+    marcar(boton, id === elegida);
+    boton.onclick = () => {
+      alElegir(id as Id);
+      guardarPreferencias();
+      botones.forEach(b => marcar(b, b === boton));
+    };
+    return boton;
+  });
+  n.querySelector('.seg')!.append(...botones);
   return n;
 }
 function botonPantallaCompleta() {

@@ -1,7 +1,7 @@
 /* Una suelta de globos. El dorado explota más grande */
 import * as THREE from 'three';
 import { entre, uno } from '../../comun/azar';
-import { COLORES } from '../../configuracion/colores/jugadores';
+import { DE_FIESTA } from '../../configuracion/colores/jugadores';
 import { matColor } from '../comun/colores';
 import { cilindro, cono, fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
@@ -43,7 +43,7 @@ export function globos(s: Sorpresas): Sorpresa {
     };
   });
   const color = new THREE.Color();
-  lista.forEach((g, i) => malla.setColorAt(i, color.set(g.dorado ? '#ffb600' : uno(COLORES)[1])));
+  lista.forEach((g, i) => malla.setColorAt(i, color.set(g.dorado ? '#ffb600' : uno(DE_FIESTA))));
   const explotar = (g: (typeof lista)[number]) => {
     s.chispas.emitir(g.dorado ? 60 : 18, {
       p: g.p,

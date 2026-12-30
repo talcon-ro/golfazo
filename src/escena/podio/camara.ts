@@ -65,14 +65,14 @@ export class CamaraDelPodio {
     const libreX = 1 - this.tapado.x;
     const libreY = 1 - this.tapado.y;
     const entraTodo =
-      max(3.95 / (apertura * libreY), medioAncho(pelotas.length) / (apertura * proporcion * libreX)) + 1.2;
+      max(4.15 / (apertura * libreY), medioAncho(pelotas.length) / (apertura * proporcion * libreX)) + 1.2;
     const protagonista = enEscena(pelotas, t);
     if (protagonista && !termino) {
       const gana = protagonista.puesto === 1;
       return {
         x: protagonista.x * 0.6,
-        y: gana ? 3.7 : protagonista.piso * 0.75 + 0.55,
-        distancia: max(entraTodo * (gana ? 0.9 : 0.7), 8.5)
+        y: gana ? 3.85 : protagonista.piso * 0.75 + 0.55,
+        distancia: max(entraTodo * (gana ? 0.97 : 0.7), 8.5)
       };
     }
 

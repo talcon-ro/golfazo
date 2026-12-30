@@ -22,6 +22,7 @@ export function abrirJuego() {
   juego.lienzo = $<HTMLCanvasElement>('#lienzo');
   juego.escena = abrirEscena(juego.lienzo);
   juego.escena.imagen.ponerCalidad((direccion.get('calidad') as Calidad) || preferencias.calidad);
+  juego.escena.imagen.ponerSol(preferencias.sol);
   ajustarAudio(preferencias);
   sonarBotones();
   juego.hud = armarHud();

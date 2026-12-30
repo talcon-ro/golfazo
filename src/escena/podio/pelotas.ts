@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { clamp, mezcla, TAU } from '../../comun/numeros';
 import { COLORES } from '../../configuracion/colores/jugadores';
 import { matColor } from '../comun/colores';
-import { normalesGolf } from '../pelotas/hoyuelos';
-import { matDeporte } from '../pelotas/material';
+import { cierreDeOjos, contarPestaneo } from '../comun/pestaneo';
+import { matDePelota } from '../pelotas/material';
 import { VUELO } from './orden';
 import { conRebote, HOYO, suave, type Taller } from './piezas';
-import { cabezaDe, gParpados, gPupilas, rostro } from './rostro';
+import { ALTO_AL_CERRARSE, cabezaDe, gOjos, gOjosCerrados, gPupilas, rostro } from './rostro';
 import type { Turno } from './tipos';
 import { gCopa, gCorona, gGuante } from './trofeos';
 
@@ -19,8 +19,11 @@ export interface Pelota {
   puesto: number;
   conTorre: boolean;
   grupo: THREE.Group;
+  /** los ojos con sus pupilas: al pestañear se achatan juntos */
+  ojos: THREE.Group;
   pupilas: THREE.Mesh;
-  parpados: THREE.Mesh;
+  /** dos rayitas: lo que se ve con los ojos cerrados */
+  cerrados: THREE.Mesh;
   manos: THREE.Group[];
   /** solo para quien ganó */
   trofeos: { corona: THREE.Mesh; copa: THREE.Mesh } | null;
@@ -49,7 +52,9 @@ const conSombra = (g: THREE.BufferGeometry, material: THREE.Material) => {
 export class Fabrica {
   private esfera = new THREE.SphereGeometry(1, 48, 32);
   private guante = gGuante();
+  private blancos = gOjos();
   private pupilas = gPupilas();
+  private cerrados = gOjosCerrados();
   private mate = matColor({ roughness: 0.35 });
   private dorado = matColor({ roughness: 0.22, metalness: 0.38 });
 
@@ -60,13 +65,14 @@ export class Fabrica {
     const color = COLORES[jugador.color][1];
     const grupo = new THREE.Group();
     const pupilas = new THREE.Mesh(this.pupilas, this.mate);
-    const parpados = new THREE.Mesh(gParpados(color), this.mate);
-    parpados.visible = false;
+    const ojos = new THREE.Group();
+    ojos.add(new THREE.Mesh(this.blancos, this.mate), pupilas);
+    const cerrados = new THREE.Mesh(this.cerrados, this.mate);
     grupo.add(
-      conSombra(this.esfera, this.material(color, jugador.piel)),
+      conSombra(this.esfera, matDePelota(new THREE.Color(color), { piel: jugador.piel })),
       conSombra(rostro(jugador.i, color, puesto), this.mate),
-      pupilas,
-      parpados
+      ojos,
+      cerrados
     );
     const manos = [-1, 1].map(lado => {
       const mano = new THREE.Group();
@@ -87,8 +93,9 @@ export class Fabrica {
       puesto,
       conTorre,
       grupo,
+      ojos,
       pupilas,
-      parpados,
+      cerrados,
       manos,
       trofeos,
       radio,
@@ -102,23 +109,6 @@ export class Fabrica {
       fase,
       faltaGuino
     };
-  }
-
-  private material(color: string, piel?: number) {
-    const c = new THREE.Color(color);
-    if (piel !== undefined) {
-      return matDeporte(piel, c);
-    }
-
-    return new THREE.MeshPhysicalMaterial({
-      color: c,
-      roughness: 0.32,
-      clearcoat: 0.6,
-      clearcoatRoughness: 0.2,
-      normalMap: normalesGolf(),
-      emissive: c,
-      emissiveIntensity: 0.08
-    });
   }
 
   private trofeos(cabeza: THREE.Group, mano: THREE.Group) {
@@ -204,13 +194,18 @@ export function moverPelota(p: Pelota, todas: Pelota[], dt: number, t: number, h
   grupo.rotation.set(vuelta, giro + sin(t * 1.5 + fase) * 0.2, sin(t * 2.9 + fase) * 0.07);
   grupo.scale.set(radio * (2 - estira), radio * estira, radio * (2 - estira));
   mirar(p, x, todas, t, hayGanador);
-  p.faltaGuino -= dt;
-  if (p.faltaGuino < -0.12) {
-    p.faltaGuino = 1.4 + Math.random() * 3;
-  }
-
-  p.parpados.visible = p.faltaGuino < 0;
+  pestanear(p, dt);
   moverManos(p, desdeQueCayo, t);
+}
+
+/** El párpado baja desde arriba: los ojos se achatan hacia su parte de abajo, y cerrados son una rayita */
+function pestanear(p: Pelota, dt: number) {
+  p.faltaGuino = contarPestaneo(p.faltaGuino, dt);
+  const abiertos = 1 - cierreDeOjos(p.faltaGuino);
+  p.cerrados.visible = abiertos < 0.15;
+  p.ojos.visible = !p.cerrados.visible;
+  p.ojos.scale.y = abiertos;
+  p.ojos.position.y = ALTO_AL_CERRARSE * (1 - abiertos);
 }
 
 /** Miran a quien va cayendo; después a la cámara y, cada tanto, a quien ganó */

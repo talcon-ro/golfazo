@@ -52,7 +52,8 @@ export function salvasDelPodio(chispas: Chispas, tema: Tema): Salvas {
         p,
         dir,
         velocidad: 2.4,
-        sube: 6,
+        // sin llegar al cartel del hoyo 19
+        sube: 0.6,
         vida: 3,
         gravedad: 8,
         tamano: 0.21

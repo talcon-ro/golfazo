@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { COLORES } from '../../configuracion/colores/jugadores';
-import { normalesGolf } from '../pelotas/hoyuelos';
+import { matDePelota } from '../pelotas/material';
 import { RADIO_PELOTA } from './medidas';
 
 const { sin, cos, min, max, hypot, random, PI } = Math;
@@ -27,32 +27,13 @@ interface Pelotita {
   avance: number;
 }
 
-/** De fútbol: manchas negras en los 12 vértices de un icosaedro */
-const MANCHAS = `
-  vec3 d = abs( normalize( vD ) );
-  float k = max( max( dot( d, vec3( 0., .5257, .8507 ) ), dot( d, vec3( .5257, .8507, 0. ) ) ), dot( d, vec3( .8507, 0., .5257 ) ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .02 ), smoothstep( .925, .935, k ) );`;
-
-const conManchas: THREE.Material['onBeforeCompile'] = shader => {
-  shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vD;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvD = position;');
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vD;')
-    .replace('#include <color_fragment>', MANCHAS);
-};
-
-function vestir(material: THREE.MeshPhysicalMaterial, deFutbol: boolean) {
-  material.color.set(deFutbol ? '#ffffff' : COLORES[(random() * COLORES.length) | 0][1]);
-  if (material.userData.deFutbol === deFutbol) {
-    return;
-  }
-
-  material.userData.deFutbol = deFutbol;
-  material.normalScale.setScalar(deFutbol ? 0 : 1);
-  material.onBeforeCompile = deFutbol ? conManchas : () => {};
-  material.customProgramCacheKey = () => (deFutbol ? 'futbol' : 'golf');
-  material.needsUpdate = true;
+/** El lugar de la de fútbol en la lista de escena/pelotas/deportes.ts */
+const FUTBOL = 0;
+/** Las mismas pelotas con las que se juega */
+function vestir(malla: Pelotita['malla'], deFutbol: boolean) {
+  const [, color] = COLORES[(random() * COLORES.length) | 0];
+  malla.material.dispose();
+  malla.material = matDePelota(new THREE.Color(color), { piel: deFutbol ? FUTBOL : undefined });
 }
 
 export class Pelotitas {
@@ -65,7 +46,7 @@ export class Pelotitas {
     this.lista = Array.from({ length: CUANTAS }, () => {
       const malla = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>(
         new THREE.SphereGeometry(RADIO_PELOTA, 28, 20),
-        new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.7, normalMap: normalesGolf() })
+        matDePelota(new THREE.Color())
       );
       malla.castShadow = true;
       malla.visible = false;
@@ -86,7 +67,7 @@ export class Pelotitas {
       libre.avance = 0;
       libre.malla.visible = true;
       libre.malla.scale.setScalar(deFutbol ? 1.35 : 1);
-      vestir(libre.malla.material, deFutbol);
+      vestir(libre.malla, deFutbol);
     }
   }
 

@@ -20,7 +20,7 @@ export const TEMAS: Record<string, Tema> = {
     ui: { barra: '#6a1fb0', barra2: '#4b1482', acento: '#3fe0f5', borde: '#3fe0f5' }
   },
   rebote: {
-    piso: '#c0745a',
+    piso: '#8f4831',
     pared: '#dcc08a',
     obst: '#489790',
     bandera: '#1fa7a0',
@@ -68,7 +68,7 @@ export const TEMAS: Record<string, Tema> = {
   },
   neon: {
     difuso: 0.75,
-    piso: '#25232f',
+    piso: '#3b3947',
     pared: '#5f50a8',
     obst: '#ec6a4c',
     bandera: '#ffdf5a',
@@ -84,7 +84,7 @@ export const TEMAS: Record<string, Tema> = {
     ui: { barra: '#33207f', barra2: '#231459', acento: '#ff7a5c', borde: '#ff7a5c' }
   },
   puertas: {
-    piso: '#e8c99c',
+    piso: '#8d5e35',
     pared: '#36908a',
     obst: '#ec7f5a',
     bandera: '#ff5a3c',
@@ -99,7 +99,7 @@ export const TEMAS: Record<string, Tema> = {
     ui: { barra: '#0c6f6a', barra2: '#084d4a', acento: '#ffc766', borde: '#ffc766' }
   },
   jardin: {
-    piso: '#a99fcb',
+    piso: '#a08fdc',
     pared: '#4b9a6c',
     obst: '#e58f5c',
     bandera: '#ff5a78',
@@ -115,7 +115,7 @@ export const TEMAS: Record<string, Tema> = {
     ui: { barra: '#2c7a55', barra2: '#1d573c', acento: '#ffd76b', borde: '#ffd76b' }
   },
   cascada: {
-    piso: '#cdb968',
+    piso: '#a87a12',
     pared: '#4fb0ad',
     obst: '#d9647f',
     bandera: '#2f9e62',

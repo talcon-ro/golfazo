@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { entre, uno } from '../../comun/azar';
 import { COLORES } from '../../configuracion/colores/jugadores';
+import { PELOTA } from '../../configuracion/graficos';
 import { suelo } from '../../mundo/suelo';
 import { soltar } from '../comun/soltar';
-import { normalesGolf } from '../pelotas/hoyuelos';
+import { normalesDeJuguete } from '../pelotas/hoyuelos';
 import type { Sorpresas } from './sorpresas';
 import type { Sorpresa } from './tipos';
 
@@ -13,7 +14,7 @@ export function pelotas(s: Sorpresas): Sorpresa {
   const cuantas = 90;
   const malla = s.copias(
     new THREE.SphereGeometry(radio, 18, 14),
-    new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.6, normalMap: normalesGolf() }),
+    new THREE.MeshStandardMaterial({ roughness: PELOTA.aspereza, normalMap: normalesDeJuguete() }),
     cuantas
   );
   const { lugares } = s.escena.campo;
