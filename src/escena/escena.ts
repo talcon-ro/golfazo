@@ -12,7 +12,7 @@ import { posTornado, type Entorno } from '../fisica/entorno';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import type { Efectos } from '../partida/tipos';
-import type { DatosCancha, V3 } from '../tipos';
+import type { Ambientacion, DatosCancha, V3 } from '../tipos';
 import { CIELO_AERO } from './aero';
 import { Camara } from './camara';
 import { Campo, gBumper, repartir } from './campo';
@@ -412,106 +412,122 @@ export class Escena {
       c.raiz.add(this.pub.g, this.serp.g);
       this.serp.g.visible = !solo && am?.bicho !== false;
       this.s.add(c.raiz);
-      const luces = JSON.stringify([t, am?.hora]);
-      this.horaFija = !!t.aero && !am?.aire;
-      // dibujito: contorno, tres tonos de luz y los colores tal cual fueron elegidos
-      this.solo = solo;
-      this.efectos();
-      this.uC.n.value = t.tinta ? 1 : t.aero ? 2 : 0;
-      if (t.tinta) {
-        this.tinta.poner(t.tinta);
-      }
-
-      this.r.toneMapping = t.tinta
-        ? THREE.NoToneMapping
-        : t.aero
-          ? THREE.NeutralToneMapping
-          : THREE.ACESFilmicToneMapping;
-      /* en la bahía los colores tienen que quedar vivos aunque les pegue el sol */ this.satura.value =
-        t.pleno ? 1.17 : t.tinta ? 0.94 : t.aero ? 1 : 1.07;
-      this.r.toneMappingExposure = t.aero ? 0.8 : EXPO;
-      /* con tanto vidrio y mar, a plena luz un cuarto de la pantalla quedaba casi blanco */ U.uPleno.value =
-        +!!t.pleno;
-      this.bloom.strength = t.pleno ? 0.2 : 0.1;
-      const vac = this.tono(t.cielo[1]);
-      const cen = this.tono(t.cielo[0]);
-      this.uC.a.value.copy(cen);
-      this.uC.b.value.copy(vac);
-      const n = this.s.fog as THREE.Fog;
-      n.near = c.radio * 1.1 + 20 + (t.tinta ? SENAL : t.aero ? SENAL_AERO : 0);
-      n.far = c.radio * 3.6 + 90;
-      if (solo) {
-        n.near += 400;
-        n.far += 900;
-      }
-
-      if (luces !== this.luces) {
-        this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), t.difuso ?? 0.4);
-        this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), 0.35);
-        this.hemi.intensity = t.ambiente;
-        this.sol.color.set(t.sol);
-        this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
-        // reflejos: el mismo cielo con una caja de luz arriba
-        const e = new THREE.Scene();
-        const dm = new THREE.Mesh(
-          new THREE.SphereGeometry(50, 24, 16),
-          (this.cielo.material as THREE.ShaderMaterial).clone()
-        );
-        const u = (dm.material as THREE.ShaderMaterial).uniforms;
-        u.e.value = 0;
-        u.n.value = t.aero ? 2 : 0;
-        u.a.value.copy(cen).lerp(new THREE.Color(1, 1, 1), t.cielo[0] < '#4' ? 0.16 : 0);
-        e.add(dm);
-        for (const [x, y, z, w, h, l] of [
-          [14, 24, 10, 16, 16, 9],
-          [-20, 16, -8, 8, 14, 3],
-          [0, 10, -26, 22, 5, 2.4]
-        ]) {
-          const q = new THREE.Mesh(
-            new THREE.PlaneGeometry(w, h),
-            new THREE.MeshBasicMaterial({ color: new THREE.Color(l, l, l), side: THREE.DoubleSide })
-          );
-          q.position.set(x, y, z);
-          q.lookAt(0, 0, 0);
-          e.add(q);
-        }
-
-        const viejo = this.ent;
-        this.ent = this.pmrem.fromScene(e, 0.03);
-        this.s.environment = this.ent.texture;
-        this.base = {
-          a: cen,
-          b: vac,
-          sol: new THREE.Color(t.sol),
-          hc: this.hemi.color.clone(),
-          f: t.fuerzaSol * (t.pleno || t.tinta ? 1 : 0.92),
-          h: t.ambiente,
-          r: t.reflejo,
-          e: t.estrellas ? 1 : 0
-        };
-        this.clima('dia', true);
-        if (am && am.hora !== 'dia') {
-          this.base.e = 0;
-          this.clima(am.hora, true);
-          this.base = { ...this.meta, e: am.hora === 'noche' || t.estrellas ? 1 : 0 };
-          this.clima('dia', true);
-        }
-
-        viejo?.dispose();
-        this.logo?.tema(t, this.ent.texture);
-        e.traverse(o => {
-          const q = o as THREE.Mesh;
-          q.geometry?.dispose();
-          (q.material as THREE.Material | undefined)?.dispose();
-        });
-        this.luces = luces;
-      }
+      this.pintarCielo(t, am, solo, c);
     }
 
     this.campo.poner(solo ? 0 : k);
     const p = this.campo.raiz.position;
     this.alumbrar(p.x + this.campo.centro.x, p.y, p.z + this.campo.centro.z, this.campo.radio + 6);
     return corre;
+  }
+
+  /** El acabado, el cielo y las luces de una cancha */
+  private pintarCielo(t: Tema, am: Ambientacion | undefined, solo: boolean, c: Campo) {
+    const luces = JSON.stringify([t, am?.hora]);
+    this.horaFija = !!t.aero && !am?.aire;
+    // dibujito: contorno, tres tonos de luz y los colores tal cual fueron elegidos
+    this.solo = solo;
+    this.efectos();
+    this.uC.n.value = t.tinta ? 1 : t.aero ? 2 : 0;
+    if (t.tinta) {
+      this.tinta.poner(t.tinta);
+    }
+
+    this.r.toneMapping = t.tinta
+      ? THREE.NoToneMapping
+      : t.aero
+        ? THREE.NeutralToneMapping
+        : THREE.ACESFilmicToneMapping;
+    /* en la bahía los colores tienen que quedar vivos aunque les pegue el sol */ this.satura.value = t.pleno
+      ? 1.17
+      : t.tinta
+        ? 0.94
+        : t.aero
+          ? 1
+          : 1.07;
+    this.r.toneMappingExposure = t.aero ? 0.8 : EXPO;
+    /* con tanto vidrio y mar, a plena luz un cuarto de la pantalla quedaba casi blanco */ U.uPleno.value =
+      +!!t.pleno;
+    this.bloom.strength = t.pleno ? 0.2 : 0.1;
+    const vac = this.tono(t.cielo[1]);
+    const cen = this.tono(t.cielo[0]);
+    this.uC.a.value.copy(cen);
+    this.uC.b.value.copy(vac);
+    const n = this.s.fog as THREE.Fog;
+    n.near = c.radio * 1.1 + 20 + (t.tinta ? SENAL : t.aero ? SENAL_AERO : 0);
+    n.far = c.radio * 3.6 + 90;
+    if (solo) {
+      n.near += 400;
+      n.far += 900;
+    }
+
+    if (luces !== this.luces) {
+      this.hemi.color.set(t.cielo[0]).lerp(new THREE.Color('#ffffff'), t.difuso ?? 0.4);
+      this.hemi.groundColor.set(t.cielo[1]).lerp(new THREE.Color(t.pared), 0.35);
+      this.hemi.intensity = t.ambiente;
+      this.sol.color.set(t.sol);
+      this.estela.fuerza(t.oscuro ? 1.2 : 1.05);
+      // reflejos: el mismo cielo con una caja de luz arriba
+      const e = this.escenaDeReflejos(t, cen);
+
+      const viejo = this.ent;
+      this.ent = this.pmrem.fromScene(e, 0.03);
+      this.s.environment = this.ent.texture;
+      this.base = {
+        a: cen,
+        b: vac,
+        sol: new THREE.Color(t.sol),
+        hc: this.hemi.color.clone(),
+        f: t.fuerzaSol * (t.pleno || t.tinta ? 1 : 0.92),
+        h: t.ambiente,
+        r: t.reflejo,
+        e: t.estrellas ? 1 : 0
+      };
+      this.clima('dia', true);
+      if (am && am.hora !== 'dia') {
+        this.base.e = 0;
+        this.clima(am.hora, true);
+        this.base = { ...this.meta, e: am.hora === 'noche' || t.estrellas ? 1 : 0 };
+        this.clima('dia', true);
+      }
+
+      viejo?.dispose();
+      this.logo?.tema(t, this.ent.texture);
+      e.traverse(o => {
+        const q = o as THREE.Mesh;
+        q.geometry?.dispose();
+        (q.material as THREE.Material | undefined)?.dispose();
+      });
+      this.luces = luces;
+    }
+  }
+
+  /** Reflejos: el mismo cielo con una caja de luz arriba */
+  private escenaDeReflejos(t: Tema, cen: THREE.Color) {
+    const e = new THREE.Scene();
+    const dm = new THREE.Mesh(
+      new THREE.SphereGeometry(50, 24, 16),
+      (this.cielo.material as THREE.ShaderMaterial).clone()
+    );
+    const u = (dm.material as THREE.ShaderMaterial).uniforms;
+    u.e.value = 0;
+    u.n.value = t.aero ? 2 : 0;
+    u.a.value.copy(cen).lerp(new THREE.Color(1, 1, 1), t.cielo[0] < '#4' ? 0.16 : 0);
+    e.add(dm);
+    for (const [x, y, z, w, h, l] of [
+      [14, 24, 10, 16, 16, 9],
+      [-20, 16, -8, 8, 14, 3],
+      [0, 10, -26, 22, 5, 2.4]
+    ]) {
+      const q = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(l, l, l), side: THREE.DoubleSide })
+      );
+      q.position.set(x, y, z);
+      q.lookAt(0, 0, 0);
+      e.add(q);
+    }
+    return e;
   }
 
   /** Color del cielo que, después del procesado final, se ve igual al pedido */

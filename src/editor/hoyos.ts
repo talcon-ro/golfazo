@@ -1,0 +1,102 @@
+/* Pasar de un hoyo a otro, agregar y probar */
+
+import { sonar } from '../audio';
+import { arreglar } from '../mapas/arreglar';
+import { avisos, type Aviso } from '../mapas/avisos';
+import { hoyoNuevo } from '../mapas/nuevo';
+import type { HoyoMapa } from '../mapas/tipos';
+import { cerrarModal, el, modal, txt, ventana } from '../ui';
+import { altoDePieza, armarHoyo, revisarHoyo } from './armar';
+import { encuadrar, mirarLugar } from './camara';
+import type { Editor } from './editor';
+import { elegirHerramienta } from './elegir';
+import { panelHoyos } from './hojas/hoyos';
+import type { Cajas } from './hojas/prueba';
+import { E } from './iconos';
+import { ponerAlDia } from './paneles';
+import { clamp } from './tipos';
+
+/* ---------------- hoyos ---------------- */
+export function irAlHoyo(ed: Editor, k: number) {
+  if (k === ed.k) {
+    panelHoyos(ed);
+    return;
+  }
+
+  ed.k = clamp(k, 0, ed.mapa.hoyos.length - 1);
+  ed.sel.clear();
+  ed.vert = -1;
+  armarHoyo(ed);
+  encuadrar(ed);
+  ponerAlDia(ed);
+}
+export function agregarHoyo(ed: Editor, h?: HoyoMapa, en = ed.mapa.hoyos.length) {
+  ed.hacer(() => {
+    ed.mapa.hoyos.splice(en, 0, h ?? hoyoNuevo(`Hoyo ${ed.mapa.hoyos.length + 1}`));
+    ed.k = en;
+    ed.sel.clear();
+  });
+  encuadrar(ed);
+  ponerAlDia(ed);
+  sonar('bloque');
+}
+/* ---------------- probar ---------------- */
+export function probarMapa(ed: Editor, bot = false) {
+  revisarHoyo(ed);
+  const mal = ed.avs.filter(a => a.mal);
+  if (mal.length) {
+    const { n, cuerpo } = ventana('Falta un detalle', 460, cerrarModal);
+    cuerpo.append(
+      el(`<ul class="ed-lav">${mal.map(a => `<li>${E.alerta}<span>${txt(a.t)}</span></li>`).join('')}</ul>`)
+    );
+    const f = el(
+      `<div class="fila fin"><button class="b p g">${E.probar}<span>Arreglar y probar</span></button></div>`
+    );
+    f.firstElementChild!.addEventListener('click', () => {
+      cerrarModal();
+      ed.hacer(() => {
+        for (let i = 0; i < 9; i++) {
+          const a = avisos(ed.hoyo).find(a => a.mal && a.arreglo);
+          if (!a) {
+            break;
+          }
+
+          arreglar(ed.hoyo, a);
+        }
+      });
+      probarMapa(ed, bot);
+    });
+    cuerpo.append(f);
+    modal(n);
+    return;
+  }
+
+  ed.sel.clear();
+  ed.pausar();
+  ed.casa.probar(structuredClone(ed.mapa), ed.k, bot);
+}
+/** Lo que dan las cajas del hoyo k. Todo el que quiera verlo o cambiarlo pasa por acá */
+export function cajasDelHoyo(ed: Editor, k = ed.k): Cajas {
+  return {
+    hoyo: () => ed.mapa.hoyos[k],
+    elegidas: () => (ed.vivo ? ed.elegidas.filter(p => p.t === 'cubo') : []),
+    cambiar: f => ed.hacer(f),
+    bots: () => ed.casa.bots()
+  };
+}
+export function arreglarAviso(ed: Editor, a: Aviso) {
+  let i: number | undefined;
+  ed.hacer(() => {
+    i = arreglar(ed.hoyo, a);
+  });
+  const p = i ? ed.pieza(i) : null;
+  if (p) {
+    elegirHerramienta(ed, 'mano');
+    ed.sel = new Set([p.i]);
+    ponerAlDia(ed);
+    mirarLugar(ed, p.x, p.v, altoDePieza(ed, p));
+  }
+
+  sonar('bloque');
+  revisarHoyo(ed);
+}

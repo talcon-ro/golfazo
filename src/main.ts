@@ -12,7 +12,11 @@ import { CANCHAS } from './canchas/indice';
 import { F } from './configuracion/fisica';
 import { colorDe, IDS, MAX_PODERES, PODERES, type IdPoder } from './configuracion/poderes';
 import { ABANICO, RANGO_TELE, T_COPA, T_TRABA } from './configuracion/reglas';
-import type { Casa, Editor } from './editor/editor';
+import { cuadroDelEditor } from './editor/camara';
+import type { Editor } from './editor/editor';
+import { opcionesPrueba, pruebaSana, ventanaMano, type Prueba } from './editor/hojas/prueba';
+import { cajasDelHoyo } from './editor/hoyos';
+import type { Casa } from './editor/tipos';
 import { puntas, PUNTAS, type Apunte } from './escena/efectos';
 import { Escena, type Calidad, type VistaBola } from './escena/escena';
 import type { IdFenomeno } from './escena/fenomenos';
@@ -54,7 +58,6 @@ import type {
   PedidoPlan
 } from './partida/tipos';
 import { hoyosTorneo } from './partida/torneo';
-import { opcionesPrueba, pruebaSana, ventanaMano, type Prueba } from './prueba';
 import { Red, type Mensaje, type Persona } from './red';
 import type { V3 } from './tipos';
 import {
@@ -1776,7 +1779,7 @@ function preparar(t: 'solo' | 'bots' | 'turnos', mapa?: Mapa) {
 }
 /* ---- creador de mapas: se baja recién cuando se abre ---- */
 let ed: Editor | null = null;
-let modEd: Promise<[typeof import('./editor/editor'), typeof import('./editor/hojas')]> | null = null;
+let modEd: Promise<typeof import('./editor/entrada')> | null = null;
 const casa: Casa = {
   get esc() {
     return esc;
@@ -1798,12 +1801,12 @@ const casa: Casa = {
   }
 };
 function creador(nuevo = false) {
-  modEd ??= Promise.all([import('./editor/editor'), import('./editor/hojas')]);
+  modEd ??= import('./editor/entrada');
   const espera = setTimeout(() => aviso('Cargando el creador…'), 500);
   modEd
-    .then(([E, H]) => {
+    .then(E => {
       clearTimeout(espera);
-      const n = H.biblioteca(
+      const n = E.panelBiblioteca(
         {
           editar: m => {
             cerrarModal();
@@ -1895,7 +1898,7 @@ function probar(m: Mapa, k: number, bot: boolean) {
 /** Bots de la prueba y poderes del hoyo k. Los poderes se cambian en el mapa: si se está probando, hay que volver a sacarlo del creador */
 function elegirPrueba(corriendo: boolean, k: number, listo: () => void) {
   if (ed) {
-    opcionesPrueba(pruebaSana(pref.prueba), { corriendo, cajas: ed.cajas(k) }, q => {
+    opcionesPrueba(pruebaSana(pref.prueba), { corriendo, cajas: cajasDelHoyo(ed, k) }, q => {
       pref.prueba = q;
       guardar();
       listo();
@@ -3372,7 +3375,7 @@ function cuadro(t: number) {
   const dt = Math.min(0.1, Math.max(0, ms / 1000));
   esc.medir(ms);
   if (ed?.vivo) {
-    ed.cuadro(dt);
+    cuadroDelEditor(ed, dt);
     return;
   }
 

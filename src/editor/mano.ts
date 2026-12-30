@@ -1,3 +1,5 @@
+/* La mano del creador: agarra, suelta, señala y saluda */
+
 import datos from './mano.json';
 import hoja from './mano.webp';
 import { dibujo } from './paleta';
