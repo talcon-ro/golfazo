@@ -25,12 +25,11 @@ const hoyos = canchas.flatMap(c =>
 );
 const partidas = ['casual', 'turnos', 'solo', 'torneo'].map((modo): Prueba => ['pruebas/partidas.ts', modo]);
 /** Una prueba por archivo: agregar uno a la carpeta alcanza para que se corra */
-const deReglas = readdirSync(new URL('reglas', import.meta.url)).filter(f => f.endsWith('.ts'));
-const reglas: Prueba[] = [
-  ['pruebas/archivos.ts'],
-  ['pruebas/mapas.ts'],
-  ...deReglas.map((archivo): Prueba => [`pruebas/reglas/${archivo}`])
-];
+const deLaCarpeta = (carpeta: string) =>
+  readdirSync(new URL(carpeta, import.meta.url))
+    .filter(archivo => archivo.endsWith('.ts'))
+    .map((archivo): Prueba => [`pruebas/${carpeta}/${archivo}`]);
+const reglas = [['pruebas/archivos.ts'] satisfies Prueba, ...deLaCarpeta('mapas'), ...deLaCarpeta('reglas')];
 
 function elegidas(): Prueba[] {
   switch (pedida) {

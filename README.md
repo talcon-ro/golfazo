@@ -130,6 +130,7 @@ Está hecho con TypeScript, [Three.js](https://threejs.org) para el 3D, [PeerJS]
 - **Hoyos:** los bots terminan cada uno, también en espejo, y cientos de tiros al azar buscan pelotas trabadas o que atraviesen paredes.
 - **Hoyo en uno:** todos lo admiten sin poderes. `pruebas/unos.json` guarda un tiro que entra en cada hoyo, y la prueba lo repite tal cual, con pulso humano y en espejo. Si cambiás un hoyo, buscá su tiro de nuevo con `npm run unos`.
 - **Reglas:** rampas, saltadores, aspas, viento, cada poder y el sorteo de las cajas. Hay un archivo por tema en `pruebas/reglas/`.
+- **Creador:** guardar y abrir un mapa no pierde nada, los avisos se arreglan con su botón y nada tapa el hoyo. Está en `pruebas/mapas/`.
 - **Mapas:** todos los hoyos pasan por el formato de los mapas y vuelven iguales, y se abren archivos dañados a propósito.
 - **Partidas:** casual, por turnos, en solitario y torneo, de principio a fin.
 - **Archivos:** que no falte ninguna imagen, y que esta página y la guía no nombren archivos que ya no existen.

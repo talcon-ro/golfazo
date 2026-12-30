@@ -1,294 +1,268 @@
 /* Swap Places: las dos pelotas cambian de lugar, también en línea y con demora */
 
-import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
 import { FISICA } from '../../src/configuracion/fisica';
 import { MEDIDAS } from '../../src/configuracion/medidas';
-import { nuevaBola } from '../../src/fisica/bola';
+import { cambiarRadio, nuevaBola } from '../../src/fisica/bola';
 import { acomodar } from '../../src/fisica/lugares';
-import { distNav } from '../../src/mundo/navegar';
-import { suelo } from '../../src/mundo/suelo';
-import { empacarAviso, recibirAviso } from '../../src/partida/enRed';
-import { Partida } from '../../src/partida/partida';
+import type { Mundo } from '../../src/mundo/tipos';
+import { recibirAviso } from '../../src/partida/enRed';
+import type { Partida } from '../../src/partida/partida';
 import { motivoNoUsar, usarPoder } from '../../src/partida/poderes';
 import type { AvisoRed, Jugador } from '../../src/partida/tipos';
-import { comprobar } from '../comun/comprobar';
+import { comprobar, sinProblemas } from '../comun/comprobar';
+import { partidaDeEquipo } from '../comun/enLinea';
 import { HOYOS } from '../comun/hoyos';
-import { correr, jugadores, partidaNueva } from '../comun/partida';
+import { lugarAlAzar } from '../comun/lugares';
+import { correr, partidaNueva } from '../comun/partida';
 import { enPlena } from '../comun/rampas';
 import '../comun/azar';
 
-const pie = (j: Jugador) => [j.bola.p.x, j.bola.p.y - j.bola.r, j.bola.p.z];
-const junto = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.02;
-const azarLibre = (partida: Partida, j: Jugador) => {
-  const c = partida.mundo.caja;
-  let q;
-  do {
-    q = { x: c.x0 + Math.random() * (c.x1 - c.x0), y: 0, z: c.z0 + Math.random() * (c.z1 - c.z0) };
-  } while (Math.hypot(j.bola.p.x - q.x, j.bola.p.z - q.z) > 1e9 || !libre(partida, q));
+/** El punto del piso donde se apoya su pelota */
+const apoyoDe = ({ bola }: Jugador): V3 => ({ x: bola.p.x, y: bola.p.y - bola.r, z: bola.p.z });
+const mismoLugar = (a: V3, b: V3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 0.02;
 
-  return q;
-};
+/** Un lugar donde una pelota se queda quieta: lejos de las copas, sin nada que la corra y en piso plano */
+const lugarQuieto = (mundo: Mundo) =>
+  lugarAlAzar(
+    mundo,
+    ({ x, y, z }) =>
+      !mundo.hoyos.some(copa => Math.hypot(copa.x - x, copa.z - z) < 1) &&
+      !acomodar(mundo, nuevaBola({ x, y, z })) &&
+      !enPlena(mundo, x, z)
+  );
 
-const libre = (partida: Partida, q: V3) => {
-  const y = suelo(partida.mundo, q.x, q.z);
-  const bola = nuevaBola({ ...q, y });
-  if (
-    !!Number.isNaN(y) ||
-    !(distNav(partida.mundo.nav, q.x, q.z) < Infinity) ||
-    partida.mundo.hoyos.some(h => Math.hypot(h.x - q.x, h.z - q.z) < 1)
-  ) {
+/** Deja al jugador esperando su tiro en ese lugar, con tiempo de sobra */
+const dejarEn = (j: Jugador, lugar: V3) =>
+  Object.assign(j, { bola: nuevaBola(lugar, j.i), salio: true, reloj: 1e6 });
+
+/* ---------- en todos los hoyos ---------- */
+
+/** De los seis casos de cada hoyo, los impares son por turnos, y en este la rival tiene Super Size */
+const CON_RIVAL_XL = 2;
+
+/** Cada una queda donde estaba la otra, sin golpes, sin moverse después y con su propio tamaño */
+function cambiarUnaVez(iCancha: number, iHoyo: number, caso: number): string[] {
+  const { partida, avisos } = partidaNueva(3, { iCancha, iHoyo, turnos: caso % 2 === 1 });
+  const [yo, rival] = partida.jugadores;
+  for (const j of partida.jugadores) {
+    dejarEn(j, lugarQuieto(partida.mundo));
+  }
+
+  if (partida.config.turnos) {
+    partida.turno = yo;
+  }
+
+  yo.golpes = 3;
+  rival.golpes = 1;
+  yo.poderes = ['ice', 'swap'];
+  if (caso === CON_RIVAL_XL) {
+    rival.proximoTiro.super = true;
+    cambiarRadio(rival.bola, MEDIDAS.RADIO_SUPER_SIZE);
+  }
+
+  const miLugar = apoyoDe(yo);
+  const suLugar = apoyoDe(rival);
+  const problemas: string[] = [];
+  if (!usarPoder(partida, yo, 1, { otro: rival })) {
+    problemas.push('no se pudo');
+  }
+
+  // una pelota grande puede tener que correrse un poco para entrar en el lugar de una chica
+  if (!mismoLugar(apoyoDe(yo), suLugar) || (caso !== CON_RIVAL_XL && !mismoLugar(apoyoDe(rival), miLugar))) {
+    problemas.push('no quedaron cambiadas');
+  }
+
+  if (yo.golpes !== 3 || rival.golpes !== 1 || yo.poderes.join() !== 'ice') {
+    problemas.push('cambió los golpes o gastó otro poder');
+  }
+
+  if (caso === CON_RIVAL_XL && rival.bola.r !== MEDIDAS.RADIO_SUPER_SIZE) {
+    problemas.push('la rival perdió su Super Size');
+  }
+
+  if (!avisos.some(aviso => aviso.a === 'poder' && aviso.id === 'swap' && aviso.otro === rival)) {
+    problemas.push('no avisó');
+  }
+
+  // donde hay cosas que empujan, después se puede mover
+  if (!partida.mundo.moviles.length && !partida.mundo.aspas.length) {
+    correr(partida, 1.5);
+    if (!mismoLugar(apoyoDe(yo), suLugar)) {
+      problemas.push('después se movió');
+    }
+  }
+
+  return problemas;
+}
+
+function enTodosLosHoyos() {
+  const problemas: string[] = [];
+  let cambios = 0;
+  for (const { iCancha, iHoyo, nombre } of HOYOS) {
+    for (let caso = 0; caso < 6; caso++) {
+      cambios++;
+      problemas.push(...cambiarUnaVez(iCancha, iHoyo, caso).map(q => `${nombre}/${caso} ${q}`));
+    }
+  }
+
+  sinProblemas(problemas, `Swap Places: ${cambios} cambios en los ${HOYOS.length} hoyos`);
+}
+
+/* ---------- con quién no se puede ---------- */
+
+/** Rodando, embocada, sin salir todavía o uno mismo: no se puede, y el poder no se gasta */
+function conQuienNo() {
+  const { partida } = partidaNueva(2);
+  const [yo, rival] = partida.jugadores;
+  for (const j of partida.jugadores) {
+    dejarEn(j, lugarQuieto(partida.mundo));
+  }
+
+  yo.poderes = ['swap'];
+  const sePudo: string[] = [];
+  const situaciones: [nombre: string, rival: Partial<Jugador>][] = [
+    ['rodando', { fase: 'rueda' }],
+    ['cayendo', { fase: 'cae' }],
+    ['embocada', { fase: 'listo' }],
+    ['sin salir', { fase: 'apunta', salio: false }]
+  ];
+  for (const [nombre, situacion] of situaciones) {
+    Object.assign(rival, situacion);
+    const usado = usarPoder(partida, yo, 0, { otro: rival });
+    if (usado || yo.poderes.length !== 1 || !motivoNoUsar(partida, yo, 'swap')) {
+      sePudo.push(nombre);
+    }
+  }
+
+  rival.salio = true;
+  if (usarPoder(partida, yo, 0, { otro: yo }) || usarPoder(partida, yo, 0)) {
+    sePudo.push('sin rival');
+  }
+
+  yo.fase = 'listo';
+  if (usarPoder(partida, yo, 0, { otro: rival })) {
+    sePudo.push('después de embocar');
+  }
+
+  yo.fase = 'apunta';
+  const alFinalSi = usarPoder(partida, yo, 0, { otro: rival });
+  sinProblemas(
+    sePudo,
+    'Swap Places no deja elegir una pelota rodando, cayendo, embocada o sin salir, y no se gasta',
+    alFinalSi
+  );
+}
+
+/* ---------- en línea ---------- */
+
+const EQUIPOS = [0, 1, 2];
+
+/** Tres equipos conectados: lo que avisa uno les llega a los otros un rato después */
+function conectar(iCancha: number, iHoyo: number, demora: number) {
+  const enCamino: { llega: number; a: number; aviso: AvisoRed }[] = [];
+  let reloj = 0;
+  const partidas = EQUIPOS.map(equipo =>
+    partidaDeEquipo(equipo, EQUIPOS.length, { iCancha, iHoyo }, aviso => {
+      for (const otro of EQUIPOS.filter(e => e !== equipo)) {
+        // todo pasa por el anfitrión, que es el 0: entre los otros dos tarda el doble
+        const tramos = equipo === 0 || otro === 0 ? 1 : 2;
+        enCamino.push({ llega: reloj + demora * tramos, a: otro, aviso });
+      }
+    })
+  );
+  enCamino.length = 0;
+
+  const avanzar = (segundos: number) => {
+    for (let i = 0; i < segundos / FISICA.PASO; i++) {
+      reloj += FISICA.PASO;
+      for (const partida of partidas) {
+        partida.paso();
+      }
+
+      for (let k = 0; k < enCamino.length; k++) {
+        if (enCamino[k].llega <= reloj) {
+          const [{ a, aviso }] = enCamino.splice(k--, 1);
+          recibirAviso(partidas[a], aviso);
+        }
+      }
+    }
+  };
+  return { partidas, avanzar };
+}
+
+/** Todo lo que tienen que ver igual los tres equipos. Una pelota embocada puede ir hundiéndose con unas décimas de diferencia */
+const comoLaVe = (partida: Partida) =>
+  partida.jugadores
+    .map(j => {
+      const { x, y, z } = apoyoDe(j);
+      const lugar = [x, y, z].map(n => n.toFixed(2).replace('-0.00', '0.00')).join();
+      return `${j.golpes} ${j.fase} ${j.fase === 'listo' ? '' : lugar}`;
+    })
+    .join(' | ');
+
+/** Un cambio en línea. Devuelve si al final los tres equipos ven lo mismo */
+function cambiarEnLinea(vez: number, { tiraALaVez, seCruzan }: { tiraALaVez: boolean; seCruzan: boolean }) {
+  const demora = 0.05 + Math.random() * 0.25;
+  const { partidas, avanzar } = conectar(vez % 6, Math.floor(vez / 6) % 6, demora);
+  const { mundo } = partidas[0];
+  const lugares = EQUIPOS.map(() => lugarQuieto(mundo));
+  for (const partida of partidas) {
+    for (const j of partida.jugadores) {
+      dejarEn(j, lugares[j.i]).golpes = 2;
+    }
+  }
+
+  const equipo = vez % 3;
+  const otro = (equipo + 1) % 3;
+  const yo = partidas[equipo].jugadores[equipo];
+  const rival = partidas[otro].jugadores[otro];
+  yo.poderes = ['swap'];
+  // el rival todavía no se enteró: tira, o usa el suyo
+  if (tiraALaVez) {
+    partidas[otro].disparar(rival, Math.random() * 6.28, 0.5);
+  }
+
+  if (seCruzan) {
+    rival.poderes = ['swap'];
+  }
+
+  if (!usarPoder(partidas[equipo], yo, 0, { otro: partidas[equipo].jugadores[otro] })) {
     return false;
   }
 
-  return !acomodar(partida.mundo, bola) && !enPlena(partida.mundo, q.x, q.z);
-};
+  if (seCruzan && rival.fase === 'apunta') {
+    const aQuien = vez % 14 ? equipo : (otro + 1) % 3;
+    usarPoder(partidas[otro], rival, 0, { otro: partidas[otro].jugadores[aQuien] });
+  }
 
-const poner = (partida: Partida, j: Jugador) => {
-  const q = azarLibre(partida, j);
-  j.bola = nuevaBola({ ...q, y: suelo(partida.mundo, q.x, q.z) }, j.i);
-  j.salio = true;
-  j.reloj = 1e6;
-};
+  avanzar(1.2);
+  // con aspas o bloques, cada equipo puede tenerlos en otro punto del recorrido
+  const seMueveAlgo = mundo.moviles.length > 0 || mundo.aspas.length > 0;
+  return seMueveAlgo || new Set(partidas.map(comoLaVe)).size === 1;
+}
 
-{
-  // en los 36 hoyos: cada una queda donde estaba la otra, sin golpes, sin moverse después y con su propio tamaño
-  let n = 0;
-  const mal: string[] = [];
-  for (let c = 0; c < CANCHAS.length; c++) {
-    for (let h = 0; h < CANCHAS[c].hoyos.length; h++) {
-      for (let k = 0; k < 6; k++) {
-        const { p, l } = partidaNueva(3, { c, h, turnos: k % 2 === 1 });
-        const [a, b] = p.jugadores;
-        for (const j of p.jugadores) {
-          poner(p, j);
-        }
-
-        if (p.config.turnos) {
-          p.turno = a;
-        }
-
-        a.golpes = 3;
-        b.golpes = 1;
-        a.poderes = ['ice', 'swap'];
-        if (k === 2) {
-          b.proximoTiro.super = true;
-          b.bola.r = MEDIDAS.RADIO_SUPER_SIZE;
-          b.bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - MEDIDAS.RADIO_PELOTA;
-        }
-
-        const A = pie(a);
-        const B = pie(b);
-        const ok = usarPoder(p, a, 1, { otro: b });
-        n++;
-        if (
-          !ok ||
-          !junto(pie(a), B) ||
-          (k !== 2 && !junto(pie(b), A)) ||
-          a.golpes !== 3 ||
-          b.golpes !== 1 ||
-          a.poderes.join() !== 'ice' ||
-          !l.some(aviso => aviso.a === 'poder' && aviso.id === 'swap' && aviso.otro === b) ||
-          (k === 2 && b.bola.r !== MEDIDAS.RADIO_SUPER_SIZE)
-        ) {
-          mal.push(`${CANCHAS[c].id} ${h + 1}/${k}`);
-        }
-
-        if (p.mundo.moviles.length || p.mundo.aspas.length) {
-          continue;
-        }
-
-        correr(p, 1.5);
-        if (!junto(pie(a), B)) {
-          mal.push(`${CANCHAS[c].id} ${h + 1}/${k} se movió`);
-        }
-      }
+function enLinea() {
+  const VECES = 300;
+  let aLaVez = 0;
+  let cruzados = 0;
+  let distintas = 0;
+  for (let vez = 0; vez < VECES; vez++) {
+    const tiraALaVez = vez % 2 === 1;
+    const seCruzan = vez % 7 === 0;
+    aLaVez += Number(tiraALaVez);
+    cruzados += Number(seCruzan);
+    if (!cambiarEnLinea(vez, { tiraALaVez, seCruzan })) {
+      distintas++;
     }
   }
 
   comprobar(
-    !mal.length,
-    `Swap Places: ${n} cambios en los ${HOYOS.length} hoyos, ${mal.length} mal${mal.length ? ': ' + mal.slice(0, 8).join('; ') : ''}`
+    !distintas,
+    `Swap Places en línea: ${VECES} cambios con demora, ${aLaVez} con el rival tirando a la vez y ${cruzados} cruzados; ${distintas} partidas distintas entre equipos`
   );
 }
 
-{
-  // con quién no se puede: rodando, embocada, sin salir todavía o uno mismo. No se gasta
-  const { p } = partidaNueva(2);
-  const [a, b] = p.jugadores;
-  for (const j of p.jugadores) {
-    poner(p, j);
-  }
-
-  a.poderes = ['swap'];
-  const r: string[] = [];
-  for (const [t, f] of [
-    [
-      'rodando',
-      () => {
-        b.fase = 'rueda';
-      }
-    ],
-    [
-      'cayendo',
-      () => {
-        b.fase = 'cae';
-      }
-    ],
-    [
-      'embocada',
-      () => {
-        b.fase = 'listo';
-      }
-    ],
-    [
-      'sin salir',
-      () => {
-        b.fase = 'apunta';
-        b.salio = false;
-      }
-    ]
-  ] as const) {
-    f();
-    if (usarPoder(p, a, 0, { otro: b }) || a.poderes.length !== 1 || !motivoNoUsar(p, a, 'swap')) {
-      r.push(t);
-    }
-  }
-
-  b.salio = true;
-  if (usarPoder(p, a, 0, { otro: a }) || usarPoder(p, a, 0)) {
-    r.push('sin rival');
-  }
-
-  a.fase = 'listo';
-  if (usarPoder(p, a, 0, { otro: b })) {
-    r.push('después de embocar');
-  }
-
-  a.fase = 'apunta';
-  comprobar(
-    !r.length && usarPoder(p, a, 0, { otro: b }),
-    `Swap Places no deja elegir una pelota rodando, cayendo, embocada o sin salir, y no se gasta${r.length ? ' | MAL: ' + r.join(', ') : ''}`
-  );
-}
-
-{
-  // en línea, con demora: tres equipos, y a veces el rival tira justo antes de enterarse. Al final todos ven lo mismo (una pelota embocada puede ir hundiéndose con unas décimas de diferencia)
-  let mal = 0;
-  let tarde = 0;
-  let dobles = 0;
-  const N = 300;
-  for (let k = 0; k < N; k++) {
-    const cola: { t: number; a: number; m: AvisoRed }[] = [];
-    const P: Partida[] = [];
-    let t = 0;
-    const lag = 0.05 + Math.random() * 0.25;
-    const c = k % 6;
-    const h = ((k / 6) | 0) % 6;
-    for (let e = 0; e < 3; e++) {
-      const partida: Partida = new Partida(
-        {
-          modo: 'casual',
-          canchas: [{ i: c, espejo: false }],
-          turnos: false,
-          jugadores: jugadores(3).map((f, i) => ({ ...f, tipo: i === e ? 'humano' : 'remoto' }))
-        },
-        aviso => {
-          if ('j' in aviso && partida && partida.propio(aviso.j) && aviso.a !== 'fisica') {
-            const m = JSON.parse(JSON.stringify(empacarAviso(aviso))) as AvisoRed;
-            for (let o = 0; o < 3; o++) {
-              if (o !== e) {
-                cola.push({ t: t + (e === 0 || o === 0 ? lag : lag * 2), a: o, m });
-              }
-            }
-          }
-        },
-        () => new Promise(() => {})
-      );
-      P.push(partida);
-    }
-
-    for (const partida of P) {
-      partida.iniciarHoyo(0, h);
-      partida.empezar();
-    }
-
-    cola.length = 0;
-    const sit = [0, 1, 2].map(() => azarLibre(P[0], P[0].jugadores[0]));
-    for (const partida of P) {
-      partida.jugadores.forEach((j, i) => {
-        j.bola = nuevaBola({ ...sit[i], y: suelo(partida.mundo, sit[i].x, sit[i].z) }, i);
-        j.salio = true;
-        j.reloj = 1e6;
-        j.golpes = 2;
-      });
-    }
-
-    const anda = (s: number) => {
-      for (let i = 0; i < s / FISICA.PASO; i++) {
-        t += FISICA.PASO;
-        for (const partida of P) {
-          partida.paso();
-        }
-
-        for (let q = 0; q < cola.length; q++) {
-          if (cola[q].t <= t) {
-            const [x] = cola.splice(q--, 1);
-            recibirAviso(P[x.a], x.m);
-          }
-        }
-      }
-    };
-
-    const e = k % 3;
-    const o = (e + 1) % 3;
-    const A = P[e].jugadores[e];
-    const B = P[o].jugadores[o];
-    A.poderes = ['swap'];
-    if (k % 2) {
-      tarde++;
-      P[o].disparar(B, Math.random() * 6.28, 0.5);
-    }
-
-    if (k % 7 === 0) {
-      dobles++;
-      B.poderes = ['swap'];
-    }
-
-    if (!usarPoder(P[e], A, 0, { otro: P[e].jugadores[o] })) {
-      mal++;
-      continue;
-    }
-
-    if (k % 7 === 0 && B.fase === 'apunta') {
-      usarPoder(P[o], B, 0, { otro: P[o].jugadores[k % 14 ? e : (o + 1) % 3] });
-    }
-
-    anda(1.2);
-    const f = P.map(partida =>
-      partida.jugadores
-        .map(
-          j =>
-            `${j.golpes} ${j.fase} ${
-              j.fase === 'listo'
-                ? ''
-                : pie(j)
-                    .map(v => v.toFixed(2).replace('-0.00', '0.00'))
-                    .join()
-            }`
-        )
-        .join(' | ')
-    );
-    if (new Set(f).size > 1 && !P[0].mundo.moviles.length && !P[0].mundo.aspas.length) {
-      mal++;
-      if (mal < 4) {
-        console.log('  ', c, h, k, '\n   ' + f.join('\n   '));
-      }
-    }
-  }
-
-  comprobar(
-    !mal,
-    `Swap Places en línea: ${N} cambios con demora, ${tarde} con el rival tirando a la vez y ${dobles} cruzados; ${mal} partidas distintas entre equipos`
-  );
-}
+enTodosLosHoyos();
+conQuienNo();
+enLinea();

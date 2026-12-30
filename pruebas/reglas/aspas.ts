@@ -1,47 +1,48 @@
 /* Una pelota quieta donde pasa un aspa o un bloque: siempre la corre, nunca la atraviesa, y si la tira al vacío
    no suma golpe y vuelve donde ya no la alcanza */
 
-import { CANCHAS } from '../../src/canchas/indice';
 import { FISICA } from '../../src/configuracion/fisica';
 import { MEDIDAS } from '../../src/configuracion/medidas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar, barrido, laEmpujan } from '../../src/fisica/lugares';
 import type { Bola } from '../../src/fisica/tipos';
-import { distNav } from '../../src/mundo/navegar';
-import { suelo } from '../../src/mundo/suelo';
 import type { Aspa, Movil, Mundo } from '../../src/mundo/tipos';
 import type { Partida } from '../../src/partida/partida';
 import type { Aviso, Jugador } from '../../src/partida/tipos';
-import { comprobar } from '../comun/comprobar';
+import { sinProblemas } from '../comun/comprobar';
+import { HOYOS } from '../comun/hoyos';
+import { apoyoEn, hayCamino } from '../comun/lugares';
 import { partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
+/** Segundos que se mira a cada pelota */
 const DURA = 9;
-const mal: string[] = [];
+const problemas: string[] = [];
 let pelotas = 0;
 let corridas = 0;
 let laQueMasEspero = 0;
 let cayeron = 0;
 let peorAtravesada = 0;
 
-function probarHoyo(ic: number, ih: number) {
-  const nueva = () => partidaNueva(1, { c: ic, h: ih });
-  let { p, l } = nueva();
-  const { mundo } = p;
-  const lugares = [...mundo.aspas.map(enElAspa), ...mundo.moviles.map(enElBloque)];
-  for (const lugarPara of lugares) {
+/** Deja pelotas en catorce lugares alrededor de cada aspa y de cada bloque del hoyo */
+function probarHoyo(iCancha: number, iHoyo: number, nombre: string) {
+  const nueva = () => partidaNueva(1, { iCancha, iHoyo });
+  let { partida, avisos } = nueva();
+  const { mundo } = partida;
+  for (const lugarNumero of [...mundo.aspas.map(enElAspa), ...mundo.moviles.map(enElBloque)]) {
     for (let k = 0; k < 14; k++) {
-      const { x, z } = lugarPara(k);
+      const { x, z } = lugarNumero(k);
       if (!estaLibre(mundo, x, z)) {
         continue;
       }
 
-      if (p.estado !== 'juego') {
-        ({ p, l } = nueva());
+      // la pelota anterior embocó y terminó el hoyo
+      if (partida.estado !== 'juego') {
+        ({ partida, avisos } = nueva());
       }
 
       pelotas++;
-      probarPelota(p, l, { x, z, t: k * 1.31, nombre: `${CANCHAS[ic].id} ${ih + 1}` });
+      probarPelota(partida, avisos, { x, z, t: k * 1.31, nombre });
     }
   }
 }
@@ -66,13 +67,13 @@ function enElBloque(bloque: Movil) {
 }
 /** Un lugar donde una pelota puede quedar quieta sin que otra cosa la moleste */
 function estaLibre(mundo: Mundo, x: number, z: number): boolean {
-  const y = suelo(mundo, x, z);
+  const lugar = apoyoEn(mundo, x, z);
   const lejosDe = (cosas: { x: number; z: number }[], metros: number) =>
     cosas.every(q => Math.hypot(q.x - x, q.z - z) >= metros);
   return (
-    !Number.isNaN(y) &&
-    distNav(mundo.nav, x, z) < Infinity &&
-    !acomodar(mundo, nuevaBola({ x, y, z })) &&
+    !Number.isNaN(lugar.y) &&
+    hayCamino(mundo, lugar) &&
+    !acomodar(mundo, nuevaBola(lugar)) &&
     lejosDe(mundo.bumpers, MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA) &&
     lejosDe(mundo.hoyos, 1) &&
     lejosDe(mundo.trampolines, 1.2) &&
@@ -88,7 +89,7 @@ interface Caso {
   nombre: string;
 }
 function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Caso) {
-  const lugar = { x, y: suelo(partida.mundo, x, z), z };
+  const lugar = apoyoEn(partida.mundo, x, z);
   partida.entorno.t = t;
   // la dejamos cuando no hay nada encima
   for (let i = 0; i < 400; i++) {
@@ -116,7 +117,7 @@ function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Ca
     corridas++;
     laQueMasEspero = Math.max(laQueMasEspero, empujon);
   } else {
-    mal.push(`${donde}: no la corrió`);
+    problemas.push(`${donde}: no la corrió`);
   }
 
   if (cayo) {
@@ -125,11 +126,11 @@ function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Ca
 
   peorAtravesada = Math.max(peorAtravesada, atravesadaPor);
   if (atravesadaPor > 0.12) {
-    mal.push(`${donde}: el brazo le pasó por adentro ${atravesadaPor.toFixed(2)} s`);
+    problemas.push(`${donde}: el brazo le pasó por adentro ${atravesadaPor.toFixed(2)} s`);
   }
 }
 /** Deja correr la partida y anota qué le pasó: cuándo la empujaron (-1: nunca) y cuánto tiempo tuvo un brazo adentro */
-function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
+function mirarla(partida: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
   let empujon = -1;
   let seguido = 0;
   let atravesadaPor = 0;
@@ -137,29 +138,29 @@ function mirarla(p: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
   let vuelve = false;
   let t = 0;
   for (; t < DURA && !j.embocada; t += FISICA.PASO) {
-    p.paso();
-    const hubo = avisos.splice(0);
-    if (empujon < 0 && hubo.some(aviso => aviso.a === 'empuje' && aviso.por === 'aspa')) {
+    partida.paso();
+    const nuevos = avisos.splice(0);
+    if (empujon < 0 && nuevos.some(aviso => aviso.a === 'empuje' && aviso.por === 'aspa')) {
       empujon = t;
     }
 
-    if (hubo.some(aviso => aviso.a === 'caida')) {
+    if (nuevos.some(aviso => aviso.a === 'caida')) {
       cae = true;
       if (j.golpes > 2) {
-        mal.push(`${nombre}: sumó golpe`);
+        problemas.push(`${nombre}: sumó golpe`);
       }
     }
 
-    if (hubo.some(aviso => aviso.a === 'vuelve')) {
+    if (nuevos.some(aviso => aviso.a === 'vuelve')) {
       vuelve = true;
       const { p: lugar, r } = j.bola;
-      if (barrido(p.mundo, lugar.x, lugar.z, lugar.y - r)) {
-        mal.push(`${nombre}: vuelve donde la alcanza`);
+      if (barrido(partida.mundo, lugar.x, lugar.z, lugar.y - r)) {
+        problemas.push(`${nombre}: vuelve donde la alcanza`);
       }
     }
 
     if (j.fase !== 'cae' && j.fase !== 'listo') {
-      seguido = atravesada(p, j.bola, 0.09) ? seguido + FISICA.PASO : 0;
+      seguido = atravesada(partida, j.bola, 0.09) ? seguido + FISICA.PASO : 0;
       atravesadaPor = Math.max(atravesadaPor, seguido);
     }
   }
@@ -185,13 +186,12 @@ function atravesada({ mundo, entorno }: Partida, bola: Bola, tolera: number): bo
   });
 }
 
-for (const [ic, cancha] of CANCHAS.entries()) {
-  for (const [ih] of cancha.hoyos.entries()) {
-    probarHoyo(ic, ih);
-  }
+for (const { iCancha, iHoyo, nombre } of HOYOS) {
+  probarHoyo(iCancha, iHoyo, nombre);
 }
 
-comprobar(
-  !mal.length && corridas === pelotas,
-  `aspas: ${pelotas} pelotas quietas en el camino de aspas y bloques, ${corridas} corridas (la que más esperó, ${laQueMasEspero.toFixed(1)} s) y ${cayeron} al vacío sin sumar golpe; un brazo encima de la pelota, ${peorAtravesada.toFixed(3)} s como mucho${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
+sinProblemas(
+  problemas,
+  `aspas: ${pelotas} pelotas quietas en el camino de aspas y bloques, ${corridas} corridas (la que más esperó, ${laQueMasEspero.toFixed(1)} s) y ${cayeron} al vacío sin sumar golpe; un brazo encima de la pelota, ${peorAtravesada.toFixed(3)} s como mucho`,
+  corridas === pelotas
 );

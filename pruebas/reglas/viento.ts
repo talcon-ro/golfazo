@@ -5,181 +5,207 @@ import { CANCHAS } from '../../src/canchas/indice';
 import { FISICA } from '../../src/configuracion/fisica';
 import { MEDIDAS } from '../../src/configuracion/medidas';
 import { nuevaBola } from '../../src/fisica/bola';
-import { enChorro, nuevoEntorno } from '../../src/fisica/entorno';
+import { enChorro, nuevoEntorno, type Entorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
 import { laLleva, simular } from '../../src/fisica/simular';
-import { distNav } from '../../src/mundo/navegar';
-import { copaCerca, suelo } from '../../src/mundo/suelo';
-import type { Mundo } from '../../src/mundo/tipos';
+import { copaCerca } from '../../src/mundo/suelo';
+import type { Partida } from '../../src/partida/partida';
 import { usarPoder } from '../../src/partida/poderes';
-import { comprobar } from '../comun/comprobar';
+import type { Aviso, Jugador } from '../../src/partida/tipos';
+import { comprobar, sinProblemas } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
+import { lugarAlAzar } from '../comun/lugares';
 import { correr, partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-let n = 0;
-let afuera = 0;
-let aspas = 0;
-let mov = 0;
-let cae = 0;
-let media = 0;
-let peor = 0;
-const mal: string[] = [];
-for (let c = 0; c < CANCHAS.length; c++) {
-  for (let h = 0; h < CANCHAS[c].hoyos.length; h++) {
-    for (let k = 0; k < 4; k++) {
-      const { p, l } = partidaNueva(4, { c, h, turnos: k === 3 });
-      const mundo = p.mundo;
-      const en0 = p.entorno;
-      const dir = (k * Math.PI) / 2 + 0.35 + h;
-      p.entorno = nuevoEntorno();
-      p.jugadores.forEach((j, i) => {
-        if (!i) {
-          return;
-        }
+/* ---------- pelotas quietas en el chorro ---------- */
 
-        let q = { x: 0, z: 0 };
-        let y = NaN;
-        do {
-          q = {
-            x: mundo.caja.x0 + Math.random() * (mundo.caja.x1 - mundo.caja.x0),
-            z: mundo.caja.z0 + Math.random() * (mundo.caja.z1 - mundo.caja.z0)
-          };
-          y = suelo(mundo, q.x, q.z);
-        } while (Number.isNaN(y) || !(distNav(mundo.nav, q.x, q.z) < Infinity));
+const problemas: string[] = [];
+let enElChorro = 0;
+let deAfuera = 0;
+let corridasPorUnAspa = 0;
+let movidas = 0;
+let cayeron = 0;
+let segundosRodando = 0;
+let laQueMasRodo = 0;
 
-        j.salio = true;
-        Object.assign(j.bola.p, { x: q.x, y: y + MEDIDAS.RADIO_PELOTA, z: q.z });
-        acomodar(mundo, j.bola);
-      });
-      p.entorno = en0;
-      const donde = `${CANCHAS[c].id} ${h + 1}`;
-      const antes = p.jugadores.map(j => ({ ...j.bola.p }));
-      p.turno = p.config.turnos ? p.jugadores[0] : null;
-      p.jugadores[0].poderes = ['wind'];
-      const o = antes[k];
-      usarPoder(p, p.jugadores[0], 0, {
-        dir,
-        p: { x: o.x - Math.cos(dir) * 2, y: o.y, z: o.z + Math.sin(dir) * 2 }
-      });
-      if (!p.entorno.rafagas.length) {
-        mal.push(`${donde}: no sopla`);
-        continue;
-      }
+/** Tres pelotas en lugares al azar y una en la salida. Wind sopla derecho hacia la número `caso` */
+function soplar(iCancha: number, iHoyo: number, caso: number, nombre: string) {
+  const { partida, avisos } = partidaNueva(4, { iCancha, iHoyo, turnos: caso === 3 });
+  const [quienSopla] = partida.jugadores;
+  repartirPelotas(partida);
+  const antes = partida.jugadores.map(j => ({ ...j.bola.p }));
+  partida.turno = partida.config.turnos ? quienSopla : null;
+  quienSopla.poderes = ['wind'];
+  const dir = (caso * Math.PI) / 2 + 0.35 + iHoyo;
+  const elegida = antes[caso];
+  const detras = {
+    x: elegida.x - Math.cos(dir) * 2,
+    y: elegida.y,
+    z: elegida.z + Math.sin(dir) * 2
+  };
+  usarPoder(partida, quienSopla, 0, { dir, p: detras });
+  const [chorro] = partida.entorno.rafagas;
+  if (!chorro) {
+    problemas.push(`${nombre}: no sopla`);
+    return;
+  }
 
-      const toca = antes.map(q => enChorro(p.entorno.rafagas[0], q));
-      const T = [0, 0, 0, 0];
-      if (!toca[k]) {
-        mal.push(`${donde}: no llega a la pelota elegida`);
-      }
+  const lasToca = antes.map(p => enChorro(chorro, p));
+  if (!lasToca[caso]) {
+    problemas.push(`${nombre}: no llega a la pelota elegida`);
+  }
 
-      for (let t = 0; t < 27; t += FISICA.PASO) {
-        p.paso();
-        p.jugadores.forEach((j, i) => {
-          if (j.fase === 'rueda') {
-            T[i] = t;
-          }
-        });
-      }
-
-      p.jugadores.forEach((j, i) => {
-        const cayo = l.some(aviso => aviso.a === 'caida' && aviso.j === j);
-        const d = Math.hypot(j.bola.p.x - antes[i].x, j.bola.p.z - antes[i].z);
-        if (l.some(aviso => aviso.a === 'empuje' && aviso.j === j && aviso.por === 'aspa')) {
-          aspas++;
-          return;
-        }
-
-        if (!toca[i]) {
-          afuera++;
-          if (d > 0.01 || cayo) {
-            mal.push(`${donde}: movió una que estaba afuera del chorro`);
-          }
-
-          return;
-        }
-
-        n++;
-        media += T[i];
-        peor = Math.max(peor, T[i]);
-        if (cayo) {
-          cae++;
-        }
-
-        if (d > 0.3 || cayo) {
-          mov++;
-        }
-
-        if (j.golpes > (j.embocada ? 1 + copaCerca(mundo, j.bola.p).suma : 0)) {
-          mal.push(`${donde}: le sumó ${j.golpes} golpes`);
-        }
-
-        if (j.fase === 'rueda' && T[i] > 26) {
-          mal.push(`${donde}: sigue rodando a los 27 s`);
-        }
-
-        if (
-          j.fase === 'apunta' &&
-          !j.vecesQueLaLlevo &&
-          enChorro(p.entorno.rafagas[0], j.bola.p) &&
-          laLleva(mundo, j.bola, p.entorno)
-        ) {
-          mal.push(`${donde}: quedó una sin mover en ${j.bola.p.x.toFixed(1)}, ${j.bola.p.z.toFixed(1)}`);
-        }
-      });
-      correr(p, 4);
-      if (p.entorno.rafagas.length) {
-        mal.push(`${donde}: no para de soplar`);
-      }
-
-      if (p.jugadores.some(j => j.fase === 'rueda')) {
-        correr(p, 6);
-        if (p.jugadores.some(j => j.fase === 'rueda')) {
-          mal.push(`${donde}: sin viento sigue rodando`);
-        }
+  // hasta qué segundo rodó cada una
+  const rodo = [0, 0, 0, 0];
+  for (let t = 0; t < 27; t += FISICA.PASO) {
+    partida.paso();
+    for (const j of partida.jugadores) {
+      if (j.fase === 'rueda') {
+        rodo[j.i] = t;
       }
     }
   }
-}
 
-comprobar(
-  !mal.length && mov > n * 0.75 && afuera > n,
-  `Wind: ${n} pelotas quietas en el chorro en ${HOYOS.length} hoyos, ${mov} se las llevó el viento y al resto la atajaba algo; ${afuera} de afuera, ninguna se movió; ${aspas} en el camino de un aspa o un bloque no cuentan; ${cae} cayeron al vacío, sin sumar golpes. Frenan a los ${(media / n).toFixed(1)} s de media, la peor a los ${peor.toFixed(0)}${mal.length ? ': ' + mal.slice(0, 6).join('; ') : ''}`
-);
-{
-  // un tiro cruzado se corre; caerse por el viento no se repite
-  const plano: Mundo = HOYOS[0].m;
-  const entorno = nuevoEntorno();
-  const s = plano.salida;
-  const h = plano.hoyos[0];
-  const l = Math.hypot(h.x - s.x, h.z - s.z);
-  const ux = (h.x - s.x) / l;
-  const uz = (h.z - s.z) / l;
-  let min = 9;
-  for (const lado of [1, -1]) {
-    entorno.rafagas = [{ dx: -uz * lado, dz: ux * lado, fuerza: 6, fin: 99, de: 0 }];
-    const A = simular(plano, nuevaBola(s), ux, uz, 0.3, {}, nuevoEntorno()).b.p;
-    const B = simular(plano, nuevaBola(s), ux, uz, 0.3, {}, entorno).b.p;
-    min = Math.min(min, (B.x - A.x) * -uz * lado + (B.z - A.z) * ux * lado);
+  for (const j of partida.jugadores) {
+    const { x, z } = antes[j.i];
+    const seMovio = Math.hypot(j.bola.p.x - x, j.bola.p.z - z);
+    revisarPelota(partida, j, { avisos, laToca: lasToca[j.i], seMovio, rodo: rodo[j.i], nombre });
   }
 
-  comprobar(min > 0.3, `Wind: un tiro corto se corre ${min.toFixed(2)} hacia donde sopla`);
+  revisarQueTermine(partida, nombre);
+}
+/** Las tres primeras, en cualquier parte. Se acomodan sin nada puesto en la cancha, para que no las corra otra cosa */
+function repartirPelotas(partida: Partida) {
+  const suEntorno = partida.entorno;
+  partida.entorno = nuevoEntorno();
+  for (const j of partida.jugadores.slice(1)) {
+    const lugar = lugarAlAzar(partida.mundo);
+    j.salio = true;
+    Object.assign(j.bola.p, { ...lugar, y: lugar.y + MEDIDAS.RADIO_PELOTA });
+    acomodar(partida.mundo, j.bola);
+  }
+
+  partida.entorno = suEntorno;
 }
 
-{
-  // el aire mide lo mismo que la hélice, en los ventiladores y en el poder
-  const f = { dx: 1, dz: 0, fuerza: 6, fin: 9, de: 0, x: 0, z: 0 };
-  const en = (x: number, z: number) => enChorro(f, { x, y: 0, z });
+interface LoQuePaso {
+  avisos: Aviso[];
+  laToca: boolean;
+  /** a cuántos metros quedó de donde estaba, y cuántos segundos rodó */
+  seMovio: number;
+  rodo: number;
+  nombre: string;
+}
+function revisarPelota(
+  { mundo, entorno }: Partida,
+  j: Jugador,
+  { avisos, laToca, seMovio, rodo, nombre }: LoQuePaso
+) {
+  const cayo = avisos.some(aviso => aviso.a === 'caida' && aviso.j === j);
+  if (avisos.some(aviso => aviso.a === 'empuje' && aviso.j === j && aviso.por === 'aspa')) {
+    corridasPorUnAspa++;
+    return;
+  }
+
+  if (!laToca) {
+    deAfuera++;
+    if (seMovio > 0.01 || cayo) {
+      problemas.push(`${nombre}: movió una que estaba afuera del chorro`);
+    }
+
+    return;
+  }
+
+  enElChorro++;
+  segundosRodando += rodo;
+  laQueMasRodo = Math.max(laQueMasRodo, rodo);
+  cayeron += Number(cayo);
+  movidas += Number(seMovio > 0.3 || cayo);
+  const golpesPosibles = j.embocada ? 1 + copaCerca(mundo, j.bola.p).suma : 0;
+  if (j.golpes > golpesPosibles) {
+    problemas.push(`${nombre}: le sumó ${j.golpes} golpes`);
+  }
+
+  if (j.fase === 'rueda' && rodo > 26) {
+    problemas.push(`${nombre}: sigue rodando a los 27 s`);
+  }
+
+  const quedoSinMover =
+    j.fase === 'apunta' &&
+    !j.vecesQueLaLlevo &&
+    enChorro(entorno.rafagas[0], j.bola.p) &&
+    laLleva(mundo, j.bola, entorno);
+  if (quedoSinMover) {
+    problemas.push(`${nombre}: quedó una sin mover en ${j.bola.p.x.toFixed(1)}, ${j.bola.p.z.toFixed(1)}`);
+  }
+}
+/** A los 30 segundos deja de soplar, y poco después no rueda nadie */
+function revisarQueTermine(partida: Partida, nombre: string) {
+  const alguienRueda = () => partida.jugadores.some(j => j.fase === 'rueda');
+  correr(partida, 4);
+  if (partida.entorno.rafagas.length) {
+    problemas.push(`${nombre}: no para de soplar`);
+  }
+
+  if (alguienRueda()) {
+    correr(partida, 6);
+  }
+
+  if (alguienRueda()) {
+    problemas.push(`${nombre}: sin viento sigue rodando`);
+  }
+}
+
+for (const { iCancha, iHoyo, nombre } of HOYOS) {
+  for (let caso = 0; caso < 4; caso++) {
+    soplar(iCancha, iHoyo, caso, nombre);
+  }
+}
+
+sinProblemas(
+  problemas,
+  `Wind: ${enElChorro} pelotas quietas en el chorro en ${HOYOS.length} hoyos, ${movidas} se las llevó el viento y al resto la atajaba algo; ${deAfuera} de afuera, ninguna se movió; ${corridasPorUnAspa} en el camino de un aspa o un bloque no cuentan; ${cayeron} cayeron al vacío, sin sumar golpes. Frenan a los ${(segundosRodando / enElChorro).toFixed(1)} s de media, la peor a los ${laQueMasRodo.toFixed(0)}`,
+  movidas > enElChorro * 0.75 && deAfuera > enElChorro
+);
+
+/* ---------- un tiro con viento de costado ---------- */
+
+function tiroCruzado() {
+  const { mundo } = HOYOS[0];
+  const { salida, hoyos } = mundo;
+  const largo = Math.hypot(hoyos[0].x - salida.x, hoyos[0].z - salida.z);
+  const dx = (hoyos[0].x - salida.x) / largo;
+  const dz = (hoyos[0].z - salida.z) / largo;
+  const tirar = (entorno: Entorno) => simular(mundo, nuevaBola(salida), dx, dz, 0.3, {}, entorno).b.p;
+  const sinViento = tirar(nuevoEntorno());
+  const seCorre = [1, -1].map(lado => {
+    const soplaA = { dx: -dz * lado, dz: dx * lado };
+    const conViento = tirar({
+      ...nuevoEntorno(),
+      rafagas: [{ ...soplaA, fuerza: 6, fin: 99, de: 0 }]
+    });
+    return (conViento.x - sinViento.x) * soplaA.dx + (conViento.z - sinViento.z) * soplaA.dz;
+  });
+  const menos = Math.min(...seCorre);
+  comprobar(menos > 0.3, `Wind: un tiro corto se corre ${menos.toFixed(2)} hacia donde sopla`);
+}
+
+/* ---------- el ancho del aire ---------- */
+
+/** El aire mide lo mismo que la hélice, en los ventiladores y en el poder */
+function anchoDelAire() {
+  const haciaLaDerecha = { dx: 1, dz: 0, fuerza: 6, fin: 9, de: 0, x: 0, z: 0 };
+  const sopla = (x: number, z: number) => enChorro(haciaLaDerecha, { x, y: 0, z });
+  const adentro = sopla(0.1, 0) && sopla(80, 1) && sopla(80, -1);
+  const afuera = !sopla(5, 1.2) && !sopla(5, -1.2) && !sopla(-0.1, 0);
+  const ventiladores = CANCHAS.flatMap(c => c.hoyos.flatMap(datos => datos.ventiladores ?? []));
+  const todosIguales = ventiladores.every(([, , , , ancho]) => ancho === MEDIDAS.ANCHO_VIENTO);
   comprobar(
-    en(0.1, 0) &&
-      en(80, 1) &&
-      en(80, -1) &&
-      !en(5, 1.2) &&
-      !en(5, -1.2) &&
-      !en(-0.1, 0) &&
-      CANCHAS.every(c =>
-        c.hoyos.every(datos => (datos.ventiladores ?? []).every(v => v[4] === MEDIDAS.ANCHO_VIENTO))
-      ),
+    adentro && afuera && todosIguales,
     `viento: el chorro mide ${MEDIDAS.ANCHO_VIENTO} de ancho en todos los ventiladores y en Wind, y Wind llega hasta el final`
   );
 }
+
+tiroCruzado();
+anchoDelAire();

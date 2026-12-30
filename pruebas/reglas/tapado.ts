@@ -1,76 +1,52 @@
 /* Un bumper justo en el hoyo: los bots lo rompen y embocan */
 
-import { ERROR, normal, planear } from '../../src/bots/planear';
 import { VIDAS_DEL_BUMPER } from '../../src/configuracion/reglas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
-import { simular } from '../../src/fisica/simular';
+import type { Mundo } from '../../src/mundo/tipos';
+import { tiroDeBot } from '../comun/bots';
 import { comprobar } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
 import '../comun/azar';
 
-let n = 0;
-let ok = 0;
-let g = 0;
-const mal: string[] = [];
-for (const [i, { n: nombre, m }] of HOYOS.entries()) {
-  if (i % 3) {
-    continue;
-  }
+const TIROS_MAXIMOS = 22;
 
-  const h = m.hoyos[0];
+/** Un bot juega el hoyo con un bumper encima de la copa. Devuelve en cuántos tiros emboca. null: no pudo */
+function jugarTapado(mundo: Mundo): number | null {
+  const [copa] = mundo.hoyos;
+  const alLado = () => (Math.random() - 0.5) * 0.4;
   const entorno = nuevoEntorno();
   entorno.puestos = [
-    {
-      id: 1,
-      tipo: 'bumper',
-      p: { x: h.x + (Math.random() - 0.5) * 0.4, y: h.y, z: h.z + (Math.random() - 0.5) * 0.4 },
-      golpes: 0,
-      de: 0
-    } as never
+    { id: 1, tipo: 'bumper', p: { x: copa.x + alLado(), y: copa.y, z: copa.z + alLado() }, golpes: 0, de: 0 }
   ];
-  let bola = nuevaBola(m.salida);
-  let k = 0;
-  let listo = false;
-  n++;
-  while (k < 22 && !listo) {
-    const q = planear(m, bola, {}, entorno);
-    const a = q.angulo + normal() * ERROR.angulo;
-    const r = simular(
-      m,
-      bola,
-      Math.cos(a),
-      -Math.sin(a),
-      Math.max(0.04, Math.min(1, q.fuerza)),
-      {},
-      entorno,
-      evento => {
-        if (
-          evento.tipo === 'puesto' &&
-          entorno.puestos.length &&
-          ++entorno.puestos[0].golpes >= VIDAS_DEL_BUMPER
-        ) {
+  let bola = nuevaBola(mundo.salida);
+  for (let tiro = 1; tiro <= TIROS_MAXIMOS; tiro++) {
+    const { b, fin } = tiroDeBot(mundo, bola, entorno, {
+      alAvisar: ({ tipo }) => {
+        const [bumper] = entorno.puestos;
+        if (tipo === 'puesto' && bumper && ++bumper.golpes >= VIDAS_DEL_BUMPER) {
           entorno.puestos = [];
         }
       }
-    );
-    k++;
-    if (r.fin === 'hoyo') {
-      listo = true;
-    } else if (r.fin !== 'caida') {
-      bola = r.b;
+    });
+    if (fin === 'hoyo') {
+      return tiro;
+    }
+
+    if (fin !== 'caida') {
+      bola = b;
     }
   }
 
-  if (listo) {
-    ok++;
-    g += k;
-  } else {
-    mal.push(`${nombre} (bumper con ${entorno.puestos[0]?.golpes ?? 'fuera'})`);
-  }
+  return null;
 }
 
+const algunos = HOYOS.filter((_, i) => i % 3 === 0);
+const tiros = algunos.map(({ nombre, mundo }) => ({ nombre, embocoEn: jugarTapado(mundo) }));
+const bien = tiros.flatMap(({ embocoEn }) => embocoEn ?? []);
+const noPudieron = tiros.filter(({ embocoEn }) => !embocoEn).map(({ nombre }) => nombre);
+const media = bien.reduce((suma, n) => suma + n, 0) / bien.length;
 comprobar(
-  ok >= n - 1,
-  `tapado: con un bumper encima del hoyo, los bots terminan ${ok} de ${n}, con ${(g / ok).toFixed(1)} tiros de media${mal.length ? ' | no: ' + mal.join('; ') : ''}`
+  noPudieron.length <= 1,
+  `tapado: con un bumper encima del hoyo, los bots terminan ${bien.length} de ${algunos.length}, con ${media.toFixed(1)} tiros de media${noPudieron.length ? ` | no: ${noPudieron.join('; ')}` : ''}`
 );

@@ -3,116 +3,85 @@
 
 import type { DatosHoyo } from '../../src/canchas/tipos';
 import type { V3 } from '../../src/comun/tipos';
-import { FISICA } from '../../src/configuracion/fisica';
-import { MEDIDAS } from '../../src/configuracion/medidas';
-import { copiaBola, golpear, nuevaBola } from '../../src/fisica/bola';
+import { golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
 import { paso } from '../../src/fisica/paso';
+import type { Bola } from '../../src/fisica/tipos';
 import { compilar } from '../../src/mundo/compilar';
-import { distNav } from '../../src/mundo/navegar';
 import { cruzar, giroPaso } from '../../src/mundo/pasos';
 import { copaCerca } from '../../src/mundo/suelo';
-import { comprobar } from '../comun/comprobar';
+import type { Mundo, Paso } from '../../src/mundo/tipos';
+import { sinProblemas } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
+import { hayCamino } from '../comun/lugares';
+import { pelotaXL, rodarHastaElFinal } from '../comun/pelotas';
 import '../comun/azar';
 
-const mal: string[] = [];
-let n = 0;
+const pelota = (apoyo: V3, esXL: boolean) => (esXL ? pelotaXL(apoyo) : nuevaBola(apoyo));
+
+/* ---------- dos islas de prueba ---------- */
+
+/** Mitad del lado de cada isla, que es cuadrada, y del borde pintado */
+const MEDIA_ISLA = 6;
+const MEDIO_BORDE = 3;
+
 const isla = (x: number, v: number): NonNullable<DatosHoyo['pisos']>[number] => ({
-  p: [x - 6, v - 6, x + 6, v - 6, x + 6, v + 6, x - 6, v + 6],
+  p: [
+    ...[x - MEDIA_ISLA, v - MEDIA_ISLA, x + MEDIA_ISLA, v - MEDIA_ISLA],
+    ...[x + MEDIA_ISLA, v + MEDIA_ISLA, x - MEDIA_ISLA, v + MEDIA_ISLA]
+  ],
   h: [0, 0, 0, 0]
 });
-const lado = (x: number, v: number, g: number, l: number) => {
-  const a = (g * Math.PI) / 2;
-  const c = Math.round(Math.cos(a));
-  const s = Math.round(Math.sin(a));
-  return [x + c * 6 - s * l, v + s * 6 + c * l, x + c * 6 + s * l, v + s * 6 - c * l];
-};
+/** El borde pintado en uno de los cuatro lados de la isla centrada en (x, v): sus dos puntas */
+function bordeDe(x: number, v: number, lado: number) {
+  const angulo = (lado * Math.PI) / 2;
+  const cos = Math.round(Math.cos(angulo));
+  const sen = Math.round(Math.sin(angulo));
+  const [medioX, medioV] = [x + cos * MEDIA_ISLA, v + sen * MEDIA_ISLA];
+  return [
+    [medioX - sen * MEDIO_BORDE, medioV + cos * MEDIO_BORDE],
+    [medioX + sen * MEDIO_BORDE, medioV - cos * MEDIO_BORDE]
+  ];
+}
 
-for (const esp of [false, true]) {
-  for (const ga of [0, 1, 2, 3]) {
-    for (const gb of [0, 1, 2, 3]) {
-      for (const rev of [false, true]) {
-        for (const xl of [false, true]) {
-          const A = lado(0, 6, ga, 3);
-          const B0 = lado(30, 6, gb, 3);
-          const B = rev ? [B0[2], B0[3], B0[0], B0[1]] : B0;
-          const mundo = compilar(
-            {
-              nombre: 'x',
-              par: 2,
-              salida: [0, 6],
-              hoyos: [[34, 10]],
-              pisos: [isla(0, 6), isla(30, 6)],
-              pasos: [[...A, ...B] as never]
-            },
-            esp
-          );
-          for (const d of [-0.3, 0, 0.3]) {
-            const p = mundo.pasos[0];
-            const q = mundo.pasos[p.pareja];
-            const x = p.x - p.nx * 5;
-            const z = p.z - p.nz * 5;
-            const bola = nuevaBola({ x, y: 0, z });
-            const entorno = nuevoEntorno(0);
-            const dx = p.nx * Math.cos(d) - p.nz * Math.sin(d);
-            const dz = p.nz * Math.cos(d) + p.nx * Math.sin(d);
-            let cr: { p: V3; q: V3 } | null = null;
-            if (xl) {
-              bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - bola.r;
-              bola.r = MEDIDAS.RADIO_SUPER_SIZE;
-            }
+interface Caso {
+  /** de qué lado de la primera isla se sale, y por cuál de la segunda se entra: 0 derecha, 1 adelante, 2 izquierda, 3 atrás */
+  sale: number;
+  entra: number;
+  /** el segundo borde escrito de la otra punta */
+  alReves: boolean;
+  espejo: boolean;
+  esXL: boolean;
+}
+function dosIslas({ sale, entra, alReves, espejo }: Caso): Mundo {
+  const primero = bordeDe(0, 6, sale);
+  const segundo = bordeDe(30, 6, entra);
+  if (alReves) {
+    segundo.reverse();
+  }
 
-            golpear(bola, dx, dz, 0.5, {});
-            let v0 = 0;
-            n++;
-            for (let k = 0; k < 900 && !cr; k++) {
-              v0 = Math.hypot(bola.v.x, bola.v.z);
-              if (
-                paso(mundo, bola, entorno, evento => {
-                  if (evento.tipo === 'paso') {
-                    cr = { p: evento.p, q: evento.q };
-                  }
-                }) !== 'rueda'
-              ) {
-                break;
-              }
-            }
-
-            const c = cr as { p: V3; q: V3 } | null;
-            const id = `${ga}→${gb}${rev ? ' al revés' : ''}${esp ? ' en espejo' : ''}${xl ? ' XL' : ''} a ${d}`;
-            if (!c) {
-              mal.push(id + ': no cruzó');
-              continue;
-            }
-
-            const v = Math.hypot(bola.v.x, bola.v.z);
-            const sale = Math.atan2(
-              -(bola.v.x * -q.nz + bola.v.z * q.nx),
-              -(bola.v.x * q.nx + bola.v.z * q.nz)
-            );
-            const sp = (c.p.x - p.x) * p.tx + (c.p.z - p.z) * p.tz;
-            const sq = (c.q.x - q.x) * q.tx + (c.q.z - q.z) * q.tz;
-            if (Math.abs(v - v0) > 0.2) {
-              mal.push(`${id}: ${v0.toFixed(1)} → ${v.toFixed(1)}`);
-            }
-
-            if (Math.abs(sale - d) > 0.02) {
-              mal.push(`${id}: sale a ${sale.toFixed(2)}`);
-            }
-
-            if (Math.abs(sp + sq) > 0.02) {
-              mal.push(`${id}: entra por ${sp.toFixed(2)} y sale por ${sq.toFixed(2)}`);
-            }
-
-            const [co, si] = giroPaso(q, p);
-            const l = cruzar(q, p, sq, 0);
-            const u = bola.v.x * co - bola.v.z * si;
-            const w = bola.v.x * si + bola.v.z * co;
-            if (Math.hypot(l.x - c.p.x, l.z - c.p.z) > 0.1 || Math.hypot(u / v - dx, w / v - dz) > 0.02) {
-              mal.push(id + ': ida y vuelta no coincide');
-            }
+  return compilar(
+    {
+      nombre: 'dos islas',
+      par: 2,
+      salida: [0, 6],
+      hoyos: [[34, 10]],
+      pisos: [isla(0, 6), isla(30, 6)],
+      pasos: [[...primero, ...segundo].flat() as never]
+    },
+    espejo
+  );
+}
+function* todosLosCasos(): Generator<Caso> {
+  const SI_Y_NO = [false, true];
+  const LADOS = [0, 1, 2, 3];
+  for (const espejo of SI_Y_NO) {
+    for (const sale of LADOS) {
+      for (const entra of LADOS) {
+        for (const alReves of SI_Y_NO) {
+          for (const esXL of SI_Y_NO) {
+            yield { sale, entra, alReves, espejo, esXL };
           }
         }
       }
@@ -120,86 +89,171 @@ for (const esp of [false, true]) {
   }
 }
 
-comprobar(
-  !mal.length,
-  `pasos: ${n} cruces entre bordes en todas las direcciones, derecho, en espejo y XL, salen con el mismo rumbo, velocidad y lugar${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 6).join('; ') : ''}`
-);
-// en las canchas de verdad: tiros al azar encadenados. Nadie se cae por un borde pintado ni queda en un lugar sin salida
-const m2: string[] = [];
-const pasan = [0, 0];
-let tiros = 0;
-let caen = 0;
-let largo = 0;
-for (const { n: id, m } of HOYOS.filter(q => q.m.pasos.length)) {
-  for (const xl of [false, true]) {
-    const sale = () => {
-      const bola = nuevaBola(m.salida);
-      if (xl) {
-        bola.p.y += MEDIDAS.RADIO_SUPER_SIZE - bola.r;
-        bola.r = MEDIDAS.RADIO_SUPER_SIZE;
+/* ---------- un cruce ---------- */
+
+/** Rueda hasta cruzar. Devuelve por dónde entró, por dónde salió y qué rapidez traía. null: no cruzó */
+function rodarHastaCruzar(mundo: Mundo, bola: Bola) {
+  const entorno = nuevoEntorno(0);
+  let cruce: { entra: V3; sale: V3 } | null = null;
+  for (let i = 0; i < 900; i++) {
+    const rapidez = Math.hypot(bola.v.x, bola.v.z);
+    const estado = paso(mundo, bola, entorno, evento => {
+      if (evento.tipo === 'paso') {
+        cruce = { entra: evento.p, sale: evento.q };
       }
+    });
+    const hecho = cruce as { entra: V3; sale: V3 } | null;
+    if (hecho) {
+      return { ...hecho, rapidez };
+    }
 
-      return bola;
-    };
+    if (estado !== 'rueda') {
+      return null;
+    }
+  }
 
-    let b = sale();
-    for (let k = 0; k < 260; k++) {
-      const bola = copiaBola(b);
-      const entorno = nuevoEntorno(Math.random() * 20);
-      const a = Math.random() * 6.283;
-      golpear(bola, Math.cos(a), Math.sin(a), 0.15 + Math.random() * 0.85, {});
-      let r = 'rueda';
-      let x = bola.p;
-      let T = 0;
-      tiros++;
-      while (r === 'rueda') {
-        x = { ...bola.p };
-        r = paso(m, bola, entorno, evento => {
-          if (evento.tipo === 'paso') {
-            pasan[+xl]++;
+  return null;
+}
+/** A cuánto del medio del borde está ese punto */
+const alCostado = (borde: Paso, p: { x: number; z: number }) =>
+  (p.x - borde.x) * borde.tx + (p.z - borde.z) * borde.tz;
+
+/** Cruza de una isla a la otra con ese desvío, en radianes, y revisa que salga igual que entró */
+function cruzarUnaVez(mundo: Mundo, desvio: number, esXL: boolean): string[] {
+  const [ida] = mundo.pasos;
+  const vuelta = mundo.pasos[ida.pareja];
+  const { nx, nz } = ida;
+  const dx = nx * Math.cos(desvio) - nz * Math.sin(desvio);
+  const dz = nz * Math.cos(desvio) + nx * Math.sin(desvio);
+  const bola = pelota({ x: ida.x - nx * 5, y: 0, z: ida.z - nz * 5 }, esXL);
+  golpear(bola, dx, dz, 0.5, {});
+  const cruce = rodarHastaCruzar(mundo, bola);
+  if (!cruce) {
+    return ['no cruzó'];
+  }
+
+  const problemas: string[] = [];
+  const { v } = bola;
+  const rapidez = Math.hypot(v.x, v.z);
+  if (Math.abs(rapidez - cruce.rapidez) > 0.2) {
+    problemas.push(`${cruce.rapidez.toFixed(1)} → ${rapidez.toFixed(1)}`);
+  }
+
+  const rumboAlSalir = Math.atan2(v.x * vuelta.nz - v.z * vuelta.nx, -(v.x * vuelta.nx + v.z * vuelta.nz));
+  if (Math.abs(rumboAlSalir - desvio) > 0.02) {
+    problemas.push(`sale a ${rumboAlSalir.toFixed(2)}`);
+  }
+
+  // mirando de frente a cada borde, izquierda y derecha se dan vuelta: por eso tienen que ser opuestos
+  const entraPor = alCostado(ida, cruce.entra);
+  const salePor = alCostado(vuelta, cruce.sale);
+  if (Math.abs(entraPor + salePor) > 0.02) {
+    problemas.push(`entra por ${entraPor.toFixed(2)} y sale por ${salePor.toFixed(2)}`);
+  }
+
+  // deshacer el cruce tiene que llevar al mismo punto y al mismo rumbo del principio
+  const [cos, sen] = giroPaso(vuelta, ida);
+  const deVuelta = cruzar(vuelta, ida, salePor, 0);
+  const seCorrio = Math.hypot(deVuelta.x - cruce.entra.x, deVuelta.z - cruce.entra.z);
+  const seDesvio = Math.hypot((v.x * cos - v.z * sen) / rapidez - dx, (v.x * sen + v.z * cos) / rapidez - dz);
+  if (seCorrio > 0.1 || seDesvio > 0.02) {
+    problemas.push('ida y vuelta no coincide');
+  }
+
+  return problemas;
+}
+
+function enTodasLasDirecciones() {
+  const problemas: string[] = [];
+  let cruces = 0;
+  for (const caso of todosLosCasos()) {
+    const mundo = dosIslas(caso);
+    const { sale, entra, alReves, espejo, esXL } = caso;
+    const nombre = `${sale}→${entra}${alReves ? ' al revés' : ''}${espejo ? ' en espejo' : ''}${esXL ? ' XL' : ''}`;
+    for (const desvio of [-0.3, 0, 0.3]) {
+      cruces++;
+      problemas.push(...cruzarUnaVez(mundo, desvio, esXL).map(q => `${nombre} a ${desvio}: ${q}`));
+    }
+  }
+
+  sinProblemas(
+    problemas,
+    `pasos: ${cruces} cruces entre bordes en todas las direcciones, derecho, en espejo y XL, salen con el mismo rumbo, velocidad y lugar`
+  );
+}
+
+/* ---------- en las canchas de verdad ---------- */
+
+/** ¿Se cayó justo por un borde pintado? Ahí tendría que haber cruzado */
+const cayoPorUnBorde = (mundo: Mundo, bola: Bola, ultimo: V3) =>
+  bola.p.y < -1 &&
+  mundo.pasos.some(
+    borde =>
+      Math.abs(alCostado(borde, bola.p)) < borde.largo / 2 - 0.3 &&
+      Math.abs((ultimo.x - borde.x) * borde.nx + (ultimo.z - borde.z) * borde.nz) < 0.6
+  );
+
+/** Tiros al azar encadenados. Nadie se cae por un borde pintado ni queda en un lugar sin salida */
+function enLasIslas() {
+  const TIROS = 260;
+  const problemas: string[] = [];
+  const cruces = { comun: 0, xl: 0 };
+  let tiros = 0;
+  let caidas = 0;
+  let elMasLargo = 0;
+  for (const { nombre, mundo } of HOYOS.filter(hoyo => hoyo.mundo.pasos.length)) {
+    for (const esXL of [false, true]) {
+      let bola = pelota(mundo.salida, esXL);
+      for (let k = 0; k < TIROS; k++) {
+        const entorno = nuevoEntorno(Math.random() * 20);
+        const angulo = Math.random() * 6.283;
+        golpear(bola, Math.cos(angulo), Math.sin(angulo), 0.15 + Math.random() * 0.85, {});
+        let ultimo = bola.p;
+        const { estado, segundos } = rodarHastaElFinal(mundo, bola, entorno, {
+          segundos: 60,
+          alAvisar: evento => {
+            cruces[esXL ? 'xl' : 'comun'] += Number(evento.tipo === 'paso');
+          },
+          enCadaPaso: antes => {
+            ultimo = antes;
           }
         });
-        T += FISICA.PASO;
-        if (T > 60) {
-          break;
-        }
-      }
-
-      largo = Math.max(largo, T);
-      if (r === 'rueda') {
-        m2.push(id + ' no termina');
-      }
-
-      if (r === 'afuera') {
-        caen++;
-        if (
-          bola.p.y < -1 &&
-          m.pasos.some(
-            p =>
-              Math.abs((bola.p.x - p.x) * p.tx + (bola.p.z - p.z) * p.tz) < p.largo / 2 - 0.3 &&
-              Math.abs((x.x - p.x) * p.nx + (x.z - p.z) * p.nz) < 0.6
-          )
-        ) {
-          m2.push(`${id} se cayó por un borde pintado`);
-        }
-      }
-
-      if (r === 'quieta') {
-        acomodar(m, bola);
-        if (!(distNav(m.nav, bola.p.x, bola.p.z) < Infinity)) {
-          m2.push(`${id} quedó sin salida en ${bola.p.x.toFixed(1)}, ${bola.p.z.toFixed(1)}`);
+        tiros++;
+        elMasLargo = Math.max(elMasLargo, segundos);
+        if (estado === 'rueda') {
+          problemas.push(`${nombre} no termina`);
         }
 
-        const h = copaCerca(m, bola.p);
-        b = Math.hypot(h.x - bola.p.x, h.z - bola.p.z) < 1 ? sale() : bola;
-      } else {
-        b = sale();
+        if (estado === 'caida') {
+          caidas++;
+          if (cayoPorUnBorde(mundo, bola, ultimo)) {
+            problemas.push(`${nombre} se cayó por un borde pintado`);
+          }
+        }
+
+        const alHoyo = copaCerca(mundo, bola.p);
+        if (estado === 'quieta') {
+          acomodar(mundo, bola);
+          if (!hayCamino(mundo, bola.p)) {
+            problemas.push(`${nombre} quedó sin salida en ${bola.p.x.toFixed(1)}, ${bola.p.z.toFixed(1)}`);
+          }
+        }
+
+        // si quedó en juego sigue desde ahí; si no, vuelve a la salida
+        const sigue = estado === 'quieta' && Math.hypot(alHoyo.x - bola.p.x, alHoyo.z - bola.p.z) >= 1;
+        if (!sigue) {
+          bola = pelota(mundo.salida, esXL);
+        }
       }
     }
   }
+
+  sinProblemas(
+    problemas,
+    `pasos: ${tiros} tiros en las islas, ${cruces.comun} cruces con la pelota común y ${cruces.xl} con la XL, ${caidas} caídas afuera, el tiro más largo ${elMasLargo.toFixed(1)} s`,
+    Math.min(cruces.comun, cruces.xl) > tiros * 0.06
+  );
 }
 
-comprobar(
-  !m2.length && Math.min(...pasan) > tiros * 0.06,
-  `pasos: ${tiros} tiros en las islas, ${pasan[0]} cruces con la pelota común y ${pasan[1]} con la XL, ${caen} caídas afuera, el tiro más largo ${largo.toFixed(1)} s${m2.length ? ' | MAL ' + [...new Set(m2)].slice(0, 6).join('; ') : ''}`
-);
+enTodasLasDirecciones();
+enLasIslas();
