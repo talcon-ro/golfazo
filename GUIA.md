@@ -187,7 +187,7 @@ Se usan solo donde se repiten mucho, y siempre quieren decir lo mismo:
 | `p`, `v`, `w`, `r` | En la física: lugar, velocidad, giro y radio de la pelota. Están todas en `src/fisica/tipos.ts` |
 | `ed`               | El creador de mapas que está abierto                                                            |
 
-Los datos que se guardan o viajan en línea también tienen nombres cortos, para ocupar menos: los de una pieza están en `src/mapas/tipos.ts`, los de un hoyo en `src/canchas/tipos.ts` y los de una partida en `src/partida/enRed.ts`. Esos no se pueden cambiar: los mapas ya guardados y quien tenga la versión anterior abierta dejarían de entenderlos.
+Los datos que se guardan o viajan en línea también tienen nombres cortos, para ocupar menos: los de una pieza están en `src/mapas/tipos.ts`, los de un hoyo en `src/canchas/tipos.ts` y los que viajan en línea en `src/partida/tipos.ts`. Esos no se pueden cambiar: los mapas ya guardados y quien tenga la versión anterior abierta dejarían de entenderlos.
 
 ### Costumbres
 
