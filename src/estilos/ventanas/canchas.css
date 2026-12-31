@@ -28,6 +28,10 @@
   background: var(--cuadros), var(--piso);
   box-shadow: 0 0 0 3px var(--tapa);
 }
+/* al lado de un botón la línea no tiene lugar: quedaba un pedacito suelto */
+.fila > .grupo::after {
+  display: none;
+}
 .canchas + .grupo {
   margin-top: 26px;
 }
