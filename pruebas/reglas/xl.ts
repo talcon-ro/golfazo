@@ -152,7 +152,7 @@ function aCualquierLado() {
   let sinTerminar = 0;
   const saltaron: string[] = [];
   for (const { nombre, mundo } of HOYOS) {
-    const cerrado = mundo.costados.every(costado => costado.pared);
+    const cerrado = !mundo.falsos.length && mundo.costados.every(costado => costado.pared);
     for (let i = 0; i < 40; i++) {
       const angulo = Math.random() * 6.283;
       const fuerza = 0.3 + Math.random() * 0.7;

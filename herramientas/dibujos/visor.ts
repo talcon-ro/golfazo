@@ -35,8 +35,8 @@ interface Opciones {
   ef?: Efectos;
   rueda?: boolean;
   sinBola?: boolean;
-  /** por dónde anduvo la pelota, [x, v]: queda en el último lugar, y el piso fantasma se ve en todos */
-  rastro?: [number, number][];
+  /** dónde está la pelota, [x, v]. Si falta, en la salida */
+  bola?: [number, number];
   /** fuerza del tiro, de 0 a 1 */
   mira?: number;
   miras?: (p: V3, mundo: Mundo, a: number, entorno: Entorno, t: number) => Apunte[];
@@ -71,8 +71,7 @@ function visor(cancha: number, hoyo: number, op: Opciones = {}) {
     y: suelo(mundo, x, z) + MEDIDAS.RADIO_PELOTA,
     z
   });
-  const rastro = (op.rastro ?? [[mundo.salida.x, -mundo.salida.z]]).map(([x, v]) => enElPiso(x, -v));
-  const p = rastro[rastro.length - 1];
+  const p = op.bola ? enElPiso(op.bola[0], -op.bola[1]) : enElPiso(mundo.salida.x, mundo.salida.z);
   const foco = focoDe(op, hoyo) ?? (op.rueda ? p : { ...p });
   ponerCamara(mundo, foco, op);
   if (op.animo) {
@@ -94,8 +93,7 @@ function visor(cancha: number, hoyo: number, op: Opciones = {}) {
         rapida: true,
         tiempo: entorno.t,
         cajas,
-        cerca: [9],
-        pelotas: op.sinBola ? [] : rastro
+        cerca: [9]
       });
     } else {
       escena.reloj += DT;

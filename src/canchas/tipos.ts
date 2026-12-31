@@ -14,8 +14,10 @@ export interface Piso {
   w?: string;
   /** está congelado */
   f?: boolean;
-  /** piso fantasma: la pelota lo pisa como a cualquiera, pero solo se ve donde ella anda */
+  /** piso fantasma: la pelota lo pisa como a cualquiera, pero no se ve */
   i?: boolean;
+  /** piso falso: a la vista es igual que uno fantasma, pero no hay nada, y la pelota se cae */
+  n?: boolean;
 }
 
 /** Un hoyo entero. Las listas usan números sueltos, y cada una explica en qué orden van */

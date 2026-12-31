@@ -107,6 +107,10 @@ function avanzarTramo(tramo: Tramo, dt: number, celdas: ArrayLike<number>[], rel
   cruzarPortal(tramo);
   return false;
 }
+/** Apretada contra una pared justo donde no hay piso: no rueda ni se termina de caer */
+const trabadaEnElVacio = (mundo: Mundo, { p, v, enPiso }: Bola, avanzo: number) =>
+  !enPiso && avanzo < 0.06 && Math.hypot(v.x, v.y, v.z) < 0.25 && Number.isNaN(suelo(mundo, p.x, p.z, p.y));
+
 /** ¿Sigue rodando, se cayó o se queda quieta? Se detiene por lenta o porque no avanza (viento contra una pared, rincones) */
 function comoSigue(mundo: Mundo, bola: Bola, entorno: Entorno, viento: number): Resultado {
   const { p, v, enPiso } = bola;
@@ -131,6 +135,10 @@ function comoSigue(mundo: Mundo, bola: Bola, entorno: Entorno, viento: number): 
     const avanzo = Math.hypot(p.x - bola.controlX, p.z - bola.controlZ);
     if (enPiso && (llano ? avanzo < 0.2 : avanzo < 0.06 && bola.toca && rapidez < 0.25)) {
       return detener(bola);
+    }
+
+    if (trabadaEnElVacio(mundo, bola, avanzo)) {
+      return 'caida';
     }
 
     bola.controlT = 0;

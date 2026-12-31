@@ -123,6 +123,10 @@ function agregarCamino(armado: EnArmado, completa: PiezaCompleta) {
       piso.i = true;
     }
 
+    if (completa.fal) {
+      piso.n = true;
+    }
+
     armado.pisos.push(piso);
     cara.bordes.forEach((borde, i) => {
       if (borde && sinPared.has(borde)) {

@@ -69,12 +69,13 @@ export const anime: DatosHoyo[] = [
           .cuesta(1.1, 14, 5.6, 18, HONDO, 0)
       )
       .losa(-5.6, 18, 5.6, 26, 0, [0, 0, 2.6, 2.6])
-      // nadan en redondo, cada una a su ritmo: dos de un lado del puente y tres del otro
-      .adorno('carpa', 10.8, -3.35, 90, HONDO, 1.35)
-      .adorno('carpa', 10.8, -3.35, 90, HONDO, 0.95, 1)
-      .adorno('carpa', 10.8, 3.35, 90, HONDO, 1.35, 2)
-      .adorno('carpa', 10.6, 3.35, 90, HONDO, 1.1)
-      .adorno('carpa', 11.2, 3.35, 90, HONDO, 0.8, 1)
+      // nadan en redondo, cada una a su ritmo, tres de cada lado del puente. En el agua no hay nada más: que se vean
+      .adorno('carpa', 10.8, -3.35, 90, HONDO, 1.7)
+      .adorno('carpa', 10.6, -3.35, 90, HONDO, 1.25, 1)
+      .adorno('carpa', 11.2, -3.35, 90, HONDO, 0.9, 2)
+      .adorno('carpa', 10.8, 3.35, 90, HONDO, 1.7, 2)
+      .adorno('carpa', 10.6, 3.35, 90, HONDO, 1.3)
+      .adorno('carpa', 11.2, 3.35, 90, HONDO, 0.9, 1)
       .lote(4, -9.4, 5.6, 7, 0.2, 3, ['cerezo', 0.4, 0.6, 0, 1.2, 2], ['linterna', 1.6, -2.2, 0, 1])
       .lote(
         12,
@@ -91,14 +92,14 @@ export const anime: DatosHoyo[] = [
         hoyos: [[-2.6, 23.4]],
         bumpers: [
           [0, 21],
-          [-3.8, 11],
-          [3.4, 12.6],
+          [-3.2, 19.6],
+          [3.2, 19.6],
           [2.6, 23.6]
         ],
         bloques: [
           [0, 4.4],
-          [-3.4, 8.6],
-          [3.4, 9.4]
+          [-3.4, 16.6],
+          [3.4, 16.6]
         ]
       })
   ),

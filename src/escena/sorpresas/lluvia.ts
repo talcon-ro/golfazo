@@ -1,7 +1,7 @@
 /* Lluvia y, cuando para, un arcoíris */
 import * as THREE from 'three';
 import { entre, uno } from '../../comun/azar';
-import { suelo } from '../../mundo/suelo';
+import { sueloALaVista } from '../../mundo/suelo';
 import { caja } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import type { Sorpresas } from './sorpresas';
@@ -79,7 +79,7 @@ export function lluvia(sorpresas: Sorpresas): Sorpresa {
     const { mundo, origen } = uno(campo.lugares);
     const x = entre(mundo.caja.x0, mundo.caja.x1);
     const z = entre(mundo.caja.z0, mundo.caja.z1);
-    const y = suelo(mundo, x, z);
+    const y = sueloALaVista(mundo, x, z);
     if (!Number.isNaN(y)) {
       sorpresas.chispas.emitir(3, {
         p: { x: x + origen.x, y: y + origen.y + 0.05, z: z + origen.z },

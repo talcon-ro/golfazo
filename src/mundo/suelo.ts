@@ -1,5 +1,6 @@
 /* A qué altura está el piso en cada lugar */
 
+import { adentro } from './geometria';
 import { Mat } from './malla';
 import type { Copa, Mundo } from './tipos';
 
@@ -66,3 +67,7 @@ export function suelo(mundo: Mundo, x: number, z: number, yMax = Infinity): numb
 
   return masAlta;
 }
+
+/** Igual, pero un piso que no se ve cuenta como vacío: lo que se dibuja apoyado en el piso no puede delatar dónde hay */
+export const sueloALaVista = (mundo: Mundo, x: number, z: number): number =>
+  mundo.noSeVen.some(contorno => adentro(contorno, x, z)) ? NaN : suelo(mundo, x, z);

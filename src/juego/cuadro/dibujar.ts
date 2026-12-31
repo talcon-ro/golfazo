@@ -11,7 +11,7 @@ import { ponerCarteles } from './carteles';
 import { aDondeMirar, aQuienSeguir, elegirAQuienMirar } from './foco';
 import { dibujarMira } from './mira';
 import { ubicarNombre } from './nombreEn3d';
-import { dibujarPelotas, entraEnLaCopa, seVe } from './pelotas';
+import { dibujarPelotas, entraEnLaCopa } from './pelotas';
 import { ponerPista } from './pistas';
 import { dibujarPodio } from './podio';
 import type { Cuadro } from './tipos';
@@ -50,8 +50,7 @@ function dibujarCancha(dt: number) {
     rapida: Math.hypot(velocidad.x, velocidad.z) > 6,
     tiempo: partida.entorno.t + (partida.estado === 'juego' ? hoyo.acumulado : 0),
     cajas: partida.bloques,
-    cerca,
-    pelotas: partida.jugadores.filter(jugador => seVe(jugador, cuadro)).map(({ i }) => cuadro.lugares.get(i)!)
+    cerca
   });
   if (demo) {
     juego.hud.rotulos([]);

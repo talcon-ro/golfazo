@@ -54,6 +54,7 @@ function firmaDe(ed: Editor): string {
     ? [
         una.hie,
         una.fan,
+        una.fal,
         una.fija,
         una.rec,
         una.ab?.length ?? 0,

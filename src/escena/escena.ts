@@ -9,7 +9,7 @@ import type { Tema } from '../configuracion/colores/tema';
 import { MEDIDAS } from '../configuracion/medidas';
 import { ESTILOS, type AspectoDeEstilo } from '../configuracion/estilos';
 import { NIVELES, type Detalle } from '../configuracion/niveles';
-import { suelo } from '../mundo/suelo';
+import { suelo, sueloALaVista } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { Bolas } from './bolas/bolas';
 import { Camara } from './camara/camara';
@@ -57,8 +57,6 @@ interface Cuadro {
   cajas: { vuelve: number }[];
   /** copas que tienen una pelota cerca */
   cerca: number[];
-  /** dónde está cada pelota que se ve */
-  pelotas: V3[];
 }
 /** Un cuadro sin partida: para el podio, el editor y las fotos */
 export const SIN_PARTIDA: Cuadro = {
@@ -66,8 +64,7 @@ export const SIN_PARTIDA: Cuadro = {
   rapida: false,
   tiempo: 0,
   cajas: [],
-  cerca: [],
-  pelotas: []
+  cerca: []
 };
 
 /** El juego en 3D: junta la cancha, la cámara, el cielo, las pelotas y los efectos, y los dibuja */
@@ -248,11 +245,13 @@ export class Escena {
 
   /** La altura del piso; NaN donde no hay */
   altura = (x: number, z: number) => suelo(this.mundo, x, z);
-  /** Igual, pero sin piso adentro del hoyo: para no pintar baldosas en el aire */
+  /** Igual, pero un piso que no se ve cuenta como vacío */
+  alturaALaVista = (x: number, z: number) => sueloALaVista(this.mundo, x, z);
+  /** Igual que alturaALaVista, pero sin piso adentro del hoyo: para no pintar baldosas en el aire */
   pintable = (x: number, z: number) =>
     this.mundo.hoyos.some(copa => Math.hypot(copa.x - x, copa.z - z) < MEDIDAS.RADIO_HOYO + 0.1)
       ? NaN
-      : this.altura(x, z);
+      : this.alturaALaVista(x, z);
 
   /* ---- el podio y la portada ---- */
 
@@ -330,13 +329,13 @@ export class Escena {
     this.chispas.actualizar(dt);
   }
 
-  private moverCancha(dt: number, { foco, rapida, tiempo, cajas, cerca, pelotas }: Cuadro) {
+  private moverCancha(dt: number, { foco, rapida, tiempo, cajas, cerca }: Cuadro) {
     const { cam, campo, reloj } = this;
     const ojo = cam.lente.position;
     this.cielo.actualizar(dt);
     this.sorpresas.actualizar(dt);
     cam.actualizar(dt, foco, rapida);
-    campo.actualizar(dt, reloj, { tiempo, cajas, cerca, pelotas, camara: ojo });
+    campo.actualizar(dt, reloj, { tiempo, cajas, cerca, camara: ojo });
     this.moverPersonajes(dt, foco);
     this.chispas.actualizar(dt);
     this.corazones.giro = Math.atan2(ojo.x - foco.x, ojo.z - foco.z);

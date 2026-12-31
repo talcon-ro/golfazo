@@ -13,6 +13,7 @@ import { Paisaje } from '../bahia/paisaje';
 import { fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import { matCancha } from '../materiales/cancha';
+import { matFantasma, TAMANO } from '../materiales/fantasma';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import { ponerLuces } from '../navidad/luces';
 import type { Sitio } from '../personajes/tipos';
@@ -37,7 +38,6 @@ import { Mecanismos } from './mecanismos';
 import { empezarObra, hoyoEnObra, type Obra, type PisoEnObra } from './obra';
 import { ponerCostados, ponerObstaculos, ponerParedes } from './paredes';
 import { ponerBaldosaDeSalida, ponerPiso } from './piso';
-import { PisoFantasma } from './pisoFantasma';
 import { Portales } from './portales';
 import { ponerPuntajes } from './puntajes';
 import type { Lugar } from './repartir';
@@ -58,8 +58,6 @@ export interface EstadoDelHoyo {
   /** a qué distancia de cada copa está la pelota más próxima */
   cerca: number[];
   camara: V3;
-  /** dónde está cada pelota que se ve */
-  pelotas: V3[];
 }
 
 /** Junta los triángulos de un piso. "ih": de qué hoyo es cada punto, para helar uno solo */
@@ -88,7 +86,6 @@ export class Campo {
   private mecanismos: Mecanismos;
   private portales: Portales;
   private bordes: BordesPortal | null = null;
-  private fantasma: PisoFantasma | null = null;
   private cajas: Cajas;
   private banderas: Banderas;
 
@@ -181,7 +178,7 @@ export class Campo {
   }
 
   /** Paredes y torres, piso y marcas: tres mallas para toda la cancha */
-  private ponerMallas({ aero, solo, tema, macizo, piso, pisoFantasma, marcas }: Obra) {
+  private ponerMallas({ aero, solo, tema, macizo, piso, pisoFantasma, pisoFalso, marcas }: Obra) {
     const gMacizo = macizo.geometria();
     const pared = new THREE.Mesh(
       aero ? toCreasedNormals(gMacizo, 0.5) : gMacizo,
@@ -205,8 +202,16 @@ export class Campo {
     );
     pintado.receiveShadow = true;
     this.raiz.add(pared, suelo, pintado);
-    if (pisoFantasma.hoyos.length) {
-      this.fantasma = new PisoFantasma(geometriaDelPiso(pisoFantasma), solo, this.raiz);
+    if (solo) {
+      this.ponerPisoInvisible(pisoFantasma, TAMANO.fantasma);
+      this.ponerPisoInvisible(pisoFalso, TAMANO.falso);
+    }
+  }
+
+  /** Mientras se edita hay que ver dónde están */
+  private ponerPisoInvisible(piso: PisoEnObra, tamano: number) {
+    if (piso.hoyos.length) {
+      this.raiz.add(new THREE.Mesh(geometriaDelPiso(piso), matFantasma(tamano)));
     }
   }
 
@@ -243,12 +248,11 @@ export class Campo {
     this.bordes?.golpear(this.actual, indice);
   }
 
-  actualizar(dt: number, reloj: number, { tiempo, cajas, cerca, camara, pelotas }: EstadoDelHoyo) {
+  actualizar(dt: number, reloj: number, { tiempo, cajas, cerca, camara }: EstadoDelHoyo) {
     const relojDe = (hoyo: number) => (hoyo === this.actual ? tiempo : reloj);
     this.mecanismos.actualizar(dt, reloj, relojDe);
     this.portales.actualizar(dt, reloj);
     this.bordes?.actualizar(dt);
-    this.fantasma?.actualizar(dt, pelotas, this.origenDe(this.actual));
     this.adornos.actualizar(reloj);
     this.bahia?.actualizar(reloj);
     const ojo = {

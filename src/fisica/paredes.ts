@@ -178,8 +178,8 @@ function chocarPared({ mundo, bola, entorno, aviso }: Tramo, n: V3, vn: number) 
     }
   }
 
-  // no se queda arriba de una pared
-  if (n.y > 0.5) {
+  // no se queda arriba de una pared. En el filo de un piso, en cambio, tiene que poder caerse
+  if (n.y > 0.5 && contacto.material !== Mat.BORDE) {
     v.x += Number.isNaN(suelo(mundo, p.x + 0.5, p.z)) ? -1.2 : 1.2;
   }
 }
