@@ -4,8 +4,11 @@ import type { DatosHoyo } from '../canchas/tipos';
 import { alturaLista } from './suelo';
 import type { Paso } from './tipos';
 
+/** De dónde a dónde va un borde pintado */
+type Puntas = [x0: number, v0: number, x1: number, v1: number];
+
 /** Un paso apoyado sobre el borde que va de (x0, v0) a (x1, v1). Nada si ahí no hay un borde al vacío */
-function pasoEnBorde(piso: number[], x0: number, v0: number, x1: number, v1: number): Paso | null {
+function pasoEnBorde(piso: number[], [x0, v0, x1, v1]: Puntas): Paso | null {
   const largo = Math.hypot(x1 - x0, v1 - v0);
   const x = (x0 + x1) / 2;
   const z = -(v0 + v1) / 2;
@@ -57,16 +60,45 @@ function pasoEnBorde(piso: number[], x0: number, v0: number, x1: number, v1: num
     color: 0
   };
 }
+/** Uno que no está sobre ningún borde, para verlo en el creador mientras se lo lleva. Mira hacia la izquierda del que
+    camina de la primera punta a la segunda */
+function pasoSuelto(piso: number[], [x0, v0, x1, v1]: Puntas): Paso {
+  const largo = Math.hypot(x1 - x0, v1 - v0) || 1;
+  const x = (x0 + x1) / 2;
+  const z = -(v0 + v1) / 2;
+  const altura = alturaLista(piso, x, z);
+  const y = Number.isNaN(altura) ? 0 : altura;
+  const nx = -(v1 - v0) / largo;
+  const nz = -(x1 - x0) / largo;
+  return {
+    a: { x: x0, y, z: -v0 },
+    b: { x: x1, y, z: -v1 },
+    x,
+    y,
+    z,
+    nx,
+    nz,
+    tx: -nz,
+    tz: nx,
+    largo,
+    sube: 0,
+    pareja: 0,
+    color: 0
+  };
+}
 /** Los bordes pintados, de a dos: por donde entra una pelota sale por el gemelo */
 export function armarPasos(datos: DatosHoyo, piso: number[], blando: boolean): Paso[] {
   const pasos: Paso[] = [];
-  (datos.pasos || []).forEach((dos, i) => {
-    const a = pasoEnBorde(piso, dos[0], dos[1], dos[2], dos[3]);
-    const b = pasoEnBorde(piso, dos[4], dos[5], dos[6], dos[7]);
+  const esBorrador = datos.falta !== undefined;
+  const armar = (puntas: Puntas) =>
+    pasoEnBorde(piso, puntas) ?? (esBorrador ? pasoSuelto(piso, puntas) : null);
+  (datos.pasos || []).forEach(([ax0, av0, ax1, av1, bx0, bv0, bx1, bv1, color], i) => {
+    const a = armar([ax0, av0, ax1, av1]);
+    const b = armar([bx0, bv0, bx1, bv1]);
     if (a && b) {
       a.pareja = pasos.length + 1;
       b.pareja = pasos.length;
-      a.color = b.color = dos[8] ?? i;
+      a.color = b.color = color ?? i;
       pasos.push(a, b);
     } else if (!blando) {
       throw new Error(`${datos.nombre}: el paso ${i + 1} no está sobre un borde`);

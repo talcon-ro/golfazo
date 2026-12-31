@@ -85,6 +85,7 @@ const ESCALAR: Partial<Record<Tipo, Escalar>> = {
   caja: enProporcion,
   movil: enProporcion,
   muro: masLargo(0.8, 0.6),
+  paso: masLargo(0.8, 1),
   aspa: masLargo(0.4, 0.8),
   ventilador: masLargo(1.5, 2),
   impulso: masLargo(0.8, 1),

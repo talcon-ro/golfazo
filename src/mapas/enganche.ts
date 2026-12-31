@@ -1,6 +1,6 @@
 /* El imán del creador: a qué se pega una pieza de camino cuando se la acerca a otra */
 
-import { GRADO } from '../comun/numeros';
+import { giroCorto, GRADO } from '../comun/numeros';
 import { distSeg } from '../mundo/geometria';
 import { alturaCara, enCara } from './altura';
 import { bordes, caras, type Borde, type Cara } from './caras';
@@ -20,8 +20,10 @@ export interface Enganche {
   distancia: number;
 }
 /** Un borde de otra pieza, con lo que hace falta saber para pegarse a él */
-interface BordeLibre {
+export interface BordeLibre {
   borde: Borde;
+  /** Número de la pieza a la que pertenece */
+  camino: number;
   largo: number;
   medio: Par;
   /** Las caras de la pieza a la que pertenece */
@@ -40,7 +42,7 @@ export function enganchar(p: Pieza, otras: Pieza[], alcance = 1.8): Enganche | n
   const suyas = puntas(p);
   let mejor: Enganche | null = null;
   let menor = Infinity;
-  for (const libre of bordesLibres(otras.filter(pieza => esCamino(pieza) && pieza.i !== p.i))) {
+  for (const libre of bordesLibres(otras.filter(pieza => pieza.i !== p.i))) {
     const ventaja = libre.esUnaPunta ? VENTAJA_DE_LA_PUNTA : 0;
     for (const punta of suyas) {
       const donde = aHoyo(p, punta.l, punta.s);
@@ -57,9 +59,9 @@ export function enganchar(p: Pieza, otras: Pieza[], alcance = 1.8): Enganche | n
   return mejor;
 }
 
-/** Los bordes que no tienen otra pieza al lado */
-function bordesLibres(piezas: Pieza[]): BordeLibre[] {
-  const conSusCaras = piezas.map(pieza => ({ pieza, caras: caras(pieza) }));
+/** Los bordes de los caminos que no tienen otro al lado */
+export function bordesLibres(piezas: Pieza[]): BordeLibre[] {
+  const conSusCaras = piezas.filter(esCamino).map(pieza => ({ pieza, caras: caras(pieza) }));
   return conSusCaras.flatMap(({ pieza, caras: suyas }) => {
     const finales = puntas(pieza).length === 2 ? [puntaDe(pieza, 0)!, puntaDe(pieza, 1)!] : [];
     const estaOcupado = ({ afueraX, afueraV, alturaA, alturaB }: Borde, [x, v]: Par) =>
@@ -78,6 +80,7 @@ function bordesLibres(piezas: Pieza[]): BordeLibre[] {
         const medio: Par = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         return {
           borde,
+          camino: pieza.i,
           medio,
           largo: Math.hypot(b[0] - a[0], b[1] - a[1]),
           caras: suyas,
@@ -112,7 +115,7 @@ function acomodada(
   const seMete = cuantoSeMete(libre, punta, [x, v]);
   const giro = Math.atan2(-afueraV, -afueraX) / GRADO - 90 - punta.hacia;
   // el mismo giro, pero contado desde el que ya tiene, para que no dé una vuelta entera
-  const g = ((((giro - pieza.g + 180) % 360) + 360) % 360) - 180 + pieza.g;
+  const g = giroCorto(giro - pieza.g) + pieza.g;
   const [dx, dv] = aHoyo({ x: 0, v: 0, g }, punta.l, punta.s);
   return {
     x: r3(x - afueraX * seMete - dx),

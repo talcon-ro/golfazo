@@ -22,6 +22,7 @@ type EnArmado = DatosHoyo &
       | 'ventiladores'
       | 'aspas'
       | 'portales'
+      | 'pasos'
       | 'impulsos'
       | 'moviles'
       | 'bloques'
@@ -47,7 +48,14 @@ export function aDatos(hoyo: HoyoMapa, borrador = false): DatosHoyo {
     }
   }
 
-  unirPortales(armado, piezas, borrador);
+  for (const [a, b] of deADos(piezas, 'portal', borrador)) {
+    armado.portales.push([a.x, a.v, 90 + a.g, b.x, b.v, 90 + b.g]);
+  }
+
+  for (const [a, b] of deADos(piezas, 'paso', borrador)) {
+    armado.pasos.push([...lasDosPuntas(a), ...lasDosPuntas(b), a.par]);
+  }
+
   apoyarAdornos(armado, piezas);
   completar(armado, piezas, borrador);
   return armado;
@@ -69,6 +77,7 @@ function enBlanco(hoyo: HoyoMapa): EnArmado {
     ventiladores: [],
     aspas: [],
     portales: [],
+    pasos: [],
     impulsos: [],
     moviles: [],
     bloques: [],
@@ -190,25 +199,32 @@ const AGREGAR: Partial<Record<Tipo, (armado: EnArmado, completa: PiezaCompleta) 
   }
 };
 
-/** De a dos, en el orden en que se pusieron. En el borrador, el que quedó solo se ve igual */
-function unirPortales(armado: EnArmado, piezas: PiezaCompleta[], borrador: boolean) {
+/** Las parejas de portales o de bordes portal, en el orden en que se pusieron. En el borrador, el que quedó solo va
+    consigo mismo: así se ve igual */
+function deADos(piezas: PiezaCompleta[], tipo: 'portal' | 'paso', borrador: boolean) {
   const porPareja = new Map<number, PiezaCompleta[]>();
-  for (const completa of piezas) {
-    if (completa.t === 'portal') {
-      porPareja.set(completa.par, [...(porPareja.get(completa.par) ?? []), completa]);
-    }
+  for (const completa of piezas.filter(({ t }) => t === tipo)) {
+    porPareja.set(completa.par, [...(porPareja.get(completa.par) ?? []), completa]);
   }
 
-  for (const portales of porPareja.values()) {
-    for (let i = 0; i < portales.length; i += 2) {
-      const completa = portales[i];
-      const b = portales[i + 1] ?? (borrador ? completa : null);
-      if (b) {
-        armado.portales.push([completa.x, completa.v, 90 + completa.g, b.x, b.v, 90 + b.g]);
+  const parejas: [PiezaCompleta, PiezaCompleta][] = [];
+  for (const iguales of porPareja.values()) {
+    for (let i = 0; i < iguales.length; i += 2) {
+      const primera = iguales[i];
+      const segunda = iguales[i + 1] ?? (borrador ? primera : null);
+      if (segunda) {
+        parejas.push([primera, segunda]);
       }
     }
   }
+
+  return parejas;
 }
+/** De dónde a dónde va un borde portal, de izquierda a derecha si se mira para afuera */
+const lasDosPuntas = (paso: PiezaCompleta): [...Par, ...Par] => [
+  ...aHoyo(paso, -paso.la / 2, 0),
+  ...aHoyo(paso, paso.la / 2, 0)
+];
 /** Un adorno apoyado en el camino estorba de verdad: la pelota rebota contra él */
 function apoyarAdornos(armado: EnArmado, piezas: PiezaCompleta[]) {
   const radios = piezas.filter(completa => completa.t === 'adorno').map(completa => completa.r ?? 0);

@@ -1,6 +1,6 @@
 /* Las piezas de camino como vías de tren: por dónde se enganchan entre sí, y que al cambiar una lo que sigue la acompañe */
 
-import { GRADO } from '../comun/numeros';
+import { giroCorto, GRADO } from '../comun/numeros';
 import { distSeg } from '../mundo/geometria';
 import { alturaCara, enCara, encima } from './altura';
 import { bordes, caras, centro } from './caras';
@@ -207,7 +207,7 @@ export function conCola(pieza: Pieza, piezas: Pieza[], cambiar: () => void) {
   }
 
   // el giro, siempre por el lado corto: entre -180 y 180
-  const giro = ((((ahora.hacia - adelante.hacia + 180) % 360) + 360) % 360) - 180;
+  const giro = giroCorto(ahora.hacia - adelante.hacia);
   mover(
     acompanan,
     adelante.x,

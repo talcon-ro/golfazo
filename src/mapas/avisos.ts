@@ -4,11 +4,12 @@ import { MEDIDAS } from '../configuracion/medidas';
 import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
+import { estaEnElBorde } from './alBorde';
 import { aDatos } from './aDatos';
 import { alturaCara, enCara } from './altura';
 import { caras, centroDe, corta, type Cara } from './caras';
 import { conectar } from './conectar';
-import { esCamino, vaEnPiso } from './piezas';
+import { esCamino, sonPareja, vaDeADos, vaEnPiso } from './piezas';
 import { tapado, tapan } from './tapar';
 import type { HoyoMapa, Par, Pieza, Tipo } from './tipos';
 
@@ -30,6 +31,7 @@ const NOMBRE: Partial<Record<Tipo, string>> = {
   salto: 'Un trampolín',
   aspa: 'Un molino',
   portal: 'Un portal',
+  paso: 'Un borde portal',
   impulso: 'Un acelerador',
   movil: 'Un bloque móvil',
   cubo: 'Un cubo "?"',
@@ -190,9 +192,11 @@ function estaChueco(mundo: Mundo, { x, v }: Pieza): boolean {
   });
 }
 
+/** Si quedan en el aire se avisa con otro texto */
+const CON_AVISO_PROPIO: Tipo[] = ['salida', 'hoyo', 'paso'];
 function deLoDemas(mundo: Mundo, pieza: Pieza, piezas: Pieza[]): Aviso[] {
   const l: Aviso[] = [];
-  if (vaEnPiso(pieza) && pieza.t !== 'salida' && pieza.t !== 'hoyo' && enElAire(mundo, pieza)) {
+  if (vaEnPiso(pieza) && !CON_AVISO_PROPIO.includes(pieza.t) && enElAire(mundo, pieza)) {
     l.push({
       id: 'aire',
       grave: false,
@@ -202,15 +206,22 @@ function deLoDemas(mundo: Mundo, pieza: Pieza, piezas: Pieza[]): Aviso[] {
     });
   }
 
-  if (
-    pieza.t === 'portal' &&
-    piezas.filter(otra => otra.t === 'portal' && otra.par === pieza.par).length % 2
-  ) {
+  if (pieza.t === 'paso' && !estaEnElBorde(pieza, piezas)) {
+    l.push({
+      id: 'pasosuelto',
+      grave: false,
+      pieza: pieza.i,
+      texto: 'Este borde portal no está sobre el borde de un camino: no funciona.',
+      arreglo: 'Llevarlo a un borde'
+    });
+  }
+
+  if (vaDeADos(pieza) && piezas.filter(otra => sonPareja(pieza, otra)).length % 2 === 0) {
     l.push({
       id: 'portalsolo',
       grave: false,
       pieza: pieza.i,
-      texto: 'Este portal no tiene pareja: no lleva a ningún lado.',
+      texto: `${pieza.t === 'paso' ? 'Este borde portal' : 'Este portal'} no tiene pareja: no lleva a ningún lado.`,
       arreglo: 'Ponerle pareja'
     });
   }

@@ -1,7 +1,7 @@
 /* Borrar piezas */
 
 import { aviso } from '../interfaz/avisos';
-import { esCamino } from '../mapas/piezas';
+import { esCamino, sonPareja } from '../mapas/piezas';
 import type { Pieza } from '../mapas/tipos';
 import { sonar } from '../sonido/sonar';
 import type { Editor } from './editor';
@@ -36,10 +36,9 @@ export function quitarPiezas(ed: Editor, piezas = ed.elegidas) {
   }
 
   const seVan = new Set(piezas.map(pieza => pieza.i));
-  const parejas = new Set(piezas.filter(pieza => pieza.t === 'portal').map(pieza => pieza.par));
   ed.hacer(() => {
     ed.hoyo.piezas = ed.hoyo.piezas.filter(
-      pieza => !seVan.has(pieza.i) && !(pieza.t === 'portal' && parejas.has(pieza.par))
+      pieza => !seVan.has(pieza.i) && !piezas.some(otra => sonPareja(otra, pieza))
     );
     ed.seleccion.clear();
   });

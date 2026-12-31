@@ -35,6 +35,13 @@ const ROTOS: Record<string, Pieza[]> = {
     pieza(3, 'salida', 0, -2),
     pieza(4, 'hoyo', 14, 22)
   ],
+  'dos islas y un borde portal suelto': [
+    pieza(1, 'recto', 0, 0),
+    pieza(2, 'recto', 14, 22, { h: 1, g: 40 }),
+    pieza(3, 'salida', 0, -2),
+    pieza(4, 'hoyo', 14, 22),
+    pieza(5, 'paso', 1, 0, { par: 0 })
+  ],
   'todo encimado': [
     pieza(1, 'recto', 0, 0),
     pieza(2, 'salida', 0, 0),

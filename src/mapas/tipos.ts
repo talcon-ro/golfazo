@@ -31,6 +31,7 @@ export type Tipo =
   | 'ventilador'
   | 'aspa'
   | 'portal'
+  | 'paso'
   | 'impulso'
   | 'movil'
   | 'cubo'
@@ -119,7 +120,7 @@ export interface Pieza {
   mas?: number;
   /** caja "?": qué poderes puede dar. Si falta, los del hoyo */
   po?: IdPoder[];
-  /** portal: el número de su pareja */
+  /** portal y borde portal: el número que comparte con su pareja, y su color */
   par?: number;
   /** trampolín: adónde manda. Solo guía a los bots; si falta, se calcula */
   dx?: number;

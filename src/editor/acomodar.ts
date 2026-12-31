@@ -3,7 +3,8 @@
 import { ADORNOS } from '../escena/adornos/adornos';
 import { aDatos } from '../mapas/aDatos';
 import { libreId } from '../mapas/arreglar';
-import { aHoyo, aPieza, con, esCamino, esVista, vaEnPiso } from '../mapas/piezas';
+import { pegarAlBorde, ubicarPareja } from '../mapas/alBorde';
+import { aHoyo, aPieza, con, esCamino, esVista, vaDeADos, vaEnPiso } from '../mapas/piezas';
 import { pisoCerca } from '../mapas/tapar';
 import type { Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
@@ -27,15 +28,23 @@ export function alturaBase(ed: Editor) {
   const camino = ed.una && esCamino(ed.una) ? ed.una : ed.hoyo.piezas.filter(esCamino).pop();
   return camino ? r2(camino.h + (con(camino).su || 0)) : 0;
 }
-/** Los portales de a dos comparten un número, que es también su color. Este todavía no lo usa nadie */
+/** Los portales y los bordes portal van de a dos y comparten un número, que es también su color. Este todavía no lo
+    usa nadie */
 export function colorDeParLibre(ed: Editor) {
   return ed.hoyo.piezas.reduce(
-    (libre, pieza) => (pieza.t === 'portal' ? Math.max(libre, (pieza.par ?? 0) + 1) : libre),
+    (libre, pieza) => (vaDeADos(pieza) ? Math.max(libre, (pieza.par ?? 0) + 1) : libre),
     0
   );
 }
-/** El otro portal de un par: en un lugar libre, lejos del primero */
+/** El otro de un par: en un lugar libre, lejos del primero */
 export function parejaDe(ed: Editor, pieza: Pieza) {
+  if (pieza.t === 'paso') {
+    const pareja = { ...pieza, i: libreId(ed.hoyo) };
+    ubicarPareja(pareja, pieza, ed.hoyo.piezas);
+    ed.hoyo.piezas.push(pareja);
+    return;
+  }
+
   const lejos = (x: number, v: number) => Math.hypot(x - pieza.x, v - pieza.v) > 5;
   const [x, v] = buscarLugarLibre(ed, -pieza.x, -pieza.v, lejos) ??
     pisoCerca(ed.mundo, pieza.x + 2, pieza.v, 0.7) ?? [pieza.x + 3, pieza.v];
@@ -75,7 +84,11 @@ export function acomodarAlSoltar(ed: Editor, piezas: Pieza[], nueva: Ficha | nul
       ed.hoyo.piezas = ed.hoyo.piezas.filter(otra => otra.t !== 'salida' || otra.i === pieza.i);
     }
 
-    if (nueva && pieza.t === 'portal') {
+    if (pieza.t === 'paso') {
+      pegarAlBorde(pieza, ed.hoyo.piezas);
+    }
+
+    if (nueva && vaDeADos(pieza)) {
       parejaDe(ed, pieza);
     }
 
@@ -83,7 +96,7 @@ export function acomodarAlSoltar(ed: Editor, piezas: Pieza[], nueva: Ficha | nul
       darleTorre(ed, pieza);
     }
 
-    if (ed.facil && vaEnPiso(pieza) && !esVista(pieza)) {
+    if (ed.facil && vaEnPiso(pieza) && !esVista(pieza) && pieza.t !== 'paso') {
       subirAlPiso(ed, pieza);
     }
   }

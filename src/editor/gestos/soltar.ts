@@ -1,5 +1,6 @@
 /* Al levantar el dedo o soltar el botón del mouse: termina el gesto */
 
+import { acomodarPasos } from '../../mapas/alBorde';
 import { caras } from '../../mapas/caras';
 import { esCamino } from '../../mapas/piezas';
 import { foto } from '../../mapas/tapar';
@@ -85,6 +86,7 @@ function terminarGesto(ed: Editor, gesto: Gesto, cortado: boolean) {
 
 /** Todo lo que se tiró de la manija cuenta como un solo cambio para deshacer. Si terminó tapando un hoyo, vuelve a lo último que no tapaba */
 function soltarManija(ed: Editor, gesto: GestoManija) {
+  acomodarPasos(ed.hoyo);
   mirarSiTapa(ed, gesto);
   if (gesto.tapaUnHoyo) {
     ed.hoyo.piezas = JSON.parse(gesto.sinTapar ?? gesto.antes);

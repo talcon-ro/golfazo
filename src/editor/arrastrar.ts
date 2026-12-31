@@ -6,7 +6,8 @@ import { GRADO } from '../comun/numeros';
 import { encima } from '../mapas/altura';
 import { enganchar } from '../mapas/enganche';
 import { mover } from '../mapas/mover';
-import { esCamino, esVista, vaEnPiso } from '../mapas/piezas';
+import { pegarAlBorde } from '../mapas/alBorde';
+import { esCamino, esVista, vaDeADos, vaEnPiso } from '../mapas/piezas';
 import { foto, tapones } from '../mapas/tapar';
 import type { Pieza } from '../mapas/tipos';
 import { sonar } from '../sonido/sonar';
@@ -85,7 +86,7 @@ export function agarrarFicha(ed: Editor, ficha: Ficha, x: number, y: number) {
   pieza.v = r2(punto[1]);
   // lo que solo se mira arranca un poco más abajo que el camino
   pieza.h = ['torre', 'gente', 'adorno'].includes(ficha.tipo) ? r2(altura - 0.6) : altura;
-  if (ficha.tipo === 'portal') {
+  if (vaDeADos(pieza)) {
     pieza.par = colorDeParLibre(ed);
   }
 
@@ -123,7 +124,7 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
   ahora.g = antes.g;
   ahora.h = antes.h;
   gesto.enganche = null;
-  if (libre || !engancharSiHayCerca(ed, gesto)) {
+  if (libre || !(pegarPasoAlBorde(ed, gesto) || engancharSiHayCerca(ed, gesto))) {
     ahora.x = aLaGrilla(ed, ahora.x, libre);
     ahora.v = aLaGrilla(ed, ahora.v, libre);
     if (!libre && conIman(ed) && !esCamino(ahora) && !esVista(ahora)) {
@@ -142,6 +143,17 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
   avisarSiEngancho(ed, gesto);
 }
 const conIman = (ed: Editor) => ed.facil || ed.iman;
+/** Un borde portal salta al borde de camino que tenga a mano. Devuelve si lo hizo */
+function pegarPasoAlBorde(ed: Editor, gesto: GestoMover): boolean {
+  const { ahora } = gesto;
+  const vaSolo = ahora.t === 'paso' && gesto.piezas.length === 1;
+  if (!vaSolo || !pegarAlBorde(ahora, ed.hoyo.piezas, 3)) {
+    return false;
+  }
+
+  gesto.enganche = [ahora.x, ahora.v];
+  return true;
+}
 /** Un camino solo, cerca de la punta de otro, se engancha. Devuelve si lo hizo */
 function engancharSiHayCerca(ed: Editor, gesto: GestoMover): boolean {
   const { ahora } = gesto;

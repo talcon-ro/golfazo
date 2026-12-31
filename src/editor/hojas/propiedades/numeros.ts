@@ -17,6 +17,7 @@ const LARGO: Medida = ['la', 'Largo', TAMANO];
 const RADIO: Medida = ['r', 'Radio', TAMANO];
 const ALTO: Medida = ['al', 'Alto', { paso: 0.1, min: 0.05, max: 40 }];
 const SUBE: Medida = ['su', 'Sube o baja', { paso: 0.1, min: -60, max: 60 }];
+const PAREJA: Medida = ['par', 'Pareja', { paso: 1, min: 0, max: 999 }];
 const LADOS: Medida = ['n', 'Lados', { paso: 1, min: 3, max: 200 }];
 const ARRANQUE: Medida = ['fase', 'Arranque (0 a 1)', { paso: 0.05, min: -10, max: 10 }];
 const MEDIDAS: Partial<Record<Tipo, Medida[]>> = {
@@ -53,13 +54,14 @@ const MEDIDAS: Partial<Record<Tipo, Medida[]>> = {
     ['per', 'Segundos por ida y vuelta', { paso: 0.5, min: 0.4, max: 600 }],
     ARRANQUE
   ],
-  portal: [['par', 'Pareja', { paso: 1, min: 0, max: 999 }]],
+  portal: [PAREJA],
+  paso: [LARGO, PAREJA],
   viento: [['fz', 'Fuerza', { paso: 0.5, min: 0, max: 200 }]],
   torre: [ANCHO, LARGO],
   adorno: [['s', 'Tamaño', { paso: 0.1, min: 0.05, max: 30, unidad: '×' }]]
 };
-/** Son redondas: girarlas no cambia nada */
-const NO_GIRAN: Tipo[] = ['salida', 'hoyo', 'bumper', 'cubo', 'negro', 'tornado', 'gente', 'salto'];
+/** Girarlas no cambia nada: son redondas o, como los bordes portal, se acomodan solas */
+const NO_GIRAN: Tipo[] = ['paso', 'salida', 'hoyo', 'bumper', 'cubo', 'negro', 'tornado', 'gente', 'salto'];
 
 /* ---------- actualizar sin volver a armar el panel ---------- */
 let alDia: (() => void)[] = [];
