@@ -69,10 +69,12 @@ export const anime: DatosHoyo[] = [
           .cuesta(1.1, 14, 5.6, 18, HONDO, 0)
       )
       .losa(-5.6, 18, 5.6, 26, 0, [0, 0, 2.6, 2.6])
-      .adorno('carpa', 13, -3.6, 60, HONDO, 1.3)
-      .adorno('carpa', 9.9, -2.2, 160, HONDO, 1.1, 1)
-      .adorno('carpa', 10.9, 2.1, -40, HONDO, 1.3, 2)
-      .adorno('carpa', 8.6, 4.5, 200, HONDO, 1.1)
+      // nadan en redondo, cada una a su ritmo: dos de un lado del puente y tres del otro
+      .adorno('carpa', 10.8, -3.35, 90, HONDO, 1.35)
+      .adorno('carpa', 10.8, -3.35, 90, HONDO, 0.95, 1)
+      .adorno('carpa', 10.8, 3.35, 90, HONDO, 1.35, 2)
+      .adorno('carpa', 10.6, 3.35, 90, HONDO, 1.1)
+      .adorno('carpa', 11.2, 3.35, 90, HONDO, 0.8, 1)
       .lote(4, -9.4, 5.6, 7, 0.2, 3, ['cerezo', 0.4, 0.6, 0, 1.2, 2], ['linterna', 1.6, -2.2, 0, 1])
       .lote(
         12,

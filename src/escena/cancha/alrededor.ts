@@ -45,12 +45,11 @@ export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObr
       ventanas: (anime || (pueblo && color !== 3)) && color !== 5,
       giro: grados * GRADO
     });
-    obra.ocupado.push({
-      x: x + origen.x,
-      z: -v + origen.z,
-      r: Math.hypot(ancho, largo) / 2 + 0.4,
-      y: y + origen.y
-    });
+    const techo = { x: x + origen.x, y: y + origen.y, z: -v + origen.z };
+    obra.ocupado.push({ ...techo, r: Math.hypot(ancho, largo) / 2 + 0.4 });
+    if (color === 3 && !propio) {
+      obra.lomas.push({ ...techo, ancho, largo, giro: grados * GRADO });
+    }
   }
 }
 
@@ -323,7 +322,8 @@ export function ponerIslasDeFondo(obra: Obra, { libre, estorba }: Alrededor, am?
       arriba: y,
       lado,
       tapa: aclara(lado, 0.22),
-      canto: 0.12
+      canto: 0.12,
+      ventanas: tema.anime
     };
     obra.macizo.cubo(torre);
     if (tema.navidad) {

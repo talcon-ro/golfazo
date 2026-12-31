@@ -55,6 +55,26 @@ export function dePista(geometria: THREE.BufferGeometry): THREE.BufferGeometry {
   return geometria;
 }
 
+/** De qué está hecha una pared, con los mismos números que usa la cancha (cancha/paredes.ts) */
+export const CLASE = { muro: 3, casa: 4 };
+
+/** Le cuenta al material cuánto falta hasta el borde de arriba, para que en Colina Sakura pinte las piedras o las ventanas.
+    arriba: la altura de ese borde en cada punto */
+export function comoPared(
+  geometria: THREE.BufferGeometry,
+  clase: number,
+  arriba: (x: number, z: number) => number
+): THREE.BufferGeometry {
+  const { position, normal, aux } = dePista(geometria).attributes;
+  for (let i = 0; i < position.count; i++) {
+    const [x, z] = [position.getX(i), position.getZ(i)];
+    const deCostado = Math.abs(normal.getX(i)) > 0.7;
+    aux.setXYZW(i, 0, deCostado ? z : x, position.getY(i) - arriba(x, z), clase);
+  }
+
+  return geometria;
+}
+
 /** Borde gordo y claro alrededor de un rectángulo, como el de todas las torres */
 export const borde = (
   ancho: number,

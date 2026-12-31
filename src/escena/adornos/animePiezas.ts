@@ -6,12 +6,6 @@ import { aro, BLANCO, enFila, esfera, pieza } from './piezas';
 /** El color de las líneas y de lo más oscuro */
 export const TINTA = '#3b3040';
 
-/** Un bollo de flores: claro arriba, y asomando por abajo otro más oscuro */
-export const bollo = (x: number, y: number, z: number, radio: number, [clara, oscura]: string[]): Pieza[] => [
-  pieza(esfera(radio, 14, 10), oscura, x, y - radio * 0.16, z, undefined, [1.03, 0.92, 1.03]),
-  pieza(esfera(radio, 14, 10), clara, x, y + radio * 0.1, z, undefined, [0.98, 0.86, 0.98])
-];
-
 /** Lámina de cinco pétalos, parada mirando a +z */
 export const flor = (radio: number, color: string, centro: string): Pieza[] => [
   ...enRonda(5, a =>

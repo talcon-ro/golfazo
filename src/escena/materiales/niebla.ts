@@ -36,8 +36,8 @@ PARTES.fog_pars_fragment = `#ifdef USE_FOG
   #define NIEBLA_CERCA ( fogNear > 900. ? fogNear - floor( ( fogNear + 100. ) / 1000. ) * 1000. : fogNear )
 #endif`;
 PARTES.fog_fragment = `#ifdef USE_FOG
-  float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = AERO || PUEBLO ? 0. : 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );   // en la bahía y en el barrio las torres llegan al suelo
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( NIEBLA_CERCA, fogFar, vFogDepth ) * ( PUEBLO ? .3 : AERO ? .8 : .92 ) ) );
+  float fogAlto = 1. - smoothstep( -21., -.8, vFogY ); fogAlto = AERO || PUEBLO || ANIME ? 0. : 1. - ( 1. - fogAlto ) * ( 1. - fogAlto * .35 );   // en la bahía, en el barrio y en el valle las torres llegan al suelo
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, max( fogAlto, smoothstep( NIEBLA_CERCA, fogFar, vFogDepth ) * ( PUEBLO ? .3 : AERO || ANIME ? .8 : .92 ) ) );
 #endif`;
 
 /* ---- dibujito ---- */
@@ -49,10 +49,12 @@ PARTES.opaque_fragment =
     vec3 luzT = totalDiffuse / max( vec3( .02 ), diffuseColor.rgb ); float luz = dot( luzT, vec3( .3333 ) ), an = fwidth( luz ) * .7 + .006;
     float dia = smoothstep( .02, .3, dot( fogColor, vec3( .3333 ) ) );
     float claro = smoothstep( .6 - an, .6 + an, luz / mix( .45, 1., dia ) );
-    vec3 tono = mix( ANIME ? vec3( .68, .66, .84 ) : vec3( .84, .82, .86 ), vec3( 1. ), claro );
+    vec3 tono = mix( ANIME ? vec3( .70, .72, .86 ) : vec3( .84, .82, .86 ), vec3( 1. ), claro );
     // en los animes, justo donde termina la luz hay una franjita más cálida
     if ( ANIME ) tono *= 1. + vec3( .1, .01, -.05 ) * claro * ( 1. - smoothstep( .68 - an, .68 + an, luz / mix( .45, 1., dia ) ) );
     tono *= mix( vec3( .42, .44, .68 ), vec3( 1. ), dia );
+    // y todo el cuadro toma algo del color del aire: dorado a la tarde, gris con lluvia
+    if ( ANIME ) tono *= mix( vec3( 1. ), clamp( fogColor * vec3( 1.77, 1.35, 1.17 ), .45, 1.12 ), .45 * dia );
     float bri = dot( reflectedLight.directSpecular, vec3( .3333 ) );
     outgoingLight = diffuseColor.rgb * tono + totalEmissiveRadiance * .25 + vec3( .9 ) * smoothstep( .5, .56, bri ) * step( roughnessFactor, .33 );
   }

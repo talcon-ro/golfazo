@@ -240,7 +240,7 @@ export function ponerCostados(obra: Obra, { mundo, origen, numero, colorPared }:
       [b[0], b[1] - baja, b[2]],
       [a[0], a[1] - baja, a[2]],
       costado.color ?? colorPared,
-      obra.aero
+      obra.aero || obra.tema.anime
         ? [extra(0, 0.4), extra(largo, 0.4), extra(largo, 0.4 - baja), extra(0, 0.4 - baja)]
         : undefined
     );

@@ -19,29 +19,38 @@ const PUNTOS = Array.from({ length: VECINOS }, (_, i) => {
   const r = Math.sqrt((i + 0.7) / VECINOS);
   return `vec2( ${(Math.cos(a) * r).toFixed(4)}, ${(Math.sin(a) * r).toFixed(4)} )`;
 });
-/** en: el punto de la escena que se ve en un píxel. d: distancia al plano de la cara. s: silueta. k: quiebre */
 /** Lo que quiere una línea pareja en todo su borde, aunque esté apoyado en el piso, se anota en la transparencia del cuadro,
     que en lo opaco no se usa. Así va la pelota: como en la tele, la línea le da toda la vuelta */
 export const MARCA_DE_LINEA = 0.5;
+/** Al revés: lo que va pintado como el fondo de una película, sin ninguna línea. Se agrega al final de su shader */
+export const FONDO_PINTADO = 'gl_FragColor.a = 2.;';
+/** en: el punto de la escena que se ve en un píxel. d: distancia al plano de la cara. s: silueta. k: quiebre.
+    fondo: la transparencia de lo más cercano a la cámara, entre los vecinos. Con más de 1.5 va sin línea */
 const PIXELES = `
   varying vec2 v; uniform sampler2D tDiffuse, tProf; uniform mat4 inv, mundo; uniform vec2 cor, niebla; uniform vec3 tinta; uniform float grosor, pueblo, propio, veloz, t;
-  vec3 en( vec2 u ){ float d = texture2D( tProf, u ).x; vec4 p = inv * vec4( vec3( u, d ) * 2. - 1., 1. ); return p.xyz / p.w; }
-  float marca( vec2 u ){ return clamp( ( 1. - texture2D( tDiffuse, u ).a ) / MARCA, 0., 1. ); }
+  vec3 donde( vec2 u, float d ){ vec4 p = inv * vec4( vec3( u, d ) * 2. - 1., 1. ); return p.xyz / p.w; }
+  vec3 en( vec2 u ){ return donde( u, texture2D( tProf, u ).x ); }
+  float marca( float tapa ){ return clamp( ( 1. - tapa ) / MARCA, 0., 1. ); }
   void main(){
-    vec4 c = texture2D( tDiffuse, v ); float suya = marca( v ), otra; float d0 = texture2D( tProf, v ).x; vec3 p = en( v ); float lejos = d0 >= 1. ? 60. : - p.z;
-    float r = grosor * clamp( 13. / lejos, .72, 1.2 ), px = lejos * inv[ 1 ][ 1 ] * 2. * cor.y;   // tamaño de un píxel a esa distancia
+    vec4 c = texture2D( tDiffuse, v ); float suya = marca( c.a ), otra, fondo = c.a; float d0 = texture2D( tProf, v ).x; vec3 p = donde( v, d0 ); float lejos = d0 >= 1. ? 60. : - p.z;
+    float r = grosor * clamp( 13. / lejos, .72, 1.2 );
+    // en pleno fondo pintado no hay nada que delinear, y ahí se ahorra toda la cuenta
+    if ( fondo > 1.5 && veloz < .01 ) {
+      vec2 x = cor * r * .75, y = vec2( x.x, - x.y );
+      if ( min( min( texture2D( tDiffuse, v + x ).a, texture2D( tDiffuse, v - x ).a ), min( texture2D( tDiffuse, v + y ).a, texture2D( tDiffuse, v - y ).a ) ) > 1.5 ) { gl_FragColor = vec4( c.rgb, 1. ); return; }
+    }
+    float px = lejos * inv[ 1 ][ 1 ] * 2. * cor.y;   // tamaño de un píxel a esa distancia
     vec3 dx1 = en( v + vec2( cor.x, 0. ) ) - p, dx2 = p - en( v - vec2( cor.x, 0. ) ), dy1 = en( v + vec2( 0., cor.y ) ) - p, dy2 = p - en( v - vec2( 0., cor.y ) );
     vec3 n = normalize( cross( abs( dx1.z ) < abs( dx2.z ) ? dx1 : dx2, abs( dy1.z ) < abs( dy2.z ) ? dy1 : dy2 ) );
     // silueta: detrás hay un salto de verdad. Quiebre: la misma cosa cambia de cara. Se cuentan por separado y se pintan distinto
     float s = 0., k = 0., cerca = d0, salto = max( .075, px * r * 1.5 ); vec2 o; vec3 q; float d, dd;
     ${PUNTOS.map(
-      p => `o = ${p} * r; dd = texture2D( tProf, v + o * cor ).x; cerca = min( cerca, dd ); otra = marca( v + o * cor * .62 );   // la línea de la pelota, más fina que las demás
-   
-    if ( max( suya, otra ) > .02 ) s += max( abs( suya - otra ), suya * smoothstep( .25, .35, abs( en( v + o * cor ).z - p.z ) ) );
-    else if ( d0 >= 1. ) s += dd < 1. ? 1. : 0.; else if ( dd >= 1. ) s += 1.; else { q = en( v + o * cor ) - p; d = abs( dot( n, q ) ); s += smoothstep( salto, salto * 1.6, d ); k += smoothstep( .32, .62, d / ( px * r + .004 ) ); }`
+      p => `o = ${p} * r; dd = texture2D( tProf, v + o * cor ).x; if ( dd < cerca ) { cerca = dd; fondo = texture2D( tDiffuse, v + o * cor ).a; } otra = marca( texture2D( tDiffuse, v + o * cor * .62 ).a );   // la línea de la pelota, más fina que las demás
+    if ( max( suya, otra ) > .02 ) s += max( abs( suya - otra ), suya * smoothstep( .25, .35, abs( donde( v + o * cor, dd ).z - p.z ) ) );
+    else if ( d0 >= 1. ) s += dd < 1. ? 1. : 0.; else if ( dd >= 1. ) s += 1.; else { q = donde( v + o * cor, dd ) - p; d = abs( dot( n, q ) ); s += smoothstep( salto, salto * 1.6, d ); k += smoothstep( .32, .62, d / ( px * r + .004 ) ); }`
     ).join('\n        ')}
     float a = smoothstep( ${(VECINOS * 0.06).toFixed(1)}, ${(VECINOS * 0.36).toFixed(1)}, s ), b = smoothstep( ${(VECINOS * 0.12).toFixed(1)}, ${(VECINOS * 0.5).toFixed(1)}, k ) * ( 1. - a );
-    if ( a + b > 0. ) {   // la línea se va con la niebla, igual que las torres
+    if ( a + b > 0. && fondo < 1.5 ) {   // la línea se va con la niebla, igual que las torres
       vec4 pv = inv * vec4( vec3( v, cerca ) * 2. - 1., 1. ); pv /= pv.w; float y = ( mundo * pv ).y, f = 1. - smoothstep( -21., -.8, y ); f = pueblo > .5 ? 0. : 1. - ( 1. - f ) * ( 1. - f * .35 );
       float lj = - pv.z, ve = 1. - max( f, smoothstep( niebla.x, niebla.y, lj ) * ( pueblo > .5 ? .5 : .92 ) );
       a *= ve * mix( 1., .5, smoothstep( 14., 46., lj ) ); b *= ve * mix( 1., .55, smoothstep( 12., 60., lj ) );
@@ -132,7 +141,7 @@ export class Tinta extends Pass {
     datos.cor.value.set(1 / entra.width, 1 / entra.height);
     datos.niebla.value.set(nieblaSinSenal(near), far);
     const anime = near > SENAL_ANIME - 100;
-    datos.pueblo.value = near > SENAL_PUEBLO - 100 && !anime ? 1 : 0;
+    datos.pueblo.value = near > SENAL_PUEBLO - 100 ? 1 : 0;
     datos.propio.value = anime ? 0.5 : 0;
     // la línea de los animes es más fina
     const grosor = Math.min(entra.width, entra.height * 1.3) * (anime ? 0.0021 : 0.0027);

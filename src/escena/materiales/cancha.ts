@@ -5,23 +5,20 @@
    altura (0 a 1) y
    si lleva moco (1 = cara, 2 = tapa). En el piso: el centro del hoyo (y, z) y su altura (w).
    ih (vIh): a qué hoyo pertenece el piso; más de 900 = helado para siempre.
-   kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
+   kEf: cuánto moco o hielo hay en el punto, de 0 a 1
+   pintado: 1 si es pasto de Colina Sakura, que va sin contorno */
 
 import * as THREE from 'three';
 import { PISO } from '../../configuracion/graficos';
 import { MEDIDAS } from '../../configuracion/medidas';
+import { LAMINAS } from '../anime/laminas';
+import { PINTURA } from '../anime/pintura';
+import { FONDO_PINTADO } from '../imagen/tinta';
 import { RUIDO } from './ruido';
 import { enShader, TRAZOS } from './trazos';
 import { UNIFORMES } from './uniformes';
 import './brillo';
 import './niebla';
-
-/* En los shaders:
-   vPos: el punto, en unidades de la cancha.
-   aux (vAux): lo que cada vértice sabe de su pared o su piso. En las paredes: hoyo, posición a lo largo, altura (0 a 1) y
-   si lleva moco (1 = cara, 2 = tapa). En el piso: el centro del hoyo (y, z) y su altura (w).
-   ih (vIh): a qué hoyo pertenece el piso; más de 900 = helado para siempre.
-   kEf: cuánto moco o hielo hay en el punto, de 0 a 1 */
 
 /** El canto de un bloque: claro del lado de la luz y oscuro del otro, como una pieza encastrada. De lejos se borra.
     enBloque: el lugar adentro del bloque, de 0 a 1. ancho: el del canto */
@@ -58,19 +55,32 @@ const COLOR_PUEBLO = `
   }
   if ( vAux.w > 3.5 ) { ${FACHADA} }`;
 
-/** Colina Sakura: el pasto lleva matas y cuelga en ondas sobre la piedra; lo demás son edificios */
+/** Colina Sakura: todo va pintado a pincel. Los bloques de pasto son lomas con su barranca, los muros de la cancha llevan
+    revoque arriba y piedra abajo, y lo demás son casas a las que les trepa la hiedra */
 const COLOR_ANIME = `
-  vec3 k = diffuseColor.rgb; float arriba = step( .8, abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ).y ) );
-  bool pasto = k.g > max( k.r, k.b ) * 1.12;
-  if ( pasto ) diffuseColor.rgb = mix( k, k * .72, matas( vPos.xz, 1.1 ) * arriba );
-  if ( vAux.w > 3.5 && vAux.w < 4.5 ) {
-    if ( pasto ) {
-      float baja = - vAux.z, w = fwidth( baja ) + .004, cuelga = .3 + .55 * ruido( vec2( vAux.y * 1.3, 3. ) ) + .3 * ruido( vec2( vAux.y * 4.2, 8. ) );
-      float veta = ruido( vec2( vAux.y * .3 + 20., baja * 1.1 ) ), an = fwidth( veta ) + .004;
-      vec3 piedra = mix( ${enShader('#c9b8a6')}, ${enShader('#b09d92')}, smoothstep( .52 - an, .52 + an, veta ) );
-      piedra *= 1. - .22 * ( 1. - smoothstep( cuelga + .16 - w, cuelga + .16 + w, baja ) );   // la sombra que le hace el pasto
-      diffuseColor.rgb = mix( k * .92, piedra, smoothstep( cuelga - w, cuelga + w, baja ) );
-    } else { ${FACHADA} }
+  vec3 k = diffuseColor.rgb; float arriba = step( .8, abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ).y ) ), baja = - vAux.z;
+  vec2 q = vec2( vAux.y, baja ); vec3 mano = pincel( arriba > .5 ? vPos.xz * .23 : q * .23 );
+  float w = fwidth( baja ) + .004;
+  // el techo de una loma no lleva datos (vAux.w = 0)
+  if ( k.g > max( k.r, k.b ) * 1.12 && ( arriba > .5 ? vAux.w < .5 : vAux.w > 3.5 && vAux.w < 4.5 ) ) {
+    pintado = 1.;
+    // el pasto cuelga en puntas sobre la tierra, y le hace sombra
+    float cuelga = .28 + .5 * ruido( vec2( q.x * 1.1, 3. ) ) + 1.1 * ( pincel( vec2( q.x * .21, .3 + baja * .02 ) ).x - .3 );
+    vec3 tierra = barranco( q ) * ( 1. - .3 * ( 1. - smoothstep( cuelga, cuelga + .5, baja ) ) );
+    diffuseColor.rgb = arriba > .5 ? pradera( vPos.xz * 1.9, .1 ) : mix( pradera( vec2( q.x, baja * .7 ) * 1.9, .08 - baja * .3 ), tierra, smoothstep( cuelga - w, cuelga + w, baja ) );
+  } else if ( vAux.w > 2.5 && vAux.w < 3.5 ) {
+    vec3 cal = k * ( .92 + .3 * ( mano.z - .5 ) ); float borde = .62 + ( mano.z - .5 ) * .5;
+    diffuseColor.rgb = mix( cal, muro( q ) * mix( vec3( 1. ), k / max( .001, max( k.r, max( k.g, k.b ) ) ), .25 ), smoothstep( borde - w, borde + w, baja ) );
+  } else {
+    diffuseColor.rgb *= .94 + .26 * ( mano.z - .5 );
+    if ( vAux.w > 3.5 && vAux.w < 4.5 ) {
+      k = diffuseColor.rgb; ${FACHADA}
+      // el alero: una hilera de tejas redondas
+      float teja = abs( fract( q.x / .34 ) - .5 ) * 2., largo = .34 + .09 * sqrt( max( 0., 1. - teja * teja ) );
+      diffuseColor.rgb = mix( ${enShader('#66788f')} * ( .8 + .35 * smoothstep( .9, .2, teja ) + .3 * ( mano.z - .5 ) ), diffuseColor.rgb * ( 1. - .3 * ( 1. - smoothstep( largo, largo + .3, baja ) ) ), smoothstep( largo - w, largo + w, baja ) );
+      float trepa = pincel( q * .06 ).z * 1.3 + baja * .045 + ( mano.y - .4 ) * .35;
+      diffuseColor.rgb = mix( diffuseColor.rgb, hiedra( mano.y ), smoothstep( .84, .9, trepa ) * ( 1. - arriba ) );
+    }
   }`;
 
 /** Nochebuena: nieve en todo lo que mira para arriba, y colgando del borde de las paredes en ondas desparejas */
@@ -115,15 +125,20 @@ export const PISO_PROFUNDO = `
 
 /** Pisos: el agujero del hoyo, la cuadrícula que deja leer la distancia, y el hielo con sus grietas */
 const COLOR_PISO = `
+  bool charco = ANIME && diffuseColor.b > diffuseColor.r * 3. && diffuseColor.b > diffuseColor.g * 1.3;   // el fondo pintado de azul es agua
   { ${PISO_PROFUNDO} }
   if ( distance( vPos.xz, vAux.yz ) < ${MEDIDAS.RADIO_HOYO.toFixed(3)} && abs( vPos.y - vAux.w ) < .6 ) discard;
   vec2 q = vPos.xz * 4. + .007; float a1 = h2( floor( q ) ), a2 = h2( floor( q * .25 ) + 13. ); vec2 f = abs( fract( q ) - .5 ), f4 = abs( fract( q * .25 ) - .5 );
   float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
   if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas
   else diffuseColor.rgb *= 1. + ( ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05 ) * .3 + ( a2 - .5 ) * .06;
-  if ( ANIME ) {   // la luz que pasa entre las hojas: manchas suaves que se mecen
-    float hojas = ruido( vPos.xz * .5 + vec2( uT * .06, sin( uT * .2 ) * .3 ) ) * .62 + ruido( vPos.xz * 1.6 - uT * .05 ) * .38, an = fwidth( hojas ) + .004;
-    diffuseColor.rgb *= 1. + ( smoothstep( .56 - an, .56 + an, hojas ) - .4 ) * .13 * ( 1. - smoothstep( .1, .5, an ) );
+  if ( ANIME ) {   // pinceladas anchas, y la luz que pasa entre las hojas y se mece
+    vec3 mano = pincel( vPos.xz * .15 ); float hojas = mano.y * .5 + pincel( vPos.zx * .05 + .4 + vec2( sin( uT * .5 ), cos( uT * .37 ) ) * .003 ).z * 1.1;
+    diffuseColor.rgb *= .97 + ( mano.z - .5 ) * .34 + .1 * smoothstep( .74, .8, hojas );
+    if ( charco ) {   // el estanque: hilos de luz que se cruzan y se deshacen
+      vec2 p = vPos.xz * .085; float onda = pincel( p + uT * vec2( .012, .007 ) ).z - pincel( p.yx * 1.13 + .37 - uT * vec2( .009, .011 ) ).z, hilo = fwidth( onda ) + .008;
+      diffuseColor.rgb = diffuseColor.rgb * ( 1. + onda * .22 ) + vec3( .02, .05, .06 ) * ( 1. - smoothstep( hilo * .6, hilo * 1.8, abs( onda ) ) );
+    }
   }
   if ( ! DIBUJO && uGrano > .5 ) {
     vec2 baldosa = fract( q * .25 );
@@ -151,7 +166,7 @@ const despuesDe = (codigo: string, parte: string, agregado: string) =>
   codigo.replace(`#include <${parte}>`, `#include <${parte}>\n${agregado}`);
 
 function pintarComun(shader: Shader, color: string, aspereza: string, luz: string) {
-  Object.assign(shader.uniforms, UNIFORMES);
+  Object.assign(shader.uniforms, UNIFORMES, { tPincel: LAMINAS.tPincel });
   let vertices = shader.vertexShader;
   vertices = despuesDe(vertices, 'common', 'attribute vec4 aux; varying vec4 vAux; varying vec3 vPos;');
   vertices = despuesDe(vertices, 'begin_vertex', 'vPos = position; vAux = aux;');
@@ -161,7 +176,7 @@ function pintarComun(shader: Shader, color: string, aspereza: string, luz: strin
   pixeles = despuesDe(
     pixeles,
     'common',
-    `uniform float uT, uHoyo, uMoco, uHielo, uGrano, uNieve; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO} ${CANTO} ${TRAZOS}`
+    `uniform float uT, uHoyo, uMoco, uHielo, uGrano, uNieve; varying vec4 vAux; varying vec3 vPos; float kEf = 0., pintado = 0.; ${RUIDO} ${CANTO} ${TRAZOS} ${PINTURA}`
   );
   pixeles = despuesDe(pixeles, 'color_fragment', color);
   pixeles = despuesDe(
@@ -170,6 +185,12 @@ function pintarComun(shader: Shader, color: string, aspereza: string, luz: strin
     `roughnessFactor = mix( roughnessFactor, ${aspereza}, kEf );`
   );
   pixeles = despuesDe(pixeles, 'emissivemap_fragment', luz);
+  // en Colina Sakura, los costados de la cancha y las lomas son parte del fondo: van sin contorno
+  pixeles = despuesDe(
+    pixeles,
+    'dithering_fragment',
+    `if ( ANIME && max( vAux.w - 2., pintado ) > .5 ) { ${FONDO_PINTADO} }`
+  );
   shader.fragmentShader = pixeles;
 }
 

@@ -1,5 +1,6 @@
 /* Qué datos tiene un adorno, y los grupos en que se ordenan */
 
+import type { Copa, Penacho } from '../anime/hojas';
 import type { Pieza } from '../comun/piezas';
 
 /** Los grupos en que se ordenan en el creador, con el nombre que se muestra */
@@ -31,7 +32,9 @@ export interface Adorno {
   radio: number;
   /** las piezas de esa variante, de 0 en adelante */
   armar: (variante: number) => Pieza[];
+  /** lo que lleva hojas pintadas, además de sus piezas */
+  hojas?: (variante: number) => (Copa | Penacho)[];
   /** va pintado en el piso */
   plano?: boolean;
-  anima?: 'vapor' | 'flota' | 'gira' | 'brilla';
+  anima?: 'vapor' | 'flota' | 'gira' | 'brilla' | 'nada';
 }

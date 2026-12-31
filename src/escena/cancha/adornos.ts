@@ -1,7 +1,9 @@
 /* Los adornos ya ubicados en la cancha: casas, árboles, juguetes. Algunos se mueven */
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
-import { ADORNOS, geoAdorno } from '../adornos/adornos';
+import { ADORNOS, geoAdorno, geoHojas } from '../adornos/adornos';
+import { matHojas, matSinContorno, matSombraDeHojas } from '../anime/matHojas';
+import { matPez, nadar } from '../anime/peces';
 import { matColor } from '../comun/colores';
 
 /** Un adorno y dónde va */
@@ -32,15 +34,37 @@ export class AdornosPuestos {
   private ponerGrupo(lista: Puesto[], padre: THREE.Group) {
     const { id, variante } = lista[0];
     const { plano, anima } = ADORNOS[id];
+    const macizo = geoAdorno(id, variante);
+    const hojas = geoHojas(id, variante);
+    if (hojas) {
+      // las plantas son parte del fondo: ni el tronco lleva contorno
+      const copas = this.repetir(hojas, matHojas(), lista);
+      copas.customDepthMaterial = matSombraDeHojas();
+      copas.receiveShadow = false;
+      padre.add(copas);
+      if (macizo.attributes.position.count) {
+        padre.add(this.repetir(macizo, matSinContorno(), lista));
+      }
+
+      return;
+    }
+
     const sobreElPiso = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
-    const malla = new THREE.InstancedMesh(
-      geoAdorno(id, variante),
-      matColor(plano ? { roughness: 0.6, ...sobreElPiso } : { roughness: 0.5 }),
-      lista.length
-    );
-    malla.frustumCulled = false;
+    const opciones = plano ? { roughness: 0.6, ...sobreElPiso } : { roughness: 0.5 };
+    const material = anima === 'nada' ? matPez(opciones) : matColor(opciones);
+    const malla = this.repetir(macizo, material, lista);
     malla.castShadow = !plano && anima !== 'vapor' && anima !== 'flota';
-    malla.receiveShadow = true;
+    padre.add(malla);
+    if (anima) {
+      this.vivos.push({ malla, lista, anima });
+    }
+  }
+
+  /** El mismo modelo en todos esos lugares */
+  private repetir(geometria: THREE.BufferGeometry, material: THREE.Material, lista: Puesto[]) {
+    const malla = new THREE.InstancedMesh(geometria, material, lista.length);
+    malla.frustumCulled = false;
+    malla.castShadow = malla.receiveShadow = true;
     const objeto = this.ayuda;
     lista.forEach((puesto, i) => {
       objeto.position.set(puesto.x, puesto.y, puesto.z);
@@ -49,13 +73,10 @@ export class AdornosPuestos {
       objeto.updateMatrix();
       malla.setMatrixAt(i, objeto.matrix);
     });
-    padre.add(malla);
-    if (anima) {
-      this.vivos.push({ malla, lista, anima });
-    }
+    return malla;
   }
 
-  /** Vapor que sube, cosas que flotan y ruedas que giran */
+  /** Vapor que sube, cosas que flotan, peces que nadan y ruedas que giran */
   actualizar(t: number) {
     const objeto = this.ayuda;
     for (const { malla, lista, anima } of this.vivos) {
@@ -69,6 +90,10 @@ export class AdornosPuestos {
           objeto.position.x += Math.sin(sube * 3 + i) * 0.7 * tamano;
           objeto.rotation.y += sube * 1.5;
           tamano *= Math.sin(Math.min(1, sube * 1.15) * Math.PI) * 1.15 + 0.001;
+        } else if (anima === 'nada') {
+          const lugar = nadar({ ...puesto, tamano }, t);
+          objeto.position.set(lugar.x, puesto.y, lugar.z);
+          objeto.rotation.y = lugar.giro;
         } else if (anima === 'flota') {
           objeto.position.y += Math.sin(t * 0.6 + i * 2) * 0.35;
           objeto.position.x += Math.sin(t * 0.11 + i * 1.7) * 1.2;
