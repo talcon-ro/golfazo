@@ -79,6 +79,18 @@ const PROPIAS: Record<number, Partitura> = {
     ],
     pulso: 90,
     raiz: 1
+  },
+  // el campo abierto: aire de chacarera, menor y al trote
+  13: {
+    escala: [0, 3, 5, 7, 8, 10, 12, 15],
+    bajos: [
+      [0, 7],
+      [-4, 3],
+      [-2, 5],
+      [-5, 2]
+    ],
+    pulso: 112,
+    raiz: 2
   }
 };
 

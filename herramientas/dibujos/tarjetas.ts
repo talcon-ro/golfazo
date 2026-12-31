@@ -29,6 +29,7 @@ const FOTOS: Record<string, Foto> = {
   cascada: { hoyo: 1, dist: 38, pitch: 0.85, yaw: 1.3 },
   islas: { hoyo: 2, dist: 40, pitch: 0.8, yaw: 1.2 },
   cuerda: { hoyo: 4, dist: 34, pitch: 0.8, yaw: 1.2, en: [0, 0, -10] },
+  campo: { hoyo: 4, dist: 44, pitch: 0.86, yaw: 1.2, en: [0, 0, 11] },
   fantasma: {
     hoyo: 1,
     dist: 25,

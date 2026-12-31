@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 11 canchas clásicas y una categoría de canchas especiales (78 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 12 canchas clásicas y una categoría de canchas especiales (84 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 

@@ -1,6 +1,7 @@
 /* La lista de canchas, en el orden del menú. Cada una tiene su archivo en esta carpeta, y sus hoyos van del más fácil al más difícil */
 
 import { bahia } from './bahia';
+import { campo } from './campo';
 import { cascada } from './cascada';
 import { cuerda } from './cuerda';
 import { fantasma } from './fantasma';
@@ -73,6 +74,12 @@ const TODAS: DatosCancha[] = [
     nombre: 'Piso Fantasma',
     lema: 'El piso está, pero no se ve',
     hoyos: fantasma
+  },
+  {
+    id: 'campo',
+    nombre: 'Campo Abierto',
+    lema: 'Mucho terreno y pocas paredes: elegí por dónde',
+    hoyos: campo
   },
   ...OFICIALES
 ];
