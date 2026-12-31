@@ -32,20 +32,31 @@ export const pisaTornado = (hoyo: Punto, x: number, z: number) =>
   Math.hypot(Math.max(0, Math.abs(hoyo.x - x) - PASEO), Math.max(0, Math.abs(hoyo.z - z) - PASEO)) <
   MEDIDAS.RADIO_HOYO + OJO;
 
+/** Cuánto falta hasta la pared o la caja más cercana */
+export function distanciaAPared(mundo: Mundo, x: number, z: number, y: number): number {
+  let menor = Infinity;
+  for (const caja of mundo.cajas) {
+    menor = Math.min(menor, distanciaACaja(caja, x, z));
+  }
+
+  for (const { adentroX, adentroZ, alturas, cerrada } of mundo.paredes) {
+    const tramos = adentroX.length - (cerrada ? 0 : 1);
+    for (let i = 0; i < tramos; i++) {
+      const siguiente = (i + 1) % adentroX.length;
+      if (Math.abs(alturas[i] - y) < 1) {
+        menor = Math.min(
+          menor,
+          distSeg(x, z, adentroX[i], adentroZ[i], adentroX[siguiente], adentroZ[siguiente])
+        );
+      }
+    }
+  }
+
+  return menor;
+}
 /** ¿Hay una pared o una caja a menos de `distancia`? */
 const hayPared = (mundo: Mundo, x: number, z: number, y: number, distancia: number) =>
-  mundo.cajas.some(caja => distanciaACaja(caja, x, z) < distancia) ||
-  mundo.paredes.some(({ adentroX, adentroZ, alturas, cerrada }) =>
-    adentroX.some((_, i) => {
-      const siguiente = (i + 1) % adentroX.length;
-      const esTramo = siguiente !== 0 || cerrada;
-      return (
-        esTramo &&
-        Math.abs(alturas[i] - y) < 1 &&
-        distSeg(x, z, adentroX[i], adentroZ[i], adentroX[siguiente], adentroZ[siguiente]) < distancia
-      );
-    })
-  );
+  distanciaAPared(mundo, x, z, y) < distancia;
 /** Algo redondo no entra en (x, z) porque se mete en una pared, en un bumper o en el eje de un molino. `puestos` son los
     bumpers que pusieron los jugadores */
 export const ocupado = (

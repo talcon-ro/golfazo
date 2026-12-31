@@ -5,6 +5,7 @@ import { MEDIDAS } from '../configuracion/medidas';
 import { posMovil } from '../mundo/mecanismos';
 import type { Aspa } from '../mundo/tipos';
 import { rodar } from './bola';
+import { distanciaAPared } from './entradas';
 import type { Evento } from './tipos';
 import { parar, rebotar, type Tramo } from './tramo';
 
@@ -165,6 +166,11 @@ export function chocarBloques(tramo: Tramo, reloj: number) {
       continue;
     }
 
+    if (laAplasta(tramo, nx, nz, lado.hundida)) {
+      v.x = v.z = 0;
+      continue;
+    }
+
     p.x += nx * lado.hundida;
     p.z += nz * lado.hundida;
     const vn = (v.x - ahora.vx) * nx + (v.z - ahora.vz) * nz;
@@ -176,6 +182,12 @@ export function chocarBloques(tramo: Tramo, reloj: number) {
       }
     }
   }
+}
+/** ¿El bloque la está empujando derecho contra una pared? Ahí se queda quieta hasta que el bloque pasa: rebotando entre
+    los dos ganaba velocidad en cada ida y vuelta, y salía disparada de la cancha */
+function laAplasta({ mundo, bola: { p, r } }: Tramo, nx: number, nz: number, hundida: number): boolean {
+  const despues = distanciaAPared(mundo, p.x + nx * hundida, p.z + nz * hundida, p.y);
+  return despues < r - 0.01 && distanciaAPared(mundo, p.x, p.z, p.y) - despues > hundida * 0.7;
 }
 /** Un círculo de radio r en (u, w) contra un rectángulo centrado: hacia dónde sale y cuánto está metido */
 function contraRectangulo(medioAncho: number, medioLargo: number, u: number, w: number, r: number) {
