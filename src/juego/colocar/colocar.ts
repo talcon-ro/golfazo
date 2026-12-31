@@ -70,7 +70,7 @@ export function moverPrevia() {
     if (id === 'wind') {
       apuntarViento(coloca, punto);
     } else {
-      Object.assign(coloca, apuntarLugar(juego.partida, jugador, id, punto));
+      ({ lugar: coloca.lugar, motivo: coloca.motivo } = apuntarLugar(juego.partida, jugador, id, punto));
     }
   }
 

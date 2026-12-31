@@ -20,12 +20,12 @@ function llenarDeBumpers(iCancha: number, iHoyo: number): Puesto[] {
   const { partida } = partidaNueva(1, { iCancha, iHoyo });
   const { puestos } = partida.entorno;
   for (let id = 0; id < 14; id++) {
-    const lugar = apuntarLugar(partida, partida.jugadores[0], 'bumper', {
+    const apuntado = apuntarLugar(partida, partida.jugadores[0], 'bumper', {
       ...puntoAlAzar(partida.mundo),
       y: 0
     });
-    if (!lugar.mal) {
-      puestos.push({ id, tipo: id % 3 ? 'bumper' : 'negro', p: lugar.p, golpes: 0, de: 0 });
+    if (!apuntado.motivo) {
+      puestos.push({ id, tipo: id % 3 ? 'bumper' : 'negro', p: apuntado.lugar, golpes: 0, de: 0 });
     }
   }
 

@@ -102,7 +102,7 @@ export function apuntarLugar(
   jugador: Jugador,
   id: IdPoder,
   apuntado: V3
-): { p: V3; mal: string } {
+): { lugar: V3; motivo: string } {
   const { p: bola } = jugador.bola;
   const esTeleport = id === 'teleport';
   const alcance = ALCANCE_TELEPORT - 0.02;
@@ -113,14 +113,14 @@ export function apuntarLugar(
     z = bola.z + (z - bola.z) * (alcance / distancia);
   }
 
-  const mal = motivoNoLugar(partida, jugador, id, x, z);
-  const copa = !mal && esTeleport && copaEn(partida, x, z);
+  const motivo = motivoNoLugar(partida, jugador, id, x, z);
+  const copa = !motivo && esTeleport && copaEn(partida, x, z);
   if (copa) {
-    return { p: { ...copa }, mal };
+    return { lugar: { ...copa }, motivo };
   }
 
   const y = alturaEn(partida.mundo, x, z);
-  return { p: { x, y: Number.isNaN(y) ? apuntado.y : y, z }, mal };
+  return { lugar: { x, y: Number.isNaN(y) ? apuntado.y : y, z }, motivo };
 }
 
 /** Los bots son más educados: no tapan la salida, el hoyo, un mecanismo ni el único camino */

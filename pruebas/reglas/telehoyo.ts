@@ -67,12 +67,12 @@ function teleportAlHoyo(iCancha: number, iHoyo: number, situacion: Situacion): s
     return sePudo || yo.poderes.length !== 1 ? 'se pudo, o gastó el poder' : null;
   }
 
-  const lugar = apuntarLugar(partida, yo, 'teleport', punto);
-  if (lugar.mal || Math.hypot(lugar.p.x - copa.x, lugar.p.z - copa.z) > 0.001) {
-    return `no apunta al hoyo: ${lugar.mal}`;
+  const apuntado = apuntarLugar(partida, yo, 'teleport', punto);
+  if (apuntado.motivo || Math.hypot(apuntado.lugar.x - copa.x, apuntado.lugar.z - copa.z) > 0.001) {
+    return `no apunta al hoyo: ${apuntado.motivo}`;
   }
 
-  if (!usarPoder(partida, yo, 0, { p: lugar.p })) {
+  if (!usarPoder(partida, yo, 0, { p: apuntado.lugar })) {
     return 'no se pudo';
   }
 

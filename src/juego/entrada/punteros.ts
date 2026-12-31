@@ -200,14 +200,14 @@ function soltarPoder(e: PointerEvent) {
 
   coloca.cursor = [e.clientX, e.clientY];
   moverPrevia();
-  const { lugar, motivo: mal, direccion: dir, lejos } = coloca;
+  const { lugar, motivo, direccion: dir, lejos } = coloca;
   if (esViento) {
     // sin arrastrar, el lugar queda y falta tocar hacia dónde
     if (lugar && lejos) {
       confirmar({ p: lugar, dir });
     }
-  } else if (mal) {
-    aviso(mal);
+  } else if (motivo) {
+    aviso(motivo);
   } else if (lugar) {
     confirmar({ p: lugar });
   }

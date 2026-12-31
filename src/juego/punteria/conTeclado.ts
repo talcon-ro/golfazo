@@ -18,7 +18,9 @@ export function girarMira(lado: 1 | -1, fino: boolean) {
 export function empezarACargar() {
   const mira = miraActual();
   if (!mira.carga) {
-    Object.assign(mira, { carga: true, f: 0, sube: 1 });
+    mira.carga = true;
+    mira.fuerza = 0;
+    mira.sube = 1;
   }
 }
 /** La fuerza sube hasta el máximo, baja y vuelve a subir */

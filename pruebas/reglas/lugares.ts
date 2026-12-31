@@ -49,23 +49,25 @@ function apuntarA(partida: Partida, id: (typeof CON_LUGAR)[number], x: number, z
   }
 
   const empieza = performance.now();
-  const lugar = apuntarLugar(partida, j, id, { x, y: copa.y, z });
+  const apuntado = apuntarLugar(partida, j, id, { x, y: copa.y, z });
   const tardo = performance.now() - empieza;
   milisegundos += tardo;
   elPunteroMasLento = Math.max(elPunteroMasLento, tardo);
   cuenta[id].puntos++;
-  cuenta[id].entra += Number(!lugar.mal);
+  cuenta[id].entra += Number(!apuntado.motivo);
 
   // la única excepción: un Teleport sobre una copa va al centro, y la pelota emboca
   const copaDebajo = mundo.hoyos.find(o => Math.hypot(o.x - x, o.z - z) < MEDIDAS.RADIO_HOYO + 0.06);
-  const esperado = (id === 'teleport' && !lugar.mal && copaDebajo) || { x, z };
-  if (lugar.p.x !== esperado.x || lugar.p.z !== esperado.z || Number.isNaN(lugar.p.y)) {
-    problemas.push(`${id} ${donde}: se corrió a ${lugar.p.x.toFixed(2)}, ${lugar.p.z.toFixed(2)}`);
+  const esperado = (id === 'teleport' && !apuntado.motivo && copaDebajo) || { x, z };
+  if (apuntado.lugar.x !== esperado.x || apuntado.lugar.z !== esperado.z || Number.isNaN(apuntado.lugar.y)) {
+    problemas.push(
+      `${id} ${donde}: se corrió a ${apuntado.lugar.x.toFixed(2)}, ${apuntado.lugar.z.toFixed(2)}`
+    );
   }
 
   j.poderes = [id];
-  if (lugar.mal && usarPoder(partida, j, 0, { p: lugar.p })) {
-    problemas.push(`${id} ${donde}: se pudo poner igual (${lugar.mal})`);
+  if (apuntado.motivo && usarPoder(partida, j, 0, { p: apuntado.lugar })) {
+    problemas.push(`${id} ${donde}: se pudo poner igual (${apuntado.motivo})`);
   }
 }
 
@@ -131,13 +133,13 @@ function rodearElHoyo(partida: Partida, id: (typeof BUMPERS)[number], nombre: st
   for (let k = 0; k < 160 && entorno.puestos.length < 7; k++) {
     const angulo = Math.random() * 6.283;
     const distancia = LO_MAS_CERCA + Math.random() * 0.5;
-    const lugar = apuntarLugar(partida, j, id, {
+    const apuntado = apuntarLugar(partida, j, id, {
       x: copa.x + Math.cos(angulo) * distancia,
       y: 0,
       z: copa.z + Math.sin(angulo) * distancia
     });
-    if (!lugar.mal) {
-      entorno.puestos.push({ id: 50 + k, tipo: id, p: lugar.p, golpes: 0, de: 0 });
+    if (!apuntado.motivo) {
+      entorno.puestos.push({ id: 50 + k, tipo: id, p: apuntado.lugar, golpes: 0, de: 0 });
       puestosAlrededor++;
     }
   }

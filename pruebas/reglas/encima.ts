@@ -22,8 +22,8 @@ let rotos = 0;
 /** Deja a la rival quieta en un lugar donde entraría un bumper. Devuelve si encontró dónde */
 function dejarQuieta(partida: Partida, rival: Jugador): boolean {
   const { mundo } = partida;
-  const lugar = apuntarLugar(partida, rival, 'bumper', { ...puntoAlAzar(mundo), y: 0 });
-  if (lugar.mal) {
+  const apuntado = apuntarLugar(partida, rival, 'bumper', { ...puntoAlAzar(mundo), y: 0 });
+  if (apuntado.motivo) {
     return false;
   }
 
@@ -32,8 +32,8 @@ function dejarQuieta(partida: Partida, rival: Jugador): boolean {
   const distancia = Math.random() * 0.5;
   const apoyo = apoyoEn(
     mundo,
-    lugar.p.x + Math.cos(angulo) * distancia,
-    lugar.p.z + Math.sin(angulo) * distancia
+    apuntado.lugar.x + Math.cos(angulo) * distancia,
+    apuntado.lugar.z + Math.sin(angulo) * distancia
   );
   const bola = nuevaBola(apoyo, rival.i);
   if (Number.isNaN(apoyo.y) || acomodar(mundo, bola)) {
@@ -59,14 +59,14 @@ function ponerEncima(iCancha: number, iHoyo: number, caso: number, nombre: strin
   }
 
   const id: IdPoder = caso % 2 ? 'negro' : 'bumper';
-  const lugar = apuntarLugar(partida, yo, id, { ...rival.bola.p });
-  if (lugar.mal) {
+  const apuntado = apuntarLugar(partida, yo, id, { ...rival.bola.p });
+  if (apuntado.motivo) {
     return false;
   }
 
   puestos++;
   yo.poderes = [id];
-  if (!usarPoder(partida, yo, 0, { p: lugar.p })) {
+  if (!usarPoder(partida, yo, 0, { p: apuntado.lugar })) {
     problemas.push(`${nombre} no se pudo`);
     return true;
   }
