@@ -211,15 +211,20 @@ export const ANIME: Record<string, Adorno> = {
     armar: variante => {
       const color = alternar([BERMELLON, '#dfb45e', '#6a9f7c'], variante);
       return [
-        pieza(esfera(0.72, 20, 14), color, 0, 0.66, 0, undefined, [1, 0.96, 0.94]),
-        pieza(esfera(0.5, 18, 12), PAPEL, 0, 0.84, 0.3, undefined, [1, 0.72, 0.8]),
+        pieza(esfera(0.72, 28, 20), color, 0, 0.66, 0, undefined, [1, 0.96, 0.94]),
+        // la cara es un casquete de la misma esfera, apenas más grande: así el borde queda redondo
+        pieza(new THREE.SphereGeometry(0.735, 28, 8, 0, TAU, 0, 0.56), PAPEL, 0, 0.66, 0, [
+          Math.PI / 2 - 0.36,
+          0,
+          0
+        ]),
         ...aLosLados(lado => [
           pieza(esfera(0.15, 12, 9), BLANCO, lado * 0.2, 0.9, 0.63, undefined, [1, 1, 0.5]),
           pieza(esfera(0.07, 10, 7), TINTA, lado * 0.19, 0.9, 0.7, undefined, [1, 1, 0.5]),
           pieza(redondeada(0.27, 0.075, 0.06, 0.03), TINTA, lado * 0.21, 1.1, 0.6, [-0.35, 0, lado * 0.28]),
           pieza(aro(0.13, 0.025, Math.PI, 10, 5), '#e8bf55', lado * 0.26, 0.38, 0.6, [0.35, lado * 0.35, 0])
         ]),
-        pieza(redondeada(0.2, 0.05, 0.05, 0.02), '#8d3f42', 0, 0.68, 0.7)
+        pieza(redondeada(0.2, 0.05, 0.05, 0.02), '#8d3f42', 0, 0.7, 0.73)
       ];
     }
   },
