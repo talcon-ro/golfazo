@@ -1,14 +1,19 @@
 /* Una XL trabada en la boca tapa el hoyo: nadie entra hasta que se achica y cae */
 
+import { FISICA } from '../../src/configuracion/fisica';
 import { MEDIDAS } from '../../src/configuracion/medidas';
 import { SEGUNDOS_TRABADA } from '../../src/configuracion/reglas';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar, barrido } from '../../src/fisica/lugares';
 import { copaCerca } from '../../src/mundo/suelo';
 import type { Mundo } from '../../src/mundo/tipos';
+import { recibirAviso } from '../../src/partida/enRed';
 import { motivoNoLugar } from '../../src/partida/lugares';
+import type { Partida } from '../../src/partida/partida';
+import { usarPoder } from '../../src/partida/poderes';
 import type { Efectos, Jugador } from '../../src/partida/tipos';
 import { comprobar, sinProblemas } from '../comun/comprobar';
+import { partidaDeEquipo } from '../comun/enLinea';
 import { HOYOS } from '../comun/hoyos';
 import { apoyoEn } from '../comun/lugares';
 import { correr, partidaNueva } from '../comun/partida';
@@ -115,6 +120,102 @@ for (const [nombre, efectos] of EFECTOS) {
     problemas,
     `hoyo tapado, ${nombre}: ${tiros} tiros y ninguno entra (${entrabanLibre} entraban si estaba libre)`,
     entrabanLibre > 20
+  );
+}
+
+/* ---------- jugando de verdad ---------- */
+
+/** Una partida donde uno usa Super Size, la rival tira al hoyo y él tira en cualquier momento. En línea, cada uno en su
+    equipo */
+function armarPartidas(enLinea: boolean, hoyo: { iCancha: number; iHoyo: number }) {
+  if (!enLinea) {
+    const { partida } = partidaNueva(2, hoyo);
+    return { mia: partida, suya: partida };
+  }
+
+  let conectados = false;
+  const mia: Partida = partidaDeEquipo(0, 2, hoyo, aviso => conectados && recibirAviso(suya, aviso));
+  const suya: Partida = partidaDeEquipo(1, 2, hoyo, aviso => conectados && recibirAviso(mia, aviso));
+  conectados = true;
+  return { mia, suya };
+}
+/** Cada tantos pasos, el equipo de la rival cuenta dónde va su pelota */
+const PASOS_ENTRE_NOTICIAS = 14;
+const alHoyo = ({ mundo: { hoyos } }: Partida, { bola: { p } }: Jugador) =>
+  Math.hypot(p.x - hoyos[0].x, p.z - hoyos[0].z);
+
+/** Devuelve a cuántos metros de la copa estaba la XL cuando la otra pasó el borde para entrar. undefined: no entró, o
+    entró cuando ya no había ninguna XL */
+function llegarDeVerdad(enLinea: boolean, hoyo: { iCancha: number; iHoyo: number }) {
+  const { mia, suya } = armarPartidas(enLinea, hoyo);
+  const angulo = Math.random() * 6.3;
+  const suAngulo = angulo + 1 + Math.random() * 4;
+  const miLugar = lugarParaTirar(mia.mundo, angulo, 1.6);
+  const suLugar = lugarParaTirar(mia.mundo, suAngulo, 1.8);
+  if (!miLugar || !suLugar) {
+    return { sirvio: false };
+  }
+
+  for (const jugador of new Set([...mia.jugadores, ...suya.jugadores])) {
+    Object.assign(jugador, {
+      bola: nuevaBola(jugador.i ? suLugar : miLugar, jugador.i),
+      salio: true,
+      reloj: 1e6
+    });
+  }
+
+  const [yo, comoLaVeo] = mia.jugadores;
+  const rival = suya.jugadores[1];
+  yo.poderes = ['super'];
+  usarPoder(mia, yo, 0);
+  suya.disparar(rival, suAngulo, 0.24);
+  const cuando = Math.random() * 2.6;
+  let distanciaDeLaXL: number | undefined;
+  let estabaEnLaBoca = false;
+  for (let paso = 0; paso < 5 / FISICA.PASO && !yo.embocada; paso++) {
+    new Set([mia, suya]).forEach(partida => partida.paso());
+    if (enLinea && paso % PASOS_ENTRE_NOTICIAS === 0 && rival.fase === 'rueda') {
+      Object.assign(comoLaVeo.bola, { p: { ...rival.bola.p }, v: { ...rival.bola.v } });
+    }
+
+    if (!yo.golpes && paso * FISICA.PASO > cuando && mia.puede(yo)) {
+      const { x, z } = yo.bola.p;
+      const [copa] = mia.mundo.hoyos;
+      mia.disparar(yo, -Math.atan2(copa.z - z, copa.x - x), 0.2 + Math.random() * 0.15);
+    }
+
+    const enLaBoca = yo.golpes > 0 && alHoyo(mia, yo) < MEDIDAS.RADIO_HOYO;
+    if (enLaBoca && !estabaEnLaBoca) {
+      const esXL = comoLaVeo.bola.r > MEDIDAS.RADIO_HOYO && !comoLaVeo.embocada;
+      distanciaDeLaXL = esXL ? alHoyo(mia, comoLaVeo) : undefined;
+    }
+
+    estabaEnLaBoca = enLaBoca;
+  }
+
+  return { sirvio: true, entro: yo.embocada, distanciaDeLaXL };
+}
+
+for (const enLinea of [false, true]) {
+  let tiros = 0;
+  let entraron = 0;
+  const problemas: string[] = [];
+  for (const hoyo of HOYOS.filter(({ mundo }) => mundo.hoyos.length === 1)) {
+    for (let caso = 0; caso < 6; caso++) {
+      const { sirvio, entro, distanciaDeLaXL } = llegarDeVerdad(enLinea, hoyo);
+      tiros += Number(sirvio);
+      entraron += Number(!!entro);
+      // si la XL recién venía llegando, la otra pudo entrar antes por el lado libre
+      if (entro && distanciaDeLaXL !== undefined && distanciaDeLaXL < MEDIDAS.RADIO_HOYO) {
+        problemas.push(`${hoyo.nombre}: entró con la XL a ${distanciaDeLaXL.toFixed(2)} de la copa`);
+      }
+    }
+  }
+
+  sinProblemas(
+    problemas,
+    `Super Size de verdad${enLinea ? ', en línea' : ''}: ${tiros} tiros en cualquier momento, ninguno pasa a través de la XL desde que llega al hoyo (${entraron} entraron antes o después)`,
+    entraron > 20
   );
 }
 

@@ -48,7 +48,7 @@ export const enChorro = (rafaga: Rafaga, p: V3) => {
     x * rafaga.dx + z * rafaga.dz > 0 && Math.abs(x * rafaga.dz - z * rafaga.dx) < MEDIDAS.ANCHO_VIENTO / 2
   );
 };
-/** Una pelota XL trabada en la boca de un hoyo: hasta que se achique y caiga, por ahí no entra nadie más */
+/** Una pelota XL encima de un hoyo: hasta que se achique y caiga, por ahí no entra nadie más */
 export interface Tapon {
   /** de quién es la pelota */
   de: number;
@@ -57,9 +57,9 @@ export interface Tapon {
   /** altura del piso en el borde de ese hoyo */
   boca: number;
 }
-/** ¿Hay una pelota tapando este hoyo? */
+/** ¿Hay una pelota tapando este hoyo? Tapa si al lado de ella no cabe una común en el medio de la boca */
 export const estaTapado = ({ tapones }: Entorno, hoyo: { x: number; z: number }) =>
-  tapones.some(({ p }) => Math.hypot(p.x - hoyo.x, p.z - hoyo.z) < MEDIDAS.RADIO_HOYO);
+  tapones.some(({ p, r }) => Math.hypot(p.x - hoyo.x, p.z - hoyo.z) < r + MEDIDAS.RADIO_PELOTA);
 
 /** Todo lo que cambia mientras se juega un hoyo */
 export interface Entorno {
@@ -73,7 +73,7 @@ export interface Entorno {
   hielo: boolean;
   /** pelotas con Unlovaball activo */
   repelen: { de: number; p: V3 }[];
-  /** pelotas XL trabadas en la boca de un hoyo */
+  /** pelotas XL que están encima de un hoyo */
   tapones: Tapon[];
 }
 /** Una cancha sin nada puesto, con el reloj en t */

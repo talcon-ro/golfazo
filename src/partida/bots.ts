@@ -3,6 +3,7 @@
 import { ERROR, normal, type Plan } from '../bots/planear';
 import { uno } from '../comun/azar';
 import type { V3 } from '../comun/tipos';
+import { MEDIDAS } from '../configuracion/medidas';
 import { copiaBola } from '../fisica/bola';
 import { copiaEntorno } from '../fisica/entorno';
 import { tresMiras } from './mira';
@@ -13,8 +14,7 @@ import type { Jugador } from './tipos';
 /** Un paso de un bot al que le toca: primero ve si usa un poder, después pide un tiro y espera el momento de hacerlo */
 export function pensarBot(partida: Partida, jugador: Jugador, dt: number) {
   const { bot } = jugador;
-  // con el hoyo tapado por una XL no se entra: espera a que se achique y caiga
-  if (partida.entorno.tapones.length) {
+  if (hayQueEsperar(partida, jugador)) {
     return;
   }
 
@@ -38,6 +38,14 @@ export function pensarBot(partida: Partida, jugador: Jugador, dt: number) {
     tirarBot(partida, jugador, bot.plan);
   }
 }
+
+/** Con una XL en la boca del hoyo no se entra: conviene esperar a que se achique y caiga. Una que quedó quieta al lado
+    no se va sola, así que a esa no se la espera */
+const hayQueEsperar = ({ entorno, mundo }: Partida, { bola }: Jugador) =>
+  entorno.tapones.some(
+    ({ de, p }) =>
+      de !== bola.de && mundo.hoyos.some(copa => Math.hypot(copa.x - p.x, copa.z - p.z) < MEDIDAS.RADIO_HOYO)
+  );
 
 /** El plan se calcula aparte, para que el juego no se trabe. Cuando llega, solo sirve si nada cambió mientras tanto */
 function pedirTiro(partida: Partida, jugador: Jugador) {
