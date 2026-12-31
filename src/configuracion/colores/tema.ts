@@ -29,6 +29,8 @@ export interface Tema {
   pueblo?: boolean;
   /** mundo de vidrio, agua y cielo (Bahía Burbuja): cambia los materiales, el cielo, el mar y los mecanismos */
   aero?: boolean;
+  /** es Navidad (Nochebuena): nieve en los techos, lucecitas en las paredes, torres envueltas para regalo y nevada */
+  navidad?: boolean;
   /** adornos que aparecen al azar sobre las torres del fondo */
   fondo?: string[];
   interfaz: { barra: string; barra2: string; acento: string; borde: string };

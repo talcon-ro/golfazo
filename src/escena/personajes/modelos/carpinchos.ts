@@ -166,6 +166,34 @@ export const CARPINCHOS = {
       true
     ),
 
+  gorroNavidad: () => {
+    /** el cono se dobla hacia un costado, y el pompón cuelga de la punta */
+    const pisos = [
+      { y: 0.05, x: 0, radio: 0.2, giro: 0 },
+      { y: 0.15, x: -0.015, radio: 0.155, giro: 0.15 },
+      { y: 0.25, x: -0.05, radio: 0.11, giro: 0.45 },
+      { y: 0.32, x: -0.11, radio: 0.07, giro: 0.9 }
+    ];
+    return fundir(
+      [
+        ...pisos.map(({ x, y, radio, giro }) => ({
+          forma: cilindro(radio * 0.72, radio, 0.13, 16),
+          color: '#b0443f',
+          lugar: trio(x, y, 0),
+          giro: trio(0, 0, giro)
+        })),
+        {
+          forma: aro(0.195, 0.05, TAU, 20, 8),
+          color: '#e9eef5',
+          giro: [Math.PI / 2, 0, 0],
+          lugar: [0, 0.01, 0]
+        },
+        { forma: esfera(0.062, 10, 8), color: '#e9eef5', lugar: [-0.18, 0.33, 0] }
+      ],
+      true
+    );
+  },
+
   lentes: () =>
     fundir(
       [

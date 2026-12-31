@@ -3,10 +3,16 @@
 import { mesa, volumenes } from '../mesa';
 import { tocarBahia } from './bahia';
 import { tocarMarimba } from './marimba';
+import { tocarNavidad } from './navidad';
 import type { Toque } from './notas';
 
 /** El número de la música de Bahía Burbuja */
 export const MUSICA_BAHIA = 7;
+/** Las canchas con música propia, por su número. Las demás comparten la marimba */
+const PROPIAS: Record<number, (toque: Toque, cuando: number) => number> = {
+  [MUSICA_BAHIA]: tocarBahia,
+  14: tocarNavidad
+};
 
 const toque: Toque = { tema: 0, paso: 0, frase: [] };
 /** Momento en que va la próxima corchea */
@@ -28,7 +34,7 @@ export function tocarMusica() {
     proxima = ahora + 0.1;
   }
 
-  const tocar = toque.tema === MUSICA_BAHIA ? tocarBahia : tocarMarimba;
+  const tocar = PROPIAS[toque.tema] ?? tocarMarimba;
   while (proxima < ahora + 0.15) {
     proxima += tocar(toque, proxima - ahora);
     toque.paso++;

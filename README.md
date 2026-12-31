@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 12 canchas clásicas y una categoría de canchas especiales (84 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 12 canchas clásicas y una categoría de canchas especiales (90 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
@@ -35,9 +35,11 @@ Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio 
 
 **Bahía Burbuja** es el futuro como se lo soñaba a mediados de los 2000 (Frutiger Aero): caminos de vidrio llenos de agua con burbujas, mar turquesa, islas de pasto brillante, una ciudad verde con molinos de viento, peces adentro de burbujas y cintas de aurora. Cada hoyo tiene su piso (hoja con rocío, ciudad, reproductor de música, acuario, globo de vidrio y aurora). Solo ahí cambian también la interfaz (paneles de vidrio, botones de gel, letra Hind), los efectos de sonido (gotas, burbujas y cristal) y la música. El creador tiene el mismo estilo, los seis pisos y sus adornos.
 
+**Nochebuena** es un pueblito nevado la noche del 24: nieve que cae y se junta en los bordes, lucecitas de colores en todas las paredes, torres envueltas para regalo, un taller de juguetes, un living con hogar, una pista de hielo donde la pelota casi no frena, techos con chimeneas y un árbol gigante con el hoyo en la estrella. Siempre es de noche, cada tanto cruza el trineo de Papá Noel y suenan villancicos tradicionales en una cajita de música. Los adornos y el trineo también están en el creador.
+
 ## Creador de mapas
 
-Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 74 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
+Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 90 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
 
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.
@@ -66,7 +68,7 @@ Con una sola persona (y en línea), todos tiran a la vez. Con dos o más persona
 
 ## Lo que pasa alrededor
 
-Durante la partida el día avanza de hoyo en hoyo (amanecer, día, tarde y noche, y una vez más si un hoyo dura más de 55 segundos). Cada momento tiene su luz y sus sonidos: pájaros a la mañana, chicharras a la tarde, grillos y alguna lechuza a la noche, siempre bajitos y con el volumen **Mundo**. En línea es la misma hora para todos. Cada tanto cruza el cielo alguna de las sorpresas del menú (globos, avioneta, ovni, ballena, luna, estrellas fugaces, fuegos artificiales, luciérnagas): buscan el pedazo de cielo libre que se ve y pasan siempre por detrás del hoyo, nunca por delante. La Bahía Burbuja queda como está, y los mapas del creador usan la hora y las sorpresas que eligió su autor.
+Durante la partida el día avanza de hoyo en hoyo (amanecer, día, tarde y noche, y una vez más si un hoyo dura más de 55 segundos). Cada momento tiene su luz y sus sonidos: pájaros a la mañana, chicharras a la tarde, grillos y alguna lechuza a la noche, siempre bajitos y con el volumen **Mundo**. En línea es la misma hora para todos. Cada tanto cruza el cielo alguna de las sorpresas del menú (globos, avioneta, ovni, ballena, luna, estrellas fugaces, fuegos artificiales, luciérnagas): buscan el pedazo de cielo libre que se ve y pasan siempre por detrás del hoyo, nunca por delante. La Bahía Burbuja queda como está, Nochebuena es siempre de noche, y los mapas del creador usan la hora y las sorpresas que eligió su autor.
 
 ## Menú
 

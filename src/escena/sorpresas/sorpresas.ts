@@ -17,6 +17,7 @@ import { nieve } from './nieve';
 import { ovni } from './ovni';
 import { pelotas } from './pelotas';
 import { confeti, ola, serpentina } from './publico';
+import { trineo } from './trineo';
 import type { IdFenomeno, Sorpresa, Tocable } from './tipos';
 
 const SORPRESAS: Record<IdFenomeno, (sorpresas: Sorpresas) => Sorpresa> = {
@@ -34,7 +35,8 @@ const SORPRESAS: Record<IdFenomeno, (sorpresas: Sorpresas) => Sorpresa> = {
   serpentina,
   luciernagas,
   confeti,
-  carpinchos
+  carpinchos,
+  trineo
 };
 
 /** Cielo libre que necesita cada una para salir durante una partida */
@@ -65,7 +67,7 @@ export interface Copia {
 }
 
 /** Las que son de personajes, y las que son solo el tiempo que hace */
-const CON_PERSONAJES = new Set<string>(['ballena', 'serpentina', 'ola', 'carpinchos']);
+const CON_PERSONAJES = new Set<string>(['ballena', 'serpentina', 'ola', 'carpinchos', 'trineo']);
 const DEL_TIEMPO = new Set<string>(['luna', 'fugaces', 'nieve', 'lluvia', 'luciernagas']);
 
 /** Las sorpresas del cielo de una cancha */
@@ -114,7 +116,7 @@ export class Sorpresas {
     }
 
     const dePie = m.proporcion < 1;
-    return id === 'avioneta'
+    return id === 'avioneta' || id === 'trineo'
       ? m.fila.largo > (dePie ? 0.35 : 0.5)
       : m.hueco.r > (LUGAR[id] ?? 9) * (dePie ? 0.62 : 1);
   }

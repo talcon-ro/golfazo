@@ -55,6 +55,16 @@ const COLOR_PUEBLO = `
     diffuseColor.rgb = mix( diffuseColor.rgb, k * .3, ( 1. - smoothstep( .015, .015 + w, abs( baja + .15 ) ) ) * .9 );
   }`;
 
+/** Nochebuena: nieve en todo lo que mira para arriba, y colgando del borde de las paredes en ondas desparejas */
+const COLOR_NIEVE = `
+  if ( vAux.w < 4.5 ) {
+    float acostada = step( .8, abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ).y ) );
+    float cuelga = .1 + .13 * ruido( vec2( vAux.y * 1.9, 5. ) ) + .05 * ruido( vec2( vAux.y * 6., 11. ) );
+    float borde = vAux.w > .5 ? smoothstep( - .012, .012, vAux.z - ( ${MEDIDAS.ALTO_PARED.toFixed(2)} - cuelga ) ) : 0.;
+    vec3 nieve = vec3( .60, .68, .80 ) * ( .92 + .12 * ruido( vPos.xz * 1.3 ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, nieve, max( acostada, borde ) );
+  }`;
+
 /** Paredes: bloques de distinto tono, y el moco que chorrea desde arriba */
 const COLOR_PARED = `
   vec3 q = vPos * 1.02 + .013; float a1 = h1( floor( q ) ), a2 = h1( floor( q * .5 ) + 31. );
@@ -66,6 +76,7 @@ const COLOR_PARED = `
     diffuseColor.rgb *= 1. + clamp( c, -1., 1. ) * .1;
   }
   if ( PUEBLO ) { ${COLOR_PUEBLO} }
+  if ( uNieve > .5 ) { ${COLOR_NIEVE} }
   if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
     float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
     float baja = ( .1 + .42 * n * n + .12 * g + .05 * sin( uT * 1.1 + u * 1.9 ) ) * uMoco * 1.25;
@@ -99,7 +110,7 @@ const COLOR_PISO = `
   float yelo = vIh > 900. ? 1. : abs( vIh - uHoyo ) < .5 ? uHielo : 0.; if ( yelo > .001 ) {
     vec2 p = vPos.xz * .9, ip = floor( p ), fp = fract( p ); float d1 = 9., d2 = 9.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 o = vec2( i, j ), r = o + vec2( h2( ip + o ), h2( ip + o + 57. ) ) - fp; float d = dot( r, r ); if ( d < d1 ) { d2 = d1; d1 = d; } else d2 = min( d2, d ); }
     float grieta = 1. - smoothstep( .0, .05, sqrt( d2 ) - sqrt( d1 ) ), frente = smoothstep( 0., .2, yelo * 1.3 - ruido( vPos.xz * .5 ) ); kEf = frente;
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .07, .3, .52 ), vec3( .24, .52, .7 ), ruido( vPos.xz * 1.4 ) * .6 + grieta * .6 ), kEf * .88 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( .012, .05, .1 ), vec3( .04, .13, .2 ), ruido( vPos.xz * 1.4 ) ) + vec3( .1, .17, .21 ) * grieta, kEf * .92 );
   }`;
 
 const LUZ_PARED = 'totalEmissiveRadiance += diffuseColor.rgb * kEf * .12;';
@@ -127,7 +138,7 @@ function pintarComun(shader: Shader, color: string, aspereza: string, luz: strin
   pixeles = despuesDe(
     pixeles,
     'common',
-    `uniform float uT, uHoyo, uMoco, uHielo, uGrano; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO} ${CANTO} ${TRAZOS}`
+    `uniform float uT, uHoyo, uMoco, uHielo, uGrano, uNieve; varying vec4 vAux; varying vec3 vPos; float kEf = 0.; ${RUIDO} ${CANTO} ${TRAZOS}`
   );
   pixeles = despuesDe(pixeles, 'color_fragment', color);
   pixeles = despuesDe(

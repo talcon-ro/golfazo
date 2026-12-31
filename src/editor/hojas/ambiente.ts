@@ -41,7 +41,8 @@ export const FENOMENOS: [IdFenomeno, string][] = [
   ['ballena', 'Ballena que vuela'],
   ['luna', 'Luna gigante'],
   ['serpentina', 'Paso de la Serpentina'],
-  ['carpinchos', 'Carpinchos']
+  ['carpinchos', 'Carpinchos'],
+  ['trineo', 'Trineo de Papá Noel']
 ];
 /** Cada cuántos segundos hay una sorpresa */
 const CADA: Opcion[] = [

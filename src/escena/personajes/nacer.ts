@@ -20,6 +20,8 @@ const COLOR_BALDOSA = ['#b8645a', '#75639f', '#578f86', '#5779ab', '#a08a70', '#
 const COLOR_HOYUELO = ['#f2f2f0', '#f2f2f0', '#e6e4e0', '#e0e6ec', '#ece6d4'];
 const COLOR_ZAPAS = ['#a8545c', '#4d6da8', '#578f6e', '#c39a4a', '#6f5f9c', '#4a4d58'];
 const PLANTAS: Parte[] = ['flor', 'cactus', 'helecho', 'girasol', 'arbolito', 'tulipanes', 'suculenta'];
+/** En Nochebuena, las macetas llevan un pinito */
+const DE_NAVIDAD: Parte[] = ['arbolito'];
 const GORRO_DEL_DE_ARRIBA: Parte[] = ['mandarina', 'mandarina', 'gorra', 'lentes', 'mate'];
 const GORRO_DE_LOS_DEMAS: (Parte | null)[] = ['lentes', 'gorra', null, null];
 const GORRO_DE_VECINO: (Parte | null)[] = ['vePaja', 'gorra', 'mate', null, null, null];
@@ -73,7 +75,7 @@ export class Sorteo {
       especie,
       ...this.colores(especie),
       gala: this.gala(especie, elDeArriba),
-      bufanda: (especie === 'capi' || esVecino(especie)) && this.azar() < 0.45,
+      bufanda: (especie === 'capi' || esVecino(especie)) && this.azar() < (this.tema.navidad ? 0.85 : 0.45),
       mano: especie !== 'capi' && !esVecino(especie) && this.azar() < 0.42 ? this.uno(EN_LA_MANO) : null,
       ojos: especie === 'cubo' ? this.uno([1, 1, 3]) : 2,
       nivel,
@@ -138,7 +140,11 @@ export class Sorteo {
     }
 
     if (especie === 'maceta') {
-      return elDeArriba ? this.uno(PLANTAS) : null;
+      return elDeArriba ? this.uno(this.tema.navidad ? DE_NAVIDAD : PLANTAS) : null;
+    }
+
+    if (this.tema.navidad && especie === 'capi') {
+      return 'gorroNavidad';
     }
 
     if (especie === 'capi') {
