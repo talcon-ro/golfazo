@@ -67,7 +67,8 @@ function piezaDePiso(piso: Piso, abiertos: Abiertos): Suelta {
     ...(ab.length ? { ab } : {}),
     ...(piso.c ? { col: piso.c } : {}),
     ...(piso.w ? { cw: piso.w } : {}),
-    ...(piso.f ? { hie: true } : {})
+    ...(piso.f ? { hie: true } : {}),
+    ...(piso.i ? { fan: true } : {})
   };
 }
 /** Donde el borde se abre a mitad de camino hace falta un vértice más */

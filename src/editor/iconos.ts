@@ -167,6 +167,11 @@ export const E = {
   cambiar: icono(
     '<path d="M15.500 1.700l6 4.500a1 1 0 0 1 0 1.600l-6 4.500a1 1 0 0 1-1.500-.8V8.800H3V5.200h11V2.500a1 1 0 0 1 1.500-.8zM8.500 11.700l-6 4.500a1 1 0 0 0 0 1.600l6 4.500a1 1 0 0 0 1.500-.8v-2.700h11v-3.600H10v-2.700a1 1 0 0 0-1.500-.8z"/>'
   ),
+  /** unos cuadraditos llenos y otros a medio aparecer */
+  fantasma: icono(
+    '<rect x="2" y="2" width="9" height="9" rx="1.500"/><rect x="13" y="13" width="9" height="9" rx="1.500"/>' +
+      '<rect x="15" y="4" width="5" height="5" rx="1"/><rect x="4" y="15" width="5" height="5" rx="1"/>'
+  ),
   hielo: icono(
     [0, 60, 120]
       .map(

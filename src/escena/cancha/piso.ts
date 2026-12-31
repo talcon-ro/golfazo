@@ -70,11 +70,12 @@ export function ponerPiso(obra: Obra, { mundo, origen, numero, colorPiso }: Hoyo
     const propio = mundo.datos.pisos[mundo.pisoDeCadaUno[i / 9]];
     recortarCopas(copas, mundo.piso.slice(i, i + 9), (t, copa) => {
       const punta = (j: number) => enCancha(origen, t[j], t[j + 1], t[j + 2]);
-      obra.piso.triangulo(punta(0), punta(3), punta(6), propio?.c ?? colorPiso, [
+      const { malla, hoyos } = propio?.i ? obra.pisoFantasma : obra.piso;
+      malla.triangulo(punta(0), punta(3), punta(6), propio?.c ?? colorPiso, [
         [dibujo, copa.x + origen.x, copa.z + origen.z, copa.y + origen.y]
       ]);
       const hoyo = propio?.f ? DE_TODOS : numero;
-      obra.hoyoDelPiso.push(hoyo, hoyo, hoyo);
+      hoyos.push(hoyo, hoyo, hoyo);
     });
   }
 }

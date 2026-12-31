@@ -106,7 +106,7 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
   const { azar, tema } = obra;
   const tramos = mundo.paredes
     .flatMap(pared => pared.adentroX.map((_, i) => ({ p: pared, i, j: (i + 1) % pared.adentroX.length })))
-    .filter(q => q.p.cerrada || q.j);
+    .filter(q => (q.p.cerrada || q.j) && !q.p.flota[q.i]);
   if (tema.tinta || obra.aero || !tramos.length) {
     return;
   }

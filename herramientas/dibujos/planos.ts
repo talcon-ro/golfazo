@@ -77,10 +77,11 @@ const torres = (datos: DatosHoyo) =>
   );
 
 const pisosYParedes = (mundo: Mundo) => [
-  ...mundo.contornos.map(contorno =>
+  ...mundo.contornos.map((contorno, i) =>
     poligono(
       contorno.map(({ x, z }) => [x, z]),
-      `fill="${colorDeAltura(contorno)}" stroke="#0003" stroke-width=".04"`
+      // los fantasma van más apagados
+      `fill="${colorDeAltura(contorno)}" fill-opacity="${mundo.datos.pisos[i].i ? 0.4 : 1}" stroke="#0003" stroke-width=".04"`
     )
   ),
   ...mundo.paredes.map(pared => poligono(bordeDe(pared), 'fill="#fff" stroke="#222" stroke-width=".05"')),

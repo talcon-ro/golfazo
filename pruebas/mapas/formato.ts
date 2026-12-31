@@ -145,6 +145,7 @@ function todasLasPiezas(): Pieza[] {
     gru: 3,
     fija: true,
     hie: t === 'recto' || undefined,
+    fan: t === 'disco' || undefined,
     po: t === 'cubo' ? ['ghost', 'ice'] : undefined,
     ab: t === 'recto' ? ['b', 'i'] : undefined
   }));

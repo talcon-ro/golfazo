@@ -92,7 +92,7 @@ export function compilar(datos: DatosHoyo, blando = false): Mundo {
   }
 
   const pasos = armarPasos(datos, pisos.triangulos, blando);
-  const { costados, conPared } = armarBordes(datos, pisos, pasos, malla);
+  const { costados, lindes, conPared } = armarBordes(datos, pisos, pasos, malla);
   const paredes = armarParedes(conPared);
   paredes.forEach(pared => levantarPared(malla, pared));
   const enPiso = buscadorDePiso(datos, pisos, blando);
@@ -120,6 +120,7 @@ export function compilar(datos: DatosHoyo, blando = false): Mundo {
     helados: pisos.contornos.filter((_, i) => datos.pisos[i].f),
     contornos: pisos.contornos,
     costados,
+    lindes,
     paredes,
     cajas,
     bumpers: (datos.bumpers || []).map(b => enPiso(...b)),

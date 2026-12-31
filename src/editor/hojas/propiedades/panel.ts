@@ -53,6 +53,7 @@ function firmaDe(ed: Editor): string {
   const como = una
     ? [
         una.hie,
+        una.fan,
         una.fija,
         una.rec,
         una.ab?.length ?? 0,

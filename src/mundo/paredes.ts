@@ -13,21 +13,21 @@ export function armarParedes(tramos: TramoPared[]): Pared[] {
   const usados = new Set<TramoPared>();
   const seguir = (primero: TramoPared): Pared => {
     const pts: V3[] = [primero.a];
-    const col: (string | undefined)[] = [];
+    const tiras: TramoPared[] = [];
     let s: TramoPared | undefined = primero;
     while (s) {
       const fin: V3 = s.b;
       usados.add(s);
-      col.push(s.color);
+      tiras.push(s);
       if (mismoPunto(fin, primero.a)) {
-        return conInglete(pts, col, true);
+        return conInglete(pts, tiras, true);
       }
 
       pts.push(fin);
       s = tramos.find(q => !usados.has(q) && mismoPunto(q.a, fin));
     }
 
-    return conInglete(pts, col, false);
+    return conInglete(pts, tiras, false);
   };
 
   const paredes: Pared[] = [];
@@ -42,7 +42,7 @@ export function armarParedes(tramos: TramoPared[]): Pared[] {
   return paredes;
 }
 /** La línea de afuera de una pared, con las esquinas cortadas en inglete */
-function conInglete(pts: V3[], col: (string | undefined)[], cerrada: boolean): Pared {
+function conInglete(pts: V3[], tramos: TramoPared[], cerrada: boolean): Pared {
   const n = pts.length;
   const w: Pared = {
     adentroX: [],
@@ -51,7 +51,8 @@ function conInglete(pts: V3[], col: (string | undefined)[], cerrada: boolean): P
     afueraZ: [],
     alturas: [],
     cerrada,
-    colores: col
+    colores: tramos.map(tramo => tramo.color),
+    flota: tramos.map(tramo => tramo.flota)
   };
   const normal = (a: V3, b: V3) => {
     const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;

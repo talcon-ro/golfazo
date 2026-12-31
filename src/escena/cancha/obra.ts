@@ -22,6 +22,12 @@ export interface Ocupado {
   y?: number;
 }
 
+/** Los triángulos de un piso, y de qué hoyo es cada punto */
+export interface PisoEnObra {
+  malla: Malla;
+  hoyos: number[];
+}
+
 /** Todo lo que comparten las partes mientras se arma la cancha */
 export interface Obra {
   lugares: Lugar[];
@@ -35,9 +41,8 @@ export interface Obra {
   azar: () => number;
   /** paredes, torres y bloques */
   macizo: Malla;
-  piso: Malla;
-  /** de qué hoyo es cada punto del piso */
-  hoyoDelPiso: number[];
+  piso: PisoEnObra;
+  pisoFantasma: PisoEnObra;
   /** franjas de aviso y baldosas de salida */
   marcas: Malla;
   adornos: Puesto[];
@@ -108,8 +113,8 @@ export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo:
     fondo: aero ? NIVEL_MAR - 1.5 : -ALTO_TORRE,
     azar: azar(semilla * 97 + 5),
     macizo,
-    piso: new Malla(),
-    hoyoDelPiso: [],
+    piso: { malla: new Malla(), hoyos: [] },
+    pisoFantasma: { malla: new Malla(), hoyos: [] },
     marcas: new Malla(),
     adornos: [],
     geles: [],
