@@ -106,17 +106,17 @@ export const cuerda: DatosHoyo[] = [
   H('La ronda', 4, trazo =>
     trazo
       .planta([0, 0, 4, 4, 0, 8, -4, 4])
-      .sendero([-3, 5], [-5.5, 7.5], { ancho: 1.1, apoyo: [45, 45], color: SOGA })
-      .sendero([2, 6], [4.5, 8.5], { ancho: 1.7, apoyo: [-45, -45], color: SOGA })
+      .sendero([-3, 5], [-5.5, 7.5], { ancho: 1.3, apoyo: [45, 45], color: SOGA })
+      .sendero([2, 6], [4.5, 8.5], { ancho: 2.2, apoyo: [-45, -45], color: SOGA })
       .planta([-6.5, 6.5, -2.5, 10.5, -6.5, 14.5, -8, 13, -8, 8])
       .planta([6.5, 6.5, 8, 8, 8, 13, 6.5, 14.5, 2.5, 10.5])
-      .sendero([-5.05, 13.05], [-2.92, 15.92], { ancho: 1.1, apoyo: [-45, -45], color: SOGA })
-      .sendero([4.5, 12.5], [2, 15], { ancho: 1.7, apoyo: [45, 45], color: SOGA })
+      .sendero([-5.05, 13.05], [-2.92, 15.92], { ancho: 1.2, apoyo: [-45, -45], color: SOGA })
+      .sendero([4.5, 12.5], [2, 15], { ancho: 2.2, apoyo: [45, 45], color: SOGA })
       .planta([0, 13, 4.4, 17.4, 0, 21.8, -4.4, 17.4])
       .pon({
         salida: [0, 2],
         hoyos: [[-0.4, 19.2]],
-        aspas: [[5.6, 10.5, 3, 1.6, 5, 0]],
+        aspas: [[6.4, 10.5, 3, 1.4, 5, 0]],
         bumpers: [[1.6, 17.4]],
         bloques: [
           [0, 6],
@@ -140,8 +140,13 @@ export const cuerda: DatosHoyo[] = [
         salida: [-2.4, 1.7],
         hoyos: [[0, 25.8]],
         impulsos: [[6, 16.4, 74, 1.8, 1.6]],
-        aspas: [[-4, 25.4, 3, 1.8, 5.5, 0]],
-        cajas: [rombo(-8.2, 11, 1.1), rombo(-8.2, 17, 1.1)],
+        aspas: [[-5.4, 25.4, 3, 1.8, 5.5, 0]],
+        moviles: [[-8.2, 17.4, 1.4, 0.8, 0.8, 0, 0.9, 0, 3.2, 0]],
+        bumpers: [
+          [-1.7, 26.2],
+          [-1.7, 24.4]
+        ],
+        cajas: [rombo(-8.2, 10.4, 1.2)],
         bloques: [
           [0.6, 3.6],
           [-2, 12.4],
