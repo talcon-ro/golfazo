@@ -55,7 +55,8 @@ function piezaDePiso(piso: Piso, abiertos: Abiertos): Suelta {
   const h = Math.min(...contorno.map(a => a[2]));
   const ab = contorno.flatMap((a, i) => {
     const b = contorno[(i + 1) % contorno.length];
-    return sinPared(abiertos, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ? ['e' + i] : [];
+    const suyos = abiertos.filter(abierto => vanParaElMismoLado(a, b, abierto));
+    return sinPared(suyos, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ? ['e' + i] : [];
   });
   return {
     t: 'forma',
@@ -74,10 +75,19 @@ function conVerticesEnLasAberturas(vertices: Vertice[], abiertos: Abiertos): Ver
   return vertices.flatMap((a, i) => {
     const b = vertices[(i + 1) % vertices.length];
     const largo = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const cortes = largo > 0.1 && abiertos.length ? cortesDelBorde(a, b, largo, abiertos) : [];
+    const suyos = abiertos.filter(abierto => vanParaElMismoLado(a, b, abierto));
+    const cortes = largo > 0.1 && suyos.length ? cortesDelBorde(a, b, largo, suyos) : [];
     const separados = cortes.filter((k, j) => !j || (k - cortes[j - 1]) * largo > 0.05);
     return [a, ...separados.map(k => a.map((e, m) => e + (b[m] - e) * k))];
   });
+}
+/** Una abertura que solo toca el borde con una punta, como la de un sendero que sale de una sala, no lo abre: es de
+    otro piso */
+function vanParaElMismoLado(a: Vertice, b: Vertice, [x0, v0, x1, v1]: Abiertos[number]) {
+  const [dx, dv] = [b[0] - a[0], b[1] - a[1]];
+  const [ox, ov] = [x1 - x0, v1 - v0];
+  const seno = (dx * ov - dv * ox) / (Math.hypot(dx, dv) * Math.hypot(ox, ov));
+  return Math.abs(seno) < 0.3;
 }
 /** En qué partes del borde, de 0 a 1, empieza o termina una abertura */
 function cortesDelBorde(a: Vertice, b: Vertice, largo: number, abiertos: Abiertos): number[] {

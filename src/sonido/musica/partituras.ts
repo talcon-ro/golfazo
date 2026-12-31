@@ -55,6 +55,18 @@ const PROPIAS: Record<number, Partitura> = {
     ],
     pulso: 106,
     raiz: 3
+  },
+  // la cuerda floja: música de circo en puntas de pie, mayor con la sexta bajada
+  11: {
+    escala: [0, 2, 4, 5, 7, 8, 11, 14],
+    bajos: [
+      [0, 7],
+      [5, 12],
+      [0, 7],
+      [-5, 2]
+    ],
+    pulso: 98,
+    raiz: 4
   }
 };
 

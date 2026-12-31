@@ -2,6 +2,7 @@
 
 import { bahia } from './bahia';
 import { cascada } from './cascada';
+import { cuerda } from './cuerda';
 import { islas } from './islas';
 import { jardin } from './jardin';
 import { neon } from './neon';
@@ -59,6 +60,12 @@ const TODAS: DatosCancha[] = [
     nombre: 'Islas Vaivén',
     lema: 'Cruzá un borde y seguí de largo en otra isla',
     hoyos: islas
+  },
+  {
+    id: 'cuerda',
+    nombre: 'Cuerda Floja',
+    lema: 'El atajo es angosto y no tiene baranda',
+    hoyos: cuerda
   },
   ...OFICIALES
 ];
