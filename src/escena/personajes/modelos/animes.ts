@@ -52,6 +52,13 @@ const mancha = (x: number, y: number, z: number, radio: number, escala: [number,
 
 const juntar = (...piezas: (Pieza | Pieza[])[]) => fundir(piezas.flat(), true);
 
+/** Las vueltas de la paja del sombrero: el radio de cada una, y a qué altura */
+const VUELTAS_DE_PAJA = [
+  [0.18, 0.758],
+  [0.33, 0.66],
+  [0.45, 0.53]
+];
+
 export const ANIMES = {
   /** Pata de adelante, con la mano redonda */
   anPata: () =>
@@ -219,23 +226,23 @@ export const ANIMES = {
         escala: trio(1, 1, 0.5)
       }))
     ),
-  /** Sombrero cónico de paja, con su cinta */
+  /** Sombrero cónico de paja: es alto, para que le entren las orejas */
   anKasa: () =>
     juntar(
       {
         forma: torno([
-          [0.52, 0.4],
-          [0.53, 0.42],
-          [0.3, 0.56],
-          [0.1, 0.68],
-          [0, 0.7]
+          [0.55, 0.38],
+          [0.56, 0.41],
+          [0.33, 0.66],
+          [0.1, 0.81],
+          [0, 0.83]
         ]),
         color: '#dcbf83'
       },
-      [0.2, 0.34, 0.46].map((radio): Pieza => ({
-        forma: aro(radio, 0.011, TAU, 26, 5),
+      VUELTAS_DE_PAJA.map(([radio, y]): Pieza => ({
+        forma: aro(radio, 0.012, TAU, 26, 5),
         color: '#b3925a',
-        lugar: [0, 0.725 - radio * 0.635, 0],
+        lugar: [0, y, 0],
         giro: [Math.PI / 2, 0, 0]
       }))
     ),

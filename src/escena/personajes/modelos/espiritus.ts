@@ -74,13 +74,16 @@ export const ESPIRITUS = {
   esParaguasDet: () =>
     fundir(
       [
-        // las varillas, que asoman por abajo
-        ...enRonda(10, a => ({
-          forma: capsula(0.014, 0.9, 6),
-          color: '#e6d3b0',
-          lugar: [Math.sin(a) * 0.235, 0.46, Math.cos(a) * 0.235],
-          giro: [-0.375 * Math.cos(a), 0, 0.375 * Math.sin(a)]
-        })),
+        // las varillas: ninguna pasa por el medio de la cara
+        ...enRonda(10, vuelta => {
+          const a = vuelta + TAU / 20;
+          return {
+            forma: capsula(0.014, 0.9, 6),
+            color: '#e6d3b0',
+            lugar: [Math.sin(a) * 0.268, 0.46, Math.cos(a) * 0.268],
+            giro: [-0.375 * Math.cos(a), 0, 0.375 * Math.sin(a)]
+          };
+        }),
         {
           forma: aro(0.395, 0.02, TAU, 26, 5),
           color: '#e6d3b0',
