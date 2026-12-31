@@ -28,15 +28,15 @@ export class CartelesDelUltimo {
     this.caja.append(...this.vidas, ...this.pelotas);
   }
 
-  actualizar(yo: Luchador | null, lugares: Map<number, V3>) {
+  actualizar(yo: Luchador | null, lugares: Map<number, V3>, yaNoVuelven: boolean) {
     this.luchadores.forEach((luchador, i) => {
       const { guardian, eliminado, base } = luchador;
+      const caido = guardian.caido > 0;
       const alto = { ...base.guardian, y: base.guardian.y + SOBRE_EL_GUARDIAN };
-      this.ubicar(this.vidas[i], !eliminado, alto);
-      this.vidas[i].innerHTML =
-        guardian.caido > 0
-          ? `<b>${Math.ceil(guardian.caido)}</b>`
-          : `<em class="vida" style="--v:${guardian.vida / GUARDIAN.VIDA}"></em>`;
+      this.ubicar(this.vidas[i], !eliminado && !(caido && yaNoVuelven), alto);
+      this.vidas[i].innerHTML = caido
+        ? `<b>${Math.ceil(guardian.caido)}</b>`
+        : `<em class="vida" style="--v:${guardian.vida / GUARDIAN.VIDA}"></em>`;
 
       // los propios ya se ven abajo a la izquierda
       const p = lugares.get(i)!;

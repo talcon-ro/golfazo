@@ -71,7 +71,7 @@ export function cuidarHoyos(partida: UltimoHoyo, dt: number) {
 }
 function levantarse(partida: UltimoHoyo, luchador: Luchador, dt: number) {
   const { guardian } = luchador;
-  if (partida.entorno.t >= TIEMPOS.RECTA_FINAL) {
+  if (partida.enRectaFinal) {
     return; // en la recta final el que cayó, cayó
   }
 

@@ -146,7 +146,7 @@ export class ModoUltimoHoyo implements ModoAparte {
   dibujar({ dt, lugares, puedeTirar }: Cuadro) {
     const { partida, yo } = this;
     this.arena?.actualizar(dt, yo, lugares);
-    this.carteles?.actualizar(yo, lugares);
+    this.carteles?.actualizar(yo, lugares, partida.enRectaFinal);
     const abierta = tiendaAbierta(yo);
     this.hud?.actualizar({
       yo,

@@ -96,6 +96,11 @@ export class UltimoHoyo extends Partida {
     return this.luchadores[jugador.i];
   }
 
+  /** ¿El guardián que cae ya no se levanta más? */
+  get enRectaFinal() {
+    return this.tramo > 0;
+  }
+
   /** ¿Ya cayeron todas las defensas? */
   get sinDefensas() {
     return this.tramo === 2;

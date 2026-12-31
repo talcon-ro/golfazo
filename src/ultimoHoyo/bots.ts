@@ -8,7 +8,7 @@ import type { V3 } from '../comun/tipos';
 import { FISICA } from '../configuracion/fisica';
 import { IDS_OBJETOS, OBJETOS, type IdObjeto } from '../configuracion/objetos';
 import { ALCANCE_DESTELLO } from '../configuracion/personajes';
-import { BOCHITAS, GUARDIAN, MAX_OBJETOS, PELEA, TIEMPOS } from '../configuracion/ultimoHoyo';
+import { BOCHITAS, GUARDIAN, MAX_OBJETOS, PELEA } from '../configuracion/ultimoHoyo';
 import { copiaBola, golpear } from '../fisica/bola';
 import { paso } from '../fisica/paso';
 import { avanzar, radioDeBochita } from './bochitas';
@@ -314,7 +314,7 @@ function* tirosPosibles(
   yield hacia(meta, 0.4, 0.25);
   yield hacia(meta, 0.4, -0.25);
   for (const rival of rivalesDe(partida, luchador)) {
-    if (!guardianEnPie(rival) || partida.entorno.t > TIEMPOS.RECTA_FINAL) {
+    if (!guardianEnPie(rival) || partida.enRectaFinal) {
       yield hacia(rival.base.hoyo, 3);
       yield hacia(rival.base.hoyo, 5.5, 0.015);
     }
