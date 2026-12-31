@@ -210,6 +210,8 @@ export const navidad: DatosHoyo[] = [
           1.5
         )
       )
+      .lote(2.6, -5.2, 4.8, 4.6, -0.1, 0, ['regalitos', -0.6, 0.5, 20, 1.2], ['regalo', 1, -0.9, -15, 0.8, 1])
+      .lote(2.6, 5.2, 4.8, 4.6, -0.1, 1, ['trencito', -0.2, -0.5, 200, 1], ['regalo', 1, 1.3, 25, 0.9, 2])
       .pon({
         hoyos: [[0, 30.6]],
         bumpers: [
