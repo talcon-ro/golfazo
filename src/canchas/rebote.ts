@@ -14,7 +14,8 @@ export const rebote: DatosHoyo[] = [
         bumpers: [
           [-1.2, 9.6],
           [-8.5, 6.9],
-          [-12.7, 8.2]
+          [-12.7, 8.2],
+          [-6.5, 9.8]
         ],
         bloques: [
           [0, 5.2],

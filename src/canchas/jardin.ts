@@ -1,6 +1,7 @@
 /* Jardín Laberinto: un laberinto de paredes */
 
 import { GRADO } from '../comun/numeros';
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -47,7 +48,10 @@ export const jardin: DatosHoyo[] = [
     trazo.losa(-5, 0, 5, 16.4, 0, [2, 2, 2.4, 2.4]).pon({
       hoyos: [[0, 11.4]],
       muros: Y(0, 8.6, 3, 180),
-      cajas: [[-3.6, 13.8, 1.2, 1.2, 0.8, 45]],
+      cajas: [
+        [-3.6, 13.8, 1.2, 1.2, 0.8, 45],
+        [-2, 4.6, 1.9, 0.6, 0.9, 30, 9]
+      ],
       bumpers: [[1.5, 13.4]],
       bloques: [
         [-3.6, 7.4],
@@ -116,7 +120,8 @@ export const jardin: DatosHoyo[] = [
         ventiladores: [[10.4, 12.6, 180, 8, 2.2, 5]],
         bumpers: [
           [-7.6, 15.6],
-          [7.6, 15.6]
+          [7.6, 15.6],
+          [3.7, 7.5]
         ],
         bloques: [
           [-3.4, 3],
@@ -152,6 +157,7 @@ export const jardin: DatosHoyo[] = [
   ),
   H('El caracol', 4, trazo =>
     trazo.losa(-9, 0, 9, 23, 0, [3.6, 3.6, 3.6, 3.6]).pon({
+      cajas: [rombo(0.6, 15, 0.85)],
       hoyos: [[0.4, 13]],
       muros: [
         ...linea([2.2, 19.6], [-5.4, 19.6], [-5.4, 6.4], [5.4, 6.4], [5.4, 19.6]),

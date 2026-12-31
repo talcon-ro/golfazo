@@ -1,5 +1,6 @@
 /* Campo Abierto: terrenos enormes con terrazas y hondonadas, y muchas maneras de cruzarlos */
 
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -25,6 +26,7 @@ export const campo: DatosHoyo[] = [
           [-8, 4, -8, 13],
           [8, 4, 8, 13]
         ],
+        cajas: [rombo(1, 5.1, 0.85)],
         hoyos: [[0, 16.8]],
         impulsos: [
           [-4.4, 5.6, 90, 2, 1.6],
@@ -32,7 +34,8 @@ export const campo: DatosHoyo[] = [
         ],
         bumpers: [
           [-2.6, 16.8],
-          [2.6, 16.8]
+          [2.6, 16.8],
+          [-0.1, 14.9]
         ],
         bloques: [
           [-3.4, 3.4],
@@ -53,6 +56,7 @@ export const campo: DatosHoyo[] = [
           [-9, 6, -9, 16],
           [9, 6, 9, 16]
         ],
+        aspas: [[-3.7, 21.6, 3, 1.6, 5, 0]],
         hoyos: [[-5, 26]],
         ventiladores: [
           [-10.6, 11, 0, 13, 2.2, 5],
@@ -92,7 +96,9 @@ export const campo: DatosHoyo[] = [
         bumpers: [
           [-1.8, 17.2],
           [1.8, 17.2],
-          [-1.8, 13.8]
+          [-1.8, 13.8],
+          [-0.3, 5],
+          [6.9, 11.8]
         ],
         impulsos: [
           [-7, 15.4, 0, 2, 1.8],
@@ -115,7 +121,8 @@ export const campo: DatosHoyo[] = [
         [-9, 5, -9, 17],
         [9, 5, 9, 17]
       ],
-      hoyos: [[0, 20]],
+      cajas: [rombo(7.9, 19.8, 0.85), rombo(4.6, 22.6, 0.85)],
+      hoyos: [[5.4, 20.6]],
       trampolines: [
         [-1.6, 13.2, -1.6, 17.4, 2.2],
         [1.6, 13.2, 1.6, 17.4, 2.2]
@@ -123,10 +130,6 @@ export const campo: DatosHoyo[] = [
       impulsos: [
         [-6.2, 9, 90, 2.2, 1.8],
         [6.2, 12.4, 90, 2.2, 1.8]
-      ],
-      bumpers: [
-        [-2, 21.2],
-        [2, 21.2]
       ],
       bloques: [
         [-4.6, 4],
@@ -176,7 +179,8 @@ export const campo: DatosHoyo[] = [
           [-5.4, 8],
           [5.4, 8],
           [2.4, 26.2],
-          [6.2, 28]
+          [6.2, 28],
+          [-0.5, 15.2]
         ],
         bloques: [
           [-4, 3],
@@ -215,8 +219,8 @@ export const campo: DatosHoyo[] = [
           [2.4, 16, 2.4, 23, 2.6]
         ],
         bumpers: [
-          [-2.2, 30.6],
-          [2.2, 30.6]
+          [-1.6, 30.8],
+          [1.6, 30.8]
         ],
         impulsos: [
           [-6.7, 19.4, 90, 2.2, 1.8],

@@ -10,7 +10,7 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { CANCHAS } from '../src/canchas/indice';
 import { compilar } from '../src/mundo/compilar';
-import { guardarUnos, leerUnos } from './unos/archivo';
+import { claveDeCopas, guardarUnos, leerUnos } from './unos/archivo';
 import { buscar } from './unos/buscar';
 import { medirConBots, type Medida } from './unos/medir';
 
@@ -19,14 +19,19 @@ interface Resultado {
   /** Número de hoyo, desde 1 */
   hoyo: number;
   encontrado: ReturnType<typeof buscar>;
+  /** Un tiro a cada copa, en los hoyos donde dan distinto puntaje */
+  aCadaCopa: ReturnType<typeof buscar>[];
   bots: Medida;
 }
+/** Segundos para buscar el tiro a una copa sola */
+const POR_COPA = 5;
 
 const [, , id, hoyo, solo] = process.argv;
 function revisar(cancha: string, numero: number): Resultado {
   const { hoyos } = CANCHAS.find(c => c.id === cancha)!;
   const mundo = compilar(hoyos[numero - 1]);
-  return { id: cancha, hoyo: numero, encontrado: buscar(mundo), bots: medirConBots(mundo) };
+  const aCadaCopa = mundo.datos.suma ? mundo.hoyos.map((_, copa) => buscar(mundo, POR_COPA, [copa])) : [];
+  return { id: cancha, hoyo: numero, encontrado: buscar(mundo), aCadaCopa, bots: medirConBots(mundo) };
 }
 
 async function revisarTodos() {
@@ -53,11 +58,17 @@ async function revisarTodos() {
     }
 
     unos[cancha.id] ??= [];
-    for (const { hoyo: numero, encontrado } of suyos) {
+    for (const { hoyo: numero, encontrado, aCadaCopa } of suyos) {
       if (encontrado) {
         unos[cancha.id][numero - 1] = encontrado.uno;
       } else {
         faltan++;
+      }
+
+      const tiros = aCadaCopa.flatMap(tiro => (tiro ? [tiro.uno] : []));
+      faltan += aCadaCopa.length - tiros.length;
+      if (tiros.length) {
+        unos[claveDeCopas(cancha.id, numero)] = tiros;
       }
     }
 
@@ -85,7 +96,7 @@ const porCiento = (parte: number, decimales = 0) => `${(parte * 100).toFixed(dec
 function contar({ nombre, hoyos }: (typeof CANCHAS)[number], resultados: Resultado[]) {
   console.log(`\n${nombre}`);
   let deMas = 0;
-  for (const { hoyo: numero, encontrado, bots } of resultados) {
+  for (const { hoyo: numero, encontrado, aCadaCopa, bots } of resultados) {
     const datos = hoyos[numero - 1];
     deMas += bots.media - datos.par;
     const partes = [
@@ -97,6 +108,12 @@ function contar({ nombre, hoyos }: (typeof CANCHAS)[number], resultados: Resulta
       `hoyo en uno: bots ${porCiento(bots.unos, 1)}, sabiendo el tiro ${encontrado ? porCiento(encontrado.firme) : 'NO APARECE'}`
     ];
     console.log(partes.join('  '));
+    if (aCadaCopa.length) {
+      const copas = aCadaCopa.map(
+        (tiro, i) => `+${datos.suma?.[i]} ${tiro ? porCiento(tiro.firme) : 'NO APARECE'}`
+      );
+      console.log(`    a cada copa de un tiro: ${copas.join(', ')}`);
+    }
   }
 
   console.log(`  en total ${conSigno(deMas)}`);

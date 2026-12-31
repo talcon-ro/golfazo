@@ -112,7 +112,7 @@ export const bahia: DatosHoyo[] = [
 
     trazo.pon({
       salida: [0, 1.7],
-      hoyos: [[-1.3, 18.9]],
+      hoyos: [[0.9, 18.8]],
       bumpers: [
         [0.1, 10.6],
         [-2.7, 13],
@@ -211,7 +211,8 @@ export const bahia: DatosHoyo[] = [
         [3.5, 27.9],
         [-3.5, 27.9],
         [-3.5, 20.9],
-        [3.5, 20.9]
+        [3.5, 20.9],
+        [-1.4, 18.5]
       ],
       bloques: [
         [-1.3, 14.4],
@@ -255,7 +256,8 @@ export const bahia: DatosHoyo[] = [
         moviles: [[2.9, 7.6, 2.5, 0.8, 1, 0, 1.7, 0, 3, 0, ASPECTO.pez]],
         bumpers: [
           [-0.4, 10],
-          [-3.2, 17.8]
+          [-3.2, 17.8],
+          [0.3, 4.5]
         ],
         bloques: [
           [0, 7.4],
@@ -282,7 +284,7 @@ export const bahia: DatosHoyo[] = [
     abrirRueda(trazo, chica, 5, 16, 4);
     trazo.pon({
       salida: [-1, 1.7],
-      hoyos: [[-3.7, 30.4]],
+      hoyos: [[3, 32.2]],
       aspas: [[...grande, 3, 2.9, -9, 0]],
       trampolines: [[-2.9, 18.6, -3.6, 27, 1.8]],
       bumpers: [

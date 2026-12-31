@@ -1,5 +1,6 @@
 /* Salto Grande: saltadores, rampas y huecos */
 
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -33,6 +34,7 @@ export const salto: DatosHoyo[] = [
       .losa(7, 19, 13, 25, 0.8, [0, 1.6, 1.6, 1.6])
       .pon({
         salida: [2, 1.8],
+        cajas: [rombo(8.3, 20, 0.85)],
         hoyos: [[11.2, 22.4]],
         abiertos: [
           [0, 9, 5, 9],
@@ -59,6 +61,7 @@ export const salto: DatosHoyo[] = [
       .loma(-5, 15, 5, 24, 1.6, 20.6, 0, 0.9, 1.25, 1.3)
       .pon({
         salida: [0, 1.8],
+        cajas: [rombo(2.8, 16.3, 0.85)],
         hoyos: [[1.6, 20.8]],
         abiertos: [
           [-3.2, 6, 3.2, 6],
@@ -96,6 +99,7 @@ export const salto: DatosHoyo[] = [
       .losa(-4, 14, 6.6, 20.6, 2.4, [0, 0, 1.6])
       .pon({
         salida: [0, 1.8],
+        cajas: [rombo(1.7, 7.1, 0.85)],
         hoyos: [[3.2, 18.4]],
         abiertos: [
           [-4, 12, 6.6, 12],
@@ -107,7 +111,11 @@ export const salto: DatosHoyo[] = [
           [0, 4.6, 0, 8.4, 1.8],
           [-1.6, 10.6, -1, 16, 1.8]
         ],
-        bumpers: [[1.5, 15.9]],
+        bumpers: [
+          [1.5, 15.9],
+          [1.4, 18.7],
+          [3.1, 16.3]
+        ],
         bloques: [
           [-2.4, 3.4],
           [2, 9.4],

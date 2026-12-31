@@ -3,7 +3,7 @@
    y su tiro ya no entra: npm run unos -- <cancha> <hoyo>
    Uso: tsx pruebas/unos.ts [cancha] */
 
-import { leerUnos } from '../herramientas/unos/archivo';
+import { claveDeCopas, leerUnos } from '../herramientas/unos/archivo';
 import { enUno, type Uno } from '../herramientas/unos/buscar';
 import { normal } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
@@ -22,6 +22,7 @@ const MINIMO = 0.04;
 const soloEsta = process.argv[2];
 const canchas = CANCHAS.filter(cancha => !soloEsta || cancha.id === soloEsta);
 probarHoyosEnUno();
+probarCadaCopa();
 probarCaracter();
 
 function probarHoyosEnUno() {
@@ -66,17 +67,56 @@ function probarHoyosEnUno() {
     fallas
   );
 }
-function entra(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo = false): boolean {
+
+/** Donde las copas dan distinto puntaje, a cada una se llega con un solo tiro: a la que no suma y a las demás */
+function probarCadaCopa() {
+  const tiros = leerUnos();
+  const fallas: string[] = [];
+  let probadas = 0;
+  for (const { id, hoyos } of canchas) {
+    for (const [i, datos] of hoyos.entries()) {
+      for (const [copa, suma] of (datos.suma ?? []).entries()) {
+        const cual = `${id} ${i + 1}, copa ${copa + 1} (+${suma})`;
+        const uno = tiros[claveDeCopas(id, i + 1)]?.[copa];
+        probadas++;
+        if (!uno) {
+          fallas.push(`${cual}: falta su tiro`);
+          continue;
+        }
+
+        for (const enEspejo of [false, true]) {
+          const parte = conPulsoHumano(compilar(enEspejo ? espejar(datos) : datos), uno, enEspejo, [copa]);
+          if (parte < MINIMO) {
+            fallas.push(`${cual}${enEspejo ? ' en espejo' : ''}: entra el ${(parte * 100).toFixed(1)} %`);
+          }
+        }
+      }
+    }
+  }
+
+  if (probadas) {
+    decir(`copas con puntaje: a las ${probadas} se llega de un solo tiro, también en espejo`, fallas);
+  }
+}
+
+/** copas: a cuáles se le apunta. Si no se aclara, a las que no suman */
+function entra(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo = false, copas?: number[]): boolean {
   const hacia = enEspejo ? Math.PI - angulo : angulo;
   const bola = nuevaBola(mundo.salida);
   const entorno = nuevoEntorno(Math.max(0, reloj));
   return enUno(
     mundo,
-    simular(mundo, bola, Math.cos(hacia), -Math.sin(hacia), Math.min(1, fuerza), {}, entorno)
+    simular(mundo, bola, Math.cos(hacia), -Math.sin(hacia), Math.min(1, fuerza), {}, entorno),
+    copas
   );
 }
 /** Qué parte de las veces entra con el error de una mano */
-function conPulsoHumano(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo: boolean): number {
+function conPulsoHumano(
+  mundo: Mundo,
+  [angulo, fuerza, reloj]: Uno,
+  enEspejo: boolean,
+  copas?: number[]
+): number {
   const tanda = (veces: number) => {
     let entraron = 0;
     for (let i = 0; i < veces; i++) {
@@ -85,7 +125,7 @@ function conPulsoHumano(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo: bo
         fuerza * (1 + normal() * 0.025),
         reloj + normal() * 0.1
       ];
-      if (entra(mundo, conError, enEspejo)) {
+      if (entra(mundo, conError, enEspejo, copas)) {
         entraron++;
       }
     }

@@ -1,5 +1,6 @@
 /* Ventolera: viento */
 
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -9,6 +10,7 @@ export const ventolera: DatosHoyo[] = [
       .losa(-2.4, 0, 2.4, 14.6)
       .losa(-2.4, 14.6, 9.4, 19.6, 0, [0, 1.4, 1.4, 3])
       .pon({
+        cajas: [rombo(0.2, 11.7, 0.85)],
         hoyos: [[7.2, 16]],
         ventiladores: [[-2.8, 8.4, 0, 6, 2.2, 5]],
         bumpers: [[5, 17.6]],
@@ -73,6 +75,7 @@ export const ventolera: DatosHoyo[] = [
       .losa(9.8, 19, 22, 23, 0, [0, 0, 0, 2.8])
       .pon({
         salida: [2.3, 1.8],
+        bumpers: [[10.8, 8.3]],
         hoyos: [[13.2, 20]],
         abiertos: [
           [5, 6.4, 10, 6.4],
@@ -108,6 +111,7 @@ export const ventolera: DatosHoyo[] = [
       .borde(-3, 7.2, 3, 10)
       .borde(-2.6, 14.8, 3, 17.8)
       .pon({
+        bumpers: [[1.6, 5.5]],
         hoyos: [[4.6, 24]],
         abiertos: [
           [1.6, 21, 1.6, 25.6],
@@ -138,6 +142,7 @@ export const ventolera: DatosHoyo[] = [
       .borde(-3.8, 13.6, -1, 16.4)
       .borde(-11.6, 13.6, -8.8, 16.4)
       .pon({
+        cajas: [rombo(-12.6, 11.7, 0.85)],
         hoyos: [[-12.8, 6.7]],
         abiertos: [
           [2.2, 3.8, 2.2, 9.4],

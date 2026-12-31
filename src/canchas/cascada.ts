@@ -1,10 +1,10 @@
 /* Cascada de la Suerte: cinco copas al fondo, cada una con su puntaje */
 
 import { linea, type M4 } from './jardin';
+import { rombo, type Caja } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H, type Trazo } from './trazo';
 
-type Caja = [number, number, number, number, number, number];
 /* Cascada de la Suerte: después de la salida todo es bajada, y la bajada desemboca derecho en cinco copas. La del medio es la buena; las otras suman golpes.
    No hay ningún piso plano antes de las copas: ahí alguien frenaría y le apuntaría tranquilo a la del medio. */
 /** La última rampa, de v0 a v1 y desde la altura h hasta 0, con las cinco copas al pie: la pelota que entra en ella termina en alguna.
@@ -41,8 +41,6 @@ const caida = (trazo: Trazo, v0: number, v1: number, h: number, lomo: number) =>
 };
 /** Los cuatro separadores dejan las cinco bocas del mismo ancho. Terminan en punta: contra un frente plano la pelota se quedaba apoyada */
 const SEPARAN = [-2.448, -0.816, 0.816, 2.448];
-/** Un bloque parado de punta, que parte el camino en dos */
-export const rombo = (x: number, v: number, l = 0.7): Caja => [x, v, l, l, 0.8, 45];
 /** Un rombo que va y viene: por más que alguien se aprenda el tiro, el resultado depende del momento */
 const baila = (
   x: number,
@@ -63,9 +61,14 @@ export const cascada: DatosHoyo[] = [
       salida: [0, 1.4],
       cajas: [rombo(0.07, 7.2, 1.2)],
       moviles: [
-        [11.8, 1],
-        [14.6, -1]
-      ].flatMap(([v, a]) => [-1.7, 1.7].map(x => baila(x, v, 0.8, a, 3))),
+        baila(0, 10.2, 0.8, 1.2, 3),
+        ...[
+          [11.8, 1],
+          [14.6, -1]
+        ].flatMap(([v, a]) => [-1.7, 1.7].map(x => baila(x, v, 0.8, a, 3))),
+        // el arquero: va y viene justo antes de la copa buena
+        baila(0, 15.7, 0.7, 0.9, 2.4)
+      ],
       bumpers: [
         [-2.1, 5.8],
         [2.1, 5.8]
@@ -82,9 +85,13 @@ export const cascada: DatosHoyo[] = [
       salida: [0, 1.4],
       cajas: [5.8, 10.4].flatMap(v => [rombo(-1.3, v, 0.6), rombo(1.3, v, 0.6)]),
       moviles: [
-        [8.1, -0.5],
-        [12.7, 0.5]
-      ].flatMap(([v, a]) => [-2.3, 0, 2.3].map(x => baila(x, v, 0.6, a, 2.6))),
+        baila(0, 4.6, 0.9, 1.4, 3),
+        ...[
+          [8.1, -0.5],
+          [12.7, 0.5]
+        ].flatMap(([v, a]) => [-2.3, 0, 2.3].map(x => baila(x, v, 0.6, a, 2.6))),
+        baila(0, 13.9, 0.6, 1, 2)
+      ],
       bloques: [
         [-2.8, 5.8],
         [2.8, 5.8],
@@ -119,7 +126,12 @@ export const cascada: DatosHoyo[] = [
         [2, 13, 2.2, 0.5, 0.6, 52]
       ],
       aspas: [[0, 16.2, 2, 1.3, 5, 0]],
-      moviles: [baila(-1.6, 17.6, 0.7, 0.8, 2.6), baila(1.6, 17.6, 0.7, 0.8, 2.6)],
+      moviles: [
+        baila(0, 5, 0.9, 1.4, 3),
+        baila(-1.6, 17.6, 0.7, 0.8, 2.6),
+        baila(1.6, 17.6, 0.7, 0.8, 2.6),
+        baila(0, 18.7, 0.6, 0.9, 2.2)
+      ],
       bloques: [
         [-2.8, 7.2],
         [2.8, 7.2],

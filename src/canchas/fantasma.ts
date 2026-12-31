@@ -1,6 +1,6 @@
 /* Piso Fantasma: solo se ven las islas. Entre una y otra hay piso que no se ve, y también lugares donde no hay nada */
 
-import { rombo } from './cascada';
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 

@@ -1,6 +1,6 @@
 /* Cuerda Floja: atajos angostos y sin pared, sobre el vacío */
 
-import { rombo } from './cascada';
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -16,7 +16,7 @@ export const cuerda: DatosHoyo[] = [
       .sendero([0, 7], [0, 12.4], { ancho: 1.6, color: SOGA })
       .losa(-3.2, 12.4, 3.2, 18.4, 0, [0, 0, 2, 2])
       .pon({
-        hoyos: [[0, 15.6]],
+        hoyos: [[1.9, 15.3]],
         cajas: [rombo(2, 5, 1)],
         bumpers: [[-1.9, 16]],
         bloques: [
@@ -27,7 +27,7 @@ export const cuerda: DatosHoyo[] = [
       })
   ),
   // por la soga se llega derecho al ochavo, que manda la pelota al hoyo; por la derecha hay que bajar y dar la vuelta
-  H('Por la izquierda', 3, trazo =>
+  H('El atajo', 3, trazo =>
     trazo
       .losa(-5, 0, 5, 6.6, 0, [1.6, 1.6])
       .sendero([-3, 6.6], [-3, 15], { ancho: 1.2, alturas: [0, -1], color: SOGA })
@@ -36,9 +36,13 @@ export const cuerda: DatosHoyo[] = [
       .losa(-5, 15, 5, 21.6, -1, [0, 0, 1.6, 4])
       .pon({
         salida: [-1.4, 1.7],
+        muros: [[2.4, 2.5, 3.8, 2.9]],
         hoyos: [[1.4, 19.2]],
         cajas: [rombo(3, 13, 1.1)],
-        bumpers: [[3.4, 17.4]],
+        bumpers: [
+          [3.4, 17.4],
+          [3.3, 14.9]
+        ],
         bloques: [
           [-3, 5],
           [3, 5],
@@ -62,8 +66,11 @@ export const cuerda: DatosHoyo[] = [
           [-5.2, 4, 90, 2.2, 1.6],
           [5.2, 4, 90, 2.2, 1.6]
         ],
-        cajas: [rombo(0, 13.6, 1.1)],
-        bumpers: [[0, 18.4]],
+        cajas: [rombo(0, 13.6, 1.1), rombo(-5.3, 15.3, 0.85)],
+        bumpers: [
+          [0, 18.4],
+          [5.2, 13.3]
+        ],
         bloques: [
           [-3, 3],
           [3, 3],
@@ -93,7 +100,8 @@ export const cuerda: DatosHoyo[] = [
         aspas: [[0, 19.6, 4, 2.2, 6, 0]],
         bumpers: [
           [-3.6, 21.6],
-          [3.6, 21.6]
+          [3.6, 21.6],
+          [-3.2, 23.3]
         ],
         bloques: [
           [-2.8, 2.6],
@@ -115,6 +123,7 @@ export const cuerda: DatosHoyo[] = [
       .planta([0, 13, 4.4, 17.4, 0, 21.8, -4.4, 17.4])
       .pon({
         salida: [0, 2],
+        cajas: [rombo(-6.4, 11.3, 0.85)],
         hoyos: [[-0.4, 19.2]],
         aspas: [[6.7, 10.5, 3, 1.2, 5, 0]],
         bumpers: [[2.4, 17.6]],

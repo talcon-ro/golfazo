@@ -1,5 +1,6 @@
 /* Plaza Surtida: un poco de todo, y se puede elegir camino */
 
+import { rombo } from './piezas';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -20,6 +21,7 @@ export const plaza: DatosHoyo[] = [
       .losa(-7.4, 13.8, -2.2, 18.4, 1.2, [1.4, 0, 0, 1.4])
       .pon({
         salida: [-0.35, 1.8],
+        cajas: [rombo(-3.4, 16.3, 0.85)],
         hoyos: [[-5.2, 16]],
         trampolines: [[-0.5, 9.5, -0.5, 13.7, 0.8]],
         impulsos: [[5.8, 5.2, 90, 2.2, 1.8]],
@@ -45,6 +47,7 @@ export const plaza: DatosHoyo[] = [
       .losa(8.6, 17.6, 13.4, 22, 1.1)
       .pon({
         salida: [3.4, 1.8],
+        cajas: [rombo(5, 20.8, 0.85)],
         hoyos: [[9.6, 19.2]],
         abiertos: [[13.4, 17.6, 13.4, 22]],
         bumpers: [
@@ -68,6 +71,7 @@ export const plaza: DatosHoyo[] = [
       .losa(9.2, 0, 13, 8, 0.5)
       .borde(1.8, 14.6, 9.2, 16.8)
       .pon({
+        cajas: [rombo(-0.6, 11.1, 0.85)],
         hoyos: [[11.6, 3.6]],
         abiertos: [
           [9.2, 0, 13, 0],
@@ -101,6 +105,7 @@ export const plaza: DatosHoyo[] = [
       .borde(5.4, 13.7, 11.6, 17.2)
       .pon({
         salida: [2.2, 1.8],
+        cajas: [rombo(13.6, 17.7, 0.85), rombo(1.1, 14.7, 0.85)],
         hoyos: [[16, 6.4]],
         abiertos: [
           [4.4, 12, 13, 12],
@@ -180,6 +185,7 @@ export const plaza: DatosHoyo[] = [
       .losa(-4.6, 23.4, 1.8, 30.4, 1.2, [0, 0, 1.6, 1.6])
       .losa(1.8, 26.4, 5, 27.5, 1.2)
       .pon({
+        cajas: [rombo(-0.2, 17.2, 0.85)],
         hoyos: [[-0.4, 28.4]],
         abiertos: [
           [-7, 20.4, 2, 20.4],

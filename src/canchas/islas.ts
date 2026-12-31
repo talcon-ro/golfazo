@@ -1,6 +1,6 @@
 /* Islas Vaivén: bordes que llevan a otra isla */
 
-import { rombo } from './cascada';
+import { rombo } from './piezas';
 import { linea } from './jardin';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
@@ -15,8 +15,11 @@ export const islas: DatosHoyo[] = [
       .pon({
         pasos: [[-2.4, 9.4, 2.4, 9.4, 7.4, 4, 12.2, 4, 3]],
         hoyos: [[11.3, 13.6]],
-        cajas: [rombo(9.8, 9.4, 1.3)],
-        bumpers: [[8.2, 14.4]],
+        cajas: [rombo(9.8, 9.4, 1.3), rombo(11.7, 11.9, 0.85)],
+        bumpers: [
+          [8.2, 14.4],
+          [8, 5.2]
+        ],
         bloques: [
           [-2, 5.6],
           [2, 5.6],
@@ -41,7 +44,7 @@ export const islas: DatosHoyo[] = [
           [-2.8, 9.8],
           [14.4, 17.6]
         ],
-        cajas: [rombo(2.2, 10.2, 1)],
+        cajas: [rombo(2.2, 10.2, 1), rombo(4.1, 8.9, 0.85)],
         bloques: [
           [-2.6, 6],
           [2.4, 3],
@@ -62,7 +65,7 @@ export const islas: DatosHoyo[] = [
           [6.5, 9, 10.1, 9, 6.2, 13.6, 6.2, 17.2, 0]
         ],
         hoyos: [[13.6, 17.6]],
-        cajas: [rombo(0, 5.4, 1)],
+        cajas: [rombo(0, 5.4, 1), rombo(13.1, 3.5, 0.85)],
         bumpers: [[11.2, 6.6]],
         aspas: [[10.4, 15.6, 3, 1.5, 5, 0]],
         ventiladores: [[16.6, 14.6, 180, 8, 2.2, 5]],
@@ -93,6 +96,7 @@ export const islas: DatosHoyo[] = [
           [-2.2, 10, 2.2, 10, 7.4, 11, 11.8, 11, 1],
           [7.4, 1, 11.8, 1, 17.8, 1, 22.2, 1, 0]
         ],
+        muros: [[19.3, 3.1, 17.9, 3.5]],
         hoyos: [[20, 10.6]],
         cajas: [rombo(0, 8.2, 1), rombo(8.2, 2.8, 0.9)],
         bumpers: [
