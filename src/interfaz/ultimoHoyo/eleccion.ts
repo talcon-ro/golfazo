@@ -22,11 +22,18 @@ export function elegirPersonaje({ color, elegido, jugar, volver }: Opciones) {
       <div class="personajes" role="group" aria-label="Elegí tu personaje">
         ${IDS_PERSONAJES.map(id => tarjeta(PERSONAJES[id], color)).join('')}
       </div>
+      <div class="detalle" aria-live="polite"></div>
       <div class="fila entre pegada"><button class="b s" data-v>Volver</button><button class="b p g" data-j>Jugar</button></div>
     </div>
   </section>`);
   const tarjetas = todos('[data-p]', nodo);
-  const ver = () => tarjetas.forEach(boton => marcar(boton, boton.dataset.p === quien));
+  const ver = () => {
+    tarjetas.forEach(boton => marcar(boton, boton.dataset.p === quien));
+    const { lema } = PERSONAJES[quien];
+    nodo.querySelector('.detalle')!.innerHTML =
+      `<p class="nota">${lema}</p>${habilidadesDe(PERSONAJES[quien])}`;
+  };
+
   for (const boton of tarjetas) {
     boton.onclick = () => {
       quien = boton.dataset.p as IdPersonaje;
@@ -40,13 +47,9 @@ export function elegirPersonaje({ color, elegido, jugar, volver }: Opciones) {
   pantalla(nodo, true);
 }
 
-function tarjeta(personaje: Personaje, color: number): string {
-  const { id, nombre, rol, lema, corazones } = personaje;
+function tarjeta({ id, nombre, rol, corazones }: Personaje, color: number): string {
   return `<button class="personaje" data-p="${id}">
-    <span class="quien">${retrato(id, color)}
-      <span><b>${nombre}</b><em>${rol}</em><i class="vidas">${DIBUJO.corazon.repeat(corazones)}</i></span>
-    </span>
-    <span class="nota">${lema}</span>
-    ${habilidadesDe(personaje)}
+    ${retrato(id, color)}
+    <span><b>${nombre}</b><em>${rol}</em><i class="vidas">${DIBUJO.corazon.repeat(corazones)}</i></span>
   </button>`;
 }

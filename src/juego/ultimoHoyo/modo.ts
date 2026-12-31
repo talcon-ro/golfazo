@@ -36,6 +36,8 @@ interface AlTerminar {
 }
 
 export class ModoUltimoHoyo implements ModoAparte {
+  /** en qué lugar de la lista está quien juega en este equipo */
+  private miLugar: number;
   private arena?: ArenaEnEscena;
   private hud?: HudDelUltimo;
   private carteles?: CartelesDelUltimo;
@@ -43,11 +45,13 @@ export class ModoUltimoHoyo implements ModoAparte {
   constructor(
     readonly partida: UltimoHoyo,
     private despues: AlTerminar
-  ) {}
+  ) {
+    this.miLugar = partida.jugadores.findIndex(({ tipo }) => tipo === 'humano');
+  }
 
   /** Quien juega en este equipo */
   get yo(): Luchador {
-    return this.partida.luchadores.find(({ jugador }) => jugador.tipo === 'humano')!;
+    return this.partida.luchadores[this.miLugar];
   }
 
   /* ---- lo que pasa ---- */

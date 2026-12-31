@@ -33,14 +33,15 @@
 }
 .personajes {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
 }
 .personaje {
-  display: grid;
-  gap: 11px;
-  align-content: start;
-  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 12px;
   border: 4px solid #0000001f;
   border-radius: 10px;
   background: #0000000a;
@@ -52,26 +53,34 @@
   border-color: var(--barra);
   background: color-mix(in srgb, var(--barra) 9%, #0000);
 }
-.personaje .quien {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.personaje .quien > span {
+.personaje > span {
   display: grid;
   justify-items: start;
   gap: 3px;
 }
-.personaje .quien b {
+.personaje b {
   font:
     var(--grosor) 1.5rem/1 var(--titulos),
     Rubik,
     sans-serif;
 }
-.personaje em {
+.personaje em,
+.habi em {
   font-style: normal;
   font-weight: 600;
   opacity: 0.7;
+}
+.detalle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 18px;
+  margin-top: 16px;
+}
+.detalle .nota {
+  grid-column: 1 / -1;
+}
+.detalle .habi {
+  align-items: flex-start;
 }
 .retrato {
   display: block;
@@ -225,11 +234,11 @@
 #ultimo .ran u,
 #ultimo .ran s {
   position: absolute;
-  inset: 8.6% 0 0;
+  inset: 10% 3px 2px;
   text-decoration: none;
 }
 #ultimo .ran u {
-  border-radius: 8px;
+  border-radius: 5px;
   background: linear-gradient(#130d28b8, #130d28b8) 0 0 / 100% calc(var(--falta) * 100%) no-repeat;
 }
 #ultimo .ran s {
@@ -428,9 +437,28 @@
     grid-template-columns: 1fr;
     gap: 8px;
   }
-  .personajes,
+  .detalle,
   .estante {
     grid-template-columns: 1fr;
+  }
+  .personajes {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .personaje {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+  .personaje > span {
+    justify-items: center;
+  }
+  .personaje b {
+    font-size: 1.15rem;
+  }
+  .personaje .retrato {
+    width: 64px;
+    height: 64px;
   }
   .barra .lado .vida {
     width: 62px;
@@ -460,6 +488,18 @@
 }
 
 @media (max-height: 480px) {
+  /* celular acostado: primero los personajes, que si no quedan abajo de los tres pasos */
+  .eleccion .cuerpo {
+    display: flex;
+    flex-direction: column;
+  }
+  .eleccion .tresPasos {
+    order: 1;
+    margin-top: 16px;
+  }
+  .eleccion .pegada {
+    order: 2;
+  }
   .mochila {
     bottom: calc(10px + var(--sb));
     gap: 6px;
