@@ -117,7 +117,7 @@ export class Mecanismos {
   private disfrazar(lugares: Lugar[], padre: THREE.Group): Disfrazado[] {
     const pieles = new Set(lugares.flatMap(({ mundo }) => mundo.moviles.map(movil => movil.aspecto)));
     return [...pieles]
-      .filter(piel => piel)
+      .filter(piel => piel > 0)
       .map(piel => {
         const { adorno, medida } = ASPECTOS[piel];
         return {

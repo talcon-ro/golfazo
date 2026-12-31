@@ -1,5 +1,6 @@
 /* Qué hace cada botón del creador. En el HTML, cada uno dice cuál es con data-a */
 
+import { ASPECTOS } from '../escena/adornos/aspectos';
 import { aviso } from '../interfaz/avisos';
 import { espejo } from '../mapas/mover';
 import { con } from '../mapas/piezas';
@@ -100,7 +101,7 @@ function otroAspecto(pieza: Pieza) {
   switch (pieza.t) {
     case 'caja':
     case 'movil':
-      pieza.as = ((pieza.as ?? 0) + 1) % 13;
+      pieza.as = ((pieza.as ?? 0) + 1) % ASPECTOS.length;
       break;
     case 'adorno':
     case 'torre':
