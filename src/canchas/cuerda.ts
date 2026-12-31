@@ -116,8 +116,8 @@ export const cuerda: DatosHoyo[] = [
       .pon({
         salida: [0, 2],
         hoyos: [[-0.4, 19.2]],
-        aspas: [[6.4, 10.5, 3, 1.4, 5, 0]],
-        bumpers: [[1.6, 17.4]],
+        aspas: [[6.7, 10.5, 3, 1.2, 5, 0]],
+        bumpers: [[2.4, 17.6]],
         bloques: [
           [0, 6],
           [-4.4, 10.5],
