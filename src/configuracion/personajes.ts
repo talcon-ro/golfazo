@@ -42,7 +42,7 @@ export const PERSONAJES: Record<IdPersonaje, Personaje> = {
         id: 'embestida',
         nombre: 'Embestida',
         desc: 'Tu próximo tiro saca 2 corazones, lastima más a los guardianes y no se frena al chocar.',
-        espera: 8.2,
+        espera: 7.6,
         dura: 0
       },
       {
@@ -88,7 +88,7 @@ export const PERSONAJES: Record<IdPersonaje, Personaje> = {
         id: 'destello',
         nombre: 'Destello',
         desc: 'Aparecés en otro lugar, hasta a 8 metros. No llega adentro de un círculo enemigo.',
-        espera: 38,
+        espera: 46,
         dura: 0,
         pideLugar: true
       }

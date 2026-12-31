@@ -43,7 +43,7 @@ export const OBJETOS: Record<IdObjeto, Objeto> = {
     id: 'corazon',
     nombre: 'Corazón de repuesto',
     desc: 'Un corazón más.',
-    precio: 60,
+    precio: 55,
     mejora: { corazones: 1 }
   },
   acero: {
@@ -51,14 +51,14 @@ export const OBJETOS: Record<IdObjeto, Objeto> = {
     nombre: 'Pelota de acero',
     desc: 'Pesás más y lastimás más a los guardianes.',
     precio: 55,
-    mejora: { peso: 0.5, golpe: 1 }
+    mejora: { peso: 0.5, golpe: 0.8 }
   },
   palo: {
     id: 'palo',
     nombre: 'Palo largo',
-    desc: 'Tu tiro más fuerte llega más lejos.',
-    precio: 45,
-    mejora: { fuerza: 0.2 }
+    desc: 'Tirás más fuerte y lastimás más a los guardianes.',
+    precio: 50,
+    mejora: { fuerza: 0.2, golpe: 0.6 }
   },
   reloj: {
     id: 'reloj',
