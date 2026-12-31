@@ -36,6 +36,8 @@ export function huellaDe(pieza: Pieza): Huella {
       return [0.45, 0.45, 0, 3.2];
     case 'portal':
       return [0.8, 0.8, 0, 0.9];
+    case 'paso':
+      return [completa.la / 2, 0.35, 0, 0.9];
     case 'negro':
     case 'tornado':
       return [1.1, 1.1, 0, 1.8];
@@ -49,4 +51,5 @@ export function huellaDe(pieza: Pieza): Huella {
 }
 /** Se marca con un rectángulo; el resto, con un círculo */
 export const esCuadrada = (pieza: Pieza) =>
-  ['caja', 'movil', 'impulso', 'torre', 'gente'].includes(pieza.t) || (pieza.t === 'muro' && !pieza.as);
+  ['caja', 'movil', 'impulso', 'torre', 'gente', 'paso'].includes(pieza.t) ||
+  (pieza.t === 'muro' && !pieza.as);

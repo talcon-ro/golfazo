@@ -4,7 +4,7 @@ import type { Piso } from '../canchas/tipos';
 import { adentro, enTriangulos } from '../mundo/geometria';
 import { alturaLista } from '../mundo/suelo';
 import { caras, type Cara } from './caras';
-import { esCamino } from './piezas';
+import { apoyoDe, esCamino } from './piezas';
 import type { Pieza, Tipo } from './tipos';
 
 /** ¿(x, v) cae adentro de la cara? */
@@ -68,8 +68,9 @@ export function encima(caminos: Pieza[], piezas: Pieza[]): Pieza[] {
   const seApoya = (pieza: Pieza) =>
     !esCamino(pieza) && !elegidos.has(pieza.i) && !NO_SE_APOYAN.includes(pieza.t);
   return piezas.filter(seApoya).filter(pieza => {
-    const altura = pisoEn(caminos, pieza.x, pieza.v);
-    const hayOtroMasAlto = pisoEn(otros, pieza.x, pieza.v) > altura + 0.01;
+    const apoyo = apoyoDe(pieza);
+    const altura = pisoEn(caminos, ...apoyo);
+    const hayOtroMasAlto = pisoEn(otros, ...apoyo) > altura + 0.01;
     return !Number.isNaN(altura) && !hayOtroMasAlto;
   });
 }

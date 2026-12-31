@@ -3,7 +3,7 @@
 import { aviso } from '../interfaz/avisos';
 import { libreId } from '../mapas/arreglar';
 import { caras } from '../mapas/caras';
-import { esCamino } from '../mapas/piezas';
+import { esCamino, vaDeADos } from '../mapas/piezas';
 import { pegar, puntasLibres } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
 import { sonar } from '../sonido/sonar';
@@ -75,7 +75,7 @@ function renumerar(ed: Editor, piezas: Pieza[]) {
   const grupos = numerosNuevos(numeroDeGrupo(ed));
   for (const pieza of piezas) {
     pieza.i = numero++;
-    if (pieza.t === 'portal') {
+    if (vaDeADos(pieza)) {
       pieza.par = parejas(pieza.par ?? 0);
     }
 
@@ -111,7 +111,7 @@ function poner(ed: Editor, nuevas: Pieza[], dx: number, dv: number, elegido: boo
       ed.hoyo.piezas = [...ed.hoyo.piezas, ...nuevas].filter(seQueda);
       ed.seleccion = new Set(numeros);
       const [primera, segunda] = nuevas;
-      if (primera.t === 'portal' && !segunda) {
+      if (vaDeADos(primera) && !segunda) {
         parejaDe(ed, primera);
       }
     },

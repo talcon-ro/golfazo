@@ -8,6 +8,7 @@ import { el } from '../interfaz/dom';
 import { ICONO } from '../interfaz/iconos';
 import { ponerTema } from '../interfaz/tema';
 import { hayModal } from '../interfaz/ventanas';
+import { acomodarPasos } from '../mapas/alBorde';
 import type { Aviso } from '../mapas/avisos';
 import { temaDeMapa } from '../mapas/cancha';
 import { foto, tapones } from '../mapas/tapar';
@@ -258,6 +259,7 @@ export class Editor {
     const P = foto(this.hoyo.piezas);
     const hoyo = this.hoyo;
     f();
+    acomodarPasos(this.hoyo);
     if (mano && this.hoyo === hoyo && tapones(hoyo, P).some(pieza => mano.has(pieza.i))) {
       hoyo.piezas = [...P.values()].map(j => JSON.parse(j));
       for (const i of this.seleccion) {

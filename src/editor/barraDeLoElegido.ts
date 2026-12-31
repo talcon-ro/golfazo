@@ -17,8 +17,9 @@ const TAMANO_FIJO = new Set<Tipo>([
   'tornado',
   'gente'
 ]);
-/** Las que giradas quedan igual */
+/** Las que giradas quedan igual. Un borde portal mira siempre para afuera de su camino */
 const NO_GIRAN = new Set<Tipo>([
+  'paso',
   'salida',
   'hoyo',
   'bumper',

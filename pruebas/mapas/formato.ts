@@ -64,6 +64,7 @@ const MEDIDAS_DEL_HOYO: [nombre: string, medir: (mundo: Mundo) => number, tolera
   ['camino', deLaSalidaAlHoyo, 0.8],
   ['cajas', mundo => mundo.cajas.length, 0],
   ['portales', mundo => mundo.portales.length, 0],
+  ['bordes portal', mundo => mundo.pasos.length, 0],
   ['altura', mundo => mundo.salida.y, 0.01]
 ];
 

@@ -43,6 +43,18 @@ const PROPIAS: Record<number, Partitura> = {
     ],
     pulso: 116,
     raiz: 5
+  },
+  // las islas: va y viene entre dos acordes vecinos, como una hamaca, en modo mixolidio
+  10: {
+    escala: [0, 2, 4, 5, 7, 9, 10, 14],
+    bajos: [
+      [0, 7],
+      [-2, 5],
+      [0, 7],
+      [5, 9]
+    ],
+    pulso: 106,
+    raiz: 3
   }
 };
 

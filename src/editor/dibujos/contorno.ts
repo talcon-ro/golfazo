@@ -1,7 +1,7 @@
 /* El contorno de lo elegido, con lo que alcanza cada cosa: hasta dónde llega un aspa, adónde va un bloque, con quién va un portal */
 
 import { bordes } from '../../mapas/caras';
-import { aHoyo, con, esCamino } from '../../mapas/piezas';
+import { aHoyo, con, esCamino, sonPareja, vaDeADos } from '../../mapas/piezas';
 import type { Pieza } from '../../mapas/tipos';
 import { altoDePieza, alturaDelPiso } from '../armar';
 import { enPantalla } from '../camara';
@@ -27,7 +27,7 @@ export function dibujarContorno(ed: Editor, pieza: Pieza, color: string) {
 
   if (pieza.t === 'movil') {
     dibujarRecorrido(ed, pieza);
-  } else if (pieza.t === 'portal') {
+  } else if (vaDeADos(pieza)) {
     dibujarPareja(ed, pieza);
   }
 }
@@ -102,9 +102,7 @@ function dibujarRecorrido(ed: Editor, pieza: Pieza) {
   );
 }
 function dibujarPareja(ed: Editor, pieza: Pieza) {
-  const otro = ed.hoyo.piezas.find(
-    otra => otra.t === 'portal' && otra.par === pieza.par && otra.i !== pieza.i
-  );
+  const otro = ed.hoyo.piezas.find(otra => sonPareja(pieza, otra));
   if (otro) {
     const puntas = [pieza, otro].map(otra => enPantalla(ed, otra.x, otra.v, altoDePieza(ed, otra) + 0.6));
     dibujarLinea(ed, puntas, { color: '#ff8ad0', ancho: 3, raya: [4, 10] });

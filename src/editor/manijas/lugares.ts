@@ -144,6 +144,9 @@ const MANIJAS: Partial<Record<Tipo, Manijas>> = {
     ];
   },
   portal: (_, y) => [{ nombre: 'gira', l: 1.5, s: 0, h: y, dibujo: 'gira' }],
+  paso: (completa, y) => [
+    { nombre: 'largo3', l: completa.la / 2 + 0.1, s: 0, h: y, dibujo: 'flecha', hacia: DERECHA }
+  ],
   viento: (_, y) => [{ nombre: 'gira', l: 0, s: 2.6, h: y, dibujo: 'gira' }],
   salto: (completa, y) => [{ nombre: 'salto', l: 0, s: 0, h: y + completa.al, dibujo: 'alto' }]
 };

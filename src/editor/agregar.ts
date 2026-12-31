@@ -4,7 +4,8 @@ import { aviso } from '../interfaz/avisos';
 import { aDatos } from '../mapas/aDatos';
 import { encima, enCara } from '../mapas/altura';
 import { caras, centroDe } from '../mapas/caras';
-import { aHoyo, aPieza, con, esCamino, esVista } from '../mapas/piezas';
+import { ubicarPaso } from '../mapas/alBorde';
+import { aHoyo, aPieza, con, esCamino, esVista, vaDeADos } from '../mapas/piezas';
 import { haciaAfuera, pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
 import { pisoCerca } from '../mapas/tapar';
 import type { Par, Pieza } from '../mapas/tipos';
@@ -210,12 +211,17 @@ function sumarObjeto(ed: Editor, pieza: Pieza, centro: Par) {
     pieza.g = rumboDelCamino(ed, pieza.x, pieza.v);
   }
 
-  if (pieza.t === 'portal') {
+  if (vaDeADos(pieza)) {
     pieza.par = colorDeParLibre(ed);
   }
 
+  if (pieza.t === 'paso') {
+    [pieza.x, pieza.v] = cerca;
+    ubicarPaso(pieza, ed.hoyo.piezas);
+  }
+
   ed.hoyo.piezas.push(pieza);
-  if (pieza.t === 'portal') {
+  if (vaDeADos(pieza)) {
     parejaDe(ed, pieza);
   }
 }

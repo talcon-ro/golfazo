@@ -9,7 +9,7 @@ import { aDatos } from '../mapas/aDatos';
 import { avisos } from '../mapas/avisos';
 import { canchaDe, semillaDe, temaDeMapa } from '../mapas/cancha';
 import { caras, type Cara } from '../mapas/caras';
-import { aPieza, con, esCamino, vaEnPiso } from '../mapas/piezas';
+import { aPieza, apoyoDe, con, esCamino, vaEnPiso } from '../mapas/piezas';
 import type { Pieza } from '../mapas/tipos';
 import { compilar } from '../mundo/compilar';
 import { enTriangulos } from '../mundo/geometria';
@@ -175,7 +175,7 @@ export function altoDePieza(ed: Editor, pieza: Pieza): number {
     return pieza.t === 'viento' ? ed.mundo.salida.y + 2 : pieza.h;
   }
 
-  const y = alturaDelPiso(ed, pieza.x, pieza.v);
+  const y = alturaDelPiso(ed, ...apoyoDe(pieza));
   if (!Number.isNaN(y)) {
     return y;
   }

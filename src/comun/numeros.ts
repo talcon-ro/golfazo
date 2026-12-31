@@ -16,3 +16,5 @@ export const mezcla = (desde: number, hasta: number, t: number) => desde + (hast
 /** Lo mismo con ángulos, por el lado más corto */
 export const giro = (desde: number, hasta: number, t: number) =>
   desde + (((((hasta - desde + Math.PI) % TAU) + TAU) % TAU) - Math.PI) * t;
+/** El mismo ángulo, en grados, dicho por el lado más corto: entre -180 y 180 */
+export const giroCorto = (grados: number) => ((((grados + 180) % 360) + 360) % 360) - 180;

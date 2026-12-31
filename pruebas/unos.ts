@@ -129,7 +129,8 @@ function probarCaracter() {
       ajeno: ['trampolines', 'ventiladores', 'portales']
     },
     jardin: { tiene: datos => cuantos(datos, 'muros') > 2, ajeno: ['portales'] },
-    cascada: { tiene: datos => cuantos(datos, 'suma') === 5, ajeno: ['trampolines', 'portales'] }
+    cascada: { tiene: datos => cuantos(datos, 'suma') === 5, ajeno: ['trampolines', 'portales'] },
+    islas: { tiene: datos => cuantos(datos, 'pasos') > 0, ajeno: ['trampolines', 'portales'] }
   };
   const fallas: string[] = [];
   for (const { id, hoyos } of canchas) {

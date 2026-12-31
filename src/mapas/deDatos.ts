@@ -1,6 +1,6 @@
 /* Al revés: de los datos de un hoyo a un mapa que se puede editar */
 
-import { GRADO } from '../comun/numeros';
+import { giroCorto, GRADO } from '../comun/numeros';
 import type { DatosHoyo, Piso } from '../canchas/tipos';
 import type { IdPoder } from '../configuracion/poderes';
 import { compilar } from '../mundo/compilar';
@@ -34,7 +34,7 @@ export function deDatos(datos: DatosHoyo): HoyoMapa {
   };
 }
 /** Los datos cuentan los grados desde la derecha y las piezas desde adelante. Queda entre -180 y 180 */
-const giroDePieza = (grados: number) => r3(((((grados - 90 + 180) % 360) + 360) % 360) - 180);
+const giroDePieza = (grados: number) => r3(giroCorto(grados - 90));
 
 /* ---------- los pisos ---------- */
 /** [x, v, altura] */
@@ -134,7 +134,8 @@ const obstaculos = ({ muros = [], cajas = [], bumpers = [], trampolines = [] }: 
 ];
 
 function mecanismos(datos: DatosHoyo): Suelta[] {
-  const alturas = compilar(datos, true).ventiladores.map(ventilador => ventilador.y);
+  const { ventiladores, pasos } = compilar(datos, true);
+  const alturas = ventiladores.map(ventilador => ventilador.y);
   return [
     ...(datos.ventiladores ?? []).map(([x, v, dir, largo, ancho, fz], i): Suelta => ({
       t: 'ventilador',
@@ -159,6 +160,14 @@ function mecanismos(datos: DatosHoyo): Suelta[] {
       { t: 'portal', x, v, g: giroDePieza(dir), par },
       { t: 'portal', x: x2, v: v2, g: giroDePieza(dir2), par }
     ]),
+    ...pasos.map(({ x, z, nx, nz, largo, color }): Suelta => ({
+      t: 'paso',
+      x: r3(x),
+      v: r3(-z),
+      g: giroDePieza(Math.atan2(-nz, nx) / GRADO),
+      la: r3(largo),
+      par: color
+    })),
     ...(datos.impulsos ?? []).map(([x, v, dir, largo, ancho]): Suelta => ({
       t: 'impulso',
       x,

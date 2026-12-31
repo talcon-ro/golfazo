@@ -3,7 +3,7 @@
 import { encima, enCara } from '../mapas/altura';
 import { libreId } from '../mapas/arreglar';
 import { bordes, caras, type Borde } from '../mapas/caras';
-import { esCamino } from '../mapas/piezas';
+import { esCamino, sonPareja } from '../mapas/piezas';
 import { puntaDe, puntas } from '../mapas/puntas';
 import type { Pieza } from '../mapas/tipos';
 import { distSeg } from '../mundo/geometria';
@@ -216,8 +216,7 @@ export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
   gesto.borradas++;
   levantarPolvo(ed, tocada);
   // un portal se va con su pareja
-  const seVa = (pieza: Pieza) =>
-    pieza === tocada || (tocada.t === 'portal' && pieza.t === 'portal' && pieza.par === tocada.par);
+  const seVa = (pieza: Pieza) => pieza === tocada || sonPareja(tocada, pieza);
   ed.hoyo.piezas = ed.hoyo.piezas.filter(pieza => !seVa(pieza));
   sonar('caida', 0.4);
   armarHoyo(ed);

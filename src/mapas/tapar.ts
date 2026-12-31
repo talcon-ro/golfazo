@@ -138,7 +138,7 @@ interface Tapon {
   p: Pieza;
   h: Pieza;
 }
-const NUNCA_TAPAN: Tipo[] = ['hoyo', 'salida', 'cubo', 'impulso'];
+const NUNCA_TAPAN: Tipo[] = ['hoyo', 'salida', 'cubo', 'impulso', 'paso'];
 /** Qué pieza tapa qué hoyo: lo pisa, o entre todas le cierran la última entrada (y ahí la culpa es de cualquiera que,
     sacándola, la abra). `solo`: revisar únicamente estas piezas, por número */
 export function tapan(hoyo: HoyoMapa, solo?: Set<number>): Tapon[] {

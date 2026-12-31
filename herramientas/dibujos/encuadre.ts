@@ -40,6 +40,8 @@ function tamano(pieza: Pieza): Tamano {
       return [1.5, 2];
     case 'impulso':
       return [1.3, 0.2];
+    case 'paso':
+      return [1.5, 0.9];
     case 'salto':
       return [1, 0.5];
     case 'viento':

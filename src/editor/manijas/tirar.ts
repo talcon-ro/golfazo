@@ -141,6 +141,10 @@ const AL_TIRAR: Record<string, (tiron: Tiron) => void> = {
   largo2: tiron => {
     tiron.pieza.la = medida(tiron, largoHastaElDedo(tiron), 0.6);
   },
+  /** el de un borde portal va a lo ancho */
+  largo3: tiron => {
+    tiron.pieza.la = medida(tiron, Math.abs(tiron.l) * 2, 0.9);
+  },
   tam: ({ pieza, antes, l, s }) => {
     pieza.s = clamp(r2(Math.hypot(l, s) / (ADORNOS[antes.q]?.radio ?? 1)), 0.2, 12);
   },

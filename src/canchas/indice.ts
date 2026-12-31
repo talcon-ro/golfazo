@@ -58,8 +58,7 @@ const TODAS: DatosCancha[] = [
     id: 'islas',
     nombre: 'Islas Vaivén',
     lema: 'Cruzá un borde y seguí de largo en otra isla',
-    hoyos: islas,
-    enObra: true
+    hoyos: islas
   },
   ...OFICIALES
 ];

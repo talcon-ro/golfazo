@@ -8,6 +8,7 @@ import { distNav } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { aDatos } from './aDatos';
+import { pegarAlBorde, ubicarPareja } from './alBorde';
 import type { Aviso } from './avisos';
 import { conectar } from './conectar';
 import { aHoyo, esCamino, r3 } from './piezas';
@@ -47,6 +48,7 @@ const DE_UNA_PIEZA: Partial<Record<string, (hoyo: HoyoMapa, pieza: Pieza) => num
   chueco: llevarAlPiso,
   estrecho: (hoyo, pieza) => (destapar(hoyo, pieza) ? pieza.i : undefined),
   portalsolo: ponerlePareja,
+  pasosuelto: (hoyo, pieza) => (pegarAlBorde(pieza, hoyo.piezas) ? pieza.i : undefined),
   cruzada: (_, pieza) => desenredar(pieza)
 };
 
@@ -95,6 +97,12 @@ function llevarAlPiso(hoyo: HoyoMapa, pieza: Pieza): number {
   return pieza.i;
 }
 function ponerlePareja(hoyo: HoyoMapa, pieza: Pieza): number {
+  if (pieza.t === 'paso') {
+    const numero = agregar(hoyo, { ...pieza, i: libreId(hoyo) });
+    ubicarPareja(hoyo.piezas.at(-1)!, pieza, hoyo.piezas);
+    return numero;
+  }
+
   const mundo = mundoDe(hoyo);
   const lejosYLibre = (x: number, v: number) =>
     Math.hypot(x - pieza.x, v - pieza.v) > 5 && !tapado(mundo, x, v, 0.8);

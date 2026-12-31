@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 8 canchas clásicas y una categoría de canchas especiales (60 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 9 canchas clásicas y una categoría de canchas especiales (66 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
@@ -37,7 +37,7 @@ Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio 
 
 ## Creador de mapas
 
-Se entra desde el menú. Tiene todos los componentes del juego: 26 tipos de pieza y 74 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
+Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 74 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
 
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.

@@ -24,7 +24,8 @@ const FOTOS: Record<string, Foto> = {
   rosquilla: { hoyo: 0, dist: 34, pitch: 0.62, yaw: 1.2, en: [8, 0, 4] },
   bahia: { hoyo: 4, dist: 40, pitch: 0.5, yaw: 2.2 },
   jardin: { hoyo: 1, dist: 44, pitch: 0.8, yaw: 1.2 },
-  cascada: { hoyo: 1, dist: 38, pitch: 0.85, yaw: 1.3 }
+  cascada: { hoyo: 1, dist: 38, pitch: 0.85, yaw: 1.3 },
+  islas: { hoyo: 2, dist: 40, pitch: 0.8, yaw: 1.2 }
 };
 
 const pedidas = process.argv.slice(2);

@@ -41,6 +41,7 @@ export const DEF: Record<Tipo, Partial<Pieza>> = {
   ventilador: { la: 8, an: 2.2, fz: 7 },
   aspa: { n: 3, la: 2, per: 6, fase: 0 },
   portal: { par: 0 },
+  paso: { la: 3, par: 0 },
   impulso: { la: 2.2, an: 1.8 },
   movil: { an: 1.4, la: 1.2, al: 0.8, rx: 1.4, rv: 0, per: 4, fase: 0, as: 0 },
   cubo: {},
@@ -64,6 +65,12 @@ export const CAMINO: Tipo[] = ['recto', 'curva', 'esquina', 'disco', 'anillo', '
 export const VISTA: Tipo[] = ['torre', 'adorno', 'gente'];
 export const esCamino = (pieza: Pieza) => CAMINO.includes(pieza.t);
 export const esVista = (pieza: Pieza) => VISTA.includes(pieza.t);
+/** Las que van de a dos: lo que entra por una sale por la otra */
+const DE_A_DOS: Tipo[] = ['portal', 'paso'];
+export const vaDeADos = (pieza: Pieza) => DE_A_DOS.includes(pieza.t);
+/** ¿Son las dos bocas de un mismo portal, o los dos bordes de un mismo par? */
+export const sonPareja = (a: Pieza, b: Pieza) =>
+  a.i !== b.i && vaDeADos(a) && a.t === b.t && (a.par ?? 0) === (b.par ?? 0);
 /** Va apoyada en el piso, a la altura que tenga ahí */
 export const vaEnPiso = (pieza: Pieza) =>
   !esCamino(pieza) && !esVista(pieza) && pieza.t !== 'viento' && pieza.t !== 'ventilador';
@@ -106,6 +113,10 @@ export const aHoyo = (p: { x: number; v: number; g: number }, l: number, s: numb
   const n = Math.sin(p.g * GRADO);
   return [r3(p.x + l * c - s * n), r3(p.v + l * n + s * c)];
 };
+/** El punto del piso que sostiene a una pieza: su centro. Un borde portal está justo en la orilla, así que se mira un
+    poco más adentro */
+export const apoyoDe = (pieza: Pieza): Par =>
+  pieza.t === 'paso' ? aHoyo(pieza, 0, -0.1) : [pieza.x, pieza.v];
 /** Al revés que aHoyo: de las coordenadas del hoyo a las de la pieza */
 export const aPieza = (p: { x: number; v: number; g: number }, x: number, v: number): Par => {
   const c = Math.cos(p.g * GRADO);
