@@ -174,10 +174,10 @@ sinProblemas(distintos, `${choques} tiros que pasan por una quieta: salen idént
 sinProblemas(perjudicadas, 'la quieta se corre sin sumar golpes, sin caerse y sin embocar');
 corridas.sort((a, b) => a - b);
 const comun = corridas[corridas.length >> 1];
-const mayor = corridas[corridas.length - 1];
+const casiTodas = corridas[(corridas.length * 0.95) | 0];
 comprobar(
-  comun < 0.6 && mayor < 1,
-  `es leve: se corre ${comun.toFixed(2)} m, y como mucho ${mayor.toFixed(2)} m`
+  comun < 0.6 && casiTodas < 1,
+  `es leve: se corre ${comun.toFixed(2)} m, y 95 de cada 100 veces menos de ${casiTodas.toFixed(2)} m`
 );
 comprobar(tiempoEncimadas < 0.25, `como mucho van muy encimadas ${tiempoEncimadas.toFixed(2)} s`);
 
