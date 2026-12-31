@@ -1,7 +1,7 @@
 /* La cámara: seguir la pelota, ver el hoyo entero y presentarlo */
 
 import * as THREE from 'three';
-import { clamp, giro, mezcla } from '../../comun/numeros';
+import { clamp, giro, mezcla, suave } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
 import { rumbo } from './rumbo';
@@ -12,9 +12,6 @@ const SOBRE_LA_PELOTA = 0.45;
 const PANORAMICA = { pitch: 1.02, zoom: 1 };
 /** segundos que tarda en presentar el hoyo: desde arriba, o volando desde el anterior */
 const INTRO = { desdeArriba: 2.8, volando: 3 };
-
-/** Arranca y frena despacio */
-const suave = (t: number) => t * t * (3 - 2 * t);
 
 /** Un punto que se mira, y desde dónde: yaw es la vuelta alrededor, pitch la altura y dist la distancia */
 interface Encuadre extends V3 {

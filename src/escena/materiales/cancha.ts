@@ -31,6 +31,20 @@ const CANTO = `
     return ( smoothstep( ancho + borron, 0., enBloque ) - smoothstep( 1. - ancho - borron, 1., enBloque ) ) * nitido * step( borron, .5 );
   }`;
 
+/** Los costados de un edificio: ventanas en filas. k: el color de la pared. vAux: ancho de la cara, lugar a lo ancho y cuánto
+    falta para llegar arriba */
+const FACHADA = `
+    float columnas = floor( ( vAux.x - .5 ) / 1.5 ), paso = vAux.x / max( 1., columnas ), baja = - vAux.z - .55;
+    vec2 v = vec2( ( abs( fract( vAux.y / paso ) - .5 ) ) * paso - .38, abs( mod( baja, 2.2 ) - 1.1 ) - .55 );
+    float d = max( v.x, v.y ), w = fwidth( vAux.y ) + fwidth( vAux.z ), hoja = abs( v.x + .38 );
+    if ( columnas > .5 && baja > 0. ) {
+      // de noche, algunas tienen la luz prendida
+      float prendida = step( .45, h2( vec2( floor( vAux.y / paso ) + floor( vAux.x * 7. ), floor( baja / 2.2 ) + 40. ) ) ) * ( 1. - smoothstep( .02, .2, dot( fogColor, vec3( .3333 ) ) ) );
+      vec3 vidrio = mix( mix( ${enShader('#82c6cb')}, vec3( 1.9, 1.5, .5 ), prendida ), k * .3, 1. - smoothstep( .02, .02 + w, hoja ) );
+      diffuseColor.rgb = mix( mix( k, k * .35, 1. - smoothstep( .07, .07 + w, d ) ), vidrio, 1. - smoothstep( - w * .5, w * .5, d ) );
+    }
+    diffuseColor.rgb = mix( diffuseColor.rgb, k * .3, ( 1. - smoothstep( .015, .015 + w, abs( baja + .15 ) ) ) * .9 );`;
+
 /** Barrio Rosquilla: el pasto lleva matas, lo gris es vereda, con sus juntas, y los bloques altos son edificios con ventanas */
 const COLOR_PUEBLO = `
   vec3 k = diffuseColor.rgb; float arriba = step( .8, abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ).y ) );
@@ -42,17 +56,21 @@ const COLOR_PUEBLO = `
     float metros = dot( vPos.xz, corre ), junta = abs( fract( metros / 1.6 ) - .5 ) * 1.6, w = fwidth( metros );
     diffuseColor.rgb = mix( k, k * .3, ( 1. - smoothstep( .012, .012 + w * 1.3, junta ) ) * ( 1. - smoothstep( .08, .4, w ) ) );
   }
-  if ( vAux.w > 3.5 ) {
-    float columnas = floor( ( vAux.x - .5 ) / 1.5 ), paso = vAux.x / max( 1., columnas ), baja = - vAux.z - .55;
-    vec2 v = vec2( ( abs( fract( vAux.y / paso ) - .5 ) ) * paso - .38, abs( mod( baja, 2.2 ) - 1.1 ) - .55 );
-    float d = max( v.x, v.y ), w = fwidth( vAux.y ) + fwidth( vAux.z ), hoja = abs( v.x + .38 );
-    if ( columnas > .5 && baja > 0. ) {
-      // de noche, algunas tienen la luz prendida
-      float prendida = step( .45, h2( vec2( floor( vAux.y / paso ) + floor( vAux.x * 7. ), floor( baja / 2.2 ) + 40. ) ) ) * ( 1. - smoothstep( .02, .2, dot( fogColor, vec3( .3333 ) ) ) );
-      vec3 vidrio = mix( mix( ${enShader('#82c6cb')}, vec3( 1.9, 1.5, .5 ), prendida ), k * .3, 1. - smoothstep( .02, .02 + w, hoja ) );
-      diffuseColor.rgb = mix( mix( k, k * .35, 1. - smoothstep( .07, .07 + w, d ) ), vidrio, 1. - smoothstep( - w * .5, w * .5, d ) );
-    }
-    diffuseColor.rgb = mix( diffuseColor.rgb, k * .3, ( 1. - smoothstep( .015, .015 + w, abs( baja + .15 ) ) ) * .9 );
+  if ( vAux.w > 3.5 ) { ${FACHADA} }`;
+
+/** Colina Sakura: el pasto lleva matas y cuelga en ondas sobre la piedra; lo demás son edificios */
+const COLOR_ANIME = `
+  vec3 k = diffuseColor.rgb; float arriba = step( .8, abs( normalize( cross( dFdx( vPos ), dFdy( vPos ) ) ).y ) );
+  bool pasto = k.g > max( k.r, k.b ) * 1.12;
+  if ( pasto ) diffuseColor.rgb = mix( k, k * .72, matas( vPos.xz, 1.1 ) * arriba );
+  if ( vAux.w > 3.5 && vAux.w < 4.5 ) {
+    if ( pasto ) {
+      float baja = - vAux.z, w = fwidth( baja ) + .004, cuelga = .3 + .55 * ruido( vec2( vAux.y * 1.3, 3. ) ) + .3 * ruido( vec2( vAux.y * 4.2, 8. ) );
+      float veta = ruido( vec2( vAux.y * .3 + 20., baja * 1.1 ) ), an = fwidth( veta ) + .004;
+      vec3 piedra = mix( ${enShader('#c9b8a6')}, ${enShader('#b09d92')}, smoothstep( .52 - an, .52 + an, veta ) );
+      piedra *= 1. - .22 * ( 1. - smoothstep( cuelga + .16 - w, cuelga + .16 + w, baja ) );   // la sombra que le hace el pasto
+      diffuseColor.rgb = mix( k * .92, piedra, smoothstep( cuelga - w, cuelga + w, baja ) );
+    } else { ${FACHADA} }
   }`;
 
 /** Nochebuena: nieve en todo lo que mira para arriba, y colgando del borde de las paredes en ondas desparejas */
@@ -76,6 +94,7 @@ const COLOR_PARED = `
     diffuseColor.rgb *= 1. + clamp( c, -1., 1. ) * .1;
   }
   if ( PUEBLO ) { ${COLOR_PUEBLO} }
+  if ( ANIME ) { ${COLOR_ANIME} }
   if ( uNieve > .5 ) { ${COLOR_NIEVE} }
   if ( uMoco > .001 && vAux.w > .5 && vAux.w < 2.5 && abs( vAux.x - uHoyo ) < .5 ) {
     float u = vAux.y, n = ruido( vec2( u * 1.7, 3. ) ), g = ruido( vec2( u * 5.2, 9. ) );
@@ -102,6 +121,10 @@ const COLOR_PISO = `
   float w = fwidth( q.x ) + fwidth( q.y ), cerca = 1. - smoothstep( .15, .6, w );
   if ( DIBUJO ) diffuseColor.rgb *= 1. + ( mod( floor( q.x * .25 ) + floor( q.y * .25 ), 2. ) - .5 ) * .035 * ( 1. - smoothstep( 1., 3., w ) );   // dibujito: color plano, con un damero que apenas se nota para leer la distancia. Sin líneas
   else diffuseColor.rgb *= 1. + ( ( ( a1 - .5 ) * .09 - smoothstep( .44, .5, max( f.x, f.y ) ) * .07 ) * cerca - smoothstep( .485, .5, max( f4.x, f4.y ) ) * .05 ) * .3 + ( a2 - .5 ) * .06;
+  if ( ANIME ) {   // la luz que pasa entre las hojas: manchas suaves que se mecen
+    float hojas = ruido( vPos.xz * .5 + vec2( uT * .06, sin( uT * .2 ) * .3 ) ) * .62 + ruido( vPos.xz * 1.6 - uT * .05 ) * .38, an = fwidth( hojas ) + .004;
+    diffuseColor.rgb *= 1. + ( smoothstep( .56 - an, .56 + an, hojas ) - .4 ) * .13 * ( 1. - smoothstep( .1, .5, an ) );
+  }
   if ( ! DIBUJO && uGrano > .5 ) {
     vec2 baldosa = fract( q * .25 );
     float grano = h2( floor( vPos.xz * 26. ) ) - .5, deCerca = 1. - smoothstep( .12, .5, w * 6.5 );

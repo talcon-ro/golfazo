@@ -1,6 +1,7 @@
 /* El cielo pintado: degradé, estrellas y nubes */
 
 import * as THREE from 'three';
+import { CIELO_ANIME } from '../anime/cielo';
 import { CIELO_AERO } from '../bahia/cielo';
 import { HORIZONTE_DEL_PUEBLO } from '../barrio/horizonte';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
@@ -26,20 +27,21 @@ const VERTICES =
   'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }';
 
 /** Un degradé, y según la hora y el estilo: estrellas (e), nubes de dibujito (n = 1), el cielo de la bahía (n = 2)
-    o el horizonte de Barrio Rosquilla (n = 3) */
+    el horizonte de Barrio Rosquilla (n = 3) o el cielo pintado de Colina Sakura (n = 4) */
 const PIXELES = `varying vec3 d; uniform vec3 a, b; uniform float e, t, n;
   ${NUBES}
   ${CIELO_AERO}
   ${HORIZONTE_DEL_PUEBLO}
+  ${CIELO_ANIME}
   float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); }
   void main(){
     vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(-.02, .5, v.y));
     if (e > .05 && v.y > .03) { vec3 q = v * 110.; vec3 f = fract(q) - .5; c += step(.991, h(floor(q))) * step(max(abs(f.x), max(abs(f.y), abs(f.z))), .2) * (.5 + .5 * sin(t * 1.6 + h(floor(q) + 3.) * 60.)) * vec3(1.1, 1., 1.4) * smoothstep(.03, .3, v.y) * e; }
-    if (n > 2.5) c = pueblo(nubes(c, v), v); else if (n > 1.5) c = cieloAero(v, a, b, t, 1., e); else if (n > .5) c = nubes(c, v);
+    if (n > 3.5) c = cieloAnime(c, v); else if (n > 2.5) c = pueblo(nubes(c, v), v); else if (n > 1.5) c = cieloAero(v, a, b, t, 1., e); else if (n > .5) c = nubes(c, v);
     gl_FragColor = vec4(c, 1.);
   }`;
 
-export const NUBES_DE = { ninguna: 0, dibujito: 1, bahia: 2, pueblo: 3 };
+export const NUBES_DE = { ninguna: 0, dibujito: 1, bahia: 2, pueblo: 3, anime: 4 };
 
 /** La esfera que rodea todo, pintada por dentro */
 export class Boveda extends THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {

@@ -1,6 +1,7 @@
 /* Todo lo que decora una cancha sin cambiar el juego. Para sumar uno: agregarlo al archivo de su grupo, y aparece solo en el creador */
 import type * as THREE from 'three';
 import { fundir } from '../comun/piezas';
+import { ANIME } from './anime';
 import { BAHIA } from './bahia';
 import { BARRIO } from './barrio';
 import { CASA } from './casa';
@@ -22,6 +23,7 @@ export const ADORNOS: Record<string, Adorno> = {
   ...ROSQUILLAS,
   ...NATURALEZA,
   ...NAVIDAD,
+  ...ANIME,
   ...JUGUETES,
   ...BAHIA,
   ...PISO

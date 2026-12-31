@@ -5,7 +5,7 @@ import { mezclar } from '../comun/azar';
 /** Las que van pasando debajo del nombre. La primera es la que ve quien llega por primera vez */
 const FRASES = [
   'Minigolf entre torres gigantes, con 24 poderes para arruinarles el tiro a tus amigos.',
-  '90 hoyos. 24 poderes. Cero piedad.',
+  '96 hoyos. 24 poderes. Cero piedad.',
   'Si la pelota se cayó, fue el viento. Siempre es el viento.',
   'El que emboca en uno grita el nombre del juego. Son las reglas.',
   'Ningún carpincho fue molestado durante este hoyo.',

@@ -81,7 +81,9 @@ function presentar(corrido: V3 | undefined) {
   const { mundo, datos, cancha, iTarjeta: iT, hoyos, config: cfg } = partida;
   escena.cam.nuevoHoyo(mundo, mundo.salida, true, corrido);
   const nombre = cfg.modo === 'torneo' ? `${cancha.nombre} · ` : '';
-  anuncio(datos.nombre, `Hoyo ${iT + 1} de ${hoyos.length} · ${nombre}Par ${mundo.par}`);
+  // en el anime, cada hoyo es un episodio
+  const que = escena.tema.anime ? 'Episodio' : 'Hoyo';
+  anuncio(datos.nombre, `${que} ${iT + 1} de ${hoyos.length} · ${nombre}Par ${mundo.par}`);
   avisarPelotasDeDeporte();
 }
 function avisarPelotasDeDeporte() {

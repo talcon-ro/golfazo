@@ -2,7 +2,7 @@
 
 import { eco, tono } from '../instrumentos';
 import { mesa } from '../mesa';
-import { afinar, type Toque } from './notas';
+import { afinar, desplegar, mayor, type Toque } from './notas';
 
 interface Villancico {
   /** pasos por minuto. El paso es la nota más corta de la melodía */
@@ -42,23 +42,12 @@ const VILLANCICOS: Villancico[] = [
   }
 ];
 
-/** Semitonos de cada nota de la escala mayor */
-const MAYOR = [0, 2, 4, 5, 7, 9, 11];
-const semitonosDe = (grado: number) => MAYOR[(grado - 1) % 7] + 12 * Math.floor((grado - 1) / 7);
 /** Sol, a la altura de una cajita de música */
 const RAIZ = 392;
 
-/** Un villancico, paso por paso: qué nota empieza en cada uno, o 0 */
-function desplegar({ melodia }: Villancico): number[] {
-  return melodia.split(' ').flatMap(nota => {
-    const [grado, dura] = nota.split(':').map(Number);
-    return [grado, ...Array.from({ length: dura - 1 }, () => 0)];
-  });
-}
-
 const LISTOS = VILLANCICOS.map(cual => ({
   ...cual,
-  notas: desplegar(cual),
+  notas: desplegar(cual.melodia),
   bajos: cual.acordes.split(' ').map(Number)
 }));
 
@@ -80,7 +69,7 @@ export function tocarNavidad(toque: Toque, cuando: number): number {
   const paso = toque.paso - desde;
   const grado = notas[paso];
   if (grado) {
-    cajita(afinar(RAIZ, semitonosDe(grado)), 0.24, cuando);
+    cajita(afinar(RAIZ, mayor(grado)), 0.24, cuando);
   }
 
   const enCompas = paso % compas;
@@ -104,12 +93,12 @@ function acompanar(bajo: number, enCompas: number, cuando: number) {
 
   const salida = mesa!.musica;
   if (!enCompas) {
-    const grave = afinar(RAIZ / 4, semitonosDe(bajo));
+    const grave = afinar(RAIZ / 4, mayor(bajo));
     tono({ de: grave, dura: 1.1, volumen: 0.34, onda: 'triangle', cuando, salida, ataque: 0.012 });
     return;
   }
 
-  const nota = afinar(RAIZ / 2, semitonosDe(bajo + ARPEGIO[enCompas / 2]));
+  const nota = afinar(RAIZ / 2, mayor(bajo + ARPEGIO[enCompas / 2]));
   tono({ de: nota, dura: 0.5, volumen: 0.09, cuando, salida });
 }
 

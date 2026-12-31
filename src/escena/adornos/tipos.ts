@@ -11,6 +11,7 @@ export const GRUPOS = {
   rosquillas: 'Rosquillas',
   naturaleza: 'Naturaleza',
   navidad: 'Navidad',
+  anime: 'Anime',
   juguetes: 'Juguetes',
   bahia: 'Bahía',
   piso: 'En el piso'

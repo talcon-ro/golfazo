@@ -2,7 +2,8 @@
 
 import * as THREE from 'three';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
-import { nieblaSinSenal, SENAL_PUEBLO } from '../materiales/niebla';
+import { nieblaSinSenal, SENAL_ANIME, SENAL_PUEBLO } from '../materiales/niebla';
+import { UNIFORMES } from '../materiales/uniformes';
 import { PANTALLA_ENTERA } from './pantalla';
 
 /* ------------------------------------------------------------------
@@ -23,7 +24,7 @@ const PUNTOS = Array.from({ length: VECINOS }, (_, i) => {
     que en lo opaco no se usa. Así va la pelota: como en la tele, la línea le da toda la vuelta */
 export const MARCA_DE_LINEA = 0.5;
 const PIXELES = `
-  varying vec2 v; uniform sampler2D tDiffuse, tProf; uniform mat4 inv, mundo; uniform vec2 cor, niebla; uniform vec3 tinta; uniform float grosor, pueblo;
+  varying vec2 v; uniform sampler2D tDiffuse, tProf; uniform mat4 inv, mundo; uniform vec2 cor, niebla; uniform vec3 tinta; uniform float grosor, pueblo, propio, veloz, t;
   vec3 en( vec2 u ){ float d = texture2D( tProf, u ).x; vec4 p = inv * vec4( vec3( u, d ) * 2. - 1., 1. ); return p.xyz / p.w; }
   float marca( vec2 u ){ return clamp( ( 1. - texture2D( tDiffuse, u ).a ) / MARCA, 0., 1. ); }
   void main(){
@@ -46,7 +47,13 @@ const PIXELES = `
       a *= ve * mix( 1., .5, smoothstep( 14., 46., lj ) ); b *= ve * mix( 1., .55, smoothstep( 12., 60., lj ) );
       // como en los dibujos: negro en lo que está cerca, y en el fondo una línea del mismo color, más oscura
       c.rgb = mix( c.rgb, c.rgb * vec3( .3, .26, .3 ), b );
-      c.rgb = mix( c.rgb, mix( tinta, c.rgb * vec3( .34, .28, .42 ), smoothstep( 8., 30., lj ) * .85 ), a );
+      c.rgb = mix( c.rgb, mix( tinta, c.rgb * vec3( .34, .28, .42 ), max( propio, smoothstep( 8., 30., lj ) * .85 ) ), a );
+    }
+    if ( veloz > .01 ) {   // líneas de velocidad: rayas claras que salen del borde y apuntan al medio
+      vec2 u = ( v - .5 ) * vec2( cor.y / cor.x, 1. ); float largo = length( u ) / length( vec2( cor.y / cor.x, 1. ) * .5 ), giro = atan( u.y, u.x ) * 26.;
+      float raya = floor( giro ), azar = fract( sin( raya * 78.2 + floor( t * 16. ) * 12.9 ) * 43758.5 ), desde = .62 + .5 * azar;
+      float punta = clamp( ( largo - desde ) * 2.4, 0., .5 ), w = fwidth( giro );
+      if ( w < 3. ) c.rgb = mix( c.rgb, vec3( .95 ), ( 1. - smoothstep( punta - w * .5, punta + w * .5, abs( fract( giro ) - .5 ) ) ) * step( .001, punta ) * veloz * .6 );
     }
     gl_FragColor = vec4( c.rgb, 1. );
   }`;
@@ -64,7 +71,12 @@ export class Tinta extends Pass {
     niebla: { value: new THREE.Vector2(60, 200) },
     grosor: { value: 1.6 },
     /** 1: hay suelo, y las torres no se pierden hacia abajo */
-    pueblo: { value: 0 }
+    pueblo: { value: 0 },
+    /** cuánto toma la línea el color de lo que rodea, aunque esté cerca. En los animes no es negra */
+    propio: { value: 0 },
+    /** líneas de velocidad, de 0 a 1 */
+    veloz: { value: 0 },
+    t: UNIFORMES.uT
   };
 
   constructor(
@@ -100,6 +112,16 @@ export class Tinta extends Pass {
     this.datos.tinta.value.set(color);
   }
 
+  /** Las líneas de velocidad de los animes. cuanto: de 0 a 1. Se van solas */
+  acelerar(cuanto: number) {
+    this.datos.veloz.value = Math.max(this.datos.veloz.value, cuanto);
+  }
+
+  actualizar(dt: number) {
+    const { veloz } = this.datos;
+    veloz.value = Math.max(0, veloz.value - dt * 1.5);
+  }
+
   render(renderer: THREE.WebGLRenderer, sale: THREE.WebGLRenderTarget, entra: THREE.WebGLRenderTarget) {
     const { datos, camara } = this;
     const { near, far } = this.escena.fog as THREE.Fog;
@@ -109,8 +131,12 @@ export class Tinta extends Pass {
     datos.mundo.value.copy(camara.matrixWorld);
     datos.cor.value.set(1 / entra.width, 1 / entra.height);
     datos.niebla.value.set(nieblaSinSenal(near), far);
-    datos.pueblo.value = near > SENAL_PUEBLO - 100 ? 1 : 0;
-    datos.grosor.value = Math.max(1.05, Math.min(entra.width, entra.height * 1.3) * 0.0027);
+    const anime = near > SENAL_ANIME - 100;
+    datos.pueblo.value = near > SENAL_PUEBLO - 100 && !anime ? 1 : 0;
+    datos.propio.value = anime ? 0.5 : 0;
+    // la línea de los animes es más fina
+    const grosor = Math.min(entra.width, entra.height * 1.3) * (anime ? 0.0021 : 0.0027);
+    datos.grosor.value = Math.max(1.05, grosor);
     renderer.setRenderTarget(this.renderToScreen ? null : sale);
     this.pantalla.render(renderer);
   }

@@ -31,6 +31,7 @@ const FOTOS: Record<string, Foto> = {
   cuerda: { hoyo: 4, dist: 34, pitch: 0.8, yaw: 1.2, en: [0, 0, -10] },
   campo: { hoyo: 4, dist: 44, pitch: 0.86, yaw: 1.2, en: [0, 0, 11] },
   navidad: { hoyo: 0, dist: 32, pitch: 0.55, yaw: 1.2, en: [0, 0, 14] },
+  anime: { hoyo: 5, dist: 33, pitch: 0.5, yaw: 1.2, en: [0, 0, 12] },
   fantasma: {
     hoyo: 1,
     dist: 25,

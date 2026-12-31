@@ -191,6 +191,25 @@ export const TEMAS: Record<string, Tema> = {
     fondo: ['arbol', 'pino', 'molino', 'flores'],
     interfaz: { barra: '#4c6b3f', barra2: '#344b2c', acento: '#e6c58e', borde: '#e6c58e' }
   },
+  anime: {
+    tinta: '#43304f',
+    anime: true,
+    difuso: 0.85,
+    piso: '#52705c',
+    pared: '#e6d8c4',
+    obst: '#c9705c',
+    bandera: '#c8604f',
+    mecanismos: ['#c8604f', '#f7f3ea'],
+    cielo: ['#5b9fd8', '#cfe1f0'],
+    mono: ['#d9a3ae', '#9dbccb', '#dcc7a2'],
+    bicho: ['#c8604f', '#f7f3ea', '#5d7fae'],
+    sol: '#fff4e0',
+    fuerzaSol: 1.9,
+    ambiente: 0.95,
+    reflejo: 0.2,
+    fondo: ['cerezo', 'cerezo', 'cerezo', 'linterna', 'torii'],
+    interfaz: { barra: '#a8566a', barra2: '#6e3b55', acento: '#eed194', borde: '#eed194' }
+  },
   navidad: {
     navidad: true,
     estrellas: true,

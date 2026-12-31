@@ -13,7 +13,10 @@ export const clamp = (valor: number, minimo: number, maximo: number) =>
 /** Un valor entre los dos: t = 0 da el primero y t = 1, el segundo */
 export const mezcla = (desde: number, hasta: number, t: number) => desde + (hasta - desde) * t;
 
-/** Lo mismo con ángulos, por el lado más corto */
+/** Arranca y frena de a poco. t, de 0 a 1 */
+export const suave = (t: number) => t * t * (3 - 2 * t);
+
+/** Lo mismo que mezcla, con ángulos, por el lado más corto */
 export const giro = (desde: number, hasta: number, t: number) =>
   desde + (((((hasta - desde + Math.PI) % TAU) + TAU) % TAU) - Math.PI) * t;
 /** El mismo ángulo, en grados, dicho por el lado más corto: entre -180 y 180 */

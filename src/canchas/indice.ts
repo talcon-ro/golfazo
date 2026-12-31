@@ -1,5 +1,6 @@
 /* La lista de canchas, en el orden del menú. Cada una tiene su archivo en esta carpeta, y sus hoyos van del más fácil al más difícil */
 
+import { anime } from './anime';
 import { bahia } from './bahia';
 import { campo } from './campo';
 import { cascada } from './cascada';
@@ -87,6 +88,13 @@ const TODAS: DatosCancha[] = [
     nombre: 'Nochebuena',
     lema: 'Del pueblo nevado a la punta del árbol',
     hoyos: navidad,
+    especial: true
+  },
+  {
+    id: 'anime',
+    nombre: 'Colina Sakura',
+    lema: 'Un anime de seis episodios',
+    hoyos: anime,
     especial: true
   },
   ...OFICIALES

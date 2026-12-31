@@ -1,7 +1,7 @@
 /* Un ovni que se lleva una bandera. En el menú levanta la de un hoyo; en una partida, una perdida en el vacío: no toca los hoyos */
 import * as THREE from 'three';
 import { entre, uno } from '../../comun/azar';
-import { TAU } from '../../comun/numeros';
+import { suave, TAU } from '../../comun/numeros';
 import { matColor } from '../comun/colores';
 import { bola, cilindro, fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
@@ -12,8 +12,6 @@ import { CONFETI, type Sorpresa } from './tipos';
 /* Segundos de cada parte */
 const LLEGA = 3;
 const SE_VA = 8.6;
-
-const suave = (t: number) => t * t * (3 - 2 * t);
 
 const gNave = () =>
   fundir(

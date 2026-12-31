@@ -26,7 +26,7 @@ export const bordeCerca = (poligonos: V3[][], x: number, z: number, distancia: n
 
 /** Torres puestas a mano en el mapa. Su color es un número: 0 a 2 los de la cancha, 3 verde, 4 gris, 5 el de la pared */
 export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObra) {
-  const { mono, pueblo } = obra.tema;
+  const { mono, pueblo, anime } = obra.tema;
   const COLORES = [...mono, pueblo ? PASTO_OSCURO : VERDE, pueblo ? VEREDA : GRIS];
   for (const [x, v, ancho, largo, y, grados, color, propio] of mundo.datos.torres ?? []) {
     const lado = propio || (COLORES[color] ?? colorPared);
@@ -41,7 +41,8 @@ export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObr
       tapa:
         pueblo && color === 3 && !propio ? new THREE.Color(PASTO) : aclara(lado, color === 3 ? 0.12 : 0.25),
       canto: 0.08,
-      ventanas: pueblo && color !== 3 && color !== 5,
+      // en el anime también van los de pasto: el shader les dibuja el borde que cuelga sobre la piedra
+      ventanas: (anime || (pueblo && color !== 3)) && color !== 5,
       giro: grados * GRADO
     });
     obra.ocupado.push({
@@ -88,7 +89,7 @@ function ponerPilar(obra: Obra, { x, y, z }: V3, lado: string, canto: number) {
     lado,
     tapa: aclara(lado, 0.25),
     canto,
-    ventanas: obra.tema.pueblo
+    ventanas: obra.tema.pueblo || obra.tema.anime
   });
   obra.pilares.push({ x, y, z });
   obra.ocupado.push({ x, z, r: 1.5, y: y + 2.4 });

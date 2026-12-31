@@ -146,6 +146,10 @@ function probarCaracter() {
     navidad: {
       tiene: datos => datos.pisos.some(piso => piso.f) || (datos.adornos?.length ?? 0) > 1,
       ajeno: ['trampolines', 'portales', 'pasos', 'ventiladores']
+    },
+    anime: {
+      tiene: datos => (datos.adornos?.length ?? 0) > 1,
+      ajeno: ['trampolines', 'portales', 'pasos', 'ventiladores']
     }
   };
   const fallas: string[] = [];

@@ -9,6 +9,8 @@ import { ANIMALES, esVecino } from './vecinos';
 const ESPECIES: Especie[] = ['maceta', 'maceta', 'capi', 'cubo', 'hoyuelo'];
 /** En Barrio Rosquilla: animales, y algún carpincho de visita */
 const DEL_BARRIO: Especie[] = ['perro', 'gato', 'vaca', 'mapache', 'ganso', 'chancho', 'mono', 'capi'];
+/** En Colina Sakura: animalitos de anime, y algún carpincho */
+const DE_ANIME: Especie[] = ['shiba', 'shiba', 'michi', 'michi', 'conejo', 'zorro', 'tanuki', 'capi'];
 const POR_TAMANO: Record<NonNullable<Sitio['jardin']>, { especies: Especie[]; tamano: number }> = {
   grande: { especies: ['elefante', 'caballo', 'vaca'], tamano: 1.75 },
   mediano: { especies: [...DEL_BARRIO, 'perro', 'caballo'], tamano: 1.25 },
@@ -25,6 +27,7 @@ const DE_NAVIDAD: Parte[] = ['arbolito'];
 const GORRO_DEL_DE_ARRIBA: Parte[] = ['mandarina', 'mandarina', 'gorra', 'lentes', 'mate'];
 const GORRO_DE_LOS_DEMAS: (Parte | null)[] = ['lentes', 'gorra', null, null];
 const GORRO_DE_VECINO: (Parte | null)[] = ['vePaja', 'gorra', 'mate', null, null, null];
+const GORRO_DE_ANIME: (Parte | null)[] = ['anVincha', 'anFlor', null];
 const EN_LA_MANO: Objeto[] = ['banderin', 'banderin', 'dedo', 'corneta', 'largavista'];
 /** El detalle claro de algunas macetas */
 export const CREMA = '#fff4e2';
@@ -60,12 +63,16 @@ export class Sorteo {
     return pila;
   }
 
-  private bicho(
-    nivel: number,
-    elDeArriba: boolean,
-    elDeAbajo?: Especie,
-    especies = this.tema.pueblo ? DEL_BARRIO : ESPECIES
-  ): Bicho {
+  /** Quiénes viven en esta cancha */
+  private especies(): Especie[] {
+    if (this.tema.anime) {
+      return DE_ANIME;
+    }
+
+    return this.tema.pueblo ? DEL_BARRIO : ESPECIES;
+  }
+
+  private bicho(nivel: number, elDeArriba: boolean, elDeAbajo?: Especie, especies = this.especies()): Bicho {
     let especie: Especie;
     do {
       especie = this.uno(especies);
@@ -135,6 +142,10 @@ export class Sorteo {
   }
 
   private gala(especie: Especie, elDeArriba: boolean): Parte | null {
+    if (esVecino(especie) && ANIMALES[especie].iris) {
+      return elDeArriba ? this.uno(GORRO_DE_ANIME) : null;
+    }
+
     if (esVecino(especie)) {
       return elDeArriba && !ANIMALES[especie].sinGorro ? this.uno(GORRO_DE_VECINO) : null;
     }
