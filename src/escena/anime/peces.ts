@@ -6,7 +6,7 @@ import { matColor } from '../comun/colores';
 import { UNIFORMES } from '../materiales/uniformes';
 
 /** La vuelta que da una carpa de tamaño 1: cuánto se aleja para adelante y para los costados, y cuánto tarda en segundos */
-const VUELTA = { largo: 1.5, ancho: 0.85, segundos: 17 };
+const VUELTA = { largo: 1.25, ancho: 0.75, segundos: 11 };
 
 /** Dónde está y hacia dónde mira en un momento. El tamaño y la variante la hacen salir de otro lado y a otro ritmo */
 export function nadar(

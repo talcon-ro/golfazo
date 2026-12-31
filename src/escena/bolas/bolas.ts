@@ -73,7 +73,7 @@ export class Bolas {
     }
 
     const queRepelen = vistas.filter(v => v.visible && v.repele).map(v => v.p);
-    this.corazoncitos.poner(queRepelen, this.escena.altura, this.escena.reloj);
+    this.corazoncitos.poner(queRepelen, this.escena.alturaALaVista, this.escena.reloj);
   }
 
   /** Si esta cancha es de dibujito, como Barrio Rosquilla */

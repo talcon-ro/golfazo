@@ -9,8 +9,7 @@ import type { Tema } from '../configuracion/colores/tema';
 import { MEDIDAS } from '../configuracion/medidas';
 import { ESTILOS, type AspectoDeEstilo } from '../configuracion/estilos';
 import { NIVELES, type Detalle } from '../configuracion/niveles';
-import { adentro } from '../mundo/geometria';
-import { suelo } from '../mundo/suelo';
+import { suelo, sueloALaVista } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { Bolas } from './bolas/bolas';
 import { Camara } from './camara/camara';
@@ -246,14 +245,13 @@ export class Escena {
 
   /** La altura del piso; NaN donde no hay */
   altura = (x: number, z: number) => suelo(this.mundo, x, z);
-  /** Igual, pero un piso que no se ve cuenta como vacío: la mira no puede delatar dónde hay */
-  alturaALaVista = (x: number, z: number) =>
-    this.mundo.noSeVen.some(contorno => adentro(contorno, x, z)) ? NaN : this.altura(x, z);
-  /** Igual que altura, pero sin piso adentro del hoyo: para no pintar baldosas en el aire */
+  /** Igual, pero un piso que no se ve cuenta como vacío */
+  alturaALaVista = (x: number, z: number) => sueloALaVista(this.mundo, x, z);
+  /** Igual que alturaALaVista, pero sin piso adentro del hoyo: para no pintar baldosas en el aire */
   pintable = (x: number, z: number) =>
     this.mundo.hoyos.some(copa => Math.hypot(copa.x - x, copa.z - z) < MEDIDAS.RADIO_HOYO + 0.1)
       ? NaN
-      : this.altura(x, z);
+      : this.alturaALaVista(x, z);
 
   /* ---- el podio y la portada ---- */
 

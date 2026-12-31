@@ -32,7 +32,7 @@ export interface Costado {
   pared: boolean;
   /** lleva a otra isla: no es un hueco */
   paso?: true;
-  /** es de un piso que no se ve: no se dibuja */
+  /** no se dibuja: es de un piso que no se ve, o da a uno falso (ahí se dibuja su linde) */
   fantasma?: true;
 }
 /** Donde un piso común termina y sigue uno que no se ve. No cambia el juego: es para dibujar la torre también de ese lado */

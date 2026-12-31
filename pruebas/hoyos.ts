@@ -12,7 +12,7 @@ import { distNav } from '../src/mundo/navegar';
 import { copaCerca } from '../src/mundo/suelo';
 import type { Mundo } from '../src/mundo/tipos';
 import { tiroDeBot } from './comun/bots';
-import { hayCamino } from './comun/lugares';
+import { hayCamino, sobrePisoFalso } from './comun/lugares';
 import { atravesoUnaPared, rodarHastaElFinal } from './comun/pelotas';
 import './comun/azar';
 
@@ -26,14 +26,15 @@ const entornoAlAzar = () => nuevoEntorno(Math.random() * 16);
 
 /* ---------- lo que se prueba ---------- */
 
-/** Lo básico: que se pueda llegar de la salida al hoyo y a cada caja "?" */
+/** Lo básico: que se pueda llegar de la salida al hoyo y a cada caja "?". En un piso falso la caja es la carnada: se la
+    agarra al pasar, pero después la pelota se cae */
 function revisarCaminos(mundo: Mundo): string[] {
   if (!hayCamino(mundo, mundo.salida)) {
     return ['sin camino de la salida al hoyo'];
   }
 
   return mundo.bloques
-    .filter(caja => !hayCamino(mundo, caja))
+    .filter(caja => !hayCamino(mundo, caja) && !sobrePisoFalso(mundo, caja))
     .map(({ x, z }) => `caja "?" donde no se puede llegar: ${x}, ${-z}`);
 }
 
@@ -141,7 +142,8 @@ function probarHoyo(datos: DatosHoyo, espejo: boolean): { problemas: string[]; r
   }
 
   // en una cancha con todas las paredes no debería caerse casi ninguna. Si va para abajo, alguna más: llegan muy rápido
-  const cerrada = !datos.abiertos?.length && !datos.trampolines?.length && !datos.enlaces?.length;
+  const cerrada =
+    !datos.abiertos?.length && !datos.trampolines?.length && !datos.enlaces?.length && !mundo.falsos.length;
   const vaParaAbajo = mundo.caja.y0 < mundo.salida.y - 2;
   if (cerrada && azar.caidas > (vaParaAbajo ? 14 : 4)) {
     problemas.push(`${azar.caidas} caídas en cancha cerrada`);

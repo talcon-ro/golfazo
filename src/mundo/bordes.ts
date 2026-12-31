@@ -133,18 +133,15 @@ export function armarBordes(datos: DatosHoyo, pisos: Pisos, pasos: Paso[], malla
     // cara lateral: honda si da al vacío, corta si hay un escalón
     const alto = lado === 'abierto' && baja > 0 ? baja + 0.2 : 40;
     const hasta = Math.min(alto, 7);
-    if (lado !== 'falso') {
-      costados.push({
-        a,
-        b,
-        alto,
-        pared: lado === 'pared',
-        color,
-        ...(lado === 'paso' ? { paso: true } : {}),
-        ...(flota ? { fantasma: true } : {})
-      });
-    }
-
+    costados.push({
+      a,
+      b,
+      alto,
+      pared: lado === 'pared',
+      color,
+      ...(lado === 'paso' ? { paso: true } : {}),
+      ...(flota || lado === 'falso' ? { fantasma: true } : {})
+    });
     malla.cuadrado(Mat.BORDE, a, { ...a, y: a.y - hasta }, { ...b, y: b.y - hasta }, b);
   };
 
