@@ -1,0 +1,78 @@
+/* En el anime cada hoyo se presenta como un episodio: el título va escrito sobre el paisaje mientras la cámara vuela
+   (src/interfaz/episodio.ts) */
+
+#anuncio .episodio {
+  position: absolute;
+  left: max(7vw, 22px);
+  top: 22vh;
+  max-width: min(80vw, 780px);
+  text-align: left;
+  font:
+    700 clamp(2rem, 6vw, 4.2rem) / 1.02 Hind,
+    Rubik,
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #fff;
+  text-shadow:
+    0 2px 3px #1b2238a6,
+    0 3px 22px #1b2238b3;
+  animation: episodio 3.4s both;
+}
+/* el número va arriba, sobre un trazo de pincel */
+.episodio b {
+  display: block;
+  width: max-content;
+  margin-bottom: 0.5em;
+  padding: 0.42em 0.9em 0.2em;
+  background: #c8604f;
+  border-radius: 0.2em 0.9em 0.3em 0.7em / 0.7em 0.3em 0.9em 0.2em;
+  font-size: clamp(0.85rem, 1.7vw, 1.1rem);
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-shadow: none;
+}
+#anuncio .episodio small {
+  width: max-content;
+  max-width: 100%;
+  margin: 0.45em 0 0;
+  padding: 0.5em 0 0;
+  background: none;
+  border-top: 2px solid #ffffffbf;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  font:
+    600 clamp(1rem, 2vw, 1.25rem) / 1.2 Hind,
+    Rubik,
+    sans-serif;
+  letter-spacing: 0;
+  text-shadow: 0 1px 6px #1b2238cc;
+}
+
+@media (max-width: 640px) {
+  #anuncio .episodio {
+    top: 19vh;
+  }
+}
+
+@media (max-height: 480px) {
+  #anuncio .episodio {
+    top: 12vh;
+  }
+}
+
+@keyframes episodio {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  14%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}

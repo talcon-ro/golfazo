@@ -42,7 +42,9 @@ const CON_SOMBRA: Parte[] = [
   'capiPata',
   'loro',
   'zapa',
-  'vePata'
+  'vePata',
+  'esFarol',
+  'esParaguas'
 ];
 const GRANDES = CON_SOMBRA.slice(0, 10);
 const RECIBEN_SOMBRA: Parte[] = ['capi', 'labio', 'tierra'];

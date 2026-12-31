@@ -3,7 +3,7 @@
 import { TAU } from '../../../comun/numeros';
 import { flor } from '../../adornos/animePiezas';
 import { aLosLados, caja, cono, fundir, trio, type Pieza } from '../../comun/piezas';
-import { aro, BLANCO, capsula, esfera } from './piezas';
+import { aro, BLANCO, capsula, esfera, torno } from './piezas';
 
 const TINTA = '#2f2536';
 const ROSADO = '#e79aa3';
@@ -51,6 +51,13 @@ const mancha = (x: number, y: number, z: number, radio: number, escala: [number,
 });
 
 const juntar = (...piezas: (Pieza | Pieza[])[]) => fundir(piezas.flat(), true);
+
+/** Las vueltas de la paja del sombrero: el radio de cada una, y a qué altura */
+const VUELTAS_DE_PAJA = [
+  [0.18, 0.758],
+  [0.33, 0.66],
+  [0.45, 0.53]
+];
 
 export const ANIMES = {
   /** Pata de adelante, con la mano redonda */
@@ -217,6 +224,26 @@ export const ANIMES = {
         lugar: trio(lado * 0.08, 0.36, -0.37),
         giro: trio(0.4, 0, lado * 0.8),
         escala: trio(1, 1, 0.5)
+      }))
+    ),
+  /** Sombrero cónico de paja: es alto, para que le entren las orejas */
+  anKasa: () =>
+    juntar(
+      {
+        forma: torno([
+          [0.55, 0.38],
+          [0.56, 0.41],
+          [0.33, 0.66],
+          [0.1, 0.81],
+          [0, 0.83]
+        ]),
+        color: '#dcbf83'
+      },
+      VUELTAS_DE_PAJA.map(([radio, y]): Pieza => ({
+        forma: aro(radio, 0.012, TAU, 26, 5),
+        color: '#b3925a',
+        lugar: [0, y, 0],
+        giro: [Math.PI / 2, 0, 0]
       }))
     ),
   /** Una flor de cerezo arriba de la oreja */

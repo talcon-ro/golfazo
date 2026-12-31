@@ -18,7 +18,9 @@ const ACTOS: Record<Exclude<Especie, Vecino>, Acto[]> = {
   maceta: ['nada', 'nada', 'saluda', 'mira', 'baila', 'aplaude', 'charla', 'duerme'],
   capi: ['nada', 'nada', 'nada', 'mira', 'mira', 'charla', 'duerme', 'duerme'],
   cubo: ['nada', 'nada', 'saluda', 'mira', 'baila', 'baila', 'charla'],
-  hoyuelo: ['nada', 'saluda', 'saluda', 'mira', 'baila', 'aplaude', 'charla']
+  hoyuelo: ['nada', 'saluda', 'saluda', 'mira', 'baila', 'aplaude', 'charla'],
+  farol: ['nada', 'nada', 'mira', 'charla', 'duerme'],
+  paraguas: ['nada', 'mira', 'mira', 'baila', 'charla']
 };
 /** A esta distancia de la pelota ya se pueden dormir */
 const LEJOS_DE_LA_PELOTA = 14;

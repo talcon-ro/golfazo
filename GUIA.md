@@ -59,24 +59,27 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 
 ### Aspecto
 
-| Qué                                                                                          | Dónde                                    |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Cuánto brillan las cosas, cuánto resalta la pelota sobre el piso y los retoques de la imagen | `src/configuracion/graficos.ts`          |
-| Colores que puede elegir cada jugador                                                        | `src/configuracion/colores/jugadores.ts` |
-| El menú                                                                                      | `src/estilos/portada/`                   |
-| Lo que se ve encima de la partida                                                            | `src/estilos/hud/` y `src/interfaz/hud/` |
-| Las ventanas (ajustes, ayuda, jugadores, votación)                                           | `src/estilos/ventanas/`                  |
-| La tabla final                                                                               | `src/estilos/final/`                     |
-| Los íconos                                                                                   | `src/interfaz/iconos.ts`                 |
-| El nombre en 3D                                                                              | `src/escena/logo/`                       |
-| Las pelotas de otros deportes                                                                | `src/escena/pelotas/deportes.ts`         |
-| Los personajes del fondo                                                                     | `src/escena/personajes/`                 |
-| Los vecinos animales de Barrio Rosquilla                                                     | `src/escena/personajes/vecinos.ts`       |
-| Casas, árboles, muebles y demás adornos                                                      | `src/escena/adornos/`                    |
-| El pueblo que se ve abajo de Barrio Rosquilla, y su horizonte                                | `src/escena/barrio/`                     |
-| Globos, ovni, avioneta y las otras sorpresas                                                 | `src/escena/sorpresas/`                  |
-| Los papelitos al embocar                                                                     | `src/escena/festejo.ts`                  |
-| El podio                                                                                     | `src/escena/podio/`                      |
+| Qué                                                                                          | Dónde                                                       |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Cuánto brillan las cosas, cuánto resalta la pelota sobre el piso y los retoques de la imagen | `src/configuracion/graficos.ts`                             |
+| Colores que puede elegir cada jugador                                                        | `src/configuracion/colores/jugadores.ts`                    |
+| El menú                                                                                      | `src/estilos/portada/`                                      |
+| Lo que se ve encima de la partida                                                            | `src/estilos/hud/` y `src/interfaz/hud/`                    |
+| Las ventanas (ajustes, ayuda, jugadores, votación)                                           | `src/estilos/ventanas/`                                     |
+| La tabla final                                                                               | `src/estilos/final/`                                        |
+| Los íconos                                                                                   | `src/interfaz/iconos.ts`                                    |
+| El nombre en 3D                                                                              | `src/escena/logo/`                                          |
+| Las pelotas de otros deportes                                                                | `src/escena/pelotas/deportes.ts`                            |
+| Los personajes del fondo                                                                     | `src/escena/personajes/`                                    |
+| Los vecinos animales de Barrio Rosquilla                                                     | `src/escena/personajes/vecinos.ts`                          |
+| Los espíritus de Colina Sakura: el farol y el paraguas                                       | `src/escena/personajes/espiritus.ts`                        |
+| El valle de Colina Sakura, con su tren y sus luciérnagas                                     | `src/escena/anime/`                                         |
+| Los títulos de episodio de Colina Sakura                                                     | `src/interfaz/episodio.ts` y `src/estilos/hud/episodio.css` |
+| Casas, árboles, muebles y demás adornos                                                      | `src/escena/adornos/`                                       |
+| El pueblo que se ve abajo de Barrio Rosquilla, y su horizonte                                | `src/escena/barrio/`                                        |
+| Globos, ovni, avioneta y las otras sorpresas                                                 | `src/escena/sorpresas/`                                     |
+| Los papelitos al embocar                                                                     | `src/escena/festejo.ts`                                     |
+| El podio                                                                                     | `src/escena/podio/`                                         |
 
 ### Sonido
 

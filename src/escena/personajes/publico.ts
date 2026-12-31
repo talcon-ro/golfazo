@@ -17,6 +17,11 @@ import { Tropa } from './tropa';
 const LEJOS = 26;
 /** Una esfera de este radio alcanza para tapar a cualquiera, con los que lleve encima */
 const CONTORNO = 6;
+/** En el anime los personajes van "de a dos": un dibujo nuevo cada dos cuadros de cine, 12 por segundo. El paisaje y la
+    cámara siguen fluidos, como en la tele */
+const CUADRO_DE_ANIME = 1 / 12 - 0.004;
+/** Y como entre un dibujo y otro la cámara puede girar, se dibuja también a los que están cerca del borde */
+const CONTORNO_DE_ANIME = 14;
 
 /** Desde dónde se mira y qué entra en la pantalla, medido desde la cancha */
 export interface Vista {
@@ -34,6 +39,8 @@ export class Publico {
   /** con gráficos bajos se ve uno de cada dos */
   pocos = false;
   private contorno = new THREE.Sphere(new THREE.Vector3(), CONTORNO);
+  /** segundos desde el último dibujo */
+  private pasaron = 0;
   private pilas: Pila[] = [];
   private topos: Topo[] = [];
   private charca: Charca;
@@ -50,6 +57,7 @@ export class Publico {
     private anillo: Anillo | null = null
   ) {
     this.tropa = new Tropa(tema.pueblo);
+    this.contorno.radius = tema.anime ? CONTORNO_DE_ANIME : CONTORNO;
     this.raiz = this.tropa.raiz;
     const sorteo = new Sorteo(azar(semilla * 311 + 7), tema);
     for (const pilar of pilares) {
@@ -169,6 +177,16 @@ export class Publico {
 
   /** foco: lo que miran. vista: para dibujar solo a los que se ven, y más simples a los que están lejos */
   actualizar(dt: number, reloj: number, foco: V3, vista?: Vista) {
+    this.pasaron += dt;
+    if (this.tema.anime && vista && this.pasaron < CUADRO_DE_ANIME) {
+      return;
+    }
+
+    this.dibujar(this.pasaron, reloj, foco, vista);
+    this.pasaron = 0;
+  }
+
+  private dibujar(dt: number, reloj: number, foco: V3, vista?: Vista) {
     const { tropa, charca, cielo } = this;
     const cuadro: Cuadro = { dt, reloj, foco };
     const elegirDetalle = (punto: V3, falta = false) => {

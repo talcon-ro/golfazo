@@ -4,7 +4,8 @@ import type { Tema } from '../../configuracion/colores/tema';
 import { ponerCara, SIN_CEJAS, type FormaDeCara, type Gesto } from './cara';
 import { CREMA } from './nacer';
 import type { Cuerpo } from './poses';
-import type { Acto, Animo, Bicho, Especie, Vecino } from './tipos';
+import { ponerEspiritu } from './espiritus';
+import type { Acto, Animo, Bicho, Especie, Espiritu, Vecino } from './tipos';
 import type { Tropa } from './tropa';
 import { altoDeVecino, esVecino, ponerVecino } from './vecinos';
 
@@ -33,7 +34,7 @@ const claro = (color: string, cuanto: number) =>
 
 /** Cuánto sube cada especie al que tiene arriba */
 export const altoDe = (especie: Especie) => (esVecino(especie) ? altoDeVecino(especie) : ALTO[especie]);
-const ALTO = { maceta: 0.82, capi: 0.93, cubo: 0.92, hoyuelo: 0.93 };
+const ALTO = { maceta: 0.82, capi: 0.93, cubo: 0.92, hoyuelo: 0.93, farol: 1.35, paraguas: 1.45 };
 
 /** De dónde salen los brazos */
 const HOMBRO = { maceta: { x: 0.35, y: 0.6 }, cubo: { x: 0.36, y: 0.56 }, hoyuelo: { x: 0.35, y: 0.6 } };
@@ -51,6 +52,11 @@ export function ponerBicho(r: Retrato) {
     return;
   }
 
+  if (especie === 'farol' || especie === 'paraguas') {
+    ponerEspiritu(r, especie);
+    return;
+  }
+
   ponerBrazosYPiernas(r, especie);
   const cara = { maceta: ponerMaceta, cubo: ponerBaldosa, hoyuelo: ponerHoyuelo }[especie](r);
   ponerCara(r.tropa, r.lugar, cara, r.gesto);
@@ -59,7 +65,7 @@ export function ponerBicho(r: Retrato) {
 
 function ponerBrazosYPiernas(
   { tropa, bicho, lugar, cuerpo }: Retrato,
-  especie: Exclude<Especie, 'capi' | Vecino>
+  especie: Exclude<Especie, 'capi' | Espiritu | Vecino>
 ) {
   const { color, colorZapas } = bicho;
   const cadera = especie === 'cubo' ? 0.15 : 0.12;

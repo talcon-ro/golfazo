@@ -4,6 +4,7 @@ import type { DatosCancha } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import { DEPORTES } from '../../escena/pelotas/deportes';
 import { anuncio, aviso } from '../../interfaz/avisos';
+import { tituloDeEpisodio } from '../../interfaz/episodio';
 import { ponerTema } from '../../interfaz/tema';
 import { claveDe, semillaDe, temaDe } from '../../mapas/cancha';
 import { mundosDe } from '../../mapas/mundos';
@@ -30,7 +31,12 @@ export function ponerHoyo() {
   const corrido = cargarEscena(cancha);
   empezarSorpresasDelMapa(cancha.clima);
   if (!demo) {
-    alrededor.empezarHoyo(elegida.hora ?? 0, torneo ? 0 : partida.iHoyo, cancha.clima);
+    alrededor.empezarHoyo({
+      semilla: elegida.hora ?? 0,
+      hoyo: partida.iHoyo,
+      seguido: !torneo,
+      clima: cancha.clima
+    });
   }
 
   temaMusical(cancha.clima?.musica ?? elegida.i, partida.iTarjeta);
@@ -81,14 +87,15 @@ function presentar(corrido: V3 | undefined) {
   const { partida, escena } = juego;
   const { mundo, datos, cancha, iTarjeta: iT, hoyos, config: cfg } = partida;
   escena.cam.nuevoHoyo(mundo, mundo.salida, true, corrido);
-  const nombre = cfg.modo === 'torneo' ? `${cancha.nombre} · ` : '';
-  // en el anime, cada hoyo es un episodio
-  const que = escena.tema.anime ? 'Episodio' : 'Hoyo';
+  const lugar = `${iT + 1} de ${hoyos.length}`;
   const especial = especialDe(cfg.canchas[partida.iCancha], partida.iHoyo).nombre;
-  anuncio(
-    datos.nombre,
-    `${que} ${iT + 1} de ${hoyos.length} · ${nombre}Par ${mundo.par}${especial && ` · ${especial}`}`
-  );
+  const detalles = [cfg.modo === 'torneo' && cancha.nombre, `Par ${mundo.par}`, especial].filter(Boolean);
+  if (escena.tema.anime) {
+    tituloDeEpisodio(`Episodio ${lugar}`, datos.nombre, detalles.join(' · '));
+  } else {
+    anuncio(datos.nombre, [`Hoyo ${lugar}`, ...detalles].join(' · '));
+  }
+
   avisarPelotasDeDeporte();
 }
 function avisarPelotasDeDeporte() {

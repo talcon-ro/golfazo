@@ -8,6 +8,16 @@ const COPAS = ['#2f665f', '#457f5a', '#6fa256', '#a5c468'];
 const PIEDRA = ['#8f8b93', '#aaa3a0', '#c3baad', '#dbd2c0'];
 const BARRANCO = ['#8f7c7c', '#ad978a', '#c9b397', '#e0cfae'];
 
+/** Las sombras de las nubes que pasan sobre el valle: manchas de unos cien metros que cruzan despacio. De noche no hay.
+    p: el lugar en el mundo, en metros. Precisa el reloj uT y uNoche */
+export const SOMBRA_DE_NUBES = `
+  uniform float uNoche;
+  float nublado( vec2 p ){
+    vec2 q = p * .024 + uT * vec2( .06, .02 );
+    return smoothstep( .3, .6, sin( q.x + 1.3 * sin( q.y * .7 ) ) + sin( q.y * 1.1 + 1.7 * sin( q.x * .6 + 2. ) ) ) * ( 1. - uNoche );
+  }
+  vec3 aLaSombra( vec3 c, float cuanta ){ return c * mix( vec3( 1. ), ${enShader('#c3cfe4')}, cuanta ); }`;
+
 const lista = (colores: string[]) => colores.map(enShader).join(', ');
 
 /** pincel: las tres texturas en un punto: x pasto, y copas, z aguada.
