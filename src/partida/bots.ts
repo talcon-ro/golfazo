@@ -13,6 +13,11 @@ import type { Jugador } from './tipos';
 /** Un paso de un bot al que le toca: primero ve si usa un poder, después pide un tiro y espera el momento de hacerlo */
 export function pensarBot(partida: Partida, jugador: Jugador, dt: number) {
   const { bot } = jugador;
+  // con el hoyo tapado por una XL no se entra: espera a que se achique y caiga
+  if (partida.entorno.tapones.length) {
+    return;
+  }
+
   bot.pausa -= dt;
   if (bot.pausa > 0) {
     return;

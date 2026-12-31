@@ -12,6 +12,7 @@ import { llegando } from '../fisica/hoyo';
 import { frio } from '../fisica/suelo';
 import type { Bola } from '../fisica/tipos';
 import { ponerARodar } from './empujones';
+import { estaTapando } from './movimiento';
 import type { Partida } from './partida';
 import type { Jugador } from './tipos';
 
@@ -58,12 +59,17 @@ export function separarPelotas(partida: Partida) {
   }
 }
 
-/** Las que todavía no salieron comparten la salida, y la fantasma y la trabada en el hoyo no tocan a nadie */
-const ocupaLugar = ({ fase, salio, quedaTrabada, bola }: Jugador) =>
-  salio && (fase === 'apunta' || fase === 'rueda') && quedaTrabada <= 0 && !bola.mods.ghost;
+/** Las que todavía no salieron comparten la salida, y la fantasma no toca a nadie */
+const ocupaLugar = ({ fase, salio, bola }: Jugador) =>
+  salio && (fase === 'apunta' || fase === 'rueda') && !bola.mods.ghost;
 
-/** ¿Es de las que se corren? Las quietas y las que ya casi frenaron, salvo que estén por entrar al hoyo */
-function leToca({ mundo }: Partida, { fase, empujado, esRoce, bola }: Jugador): boolean {
+/** ¿Es de las que se corren? Las quietas y las que ya casi frenaron, salvo que estén por entrar al hoyo o tapándolo */
+function leToca({ mundo }: Partida, jugador: Jugador): boolean {
+  const { fase, empujado, esRoce, bola } = jugador;
+  if (estaTapando(jugador)) {
+    return false;
+  }
+
   if (fase === 'apunta' || (empujado && esRoce)) {
     return true;
   }

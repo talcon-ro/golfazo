@@ -72,6 +72,8 @@ export type Evento =
   | { tipo: 'tornado'; p: V3 }
   | { tipo: 'pique'; p: V3; fuerza: number }
   | { tipo: 'pegote'; p: V3; pared: boolean }
-  | { tipo: 'labio'; p: V3 };
+  | { tipo: 'labio'; p: V3 }
+  /** chocó contra la XL que está tapando el hoyo */
+  | { tipo: 'tapon'; p: V3; fuerza: number };
 /** Cómo queda la pelota después de un paso */
 export type Resultado = 'rueda' | 'quieta' | 'hoyo' | 'caida';

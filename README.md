@@ -120,7 +120,7 @@ En cada hoyo hay por lo menos una pelota de otro deporte, y a cada uno de los de
 - Si un bumper cae encima de una pelota quieta, la corre sin sumar golpes.
 - Las pelotas no se enciman. La que viene rodando sigue su tiro como si no hubiera nadie, y la que está quieta se corre un poquito para hacerle lugar: más o menos medio metro, sin sumar golpes, nunca al vacío ni adentro del hoyo, y su dueño puede tirar igual mientras tanto. Si dos se frenan en el mismo lugar, se separan solas. En la salida no se tocan hasta que cada una hace su primer tiro.
 - Nada puede tapar un hoyo: los bumpers y agujeros negros se pueden pegar hasta media pelota del borde, para molestar, pero siempre queda por lo menos una entrada derecha. Más cerca no se puede, y nada se acomoda solo. En el creador vale para todas las piezas macizas: la que taparía un hoyo se ve en rojo y, si se suelta ahí, vuelve a su lugar.
-- Con Super Size la pelota es más grande que el hoyo y no entra: queda trabada en la boca hasta que se le va el efecto. Ahí se achica, cae y cuenta, con los mismos golpes.
+- Con Super Size la pelota es más grande que el hoyo y no entra: queda trabada en la boca hasta que se le va el efecto. Ahí se achica, cae y cuenta, con los mismos golpes. Mientras tanto tapa el hoyo: las demás chocan contra ella y tienen que esperar a que entre. Los bots también esperan.
 
 Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen la lista de https://puttparty.fandom.com/wiki/Power-Up; Swap Places, que cambia tu pelota de lugar con la de un rival, es propio. El resto (canchas, personajes, iconos, música y sonidos) es propio. El proyecto no tiene relación con Discord.
 

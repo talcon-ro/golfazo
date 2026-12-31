@@ -19,7 +19,7 @@ import { pensarBot } from './bots';
 import { contar, cuentasEnCero } from './cuentas';
 import { usarPoderBot } from './poderesDeBot';
 import { moverSiLaEmpujan, moverSiSoplaWind, sacarDeAbajoDelBumper } from './empujones';
-import { olvidarPlan, quedarSinTiempo, rodarPelota, volverDeLaCaida } from './movimiento';
+import { estaTapando, olvidarPlan, quedarSinTiempo, rodarPelota, volverDeLaCaida } from './movimiento';
 import { separarPelotas } from './roces';
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
@@ -305,6 +305,12 @@ export class Partida {
     }
 
     entorno.repelen.length = 0;
+    entorno.tapones = this.jugadores.filter(estaTapando).map(({ i, bola: { p, r } }) => ({
+      de: i,
+      p: { ...p },
+      r,
+      boca: copaCerca(this.mundo, p).y
+    }));
     for (const jugador of this.jugadores) {
       if (jugador.quedaGas > 0) {
         jugador.quedaGas -= dt;

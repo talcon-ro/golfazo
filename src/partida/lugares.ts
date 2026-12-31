@@ -5,6 +5,7 @@ import { MEDIDAS } from '../configuracion/medidas';
 import type { IdPoder } from '../configuracion/poderes';
 import { ALCANCE_TELEPORT } from '../configuracion/reglas';
 import { bumperTapa, entradas, ocupado, pisaTornado, type Entradas } from '../fisica/entradas';
+import { estaTapado } from '../fisica/entorno';
 import { distNav, navegar } from '../mundo/navegar';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
@@ -81,6 +82,10 @@ function motivoNoTeleport(partida: Partida, { bola }: Jugador, { x, y, z }: V3):
   // adentro del hoyo, sí: va justo al centro
   const copa = copaEn(partida, x, z);
   if (copa) {
+    if (estaTapado(entorno, copa)) {
+      return 'Hay una pelota tapando el hoyo';
+    }
+
     const hayUnoEncima = entorno.puestos.some(({ p }) =>
       estaCerca(p, copa.x, copa.z, MEDIDAS.RADIO_BUMPER + bola.r)
     );
