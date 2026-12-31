@@ -13,6 +13,14 @@ import type { DatosHoyo, Piso } from './tipos';
 
 type Punto = [x: number, v: number];
 
+interface OpcionesDeSendero {
+  ancho?: number;
+  /** Altura de cada punta */
+  alturas?: [number, number];
+  apoyo?: [number, number];
+  color?: string;
+}
+
 /** Tres decimales alcanzan, y así los datos quedan cortos */
 const redondear = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -262,6 +270,36 @@ export class Trazo {
     this.datos.pisos.push({
       p: [x0, v0, x1, v0, x1, v1, x0, v1],
       h: eje === 'v' ? [a, a, b, b] : [a, b, b, a]
+    });
+    return this;
+  }
+
+  /** Sendero angosto y sin pared entre dos puntos: un atajo sobre el vacío.
+      apoyo: para qué lado corre el borde donde se apoya cada punta, en grados: 0 = hacia la derecha, 90 = hacia adelante */
+  sendero(
+    desde: Punto,
+    hasta: Punto,
+    { ancho = 1.1, alturas = [0, 0], apoyo = [0, 0], color = '' }: OpcionesDeSendero = {}
+  ) {
+    const rumbo = Math.atan2(hasta[1] - desde[1], hasta[0] - desde[0]);
+    // si la punta no cae derecha sobre el borde, el corte queda más largo que el ancho
+    const punta = ([x, v]: Punto, grados: number): [izquierda: Punto, derecha: Punto] => {
+      const medio = ancho / 2 / Math.sin(rumbo - grados * GRADO);
+      const [dx, dv] = [Math.cos(grados * GRADO) * medio, Math.sin(grados * GRADO) * medio];
+      return [
+        [redondear(x - dx), redondear(v - dv)],
+        [redondear(x + dx), redondear(v + dv)]
+      ];
+    };
+
+    const [atrasIzquierda, atrasDerecha] = punta(desde, apoyo[0]);
+    const [adelanteIzquierda, adelanteDerecha] = punta(hasta, apoyo[1]);
+    this.quitarPared(atrasDerecha, adelanteDerecha);
+    this.quitarPared(adelanteIzquierda, atrasIzquierda);
+    this.datos.pisos.push({
+      p: [atrasIzquierda, atrasDerecha, adelanteDerecha, adelanteIzquierda].flat(),
+      h: [alturas[0], alturas[0], alturas[1], alturas[1]],
+      ...(color ? { c: color } : {})
     });
     return this;
   }
