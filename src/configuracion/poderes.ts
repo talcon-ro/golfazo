@@ -164,7 +164,7 @@ export const PODERES: Record<IdPoder, Poder> = {
     'Super Size',
     'grupal',
     '',
-    'Agranda las pelotas rivales en su próximo tiro. No entran en el hoyo: quedan trabadas en la boca hasta que se les va el efecto.',
+    'Agranda las pelotas rivales en su próximo tiro. No entran en el hoyo: quedan trabadas en la boca, tapándolo, hasta que se les va el efecto.',
     ICONO_PODER.super
   ),
   fun: P(
