@@ -8,11 +8,9 @@ import type { V3 } from '../comun/tipos';
 import { FISICA } from '../configuracion/fisica';
 import { rodar } from '../fisica/bola';
 import { caminoFirme } from '../fisica/caminoFirme';
-import { llegando } from '../fisica/hoyo';
 import { frio } from '../fisica/suelo';
 import type { Bola } from '../fisica/tipos';
 import { ponerARodar } from './empujones';
-import { estaTapando } from './movimiento';
 import type { Partida } from './partida';
 import type { Jugador } from './tipos';
 
@@ -28,6 +26,9 @@ const RAPIDEZ_AL_SEPARARSE = 4;
 const LEJOS = 0.6;
 /** Cuántas veces se separan dos quietas entre un tiro y el siguiente. Si con eso no alcanzó, no hay lugar */
 const INTENTOS = 6;
+/** Segundos entre que empieza un roce y puede empezar otro. Con Sticky Walls la que se corre queda pegada a la pared
+    enseguida: sin esta pausa la volverían a empujar en cada paso */
+const PAUSA = 0.4;
 /** Cada cuánto llega por la red el lugar de una pelota ajena, en segundos: entre medio avanza sin que se sepa */
 const ENTRE_NOTICIAS = 0.06;
 /** Para dónde se prueba correrla, en radianes: derecho y, si ahí no se puede, cada vez más de costado */
@@ -63,18 +64,10 @@ export function separarPelotas(partida: Partida) {
 const ocupaLugar = ({ fase, salio, bola }: Jugador) =>
   salio && (fase === 'apunta' || fase === 'rueda') && !bola.mods.ghost;
 
-/** ¿Es de las que se corren? Las quietas y las que ya casi frenaron, salvo que estén por entrar al hoyo o tapándolo */
-function leToca({ mundo }: Partida, jugador: Jugador): boolean {
-  const { fase, empujado, esRoce, bola } = jugador;
-  if (estaTapando(jugador)) {
-    return false;
-  }
-
-  if (fase === 'apunta' || (empujado && esRoce)) {
-    return true;
-  }
-
-  return rapidezDe(bola) < VIENE_RODANDO && !llegando(mundo, bola.p);
+/** ¿Es de las que se corren? Las quietas y las que ya está corriendo otra. A la que rueda por su tiro no se la toca: si al
+    frenar quedó encima de alguna, recién ahí se separan */
+function leToca({ entorno }: Partida, { fase, empujado, esRoce, proximoRoce }: Jugador): boolean {
+  return fase === 'apunta' ? entorno.t >= proximoRoce : empujado && esRoce;
 }
 const rapidezDe = ({ v }: Bola) => Math.hypot(v.x, v.y, v.z);
 
@@ -102,6 +95,7 @@ function hacerLugar(partida: Partida, jugador: Jugador, otro: Jugador) {
   }
 
   if (jugador.fase === 'apunta') {
+    jugador.proximoRoce = partida.entorno.t + PAUSA;
     jugador.vecesSeparada += laChocan ? 0 : 1;
     ponerARodar(partida, jugador, { por: 'pelota', velocidad: [0, 0, 0] });
   }

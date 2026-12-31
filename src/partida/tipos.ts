@@ -93,6 +93,8 @@ export interface Jugador extends Ficha {
   esRoce: boolean;
   /** veces que se separó de otra que se frenó en el mismo lugar, desde el último tiro */
   vecesSeparada: number;
+  /** cuándo la puede volver a correr otra pelota, en el reloj del hoyo */
+  proximoRoce: number;
   /** desde cuándo la traen a mal traer las aspas y los bloques */
   empujadaDesde: number;
   /** segundos que lleva sin que la toquen */

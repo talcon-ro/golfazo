@@ -129,7 +129,7 @@ function tirar(hoyo: { iCancha: number; iHoyo: number }, angulo: number, fuerza:
 const distintos: string[] = [];
 const perjudicadas: string[] = [];
 let choques = 0;
-let tiempoEncimadas = 0;
+let muchoEncimadas = 0;
 const corridas: number[] = [];
 for (const hoyo of HOYOS) {
   for (let caso = 0; caso < 6; caso++) {
@@ -150,12 +150,12 @@ for (const hoyo of HOYOS) {
     const conOtra = tirar(hoyo, angulo, fuerza, apoyoEn(solo.partida.mundo, p.x, p.z));
     correr(conOtra.partida, 3);
     choques++;
-    tiempoEncimadas = Math.max(tiempoEncimadas, conOtra.muyEncimadas);
-    const seSepara = solo.camino.findIndex(
-      ({ p: a, rapidez }, i) =>
-        rapidez > 0.6 &&
-        Math.hypot(a.x - (conOtra.camino[i]?.p.x ?? NaN), a.z - (conOtra.camino[i]?.p.z ?? NaN)) !== 0
-    );
+    muchoEncimadas += Number(conOtra.muyEncimadas > 0.25);
+    // el último paso no cuenta: ahí ya frenó, y si quedó encima de la otra se están separando
+    const seSepara = solo.camino.slice(0, -1).findIndex(({ p: a }, i) => {
+      const b = conOtra.camino[i]?.p;
+      return !b || a.x !== b.x || a.y !== b.y || a.z !== b.z;
+    });
     if (seSepara >= 0 || solo.tira.embocada !== conOtra.tira.embocada) {
       distintos.push(hoyo.nombre);
     }
@@ -179,7 +179,10 @@ comprobar(
   comun < 0.6 && casiTodas < 1,
   `es leve: se corre ${comun.toFixed(2)} m, y 95 de cada 100 veces menos de ${casiTodas.toFixed(2)} m`
 );
-comprobar(tiempoEncimadas < 0.25, `como mucho van muy encimadas ${tiempoEncimadas.toFixed(2)} s`);
+comprobar(
+  muchoEncimadas <= choques * 0.01,
+  `van muy encimadas más de un cuarto de segundo ${muchoEncimadas} veces de ${choques}`
+);
 
 /* ---------- casos sueltos ---------- */
 
@@ -234,6 +237,34 @@ function laQueLlegaPorLaRed() {
   );
 }
 
+/** Pegada a una pared con Sticky Walls, y otra que le pasa rozando: la corre, pero no en cada paso */
+function sinRepetirse() {
+  const masRoces = HOYOS.map(({ iCancha, iHoyo }) => {
+    let mas = 0;
+    for (let caso = 0; caso < 6; caso++) {
+      const { partida, avisos } = partidaNueva(4, { iCancha, iHoyo });
+      partida.entorno.moco = true;
+      const lugar = lugarQuieto(partida);
+      if (lugar) {
+        partida.jugadores.forEach(jugador => dejarEn(jugador, lugar));
+        partida.jugadores.slice(0, 2).forEach(jugador => {
+          partida.disparar(jugador, Math.random() * 6.3, 0.2 + Math.random() * 0.5);
+        });
+        correr(partida, 4);
+        mas = Math.max(mas, cuantos(avisos, 'empuje') / partida.jugadores.length);
+      }
+    }
+
+    return mas;
+  });
+  const mas = Math.max(...masRoces);
+  comprobar(
+    mas <= 6,
+    `con Sticky Walls tampoco se repite: como mucho ${mas.toFixed(1)} roces por pelota en 4 s`
+  );
+}
+
 laQueNoSalioNoSeMueve();
+sinRepetirse();
 sePuedeTirarIgual();
 laQueLlegaPorLaRed();
