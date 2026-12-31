@@ -19,6 +19,11 @@
   border-radius: 0;
   grid-auto-rows: max-content;
 }
+/* --aire: la separación entre los renglones de la tabla */
+.final .tabla {
+  --aire: 4px;
+  border-spacing: 0 var(--aire);
+}
 .final .tabla td:first-child {
   width: 46px;
   padding-left: 7px;
@@ -52,29 +57,36 @@
     Rubik,
     sans-serif;
 }
-.premios {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-  gap: 10px;
+/* La medalla cuelga del renglón de su jugador: sube lo que mide la separación entre renglones */
+.final .con-medalla td {
+  position: relative;
+  top: calc(var(--aire) * -1);
+  padding: 0 8px 6px !important;
+  border-radius: 0 0 7px 7px !important;
 }
-.premios li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 5px 9px;
+/* las dos partes de un jugador se ven como una sola tarjeta */
+.final .con-jugador td {
+  box-shadow: none !important;
+}
+.final .con-jugador td:first-child {
+  border-radius: 7px 0 0;
+}
+.final .con-jugador td:last-child {
+  border-radius: 0 7px 0 0;
+}
+.medalla {
+  /* ocupa el ancho de la tabla, sin estirarla */
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+  display: flex;
   align-items: center;
-  align-content: start;
-  background: #fff;
-  border-radius: 7px;
-  padding: 9px 9px 8px;
-  box-shadow:
-    inset 0 0 0 3px color-mix(in srgb, var(--c) 26%, #fff),
-    0 4px 0 color-mix(in srgb, var(--c) 38%, #c9cddd);
+  gap: 7px;
+  text-align: left;
 }
-.premios .ch {
-  --l: 32px;
+.medalla .ch {
+  --l: 22px;
+  flex: none;
   display: grid;
   place-items: center;
   width: var(--l);
@@ -82,48 +94,26 @@
   border-radius: 6px;
   background: var(--c);
   color: #fff;
-  box-shadow:
-    inset 0 3px 0 #ffffff59,
-    0 3px 0 color-mix(in srgb, var(--c) 62%, #000);
+  box-shadow: inset 0 2px 0 #ffffff59;
 }
-.premios .ch .ic {
-  width: 22px;
-  height: 22px;
+.medalla .ch .ic {
+  width: 70%;
+  height: 70%;
   --c: color-mix(in srgb, var(--c) 70%, #000);
 }
-.premios b {
-  grid-column: 1/-1;
+.medalla b {
+  flex: none;
   font:
-    var(--grosor) 0.78rem/1.05 var(--titulos),
+    var(--grosor) 0.8rem/1.05 var(--titulos),
     Rubik,
     sans-serif;
   letter-spacing: -0.01em;
-  margin-top: 3px;
-  color: color-mix(in srgb, var(--c) 62%, #1d1538);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c) 58%, #1d1538);
 }
-.premios .quien {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  font-weight: 700;
-  font-size: 0.88rem;
-  min-width: 0;
-}
-.premios .quien .cara {
-  width: 18px;
-  height: 18px;
-}
-.premios .quien > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.premios small {
-  grid-column: 1/-1;
-  font-size: 0.78rem;
-  line-height: 1.2;
-  margin-top: -3px;
-  color: #5b5674;
+.medalla small {
+  font: 500 0.8rem/1.15 Rubik;
+  color: #4d4866;
 }
 .final .q1 td {
   background: color-mix(in srgb, var(--oro) 34%, #fff) !important;
@@ -170,7 +160,7 @@
     padding-block: 2px;
   }
   .final .tabla {
-    border-spacing: 0 4px;
+    --aire: 3px;
   }
 }
 
@@ -188,7 +178,7 @@
 }
 
 .final .muchos {
-  border-spacing: 0 4px;
+  --aire: 2px;
 }
 .final .muchos td {
   padding-block: 1px;
@@ -209,37 +199,6 @@
 .final:has(.muchos) .cuerpo {
   gap: 8px;
 }
-.final:has(.muchos) .premios small {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .final .premios {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-  }
-  .premios li {
-    padding: 7px 7px 6px;
-    gap: 4px 6px;
-  }
-  .premios .ch {
-    --l: 26px;
-  }
-  .premios .ch .ic {
-    width: 17px;
-    height: 17px;
-  }
-  .premios .quien .cara {
-    display: none;
-  }
-  .premios b {
-    font-size: 0.66rem;
-  }
-  .premios small {
-    font-size: 0.72rem;
-  }
-}
-
 @media (max-aspect-ratio: 1/1) {
   #pantalla:has(.final) {
     align-content: end;
@@ -271,7 +230,7 @@
     padding-block: 2px;
   }
   .final .tabla {
-    border-spacing: 0 4px;
+    --aire: 3px;
   }
   .salidas {
     grid-template-columns: 1fr 1fr;
@@ -349,6 +308,100 @@
   }
   .final .tabla td {
     padding-block: 0;
+  }
+}
+
+/* con muchos jugadores, los botones van en una sola fila: así entran todas las medallas sin scrollear */
+.final:has(.varios) .salidas {
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 8px;
+  padding-inline: 10px;
+}
+.final:has(.varios) .salidas .b {
+  grid-column: auto;
+  min-height: 46px;
+  padding-inline: 6px;
+  font-size: 0.84rem;
+  line-height: 1.1;
+}
+.final:has(.varios) .salidas .nota {
+  grid-column: 1/-1;
+}
+.final:has(.varios) .salidas .b .ic {
+  display: none;
+}
+.final:has(.muchos) .cuerpo {
+  padding-block: 8px;
+}
+.final .muchos .con-medalla td {
+  padding-bottom: 3px !important;
+}
+.muchos .medalla .ch {
+  --l: 18px;
+}
+.muchos .dif {
+  padding-block: 1px;
+  line-height: 1.25;
+}
+@media (max-height: 660px) and (min-aspect-ratio: 1/1) {
+  .final:has(.muchos) {
+    max-height: calc(100dvh - 24px);
+  }
+  .final:has(.muchos) .lema {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .final {
+    max-height: 62dvh;
+  }
+  .final:has(.muchos) {
+    max-height: 75dvh;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .final {
+    max-height: 73dvh;
+  }
+  .final .lema {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .final .lema {
+    display: none;
+  }
+  .final .cuerpo {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 640px), (max-height: 480px) {
+  .final:has(.varios) .lema {
+    display: none;
+  }
+  .final .con-medalla td {
+    padding: 0 5px 4px !important;
+  }
+  .medalla {
+    gap: 5px;
+  }
+  .medalla .ch {
+    --l: 18px;
+  }
+  .medalla b {
+    font-size: 0.66rem;
+  }
+  .medalla small {
+    font-size: 0.72rem;
+  }
+  .final:has(.muchos) .cuerpo {
+    padding-block: 5px;
+  }
+  .final .muchos .con-medalla td {
+    padding-bottom: 2px !important;
+  }
+  .muchos .medalla .ch {
+    --l: 16px;
   }
 }
 

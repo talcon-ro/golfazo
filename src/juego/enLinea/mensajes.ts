@@ -9,6 +9,7 @@ import { aviso } from '../../interfaz/avisos';
 import { pantalla } from '../../interfaz/ventanas';
 import { leer } from '../../mapas/archivo';
 import { VERSION, type Mapa } from '../../mapas/tipos';
+import { cuentasDeFoto, type Cuentas } from '../../partida/cuentas';
 import { recibirAviso } from '../../partida/enRed';
 import type { AvisoRed, CanchaElegida, Config, Foto, Jugador } from '../../partida/tipos';
 import type { Mensaje, Persona, Sala } from '../../red/sala';
@@ -60,7 +61,10 @@ const DEL_ANFITRION: Record<string, (mensaje: Mensaje, sala: Sala) => void> = {
     }
   },
   pos: ({ l }) => ponerPosiciones(l as number[][]),
-  fin: ceremonia,
+  fin: ({ cu }) => {
+    tomarCuentas(cu as Cuentas[] | undefined);
+    ceremonia();
+  },
   votar: ({ ops }) => {
     ceremonia();
     votar({ ops: ops as number[] });
@@ -109,6 +113,13 @@ function recibirPartida({ m, c, j, f }: Mensaje, sala: Sala) {
 /** Un mapa que llega por la red se revisa igual que un archivo */
 const revisarMapa = (mapa: unknown): Mapa => leer({ golfazo: VERSION, mapa });
 
+/** Las cuentas del anfitrión: con las mismas, a todos les salen las mismas medallas */
+function tomarCuentas(cuentas: Cuentas[] = []) {
+  cuentas.forEach((suyas, i) => {
+    juego.partida.jugadores[i].cuentas = suyas;
+  });
+}
+
 /** f: la foto de la partida, para empezar todos con las mismas tarjetas */
 function recibirHoyo({ f }: Mensaje) {
   const { partida } = juego;
@@ -120,8 +131,7 @@ function recibirHoyo({ f }: Mensaje) {
   foto.j.forEach((guardado, i) => {
     Object.assign(partida.jugadores[i], {
       tarjeta: [...guardado.t],
-      usados: guardado.us,
-      caidas: guardado.ca,
+      cuentas: cuentasDeFoto(guardado),
       poderes: [...guardado.po]
     } satisfies Partial<Jugador>);
   });

@@ -16,6 +16,7 @@ import { canchaDe } from '../mapas/cancha';
 import { copaCerca } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { pensarBot } from './bots';
+import { contar, cuentasEnCero } from './cuentas';
 import { usarPoderBot } from './poderesDeBot';
 import { moverSiLaEmpujan, moverSiSoplaWind, sacarDeAbajoDelBumper } from './empujones';
 import { olvidarPlan, quedarSinTiempo, rodarPelota, volverDeLaCaida } from './movimiento';
@@ -57,8 +58,7 @@ export class Partida {
       fase: 'apunta',
       golpes: 0,
       tarjeta: [],
-      usados: 0,
-      caidas: 0,
+      cuentas: cuentasEnCero(),
       reloj: 0,
       poderes: [],
       proximoTiro: {},
@@ -84,12 +84,7 @@ export class Partida {
 
   /** Todo lo que pasa sale por acá, también lo que llega por la red */
   avisar(aviso: Aviso) {
-    if (aviso.a === 'poder') {
-      aviso.j.usados++;
-    } else if (aviso.a === 'caida' && aviso.sola) {
-      aviso.j.caidas++;
-    }
-
+    contar(aviso);
     this.alAvisar(aviso);
   }
 

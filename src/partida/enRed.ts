@@ -5,6 +5,7 @@ import type { IdPoder } from '../configuracion/poderes';
 import { SEGUNDOS_SIN_CUBO, SEGUNDOS_TRABADA } from '../configuracion/reglas';
 import { copiaEntorno } from '../fisica/entorno';
 import type { Evento } from '../fisica/tipos';
+import { cuentasDeFoto } from './cuentas';
 import { ajustarTamano, golpearPuesto, mudar, quedarSinTiempo } from './movimiento';
 import type { Partida } from './partida';
 import { aplicarPoder } from './poderes';
@@ -195,8 +196,9 @@ export function fotoDeLaPartida(partida: Partida): Foto {
       r: jugador.reloj,
       x: jugador.proximoTiro,
       re: jugador.quedaUnlovaball,
-      us: jugador.usados,
-      ca: jugador.caidas
+      us: jugador.cuentas.usados,
+      ca: jugador.cuentas.caidas,
+      cu: { ...jugador.cuentas }
     }))
   };
 }
@@ -218,8 +220,7 @@ export function seguirDesdeFoto(partida: Partida, f: Foto) {
       reloj: q.r,
       proximoTiro: { ...q.x },
       quedaUnlovaball: q.re,
-      usados: q.us,
-      caidas: q.ca
+      cuentas: cuentasDeFoto(q)
     } satisfies Partial<Jugador>);
     jugador.bola.p = { ...q.p };
     ajustarTamano(partida, jugador);
