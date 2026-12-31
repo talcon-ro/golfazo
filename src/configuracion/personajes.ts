@@ -42,7 +42,7 @@ export const PERSONAJES: Record<IdPersonaje, Personaje> = {
         id: 'embestida',
         nombre: 'Embestida',
         desc: 'Tu próximo tiro saca 2 corazones, lastima más a los guardianes y no se frena al chocar.',
-        espera: 8.5,
+        espera: 8.2,
         dura: 0
       },
       {

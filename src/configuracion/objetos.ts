@@ -29,14 +29,14 @@ export const OBJETOS: Record<IdObjeto, Objeto> = {
     id: 'alcancia',
     nombre: 'Alcancía',
     desc: 'Cada bochita te da 5 monedas más.',
-    precio: 35,
+    precio: 30,
     mejora: { monedas: 5 }
   },
   clavos: {
     id: 'clavos',
     nombre: 'Zapatos con clavos',
     desc: 'Volvés a tirar antes, sin esperar tanto a que frene.',
-    precio: 50,
+    precio: 55,
     mejora: { frena: 1.2 }
   },
   corazon: {
