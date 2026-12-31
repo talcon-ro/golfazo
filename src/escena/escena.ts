@@ -381,7 +381,7 @@ export class Escena {
 
   confeti(punto: V3, cuantos = 90) {
     if (this.estilo.fiesta) {
-      confeti(this.chispas, punto, cuantos, this.cam.picado);
+      confeti(this.chispas, this.tema, punto, cuantos, this.cam.picado);
     }
 
     this.serpentina.apurar();

@@ -1,7 +1,7 @@
 /* El paso del día y las sorpresas del cielo durante una partida */
 
 import type { Ambientacion, Momento } from '../canchas/tipos';
-import { entre, uno } from '../comun/azar';
+import { entre, otroNumero, uno } from '../comun/azar';
 import type { Escena } from '../escena/escena';
 import type { IdFenomeno } from '../escena/sorpresas/tipos';
 import { actualizarFondo, sonidoDeFondo } from '../sonido/ambiente/ambiente';
@@ -12,6 +12,8 @@ const DIA: Momento[] = ['amanecer', 'dia', 'tarde', 'noche'];
 const HOYO_LARGO = 55;
 /** Con qué momento puede empezar una partida, contado desde el natural de la cancha */
 const COMIENZOS = [0, 0, 1, 2, 3];
+/** Lo que dura la Serpentina de colores cuando festeja */
+const SEGUNDOS_DE_COLORES = 6;
 /** El lugar de la noche en el día */
 const NOCHE = DIA.indexOf('noche');
 /** Las sorpresas que pueden cruzar. Las que caen sobre la cancha (nieve, lluvia, pelotas, confeti) quedan solo en el menú */
@@ -38,6 +40,8 @@ export class Alrededor {
   private prox = 0;
   private vistas = new Set<IdFenomeno>();
   private ultima: IdFenomeno | null = null;
+  /** con qué se festejó la última vez */
+  private festejo = -1;
   private calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(private escena: Escena) {}
@@ -93,6 +97,28 @@ export class Alrededor {
         this.prox = this.sorprender();
       }
     }
+  }
+
+  /** Alguien de acá bajó el par: el público hace la ola, la Serpentina se pone de colores o, de noche, hay fuegos.
+      Nunca dos veces seguidas lo mismo */
+  festejar() {
+    const { sorpresas, publico, serpentina } = this.escena;
+    if (!this.activo || this.calmo) {
+      return;
+    }
+
+    const formas = [
+      () => publico.ola(),
+      () => {
+        serpentina.arcoiris = SEGUNDOS_DE_COLORES;
+      },
+      () => {
+        sorpresas.mirar();
+        sorpresas.lanzar('fuegos');
+      }
+    ];
+    this.festejo = otroNumero(this.momento === 'noche' ? formas.length : formas.length - 1, this.festejo);
+    formas[this.festejo]();
   }
 
   /** Las sorpresas que pueden pasar en este momento */

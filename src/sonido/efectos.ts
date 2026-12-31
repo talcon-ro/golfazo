@@ -1,17 +1,32 @@
 /* Cómo suena cada cosa del juego */
 
+import { entre, otroNumero } from '../comun/azar';
 import { fanfarria } from './fanfarria';
 import { arpegio, soplo, tono } from './instrumentos';
 
 /** Cómo suena algo. La fuerza va de 0 a 1 */
 export type Efecto = (fuerza: number) => void;
 
+/** Una nota apenas más aguda o más grave cada vez: lo que se oye a cada rato no suena siempre calcado */
+const varia = () => entre(0.95, 1.06);
+/** Lo que se canta al embocar. No sale dos veces seguidas la misma */
+const AL_EMBOCAR = [
+  [523, 659, 784, 1047],
+  [784, 659, 784, 1047],
+  [587, 740, 880, 1175],
+  [523, 784, 698, 880, 1047],
+  [659, 784, 988, 1319],
+  [440, 554, 659, 880]
+];
+let ultimaMelodia = -1;
+
 /** Todos los efectos del juego. Para cambiar uno, se toca acá; el de Bahía Burbuja está en `efectosBahia.ts` */
 export const EFECTOS = {
   golpe(fuerza) {
+    const sube = varia();
     tono({
-      de: 520 + fuerza * 260,
-      a: 170,
+      de: (520 + fuerza * 260) * sube,
+      a: 170 * sube,
       dura: 0.09,
       volumen: 0.5 * (0.4 + fuerza * 0.6),
       onda: 'triangle'
@@ -19,15 +34,22 @@ export const EFECTOS = {
     soplo({ de: 2600, a: 700, dura: 0.05, volumen: 0.4 * fuerza + 0.1, foco: 0.8 });
   },
   rebote(fuerza) {
-    tono({ de: 300 + fuerza * 90, a: 190, dura: 0.08, volumen: 0.3 * fuerza, onda: 'triangle' });
+    tono({
+      de: (300 + fuerza * 90) * varia(),
+      a: 190,
+      dura: 0.08,
+      volumen: 0.3 * fuerza,
+      onda: 'triangle'
+    });
     soplo({ de: 1300, a: 500, dura: 0.04, volumen: 0.2 * fuerza });
   },
   pique(fuerza) {
     tono({ de: 150, a: 80, dura: 0.12, volumen: 0.4 * fuerza });
   },
   bumper(fuerza) {
-    tono({ de: 720, a: 1250, dura: 0.1, volumen: 0.26 * fuerza, onda: 'square' });
-    tono({ de: 1440, a: 900, dura: 0.22, volumen: 0.2 * fuerza, cuando: 0.02 });
+    const sube = varia();
+    tono({ de: 720 * sube, a: 1250 * sube, dura: 0.1, volumen: 0.26 * fuerza, onda: 'square' });
+    tono({ de: 1440 * sube, a: 900 * sube, dura: 0.22, volumen: 0.2 * fuerza, cuando: 0.02 });
   },
   trampolin(fuerza) {
     tono({ de: 170, a: 760, dura: 0.34, volumen: 0.4 * fuerza, onda: 'triangle' });
@@ -109,7 +131,8 @@ export const EFECTOS = {
   },
   hoyo(fuerza) {
     soplo({ de: 400, a: 160, dura: 0.12, volumen: 0.5 * fuerza });
-    arpegio([523, 659, 784, 1047], 0.085, (nota, cuando) =>
+    ultimaMelodia = otroNumero(AL_EMBOCAR.length, ultimaMelodia);
+    arpegio(AL_EMBOCAR[ultimaMelodia], 0.085, (nota, cuando) =>
       tono({ de: nota, dura: 0.28, volumen: 0.3 * fuerza, onda: 'triangle', cuando: 0.07 + cuando })
     );
   },

@@ -93,6 +93,6 @@ function repetir() {
     canchas:
       modo === 'torneo'
         ? sortearCanchas({ modo, cancha: 0, cuantas })
-        : canchas.map(c => elegirCancha(c.i, { espejo: c.espejo, mapa: c.m }))
+        : canchas.map(c => elegirCancha(c.i, { mapa: c.m }))
   });
 }

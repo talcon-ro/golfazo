@@ -31,6 +31,8 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Cada cuánto toca una pelota de otro deporte                  | `src/escena/pelotas/sorteo.ts`   |
 | Los puestos, los premios y los nombres de los golpes         | `src/partida/resultados.ts`      |
 | Qué canchas salen en un torneo                               | `src/partida/torneo.ts`          |
+| Los hoyos especiales: cuáles hay y cada cuánto tocan         | `src/partida/especiales.ts`      |
+| Dónde caen las cajas `?` en cada partida                     | `src/mapas/repartirCajas.ts`     |
 
 ### Canchas
 
@@ -73,16 +75,18 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Casas, árboles, muebles y demás adornos                                                      | `src/escena/adornos/`                    |
 | El pueblo que se ve abajo de Barrio Rosquilla, y su horizonte                                | `src/escena/barrio/`                     |
 | Globos, ovni, avioneta y las otras sorpresas                                                 | `src/escena/sorpresas/`                  |
+| Los papelitos al embocar                                                                     | `src/escena/festejo.ts`                  |
 | El podio                                                                                     | `src/escena/podio/`                      |
 
 ### Sonido
 
-| Qué                          | Dónde                             |
-| ---------------------------- | --------------------------------- |
-| Los efectos                  | `src/sonido/efectos.ts`           |
-| La música de cada cancha     | `src/sonido/musica/partituras.ts` |
-| Pájaros, chicharras, grillos | `src/sonido/ambiente/`            |
-| La fanfarria del final       | `src/sonido/fanfarria.ts`         |
+| Qué                           | Dónde                             |
+| ----------------------------- | --------------------------------- |
+| Los efectos                   | `src/sonido/efectos.ts`           |
+| La música de cada cancha      | `src/sonido/musica/partituras.ts` |
+| Los instrumentos de la música | `src/sonido/musica/voces.ts`      |
+| Pájaros, chicharras, grillos  | `src/sonido/ambiente/`            |
+| La fanfarria del final        | `src/sonido/fanfarria.ts`         |
 
 ### Creador de mapas
 

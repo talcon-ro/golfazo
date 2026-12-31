@@ -56,8 +56,10 @@ let desde = 0;
 
 /** Toca un paso y devuelve cuánto dura. Al terminar un villancico sigue con el próximo */
 export function tocarNavidad(toque: Toque, cuando: number): number {
-  if (toque.paso < desde || !toque.paso) {
+  if (!toque.paso) {
     desde = 0;
+    // cada hoyo empieza con otro
+    cual = toque.hoyo % LISTOS.length;
   }
 
   if (toque.paso - desde >= LISTOS[cual].notas.length) {

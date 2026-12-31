@@ -28,7 +28,8 @@ const ARPEGIO = [0, 4, 7, 4, 9, 7, 4, 7];
 
 /** Toca una corchea y devuelve cuánto dura */
 export function tocarAnime(toque: Toque, cuando: number): number {
-  const paso = toque.paso % MELODIA.length;
+  // un hoyo empieza por la estrofa y el otro, por el estribillo
+  const paso = (toque.paso + (toque.hoyo % 2) * CON_FLAUTA.desde) % MELODIA.length;
   const enCompas = paso % COMPAS;
   const acorde = ACORDES[Math.floor(paso / COMPAS)];
   const grado = MELODIA[paso];

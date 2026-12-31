@@ -1,5 +1,6 @@
 /* De que se le pega a la pelota hasta que queda quieta, emboca o se cae */
 
+import { uno } from '../../comun/azar';
 import type { V3 } from '../../comun/tipos';
 import { anuncio, aviso } from '../../interfaz/avisos';
 import { copaCerca } from '../../mundo/suelo';
@@ -16,6 +17,9 @@ import type { Datos } from './tipos';
 const TIRO_VELOZ = 0.45;
 /** Quien pidió menos movimiento en su equipo no las ve */
 const CALMO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Maneras de contar que alguien embocó */
+const EMBOCO = ['embocó', 'la metió', 'la guardó', 'la mandó adentro', 'terminó'];
 
 /** Le pegaron: baldositas que saltan, sonido y a seguirla con la cámara */
 export function golpear({ j: jugador, fuerza }: Datos<'golpe'>) {
@@ -81,7 +85,7 @@ export function embocar({ j: jugador, suma }: Datos<'embocada'>) {
 
   sonar(enUno ? 'uno' : 'hoyo', Math.max(0.35, seOye(copa, jugador)));
   const agrega = suma ? `, con +${suma} por la copa` : '';
-  hud.anotar({ hoyo: partida.iTarjeta + 1, texto: `{a} embocó en ${golpes}${agrega}`, a: jugador });
+  hud.anotar({ hoyo: partida.iTarjeta + 1, texto: `{a} ${uno(EMBOCO)} en ${golpes}${agrega}`, a: jugador });
   if (esDeAca(jugador)) {
     celebrar(jugador, suma, copa);
   }
@@ -100,6 +104,9 @@ function celebrar(jugador: Datos<'embocada'>['j'], suma: number, copa: V3) {
   );
   hoyo.fijo = { p: copa, t: 1.9 };
   escena.cam.golpe(0.4);
+  if (golpes < par || golpes === 1) {
+    juego.alrededor.festejar();
+  }
 }
 
 /** Se cayó al vacío. sola: por su propio tiro, sin que la tirara nadie */
