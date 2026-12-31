@@ -52,7 +52,7 @@ export function sumarBots(jugadores: Ficha[], cuantos: number) {
 }
 function empezar(armado: Armado) {
   const { jugadores, modo } = armado;
-  const personas = jugadores.filter(j => j.tipo === 'humano');
+  const personas = jugadores.filter(ficha => ficha.tipo === 'humano');
   const [{ nombre, color }] = personas;
   preferencias.nombre = Object.values(SIN_NOMBRE).includes(nombre) ? '' : nombre;
   preferencias.color = color;
@@ -60,7 +60,7 @@ function empezar(armado: Armado) {
   comenzar({
     modo,
     canchas: sortearCanchas(armado),
-    jugadores: jugadores.map(j => ({ ...j })),
+    jugadores: jugadores.map(ficha => ({ ...ficha })),
     turnos: personas.length > 1
   });
 }

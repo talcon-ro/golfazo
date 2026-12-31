@@ -18,18 +18,18 @@ import { votar } from './votar';
 export function mostrarFinal() {
   const { partida } = juego;
   juego.tablaFinal = true;
-  const n = el(`<section class="vent final" aria-label="Resultado final">
+  const nodo = el(`<section class="vent final" aria-label="Resultado final">
     <header><h2></h2></header>
     <div class="cuerpo"><p class="lema"></p></div>
     <footer class="salidas"></footer>
   </section>`);
   const par = partida.pares.reduce((suma, uno) => suma + uno, 0);
-  n.querySelector('h2')!.textContent = quienGano();
-  n.querySelector('.lema')!.textContent = `${nombreDeLaPartida()} · Par ${par}`;
+  nodo.querySelector('h2')!.textContent = quienGano();
+  nodo.querySelector('.lema')!.textContent = `${nombreDeLaPartida()} · Par ${par}`;
   const premios = tiraPremios(partida);
-  n.querySelector('.cuerpo')!.append(tablaFinal(partida), ...(premios ? [premios] : []));
-  n.querySelector('.salidas')!.append(...salidas());
-  pantalla(n);
+  nodo.querySelector('.cuerpo')!.append(tablaFinal(partida), ...(premios ? [premios] : []));
+  nodo.querySelector('.salidas')!.append(...salidas());
+  pantalla(nodo);
 }
 function quienGano(): string {
   const { jugadores } = juego.partida;
@@ -40,7 +40,7 @@ function quienGano(): string {
 
   const ganadores = posiciones.filter(x => x.puesto === 1).map(x => x.jugador);
   if (ganadores.length > 1) {
-    return `Empate: ${ganadores.map(j => j.nombre).join(' y ')}`;
+    return `Empate: ${ganadores.map(jugador => jugador.nombre).join(' y ')}`;
   }
 
   const [ganador] = ganadores;
@@ -72,9 +72,9 @@ function salidas(): HTMLElement[] {
   ];
 }
 function boton(texto: string, icono: string, alTocar: () => void, clase = 's') {
-  const n = el(`<button class="b ${clase}">${icono}<span>${texto}</span></button>`);
-  n.onclick = alTocar;
-  return n;
+  const nodo = el(`<button class="b ${clase}">${icono}<span>${texto}</span></button>`);
+  nodo.onclick = alTocar;
+  return nodo;
 }
 
 /** Los mismos jugadores y el mismo modo. En Torneo se sortean hoyos nuevos */

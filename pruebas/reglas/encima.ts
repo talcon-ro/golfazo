@@ -50,8 +50,8 @@ function ponerEncima(iCancha: number, iHoyo: number, caso: number, nombre: strin
   const enLaSalida = caso < 2;
   const { partida, avisos } = partidaNueva(enLaSalida ? 4 : 2, { iCancha, iHoyo });
   const [yo, rival] = partida.jugadores;
-  for (const j of partida.jugadores) {
-    j.reloj = 1e6;
+  for (const jugador of partida.jugadores) {
+    jugador.reloj = 1e6;
   }
 
   if (!enLaSalida && !dejarQuieta(partida, rival)) {
@@ -76,12 +76,16 @@ function ponerEncima(iCancha: number, iHoyo: number, caso: number, nombre: strin
   rotos += Number(hubo(avisos, 'rompe'));
   correr(partida, 25);
   // un aspa la puede estar corriendo justo ahora: se espera a que terminen
-  for (let i = 0; i < 25 && partida.jugadores.some(j => j.fase === 'rueda' || j.fase === 'cae'); i++) {
+  for (
+    let i = 0;
+    i < 25 && partida.jugadores.some(jugador => jugador.fase === 'rueda' || jugador.fase === 'cae');
+    i++
+  ) {
     correr(partida, 1);
   }
 
-  for (const j of partida.jugadores) {
-    const problema = comoQuedo(partida, j);
+  for (const jugador of partida.jugadores) {
+    const problema = comoQuedo(partida, jugador);
     if (problema) {
       problemas.push(`${nombre} ${problema}`);
     }

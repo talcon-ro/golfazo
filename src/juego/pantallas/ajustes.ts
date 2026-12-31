@@ -25,16 +25,16 @@ export function ajustes(empieza: Pestana = 'audio') {
   const botones = Object.entries(PESTANAS)
     .map(([id, { titulo }]) => `<button role="tab" data-t="${id}">${titulo}</button>`)
     .join('');
-  const n = el(`<section class="vent ajus" style="--an:800px" aria-label="Ajustes">
+  const nodo = el(`<section class="vent ajus" style="--an:800px" aria-label="Ajustes">
     <header>
       <div class="pest" role="tablist">${botones}</div>
       <button class="cierra" aria-label="Cerrar">${ICONO.x}</button>
     </header>
     <div class="cuerpo" role="tabpanel"></div>
   </section>`);
-  n.querySelector<HTMLElement>('.cierra')!.onclick = cerrarModal;
-  const cuerpo = n.querySelector<HTMLElement>('.cuerpo')!;
-  const pestanas = todos('[data-t]', n);
+  nodo.querySelector<HTMLElement>('.cierra')!.onclick = cerrarModal;
+  const cuerpo = nodo.querySelector<HTMLElement>('.cuerpo')!;
+  const pestanas = todos('[data-t]', nodo);
   const ver = (cual: Pestana) => {
     for (const boton of pestanas) {
       boton.setAttribute('aria-selected', String(boton.dataset.t === cual));
@@ -52,7 +52,7 @@ export function ajustes(empieza: Pestana = 'audio') {
     boton.onclick = () => ver(boton.dataset.t as Pestana);
   }
 
-  modal(n);
+  modal(nodo);
   ver(empieza);
 }
 
@@ -65,19 +65,19 @@ const VOLUMENES: { cual: 'vInt' | 'vMun' | 'vMus'; titulo: string; muestra?: Son
   { cual: 'vMus', titulo: 'Música' }
 ];
 function audio() {
-  const n = el('<div class="ops"></div>');
-  n.append(...VOLUMENES.map(volumen));
-  return n;
+  const nodo = el('<div class="ops"></div>');
+  nodo.append(...VOLUMENES.map(volumen));
+  return nodo;
 }
 function volumen({ cual, titulo, muestra }: (typeof VOLUMENES)[number]) {
-  const n = el(`<label class="op vol">${titulo}
+  const nodo = el(`<label class="op vol">${titulo}
     <output></output>
     <input type="range" min="0" max="100" step="5" value="${Math.round(preferencias[cual] * 100)}">
     <i class="banderin"></i>
   </label>`);
-  const barra = n.querySelector('input')!;
+  const barra = nodo.querySelector('input')!;
   const mostrar = () => {
-    n.querySelector('output')!.textContent = `${barra.value} %`;
+    nodo.querySelector('output')!.textContent = `${barra.value} %`;
     barra.style.setProperty('--v', `${barra.value}%`);
   };
 
@@ -95,7 +95,7 @@ function volumen({ cual, titulo, muestra }: (typeof VOLUMENES)[number]) {
     }
   };
 
-  return n;
+  return nodo;
 }
 
 /* ---- salir ---- */
@@ -103,10 +103,10 @@ function volumen({ cual, titulo, muestra }: (typeof VOLUMENES)[number]) {
 /** Para abandonar una partida hay que tocar dos veces. Para dejar de probar un mapa, una */
 function botonDeSalir() {
   const { prueba } = juego.partida.config;
-  const n = el(`<div class="fila fin">
+  const nodo = el(`<div class="fila fin">
     <button class="b s err">${prueba ? 'Seguir editando' : 'Abandonar partida'}</button>
   </div>`);
-  const boton = n.querySelector('button')!;
+  const boton = nodo.querySelector('button')!;
   boton.onclick = () => {
     if (prueba || boton.dataset.ok) {
       cerrarModal();
@@ -118,5 +118,5 @@ function botonDeSalir() {
     boton.textContent = 'Tocá de nuevo para abandonar';
   };
 
-  return n;
+  return nodo;
 }

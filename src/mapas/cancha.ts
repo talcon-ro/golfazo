@@ -107,15 +107,15 @@ export function canchaDe(c: { i: number; m?: Mapa }): DatosCancha {
   const k = `${m.id}@${m.rev}`;
   let r = hechas.get(k);
   if (!r) {
-    const a = m.amb;
+    const ambiente = m.amb;
     const clima: Ambientacion = {
-      hora: a.hora,
-      torres: a.torres,
-      gente: a.gente,
-      bicho: a.bicho,
-      musica: a.musica,
-      sucesos: a.sucesos,
-      cada: a.cada,
+      hora: ambiente.hora,
+      torres: ambiente.torres,
+      gente: ambiente.gente,
+      bicho: ambiente.bicho,
+      musica: ambiente.musica,
+      sucesos: ambiente.sucesos,
+      cada: ambiente.cada,
       aire: true
     };
     r = {
@@ -123,7 +123,7 @@ export function canchaDe(c: { i: number; m?: Mapa }): DatosCancha {
       nombre: m.nombre || 'Mapa sin nombre',
       lema: m.lema || (m.autor ? `De ${m.autor}` : 'Hecho con el creador'),
       hoyos: m.hoyos.map((_, i) => hoyoListo(m, i)),
-      tema: temaDeMapa(a),
+      tema: temaDeMapa(ambiente),
       clima,
       foto: m.foto ?? ''
     };
@@ -143,7 +143,7 @@ export const hoyoDe = (c: { i: number; m?: Mapa }, k: number): DatosHoyo =>
 /** Un texto que distingue a cada cancha: el número si es del juego, el id y la versión si es de un mapa */
 export const claveDe = (c: { i: number; m?: Mapa }) => (c.m ? `${c.m.id}@${c.m.rev}` : String(c.i));
 /** Los colores de una cancha: los propios de un mapa, o los que le tocan en configuracion/colores */
-export const temaDe = (c: DatosCancha): Tema => c.tema ?? TEMAS[c.id];
+export const temaDe = (cancha: DatosCancha): Tema => cancha.tema ?? TEMAS[cancha.id];
 /** Número propio de cada cancha, para el sorteo del decorado y la música */
 export const semillaDe = (c: { i: number; m?: Mapa }) =>
   c.m ? [...c.m.id].reduce((a, q) => (a * 31 + q.charCodeAt(0)) % 9973, 7) + 1 : c.i + 1;

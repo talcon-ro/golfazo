@@ -55,10 +55,10 @@ export function probarMapa(ed: Editor, bot = false) {
         `<ul class="ed-lav">${mal.map(aviso => `<li>${E.alerta}<span>${txt(aviso.texto)}</span></li>`).join('')}</ul>`
       )
     );
-    const f = el(
+    const nodo = el(
       `<div class="fila fin"><button class="b p g">${E.probar}<span>Arreglar y probar</span></button></div>`
     );
-    f.firstElementChild!.addEventListener('click', () => {
+    nodo.firstElementChild!.addEventListener('click', () => {
       cerrarModal();
       ed.hacer(() => {
         for (let i = 0; i < 9; i++) {
@@ -72,7 +72,7 @@ export function probarMapa(ed: Editor, bot = false) {
       });
       probarMapa(ed, bot);
     });
-    cuerpo.append(f);
+    cuerpo.append(nodo);
     modal(n);
     return;
   }
@@ -85,7 +85,7 @@ export function probarMapa(ed: Editor, bot = false) {
 export function cajasDelHoyo(ed: Editor, k = ed.iHoyo): Cajas {
   return {
     hoyo: () => ed.mapa.hoyos[k],
-    elegidas: () => (ed.vivo ? ed.elegidas.filter(p => p.t === 'cubo') : []),
+    elegidas: () => (ed.vivo ? ed.elegidas.filter(pieza => pieza.t === 'cubo') : []),
     cambiar: f => ed.hacer(f),
     bots: () => ed.casa.bots()
   };
@@ -96,12 +96,12 @@ export function arreglarAviso(ed: Editor, aviso: Aviso) {
   ed.hacer(() => {
     i = arreglar(ed.hoyo, aviso);
   });
-  const p = i ? ed.pieza(i) : null;
-  if (p) {
+  const pieza = i ? ed.pieza(i) : null;
+  if (pieza) {
     elegirHerramienta(ed, 'mano');
-    ed.seleccion = new Set([p.i]);
+    ed.seleccion = new Set([pieza.i]);
     ponerAlDia(ed);
-    mirarLugar(ed, p.x, p.v, altoDePieza(ed, p));
+    mirarLugar(ed, pieza.x, pieza.v, altoDePieza(ed, pieza));
   }
 
   sonar('bloque');

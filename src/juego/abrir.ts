@@ -42,15 +42,15 @@ export function abrirJuego() {
 function abrirEscena(lienzo: HTMLCanvasElement): Escena {
   try {
     return new Escena(lienzo);
-  } catch (e) {
-    const { n, cuerpo } = ventana('No se pudo iniciar el 3D', 520);
+  } catch (error) {
+    const { n: nodo, cuerpo } = ventana('No se pudo iniciar el 3D', 520);
     cuerpo.append(
       el(
         '<p>Este navegador no tiene WebGL disponible. Probá con una versión actual de Chrome, Firefox, Edge o Safari, con la aceleración por hardware activada.</p>'
       )
     );
-    pantalla(n, true);
-    throw e;
+    pantalla(nodo, true);
+    throw error;
   }
 }
 

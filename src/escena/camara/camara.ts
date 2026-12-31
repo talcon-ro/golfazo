@@ -70,7 +70,7 @@ export class Camara {
   /* ---- cambiar de hoyo ---- */
 
   /** Reinicia para un hoyo. corre: cuánto se movió el mundo, para volar desde el hoyo anterior sin cortes */
-  nuevoHoyo(mundo: Mundo, p: V3, conIntro: boolean, corre?: V3) {
+  nuevoHoyo(mundo: Mundo, punto: V3, conIntro: boolean, corre?: V3) {
     this.vuelo = !!corre && conIntro;
     if (corre) {
       const { x, y, z } = this.sigue;
@@ -86,14 +86,14 @@ export class Camara {
 
     this.mirarMundo(mundo);
     this.modo = 1;
-    this.yaw = rumbo(mundo, p);
+    this.yaw = rumbo(mundo, punto);
     this.yawMeta = null;
     this.pitch = 0.46;
     this.dist = this.lente.aspect < 0.8 ? 10 : 7.6;
     Object.assign(this.panoramica, PANORAMICA);
     this.temblor = 0;
     this.elegirPanoramica();
-    this.sigue.set(p.x, p.y, p.z);
+    this.sigue.set(punto.x, punto.y, punto.z);
     this.duraIntro = this.vuelo ? INTRO.volando : INTRO.desdeArriba;
     this.intro = conIntro ? this.duraIntro : 0;
     this.mezcla = conIntro && !this.vuelo ? 1 : 0;
@@ -237,8 +237,8 @@ export class Camara {
   }
 
   /** Se reacomoda detrás de la pelota mirando hacia donde sigue el camino */
-  encarar(p: V3) {
-    this.yawMeta = rumbo(this.mundo, p);
+  encarar(punto: V3) {
+    this.yawMeta = rumbo(this.mundo, punto);
   }
 
   /** Deja de acomodarse sola: mientras se apunta, la vista queda fija */

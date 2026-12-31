@@ -31,8 +31,8 @@ export const medio = (piso?: Piso): Par => {
 export function conectar(datos: DatosHoyo, hoyo: HoyoMapa): Mundo {
   // a los que ya les eligieron dónde caer no se los toca
   const trampolines = hoyo.piezas
-    .filter(p => p.t === 'salto')
-    .map(p => ({ esAutomatico: p.dx === undefined, menor: Infinity }));
+    .filter(pieza => pieza.t === 'salto')
+    .map(pieza => ({ esAutomatico: pieza.dx === undefined, menor: Infinity }));
   let mundo = compilar(datos, true);
   for (let ronda = 0; ronda < 5; ronda++) {
     let cambio = false;

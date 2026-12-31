@@ -61,40 +61,40 @@ export class BordesPortal {
     });
   }
 
-  private ubicar({ dato: d, origen: o }: Repetido<Paso>, i: number, mundo: Mundo) {
-    const derecho = d.a.x * d.nz - d.a.z * d.nx < d.b.x * d.nz - d.b.z * d.nx;
-    const [a, b] = derecho ? [d.a, d.b] : [d.b, d.a];
+  private ubicar({ dato: borde, origen }: Repetido<Paso>, i: number, mundo: Mundo) {
+    const derecho = borde.a.x * borde.nz - borde.a.z * borde.nx < borde.b.x * borde.nz - borde.b.z * borde.nx;
+    const [a, b] = derecho ? [borde.a, borde.b] : [borde.b, borde.a];
     const aLoLargo = new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z);
     const largo = aLoLargo.length();
     aLoLargo.normalize();
     // la franja sigue la pendiente del piso que tiene detrás
-    const piso = suelo(mundo, d.x - d.nx * 0.55, d.z - d.nz * 0.55);
-    const seguido = !Number.isNaN(piso) && Math.abs(piso - d.y) < 0.6;
-    const haciaAfuera = new THREE.Vector3(d.nx, seguido ? (d.y - piso) / 0.55 : 0, d.nz);
+    const piso = suelo(mundo, borde.x - borde.nx * 0.55, borde.z - borde.nz * 0.55);
+    const seguido = !Number.isNaN(piso) && Math.abs(piso - borde.y) < 0.6;
+    const haciaAfuera = new THREE.Vector3(borde.nx, seguido ? (borde.y - piso) / 0.55 : 0, borde.nz);
     haciaAfuera.addScaledVector(aLoLargo, -haciaAfuera.dot(aLoLargo)).normalize();
     const haciaArriba = new THREE.Vector3().crossVectors(haciaAfuera, aLoLargo);
     const giro = new THREE.Quaternion().setFromRotationMatrix(
       new THREE.Matrix4().makeBasis(aLoLargo, haciaArriba, haciaAfuera)
     );
-    this.franjas.poner(i, q => {
-      q.position.set(d.x + o.x, d.y + o.y + 0.016, d.z + o.z);
-      q.quaternion.copy(giro);
-      q.scale.set(largo, 1, 0.62);
+    this.franjas.poner(i, objeto => {
+      objeto.position.set(borde.x + origen.x, borde.y + origen.y + 0.016, borde.z + origen.z);
+      objeto.quaternion.copy(giro);
+      objeto.scale.set(largo, 1, 0.62);
     });
-    this.cortinas.poner(i, q => {
-      q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-      q.quaternion.copy(giro);
-      q.scale.set(largo, 1.25, 1);
+    this.cortinas.poner(i, objeto => {
+      objeto.position.set(borde.x + origen.x, borde.y + origen.y, borde.z + origen.z);
+      objeto.quaternion.copy(giro);
+      objeto.scale.set(largo, 1.25, 1);
     });
     [a, b].forEach((punta, lado) =>
-      this.postes.poner(i * 2 + lado, q => {
+      this.postes.poner(i * 2 + lado, objeto => {
         const afuera = lado ? 0.1 : -0.1;
-        q.position.set(
-          punta.x + o.x + aLoLargo.x * afuera + d.nx * 0.06,
-          punta.y + o.y,
-          punta.z + o.z + aLoLargo.z * afuera + d.nz * 0.06
+        objeto.position.set(
+          punta.x + origen.x + aLoLargo.x * afuera + borde.nx * 0.06,
+          punta.y + origen.y,
+          punta.z + origen.z + aLoLargo.z * afuera + borde.nz * 0.06
         );
-        q.rotation.y = Math.atan2(-aLoLargo.z, aLoLargo.x);
+        objeto.rotation.y = Math.atan2(-aLoLargo.z, aLoLargo.x);
       })
     );
   }

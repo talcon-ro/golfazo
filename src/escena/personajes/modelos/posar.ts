@@ -21,8 +21,8 @@ export function posar(partes: ParteEnPose[], extra: Pieza[] = []): THREE.BufferG
   const normales: number[] = [];
   const colores: number[] = [];
   const punto = new THREE.Vector3();
-  const sumar = (g: THREE.BufferGeometry, matriz: THREE.Matrix4, tinte: THREE.Color) => {
-    const { position, normal, color } = g.attributes;
+  const sumar = (geometria: THREE.BufferGeometry, matriz: THREE.Matrix4, tinte: THREE.Color) => {
+    const { position, normal, color } = geometria.attributes;
     const paraNormales = new THREE.Matrix3().getNormalMatrix(matriz);
     for (let i = 0; i < position.count; i++) {
       punto.fromBufferAttribute(position, i).applyMatrix4(matriz);
@@ -32,7 +32,7 @@ export function posar(partes: ParteEnPose[], extra: Pieza[] = []): THREE.BufferG
       colores.push(color.getX(i) * tinte.r, color.getY(i) * tinte.g, color.getZ(i) * tinte.b);
     }
 
-    g.dispose();
+    geometria.dispose();
   };
 
   for (const { parte: q, color: c = '#ffffff', lugar: p = CERO, giro: r = CERO, escala: s = 1 } of partes) {

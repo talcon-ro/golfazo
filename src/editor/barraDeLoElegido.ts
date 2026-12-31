@@ -46,7 +46,7 @@ export function ponerBarraDeLoElegido(ed: Editor) {
 function botonesPara(elegidas: Pieza[], facil: boolean) {
   const [primera] = elegidas;
   const varias = elegidas.length > 1;
-  const alguna = (tipos: Set<Tipo>) => elegidas.some(p => tipos.has(p.t));
+  const alguna = (tipos: Set<Tipo>) => elegidas.some(pieza => tipos.has(pieza.t));
   const hayCamino = elegidas.some(esCamino);
   const botones: string[] = [];
 
@@ -54,7 +54,7 @@ function botonesPara(elegidas: Pieza[], facil: boolean) {
     botones.push(boton('girar', E.girar, 'Girar'));
   }
 
-  if (elegidas.some(p => !TAMANO_FIJO.has(p.t))) {
+  if (elegidas.some(pieza => !TAMANO_FIJO.has(pieza.t))) {
     botones.push(boton('mayor', E.mayor, 'Más grande'), boton('menor', E.menor, 'Más chico'));
   }
 
@@ -66,11 +66,11 @@ function botonesPara(elegidas: Pieza[], facil: boolean) {
     botones.push(boton('cambiar', E.cambiar, 'Cambiar'));
   }
 
-  if (hayCamino || elegidas.some(p => p.t === 'torre')) {
+  if (hayCamino || elegidas.some(pieza => pieza.t === 'torre')) {
     botones.push(boton('pintar', E.pintar, 'Pintar'));
   }
 
-  if (elegidas.every(p => p.t === 'cubo')) {
+  if (elegidas.every(pieza => pieza.t === 'cubo')) {
     botones.push(botonDePoderes(elegidas));
   }
 
@@ -94,6 +94,6 @@ const boton = (accion: string, icono: string, nombre: string) =>
 
 function botonDePoderes(cajas: Pieza[]) {
   const pregunta = cajas.length > 1 ? 'Qué dan' : 'Qué da';
-  const propios = cajas.some(p => p.po?.length) ? ': propios' : '';
+  const propios = cajas.some(pieza => pieza.po?.length) ? ': propios' : '';
   return `<button class="cu ed-que" data-a="poderes" title="Qué poderes da">${E.poder}<span>${pregunta}${propios}</span></button>`;
 }

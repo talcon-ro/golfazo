@@ -53,37 +53,40 @@ export function ponerCarteles(cuadro: Cuadro) {
   }
 
   const blancos = rivalesPosibles();
-  const carteles = partida.jugadores.flatMap(j => {
-    if (!seVe(j, cuadro) || !leVaCartel(j, cuadro)) {
+  const carteles = partida.jugadores.flatMap(jugador => {
+    if (!seVe(jugador, cuadro) || !leVaCartel(jugador, cuadro)) {
       return [];
     }
 
-    const { rotulo, aLaVista } = armar(j, cuadro, blancos);
+    const { rotulo, aLaVista } = armar(jugador, cuadro, blancos);
     return aLaVista && (rotulo.nombre || rotulo.blanco || rotulo.efectos.length) ? [rotulo] : [];
   });
   hud.rotulos(carteles);
 }
 /** La propia lleva solo si cambió de tamaño: el resto ya se ve en el HUD */
-function leVaCartel(j: Jugador, { actual }: Cuadro): boolean {
-  const cambioDeTamano = j.proximoTiro.super || j.proximoTiro.fun || (j.esteTiro.super && j.fase === 'rueda');
-  return j !== actual || !!cambioDeTamano;
+function leVaCartel(jugador: Jugador, { actual }: Cuadro): boolean {
+  const cambioDeTamano =
+    jugador.proximoTiro.super ||
+    jugador.proximoTiro.fun ||
+    (jugador.esteTiro.super && jugador.fase === 'rueda');
+  return jugador !== actual || !!cambioDeTamano;
 }
-function armar(j: Jugador, { actual, lugares, dt }: Cuadro, blancos: Jugador[]) {
+function armar(jugador: Jugador, { actual, lugares, dt }: Cuadro, blancos: Jugador[]) {
   const { escena, coloca } = juego;
-  const p = lugares.get(j.i)!;
-  const { x, y, z } = escena.aPantalla({ ...p, y: p.y + j.bola.r + 0.22 });
+  const p = lugares.get(jugador.i)!;
+  const { x, y, z } = escena.aPantalla({ ...p, y: p.y + jugador.bola.r + 0.22 });
   // z de 1 en adelante: está atrás de la cámara
   const aLaVista = z < 1;
   const entraEnPantalla = aLaVista && x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight;
-  const efectos = efectosALaVista(j);
+  const efectos = efectosALaVista(jugador);
   const rotulo: Rotulo = {
-    jugador: j,
+    jugador,
     x,
     y,
     efectos: EFECTOS.filter(efecto => efectos[efecto]),
-    nombre: j !== actual && entraEnPantalla ? opacidadDelNombre(j.i, dt) : 0,
-    blanco: blancos.includes(j),
-    mira: coloca?.mira === j.i
+    nombre: jugador !== actual && entraEnPantalla ? opacidadDelNombre(jugador.i, dt) : 0,
+    blanco: blancos.includes(jugador),
+    mira: coloca?.mira === jugador.i
   };
   return { rotulo, aLaVista };
 }

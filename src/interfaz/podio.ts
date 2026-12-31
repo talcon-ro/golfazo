@@ -19,12 +19,12 @@ function nombreDelPuesto(puesto: number, cuantos: number): string {
 
 /** Lo que se lee abajo mientras dura la ceremonia: una placa por puesto, y el botón para saltarla */
 export function gala(alSaltar: () => void) {
-  const n = el(`<section class="gala">
+  const nodo = el(`<section class="gala">
     <div class="placa" role="status"></div>
     <button class="b s saltar">Saltar</button>
   </section>`);
-  const placa = n.querySelector<HTMLElement>('.placa')!;
-  n.querySelector('button')!.onclick = alSaltar;
+  const placa = nodo.querySelector<HTMLElement>('.placa')!;
+  nodo.querySelector('button')!.onclick = alSaltar;
   const poner = (html: string, clase: string) => {
     placa.className = 'placa ' + clase;
     placa.innerHTML = html;
@@ -47,7 +47,7 @@ export function gala(alSaltar: () => void) {
     );
   };
 
-  return { n, titulo, puesto };
+  return { n: nodo, titulo, puesto };
 }
 
 interface Cartel {
@@ -63,22 +63,24 @@ const carteles = new Map<number, HTMLElement>();
 /** Nombre y total de cada pelota en la ceremonia. Se llama en cada cuadro; una lista vacía los saca */
 export function rotulosPodio(lista: Cartel[]) {
   for (const cartel of lista) {
-    const { jugador: j, x, y, abajo } = cartel;
-    const n = carteles.get(j.i) ?? nuevoCartel(cartel);
-    n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${abajo ? 0 : -100}%)`;
+    const { jugador, x, y, abajo } = cartel;
+    const nodo = carteles.get(jugador.i) ?? nuevoCartel(cartel);
+    nodo.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${abajo ? 0 : -100}%)`;
   }
 
-  for (const [i, n] of carteles) {
+  for (const [i, nodo] of carteles) {
     if (!lista.some(c => c.jugador.i === i)) {
-      n.remove();
+      nodo.remove();
       carteles.delete(i);
     }
   }
 }
-function nuevoCartel({ jugador: j, total, abajo }: Cartel): HTMLElement {
+function nuevoCartel({ jugador, total, abajo }: Cartel): HTMLElement {
   const golpes = abajo ? '' : `<small>${total} ${enGolpes(total)}</small>`;
-  const n = el(`<div class="rot cartel${abajo ? ' abajo' : ''}"><b>${txt(j.nombre)}</b>${golpes}</div>`);
-  carteles.set(j.i, n);
-  $('#rotulos').append(n);
-  return n;
+  const nodo = el(
+    `<div class="rot cartel${abajo ? ' abajo' : ''}"><b>${txt(jugador.nombre)}</b>${golpes}</div>`
+  );
+  carteles.set(jugador.i, nodo);
+  $('#rotulos').append(nodo);
+  return nodo;
 }

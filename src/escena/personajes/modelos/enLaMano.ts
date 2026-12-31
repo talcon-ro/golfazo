@@ -6,14 +6,14 @@ import { aro, BLANCO, capsula, redondeada } from './piezas';
 
 export const EN_LA_MANO = {
   banderin: () => {
-    const s = new THREE.Shape();
-    s.moveTo(0, 0.14);
-    s.lineTo(0.44, 0);
-    s.lineTo(0, -0.14);
+    const forma = new THREE.Shape();
+    forma.moveTo(0, 0.14);
+    forma.lineTo(0.44, 0);
+    forma.lineTo(0, -0.14);
     return fundir([
       { forma: cilindro(0.016, 0.016, 0.72, 6), color: BLANCO, lugar: [0, -0.5, 0] },
       {
-        forma: new THREE.ExtrudeGeometry(s, { depth: 0.018, bevelEnabled: false }),
+        forma: new THREE.ExtrudeGeometry(forma, { depth: 0.018, bevelEnabled: false }),
         color: BLANCO,
         lugar: [0.01, -0.7, -0.009]
       },
@@ -45,20 +45,20 @@ export const EN_LA_MANO = {
   largavista: () =>
     fundir(
       [
-        ...aLosLados(s => [
+        ...aLosLados(lado => [
           {
             forma: cilindro(0.05, 0.066, 0.17, 12),
             color: '#2a2440',
-            lugar: trio(s * 0.066, 0, 0.06),
+            lugar: trio(lado * 0.066, 0, 0.06),
             giro: trio(Math.PI / 2, 0, 0)
           },
           {
             forma: cilindro(0.056, 0.056, 0.02, 12),
             color: '#7fd0ff',
-            lugar: trio(s * 0.066, 0, 0.15),
+            lugar: trio(lado * 0.066, 0, 0.15),
             giro: trio(Math.PI / 2, 0, 0)
           },
-          { forma: aro(0.062, 0.012, TAU, 14, 5), color: '#e8bc5d', lugar: trio(s * 0.066, 0, 0.145) }
+          { forma: aro(0.062, 0.012, TAU, 14, 5), color: '#e8bc5d', lugar: trio(lado * 0.066, 0, 0.145) }
         ]),
         { forma: caja(0.07, 0.04, 0.08), color: '#3a3252', lugar: [0, 0, 0.04] }
       ],

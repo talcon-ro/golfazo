@@ -16,8 +16,8 @@ const ESPERA_EN_LINEA = 12;
 export function resultados() {
   const { partida, sala } = juego;
   const { datos, iTarjeta: iT, hoyos } = partida;
-  const { n, cuerpo } = ventana('', 820);
-  n.querySelector('h2')!.textContent = comoFue() || 'Puntajes';
+  const { n: nodo, cuerpo } = ventana('', 820);
+  nodo.querySelector('h2')!.textContent = comoFue() || 'Puntajes';
   cuerpo.append(
     el(`<p class="lema">${datos.nombre} · Hoyo ${iT + 1} de ${hoyos.length}</p>`),
     tablaPuntos(partida, false),
@@ -26,8 +26,8 @@ export function resultados() {
       <button class="b p g">Siguiente hoyo</button>
     </div>`)
   );
-  const seguir = n.querySelector<HTMLButtonElement>('.b.p')!;
-  const nota = n.querySelector<HTMLElement>('.pie')!;
+  const seguir = nodo.querySelector<HTMLButtonElement>('.b.p')!;
+  const nota = nodo.querySelector<HTMLElement>('.pie')!;
   nota.textContent = loQueSigue();
   seguir.hidden = !!sala && !sala.anfitrion;
   seguir.onclick = pasarDeHoyo;
@@ -35,7 +35,7 @@ export function resultados() {
     programar(ESPERA_EN_LINEA, pasarDeHoyo);
   }
 
-  pantalla(n, true);
+  pantalla(nodo, true);
 }
 
 /** El título. Con una persona, cómo le fue; con varias, quién ganó */
@@ -51,8 +51,8 @@ function comoFue(): string {
     return '';
   }
 
-  const menos = Math.min(...jugadores.map(j => j.golpes));
-  const mejores = jugadores.filter(j => j.golpes === menos);
+  const menos = Math.min(...jugadores.map(jugador => jugador.golpes));
+  const mejores = jugadores.filter(jugador => jugador.golpes === menos);
   return mejores.length === 1 ? `${mejores[0].nombre} ganó el hoyo` : `Empate en ${menos}`;
 }
 function loQueSigue(): string {

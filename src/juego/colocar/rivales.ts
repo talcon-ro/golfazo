@@ -9,7 +9,7 @@ import type { Jugador } from '../../partida/tipos';
 import { juego } from '../estado';
 import { confirmar, pideRival, rivalesPosibles } from './colocar';
 
-const metrosAlHoyo = (j: Jugador) => Math.round(distanciaAlHoyo(juego.partida, j));
+const metrosAlHoyo = (jugador: Jugador) => Math.round(distanciaAlHoyo(juego.partida, jugador));
 
 /** Abre la lista para elegir a quién. Se pone al día sola: si uno deja de valer, desaparece */
 export function abrirListaDeRivales() {
@@ -19,48 +19,53 @@ export function abrirListaDeRivales() {
   }
 
   const esCambio = coloca.id === 'swap';
-  const { n, cuerpo } = ventana(esCambio ? '¿Con quién?' : '¿A quién?', 290);
-  n.classList.add('rob');
+  const { n: nodo, cuerpo } = ventana(esCambio ? '¿Con quién?' : '¿A quién?', 290);
+  nodo.classList.add('rob');
   cuerpo.classList.add('elige');
   let anterior = '';
-  const dato = (q: Jugador) => (esCambio ? metrosAlHoyo(q) : q.poderes.length);
+  const dato = (jugador: Jugador) => (esCambio ? metrosAlHoyo(jugador) : jugador.poderes.length);
   const pintar = () => {
     const rivales = rivalesPosibles();
     if (esCambio) {
-      rivales.sort((a, b) => distanciaAlHoyo(juego.partida, a) - distanciaAlHoyo(juego.partida, b));
+      rivales.sort(
+        (jugador, b) => distanciaAlHoyo(juego.partida, jugador) - distanciaAlHoyo(juego.partida, b)
+      );
     }
 
     // se vuelve a armar solo si cambió algo: si no, se pierde el botón que se está señalando
-    const ahora = rivales.map(q => `${q.i}:${dato(q)}`).join() + metrosAlHoyo(coloca.jugador);
+    const ahora =
+      rivales.map(jugador => `${jugador.i}:${dato(jugador)}`).join() + metrosAlHoyo(coloca.jugador);
     if (ahora === anterior) {
       return;
     }
 
     anterior = ahora;
-    const botones = rivales.map(q => botonDeRival(q, esCambio));
+    const botones = rivales.map(jugador => botonDeRival(jugador, esCambio));
     cuerpo.replaceChildren(...(esCambio ? [notaDelCambio(coloca.jugador, rivales.length)] : []), ...botones);
   };
 
   pintar();
-  coloca.panel = n;
+  coloca.panel = nodo;
   coloca.pintar = pintar;
-  document.body.append(n);
+  document.body.append(nodo);
 }
-function notaDelCambio(j: Jugador, cuantos: number) {
+function notaDelCambio(jugador: Jugador, cuantos: number) {
   const espera = cuantos ? '' : ' Esperá a que alguna pelota quede quieta.';
-  return el(`<p class="nota">A vos te faltan ${metrosAlHoyo(j)} m para el hoyo.${espera}</p>`);
+  return el(`<p class="nota">A vos te faltan ${metrosAlHoyo(jugador)} m para el hoyo.${espera}</p>`);
 }
-function botonDeRival(q: Jugador, esCambio: boolean) {
-  const cuantos = q.poderes.length;
-  const dato = esCambio ? `a ${metrosAlHoyo(q)} m` : `${cuantos} ${cuantos === 1 ? 'poder' : 'poderes'}`;
-  const boton = el(`<button class="b s">${cara(q.color, q.i)}${txt(q.nombre)}
+function botonDeRival(jugador: Jugador, esCambio: boolean) {
+  const cuantos = jugador.poderes.length;
+  const dato = esCambio
+    ? `a ${metrosAlHoyo(jugador)} m`
+    : `${cuantos} ${cuantos === 1 ? 'poder' : 'poderes'}`;
+  const boton = el(`<button class="b s">${cara(jugador.color, jugador.i)}${txt(jugador.nombre)}
     <span class="nota">${dato}</span>
   </button>`);
-  boton.onclick = () => elegirRival(q);
+  boton.onclick = () => elegirRival(jugador);
   // al señalarlo en la lista, su pelota se marca en la cancha
-  boton.onpointerenter = boton.onfocus = () => senalar(q.i);
+  boton.onpointerenter = boton.onfocus = () => senalar(jugador.i);
   boton.onpointerleave = boton.onblur = () => {
-    if (juego.coloca?.mira === q.i) {
+    if (juego.coloca?.mira === jugador.i) {
       senalar(undefined);
     }
   };
@@ -74,16 +79,16 @@ function senalar(jugador: number | undefined) {
 }
 
 /** Desde la lista o tocando su pelota */
-export function elegirRival(q: Jugador | undefined) {
+export function elegirRival(jugador: Jugador | undefined) {
   const { coloca } = juego;
-  if (!coloca || !pideRival() || !q) {
+  if (!coloca || !pideRival() || !jugador) {
     return;
   }
 
-  if (!rivalesPosibles().includes(q)) {
-    aviso(`${q.nombre} ya no tiene ${coloca.id === 'swap' ? 'la pelota quieta' : 'poderes'}`);
+  if (!rivalesPosibles().includes(jugador)) {
+    aviso(`${jugador.nombre} ya no tiene ${coloca.id === 'swap' ? 'la pelota quieta' : 'poderes'}`);
     return;
   }
 
-  confirmar({ otro: q });
+  confirmar({ otro: jugador });
 }

@@ -100,5 +100,8 @@ function medioAncho(jugadores: number) {
 /** A quién se arrima ahora: el de mejor puesto de los que están cayendo o recién cayeron */
 const enEscena = (pelotas: Pelota[], t: number) =>
   pelotas
-    .filter(p => p.conTorre && t > p.sale + 0.1 && t < p.cae + (p.puesto === 1 ? 1.7 : 0.75))
-    .sort((a, b) => a.puesto - b.puesto)[0];
+    .filter(
+      pelota =>
+        pelota.conTorre && t > pelota.sale + 0.1 && t < pelota.cae + (pelota.puesto === 1 ? 1.7 : 0.75)
+    )
+    .sort((pelota, b) => pelota.puesto - b.puesto)[0];

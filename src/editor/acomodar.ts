@@ -30,16 +30,16 @@ export function alturaBase(ed: Editor) {
 /** Los portales de a dos comparten un número, que es también su color. Este todavía no lo usa nadie */
 export function colorDeParLibre(ed: Editor) {
   return ed.hoyo.piezas.reduce(
-    (libre, p) => (p.t === 'portal' ? Math.max(libre, (p.par ?? 0) + 1) : libre),
+    (libre, pieza) => (pieza.t === 'portal' ? Math.max(libre, (pieza.par ?? 0) + 1) : libre),
     0
   );
 }
 /** El otro portal de un par: en un lugar libre, lejos del primero */
-export function parejaDe(ed: Editor, p: Pieza) {
-  const lejos = (x: number, v: number) => Math.hypot(x - p.x, v - p.v) > 5;
-  const [x, v] = buscarLugarLibre(ed, -p.x, -p.v, lejos) ??
-    pisoCerca(ed.mundo, p.x + 2, p.v, 0.7) ?? [p.x + 3, p.v];
-  ed.hoyo.piezas.push({ i: libreId(ed.hoyo), t: 'portal', x, v, h: 0, g: 0, par: p.par });
+export function parejaDe(ed: Editor, pieza: Pieza) {
+  const lejos = (x: number, v: number) => Math.hypot(x - pieza.x, v - pieza.v) > 5;
+  const [x, v] = buscarLugarLibre(ed, -pieza.x, -pieza.v, lejos) ??
+    pisoCerca(ed.mundo, pieza.x + 2, pieza.v, 0.7) ?? [pieza.x + 3, pieza.v];
+  ed.hoyo.piezas.push({ i: libreId(ed.hoyo), t: 'portal', x, v, h: 0, g: 0, par: pieza.par });
 }
 
 /* ---------------- mientras se arrastra ---------------- */
@@ -51,16 +51,16 @@ export function aLaGrilla(ed: Editor, n: number, libre: boolean) {
 }
 /** Los objetos se acomodan solos en el medio del camino */
 export function llevarAlCentro(ed: Editor, objeto: Pieza) {
-  for (const p of ed.hoyo.piezas) {
-    if ((p.t === 'recto' || p.t === 'escalera') && ed.pisoDeCadaPieza.has(p.i)) {
-      const [costado, adelante] = aPieza(p, objeto.x, objeto.v);
-      if (Math.abs(costado) < 0.4 && Math.abs(adelante) < con(p).la / 2) {
-        [objeto.x, objeto.v] = aHoyo(p, 0, adelante);
+  for (const pieza of ed.hoyo.piezas) {
+    if ((pieza.t === 'recto' || pieza.t === 'escalera') && ed.pisoDeCadaPieza.has(pieza.i)) {
+      const [costado, adelante] = aPieza(pieza, objeto.x, objeto.v);
+      if (Math.abs(costado) < 0.4 && Math.abs(adelante) < con(pieza).la / 2) {
+        [objeto.x, objeto.v] = aHoyo(pieza, 0, adelante);
         return;
       }
-    } else if (p.t === 'disco' && Math.hypot(objeto.x - p.x, objeto.v - p.v) < 0.6) {
-      objeto.x = p.x;
-      objeto.v = p.v;
+    } else if (pieza.t === 'disco' && Math.hypot(objeto.x - pieza.x, objeto.v - pieza.v) < 0.6) {
+      objeto.x = pieza.x;
+      objeto.v = pieza.v;
       return;
     }
   }
@@ -70,21 +70,21 @@ export function llevarAlCentro(ed: Editor, objeto: Pieza) {
 
 /** Una salida por hoyo, nada en el aire en modo fácil y cada adorno con su torre */
 export function acomodarAlSoltar(ed: Editor, piezas: Pieza[], nueva: Ficha | null) {
-  for (const p of piezas) {
-    if (p.t === 'salida') {
-      ed.hoyo.piezas = ed.hoyo.piezas.filter(q => q.t !== 'salida' || q.i === p.i);
+  for (const pieza of piezas) {
+    if (pieza.t === 'salida') {
+      ed.hoyo.piezas = ed.hoyo.piezas.filter(otra => otra.t !== 'salida' || otra.i === pieza.i);
     }
 
-    if (nueva && p.t === 'portal') {
-      parejaDe(ed, p);
+    if (nueva && pieza.t === 'portal') {
+      parejaDe(ed, pieza);
     }
 
-    if (p.t === 'adorno') {
-      darleTorre(ed, p);
+    if (pieza.t === 'adorno') {
+      darleTorre(ed, pieza);
     }
 
-    if (ed.facil && vaEnPiso(p) && !esVista(p)) {
-      subirAlPiso(ed, p);
+    if (ed.facil && vaEnPiso(pieza) && !esVista(pieza)) {
+      subirAlPiso(ed, pieza);
     }
   }
 }
@@ -92,65 +92,65 @@ export function acomodarAlSoltar(ed: Editor, piezas: Pieza[], nueva: Ficha | nul
 const soloElPiso = (ed: Editor): Mundo =>
   compilar(aDatos({ ...ed.hoyo, piezas: ed.hoyo.piezas.filter(esCamino) }, true), true);
 /** Si quedó en el aire y hay piso cerca, la lleva ahí */
-function subirAlPiso(ed: Editor, p: Pieza) {
+function subirAlPiso(ed: Editor, pieza: Pieza) {
   const mundo = soloElPiso(ed);
-  if (!mundo.piso.length || !Number.isNaN(suelo(mundo, p.x, -p.v))) {
+  if (!mundo.piso.length || !Number.isNaN(suelo(mundo, pieza.x, -pieza.v))) {
     return;
   }
 
-  const cerca = pisoCerca(mundo, p.x, p.v, 0.7);
-  if (cerca && Math.hypot(cerca[0] - p.x, cerca[1] - p.v) < 5) {
-    [p.x, p.v] = cerca;
+  const cerca = pisoCerca(mundo, pieza.x, pieza.v, 0.7);
+  if (cerca && Math.hypot(cerca[0] - pieza.x, cerca[1] - pieza.v) < 5) {
+    [pieza.x, pieza.v] = cerca;
   }
 }
 /** Un adorno se apoya en el piso o en la torre que tenga debajo. En el vacío, trae su propia torre */
-export function darleTorre(ed: Editor, p: Pieza) {
-  const medidas = con(p);
+export function darleTorre(ed: Editor, pieza: Pieza) {
+  const medidas = con(pieza);
   const adorno = ADORNOS[medidas.q];
   // los que flotan no necesitan nada debajo
   if (!adorno || adorno.anima === 'flota' || adorno.anima === 'vapor') {
-    if (adorno && !torreDebajo(ed, p.x, p.v)) {
-      p.h = Math.max(p.h, 5);
+    if (adorno && !torreDebajo(ed, pieza.x, pieza.v)) {
+      pieza.h = Math.max(pieza.h, 5);
     }
 
     return;
   }
 
-  const piso = suelo(soloElPiso(ed), p.x, -p.v);
+  const piso = suelo(soloElPiso(ed), pieza.x, -pieza.v);
   if (!Number.isNaN(piso)) {
-    p.h = r2(piso);
+    pieza.h = r2(piso);
     return;
   }
 
-  const debajo = torreDebajo(ed, p.x, p.v);
+  const debajo = torreDebajo(ed, pieza.x, pieza.v);
   if (debajo) {
-    p.h = debajo.h;
+    pieza.h = debajo.h;
     return;
   }
 
   const lado = r2(adorno.radio * medidas.s * 2 + 1.2);
-  p.gru ??= numeroDeGrupo(ed);
+  pieza.gru ??= numeroDeGrupo(ed);
   const torre: Pieza = {
     i: libreId(ed.hoyo),
     t: 'torre',
-    x: p.x,
-    v: p.v,
-    h: p.h,
-    g: p.g,
+    x: pieza.x,
+    v: pieza.v,
+    h: pieza.h,
+    g: pieza.g,
     an: lado,
     la: lado,
-    c: (p.i * 7) % 3,
-    gru: p.gru
+    c: (pieza.i * 7) % 3,
+    gru: pieza.gru
   };
   ed.hoyo.piezas.push(torre);
-  if (ed.seleccion.has(p.i)) {
+  if (ed.seleccion.has(pieza.i)) {
     ed.seleccion.add(torre.i);
   }
 }
 /** Las chispas que saltan al soltar una pieza */
-export function levantarPolvo(ed: Editor, p: Pieza) {
+export function levantarPolvo(ed: Editor, pieza: Pieza) {
   ed.casa.escena.chispas.emitir(16, {
-    p: { x: p.x, y: altoDePieza(ed, p) + 0.1, z: -p.v },
+    p: { x: pieza.x, y: altoDePieza(ed, pieza) + 0.1, z: -pieza.v },
     colores: ['#ffffff', ed.tema.piso, ed.tema.mecanismos[1]],
     velocidad: 3,
     sube: 2,

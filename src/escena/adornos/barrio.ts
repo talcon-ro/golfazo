@@ -46,8 +46,8 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 5,
     radio: 4.4,
-    armar: v => {
-      const [pared, tejas, hoja] = alternar(CASAS, v);
+    armar: variante => {
+      const [pared, tejas, hoja] = alternar(CASAS, variante);
       return [
         pieza(caja(5.4, 3.5, 4.4), pared, -0.7, 1.75, 0),
         ...tejado({ ancho: 5.4, alto: 1.7, fondo: 4.4 }, tejas, pared, [-0.7, 3.5, 0]),
@@ -88,8 +88,8 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 5,
     radio: 3.4,
-    armar: v => {
-      const [pared, tejas, hoja] = alternar(CASAS, v + 1);
+    armar: variante => {
+      const [pared, tejas, hoja] = alternar(CASAS, variante + 1);
       return [
         pieza(caja(3.9, 5.4, 3.8), pared, 0, 2.7, 0),
         pieza(caja(4.05, 0.14, 3.95), MARCO, 0, 2.8, 0),
@@ -119,8 +119,8 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 3,
     radio: 1.3,
-    armar: v => {
-      const c = alternar(['#c28f4a', BLANCO, '#a5663a'], v);
+    armar: variante => {
+      const c = alternar(['#c28f4a', BLANCO, '#a5663a'], variante);
       return [
         ...enFila(7, 0.39, (x, i) => [
           // tablas desparejas, como clavadas a mano
@@ -136,8 +136,8 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 3,
     radio: 0.5,
-    armar: v => {
-      const c = alternar(['#5f719c', '#b84f47', '#8f8a9c'], v);
+    armar: variante => {
+      const c = alternar(['#5f719c', '#b84f47', '#8f8a9c'], variante);
       return [
         bloque(0.14, 0.95, 0.14, '#c28f4a', 0, 0, 0, 0.01, [0, 0, 0.04]),
         bloque(0.44, 0.22, 0.74, c, 0, 0.9, 0, 0.02),
@@ -165,16 +165,16 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 2,
     radio: 0.5,
-    armar: v => {
-      const c = alternar(['#c9433d', '#d9b64a'], v);
+    armar: variante => {
+      const c = alternar(['#c9433d', '#d9b64a'], variante);
       return [
         pieza(cilindro(0.26, 0.3, 0.12, 16), c, 0, 0.06, 0),
         pieza(cilindro(0.19, 0.21, 0.62, 16), c, 0, 0.4, 0),
         pieza(cilindro(0.27, 0.27, 0.09, 16), BLANCO, 0, 0.7, 0),
         pieza(esfera(0.2, 14, 8), c, 0, 0.74, 0),
         pieza(cilindro(0.05, 0.05, 0.14, 8), BLANCO, 0, 0.97, 0),
-        ...aLosLados(s =>
-          pieza(cilindro(0.09, 0.09, 0.2, 10), BLANCO, s * 0.24, 0.46, 0, [0, 0, Math.PI / 2])
+        ...aLosLados(lado =>
+          pieza(cilindro(0.09, 0.09, 0.2, 10), BLANCO, lado * 0.24, 0.46, 0, [0, 0, Math.PI / 2])
         ),
         pieza(cilindro(0.12, 0.12, 0.16, 12), BLANCO, 0, 0.4, 0.22, [Math.PI / 2, 0, 0])
       ];
@@ -198,8 +198,8 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 5,
     radio: 1.5,
-    armar: v => {
-      const c = alternar(AUTOS, v);
+    armar: variante => {
+      const c = alternar(AUTOS, variante);
       const sombra = new THREE.Color(c).multiplyScalar(0.72);
       return [
         // un sedán largo y cuadradón, con la trompa y la cola planas
@@ -246,9 +246,9 @@ export const BARRIO: Record<string, Adorno> = {
     variantes: 1,
     radio: 0.6,
     armar: () => [
-      ...aLosLados(s => [
-        pieza(cilindro(0.035, 0.035, 0.8, 6), METAL, s * 0.28, 0.38, 0.16, [0.12, 0, s * -0.12]),
-        pieza(cilindro(0.035, 0.035, 0.8, 6), METAL, s * 0.28, 0.38, -0.16, [-0.12, 0, s * -0.12])
+      ...aLosLados(lado => [
+        pieza(cilindro(0.035, 0.035, 0.8, 6), METAL, lado * 0.28, 0.38, 0.16, [0.12, 0, lado * -0.12]),
+        pieza(cilindro(0.035, 0.035, 0.8, 6), METAL, lado * 0.28, 0.38, -0.16, [-0.12, 0, lado * -0.12])
       ]),
       pieza(new THREE.SphereGeometry(0.46, 18, 8, 0, TAU, Math.PI / 2, Math.PI / 2), '#c9433d', 0, 0.98, 0),
       pieza(cilindro(0.44, 0.44, 0.05, 18), NEGRO, 0, 0.97, 0),
@@ -270,8 +270,8 @@ export const BARRIO: Record<string, Adorno> = {
     grupo: 'barrio',
     variantes: 2,
     radio: 1.5,
-    armar: v => [
-      pieza(cilindro(1.35, 1.35, 0.5, 24), alternar(['#6f9fc9', '#d98a9e'], v), 0, 0.25, 0),
+    armar: variante => [
+      pieza(cilindro(1.35, 1.35, 0.5, 24), alternar(['#6f9fc9', '#d98a9e'], variante), 0, 0.25, 0),
       pieza(aro(1.32, 0.1, TAU, 28), BLANCO, 0, 0.5, 0, [Math.PI / 2, 0, 0]),
       pieza(cilindro(1.24, 1.24, 0.02, 24), '#7ccbd6', 0, 0.47, 0),
       pieza(aro(0.26, 0.1, TAU, 18), '#e3b84a', 0.4, 0.52, 0.3, [Math.PI / 2, 0, 0]),

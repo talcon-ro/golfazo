@@ -23,20 +23,20 @@ interface EnLaPieza {
   /** píxeles que va más arriba, para no encimarse con otra */
   masArriba?: number;
 }
-type Manijas = (a: PiezaCompleta, y: number, ed: Editor) => EnLaPieza[];
+type Manijas = (completa: PiezaCompleta, y: number, ed: Editor) => EnLaPieza[];
 
 /** Las manijas a la vista, con su lugar en la pantalla */
 export function asasDeLaPieza(ed: Editor): Manija[] {
-  const p = ed.una;
+  const pieza = ed.una;
   const ocupado = ed.gesto && ed.gesto.tipo !== 'manija';
-  if (!p || ed.herramienta !== 'mano' || p.fija || ed.previa || ocupado) {
+  if (!pieza || ed.herramienta !== 'mano' || pieza.fija || ed.previa || ocupado) {
     return [];
   }
 
-  const y = altoDePieza(ed, p);
-  const manijas = [...(MANIJAS[p.t]?.(con(p), y, ed) ?? []), ...paraSubir(ed, p, y)];
+  const y = altoDePieza(ed, pieza);
+  const manijas = [...(MANIJAS[pieza.t]?.(con(pieza), y, ed) ?? []), ...paraSubir(ed, pieza, y)];
   return manijas.flatMap(({ nombre, l, s, h, dibujo, hacia, masArriba = 0 }): Manija[] => {
-    const [x, v] = aHoyo(p, l, s);
+    const [x, v] = aHoyo(pieza, l, s);
     const enLaPantalla = enPantalla(ed, x, v, h);
     if (enLaPantalla.z >= 1) {
       return [];
@@ -51,14 +51,14 @@ export function asasDeLaPieza(ed: Editor): Manija[] {
       pantallaX: enLaPantalla.x,
       pantallaY: enLaPantalla.y - masArriba
     };
-    return [hacia === undefined ? lugar : { ...lugar, giro: anguloEnPantalla(ed, p, hacia) }];
+    return [hacia === undefined ? lugar : { ...lugar, giro: anguloEnPantalla(ed, pieza, hacia) }];
   });
 }
 /** Ángulo en pantalla de una dirección de la pieza */
-export function anguloEnPantalla(ed: Editor, p: Pieza, a: number) {
-  const [x, v] = [p.x, p.v];
-  const y = altoDePieza(ed, p);
-  const e = (p.g + a + 90) * GRADO;
+export function anguloEnPantalla(ed: Editor, pieza: Pieza, a: number) {
+  const [x, v] = [pieza.x, pieza.v];
+  const y = altoDePieza(ed, pieza);
+  const e = (pieza.g + a + 90) * GRADO;
   const q = enPantalla(ed, x, v, y);
   const w = enPantalla(ed, x + Math.cos(e), v + Math.sin(e), y);
   return Math.atan2(w.y - q.y, w.x - q.x);
@@ -68,64 +68,76 @@ const [ADELANTE, ATRAS, DERECHA, IZQUIERDA] = [0, 180, -90, 90];
 const MANIJAS: Partial<Record<Tipo, Manijas>> = {
   recto: tramo,
   escalera: tramo,
-  curva: (a, y) => {
-    const [, { l, s, hacia }] = puntas(a);
-    const afuera = a.gr > 0 ? 1 : -1;
+  curva: (completa, y) => {
+    const [, { l, s, hacia }] = puntas(completa);
+    const afuera = completa.gr > 0 ? 1 : -1;
     return [
-      { nombre: 'arco', l, s, h: a.h + a.su, dibujo: 'flecha', hacia },
-      { nombre: 'ancho', l: -afuera * (a.an / 2 + 0.2), s: 0, h: y, dibujo: 'flecha', hacia: 90 * afuera },
-      { nombre: 'gira', l: afuera * (a.an / 2 + 1), s: 0, h: y, dibujo: 'gira' },
-      { nombre: 'rampa', l, s, h: a.h + a.su, dibujo: 'alto', masArriba: 52 }
+      { nombre: 'arco', l, s, h: completa.h + completa.su, dibujo: 'flecha', hacia },
+      {
+        nombre: 'ancho',
+        l: -afuera * (completa.an / 2 + 0.2),
+        s: 0,
+        h: y,
+        dibujo: 'flecha',
+        hacia: 90 * afuera
+      },
+      { nombre: 'gira', l: afuera * (completa.an / 2 + 1), s: 0, h: y, dibujo: 'gira' },
+      { nombre: 'rampa', l, s, h: completa.h + completa.su, dibujo: 'alto', masArriba: 52 }
     ];
   },
-  esquina: (a, y) => [
-    { nombre: 'gira', l: (a.lado < 0 ? 1 : -1) * (a.an / 2 + 1), s: 0, h: y, dibujo: 'gira' }
+  esquina: (completa, y) => [
+    { nombre: 'gira', l: (completa.lado < 0 ? 1 : -1) * (completa.an / 2 + 1), s: 0, h: y, dibujo: 'gira' }
   ],
-  disco: (a, y) => [
-    { nombre: 'radio', l: a.r, s: 0, h: y, dibujo: 'flecha', hacia: DERECHA },
-    { nombre: 'gira', l: -a.r - 1, s: 0, h: y, dibujo: 'gira' }
+  disco: (completa, y) => [
+    { nombre: 'radio', l: completa.r, s: 0, h: y, dibujo: 'flecha', hacia: DERECHA },
+    { nombre: 'gira', l: -completa.r - 1, s: 0, h: y, dibujo: 'gira' }
   ],
-  anillo: (a, y) => [
-    { nombre: 'radio', l: a.r, s: 0, h: y, dibujo: 'flecha', hacia: DERECHA },
-    { nombre: 'radio2', l: 0, s: -a.ri, h: y, dibujo: 'flecha', hacia: ADELANTE },
-    { nombre: 'gira', l: -a.r - 1, s: 0, h: y, dibujo: 'gira' }
+  anillo: (completa, y) => [
+    { nombre: 'radio', l: completa.r, s: 0, h: y, dibujo: 'flecha', hacia: DERECHA },
+    { nombre: 'radio2', l: 0, s: -completa.ri, h: y, dibujo: 'flecha', hacia: ADELANTE },
+    { nombre: 'gira', l: -completa.r - 1, s: 0, h: y, dibujo: 'gira' }
   ],
-  forma: (a, y, ed) => [
-    ...deLosVertices(a, true),
-    { nombre: 'gira', l: bordeDerecho(a) + 1.2, s: 0, h: y, dibujo: 'gira' },
-    ...delVerticeElegido(a, ed)
+  forma: (completa, y, ed) => [
+    ...deLosVertices(completa, true),
+    { nombre: 'gira', l: bordeDerecho(completa) + 1.2, s: 0, h: y, dibujo: 'gira' },
+    ...delVerticeElegido(completa, ed)
   ],
-  trazo: (a, y, ed) => [
-    ...deLosVertices(a, false),
-    { nombre: 'gira', l: bordeDerecho(a) + a.an / 2 + 1.2, s: 0, h: y, dibujo: 'gira' },
-    { nombre: 'anchoT', l: 0, s: 0, h: a.h, dibujo: 'flecha', hacia: IZQUIERDA, masArriba: 34 },
-    ...delVerticeElegido(a, ed)
+  trazo: (completa, y, ed) => [
+    ...deLosVertices(completa, false),
+    { nombre: 'gira', l: bordeDerecho(completa) + completa.an / 2 + 1.2, s: 0, h: y, dibujo: 'gira' },
+    { nombre: 'anchoT', l: 0, s: 0, h: completa.h, dibujo: 'flecha', hacia: IZQUIERDA, masArriba: 34 },
+    ...delVerticeElegido(completa, ed)
   ],
-  muro: (a, y) =>
-    a.as
+  muro: (completa, y) =>
+    completa.as
       ? [
-          { nombre: 'largo2', l: -a.la / 2 - 0.5, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
-          { nombre: 'gira', l: a.la / 2 + 1, s: 0, h: y, dibujo: 'gira' }
+          { nombre: 'largo2', l: -completa.la / 2 - 0.5, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
+          { nombre: 'gira', l: completa.la / 2 + 1, s: 0, h: y, dibujo: 'gira' }
         ]
       : [
-          { nombre: 'punta1', l: a.la / 2, s: 0, h: y + 0.5, dibujo: 'flecha', hacia: DERECHA },
-          { nombre: 'punta0', l: -a.la / 2, s: 0, h: y + 0.5, dibujo: 'flecha', hacia: IZQUIERDA }
+          { nombre: 'punta1', l: completa.la / 2, s: 0, h: y + 0.5, dibujo: 'flecha', hacia: DERECHA },
+          { nombre: 'punta0', l: -completa.la / 2, s: 0, h: y + 0.5, dibujo: 'flecha', hacia: IZQUIERDA }
         ],
-  caja: (a, y) => rectangulo(a, y),
-  torre: (a, y) => rectangulo(a, y),
-  movil: (a, y) => [...rectangulo(a, y), { nombre: 'va', l: a.rx, s: a.rv, h: y + 0.2, dibujo: 'va' }],
-  impulso: (a, y, ed) => {
+  caja: (completa, y) => rectangulo(completa, y),
+  torre: (completa, y) => rectangulo(completa, y),
+  movil: (completa, y) => [
+    ...rectangulo(completa, y),
+    { nombre: 'va', l: completa.rx, s: completa.rv, h: y + 0.2, dibujo: 'va' }
+  ],
+  impulso: (completa, y, ed) => {
     // en una rampa, la punta queda más alta o más baja que el centro
-    const enLaPunta = alturaDelPiso(ed, ...aHoyo(a, 0, a.la / 2 - 0.05));
-    return rectangulo(a, y, Math.abs(enLaPunta - y) < a.la ? enLaPunta : y);
+    const enLaPunta = alturaDelPiso(ed, ...aHoyo(completa, 0, completa.la / 2 - 0.05));
+    return rectangulo(completa, y, Math.abs(enLaPunta - y) < completa.la ? enLaPunta : y);
   },
-  ventilador: (a, y) => [
-    { nombre: 'largo2', l: 0, s: a.la, h: y + 1, dibujo: 'flecha', hacia: ADELANTE },
+  ventilador: (completa, y) => [
+    { nombre: 'largo2', l: 0, s: completa.la, h: y + 1, dibujo: 'flecha', hacia: ADELANTE },
     { nombre: 'gira', l: 1.5, s: 0, h: y + 1, dibujo: 'gira' }
   ],
-  aspa: (a, y) => [{ nombre: 'largo2', l: 0, s: a.la, h: y + 0.3, dibujo: 'flecha', hacia: ADELANTE }],
-  adorno: (a, y) => {
-    const radio = (ADORNOS[a.q]?.radio ?? 1) * a.s;
+  aspa: (completa, y) => [
+    { nombre: 'largo2', l: 0, s: completa.la, h: y + 0.3, dibujo: 'flecha', hacia: ADELANTE }
+  ],
+  adorno: (completa, y) => {
+    const radio = (ADORNOS[completa.q]?.radio ?? 1) * completa.s;
     return [
       { nombre: 'tam', l: -radio - 0.1, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
       { nombre: 'gira', l: radio + 0.8, s: 0, h: y, dibujo: 'gira' }
@@ -133,34 +145,41 @@ const MANIJAS: Partial<Record<Tipo, Manijas>> = {
   },
   portal: (_, y) => [{ nombre: 'gira', l: 1.5, s: 0, h: y, dibujo: 'gira' }],
   viento: (_, y) => [{ nombre: 'gira', l: 0, s: 2.6, h: y, dibujo: 'gira' }],
-  salto: (a, y) => [{ nombre: 'salto', l: 0, s: 0, h: y + a.al, dibujo: 'alto' }]
+  salto: (completa, y) => [{ nombre: 'salto', l: 0, s: 0, h: y + completa.al, dibujo: 'alto' }]
 };
 
-function tramo(a: PiezaCompleta, y: number): EnLaPieza[] {
+function tramo(completa: PiezaCompleta, y: number): EnLaPieza[] {
   return [
-    { nombre: 'fin', l: 0, s: a.la / 2, h: a.h + a.su, dibujo: 'flecha', hacia: ADELANTE },
-    { nombre: 'ini', l: 0, s: -a.la / 2, h: a.h, dibujo: 'flecha', hacia: ATRAS },
-    { nombre: 'ancho', l: -a.an / 2 - 0.2, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
-    { nombre: 'gira', l: a.an / 2 + 1, s: 0, h: y, dibujo: 'gira' },
-    { nombre: 'rampa', l: 0, s: a.la / 2, h: a.h + a.su, dibujo: 'alto', masArriba: 52 }
+    {
+      nombre: 'fin',
+      l: 0,
+      s: completa.la / 2,
+      h: completa.h + completa.su,
+      dibujo: 'flecha',
+      hacia: ADELANTE
+    },
+    { nombre: 'ini', l: 0, s: -completa.la / 2, h: completa.h, dibujo: 'flecha', hacia: ATRAS },
+    { nombre: 'ancho', l: -completa.an / 2 - 0.2, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
+    { nombre: 'gira', l: completa.an / 2 + 1, s: 0, h: y, dibujo: 'gira' },
+    { nombre: 'rampa', l: 0, s: completa.la / 2, h: completa.h + completa.su, dibujo: 'alto', masArriba: 52 }
   ];
 }
-function rectangulo(a: PiezaCompleta, y: number, enLaPunta = y): EnLaPieza[] {
+function rectangulo(completa: PiezaCompleta, y: number, enLaPunta = y): EnLaPieza[] {
   return [
-    { nombre: 'largo', l: 0, s: a.la / 2 + 0.1, h: enLaPunta, dibujo: 'flecha', hacia: ADELANTE },
-    { nombre: 'ancho', l: -a.an / 2 - 0.1, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
-    { nombre: 'gira', l: a.an / 2 + 0.9, s: 0, h: y, dibujo: 'gira' }
+    { nombre: 'largo', l: 0, s: completa.la / 2 + 0.1, h: enLaPunta, dibujo: 'flecha', hacia: ADELANTE },
+    { nombre: 'ancho', l: -completa.an / 2 - 0.1, s: 0, h: y, dibujo: 'flecha', hacia: IZQUIERDA },
+    { nombre: 'gira', l: completa.an / 2 + 0.9, s: 0, h: y, dibujo: 'gira' }
   ];
 }
 
 /* ---------- formas libres y caminos dibujados ---------- */
 const verticesDe = ({ pts }: PiezaCompleta) =>
   Array.from({ length: pts.length / 3 }, (_, i) => pts.slice(i * 3, i * 3 + 3));
-const bordeDerecho = (a: PiezaCompleta) => Math.max(...verticesDe(a).map(([l]) => l));
+const bordeDerecho = (completa: PiezaCompleta) => Math.max(...verticesDe(completa).map(([l]) => l));
 
 /** Un punto en cada vértice y un "+" en la mitad de cada borde. Con demasiados vértices, los "+" no entran */
-function deLosVertices(a: PiezaCompleta, cerrada: boolean): EnLaPieza[] {
-  const vertices = verticesDe(a);
+function deLosVertices(completa: PiezaCompleta, cerrada: boolean): EnLaPieza[] {
+  const vertices = verticesDe(completa);
   const n = vertices.length;
   const conMas = n < 60 ? vertices.slice(0, cerrada ? n : n - 1) : [];
   return [
@@ -170,26 +189,41 @@ function deLosVertices(a: PiezaCompleta, cerrada: boolean): EnLaPieza[] {
         nombre: 'm' + i,
         l: (q[0] + w[0]) / 2,
         s: (q[1] + w[1]) / 2,
-        h: a.h + (q[2] + w[2]) / 2,
+        h: completa.h + (q[2] + w[2]) / 2,
         dibujo: 'mas'
       };
     }),
-    ...vertices.map(([l, s, h], i): EnLaPieza => ({ nombre: 'v' + i, l, s, h: a.h + h, dibujo: 'punto' }))
+    ...vertices.map(([l, s, h], i): EnLaPieza => ({
+      nombre: 'v' + i,
+      l,
+      s,
+      h: completa.h + h,
+      dibujo: 'punto'
+    }))
   ];
 }
-function delVerticeElegido(a: PiezaCompleta, { puntoElegido: vert }: Editor): EnLaPieza[] {
-  const elegido = verticesDe(a)[vert];
+function delVerticeElegido(completa: PiezaCompleta, { puntoElegido: vert }: Editor): EnLaPieza[] {
+  const elegido = verticesDe(completa)[vert];
   return elegido
-    ? [{ nombre: 'vh', l: elegido[0], s: elegido[1], h: a.h + elegido[2], dibujo: 'alto', masArriba: 50 }]
+    ? [
+        {
+          nombre: 'vh',
+          l: elegido[0],
+          s: elegido[1],
+          h: completa.h + elegido[2],
+          dibujo: 'alto',
+          masArriba: 50
+        }
+      ]
     : [];
 }
 
 /** Lo que va sobre la cancha tiene la altura del piso, así que no se puede subir a mano */
-function paraSubir(ed: Editor, p: Pieza, y: number): EnLaPieza[] {
-  const suelto = p.t === 'adorno' && Number.isNaN(alturaDelPiso(ed, p.x, p.v));
-  if (!esCamino(p) && p.t !== 'torre' && p.t !== 'gente' && !suelto) {
+function paraSubir(ed: Editor, pieza: Pieza, y: number): EnLaPieza[] {
+  const suelto = pieza.t === 'adorno' && Number.isNaN(alturaDelPiso(ed, pieza.x, pieza.v));
+  if (!esCamino(pieza) && pieza.t !== 'torre' && pieza.t !== 'gente' && !suelto) {
     return [];
   }
 
-  return [{ nombre: 'alza', l: 0, s: 0, h: y, dibujo: 'alto', masArriba: p.t === 'trazo' ? 78 : 40 }];
+  return [{ nombre: 'alza', l: 0, s: 0, h: y, dibujo: 'alto', masArriba: pieza.t === 'trazo' ? 78 : 40 }];
 }

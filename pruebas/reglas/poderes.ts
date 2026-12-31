@@ -54,8 +54,8 @@ function conElRelojAgotado() {
 function usarDespuesDeEmbocar(id: IdPoder, turnos: boolean) {
   const { partida } = partidaNueva(3, { turnos });
   const [yo, otro, tercero] = partida.jugadores;
-  for (const j of partida.jugadores) {
-    j.salio = true;
+  for (const jugador of partida.jugadores) {
+    jugador.salio = true;
   }
 
   Object.assign(yo, { fase: 'listo', embocada: true, golpes: 2, poderes: [id] });
@@ -81,7 +81,7 @@ function usarDespuesDeEmbocar(id: IdPoder, turnos: boolean) {
 }
 /** ¿El poder hizo lo suyo? Los que no están en la lista son los que cambian el próximo tiro de los rivales */
 function seNota({ entorno }: Partida, id: IdPoder, [yo, otro, tercero]: Jugador[]): boolean {
-  const alcanza = (j: Jugador) => !!(j.proximoTiro as Partial<Record<IdPoder, boolean>>)[id];
+  const alcanza = (jugador: Jugador) => !!(jugador.proximoTiro as Partial<Record<IdPoder, boolean>>)[id];
   const propios: Partial<Record<IdPoder, boolean>> = {
     steal: yo.poderes[0] === 'magnet' && !otro.poderes.length,
     unlova: yo.quedaUnlovaball > 0,
@@ -167,8 +167,8 @@ function vidasDelBumper() {
   const { partida, avisos } = partidaNueva(2);
   const [yo, otro] = partida.jugadores;
   const { salida } = partida.mundo;
-  for (const j of partida.jugadores) {
-    Object.assign(j, { salio: true, reloj: 1e6 });
+  for (const jugador of partida.jugadores) {
+    Object.assign(jugador, { salio: true, reloj: 1e6 });
   }
 
   let lugar: { x: number; y: number; z: number };

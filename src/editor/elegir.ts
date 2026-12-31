@@ -7,7 +7,7 @@ import type { Herramienta } from './tipos';
 
 /** La pieza y las que están agrupadas con ella */
 export function conSuGrupo(ed: Editor, p: Pieza) {
-  return p.gru ? ed.hoyo.piezas.filter(q => q.gru === p.gru) : [p];
+  return p.gru ? ed.hoyo.piezas.filter(pieza => pieza.gru === p.gru) : [p];
 }
 /** Elige una pieza con su grupo, o nada. `suma`: la agrega a lo que ya estaba elegido */
 export function elegirPieza(ed: Editor, p: Pieza | null, suma = false) {
@@ -16,18 +16,18 @@ export function elegirPieza(ed: Editor, p: Pieza | null, suma = false) {
       ed.seleccion.clear();
     }
   } else {
-    const l = conSuGrupo(ed, p);
+    const piezas = conSuGrupo(ed, p);
     if (suma) {
-      const q = l.every(a => ed.seleccion.has(a.i));
-      for (const a of l) {
+      const q = piezas.every(pieza => ed.seleccion.has(pieza.i));
+      for (const pieza of piezas) {
         if (q) {
-          ed.seleccion.delete(a.i);
+          ed.seleccion.delete(pieza.i);
         } else {
-          ed.seleccion.add(a.i);
+          ed.seleccion.add(pieza.i);
         }
       }
     } else if (!ed.seleccion.has(p.i)) {
-      ed.seleccion = new Set(l.map(a => a.i));
+      ed.seleccion = new Set(piezas.map(pieza => pieza.i));
       ed.puntoElegido = -1;
     }
   }
@@ -54,7 +54,7 @@ export function elegirHerramienta(ed: Editor, h: Herramienta) {
 }
 /** El texto de ayuda de abajo. Vacío, lo esconde */
 export function mostrarPista(ed: Editor, t: string) {
-  const p = ed.raiz.querySelector<HTMLElement>('.ed-pista')!;
-  p.textContent = t;
-  p.hidden = !t;
+  const nodo = ed.raiz.querySelector<HTMLElement>('.ed-pista')!;
+  nodo.textContent = t;
+  nodo.hidden = !t;
 }

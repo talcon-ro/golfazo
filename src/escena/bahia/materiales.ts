@@ -15,14 +15,14 @@ export function matAero(
   tipo: 'pared' | 'piso',
   op: THREE.MeshStandardMaterialParameters = {}
 ): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.08,
     metalness: 0,
     envMapIntensity: tipo === 'pared' ? 1.5 : 0.9,
     ...op
   });
-  m.onBeforeCompile = s => {
+  material.onBeforeCompile = s => {
     Object.assign(s.uniforms, UNIFORMES);
     const piso = tipo === 'piso';
     s.vertexShader = s.vertexShader
@@ -71,12 +71,12 @@ export function matAero(
       );
   };
 
-  m.customProgramCacheKey = () => 'aero-' + tipo;
-  return m;
+  material.customProgramCacheKey = () => 'aero-' + tipo;
+  return material;
 }
 /** Gel de botón: oscuro arriba, luz atrapada abajo y un reflejo blanco pintado. Sirve con colores por vértice y por instancia */
 export function matGel(op: THREE.MeshPhysicalMaterialParameters = {}): THREE.MeshPhysicalMaterial {
-  const m = new THREE.MeshPhysicalMaterial({
+  const material = new THREE.MeshPhysicalMaterial({
     vertexColors: true,
     roughness: 0.07,
     clearcoat: 1,
@@ -84,7 +84,7 @@ export function matGel(op: THREE.MeshPhysicalMaterialParameters = {}): THREE.Mes
     envMapIntensity: 1.6,
     ...op
   });
-  m.onBeforeCompile = s => {
+  material.onBeforeCompile = s => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
@@ -92,8 +92,8 @@ export function matGel(op: THREE.MeshPhysicalMaterialParameters = {}): THREE.Mes
     );
   };
 
-  m.customProgramCacheKey = () => 'gel';
-  return m;
+  material.customProgramCacheKey = () => 'gel';
+  return material;
 }
 
 /** Lo que brilla del paisaje */

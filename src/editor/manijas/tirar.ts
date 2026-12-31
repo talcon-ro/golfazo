@@ -36,38 +36,38 @@ interface Tiron {
   acompanan: boolean;
 }
 
-export function tirarDelAsa(ed: Editor, g: GestoManija, x: number, y: number, libre: boolean) {
+export function tirarDelAsa(ed: Editor, gesto: GestoManija, x: number, y: number, libre: boolean) {
   // siempre se parte de cómo estaba todo al empezar: así volver con el dedo deja las cosas como estaban
-  const piezas = JSON.parse(g.antes) as Pieza[];
+  const piezas = JSON.parse(gesto.antes) as Pieza[];
   ed.hoyo.piezas = piezas;
-  const p = piezas.find(q => q.i === g.pieza)!;
-  const en = puntoDelHoyo(ed, x, y, g.altura);
+  const pieza = piezas.find(otra => otra.i === gesto.pieza)!;
+  const en = puntoDelHoyo(ed, x, y, gesto.altura);
   if (!en) {
     return;
   }
 
-  const [l, s] = aPieza(p, en[0], en[1]);
+  const [l, s] = aPieza(pieza, en[0], en[1]);
   const tiron: Tiron = {
     ed,
-    pieza: p,
-    antes: con(p),
+    pieza,
+    antes: con(pieza),
     piezas,
     en,
     l,
     s,
-    costado: x - g.x0,
-    subio: (g.y - y) / g.pixelesPorMetro,
-    giro: Math.atan2(en[1] - p.v, en[0] - p.x) / GRADO - g.anguloInicial,
+    costado: x - gesto.x0,
+    subio: (gesto.y - y) / gesto.pixelesPorMetro,
+    giro: Math.atan2(en[1] - pieza.v, en[0] - pieza.x) / GRADO - gesto.anguloInicial,
     libre,
     acompanan: ed.arrastraLoQueSigue || ed.facil
   };
-  if (g.manija in AL_TIRAR) {
-    AL_TIRAR[g.manija](tiron);
-  } else if (g.manija[0] === 'v') {
-    llevarVertice(tiron, +g.manija.slice(1));
+  if (gesto.manija in AL_TIRAR) {
+    AL_TIRAR[gesto.manija](tiron);
+  } else if (gesto.manija[0] === 'v') {
+    llevarVertice(tiron, +gesto.manija.slice(1));
   }
 
-  g.faltaMirar = true;
+  gesto.faltaMirar = true;
   mostrar(ed);
 }
 /** Rearma el hoyo mientras se tira, pero sin trabar: si tarda, espera un poco antes de volver a hacerlo */
@@ -101,94 +101,94 @@ function pasoDeAltura({ facil, paso }: Editor): number {
 
   return paso ? Math.min(0.25, paso) : 0.01;
 }
-const conLoQueSigue = ({ pieza: p, piezas, acompanan }: Tiron, cambiar: () => void) => {
+const conLoQueSigue = ({ pieza, piezas, acompanan }: Tiron, cambiar: () => void) => {
   if (acompanan) {
-    conCola(p, piezas, cambiar);
+    conCola(pieza, piezas, cambiar);
   } else {
     cambiar();
   }
 };
 
 /* ---------- una por manija ---------- */
-const AL_TIRAR: Record<string, (t: Tiron) => void> = {
+const AL_TIRAR: Record<string, (tiron: Tiron) => void> = {
   /** el final de un tramo: el principio se queda donde está */
-  fin: t => {
-    const { pieza: p, antes, s, acompanan } = t;
-    conLoQueSigue(t, () => {
-      const largo = medida(t, s + antes.la / 2, 0.6);
+  fin: tiron => {
+    const { pieza, antes, s, acompanan } = tiron;
+    conLoQueSigue(tiron, () => {
+      const largo = medida(tiron, s + antes.la / 2, 0.6);
       if (!acompanan) {
-        [p.x, p.v] = aHoyo(p, 0, (largo - antes.la) / 2);
+        [pieza.x, pieza.v] = aHoyo(pieza, 0, (largo - antes.la) / 2);
       }
 
-      p.la = largo;
+      pieza.la = largo;
     });
   },
-  ini: t => {
-    const { pieza: p, antes, s } = t;
-    const largo = medida(t, antes.la / 2 - s, 0.6);
-    [p.x, p.v] = aHoyo(p, 0, (antes.la - largo) / 2);
-    p.la = largo;
+  ini: tiron => {
+    const { pieza, antes, s } = tiron;
+    const largo = medida(tiron, antes.la / 2 - s, 0.6);
+    [pieza.x, pieza.v] = aHoyo(pieza, 0, (antes.la - largo) / 2);
+    pieza.la = largo;
   },
-  ancho: t => {
-    t.pieza.an = medida(t, Math.abs(t.l) * 2, 0.3);
+  ancho: tiron => {
+    tiron.pieza.an = medida(tiron, Math.abs(tiron.l) * 2, 0.3);
   },
-  anchoT: t => {
-    t.pieza.an = medida(t, Math.max(0.4, t.antes.an + t.costado * 0.02), 0.4);
+  anchoT: tiron => {
+    tiron.pieza.an = medida(tiron, Math.max(0.4, tiron.antes.an + tiron.costado * 0.02), 0.4);
   },
-  largo: t => {
-    t.pieza.la = medida(t, Math.abs(t.s) * 2, 0.3);
+  largo: tiron => {
+    tiron.pieza.la = medida(tiron, Math.abs(tiron.s) * 2, 0.3);
   },
-  largo2: t => {
-    t.pieza.la = medida(t, largoHastaElDedo(t), 0.6);
+  largo2: tiron => {
+    tiron.pieza.la = medida(tiron, largoHastaElDedo(tiron), 0.6);
   },
-  tam: ({ pieza: p, antes, l, s }) => {
-    p.s = clamp(r2(Math.hypot(l, s) / (ADORNOS[antes.q]?.radio ?? 1)), 0.2, 12);
+  tam: ({ pieza, antes, l, s }) => {
+    pieza.s = clamp(r2(Math.hypot(l, s) / (ADORNOS[antes.q]?.radio ?? 1)), 0.2, 12);
   },
-  arco: t => {
-    const { pieza: p, antes, l, s, libre } = t;
+  arco: tiron => {
+    const { pieza, antes, l, s, libre } = tiron;
     const lado = Math.sign(antes.gr) || 1;
     const grados = Math.atan2(s, antes.r - l * lado) / GRADO + Math.abs(antes.gr) / 2;
     const deA15 = Math.round((grados < -60 ? grados + 360 : grados) / 15) * 15;
-    conLoQueSigue(t, () => {
-      p.gr = r2(clamp(libre ? grados : deA15, 5, 345) * lado);
+    conLoQueSigue(tiron, () => {
+      pieza.gr = r2(clamp(libre ? grados : deA15, 5, 345) * lado);
     });
   },
-  radio: t => {
-    const { pieza: p, antes, l, s } = t;
-    p.r = medida(t, Math.hypot(l, s), 0.6);
-    if (p.t === 'anillo') {
-      p.ri = Math.min(antes.ri, p.r - 0.5);
+  radio: tiron => {
+    const { pieza, antes, l, s } = tiron;
+    pieza.r = medida(tiron, Math.hypot(l, s), 0.6);
+    if (pieza.t === 'anillo') {
+      pieza.ri = Math.min(antes.ri, pieza.r - 0.5);
     }
   },
-  radio2: t => {
-    t.pieza.ri = clamp(medida(t, Math.hypot(t.l, t.s), 0.1), 0.1, t.antes.r - 0.5);
+  radio2: tiron => {
+    tiron.pieza.ri = clamp(medida(tiron, Math.hypot(tiron.l, tiron.s), 0.1), 0.1, tiron.antes.r - 0.5);
   },
-  rampa: t => {
-    conLoQueSigue(t, () => {
-      t.pieza.su = altura(t, t.antes.su + t.subio);
+  rampa: tiron => {
+    conLoQueSigue(tiron, () => {
+      tiron.pieza.su = altura(tiron, tiron.antes.su + tiron.subio);
     });
   },
-  alza: t => subir(t, altura(t, t.pieza.h + t.subio) - t.pieza.h),
-  salto: t => {
-    t.pieza.al = Math.max(0.3, altura(t, t.antes.al + t.subio));
+  alza: tiron => subir(tiron, altura(tiron, tiron.pieza.h + tiron.subio) - tiron.pieza.h),
+  salto: tiron => {
+    tiron.pieza.al = Math.max(0.3, altura(tiron, tiron.antes.al + tiron.subio));
   },
   /** hasta dónde va un bloque móvil */
-  va: ({ ed, pieza: p, l, s, libre }) => {
-    p.rx = aLaGrilla(ed, l, libre);
-    p.rv = aLaGrilla(ed, s, libre);
+  va: ({ ed, pieza, l, s, libre }) => {
+    pieza.rx = aLaGrilla(ed, l, libre);
+    pieza.rv = aLaGrilla(ed, s, libre);
   },
   /** la altura del vértice elegido */
-  vh: t => {
-    const cual = t.ed.puntoElegido * 3 + 2;
-    t.pieza.pts![cual] = altura(t, t.pieza.pts![cual] + t.subio);
+  vh: tiron => {
+    const cual = tiron.ed.puntoElegido * 3 + 2;
+    tiron.pieza.pts![cual] = altura(tiron, tiron.pieza.pts![cual] + tiron.subio);
   },
-  punta0: t => llevarPuntaDelMuro(t, -1),
-  punta1: t => llevarPuntaDelMuro(t, 1),
-  gira: t => girarSobreElPiso(t.ed, t.pieza, t.piezas, gradosRedondos(t))
+  punta0: tiron => llevarPuntaDelMuro(tiron, -1),
+  punta1: tiron => llevarPuntaDelMuro(tiron, 1),
+  gira: tiron => girarSobreElPiso(tiron.ed, tiron.pieza, tiron.piezas, gradosRedondos(tiron))
 };
 
-function largoHastaElDedo({ pieza: p, l, s }: Tiron): number {
-  switch (p.t) {
+function largoHastaElDedo({ pieza, l, s }: Tiron): number {
+  switch (pieza.t) {
     case 'aspa':
       return Math.hypot(l, s);
     case 'muro':
@@ -198,27 +198,27 @@ function largoHastaElDedo({ pieza: p, l, s }: Tiron): number {
   }
 }
 /** Una torre sube con los adornos que tenga encima */
-function subir({ pieza: p, antes, piezas }: Tiron, cuanto: number) {
-  if (esCamino(p)) {
-    mover([p], 0, 0, 0, 0, 0, cuanto);
+function subir({ pieza, antes, piezas }: Tiron, cuanto: number) {
+  if (esCamino(pieza)) {
+    mover([pieza], 0, 0, 0, 0, 0, cuanto);
     return;
   }
 
   const encimaDeLaTorre = piezas.filter(b => {
-    if (p.t !== 'torre' || b.t !== 'adorno' || Math.abs(b.h - antes.h) >= 0.02) {
+    if (pieza.t !== 'torre' || b.t !== 'adorno' || Math.abs(b.h - antes.h) >= 0.02) {
       return false;
     }
 
-    const [l, s] = aPieza(p, b.x, b.v);
+    const [l, s] = aPieza(pieza, b.x, b.v);
     return Math.abs(l) <= antes.an / 2 && Math.abs(s) <= antes.la / 2;
   });
-  for (const b of [p, ...encimaDeLaTorre]) {
+  for (const b of [pieza, ...encimaDeLaTorre]) {
     b.h = r2(b.h + cuanto);
   }
 }
 /** La otra punta se queda quieta. lado: 1 la derecha, -1 la izquierda */
-function llevarPuntaDelMuro({ ed, pieza: p, antes, en, libre }: Tiron, lado: 1 | -1) {
-  const quieta = aHoyo(p, (-lado * antes.la) / 2, 0);
+function llevarPuntaDelMuro({ ed, pieza, antes, en, libre }: Tiron, lado: 1 | -1) {
+  const quieta = aHoyo(pieza, (-lado * antes.la) / 2, 0);
   const movida = en.map(n => aLaGrilla(ed, n, libre));
   const [desde, hasta] = lado > 0 ? [quieta, movida] : [movida, quieta];
   const largo = Math.hypot(hasta[0] - desde[0], hasta[1] - desde[1]);
@@ -226,25 +226,27 @@ function llevarPuntaDelMuro({ ed, pieza: p, antes, en, libre }: Tiron, lado: 1 |
     return;
   }
 
-  p.x = r2((desde[0] + hasta[0]) / 2);
-  p.v = r2((desde[1] + hasta[1]) / 2);
-  p.la = r2(largo);
-  p.g = r2(Math.atan2(hasta[1] - desde[1], hasta[0] - desde[0]) / GRADO);
+  pieza.x = r2((desde[0] + hasta[0]) / 2);
+  pieza.v = r2((desde[1] + hasta[1]) / 2);
+  pieza.la = r2(largo);
+  pieza.g = r2(Math.atan2(hasta[1] - desde[1], hasta[0] - desde[0]) / GRADO);
 }
 /** De a 15 grados y derecho a la grilla. Un camino suelto en modo experto, de a 5 desde donde esté */
-function gradosRedondos({ pieza: p, giro, libre, acompanan }: Tiron): number {
+function gradosRedondos({ pieza, giro, libre, acompanan }: Tiron): number {
   if (libre) {
     return r2(giro);
   }
 
-  return acompanan || !esCamino(p) ? Math.round((p.g + giro) / 15) * 15 - p.g : Math.round(giro / 5) * 5;
+  return acompanan || !esCamino(pieza)
+    ? Math.round((pieza.g + giro) / 15) * 15 - pieza.g
+    : Math.round(giro / 5) * 5;
 }
-function llevarVertice({ ed, pieza: p, en, libre }: Tiron, i: number) {
-  if (!p.pts || i * 3 >= p.pts.length) {
+function llevarVertice({ ed, pieza, en, libre }: Tiron, i: number) {
+  if (!pieza.pts || i * 3 >= pieza.pts.length) {
     return;
   }
 
-  const [l, s] = aPieza(p, aLaGrilla(ed, en[0], libre), aLaGrilla(ed, en[1], libre));
-  p.pts[i * 3] = r2(l);
-  p.pts[i * 3 + 1] = r2(s);
+  const [l, s] = aPieza(pieza, aLaGrilla(ed, en[0], libre), aLaGrilla(ed, en[1], libre));
+  pieza.pts[i * 3] = r2(l);
+  pieza.pts[i * 3 + 1] = r2(s);
 }

@@ -111,7 +111,7 @@ export function compilar(datos: DatosHoyo, blando = false): Mundo {
     salida: enPiso(...datos.salida),
     hoyos: datos.hoyos
       .map((h, i): Copa => ({ ...enPiso(...h), suma: datos.suma?.[i] ?? 0 }))
-      .sort((a, b) => a.suma - b.suma),
+      .sort((copa, b) => copa.suma - b.suma),
     triangulos: Float64Array.from(malla.triangulos),
     materiales: Uint8Array.from(malla.materiales),
     cuantosTriangulos: malla.materiales.length,

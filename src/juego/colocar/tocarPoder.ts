@@ -13,20 +13,20 @@ import { abrirListaDeRivales } from './rivales';
  * de: el jugador, si no es el que tira. Por turnos también pueden los que ya embocaron */
 export function tocarPoder(casillero: number, de?: number) {
   const { partida } = juego;
-  const j = de === undefined ? yo() : partida.jugadores[de];
-  const id = j?.poderes[casillero];
-  if (!j || !esDeAca(j) || !id) {
+  const jugador = de === undefined ? yo() : partida.jugadores[de];
+  const id = jugador?.poderes[casillero];
+  if (!jugador || !esDeAca(jugador) || !id) {
     return;
   }
 
   // tocar otra vez el que se está colocando es arrepentirse
-  const seArrepiente = juego.coloca?.id === id && juego.coloca.jugador === j;
+  const seArrepiente = juego.coloca?.id === id && juego.coloca.jugador === jugador;
   terminarColocar();
   if (seArrepiente) {
     return;
   }
 
-  const motivo = motivoNoUsar(partida, j, id);
+  const motivo = motivoNoUsar(partida, jugador, id);
   if (motivo) {
     aviso(motivo);
     sonar('suelta');
@@ -35,17 +35,17 @@ export function tocarPoder(casillero: number, de?: number) {
 
   soltarMira();
   if (PODERES[id].pide) {
-    empezarAColocar(id, j);
+    empezarAColocar(id, jugador);
   } else {
-    usarPoder(partida, j, casillero);
+    usarPoder(partida, jugador, casillero);
   }
 }
-function empezarAColocar(id: IdPoder, j: Jugador) {
+function empezarAColocar(id: IdPoder, jugador: Jugador) {
   const { cam } = juego.escena;
   const { modo, pitch, dist, yaw } = cam;
   juego.coloca = {
     id,
-    jugador: j,
+    jugador,
     lugar: null,
     motivo: '',
     direccion: yaw,

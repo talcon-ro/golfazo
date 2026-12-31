@@ -35,15 +35,15 @@ export class Saltitos {
 
 /** La punta que está creciendo es gris y chica; al completarse salta y queda blanca */
 export function caminoDerecho(cuadro: Cuadro, dir: number, marcas: Marcas, saltitos: Saltitos) {
-  const { p, radio, fuerza, escala, enteras } = cuadro;
+  const { p: punto, radio, fuerza, escala, enteras } = cuadro;
   const dx = cos(dir);
   const dz = -sin(dir);
   const alMaximo = enteras === PUNTAS;
   const cuantas = fuerza * PUNTAS;
   for (let i = 0; i < PUNTAS && i < cuantas; i++) {
     const lejos = radio + 0.3 + i * ENTRE_PUNTAS * escala;
-    const x = p.x + dx * lejos;
-    const z = p.z + dz * lejos;
+    const x = punto.x + dx * lejos;
+    const z = punto.z + dz * lejos;
     const y = alturaOAire(cuadro, x, z);
     const pendiente = (alturaOAire(cuadro, x + dx * 0.2, z + dz * 0.2) - y) / 0.2;
     const salto = saltitos.de(i);

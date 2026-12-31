@@ -97,8 +97,8 @@ function enLinea(): string | null {
   const enviados: AvisoRed[] = [];
   const mia = partidaDeEquipo(0, 2, {}, aviso => enviados.push(aviso));
   const otra = partidaDeEquipo(1, 2, {}, () => {});
-  for (const j of [...mia.jugadores, ...otra.jugadores]) {
-    Object.assign(j, { reloj: 1e6, golpes: 2, salio: true });
+  for (const jugador of [...mia.jugadores, ...otra.jugadores]) {
+    Object.assign(jugador, { reloj: 1e6, golpes: 2, salio: true });
   }
 
   const [yo] = mia.jugadores;

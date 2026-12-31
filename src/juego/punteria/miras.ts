@@ -9,11 +9,15 @@ import { juego, yo } from '../estado';
 
 /** Hacia dónde saldría el tiro en este instante, y cómo se dibuja. El tirador marca el centro y las puntas se
  * balancean a los costados; los poderes lo complican. Con One Too Many hay tres */
-export function punteria(j: Jugador, base: number, fuerza: number): { dirs: number[]; miras: Apunte[] } {
-  const { proximoTiro: efectos } = j;
+export function punteria(
+  jugador: Jugador,
+  base: number,
+  fuerza: number
+): { dirs: number[]; miras: Apunte[] } {
+  const { proximoTiro: efectos } = jugador;
   const alReves = efectos.reversi ? Math.PI : 0;
   const vueltas = efectos.twisted ? juego.hoyo.vueltas : 0;
-  const miras = desvios(j, fuerza).map(desvio => ({
+  const miras = desvios(jugador, fuerza).map(desvio => ({
     dir: base + desvio + alReves + vueltas,
     jala: base + (efectos.toomany ? desvio : 0)
   }));
@@ -32,11 +36,11 @@ function desvios({ proximoTiro: efectos }: Jugador, fuerza: number): number[] {
 /** Con One Too Many, la mira verdadera se sortea en cada tiro */
 export function tirar(base: number, fuerza: number) {
   const { partida, hud } = juego;
-  const j = yo();
-  if (!j || !partida.puede(j)) {
+  const jugador = yo();
+  if (!jugador || !partida.puede(jugador)) {
     return;
   }
 
   hud.soltar();
-  partida.disparar(j, uno(punteria(j, base, fuerza).dirs), fuerza);
+  partida.disparar(jugador, uno(punteria(jugador, base, fuerza).dirs), fuerza);
 }

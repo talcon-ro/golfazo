@@ -30,23 +30,23 @@ function numeros(color: string, lista: number[], filas: number): THREE.CanvasTex
   const lienzo = document.createElement('canvas');
   lienzo.width = 1536;
   lienzo.height = alto * filas;
-  const x = lienzo.getContext('2d')!;
+  const pincel = lienzo.getContext('2d')!;
   lista.forEach((numero, i) => {
     const izquierda = (i % POR_FILA) * 256;
-    x.setTransform(1, 0, 0, alto / 192, 0, Math.floor(i / POR_FILA) * alto);
-    x.fillStyle = '#ffffff';
-    x.fillRect(izquierda, 0, 256, 192);
-    x.fillStyle = color;
-    x.fillRect(izquierda + 13, 13, 240, 166);
-    x.beginPath();
-    x.arc(izquierda + 100, 96, 62, 0, TAU);
-    x.fillStyle = '#ffffff';
-    x.fill();
-    x.fillStyle = '#1b1430';
-    x.font = '900 96px Bungee, Rubik, sans-serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(String(numero), izquierda + 100, 102);
+    pincel.setTransform(1, 0, 0, alto / 192, 0, Math.floor(i / POR_FILA) * alto);
+    pincel.fillStyle = '#ffffff';
+    pincel.fillRect(izquierda, 0, 256, 192);
+    pincel.fillStyle = color;
+    pincel.fillRect(izquierda + 13, 13, 240, 166);
+    pincel.beginPath();
+    pincel.arc(izquierda + 100, 96, 62, 0, TAU);
+    pincel.fillStyle = '#ffffff';
+    pincel.fill();
+    pincel.fillStyle = '#1b1430';
+    pincel.font = '900 96px Bungee, Rubik, sans-serif';
+    pincel.textAlign = 'center';
+    pincel.textBaseline = 'middle';
+    pincel.fillText(String(numero), izquierda + 100, 102);
   });
   const t = new THREE.CanvasTexture(lienzo);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -56,21 +56,21 @@ function numeros(color: string, lista: number[], filas: number): THREE.CanvasTex
 
 /** El corte de la tela: con cola de golondrina o, en los mundos de vidrio, con las puntas redondas */
 function corte(aero: boolean) {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0);
+  const forma = new THREE.Shape();
+  forma.moveTo(0, 0);
   if (aero) {
-    s.lineTo(1.08, 0);
-    s.quadraticCurveTo(1.28, 0, 1.28, 0.2);
-    s.lineTo(1.28, 0.76);
-    s.quadraticCurveTo(1.28, 0.96, 1.08, 0.96);
+    forma.lineTo(1.08, 0);
+    forma.quadraticCurveTo(1.28, 0, 1.28, 0.2);
+    forma.lineTo(1.28, 0.76);
+    forma.quadraticCurveTo(1.28, 0.96, 1.08, 0.96);
   } else {
-    s.lineTo(1.28, 0);
-    s.lineTo(1.02, 0.48);
-    s.lineTo(1.28, 0.96);
+    forma.lineTo(1.28, 0);
+    forma.lineTo(1.02, 0.48);
+    forma.lineTo(1.28, 0.96);
   }
 
-  s.lineTo(0, 0.96);
-  return s;
+  forma.lineTo(0, 0.96);
+  return forma;
 }
 
 const adentro = (x: number) => Math.min(0.995, Math.max(0.005, x));

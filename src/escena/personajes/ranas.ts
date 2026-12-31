@@ -59,7 +59,7 @@ export function poblarCharca(pistas: V3[], sorteo: Sorteo): Charca {
 /** Elige una de las tres pistas libres más cercanas */
 function saltar(rana: Rana, { pistas, ranas }: Charca) {
   const cercanas = pistas
-    .filter(p => p !== rana.hasta && !ranas.some(otra => otra !== rana && otra.hasta === p))
+    .filter(punto => punto !== rana.hasta && !ranas.some(otra => otra !== rana && otra.hasta === punto))
     .map(pista => ({ pista, lejos: Math.hypot(pista.x - rana.hasta.x, pista.z - rana.hasta.z) }))
     .sort((a, b) => a.lejos - b.lejos)
     .slice(0, 3);

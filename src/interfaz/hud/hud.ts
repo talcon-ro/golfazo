@@ -45,12 +45,12 @@ export class Hud {
     const { raiz } = this.piezas;
     this.poderes = new PoderesDelHud(this.piezas, acciones);
     this.carteles = new Rotulos(i => acciones.elegirRival(i));
-    for (const b of todos('[data-h]', raiz)) {
-      b.onclick = () => acciones[b.dataset.h as 'tabla']();
+    for (const nodo of todos('[data-h]', raiz)) {
+      nodo.onclick = () => acciones[nodo.dataset.h as 'tabla']();
     }
 
-    for (const b of todos('[data-a=abre]', raiz)) {
-      b.onclick = () => this.desplegarTarjeta(b);
+    for (const nodo of todos('[data-a=abre]', raiz)) {
+      nodo.onclick = () => this.desplegarTarjeta(nodo);
     }
 
     const llave = raiz.querySelector<HTMLElement>('.llave')!;
@@ -107,9 +107,9 @@ export class Hud {
   }
 
   /** Se llama en cada cuadro. yo: a quién se sigue; por turnos, manda a quien le toca */
-  actualizar(partida: Partida, yo: Jugador | null, camara: number, enUso: EnUso | null) {
+  actualizar(partida: Partida, jugador: Jugador | null, camara: number, enUso: EnUso | null) {
     const { piezas } = this;
-    const q = partida.turno || yo;
+    const q = partida.turno || jugador;
     const segundos = q ? Math.max(0, Math.ceil(q.reloj)) : 0;
     piezas.poner('hoyo', String(partida.iTarjeta + 1));
     piezas.poner('par', String(partida.mundo.par));
@@ -132,8 +132,8 @@ export class Hud {
     this.piezas.mostrar('pista', !!html);
     const nombres = botones.map(b => `<button>${BOTONES_DE_PISTA[b]}</button>`).join('');
     if (this.piezas.poner('pista', html ? `<span>${html}</span>${nombres}` : '')) {
-      todos('button', this.piezas.dame('pista')).forEach((b, i) => {
-        b.onclick = () => this.acciones[botones[i]]();
+      todos('button', this.piezas.dame('pista')).forEach((nodo, i) => {
+        nodo.onclick = () => this.acciones[botones[i]]();
       });
     }
   }

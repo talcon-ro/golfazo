@@ -33,27 +33,31 @@ export function dibujarLinea(
     return;
   }
 
-  const c = ed.pincel;
+  const pincel = ed.pincel;
   const trazar = (tono: string, grosor: number, cortes: number[]) => {
-    recorrer(c, puntos, cierra);
-    c.setLineDash(cortes);
-    c.lineDashOffset = -ed.latido * 18;
-    c.strokeStyle = tono;
-    c.lineWidth = grosor;
-    c.lineJoin = c.lineCap = 'round';
-    c.stroke();
+    recorrer(pincel, puntos, cierra);
+    pincel.setLineDash(cortes);
+    pincel.lineDashOffset = -ed.latido * 18;
+    pincel.strokeStyle = tono;
+    pincel.lineWidth = grosor;
+    pincel.lineJoin = pincel.lineCap = 'round';
+    pincel.stroke();
   };
 
   trazar(TINTA, ancho + 4, []);
   trazar(color, ancho, raya);
-  c.setLineDash([]);
+  pincel.setLineDash([]);
 }
 /** Deja marcado el camino por esos puntos, sin pintarlo */
-export function recorrer(c: CanvasRenderingContext2D, puntos: { x: number; y: number }[], cierra: boolean) {
-  c.beginPath();
-  puntos.forEach(({ x, y }, i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+export function recorrer(
+  pincel: CanvasRenderingContext2D,
+  puntos: { x: number; y: number }[],
+  cierra: boolean
+) {
+  pincel.beginPath();
+  puntos.forEach(({ x, y }, i) => (i ? pincel.lineTo(x, y) : pincel.moveTo(x, y)));
   if (cierra) {
-    c.closePath();
+    pincel.closePath();
   }
 }
 /** Las dos puntas de un borde de camino. alza: cuánto más arriba del piso */
@@ -63,31 +67,31 @@ export const puntasDelBorde = (ed: Editor, { a, b, alturaA: ha, alturaB: hb }: B
 ];
 /** Un círculo relleno, con borde */
 export function dibujarRedondel(
-  c: CanvasRenderingContext2D,
+  pincel: CanvasRenderingContext2D,
   [x, y, radio]: [number, number, number],
   fondo: string,
   borde: string
 ) {
-  c.beginPath();
-  c.arc(x, y, radio, 0, 7);
-  c.fillStyle = fondo;
-  c.strokeStyle = borde;
-  c.lineWidth = 3;
-  c.fill();
-  c.stroke();
+  pincel.beginPath();
+  pincel.arc(x, y, radio, 0, 7);
+  pincel.fillStyle = fondo;
+  pincel.strokeStyle = borde;
+  pincel.lineWidth = 3;
+  pincel.fill();
+  pincel.stroke();
 }
 /** Un cartelito al lado del dedo */
 export function dibujarRotulo(ed: Editor, texto: string, { x, y }: { x: number; y: number }, fondo = TINTA) {
-  const c = ed.pincel;
-  c.font = '700 16px Rubik';
-  const ancho = c.measureText(texto).width + 18;
+  const pincel = ed.pincel;
+  pincel.font = '700 16px Rubik';
+  const ancho = pincel.measureText(texto).width + 18;
   const izquierda = Math.min(x + 20, innerWidth - ancho - 6);
-  c.fillStyle = fondo;
-  c.beginPath();
-  c.roundRect(izquierda, y - 46, ancho, 28, 7);
-  c.fill();
-  c.fillStyle = '#fff';
-  c.textAlign = 'left';
-  c.textBaseline = 'middle';
-  c.fillText(texto, izquierda + 9, y - 31);
+  pincel.fillStyle = fondo;
+  pincel.beginPath();
+  pincel.roundRect(izquierda, y - 46, ancho, 28, 7);
+  pincel.fill();
+  pincel.fillStyle = '#fff';
+  pincel.textAlign = 'left';
+  pincel.textBaseline = 'middle';
+  pincel.fillText(texto, izquierda + 9, y - 31);
 }

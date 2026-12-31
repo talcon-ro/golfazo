@@ -6,7 +6,9 @@ import { aro, BLANCO, esfera, redondeada } from './piezas';
 
 export const BALDOSAS = {
   cubo: () => {
-    const l: Pieza[] = [{ forma: redondeada(0.66, 0.6, 0.58, 0.05), color: '#efeaf6', lugar: [0, 0.53, 0] }];
+    const piezas: Pieza[] = [
+      { forma: redondeada(0.66, 0.6, 0.58, 0.05), color: '#efeaf6', lugar: [0, 0.53, 0] }
+    ];
     const C = ['#ffffff', '#dcd6e8', '#f3eefa', '#e6e0f0'];
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 3; j++) {
@@ -14,16 +16,16 @@ export const BALDOSAS = {
         const u = (i - 1) * 0.185;
         const y = 0.34 + j * 0.185;
         for (const s of [-1, 1]) {
-          l.push({
+          piezas.push({
             forma: caja(0.03, 0.168, 0.168),
             color: C[(i + j * 2 + (s > 0 ? 1 : 0)) % 4],
             lugar: [s * 0.331, y, u]
           });
         }
 
-        l.push({ forma: caja(0.185, 0.168, 0.03), color: c, lugar: [u * 1.07, y, -0.291] });
+        piezas.push({ forma: caja(0.185, 0.168, 0.03), color: c, lugar: [u * 1.07, y, -0.291] });
         if (!j || (i !== 1 && j === 2)) {
-          l.push({
+          piezas.push({
             forma: caja(0.185, 0.168, 0.03),
             color: c,
             lugar: [u * 1.07, y - (j ? 0 : 0.015), 0.284]
@@ -32,24 +34,24 @@ export const BALDOSAS = {
       }
     }
 
-    return fundir(l, true);
+    return fundir(piezas, true);
   },
 
   labio: () =>
     fundir(
       [
         { forma: redondeada(0.77, 0.13, 0.69, 0.05), color: BLANCO, lugar: [0, 0.85, 0] },
-        ...aLosLados(s => [
+        ...aLosLados(lado => [
           {
             forma: cono(0.075, 0.24, 12),
             color: BLANCO,
-            lugar: trio(s * 0.3, 1, 0.12),
-            giro: trio(0.1, 0, -s * 0.28)
+            lugar: trio(lado * 0.3, 1, 0.12),
+            giro: trio(0.1, 0, -lado * 0.28)
           },
           {
             forma: aro(0.066, 0.02, TAU, 12, 5),
             color: '#e6e0f0',
-            lugar: trio(s * 0.277, 0.925, 0.113),
+            lugar: trio(lado * 0.277, 0.925, 0.113),
             giro: trio(Math.PI / 2, 0, 0)
           }
         ])
@@ -88,15 +90,15 @@ export const BALDOSAS = {
     ),
 
   pano: () => {
-    const s = new THREE.Shape();
-    s.moveTo(0, 0);
-    s.lineTo(0.3, 0);
-    s.lineTo(0.235, 0.1);
-    s.lineTo(0.3, 0.2);
-    s.lineTo(0, 0.2);
+    const forma = new THREE.Shape();
+    forma.moveTo(0, 0);
+    forma.lineTo(0.3, 0);
+    forma.lineTo(0.235, 0.1);
+    forma.lineTo(0.3, 0.2);
+    forma.lineTo(0, 0.2);
     return fundir([
       {
-        forma: new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }),
+        forma: new THREE.ExtrudeGeometry(forma, { depth: 0.02, bevelEnabled: false }),
         color: BLANCO,
         lugar: [0.012, 0.33, -0.01]
       }

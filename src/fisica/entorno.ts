@@ -106,7 +106,7 @@ export const entornoDe = (mundo: Mundo, t = 0): Entorno => {
 /** Una copia suelta, para probar sin tocar el de verdad */
 export const copiaEntorno = (entorno: Entorno): Entorno => ({
   ...entorno,
-  puestos: entorno.puestos.map(p => ({ ...p })),
+  puestos: entorno.puestos.map(puesto => ({ ...puesto })),
   tornados: [...entorno.tornados],
   rafagas: [...entorno.rafagas],
   repelen: entorno.repelen.map(r => ({ de: r.de, p: { ...r.p } }))

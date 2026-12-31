@@ -62,9 +62,9 @@ function hayLugar({ lugares, adornos, sitios }: Obra, { x, z }: V3, radio: numbe
   return (
     lejosDeLosHoyos &&
     sitios.every(s => Math.hypot(s.x - x, s.z - z) > radio + RADIO[s.jardin ?? 'mediano'] + 0.1) &&
-    adornos.every(a => {
-      const { plano, radio: delAdorno } = ADORNOS[a.id];
-      return plano || Math.hypot(a.x - x, a.z - z) > delAdorno * a.escala[0] * 0.85 + radio;
+    adornos.every(puesto => {
+      const { plano, radio: delAdorno } = ADORNOS[puesto.id];
+      return plano || Math.hypot(puesto.x - x, puesto.z - z) > delAdorno * puesto.escala[0] * 0.85 + radio;
     })
   );
 }

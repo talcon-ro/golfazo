@@ -36,8 +36,8 @@ function revisar(cancha: string, numero: number): Resultado {
 }
 
 async function revisarTodos() {
-  const pendientes = CANCHAS.filter(c => !id || c.id === id)
-    .flatMap(c => c.hoyos.map((_, i) => [c.id, String(i + 1)]))
+  const pendientes = CANCHAS.filter(cancha => !id || cancha.id === id)
+    .flatMap(cancha => cancha.hoyos.map((_, i) => [cancha.id, String(i + 1)]))
     .filter(([, numero]) => !hoyo || numero === hoyo);
   const resultados: Resultado[] = [];
   const trabajar = async () => {

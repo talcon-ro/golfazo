@@ -19,9 +19,9 @@ export class AdornosPuestos {
 
   constructor(lista: Puesto[], padre: THREE.Group) {
     const iguales = new Map<string, Puesto[]>();
-    for (const p of lista) {
-      const clave = `${p.id}:${p.variante % ADORNOS[p.id].variantes}`;
-      iguales.set(clave, [...(iguales.get(clave) ?? []), p]);
+    for (const puesto of lista) {
+      const clave = `${puesto.id}:${puesto.variante % ADORNOS[puesto.id].variantes}`;
+      iguales.set(clave, [...(iguales.get(clave) ?? []), puesto]);
     }
 
     for (const grupo of iguales.values()) {
@@ -41,13 +41,13 @@ export class AdornosPuestos {
     malla.frustumCulled = false;
     malla.castShadow = !plano && anima !== 'vapor' && anima !== 'flota';
     malla.receiveShadow = true;
-    const o = this.ayuda;
-    lista.forEach((p, i) => {
-      o.position.set(p.x, p.y, p.z);
-      o.rotation.set(0, p.giro, 0);
-      o.scale.set(...p.escala);
-      o.updateMatrix();
-      malla.setMatrixAt(i, o.matrix);
+    const objeto = this.ayuda;
+    lista.forEach((puesto, i) => {
+      objeto.position.set(puesto.x, puesto.y, puesto.z);
+      objeto.rotation.set(0, puesto.giro, 0);
+      objeto.scale.set(...puesto.escala);
+      objeto.updateMatrix();
+      malla.setMatrixAt(i, objeto.matrix);
     });
     padre.add(malla);
     if (anima) {
@@ -57,28 +57,28 @@ export class AdornosPuestos {
 
   /** Vapor que sube, cosas que flotan y ruedas que giran */
   actualizar(t: number) {
-    const o = this.ayuda;
+    const objeto = this.ayuda;
     for (const { malla, lista, anima } of this.vivos) {
-      lista.forEach((p, i) => {
-        o.position.set(p.x, p.y, p.z);
-        o.rotation.set(0, p.giro, 0);
-        let tamano = p.escala[0];
+      lista.forEach((puesto, i) => {
+        objeto.position.set(puesto.x, puesto.y, puesto.z);
+        objeto.rotation.set(0, puesto.giro, 0);
+        let tamano = puesto.escala[0];
         if (anima === 'vapor') {
           const sube = (t * 0.16 + i * 0.37) % 1;
-          o.position.y += sube * 5 * tamano;
-          o.position.x += Math.sin(sube * 3 + i) * 0.7 * tamano;
-          o.rotation.y += sube * 1.5;
+          objeto.position.y += sube * 5 * tamano;
+          objeto.position.x += Math.sin(sube * 3 + i) * 0.7 * tamano;
+          objeto.rotation.y += sube * 1.5;
           tamano *= Math.sin(Math.min(1, sube * 1.15) * Math.PI) * 1.15 + 0.001;
         } else if (anima === 'flota') {
-          o.position.y += Math.sin(t * 0.6 + i * 2) * 0.35;
-          o.position.x += Math.sin(t * 0.11 + i * 1.7) * 1.2;
+          objeto.position.y += Math.sin(t * 0.6 + i * 2) * 0.35;
+          objeto.position.x += Math.sin(t * 0.11 + i * 1.7) * 1.2;
         } else {
-          o.rotation.z = t * 0.25;
+          objeto.rotation.z = t * 0.25;
         }
 
-        o.scale.setScalar(tamano);
-        o.updateMatrix();
-        malla.setMatrixAt(i, o.matrix);
+        objeto.scale.setScalar(tamano);
+        objeto.updateMatrix();
+        malla.setMatrixAt(i, objeto.matrix);
       });
       malla.instanceMatrix.needsUpdate = true;
     }

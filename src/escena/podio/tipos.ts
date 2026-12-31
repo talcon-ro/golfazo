@@ -12,7 +12,7 @@ export interface Puesto3D {
 }
 
 /** Tira papelitos, humo o cohetes: dónde, cuántos, de qué modo y hacia dónde */
-export type Salvas = (p: V3, n: number, modo: 'lluvia' | 'canon' | 'cohete' | 'polvo', dir?: V3) => void;
+export type Salvas = (punto: V3, n: number, modo: 'lluvia' | 'canon' | 'cohete' | 'polvo', dir?: V3) => void;
 
 /** Los momentos que suenan */
 export type SonidoDePodio = 'sale' | 'sube' | 'redoble' | 'salva';

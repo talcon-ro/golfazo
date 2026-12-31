@@ -28,14 +28,14 @@ function renglon(ed: Editor, aviso: Aviso): HTMLElement {
   }
 
   if (aviso.arreglo) {
-    const b = el(`<button class="b s">${aviso.arreglo}</button>`);
-    b.onclick = e => {
+    const boton = el(`<button class="b s">${aviso.arreglo}</button>`);
+    boton.onclick = e => {
       e.stopPropagation();
       arreglarAviso(ed, aviso);
       cerrarHoja(ed);
     };
 
-    nodo.append(b);
+    nodo.append(boton);
   }
 
   return nodo;

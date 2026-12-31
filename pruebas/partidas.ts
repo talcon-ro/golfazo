@@ -58,7 +58,7 @@ function hayAlgoImposible(partida: Partida): boolean {
     ({ golpes, poderes, bola: { p, v } }) =>
       golpes > 400 || poderes.length > MAX_PODERES || !Number.isFinite(p.x + p.y + p.z + v.x + v.y + v.z)
   );
-  const ruedan = partida.jugadores.filter(j => j.fase === 'rueda' && !j.empujado).length;
+  const ruedan = partida.jugadores.filter(jugador => jugador.fase === 'rueda' && !jugador.empujado).length;
   return jugadorRoto || (partida.config.turnos && ruedan > 1);
 }
 
@@ -113,7 +113,8 @@ async function jugar({ nombre, cuantos, canchas, hoyos = 6, modo = 'casual', tur
   const puestos = posicionesFinales(partida).map(
     ({ puesto, jugador, total }) => `${puesto}.º ${jugador.nombre} ${total}`
   );
-  const completa = partida.pares.length === hoyos && partida.jugadores.every(j => j.tarjeta.length === hoyos);
+  const completa =
+    partida.pares.length === hoyos && partida.jugadores.every(jugador => jugador.tarjeta.length === hoyos);
   comprobar(
     termino && !errores && completa,
     `${nombre}: ${partida.pares.length} de ${hoyos} hoyos, par ${par}, ${minutos.toFixed(1)} min de juego, errores ${errores} | ${puestos.join(', ')}`

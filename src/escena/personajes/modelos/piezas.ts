@@ -57,8 +57,8 @@ export const hoja = (
   gajos = 10
 ): Pieza => ({
   forma: esfera(1, gajos, 6),
-  color: color,
+  color,
   lugar: [Math.cos(angulo) * lejos, y, Math.sin(angulo) * lejos],
   giro: [0, -angulo, inclina],
-  escala: escala
+  escala
 });

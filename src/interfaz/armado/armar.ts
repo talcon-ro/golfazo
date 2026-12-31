@@ -31,7 +31,7 @@ export function armar(
   volver: () => void
 ) {
   const { jugadores } = armado;
-  const n = el(`<section class="vent" style="--an:780px">
+  const nodo = el(`<section class="vent" style="--an:780px">
     <header><h2>${txt(titulo)}</h2></header>
     <div class="cuerpo">
       <div class="jugs"></div>
@@ -44,8 +44,8 @@ export function armar(
       <div class="fila entre pegada"><button class="b s" data-v>Volver</button><button class="b p g" data-j>Jugar</button></div>
     </div>
   </section>`);
-  const buscar = <T extends HTMLElement>(q: string) => n.querySelector<T>(q)!;
-  const agregar = todos<HTMLButtonElement>('[data-a]', n);
+  const buscar = <T extends HTMLElement>(q: string) => nodo.querySelector<T>(q)!;
+  const agregar = todos<HTMLButtonElement>('[data-a]', nodo);
   buscar('.fila').hidden = !!opciones.soloUno;
 
   const ver = () => {
@@ -54,13 +54,13 @@ export function armar(
     );
     const falta = queFalta(jugadores, opciones.minimo);
     buscar<HTMLButtonElement>('[data-j]').disabled = !!falta;
-    agregar.forEach(b => (b.disabled = jugadores.length >= MAXIMO));
+    agregar.forEach(boton => (boton.disabled = jugadores.length >= MAXIMO));
     buscar('.fila .nota').textContent = falta || comoSeVaAJugar(jugadores);
   };
 
-  for (const b of agregar) {
-    b.onclick = () => {
-      const bot = b.dataset.a === 'bot';
+  for (const boton of agregar) {
+    boton.onclick = () => {
+      const bot = boton.dataset.a === 'bot';
       jugadores.push({
         nombre: bot ? nickLibre(jugadores) : `Jugador ${jugadores.length + 1}`,
         color: colorLibre(jugadores),
@@ -74,10 +74,10 @@ export function armar(
   buscar('[data-j]').onclick = jugar;
   buscar('[data-v]').onclick = volver;
   ver();
-  pantalla(n, true);
+  pantalla(nodo, true);
 }
 
-const personas = (jugadores: Ficha[]) => jugadores.filter(j => j.tipo === 'humano').length;
+const personas = (jugadores: Ficha[]) => jugadores.filter(ficha => ficha.tipo === 'humano').length;
 
 function queFalta(jugadores: Ficha[], minimo: number): string {
   if (!personas(jugadores)) {
@@ -96,34 +96,34 @@ function comoSeVaAJugar(jugadores: Ficha[]): string {
 
 /** Un jugador: cara, nombre, si es persona o bot y la cruz para sacarlo */
 function renglon(jugadores: Ficha[], i: number, soloUno: boolean, alCambiar: () => void): HTMLElement {
-  const j = jugadores[i];
-  const n = el(`<div class="jug">
-    <button class="cbol" aria-label="Cambiar color (${COLORES[j.color][0]})" title="Cambiar color">${cara(j.color, i)}</button>
+  const ficha = jugadores[i];
+  const nodo = el(`<div class="jug">
+    <button class="cbol" aria-label="Cambiar color (${COLORES[ficha.color][0]})" title="Cambiar color">${cara(ficha.color, i)}</button>
     <input maxlength="12" aria-label="Nombre" autocomplete="off" spellcheck="false">
-    <button class="tip">${j.tipo === 'bot' ? 'Bot' : 'Persona'}</button>
+    <button class="tip">${ficha.tipo === 'bot' ? 'Bot' : 'Persona'}</button>
     <button class="x" aria-label="Quitar">${ICONO.x}</button>
   </div>`);
-  const nombre = n.querySelector('input')!;
-  const [color, tipo, quitar] = todos('button', n);
-  nombre.value = j.nombre;
+  const nombre = nodo.querySelector('input')!;
+  const [color, tipo, quitar] = todos('button', nodo);
+  nombre.value = ficha.nombre;
   nombre.oninput = () => {
-    j.nombre = nombre.value;
+    ficha.nombre = nombre.value;
   };
 
   nombre.onblur = () => {
     if (!nombre.value.trim()) {
-      j.nombre = j.tipo === 'bot' ? nickLibre(jugadores) : `Jugador ${i + 1}`;
-      nombre.value = j.nombre;
+      ficha.nombre = ficha.tipo === 'bot' ? nickLibre(jugadores) : `Jugador ${i + 1}`;
+      nombre.value = ficha.nombre;
     }
   };
 
   color.onclick = () => {
-    j.color = proximoColor(jugadores, j);
+    ficha.color = proximoColor(jugadores, ficha);
     alCambiar();
   };
 
   tipo.onclick = () => {
-    j.tipo = j.tipo === 'bot' ? 'humano' : 'bot';
+    ficha.tipo = ficha.tipo === 'bot' ? 'humano' : 'bot';
     alCambiar();
   };
 
@@ -137,14 +137,14 @@ function renglon(jugadores: Ficha[], i: number, soloUno: boolean, alCambiar: () 
   }
 
   quitar.style.visibility = jugadores.length > 1 ? '' : 'hidden';
-  return n;
+  return nodo;
 }
 
 /** El color que sigue y que no usa nadie más */
 function proximoColor(jugadores: Ficha[], suyo: Ficha): number {
   for (let salto = 1; salto < COLORES.length; salto++) {
     const color = (suyo.color + salto) % COLORES.length;
-    if (!jugadores.some(j => j !== suyo && j.color === color)) {
+    if (!jugadores.some(ficha => ficha !== suyo && ficha.color === color)) {
       return color;
     }
   }

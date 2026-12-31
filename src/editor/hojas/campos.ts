@@ -9,7 +9,7 @@ export const nota = (texto: string) => el(`<p class="nota">${texto}</p>`);
 /** Una caja con esa clase y todo eso adentro. Lo que venga vacío se saltea */
 export const cuadro = (clase: string, ...adentro: (HTMLElement | null)[]) => {
   const caja = el(`<div class="${clase}"></div>`);
-  caja.append(...adentro.filter(x => x !== null));
+  caja.append(...adentro.filter(nodo => nodo !== null));
   return caja;
 };
 export const boton = (dibujo: string, texto: string, alTocar: () => void) => {
@@ -24,14 +24,14 @@ export const llave = (
   prendida: boolean,
   alCambiar: (prendida: boolean) => void
 ) => {
-  const b = el(`<button class="ed-op" aria-pressed="${prendida}">${dibujo}<span>${texto}</span></button>`);
-  b.onclick = () => {
-    const ahora = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', String(ahora));
+  const nodo = el(`<button class="ed-op" aria-pressed="${prendida}">${dibujo}<span>${texto}</span></button>`);
+  nodo.onclick = () => {
+    const ahora = nodo.getAttribute('aria-pressed') !== 'true';
+    nodo.setAttribute('aria-pressed', String(ahora));
     alCambiar(ahora);
   };
 
-  return b;
+  return nodo;
 };
 /** Una lista desplegable */
 export const elegidor = (

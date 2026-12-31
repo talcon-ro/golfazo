@@ -25,9 +25,9 @@ const EMPUJES: Partial<Record<Causa, Empuje>> = {
 };
 
 /** Cada empujón con su efecto y su sonido */
-export function empujar({ j, por }: Datos<'empuje'>) {
+export function empujar({ j: jugador, por }: Datos<'empuje'>) {
   if (por === 'aspa') {
-    llevar(j);
+    llevar(jugador);
     return;
   }
 
@@ -37,9 +37,9 @@ export function empujar({ j, por }: Datos<'empuje'>) {
   }
 
   const { escena } = juego;
-  sonar(empuje.sonido ?? 'empuje', seOye(j.bola.p, j));
+  sonar(empuje.sonido ?? 'empuje', seOye(jugador.bola.p, jugador));
   escena.chispas.emitir(12, {
-    p: j.bola.p,
+    p: jugador.bola.p,
     colores: empuje.colores ?? DE_REPENTE,
     velocidad: 1.8,
     sube: 1.4,
@@ -47,7 +47,7 @@ export function empujar({ j, por }: Datos<'empuje'>) {
     gravedad: 0,
     tamano: 0.17
   });
-  if (esDeAca(j)) {
+  if (esDeAca(jugador)) {
     escena.cam.golpe(0.4);
     aviso(empuje.texto);
   }
@@ -56,9 +56,9 @@ export function empujar({ j, por }: Datos<'empuje'>) {
 /** Un aspa puede empujar muchas veces seguidas: se avisa de tanto en tanto, en milisegundos */
 const CADA_CUANTO = 4000;
 let ultimoAviso = 0;
-function llevar(j: Datos<'empuje'>['j']) {
+function llevar(jugador: Datos<'empuje'>['j']) {
   const ahora = performance.now();
-  if (esDeAca(j) && ahora - ultimoAviso > CADA_CUANTO) {
+  if (esDeAca(jugador) && ahora - ultimoAviso > CADA_CUANTO) {
     ultimoAviso = ahora;
     aviso('¡Te llevaron por delante!');
   }

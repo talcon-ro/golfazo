@@ -11,12 +11,12 @@ export interface Cajas {
   cambiar(cambio: () => void): void;
   bots(): number;
 }
-const todas = (cajas: Cajas) => cajas.hoyo().piezas.filter(p => p.t === 'cubo');
+const todas = (cajas: Cajas) => cajas.hoyo().piezas.filter(pieza => pieza.t === 'cubo');
 /** Las que no siguen la lista del hoyo */
-export const conPoderesPropios = (cajas: Cajas) => todas(cajas).filter(p => p.po?.length);
+export const conPoderesPropios = (cajas: Cajas) => todas(cajas).filter(pieza => pieza.po?.length);
 /** Cambia si cambia lo que da alguna caja */
 export const firmaDe = (cajas: Cajas) =>
-  JSON.stringify([cajas.hoyo().poderes ?? [], ...todas(cajas).map(p => p.po ?? [])]);
+  JSON.stringify([cajas.hoyo().poderes ?? [], ...todas(cajas).map(pieza => pieza.po ?? [])]);
 
 /** En pocas palabras, para los botones que abren la lista */
 export function resumen(poderes?: IdPoder[]): string {
@@ -34,7 +34,7 @@ export function queFalta(cajas: Cajas): string {
   }
 
   const laDaAlguna = (id: IdPoder) =>
-    lista.some(p => (p.po?.length ? p.po : cajas.hoyo().poderes)?.includes(id));
+    lista.some(pieza => (pieza.po?.length ? pieza.po : cajas.hoyo().poderes)?.includes(id));
   const conRival = cajas.bots() ? [] : IDS.filter(id => !PODERES[id].solo && laDaAlguna(id));
   if (!conRival.length) {
     return '';

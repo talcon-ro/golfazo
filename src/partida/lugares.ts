@@ -51,7 +51,7 @@ export function entradasLibres(partida: Partida): Entradas[] {
 
 /** Por qué no se puede apuntar un poder a (x, z). Vacío = se puede. Vale cualquier parte de la cancha: al lado del
     hoyo, en la salida o arriba de una pelota. Solo hace falta que entre y que no tape una copa (ver fisica/entradas.ts) */
-export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: number, z: number): string {
+export function motivoNoLugar(partida: Partida, jugador: Jugador, id: IdPoder, x: number, z: number): string {
   const { mundo } = partida;
   const y = alturaEn(mundo, x, z);
   if (Number.isNaN(y)) {
@@ -59,7 +59,7 @@ export function motivoNoLugar(partida: Partida, j: Jugador, id: IdPoder, x: numb
   }
 
   if (id === 'teleport') {
-    return motivoNoTeleport(partida, j, { x, y, z });
+    return motivoNoTeleport(partida, jugador, { x, y, z });
   }
 
   if (id === 'tornado') {
@@ -99,11 +99,11 @@ function motivoNoTeleport(partida: Partida, { bola }: Jugador, { x, y, z }: V3):
     juega. Teleport apunta hasta donde llega su círculo y, adentro del hoyo, va al centro */
 export function apuntarLugar(
   partida: Partida,
-  j: Jugador,
+  jugador: Jugador,
   id: IdPoder,
   apuntado: V3
 ): { p: V3; mal: string } {
-  const { p: bola } = j.bola;
+  const { p: bola } = jugador.bola;
   const esTeleport = id === 'teleport';
   const alcance = ALCANCE_TELEPORT - 0.02;
   const distancia = Math.hypot(apuntado.x - bola.x, apuntado.z - bola.z);
@@ -113,7 +113,7 @@ export function apuntarLugar(
     z = bola.z + (z - bola.z) * (alcance / distancia);
   }
 
-  const mal = motivoNoLugar(partida, j, id, x, z);
+  const mal = motivoNoLugar(partida, jugador, id, x, z);
   const copa = !mal && esTeleport && copaEn(partida, x, z);
   if (copa) {
     return { p: { ...copa }, mal };
@@ -135,7 +135,9 @@ export function estorbaMucho(partida: Partida, id: IdPoder, x: number, z: number
   const estorbaAlgo =
     aMenosDe(mundo.salida, 1.4) ||
     mundo.hoyos.some(hoyo => aMenosDe(hoyo, 1.4)) ||
-    jugadores.some(j => j.fase !== 'listo' && j.salio && aMenosDe(j.bola.p, radio + 0.4)) ||
+    jugadores.some(
+      jugador => jugador.fase !== 'listo' && jugador.salio && aMenosDe(jugador.bola.p, radio + 0.4)
+    ) ||
     mundo.portales.some(portal => aMenosDe(portal, radio + 1)) ||
     mundo.trampolines.some(trampolin => aMenosDe(trampolin, radio + 1)) ||
     mundo.aspas.some(aspa => aMenosDe(aspa, aspa.largo + radio + 0.2)) ||
@@ -150,5 +152,8 @@ export function estorbaMucho(partida: Partida, id: IdPoder, x: number, z: number
   // con el bumper puesto, desde la salida y desde cada pelota se tiene que poder seguir llegando al hoyo
   const conElBumper = navegar(mundo, [...bumpersPuestos(partida), { x, z }]);
   const quedaSinCamino = (p: { x: number; z: number }) => !(distNav(conElBumper, p.x, p.z) < Infinity);
-  return quedaSinCamino(mundo.salida) || jugadores.some(j => j.fase === 'apunta' && quedaSinCamino(j.bola.p));
+  return (
+    quedaSinCamino(mundo.salida) ||
+    jugadores.some(jugador => jugador.fase === 'apunta' && quedaSinCamino(jugador.bola.p))
+  );
 }

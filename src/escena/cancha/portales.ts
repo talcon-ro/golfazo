@@ -78,12 +78,14 @@ export class Portales {
       padre
     );
     const color = new THREE.Color();
-    portales.forEach(({ dato: d, origen: o }, i) => {
+    portales.forEach(({ dato: d, origen }, i) => {
       color.set(COLOR_PORTAL[d.color % 4]);
       for (const serie of [disco, luz, this.aros]) {
         serie.malla.setColorAt(i, color);
         const sobreElPiso = serie === disco ? 0.03 : 0;
-        serie.poner(i, q => q.position.set(d.x + o.x, d.y + o.y + sobreElPiso, d.z + o.z));
+        serie.poner(i, objeto =>
+          objeto.position.set(d.x + origen.x, d.y + origen.y + sobreElPiso, d.z + origen.z)
+        );
       }
     });
   }
@@ -95,11 +97,11 @@ export class Portales {
   actualizar(dt: number, reloj: number) {
     const { aros } = this;
     aros.calmar(dt, 2);
-    aros.lista.forEach(({ dato: d, origen: o }, i) =>
-      aros.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.rotation.y = reloj * 0.7 * (d.color % 2 ? 1 : -1);
-        q.scale.setScalar(1 + aros.pulso[i] * 0.25);
+    aros.lista.forEach(({ dato: d, origen }, i) =>
+      aros.poner(i, objeto => {
+        objeto.position.set(d.x + origen.x, d.y + origen.y, d.z + origen.z);
+        objeto.rotation.y = reloj * 0.7 * (d.color % 2 ? 1 : -1);
+        objeto.scale.setScalar(1 + aros.pulso[i] * 0.25);
       })
     );
   }

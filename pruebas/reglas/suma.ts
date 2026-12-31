@@ -25,20 +25,20 @@ const problemas: string[] = [];
 /* ---------- embocar en cada copa ---------- */
 
 /** La primera cancha que tiene copas con puntaje */
-const iCancha = CANCHAS.findIndex(c => c.hoyos.some(datos => datos.suma));
+const iCancha = CANCHAS.findIndex(cancha => cancha.hoyos.some(datos => datos.suma));
 const COPAS = 5;
 
 /** Emboca en esa copa: de un toque desde al lado, o con Teleport. De las dos formas queda con 2 golpes y lo que sume la copa */
-function embocar(partida: Partida, j: Jugador, copa: V3, conTeleport: boolean) {
-  Object.assign(j, { golpes: 2, salio: true, reloj: 1e6 });
+function embocar(partida: Partida, jugador: Jugador, copa: V3, conTeleport: boolean) {
+  Object.assign(jugador, { golpes: 2, salio: true, reloj: 1e6 });
   if (conTeleport) {
-    j.poderes = ['teleport'];
-    Object.assign(j.bola.p, { x: copa.x, y: copa.y + j.bola.r, z: copa.z + 2 });
-    usarPoder(partida, j, 0, { p: { ...copa } });
+    jugador.poderes = ['teleport'];
+    Object.assign(jugador.bola.p, { x: copa.x, y: copa.y + jugador.bola.r, z: copa.z + 2 });
+    usarPoder(partida, jugador, 0, { p: { ...copa } });
   } else {
-    j.golpes = 1;
-    j.bola = nuevaBola({ x: copa.x, y: copa.y, z: copa.z + 0.9 });
-    partida.disparar(j, Math.PI / 2, 0.2);
+    jugador.golpes = 1;
+    jugador.bola = nuevaBola({ x: copa.x, y: copa.y, z: copa.z + 0.9 });
+    partida.disparar(jugador, Math.PI / 2, 0.2);
   }
 
   correr(partida, 3);

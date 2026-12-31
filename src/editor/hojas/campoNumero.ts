@@ -83,9 +83,9 @@ export function numero(
   return { nodo, ponerAlDia };
 }
 /** Lo hace al tocar y, si se deja apretado, lo repite */
-function alMantener(b: HTMLButtonElement, hacer: () => void) {
+function alMantener(boton: HTMLButtonElement, hacer: () => void) {
   let espera = 0;
-  b.onpointerdown = e => {
+  boton.onpointerdown = e => {
     e.preventDefault();
     hacer();
     const repetir = () => {
@@ -96,9 +96,9 @@ function alMantener(b: HTMLButtonElement, hacer: () => void) {
     espera = window.setTimeout(repetir, 420);
   };
 
-  b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(espera);
+  boton.onpointerup = boton.onpointerleave = boton.onpointercancel = () => clearTimeout(espera);
   // sin detail no hubo mouse ni dedo: fue el teclado o un lector de pantalla
-  b.onclick = e => {
+  boton.onclick = e => {
     e.preventDefault();
     if (!e.detail) {
       hacer();

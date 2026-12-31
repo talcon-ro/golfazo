@@ -208,10 +208,11 @@ function hastaDonde(m: Mirada, tapa: Tapa, campo: Campo) {
     sumar(q.x - p.x, q.z - p.z);
   }
 
-  const { mundo, origen: o } = campo.lugares[campo.actual];
+  const { mundo, origen } = campo.lugares[campo.actual];
   let finDelHoyo = 22;
   for (const a of mundo.contornos.flat()) {
-    const alFrente = (a.x + o.x - p.x) * f.x + (a.y + o.y - p.y) * f.y + (a.z + o.z - p.z) * f.z;
+    const alFrente =
+      (a.x + origen.x - p.x) * f.x + (a.y + origen.y - p.y) * f.y + (a.z + origen.z - p.z) * f.z;
     finDelHoyo = Math.max(finDelHoyo, alFrente);
   }
 

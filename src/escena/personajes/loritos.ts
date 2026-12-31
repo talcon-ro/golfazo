@@ -61,7 +61,7 @@ function nuevoLorito(j: number, bandada: number, percha: V3, { azar }: Sorteo): 
 
 /** Hasta tres bandadas, cada una en su pilar */
 export function poblarCielo(pilares: V3[], sorteo: Sorteo): Cielo {
-  const perchas = pilares.map(p => ({ ...p }));
+  const perchas = pilares.map(punto => ({ ...punto }));
   const bandadas: Bandada[] = [];
   const cuantas = min(3, pilares.length >> 1);
   for (let i = 0; i < cuantas; i++) {
@@ -76,7 +76,7 @@ export function poblarCielo(pilares: V3[], sorteo: Sorteo): Cielo {
 
 function despegar(bandada: Bandada, { perchas, bandadas }: Cielo) {
   const libres = perchas.filter(
-    p => p !== bandada.hasta && !bandadas.some(otra => otra !== bandada && otra.hasta === p)
+    punto => punto !== bandada.hasta && !bandadas.some(otra => otra !== bandada && otra.hasta === punto)
   );
   bandada.desde = bandada.hasta;
   if (!libres.length) {

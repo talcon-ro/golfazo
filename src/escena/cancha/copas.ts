@@ -50,8 +50,8 @@ export function ponerCopas(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     padre,
     false
   );
-  copas.forEach(({ dato: d, origen: o }, i) => {
-    copa.poner(i, q => q.position.set(d.x + o.x, d.y + o.y, d.z + o.z));
-    aro.poner(i, q => q.position.set(d.x + o.x, d.y + o.y + 0.012, d.z + o.z));
+  copas.forEach(({ dato: d, origen }, i) => {
+    copa.poner(i, objeto => objeto.position.set(d.x + origen.x, d.y + origen.y, d.z + origen.z));
+    aro.poner(i, objeto => objeto.position.set(d.x + origen.x, d.y + origen.y + 0.012, d.z + origen.z));
   });
 }

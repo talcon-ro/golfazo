@@ -22,12 +22,12 @@ export const CARPINCHOS = {
           lugar: trio(((i % 2) - 0.5) * 0.05, 0.865 - Math.abs(z + 0.1) * 0.16, z),
           giro: trio(-0.95, 0, 0)
         })),
-        ...aLosLados(s =>
+        ...aLosLados(lado =>
           [0, 1].map(i => ({
             forma: capsula(0.012, 0.07, 5),
             color: '#c9ab8d',
-            lugar: trio(s * (0.325 - i * 0.015), 0.56 - i * 0.1, -0.2 + i * 0.13),
-            giro: trio(0.5, 0, s * 0.25)
+            lugar: trio(lado * (0.325 - i * 0.015), 0.56 - i * 0.1, -0.2 + i * 0.13),
+            giro: trio(0.5, 0, lado * 0.25)
           }))
         )
       ],
@@ -40,11 +40,11 @@ export const CARPINCHOS = {
         { forma: esfera(0.25, 18, 14), color: BLANCO, lugar: [0, 0.07, 0.06], escala: [0.93, 0.95, 1.06] },
         { forma: redondeada(0.34, 0.27, 0.36, 0.11, 3), color: BLANCO, lugar: [0, 0, 0.28] },
         { forma: redondeada(0.26, 0.1, 0.1, 0.045, 2), color: BLANCO, lugar: [0, -0.115, 0.4] },
-        ...aLosLados(s => ({
+        ...aLosLados(lado => ({
           forma: esfera(0.075, 10, 8),
           color: '#d9b797',
-          lugar: [s * 0.175, 0.275, -0.02],
-          giro: [0, 0, -s * 0.35],
+          lugar: [lado * 0.175, 0.275, -0.02],
+          giro: [0, 0, -lado * 0.35],
           escala: [0.85, 1.05, 0.5]
         })),
         ...[-1, 0, 1].map(i => ({
@@ -61,25 +61,25 @@ export const CARPINCHOS = {
     fundir(
       [
         { forma: redondeada(0.235, 0.13, 0.05, 0.024, 2), color: '#6b4a40', lugar: [0, 0.045, 0.452] },
-        ...aLosLados(s => [
+        ...aLosLados(lado => [
           {
             forma: esfera(0.021, 8, 6),
             color: '#241612',
-            lugar: trio(s * 0.058, 0.055, 0.478),
+            lugar: trio(lado * 0.058, 0.055, 0.478),
             escala: trio(1, 1.25, 0.5)
           },
           {
             forma: esfera(0.045, 8, 6),
             color: '#f0a6a0',
-            lugar: trio(s * 0.178, 0.272, 0.012),
-            giro: trio(0, 0, -s * 0.35),
+            lugar: trio(lado * 0.178, 0.272, 0.012),
+            giro: trio(0, 0, -lado * 0.35),
             escala: trio(0.8, 1.05, 0.35)
           }
         ]),
-        ...aLosLados(s => ({
+        ...aLosLados(lado => ({
           forma: aro(0.033, 0.008, Math.PI * 0.8, 8, 5),
           color: '#4a2f28',
-          lugar: [s * 0.033, -0.03, 0.465],
+          lugar: [lado * 0.033, -0.03, 0.465],
           giro: [0, 0, Math.PI * 1.1]
         }))
       ],
@@ -169,15 +169,19 @@ export const CARPINCHOS = {
   lentes: () =>
     fundir(
       [
-        ...aLosLados(s => [
-          { forma: redondeada(0.17, 0.115, 0.035, 0.035, 3), color: '#17131f', lugar: trio(s * 0.1, 0, 0) },
+        ...aLosLados(lado => [
+          {
+            forma: redondeada(0.17, 0.115, 0.035, 0.035, 3),
+            color: '#17131f',
+            lugar: trio(lado * 0.1, 0, 0)
+          },
           {
             forma: caja(0.05, 0.014, 0.01),
             color: '#8fd3ff',
-            lugar: trio(s * 0.1 - 0.025, 0.028, 0.018),
+            lugar: trio(lado * 0.1 - 0.025, 0.028, 0.018),
             giro: trio(0, 0, 0.5)
           },
-          { forma: caja(0.018, 0.022, 0.24), color: '#17131f', lugar: trio(s * 0.187, 0.01, -0.12) }
+          { forma: caja(0.018, 0.022, 0.24), color: '#17131f', lugar: trio(lado * 0.187, 0.01, -0.12) }
         ]),
         { forma: caja(0.05, 0.022, 0.025), color: '#17131f', lugar: [0, 0.02, 0] }
       ],

@@ -112,54 +112,54 @@ export class Previa {
   }
 
   /** p: dónde quedaría; sin lugar, solo se ve el círculo */
-  mostrar(id: IdPoder, p: V3 | null, { dir = 0, ok = true, centro, rango = 1, radio = 0.2 }: Opciones) {
+  mostrar(id: IdPoder, lugar: V3 | null, { dir = 0, ok = true, centro, rango = 1, radio = 0.2 }: Opciones) {
     this.raiz.visible = true;
     const color = ok ? COLOR.si : COLOR.no;
     this.cuerpo.emissive.set(color.luz);
     this.cuerpo.color.set(color.cuerpo);
-    this.pelota.visible = !!p && id === 'teleport';
-    this.bumper.visible = !!p && id === 'bumper';
-    this.negro.visible = !!p && id === 'negro';
-    this.tornado.raiz.visible = !!p && id === 'tornado';
-    this.aire.malla.visible = this.flecha.visible = !!p && id === 'wind';
-    this.base.visible = !!p;
+    this.pelota.visible = !!lugar && id === 'teleport';
+    this.bumper.visible = !!lugar && id === 'bumper';
+    this.negro.visible = !!lugar && id === 'negro';
+    this.tornado.raiz.visible = !!lugar && id === 'tornado';
+    this.aire.malla.visible = this.flecha.visible = !!lugar && id === 'wind';
+    this.base.visible = !!lugar;
     this.rango.visible = !!centro;
     if (centro) {
       this.rango.position.set(centro.x, centro.y + 0.03, centro.z);
       this.rango.scale.setScalar(rango);
     }
 
-    if (!p) {
+    if (!lugar) {
       return;
     }
 
     for (const cosa of [this.bumper, this.negro, this.tornado.raiz, this.flecha, this.base]) {
-      cosa.position.set(p.x, p.y + 0.02, p.z);
+      cosa.position.set(lugar.x, lugar.y + 0.02, lugar.z);
     }
 
-    this.pelota.position.set(p.x, p.y + radio, p.z);
+    this.pelota.position.set(lugar.x, lugar.y + radio, lugar.z);
     this.pelota.scale.setScalar(radio);
     this.base.material.color.set(color.base).multiplyScalar(1.1);
     this.flecha.material.color.set('#e4ecff');
     this.tornado.actualizar(this.escena.reloj);
     if (id === 'wind') {
-      this.soplar(p, dir);
+      this.soplar(lugar, dir);
     } else {
       this.airePuesto = '';
     }
   }
 
-  private soplar(p: V3, dir: number) {
+  private soplar(punto: V3, dir: number) {
     const hacia = { x: Math.cos(dir), z: -Math.sin(dir) };
     this.flecha.rotation.y = dir;
     this.flecha.scale.setScalar(3);
     this.flecha.position.x += hacia.x * FLECHA_ADELANTE;
     this.flecha.position.z += hacia.z * FLECHA_ADELANTE;
     // el aire se rehace solo si cambió bastante
-    const clave = `${Math.round(dir * 28)},${p.x.toFixed(1)},${p.z.toFixed(1)}`;
+    const clave = `${Math.round(dir * 28)},${punto.x.toFixed(1)},${punto.z.toFixed(1)}`;
     if (clave !== this.airePuesto) {
       this.airePuesto = clave;
-      this.aire.poner(chorro(this.escena.mundo, this.escena.altura, p, hacia, 24));
+      this.aire.poner(chorro(this.escena.mundo, this.escena.altura, punto, hacia, 24));
     }
   }
 }

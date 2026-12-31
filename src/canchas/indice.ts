@@ -64,6 +64,6 @@ const TODAS: DatosCancha[] = [
   ...OFICIALES
 ];
 /** Las que se pueden jugar. Las que están en obra solo aparecen con ?obras en la dirección */
-export const CANCHAS = TODAS.filter(c => OBRAS || !c.enObra);
+export const CANCHAS = TODAS.filter(cancha => OBRAS || !cancha.enObra);
 /** Las clásicas: son las que aparecen de fondo en el menú */
-export const CLASICAS = CANCHAS.flatMap((c, i) => (c.especial ? [] : [i]));
+export const CLASICAS = CANCHAS.flatMap((cancha, i) => (cancha.especial ? [] : [i]));

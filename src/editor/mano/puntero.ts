@@ -173,8 +173,8 @@ function cursorDe(imagen: HTMLImageElement, cuadro: string, lugar: number): stri
 function recorte(imagen: HTMLImageElement, lugar: number, lado: number): string {
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = lado;
-  const c = lienzo.getContext('2d')!;
-  c.imageSmoothingQuality = 'high';
-  c.drawImage(imagen, lugar * LADO_CHICO, ALTO_GRANDE, LADO_CHICO, LADO_CHICO, 0, 0, lado, lado);
+  const pincel = lienzo.getContext('2d')!;
+  pincel.imageSmoothingQuality = 'high';
+  pincel.drawImage(imagen, lugar * LADO_CHICO, ALTO_GRANDE, LADO_CHICO, LADO_CHICO, 0, 0, lado, lado);
   return `url("${lienzo.toDataURL()}")`;
 }

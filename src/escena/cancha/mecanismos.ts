@@ -92,19 +92,23 @@ export class Mecanismos {
       this.helices.lista,
       padre
     );
-    guardas.lista.forEach(({ dato: ventilador, origen: o }, i) =>
-      guardas.poner(i, q => {
-        q.position.set(ventilador.x + o.x, ventilador.y + o.y + ALTO_VENTILADOR, ventilador.z + o.z);
-        q.rotation.y = giroHacia(ventilador);
+    guardas.lista.forEach(({ dato: ventilador, origen }, i) =>
+      guardas.poner(i, objeto => {
+        objeto.position.set(
+          ventilador.x + origen.x,
+          ventilador.y + origen.y + ALTO_VENTILADOR,
+          ventilador.z + origen.z
+        );
+        objeto.rotation.y = giroHacia(ventilador);
       })
     );
     const viento = new Corrientes(Math.max(1, guardas.lista.length), { enteras: aero });
     viento.poner(
-      guardas.lista.map(({ dato: ventilador, origen: o }) => ({
+      guardas.lista.map(({ dato: ventilador, origen }) => ({
         ...ventilador,
-        x: ventilador.x + o.x,
-        y: ventilador.y + o.y,
-        z: ventilador.z + o.z
+        x: ventilador.x + origen.x,
+        y: ventilador.y + origen.y,
+        z: ventilador.z + origen.z
       }))
     );
     padre.add(viento.malla);
@@ -145,22 +149,26 @@ export class Mecanismos {
     this.moverSaltadores();
     this.moverMolinetes(relojDe);
     this.moverBloques(reloj, relojDe);
-    this.helices.lista.forEach(({ dato: ventilador, origen: o }, i) =>
-      this.helices.poner(i, q => {
-        q.position.set(ventilador.x + o.x, ventilador.y + o.y + ALTO_VENTILADOR, ventilador.z + o.z);
-        q.rotation.set(reloj * -(5 + ventilador.fuerza), giroHacia(ventilador), 0, 'YXZ');
+    this.helices.lista.forEach(({ dato: ventilador, origen }, i) =>
+      this.helices.poner(i, objeto => {
+        objeto.position.set(
+          ventilador.x + origen.x,
+          ventilador.y + origen.y + ALTO_VENTILADOR,
+          ventilador.z + origen.z
+        );
+        objeto.rotation.set(reloj * -(5 + ventilador.fuerza), giroHacia(ventilador), 0, 'YXZ');
       })
     );
   }
 
   private moverBumpers() {
     const { bumpers } = this;
-    bumpers.lista.forEach(({ dato: d, origen: o }, i) => {
+    bumpers.lista.forEach(({ dato: d, origen }, i) => {
       const golpe = bumpers.pulso[i];
       const tiembla = Math.sin(golpe * 14) * golpe * 0.16;
-      bumpers.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.scale.set(1 + golpe * 0.22 + tiembla, 1 - tiembla, 1 + golpe * 0.22 + tiembla);
+      bumpers.poner(i, objeto => {
+        objeto.position.set(d.x + origen.x, d.y + origen.y, d.z + origen.z);
+        objeto.scale.set(1 + golpe * 0.22 + tiembla, 1 - tiembla, 1 + golpe * 0.22 + tiembla);
       });
       bumpers.malla.setColorAt(i, this.color.setScalar(1 + golpe * 3));
     });
@@ -171,49 +179,49 @@ export class Mecanismos {
 
   private moverSaltadores() {
     const { saltadores } = this;
-    saltadores.lista.forEach(({ dato: d, origen: o }, i) => {
+    saltadores.lista.forEach(({ dato: d, origen }, i) => {
       const golpe = saltadores.pulso[i];
-      saltadores.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.scale.set(1 + golpe * 0.1, 1 + Math.max(0, Math.sin(golpe * 10)) * golpe * 5, 1 + golpe * 0.1);
+      saltadores.poner(i, objeto => {
+        objeto.position.set(d.x + origen.x, d.y + origen.y, d.z + origen.z);
+        objeto.scale.set(1 + golpe * 0.1, 1 + Math.max(0, Math.sin(golpe * 10)) * golpe * 5, 1 + golpe * 0.1);
       });
     });
   }
 
   private moverMolinetes(relojDe: (hoyo: number) => number) {
-    this.barras.lista.forEach(({ hoyo, dato: { aspa, brazo }, origen: o }, i) =>
-      this.barras.poner(i, q => {
-        q.position.set(aspa.x + o.x, aspa.y + o.y + MEDIDAS.ALTO_ASPA, aspa.z + o.z);
-        q.rotation.y = aspa.fase + aspa.velocidad * relojDe(hoyo) + (brazo * TAU) / aspa.brazos;
-        q.scale.set(aspa.largo + MEDIDAS.RADIO_ASPA * 0.5, 1, 1);
+    this.barras.lista.forEach(({ hoyo, dato: { aspa, brazo }, origen }, i) =>
+      this.barras.poner(i, objeto => {
+        objeto.position.set(aspa.x + origen.x, aspa.y + origen.y + MEDIDAS.ALTO_ASPA, aspa.z + origen.z);
+        objeto.rotation.y = aspa.fase + aspa.velocidad * relojDe(hoyo) + (brazo * TAU) / aspa.brazos;
+        objeto.scale.set(aspa.largo + MEDIDAS.RADIO_ASPA * 0.5, 1, 1);
       })
     );
-    this.ejes.lista.forEach(({ hoyo, dato: aspa, origen: o }, i) =>
-      this.ejes.poner(i, q => {
-        q.position.set(aspa.x + o.x, aspa.y + o.y, aspa.z + o.z);
-        q.rotation.y = aspa.velocidad * relojDe(hoyo);
+    this.ejes.lista.forEach(({ hoyo, dato: aspa, origen }, i) =>
+      this.ejes.poner(i, objeto => {
+        objeto.position.set(aspa.x + origen.x, aspa.y + origen.y, aspa.z + origen.z);
+        objeto.rotation.y = aspa.velocidad * relojDe(hoyo);
       })
     );
   }
 
   private moverBloques(reloj: number, relojDe: (hoyo: number) => number) {
-    this.moviles.lista.forEach(({ hoyo, dato: movil, origen: o }, i) => {
+    this.moviles.lista.forEach(({ hoyo, dato: movil, origen }, i) => {
       const p = posMovil(movil, relojDe(hoyo));
-      this.moviles.poner(i, q => {
-        q.position.set(p.x + o.x, movil.y + o.y + movil.alto / 2 + 0.01, p.z + o.z);
-        q.rotation.y = movil.giro;
-        q.scale.set(movil.ancho, movil.alto, movil.largo);
+      this.moviles.poner(i, objeto => {
+        objeto.position.set(p.x + origen.x, movil.y + origen.y + movil.alto / 2 + 0.01, p.z + origen.z);
+        objeto.rotation.y = movil.giro;
+        objeto.scale.set(movil.ancho, movil.alto, movil.largo);
       });
     });
     for (const { serie, medida, nada } of this.disfrazados) {
-      serie.lista.forEach(({ hoyo, dato: movil, origen: o }, i) => {
+      serie.lista.forEach(({ hoyo, dato: movil, origen }, i) => {
         const p = posMovil(movil, relojDe(hoyo));
-        serie.poner(i, q => {
-          q.position.set(p.x + o.x, movil.y + o.y + 0.01, p.z + o.z);
-          q.rotation.y = movil.giro;
-          q.scale.set(movil.ancho / medida[0], movil.alto / medida[1], movil.largo / medida[2]);
+        serie.poner(i, objeto => {
+          objeto.position.set(p.x + origen.x, movil.y + origen.y + 0.01, p.z + origen.z);
+          objeto.rotation.y = movil.giro;
+          objeto.scale.set(movil.ancho / medida[0], movil.alto / medida[1], movil.largo / medida[2]);
           if (nada) {
-            q.rotation.y += giroDelPez(movil, relojDe(hoyo)) + 0.16 * Math.sin(reloj * 9);
+            objeto.rotation.y += giroDelPez(movil, relojDe(hoyo)) + 0.16 * Math.sin(reloj * 9);
           }
         });
       });

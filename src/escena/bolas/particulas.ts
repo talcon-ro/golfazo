@@ -3,14 +3,14 @@ import type { V3 } from '../../comun/tipos';
 import type { Chispas } from '../efectos/chispas';
 
 /** Unlovaball: corazones que se alejan */
-export function soltarCorazon(corazones: Chispas, p: V3, radio: number) {
+export function soltarCorazon(corazones: Chispas, punto: V3, radio: number) {
   const angulo = Math.random() * 6.283;
   const lejos = radio + 0.15 + Math.random() * 0.75;
   corazones.emitir(1, {
     p: {
-      x: p.x + Math.cos(angulo) * lejos,
-      y: p.y - radio + 0.1 + Math.random() * 0.3,
-      z: p.z + Math.sin(angulo) * lejos
+      x: punto.x + Math.cos(angulo) * lejos,
+      y: punto.y - radio + 0.1 + Math.random() * 0.3,
+      z: punto.z + Math.sin(angulo) * lejos
     },
     colores: ['#d46b7d', '#e17ea2', '#d16865', '#ea8eb5'],
     velocidad: 0.15,
@@ -23,9 +23,9 @@ export function soltarCorazon(corazones: Chispas, p: V3, radio: number) {
 }
 
 /** Gas: nubecitas verdes */
-export const soltarGas = (chispas: Chispas, p: V3) =>
+export const soltarGas = (chispas: Chispas, punto: V3) =>
   chispas.emitir(1, {
-    p: { x: p.x, y: p.y - 0.05, z: p.z },
+    p: { x: punto.x, y: punto.y - 0.05, z: punto.z },
     colores: ['#a1cb70', '#7faf5b', '#c5e285'],
     velocidad: 0.5,
     sube: 0.7,
@@ -49,9 +49,9 @@ export const soltarRapidez = (chispas: Chispas, atras: V3, color: string) =>
   });
 
 /** Chip Shot: una estela blanca en el aire */
-export const soltarVuelo = (chispas: Chispas, p: V3) =>
+export const soltarVuelo = (chispas: Chispas, punto: V3) =>
   chispas.emitir(1, {
-    p,
+    p: punto,
     colores: ['#ffffff'],
     velocidad: 0.2,
     sube: 0.1,

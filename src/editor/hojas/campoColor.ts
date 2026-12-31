@@ -52,8 +52,8 @@ export function color(
   let elegido = valor;
 
   const mostrar = () => {
-    for (const b of botones) {
-      b.setAttribute('aria-pressed', String(b.dataset.c === elegido));
+    for (const boton of botones) {
+      boton.setAttribute('aria-pressed', String(boton.dataset.c === elegido));
     }
 
     volver.hidden = !elegido;
@@ -70,8 +70,8 @@ export function color(
 
   const avisarYa = () => alElegir(elegido);
   const avisarLuego = calma(avisarYa);
-  for (const b of botones) {
-    b.onclick = () => elegir(b.dataset.c, avisarYa);
+  for (const boton of botones) {
+    boton.onclick = () => elegir(boton.dataset.c, avisarYa);
   }
 
   rueda.oninput = () => elegir(rueda.value, avisarLuego);

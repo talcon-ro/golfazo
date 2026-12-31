@@ -26,10 +26,10 @@ export function alSoltar(ed: Editor, e: PointerEvent, cortado = false) {
     ed.cursor = null;
   }
 
-  const g = ed.gesto;
+  const gesto = ed.gesto;
   ed.gesto = null;
-  if (g && !ed.dedos.size) {
-    terminarGesto(ed, g, cortado);
+  if (gesto && !ed.dedos.size) {
+    terminarGesto(ed, gesto, cortado);
     revisarLuego(ed);
   }
 }
@@ -39,64 +39,64 @@ export function revisarLuego(ed: Editor) {
   ed.esperaAvisos = window.setTimeout(() => revisarHoyo(ed), 150);
 }
 
-function terminarGesto(ed: Editor, g: Gesto, cortado: boolean) {
-  switch (g.tipo) {
+function terminarGesto(ed: Editor, gesto: Gesto, cortado: boolean) {
+  switch (gesto.tipo) {
     case 'mover':
-      soltarPiezas(ed, g, cortado);
+      soltarPiezas(ed, gesto, cortado);
       break;
     case 'manija':
       ed.armadoPendiente = 0;
-      if (g.movio) {
-        soltarManija(ed, g);
+      if (gesto.movio) {
+        soltarManija(ed, gesto);
       }
 
       break;
     case 'dibujo':
       if (!cortado) {
-        agregarTrazo(ed, g.puntos, g.altura);
+        agregarTrazo(ed, gesto.puntos, gesto.altura);
       }
 
       break;
     case 'goma':
-      if (g.borradas) {
+      if (gesto.borradas) {
         avisarCambio(ed);
       }
 
       break;
     case 'pared':
-      if (g.vistos.size) {
+      if (gesto.vistos.size) {
         avisarCambio(ed);
       }
 
       break;
     case 'toque':
       // tocar una de varias elegidas deja elegida solo esa
-      if (!cortado && g.yaElegida && ed.seleccion.size > 1 && !g.pieza.gru) {
+      if (!cortado && gesto.yaElegida && ed.seleccion.size > 1 && !gesto.pieza.gru) {
         ed.seleccion.clear();
-        elegirPieza(ed, g.pieza);
+        elegirPieza(ed, gesto.pieza);
       }
 
       break;
     case 'marco':
-      elegirLoDelMarco(ed, g);
+      elegirLoDelMarco(ed, gesto);
       break;
   }
 }
 
 /** Todo lo que se tiró de la manija cuenta como un solo cambio para deshacer. Si terminó tapando un hoyo, vuelve a lo último que no tapaba */
-function soltarManija(ed: Editor, g: GestoManija) {
-  mirarSiTapa(ed, g);
-  if (g.tapaUnHoyo) {
-    ed.hoyo.piezas = JSON.parse(g.sinTapar ?? g.antes);
+function soltarManija(ed: Editor, gesto: GestoManija) {
+  mirarSiTapa(ed, gesto);
+  if (gesto.tapaUnHoyo) {
+    ed.hoyo.piezas = JSON.parse(gesto.sinTapar ?? gesto.antes);
     marcarQueNoTapa(ed);
   }
 
-  if (JSON.stringify(ed.hoyo.piezas) !== g.antes) {
+  if (JSON.stringify(ed.hoyo.piezas) !== gesto.antes) {
     const cambiadas = ed.hoyo.piezas;
-    ed.hoyo.piezas = JSON.parse(g.antes);
+    ed.hoyo.piezas = JSON.parse(gesto.antes);
     const antes = copiaDelHoyo(ed);
     ed.hoyo.piezas = cambiadas;
-    despejarHoyos(ed, foto(JSON.parse(g.antes)));
+    despejarHoyos(ed, foto(JSON.parse(gesto.antes)));
     if (ed.pasado.at(-1) !== antes) {
       ed.pasado.push(antes);
     }
@@ -110,19 +110,19 @@ function soltarManija(ed: Editor, g: GestoManija) {
 }
 
 /** Elige lo que quedó entero adentro del marco, con el resto de su grupo, y vuelve a la mano */
-function elegirLoDelMarco(ed: Editor, g: GestoMarco) {
-  const [x0, x1] = [Math.min(g.x, g.x1), Math.max(g.x, g.x1)];
-  const [y0, y1] = [Math.min(g.y, g.y1), Math.max(g.y, g.y1)];
-  if (!g.suma) {
+function elegirLoDelMarco(ed: Editor, gesto: GestoMarco) {
+  const [x0, x1] = [Math.min(gesto.x, gesto.x1), Math.max(gesto.x, gesto.x1)];
+  const [y0, y1] = [Math.min(gesto.y, gesto.y1), Math.max(gesto.y, gesto.y1)];
+  if (!gesto.suma) {
     ed.seleccion.clear();
   }
 
   if (x1 - x0 > 5) {
-    const adentro = (p: Pieza) =>
-      puntosEnPantalla(ed, p).every(({ x, y, z }) => z < 1 && x > x0 && x < x1 && y > y0 && y < y1);
-    for (const p of ed.hoyo.piezas.filter(q => !q.fija && adentro(q))) {
-      for (const q of conSuGrupo(ed, p)) {
-        ed.seleccion.add(q.i);
+    const adentro = (pieza: Pieza) =>
+      puntosEnPantalla(ed, pieza).every(({ x, y, z }) => z < 1 && x > x0 && x < x1 && y > y0 && y < y1);
+    for (const pieza of ed.hoyo.piezas.filter(otra => !otra.fija && adentro(otra))) {
+      for (const otra of conSuGrupo(ed, pieza)) {
+        ed.seleccion.add(otra.i);
       }
     }
   }
@@ -135,7 +135,7 @@ function elegirLoDelMarco(ed: Editor, g: GestoMarco) {
 
   ponerAlDia(ed);
 }
-const puntosEnPantalla = (ed: Editor, p: Pieza) =>
-  esCamino(p)
-    ? caras(p).flatMap(cara => cara.puntos.map(([x, v], i) => enPantalla(ed, x, v, cara.alturas[i])))
-    : [enPantalla(ed, p.x, p.v, altoDePieza(ed, p))];
+const puntosEnPantalla = (ed: Editor, pieza: Pieza) =>
+  esCamino(pieza)
+    ? caras(pieza).flatMap(cara => cara.puntos.map(([x, v], i) => enPantalla(ed, x, v, cara.alturas[i])))
+    : [enPantalla(ed, pieza.x, pieza.v, altoDePieza(ed, pieza))];

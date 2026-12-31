@@ -27,7 +27,7 @@ export class Puesto {
   /** de 1 a 0 después de un golpe */
   private pulso = 0;
 
-  constructor({ tipo, p }: DatosPuesto, color: string) {
+  constructor({ tipo, p: punto }: DatosPuesto, color: string) {
     if (tipo === 'negro') {
       this.raiz = agujeroNegro(FISICA.RADIO_AGUJERO_NEGRO);
       this.anillo = this.raiz.children.at(-1)!;
@@ -38,7 +38,7 @@ export class Puesto {
     }
 
     this.raiz.add(this.vidas.raiz);
-    this.raiz.position.set(p.x, p.y, p.z);
+    this.raiz.position.set(punto.x, punto.y, punto.z);
     this.raiz.scale.setScalar(0.01);
   }
 

@@ -19,7 +19,7 @@ import { pelotas } from './pelotas';
 import { confeti, ola, serpentina } from './publico';
 import type { IdFenomeno, Sorpresa, Tocable } from './tipos';
 
-const SORPRESAS: Record<IdFenomeno, (s: Sorpresas) => Sorpresa> = {
+const SORPRESAS: Record<IdFenomeno, (sorpresas: Sorpresas) => Sorpresa> = {
   globos,
   pelotas,
   ovni,
@@ -74,7 +74,7 @@ export class Sorpresas {
   chispas = new Chispas(620);
   activas: Activa[] = [];
   /** avisa cuando se toca algo: 'globo', 'ovni', 'avioneta', 'luna', 'ballena' */
-  alTocar: (que: string, p: V3) => void = () => {};
+  alTocar: (que: string, punto: V3) => void = () => {};
   /** ¿pasan durante una partida? En el menú pasan entre las torres */
   enPartida = false;
   /** botones y carteles que tapan la pantalla */
@@ -141,8 +141,8 @@ export class Sorpresas {
   }
 
   /** Una malla para muchas copias iguales */
-  copias(g: THREE.BufferGeometry, m: THREE.Material, cuantas: number, sombra = true) {
-    const malla = new THREE.InstancedMesh(g, m, cuantas);
+  copias(geometria: THREE.BufferGeometry, m: THREE.Material, cuantas: number, sombra = true) {
+    const malla = new THREE.InstancedMesh(geometria, m, cuantas);
     malla.frustumCulled = false;
     malla.castShadow = sombra;
     this.raiz.add(malla);
@@ -150,17 +150,17 @@ export class Sorpresas {
   }
 
   ponerCopia(malla: THREE.InstancedMesh, i: number, { x, y, z, tamano = 1, giro = [0, 0, 0] }: Copia) {
-    const o = this.ayuda;
-    o.position.set(x, y, z);
-    o.rotation.set(...giro);
+    const objeto = this.ayuda;
+    objeto.position.set(x, y, z);
+    objeto.rotation.set(...giro);
     if (typeof tamano === 'number') {
-      o.scale.setScalar(Math.max(1e-4, tamano));
+      objeto.scale.setScalar(Math.max(1e-4, tamano));
     } else {
-      o.scale.set(...tamano);
+      objeto.scale.set(...tamano);
     }
 
-    o.updateMatrix();
-    malla.setMatrixAt(i, o.matrix);
+    objeto.updateMatrix();
+    malla.setMatrixAt(i, objeto.matrix);
     malla.instanceMatrix.needsUpdate = true;
   }
 
@@ -207,8 +207,8 @@ export class Sorpresas {
     const antes = new Set(this.raiz.children);
     const activa: Activa = { ...SORPRESAS[id](this), id, t: 0, espera: true };
     const nuevos = this.raiz.children
-      .filter(q => !antes.has(q))
-      .map(q => ({ objeto: q, visible: q.visible }));
+      .filter(objeto => !antes.has(objeto))
+      .map(objeto => ({ objeto, visible: objeto.visible }));
     for (const { objeto } of nuevos) {
       objeto.visible = false;
       objeto.traverse(q => {

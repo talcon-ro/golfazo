@@ -35,11 +35,11 @@ export function avanzar(dt: number) {
   }
 
   juego.hoyo.acumulado += dt * velocidad();
-  const j = yo();
-  moverMira(j, dt);
+  const jugador = yo();
+  moverMira(jugador, dt);
   darPasos();
-  hacerTictac(j);
-  if (!sePuedeSeguirColocando(j)) {
+  hacerTictac(jugador);
+  if (!sePuedeSeguirColocando(jugador)) {
     terminarColocar();
   }
 
@@ -49,8 +49,8 @@ export function avanzar(dt: number) {
 /** Salvo que alguna persona que ya terminó todavía tenga poderes para tirarles a los demás */
 function velocidad(): number {
   const { partida, demo, sala, hoyo, coloca } = juego;
-  const personas = partida.jugadores.filter(j => j.tipo !== 'bot');
-  const terminaron = personas.length > 0 && personas.every(j => j.fase === 'listo');
+  const personas = partida.jugadores.filter(jugador => jugador.tipo !== 'bot');
+  const terminaron = personas.length > 0 && personas.every(jugador => jugador.fase === 'listo');
   const seApura = !demo && !sala && terminaron && !hoyo.fijo && !coloca;
   return seApura && (hoyo.apurar || !conPoderesParaUsar().length) ? APURO : 1;
 }
@@ -58,13 +58,16 @@ function velocidad(): number {
 export function conPoderesParaUsar(): Jugador[] {
   const { partida } = juego;
   return partida.jugadores.filter(
-    j => esDeAca(j) && partida.esperando(j) && j.poderes.some(id => !motivoNoUsar(partida, j, id))
+    jugador =>
+      esDeAca(jugador) &&
+      partida.esperando(jugador) &&
+      jugador.poderes.some(id => !motivoNoUsar(partida, jugador, id))
   );
 }
 
-function moverMira(j: Jugador | null, dt: number) {
+function moverMira(jugador: Jugador | null, dt: number) {
   const { partida, hoyo, tecla } = juego;
-  if (j?.proximoTiro.twisted && partida.puede(j)) {
+  if (jugador?.proximoTiro.twisted && partida.puede(jugador)) {
     hoyo.vueltas += dt * VUELTAS_TWISTED;
   } else {
     hoyo.vueltas = 0;
@@ -94,13 +97,13 @@ function darPasos() {
 }
 
 let ultimoTictac = 0;
-function hacerTictac(j: Jugador | null) {
+function hacerTictac(jugador: Jugador | null) {
   const { partida } = juego;
-  if (!j || j.fase !== 'apunta' || !partida.puede(j)) {
+  if (!jugador || jugador.fase !== 'apunta' || !partida.puede(jugador)) {
     return;
   }
 
-  const quedan = Math.ceil(j.reloj);
+  const quedan = Math.ceil(jugador.reloj);
   if (quedan <= ULTIMOS_SEGUNDOS && quedan > 0 && quedan !== ultimoTictac) {
     ultimoTictac = quedan;
     sonar('tictac', 0.8);
@@ -114,8 +117,8 @@ function sePuedeSeguirColocando(controlado: Jugador | null): boolean {
     return true;
   }
 
-  const { jugador: j, id } = coloca;
-  const espera = partida.esperando(j);
-  const leToca = j === controlado && partida.puede(j);
-  return (leToca || espera) && j.poderes.includes(id);
+  const { jugador, id } = coloca;
+  const espera = partida.esperando(jugador);
+  const leToca = jugador === controlado && partida.puede(jugador);
+  return (leToca || espera) && jugador.poderes.includes(id);
 }

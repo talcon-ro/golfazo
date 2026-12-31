@@ -66,32 +66,36 @@ const gBallena = () =>
   );
 
 /** El arco del salto: dada la parte recorrida, de 0 a 1, dónde está */
-function salto(s: Sorpresas): (parte: number, o: THREE.Vector3) => void {
-  const { marco, tamano } = s;
+function salto(sorpresas: Sorpresas): (parte: number, o: THREE.Vector3) => void {
+  const { marco, tamano } = sorpresas;
   const sentido = uno([1, -1]);
   const fondo = entre(0.1, 0.5);
   if (marco) {
     const { x, y } = marco.hueco;
     return (parte, o) =>
       o.copy(
-        s.enPlano(x + (parte - 0.5) * 0.8 * sentido, -1.35 + (y + 1.35) * 4 * parte * (1 - parte), marco)
+        sorpresas.enPlano(
+          x + (parte - 0.5) * 0.8 * sentido,
+          -1.35 + (y + 1.35) * 4 * parte * (1 - parte),
+          marco
+        )
       );
   }
 
-  const desde = s.alCostado(0.45 - 0.5 * sentido, fondo + 0.1, (-16 * tamano) / 1.6);
-  const hasta = s.alCostado(0.45 + 0.5 * sentido, fondo - 0.1, (-18 * tamano) / 1.6);
+  const desde = sorpresas.alCostado(0.45 - 0.5 * sentido, fondo + 0.1, (-16 * tamano) / 1.6);
+  const hasta = sorpresas.alCostado(0.45 + 0.5 * sentido, fondo - 0.1, (-18 * tamano) / 1.6);
   return (parte, o) => {
     o.lerpVectors(desde, hasta, parte);
     o.y += 4 * (17 * tamano) * parte * (1 - parte);
   };
 }
 
-export function ballena(s: Sorpresas): Sorpresa {
-  const { marco, tamano } = s;
+export function ballena(sorpresas: Sorpresas): Sorpresa {
+  const { marco, tamano } = sorpresas;
   const cuerpo = new THREE.Group();
   cuerpo.add(new THREE.Mesh(gBallena(), matColor({ roughness: 0.4 })));
-  s.raiz.add(cuerpo);
-  const enElSalto = salto(s);
+  sorpresas.raiz.add(cuerpo);
+  const enElSalto = salto(sorpresas);
   const dura = marco ? 6.4 : 5.4 + tamano * 0.3;
   const p = new THREE.Vector3();
   const haciaDonde = new THREE.Vector3();
@@ -102,7 +106,7 @@ export function ballena(s: Sorpresas): Sorpresa {
     }
 
     tocada = true;
-    s.chispas.emitir(60, {
+    sorpresas.chispas.emitir(60, {
       p: cuerpo.position,
       colores: CONFETI,
       velocidad: 6,
@@ -113,7 +117,7 @@ export function ballena(s: Sorpresas): Sorpresa {
       papel: true,
       luz: 1.2
     });
-    s.alTocar('ballena', cuerpo.position);
+    sorpresas.alTocar('ballena', cuerpo.position);
   };
 
   return {
@@ -132,7 +136,7 @@ export function ballena(s: Sorpresas): Sorpresa {
       );
       cuerpo.scale.setScalar(1.15 * tamano + Math.sin(t * 7) * 0.03);
       if (parte > 0.22 && parte < 0.8 && Math.random() < dt * 46) {
-        s.chispas.emitir(1, {
+        sorpresas.chispas.emitir(1, {
           p: { x: p.x, y: p.y + 3 * tamano, z: p.z },
           colores: CHORRO,
           velocidad: 1.4 * tamano,
@@ -145,7 +149,7 @@ export function ballena(s: Sorpresas): Sorpresa {
       }
 
       if (Math.random() < dt * 20) {
-        s.chispas.emitir(1, {
+        sorpresas.chispas.emitir(1, {
           p,
           colores: ['#bfe8ff', '#ffffff'],
           velocidad: 2,

@@ -135,12 +135,12 @@ export function yo(): Jugador | null {
   return partida.jugadores.find(esDeAca) ?? null;
 }
 /** La maneja una persona de este equipo: ni un bot ni alguien en línea */
-export const esDeAca = (j: Jugador) => j.tipo === 'humano';
+export const esDeAca = (jugador: Jugador) => jugador.tipo === 'humano';
 /** En este equipo no juega nadie: se está mirando una partida en línea */
 export const soloMira = () => !juego.demo && !juego.partida.jugadores.some(esDeAca);
 
 /** El color de un jugador en los carteles */
-export const colorEnCarteles = (j: Jugador) => COLORES[j.color][1];
+export const colorEnCarteles = (jugador: Jugador) => COLORES[jugador.color][1];
 
 /** Deja de armar el tiro */
 export function soltarMira() {

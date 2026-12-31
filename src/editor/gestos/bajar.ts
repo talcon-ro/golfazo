@@ -61,11 +61,11 @@ export function alBajar(ed: Editor, e: PointerEvent) {
 
 /** El segundo dedo corta lo que estaba haciendo el primero */
 function empezarPinza(ed: Editor) {
-  const g = ed.gesto;
+  const gesto = ed.gesto;
   ed.gesto = null;
-  if (g?.tipo === 'mover') {
-    soltarPiezas(ed, g, true);
-  } else if (g?.tipo === 'manija') {
+  if (gesto?.tipo === 'mover') {
+    soltarPiezas(ed, gesto, true);
+  } else if (gesto?.tipo === 'manija') {
     armarHoyo(ed);
   }
 
@@ -120,7 +120,7 @@ function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
   const pieza = piezaDebajo(ed, x, y, dedo, conTrabadas);
   if (pieza) {
     const ya = ed.seleccion.has(pieza.i);
-    ed.gesto = { tipo: 'toque', pieza: pieza, x, y, yaElegida: ya };
+    ed.gesto = { tipo: 'toque', pieza, x, y, yaElegida: ya };
     if (!ya) {
       elegirPieza(ed, pieza);
     }
@@ -136,36 +136,36 @@ function tocarPieza(ed: Editor, { x, y, dedo, conTrabadas }: Toque) {
   }
 }
 
-function agarrarManija(ed: Editor, p: Pieza, manija: Manija, { x, y }: Toque) {
+function agarrarManija(ed: Editor, pieza: Pieza, manija: Manija, { x, y }: Toque) {
   const esMas = manija.nombre[0] === 'm';
-  const k = esMas ? agregarVertice(ed, p, +manija.nombre.slice(1)) : manija.nombre;
+  const k = esMas ? agregarVertice(ed, pieza, +manija.nombre.slice(1)) : manija.nombre;
   if (!esMas && /^v\d/.test(k)) {
     ed.puntoElegido = +k.slice(1);
     ponerAlDia(ed);
   }
 
-  const alto = altoDePieza(ed, p);
-  const abajo = enPantalla(ed, p.x, p.v, alto);
-  const unMetroArriba = enPantalla(ed, p.x, p.v, alto + 1);
-  const [x0, v0] = puntoDelHoyo(ed, x, y, manija.h) ?? [p.x, p.v];
+  const alto = altoDePieza(ed, pieza);
+  const abajo = enPantalla(ed, pieza.x, pieza.v, alto);
+  const unMetroArriba = enPantalla(ed, pieza.x, pieza.v, alto + 1);
+  const [x0, v0] = puntoDelHoyo(ed, x, y, manija.h) ?? [pieza.x, pieza.v];
   ed.gesto = {
     tipo: 'manija',
     manija: k,
     antes: JSON.stringify(ed.hoyo.piezas),
-    pieza: p.i,
+    pieza: pieza.i,
     altura: manija.h,
     y,
     pixelesPorMetro: Math.max(9, Math.hypot(unMetroArriba.x - abajo.x, unMetroArriba.y - abajo.y)),
-    anguloInicial: Math.atan2(v0 - p.v, x0 - p.x) / GRADO,
+    anguloInicial: Math.atan2(v0 - pieza.v, x0 - pieza.x) / GRADO,
     x0: x,
     movio: esMas
   };
 }
 /** Tocar el "+" de un borde crea una punta y la deja agarrada. Devuelve su manija */
-function agregarVertice(ed: Editor, p: Pieza, borde: number): string {
+function agregarVertice(ed: Editor, pieza: Pieza, borde: number): string {
   ed.pasado.push(copiaDelHoyo(ed));
   ed.futuro = [];
-  ponerVertice(p, borde);
+  ponerVertice(pieza, borde);
   ed.puntoElegido = borde + 1;
   return 'v' + ed.puntoElegido;
 }

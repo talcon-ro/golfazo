@@ -52,10 +52,10 @@ const corta = (t: string): never => {
   process.exit(1);
 };
 /** Lo revisa como si lo jugara alguien: cada hoyo, derecho y en espejo */
-function revisar(mapa: Mapa, c: DatosCancha): { mal: string[]; ojo: string[] } {
+function revisar(mapa: Mapa, cancha: DatosCancha): { mal: string[]; ojo: string[] } {
   const mal: string[] = [];
   const ojo: string[] = [];
-  c.hoyos.forEach((datos, i) => {
+  cancha.hoyos.forEach((datos, i) => {
     const n = `Hoyo ${i + 1} (${datos.nombre})`;
     for (const aviso of avisos(mapa.hoyos[i])) {
       (aviso.grave ? mal : ojo).push(`${n}: ${aviso.texto}`);
@@ -208,7 +208,7 @@ const id = nombreId(valor('id') ?? m.nombre);
 if (!id) {
   corta('El mapa no tiene nombre. Elegí uno con --id.');
 }
-if (CANCHAS.some(c => c.id === id) && !oficiales().includes(id)) {
+if (CANCHAS.some(cancha => cancha.id === id) && !oficiales().includes(id)) {
   corta(`"${id}" ya es una cancha del juego. Elegí otro nombre con --id.`);
 }
 if (oficiales().includes(id) && !op('probar')) {

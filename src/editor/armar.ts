@@ -27,19 +27,22 @@ export function revisarHoyo(ed: Editor) {
 
   try {
     ed.avisos = avisos(ed.hoyo);
-  } catch (e) {
-    console.warn(e);
+  } catch (error) {
+    console.warn(error);
     ed.avisos = [];
   }
 
-  const b = ed.raiz.querySelector<HTMLElement>('.ed-av')!;
-  b.hidden = !ed.avisos.length;
-  b.classList.toggle(
+  const nodo = ed.raiz.querySelector<HTMLElement>('.ed-av')!;
+  nodo.hidden = !ed.avisos.length;
+  nodo.classList.toggle(
     'mal',
     ed.avisos.some(aviso => aviso.grave)
   );
-  b.innerHTML = `${E.alerta}<b>${ed.avisos.length}</b>`;
-  b.setAttribute('aria-label', `${ed.avisos.length} ${ed.avisos.length > 1 ? 'cosas' : 'cosa'} para revisar`);
+  nodo.innerHTML = `${E.alerta}<b>${ed.avisos.length}</b>`;
+  nodo.setAttribute(
+    'aria-label',
+    `${ed.avisos.length} ${ed.avisos.length > 1 ? 'cosas' : 'cosa'} para revisar`
+  );
 }
 /** Saca la pieza transparente que se ve antes de soltar una nueva */
 export function soltarFantasma(ed: Editor) {
@@ -52,16 +55,16 @@ export function soltarFantasma(ed: Editor) {
   ed.fantasma = null;
 }
 /** Lo que se arrastra es una cancha en miniatura con esas piezas: se ve tal cual va a quedar */
-export function armarFantasma(ed: Editor, l: Pieza[]) {
+export function armarFantasma(ed: Editor, piezas: Pieza[]) {
   soltarFantasma(ed);
-  const mundo = compilar(aDatos({ ...ed.hoyo, piezas: l }, true), true);
+  const mundo = compilar(aDatos({ ...ed.hoyo, piezas }, true), true);
   const c = new Campo([{ mundo, origen: { x: 0, y: 0, z: 0 } }], ed.tema, 1, { solo: true });
-  const g = new THREE.Group();
+  const grupo = new THREE.Group();
   c.irAlHoyo(0);
-  g.add(c.raiz);
-  ed.casa.escena.raiz.add(g);
+  grupo.add(c.raiz);
+  ed.casa.escena.raiz.add(grupo);
   ed.casa.escena.campo.irAlHoyo(0);
-  ed.fantasma = { c, g };
+  ed.fantasma = { c, g: grupo };
 }
 /* ---------------- escena ---------------- */
 /** Arma el hoyo en 3D. sin: piezas que se están arrastrando y se dibujan aparte */
@@ -79,11 +82,11 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
       esc.cam.correr(-0.15);
     }
 
-    const c = canchaDe({ i: 0, m: ed.mapa });
+    const cancha = canchaDe({ i: 0, m: ed.mapa });
     esc.cargar({
-      mundos: c.hoyos.map(datos => compilar(datos, true)),
+      mundos: cancha.hoyos.map(datos => compilar(datos, true)),
       hoyo: ed.iHoyo,
-      cancha: c,
+      cancha,
       clave: 'previa' + ++ed.vecesArmado,
       semilla: semillaDe({ i: 0, m: ed.mapa })
     });
@@ -94,8 +97,8 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
     return;
   }
 
-  const h = ed.hoyo;
-  const H = sin ? { ...h, piezas: h.piezas.filter(p => !sin.has(p.i)) } : h;
+  const hoyo = ed.hoyo;
+  const H = sin ? { ...hoyo, piezas: hoyo.piezas.filter(pieza => !sin.has(pieza.i)) } : hoyo;
   const d = aDatos(H, true);
   ed.mundo = compilar(d, true);
   const { torres, gente, bicho, musica, hora, cada } = ed.mapa.amb;
@@ -122,10 +125,10 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
   (ed.piso.material as THREE.ShaderMaterial).uniforms.c.value.set(esc.tema.cielo[1]).getHSL(HSL);
   (ed.piso.material as THREE.ShaderMaterial).uniforms.c.value.set(HSL.l > 0.45 ? '#1d1538' : '#ffffff');
   ed.pisoDeCadaPieza.clear();
-  for (const p of H.piezas) {
-    if (esCamino(p)) {
+  for (const pieza of H.piezas) {
+    if (esCamino(pieza)) {
       const l: number[] = [];
-      for (const cara of caras(p)) {
+      for (const cara of caras(pieza)) {
         const V = cara.puntos.map(([x, v], i) => ({ x, y: cara.alturas[i], z: -v }));
         let A = 0;
         V.forEach((a, i) => {
@@ -141,7 +144,7 @@ export function armarHoyo(ed: Editor, sin?: Set<number>) {
         }
       }
 
-      ed.pisoDeCadaPieza.set(p.i, l);
+      ed.pisoDeCadaPieza.set(pieza.i, l);
     }
   }
 
@@ -153,32 +156,33 @@ export function alturaDelPiso(ed: Editor, x: number, v: number) {
   return suelo(ed.mundo, x, -v);
 }
 /** A qué altura se ve una pieza */
-export function altoDePieza(ed: Editor, p: Pieza): number {
-  if (esCamino(p)) {
-    return p.h + (con(p).su || 0) / 2;
+export function altoDePieza(ed: Editor, pieza: Pieza): number {
+  if (esCamino(pieza)) {
+    return pieza.h + (con(pieza).su || 0) / 2;
   }
 
-  if (p.t === 'torre' || p.t === 'gente' || p.t === 'viento') {
-    return p.t === 'viento' ? ed.mundo.salida.y + 2 : p.h;
+  if (pieza.t === 'torre' || pieza.t === 'gente' || pieza.t === 'viento') {
+    return pieza.t === 'viento' ? ed.mundo.salida.y + 2 : pieza.h;
   }
 
-  const y = alturaDelPiso(ed, p.x, p.v);
+  const y = alturaDelPiso(ed, pieza.x, pieza.v);
   if (!Number.isNaN(y)) {
     return y;
   }
 
-  if (vaEnPiso(p)) {
-    return pisoMasCerca(ed, p.x, p.v);
+  if (vaEnPiso(pieza)) {
+    return pisoMasCerca(ed, pieza.x, pieza.v);
   }
 
-  if (p.t === 'ventilador') {
+  if (pieza.t === 'ventilador') {
     return (
-      ed.mundo.ventiladores.find(ventilador => Math.hypot(ventilador.x - p.x, -ventilador.z - p.v) < 0.01)
-        ?.y ?? 0
+      ed.mundo.ventiladores.find(
+        ventilador => Math.hypot(ventilador.x - pieza.x, -ventilador.z - pieza.v) < 0.01
+      )?.y ?? 0
     );
   }
 
-  return p.h;
+  return pieza.h;
 }
 /** Altura del camino que está más cerca, para lo que quedó en el aire */
 export function pisoMasCerca(ed: Editor, x: number, v: number) {
@@ -198,16 +202,16 @@ export function pisoMasCerca(ed: Editor, x: number, v: number) {
 }
 /** La torre que hay en (x, v), sin contar las de `salvo` */
 export function torreDebajo(ed: Editor, x: number, v: number, salvo?: Set<number>) {
-  let r: Pieza | null = null;
+  let pieza: Pieza | null = null;
   for (const p of ed.hoyo.piezas) {
     if (p.t === 'torre' && !salvo?.has(p.i)) {
-      const a = con(p);
+      const completa = con(p);
       const [l, s] = aPieza(p, x, v);
-      if (Math.abs(l) <= a.an / 2 && Math.abs(s) <= a.la / 2 && (!r || p.h > r.h)) {
-        r = p;
+      if (Math.abs(l) <= completa.an / 2 && Math.abs(s) <= completa.la / 2 && (!pieza || p.h > pieza.h)) {
+        pieza = p;
       }
     }
   }
 
-  return r;
+  return pieza;
 }

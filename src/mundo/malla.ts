@@ -63,21 +63,21 @@ export class Malla {
   readonly materiales: number[] = [];
 
   /** Los que no tienen superficie (dos puntas en el mismo lugar) no se guardan: confunden al choque y la pelota terminaba cayendo a través del piso */
-  triangulo(material: Mat, a: V3, b: V3, c: V3) {
+  triangulo(material: Mat, a: V3, b: V3, centro: V3) {
     const ax = b.x - a.x;
     const ay = b.y - a.y;
     const az = b.z - a.z;
-    const bx = c.x - a.x;
-    const by = c.y - a.y;
-    const bz = c.z - a.z;
+    const bx = centro.x - a.x;
+    const by = centro.y - a.y;
+    const bz = centro.z - a.z;
     if (Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) >= 1e-6) {
-      this.triangulos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+      this.triangulos.push(a.x, a.y, a.z, b.x, b.y, b.z, centro.x, centro.y, centro.z);
       this.materiales.push(material);
     }
   }
 
-  cuadrado(material: Mat, a: V3, b: V3, c: V3, d: V3) {
-    this.triangulo(material, a, b, c);
-    this.triangulo(material, a, c, d);
+  cuadrado(material: Mat, a: V3, b: V3, centro: V3, d: V3) {
+    this.triangulo(material, a, b, centro);
+    this.triangulo(material, a, centro, d);
   }
 }

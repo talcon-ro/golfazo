@@ -188,8 +188,8 @@ export class Campo {
   /** Corre toda la cancha para que ese hoyo quede en su lugar */
   irAlHoyo(hoyo: number) {
     this.actual = hoyo;
-    const o = this.origenDe(hoyo);
-    this.raiz.position.set(-o.x, -o.y, -o.z);
+    const origen = this.origenDe(hoyo);
+    this.raiz.position.set(-origen.x, -origen.y, -origen.z);
     UNIFORMES.uHoyo.value = hoyo;
   }
 

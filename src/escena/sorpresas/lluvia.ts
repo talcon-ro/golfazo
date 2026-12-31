@@ -45,27 +45,27 @@ function cuantoArco(t: number) {
   return t < SE_VA_ARCO ? Math.min(1, (t - SALE_ARCO) * 0.5) : Math.max(0, 1 - (t - SE_VA_ARCO) * 0.45);
 }
 
-export function lluvia(s: Sorpresas): Sorpresa {
-  const { escena, tamano } = s;
+export function lluvia(sorpresas: Sorpresas): Sorpresa {
+  const { escena, tamano } = sorpresas;
   const { campo } = escena;
-  const malla = s.copias(
+  const malla = sorpresas.copias(
     caja(0.026 * tamano, 1.1 * tamano, 0.026 * tamano),
     new THREE.MeshBasicMaterial({ color: '#dcebff', transparent: true, opacity: 0.55, depthWrite: false }),
     GOTAS,
     false
   );
-  const c = campo.centro;
+  const centro = campo.centro;
   const radio = campo.radio * 1.25;
   const gotas = Array.from({ length: GOTAS }, () => ({
-    x: c.x + entre(-radio, radio),
+    x: centro.x + entre(-radio, radio),
     y: entre(0, ALTO),
-    z: c.z + entre(-radio, radio),
+    z: centro.z + entre(-radio, radio),
     cae: entre(26, 36)
   }));
   const antes = escena.cielo.climaActual;
   escena.cielo.clima('nublado');
   const arco = armarArco();
-  s.raiz.add(arco);
+  sorpresas.raiz.add(arco);
   let despejo = false;
   const despejar = () => {
     if (!despejo) {
@@ -81,7 +81,7 @@ export function lluvia(s: Sorpresas): Sorpresa {
     const z = entre(mundo.caja.z0, mundo.caja.z1);
     const y = suelo(mundo, x, z);
     if (!Number.isNaN(y)) {
-      s.chispas.emitir(3, {
+      sorpresas.chispas.emitir(3, {
         p: { x: x + origen.x, y: y + origen.y + 0.05, z: z + origen.z },
         colores: ['#dcebff', '#ffffff'],
         velocidad: 0.9,
@@ -105,7 +105,7 @@ export function lluvia(s: Sorpresas): Sorpresa {
       if (malla.visible) {
         gotas.forEach((q, i) => {
           const y = ((((q.y - t * q.cae) % ALTO) + ALTO) % ALTO) + PISO;
-          s.ponerCopia(malla, i, { x: q.x, y, z: q.z, tamano: [1, cuanta, 1] });
+          sorpresas.ponerCopia(malla, i, { x: q.x, y, z: q.z, tamano: [1, cuanta, 1] });
         });
       }
 
@@ -114,7 +114,7 @@ export function lluvia(s: Sorpresas): Sorpresa {
       }
 
       arco.material.uniforms.k.value = cuantoArco(t);
-      arco.position.copy(s.alCostado(0.42, 0.95, -15 * s.tamano));
+      arco.position.copy(sorpresas.alCostado(0.42, 0.95, -15 * sorpresas.tamano));
       arco.scale.setScalar(campo.radio * 0.95);
       arco.rotation.y = escena.cam.yaw - Math.PI / 2;
     },

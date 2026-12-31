@@ -10,12 +10,12 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 6,
     radio: 0.8,
-    armar: v => [
+    armar: variante => [
       bloque(
         1,
         1,
         1,
-        alternar(['#e0797f', '#5ca8e7', '#e9cb66', '#7cc277', '#a083d6', '#ffffff'], v),
+        alternar(['#e0797f', '#5ca8e7', '#e9cb66', '#7cc277', '#a083d6', '#ffffff'], variante),
         0,
         0,
         0,
@@ -28,13 +28,13 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 4,
     radio: 1.2,
-    armar: v =>
+    armar: variante =>
       [0, 1, 2].map(i =>
         bloque(
           1.4,
           0.5 * (3 - i),
           0.6,
-          alternar(['#e0797f', '#5ca8e7', '#e9cb66', '#a083d6'], v),
+          alternar(['#e0797f', '#5ca8e7', '#e9cb66', '#a083d6'], variante),
           0,
           0,
           -0.6 + i * 0.6,
@@ -47,8 +47,8 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 4,
     radio: 0.7,
-    armar: v => {
-      const c = alternar(['#e0797f', '#5ca8e7', '#846bbf', '#7cc277'], v);
+    armar: variante => {
+      const c = alternar(['#e0797f', '#5ca8e7', '#846bbf', '#7cc277'], variante);
       return [0, 1, 2, 3, 4]
         .map(i => pieza(cilindro(0.42, 0.42, 0.62, 20), i % 2 ? BLANCO : c, 0, 0.31 + i * 0.62, 0))
         .concat(pieza(esfera(0.5, 16, 10), '#e9cb66', 0, 3.4, 0));
@@ -59,12 +59,12 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 4,
     radio: 3.2,
-    armar: v => {
-      const c = alternar(['#e0797f', '#5ca8e7', '#846bbf', '#e9cb66'], v);
+    armar: variante => {
+      const c = alternar(['#e0797f', '#5ca8e7', '#846bbf', '#e9cb66'], variante);
       return [
-        ...aLosLados(s => [
-          bloque(0.7, 3.4, 0.7, c, s * 2.9, 0, 0, 0.08),
-          bloque(0.9, 0.4, 0.9, BLANCO, s * 2.9, 3.3, 0, 0.06)
+        ...aLosLados(lado => [
+          bloque(0.7, 3.4, 0.7, c, lado * 2.9, 0, 0, 0.08),
+          bloque(0.9, 0.4, 0.9, BLANCO, lado * 2.9, 3.3, 0, 0.06)
         ]),
         bloque(6.7, 0.8, 0.6, c, 0, 3.7, 0, 0.08),
         ...enFila(8, 0.78, (x, i) => pieza(esfera(0.13, 10, 7), i % 2 ? '#e9cb66' : BLANCO, x, 4.1, 0.33))
@@ -76,12 +76,12 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 5,
     radio: 0.6,
-    armar: v => [
+    armar: variante => [
       pieza(cilindro(0.05, 0.05, 2.6, 8), BLANCO, 0, 1.3, 0),
       pieza(esfera(0.1, 10, 7), '#e9cb66', 0, 2.64, 0),
       pieza(
         new THREE.CylinderGeometry(0.62, 0.62, 0.08, 3).rotateX(Math.PI / 2).rotateZ(Math.PI / 2),
-        alternar(['#e0797f', '#5ca8e7', '#e9cb66', '#7cc277', '#a083d6'], v),
+        alternar(['#e0797f', '#5ca8e7', '#e9cb66', '#7cc277', '#a083d6'], variante),
         0.36,
         2.2,
         0,
@@ -95,10 +95,10 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 6,
     radio: 1.1,
-    armar: v => [
+    armar: variante => [
       pieza(
         esfera(1, 26, 18),
-        alternar([BLANCO, '#e0797f', '#5ca8e7', '#e9cb66', '#7cc277', '#a083d6'], v),
+        alternar([BLANCO, '#e0797f', '#5ca8e7', '#e9cb66', '#7cc277', '#a083d6'], variante),
         0,
         1,
         0
@@ -109,7 +109,7 @@ export const JUGUETES: Record<string, Adorno> = {
         const a = i * 2.399963;
         return pieza(
           esfera(0.075, 6, 4),
-          v % 6 ? BLANCO : '#d2d0e2',
+          variante % 6 ? BLANCO : '#d2d0e2',
           Math.cos(a) * r * 0.97,
           1 + y * 0.97,
           Math.sin(a) * r * 0.97
@@ -153,8 +153,8 @@ export const JUGUETES: Record<string, Adorno> = {
     grupo: 'juguetes',
     variantes: 2,
     radio: 1.6,
-    armar: v => {
-      const c = alternar(['#d98ab0', '#8fb8d6'], v);
+    armar: variante => {
+      const c = alternar(['#d98ab0', '#8fb8d6'], variante);
       return [
         pieza(cilindro(0.8, 1.2, 3, 8), c, 0, 1.5, 0),
         pieza(cono(1.05, 1, 8), '#846bbf', 0, 3.5, 0),

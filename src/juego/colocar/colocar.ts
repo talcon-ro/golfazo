@@ -25,7 +25,7 @@ export function rivalesPosibles(): Jugador[] {
     return canjeables(partida, coloca.jugador);
   }
 
-  return partida.jugadores.filter(q => q !== coloca.jugador && q.poderes.length > 0);
+  return partida.jugadores.filter(jugador => jugador !== coloca.jugador && jugador.poderes.length > 0);
 }
 
 /** Deja de colocar, con o sin haberlo usado, y devuelve la cámara a como estaba */
@@ -47,9 +47,9 @@ export function confirmar(opciones: OpPoder) {
     return;
   }
 
-  const { id, jugador: j } = coloca;
+  const { id, jugador } = coloca;
   terminarColocar();
-  if (!usarPoder(partida, j, j.poderes.indexOf(id), opciones)) {
+  if (!usarPoder(partida, jugador, jugador.poderes.indexOf(id), opciones)) {
     aviso('Ya no se puede usar');
   }
 }
@@ -61,8 +61,8 @@ export function moverPrevia() {
     return;
   }
 
-  const { id, jugador: j, cursor } = coloca;
-  const { p: bola, r: radio } = j.bola;
+  const { id, jugador, cursor } = coloca;
+  const { p: bola, r: radio } = jugador.bola;
   const suelo = bola.y - radio;
   if (cursor) {
     const punto = escena.alPiso(...cursor, suelo);
@@ -70,7 +70,7 @@ export function moverPrevia() {
     if (id === 'wind') {
       apuntarViento(coloca, punto);
     } else {
-      Object.assign(coloca, apuntarLugar(juego.partida, j, id, punto));
+      Object.assign(coloca, apuntarLugar(juego.partida, jugador, id, punto));
     }
   }
 

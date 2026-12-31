@@ -60,11 +60,11 @@ export const MACETAS = {
           color: ['#83593d', '#54351f', '#9a7a62'][i % 3],
           lugar: [Math.cos(a + 0.4) * 0.24, 0.575, Math.sin(a + 0.4) * 0.24]
         })),
-        ...aLosLados(s => ({
+        ...aLosLados(lado => ({
           forma: esfera(0.04, 6, 5),
           color: '#6db167',
-          lugar: [s * 0.27, 0.6, -0.05],
-          giro: [0, 0, s * 0.5],
+          lugar: [lado * 0.27, 0.6, -0.05],
+          giro: [0, 0, lado * 0.5],
           escala: [0.6, 1.4, 0.3]
         }))
       ],

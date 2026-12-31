@@ -15,15 +15,15 @@ export function empezarElJuego() {
 }
 
 /** Le toca a otro: se suelta lo que hubiera a medio hacer y la cámara va con esa pelota */
-export function empezarElTurno({ j }: Datos<'turno'>) {
+export function empezarElTurno({ j: jugador }: Datos<'turno'>) {
   const { hud, escena, hoyo, demo } = juego;
   hud.soltar();
   hoyo.girado = false;
   hoyo.fijo = null;
   escena.cam.modo = 1;
-  escena.cam.encarar(j.bola.p);
+  escena.cam.encarar(jugador.bola.p);
   if (!demo) {
-    anuncio(`Turno de ${j.nombre}`, '', colorEnCarteles(j));
+    anuncio(`Turno de ${jugador.nombre}`, '', colorEnCarteles(jugador));
     sonar('turno');
   }
 }

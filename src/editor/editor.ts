@@ -106,7 +106,7 @@ export class Editor {
     <div class="ed-lado iz"><button class="cu" data-h="mano" aria-label="Mover y elegir">${E.mano}</button><button class="cu" data-h="dibujo" aria-label="Dibujar un camino">${E.dibujo}</button><button class="cu" data-h="pared" aria-label="Poner y sacar paredes">${E.pared}</button><button class="cu" data-h="goma" aria-label="Borrar">${E.goma}</button><button class="cu exp" data-h="marco" aria-label="Elegir varias">${E.marco}</button></div>
     <div class="ed-lado de"><button class="cu" data-a="vista" aria-label="Ver desde arriba o en 3D"></button><button class="cu" data-a="encuadrar" aria-label="Ver todo">${ICONO.centro}</button><button class="cu" data-a="cerca" aria-label="Acercar">${ICONO.mas}</button><button class="cu" data-a="lejos" aria-label="Alejar">${E.menos}</button><button class="cu exp" data-a="grilla" aria-label="Cuadrícula">${E.grilla}</button><button class="cu exp" data-a="iman" aria-label="Imán">${E.iman}</button><button class="cu exp" data-a="datos" aria-label="Números de lo elegido">${E.perillas}</button><button class="cu" data-a="modo" aria-label="Modo experto" title="Modo experto">${E.llave}</button></div>
     <button class="ed-av" data-a="avisos" hidden></button><div class="ed-sel" role="toolbar" hidden></div><p class="ed-pista" hidden></p>
-    <div class="ed-abajo"><div class="ed-cajones" role="tablist">${CAJONES.map(c => `<button data-c="${c.id}" role="tab" aria-label="${c.nombre}">${c.icono}<span>${c.nombre}</span></button>`).join('')}<button data-a="ambiente" role="tab" aria-label="Ambiente">${E.ambiente}<span>Ambiente</span></button></div><div class="ed-estante"><button class="ed-ir iz" data-ir="-1" tabindex="-1" aria-label="Ver las piezas de antes">${E.volver}</button><div class="ed-tira"></div><button class="ed-ir de" data-ir="1" tabindex="-1" aria-label="Ver más piezas"><span class="da-vuelta">${E.volver}</span></button></div><div class="ed-basura" aria-hidden="true">${E.basura}</div></div><aside class="ed-hoja vent" hidden></aside><div class="ed-mano no" hidden aria-hidden="true"></div></section>`);
+    <div class="ed-abajo"><div class="ed-cajones" role="tablist">${CAJONES.map(cajon => `<button data-c="${cajon.id}" role="tab" aria-label="${cajon.nombre}">${cajon.icono}<span>${cajon.nombre}</span></button>`).join('')}<button data-a="ambiente" role="tab" aria-label="Ambiente">${E.ambiente}<span>Ambiente</span></button></div><div class="ed-estante"><button class="ed-ir iz" data-ir="-1" tabindex="-1" aria-label="Ver las piezas de antes">${E.volver}</button><div class="ed-tira"></div><button class="ed-ir de" data-ir="1" tabindex="-1" aria-label="Ver más piezas"><span class="da-vuelta">${E.volver}</span></button></div><div class="ed-basura" aria-hidden="true">${E.basura}</div></div><aside class="ed-hoja vent" hidden></aside><div class="ed-mano no" hidden aria-hidden="true"></div></section>`);
     this.lienzo = this.raiz.querySelector('canvas')!;
     this.pincel = this.lienzo.getContext('2d')!;
     document.body.append(this.raiz);
@@ -145,7 +145,7 @@ export class Editor {
   }
 
   get elegidas() {
-    return this.hoyo.piezas.filter(p => this.seleccion.has(p.i));
+    return this.hoyo.piezas.filter(pieza => this.seleccion.has(pieza.i));
   }
 
   get una(): Pieza | null {
@@ -153,7 +153,7 @@ export class Editor {
   }
 
   pieza(i: number) {
-    return this.hoyo.piezas.find(p => p.i === i);
+    return this.hoyo.piezas.find(pieza => pieza.i === i);
   }
 
   pref() {
@@ -256,10 +256,10 @@ export class Editor {
     const t = performance.now();
     const q = copiaDelHoyo(this);
     const P = foto(this.hoyo.piezas);
-    const h = this.hoyo;
+    const hoyo = this.hoyo;
     f();
-    if (mano && this.hoyo === h && tapones(h, P).some(p => mano.has(p.i))) {
-      h.piezas = [...P.values()].map(j => JSON.parse(j));
+    if (mano && this.hoyo === hoyo && tapones(hoyo, P).some(pieza => mano.has(pieza.i))) {
+      hoyo.piezas = [...P.values()].map(j => JSON.parse(j));
       for (const i of this.seleccion) {
         if (!this.pieza(i)) {
           this.seleccion.delete(i);
@@ -271,7 +271,7 @@ export class Editor {
       return false;
     }
 
-    if (this.hoyo === h) {
+    if (this.hoyo === hoyo) {
       despejarHoyos(this, P);
     }
 

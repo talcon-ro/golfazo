@@ -66,8 +66,8 @@ const ACCIONES: Partial<Record<string, (ed: Editor) => void>> = {
 
   /* lo elegido */
   girar: ed => girarElegidas(ed, ed.facil ? 45 : 15),
-  mayor: ed => cambiarElegidas(ed, 'mayor', p => escalarPieza(ed, p, 1)),
-  menor: ed => cambiarElegidas(ed, 'menor', p => escalarPieza(ed, p, -1)),
+  mayor: ed => cambiarElegidas(ed, 'mayor', pieza => escalarPieza(ed, pieza, 1)),
+  menor: ed => cambiarElegidas(ed, 'menor', pieza => escalarPieza(ed, pieza, -1)),
   subir: ed => subirElegidas(ed, 1),
   bajar: ed => subirElegidas(ed, -1),
   copiar: duplicarElegidas,
@@ -76,45 +76,45 @@ const ACCIONES: Partial<Record<string, (ed: Editor) => void>> = {
   cambiar: ed => cambiarElegidas(ed, 'cambiar', otroAspecto),
   espejo: ed => {
     ed.hacer(() => {
-      const l = ed.elegidas;
-      espejo(l, l.reduce((s, p) => s + p.x, 0) / l.length);
+      const piezas = ed.elegidas;
+      espejo(piezas, piezas.reduce((s, pieza) => s + pieza.x, 0) / piezas.length);
     });
   },
   grupo: agruparElegidas,
   candado: ed =>
-    cambiarElegidas(ed, 'candado', p => {
-      if (p.fija) {
-        delete p.fija;
+    cambiarElegidas(ed, 'candado', pieza => {
+      if (pieza.fija) {
+        delete pieza.fija;
       } else {
-        p.fija = true;
+        pieza.fija = true;
       }
     })
 };
 
 /** Varios toques seguidos del mismo botón sobre las mismas piezas cuentan como un solo cambio para deshacer */
-function cambiarElegidas(ed: Editor, accion: string, cambiar: (p: Pieza) => void) {
+function cambiarElegidas(ed: Editor, accion: string, cambiar: (pieza: Pieza) => void) {
   ed.hacer(() => ed.elegidas.forEach(cambiar), accion + [...ed.seleccion].join());
 }
 /** El que sigue: otro dibujo para los obstáculos, otro color para el decorado, otra cantidad de aspas, o para el otro lado */
-function otroAspecto(p: Pieza) {
-  switch (p.t) {
+function otroAspecto(pieza: Pieza) {
+  switch (pieza.t) {
     case 'caja':
     case 'movil':
-      p.as = ((p.as ?? 0) + 1) % 13;
+      pieza.as = ((pieza.as ?? 0) + 1) % 13;
       break;
     case 'adorno':
     case 'torre':
-      p.c = ((p.c ?? 0) + 1) % 6;
-      delete p.col;
+      pieza.c = ((pieza.c ?? 0) + 1) % 6;
+      delete pieza.col;
       break;
     case 'aspa':
-      p.n = (con(p).n % 6) + 1;
+      pieza.n = (con(pieza).n % 6) + 1;
       break;
     case 'curva':
-      p.gr = -con(p).gr;
+      pieza.gr = -con(pieza).gr;
       break;
     case 'esquina':
-      p.lado = -(p.lado ?? 1);
+      pieza.lado = -(pieza.lado ?? 1);
       break;
   }
 }

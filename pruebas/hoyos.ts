@@ -164,7 +164,7 @@ function probarHoyo(datos: DatosHoyo, espejo: boolean): { problemas: string[]; r
 }
 
 let conProblemas = 0;
-for (const { id, hoyos } of CANCHAS.filter(c => !canchaPedida || c.id === canchaPedida)) {
+for (const { id, hoyos } of CANCHAS.filter(cancha => !canchaPedida || cancha.id === canchaPedida)) {
   for (const [i, datos] of hoyos.entries()) {
     const numero = i + 1;
     if (hoyoPedido && hoyoPedido !== 'todos' && Number(hoyoPedido) !== numero) {

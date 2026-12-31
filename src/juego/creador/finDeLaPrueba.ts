@@ -15,7 +15,7 @@ export function finDeLaPrueba() {
   const { partida } = juego;
   const [quien] = partida.jugadores;
   sacarBarra();
-  const { n, cuerpo } = ventana(titulo(quien), 560);
+  const { n: nodo, cuerpo } = ventana(titulo(quien), 560);
   const nombre = partida.datos.nombre || `Hoyo ${partida.iHoyo + 1}`;
   cuerpo.append(el(`<p class="lema">${txt(nombre)}: ${detalle(quien)}.</p>`));
   if (partida.jugadores.length > 1) {
@@ -25,7 +25,7 @@ export function finDeLaPrueba() {
   const fila = el('<div class="fila"></div>');
   fila.append(...botones(quien.tipo === 'bot'));
   cuerpo.append(fila);
-  pantalla(n, true);
+  pantalla(nodo, true);
 }
 function titulo({ embocada, golpes, tipo }: Jugador): string {
   if (embocada) {
@@ -45,11 +45,11 @@ function detalle({ embocada, golpes, tipo }: Jugador): string {
 /** Primero los que embocaron, y de esos, los de menos golpes */
 function tablaDelHoyo(quien: Jugador) {
   const orden = [...juego.partida.jugadores].sort(
-    (a, b) => Number(b.embocada) - Number(a.embocada) || a.golpes - b.golpes
+    (jugador, b) => Number(b.embocada) - Number(jugador.embocada) || jugador.golpes - b.golpes
   );
   const renglones = orden.map(
-    j => `<li${j === quien ? ' class="yo"' : ''}>
-      ${cara(j.color, j.i)}<span>${txt(j.nombre)}</span><b>${j.embocada ? j.golpes : '—'}</b>
+    jugador => `<li${jugador === quien ? ' class="yo"' : ''}>
+      ${cara(jugador.color, jugador.i)}<span>${txt(jugador.nombre)}</span><b>${jugador.embocada ? jugador.golpes : '—'}</b>
     </li>`
   );
   return el(`<ul class="rivales">${renglones.join('')}</ul>`);
@@ -71,7 +71,7 @@ function botones(probaElBot: boolean): HTMLElement[] {
   ];
 }
 function boton(texto: string, icono: string, alTocar: () => void, clase = 's') {
-  const n = el(`<button class="b ${clase}">${icono}<span>${texto}</span></button>`);
-  n.onclick = alTocar;
-  return n;
+  const nodo = el(`<button class="b ${clase}">${icono}<span>${texto}</span></button>`);
+  nodo.onclick = alTocar;
+  return nodo;
 }

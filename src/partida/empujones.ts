@@ -28,48 +28,48 @@ const PACIENCIA = 10;
 const VECES_QUE_LA_LLEVA_WIND = 4;
 
 /** Mira si algo la mueve, y si es así la pone a rodar. Devuelve si pasó algo */
-export function moverSiLaEmpujan(partida: Partida, j: Jugador, dt: number): boolean {
+export function moverSiLaEmpujan(partida: Partida, jugador: Jugador, dt: number): boolean {
   const { mundo, entorno } = partida;
-  const deOtros = empujonDeTornado(partida, j) ?? empujonDeUnlovaball(partida, j);
+  const deOtros = empujonDeTornado(partida, jugador) ?? empujonDeUnlovaball(partida, jugador);
   if (deOtros) {
-    ponerARodar(partida, j, deOtros);
+    ponerARodar(partida, jugador, deOtros);
     return true;
   }
 
-  if (laEmpujan(mundo, j.bola, entorno.t)) {
-    empujonDeAspa(partida, j);
+  if (laEmpujan(mundo, jugador.bola, entorno.t)) {
+    empujonDeAspa(partida, jugador);
     return true;
   }
 
-  const deGas = patadaDeGas(j, dt);
+  const deGas = patadaDeGas(jugador, dt);
   if (deGas) {
-    ponerARodar(partida, j, deGas);
+    ponerARodar(partida, jugador, deGas);
     return true;
   }
 
-  j.tranquila += dt;
+  jugador.tranquila += dt;
   return false;
 }
 
 /** Empieza a rodar por un empujón: donde estaba queda anotado, para volver ahí si se cae */
-function ponerARodar(partida: Partida, j: Jugador, { por, velocidad }: Empujon) {
-  const { bola } = j;
+function ponerARodar(partida: Partida, jugador: Jugador, { por, velocidad }: Empujon) {
+  const { bola } = jugador;
   const { p, r, portal } = bola;
-  j.previa = { p: { ...p, y: p.y - r + MEDIDAS.RADIO_PELOTA }, portal };
-  j.fase = 'rueda';
-  j.empujado = true;
-  olvidarPlan(j);
+  jugador.previa = { p: { ...p, y: p.y - r + MEDIDAS.RADIO_PELOTA }, portal };
+  jugador.fase = 'rueda';
+  jugador.empujado = true;
+  olvidarPlan(jugador);
   empujar(bola, ...velocidad);
   // un tornado la tira para arriba: por un rato no la vuelve a agarrar
   bola.espera = por === 'tornado' ? 0.7 : 0;
-  partida.avisar({ a: 'empuje', j, por });
+  partida.avisar({ a: 'empuje', j: jugador, por });
 }
 
 /** Un tornado la tira para arriba, para afuera y un poco de costado, como si girara con él */
-function empujonDeTornado({ entorno }: Partida, j: Jugador): Empujon | undefined {
-  const { p } = j.bola;
+function empujonDeTornado({ entorno }: Partida, jugador: Jugador): Empujon | undefined {
+  const { p } = jugador.bola;
   for (const tornado of entorno.tornados) {
-    if (tornado.de === j.i) {
+    if (tornado.de === jugador.i) {
       continue;
     }
 
@@ -89,10 +89,10 @@ function empujonDeTornado({ entorno }: Partida, j: Jugador): Empujon | undefined
 }
 
 /** La pelota de otro con Unlovaball la rechaza, más fuerte cuanto más cerca */
-function empujonDeUnlovaball({ entorno }: Partida, j: Jugador): Empujon | undefined {
-  const { p } = j.bola;
+function empujonDeUnlovaball({ entorno }: Partida, jugador: Jugador): Empujon | undefined {
+  const { p } = jugador.bola;
   for (const rival of entorno.repelen) {
-    if (rival.de === j.i) {
+    if (rival.de === jugador.i) {
       continue;
     }
 
@@ -108,38 +108,38 @@ function empujonDeUnlovaball({ entorno }: Partida, j: Jugador): Empujon | undefi
 
 /** Le llegó un aspa o un bloque. Si hace rato que la llevan y la traen sin dejarla tirar, se la suelta al lado,
     donde no llegan */
-function empujonDeAspa(partida: Partida, j: Jugador) {
-  const { p, r } = j.bola;
+function empujonDeAspa(partida: Partida, jugador: Jugador) {
+  const { p, r } = jugador.bola;
   const ahora = partida.entorno.t;
-  if (j.tranquila > TREGUA) {
-    j.empujadaDesde = ahora;
+  if (jugador.tranquila > TREGUA) {
+    jugador.empujadaDesde = ahora;
   }
 
-  j.tranquila = 0;
-  if (ahora - j.empujadaDesde < PACIENCIA) {
+  jugador.tranquila = 0;
+  if (ahora - jugador.empujadaDesde < PACIENCIA) {
     // sin velocidad: el golpe se lo da la física, con la del brazo
-    ponerARodar(partida, j, { por: 'aspa', velocidad: [0, 0, 0] });
+    ponerARodar(partida, jugador, { por: 'aspa', velocidad: [0, 0, 0] });
     return;
   }
 
-  mudar(partida, j, { p: lugarLibre(partida.mundo, p.x, p.z, p.y - r), portal: -1 });
-  j.empujadaDesde = ahora;
-  j.bot.pausa = 0.8;
-  partida.avisar({ a: 'vuelve', j });
+  mudar(partida, jugador, { p: lugarLibre(partida.mundo, p.x, p.z, p.y - r), portal: -1 });
+  jugador.empujadaDesde = ahora;
+  jugador.bot.pausa = 0.8;
+  partida.avisar({ a: 'vuelve', j: jugador });
 }
 
 /** Gas Giant: cada tanto, una patadita para cualquier lado */
-function patadaDeGas(j: Jugador, dt: number): Empujon | undefined {
-  if (j.quedaGas <= 0) {
+function patadaDeGas(jugador: Jugador, dt: number): Empujon | undefined {
+  if (jugador.quedaGas <= 0) {
     return;
   }
 
-  j.proximoGas -= dt;
-  if (j.proximoGas > 0) {
+  jugador.proximoGas -= dt;
+  if (jugador.proximoGas > 0) {
     return;
   }
 
-  j.proximoGas = 1.8 + Math.random() * 3;
+  jugador.proximoGas = 1.8 + Math.random() * 3;
   const angulo = Math.random() * 6.283;
   const fuerza = 1.8 + Math.random() * 2.2;
   return { por: 'gas', velocidad: [Math.cos(angulo) * fuerza, 0, Math.sin(angulo) * fuerza] };
@@ -147,34 +147,38 @@ function patadaDeGas(j: Jugador, dt: number): Empujon | undefined {
 
 /** Wind también se lleva a las quietas que están en su camino, hasta que algo las ataje. A una que estuvo rebotando
     en el lugar, que ya movió varias veces o que se cayó por su culpa, la deja en paz hasta el próximo tiro */
-export function moverSiSoplaWind(partida: Partida, j: Jugador) {
+export function moverSiSoplaWind(partida: Partida, jugador: Jugador) {
   const { entorno, mundo } = partida;
-  const { bola } = j;
-  if (!entorno.rafagas.length || entorno.t < j.revisarViento) {
+  const { bola } = jugador;
+  if (!entorno.rafagas.length || entorno.t < jugador.revisarViento) {
     return;
   }
 
-  j.revisarViento = entorno.t + 1;
+  jugador.revisarViento = entorno.t + 1;
   if (!entorno.rafagas.some(rafaga => enChorro(rafaga, bola.p))) {
     return;
   }
 
-  const desdeLaUltimaVez = Math.hypot(bola.p.x - j.previa.p.x, bola.p.z - j.previa.p.z);
-  const seQuedoRebotando = j.vecesQueLaLlevo > 0 && desdeLaUltimaVez < bola.t * 0.8;
-  if (j.vecesQueLaLlevo >= VECES_QUE_LA_LLEVA_WIND || seQuedoRebotando || !laLleva(mundo, bola, entorno)) {
+  const desdeLaUltimaVez = Math.hypot(bola.p.x - jugador.previa.p.x, bola.p.z - jugador.previa.p.z);
+  const seQuedoRebotando = jugador.vecesQueLaLlevo > 0 && desdeLaUltimaVez < bola.t * 0.8;
+  if (
+    jugador.vecesQueLaLlevo >= VECES_QUE_LA_LLEVA_WIND ||
+    seQuedoRebotando ||
+    !laLleva(mundo, bola, entorno)
+  ) {
     return;
   }
 
-  j.vecesQueLaLlevo++;
-  j.vecesCorrida = 0;
-  j.salio = true;
-  ponerARodar(partida, j, { por: 'viento', velocidad: [0, 0, 0] });
+  jugador.vecesQueLaLlevo++;
+  jugador.vecesCorrida = 0;
+  jugador.salio = true;
+  ponerARodar(partida, jugador, { por: 'viento', velocidad: [0, 0, 0] });
 }
 
 /** Le pusieron un bumper encima a una pelota quieta: sale rodando hacia el lado libre más cercano, y si se cae vuelve
     a la orilla del bumper y no adentro. Si no hay adónde correrla, se rompe el bumper */
-export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
-  const { bola } = j;
+export function sacarDeAbajoDelBumper(partida: Partida, jugador: Jugador): boolean {
+  const { bola } = jugador;
   const { p, r } = bola;
   const apoyo = p.y - r;
   const bumper = partida.entorno.puestos.find(
@@ -186,14 +190,14 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
     return false;
   }
 
-  const salida = salidaDelBumper(partida, j, bumper.p);
+  const salida = salidaDelBumper(partida, jugador, bumper.p);
   if (salida) {
     const { x, y, z, haciaX, haciaZ } = salida;
     Object.assign(p, { x, y: y + r, z });
     bola.portal = -1;
-    j.vecesCorrida = 0;
-    j.salio = true;
-    ponerARodar(partida, j, { por: 'bumper', velocidad: [haciaX * 3.2, 0, haciaZ * 3.2] });
+    jugador.vecesCorrida = 0;
+    jugador.salio = true;
+    ponerARodar(partida, jugador, { por: 'bumper', velocidad: [haciaX * 3.2, 0, haciaZ * 3.2] });
     return true;
   }
 
@@ -202,19 +206,19 @@ export function sacarDeAbajoDelBumper(partida: Partida, j: Jugador): boolean {
   }
 
   for (let golpes = bumper.golpes; golpes < VIDAS_DEL_BUMPER; golpes++) {
-    avisarChoque(partida, j, { tipo: 'puesto', p: { ...bumper.p }, id: bumper.id });
+    avisarChoque(partida, jugador, { tipo: 'puesto', p: { ...bumper.p }, id: bumper.id });
   }
 
   return true;
 }
 
 /** Prueba lugares alrededor del bumper, de a 15°, empezando por donde la pelota ya estaba corrida */
-function salidaDelBumper(partida: Partida, j: Jugador, centro: { x: number; y: number; z: number }) {
-  const { p, r } = j.bola;
+function salidaDelBumper(partida: Partida, jugador: Jugador, centro: { x: number; y: number; z: number }) {
+  const { p, r } = jugador.bola;
   const apoyo = p.y - r;
   const distancia = MEDIDAS.RADIO_BUMPER + r + 0.02;
   const enElMedio = Math.hypot(p.x - centro.x, p.z - centro.z) <= 0.05;
-  const inicial = enElMedio ? j.i * 2.4 : Math.atan2(p.z - centro.z, p.x - centro.x);
+  const inicial = enElMedio ? jugador.i * 2.4 : Math.atan2(p.z - centro.z, p.x - centro.x);
   for (let intento = 0; intento < 24; intento++) {
     // uno para cada lado, cada vez más lejos: 0, 15, -15, 30, -30…
     const lado = intento % 2 ? 1 : -1;

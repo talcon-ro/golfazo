@@ -42,8 +42,8 @@ export function jugarDeFondo() {
     undefined,
     hoyo
   );
-  for (const j of juego.partida.jugadores) {
-    j.poderes = barajar(IDS).slice(0, 2);
+  for (const jugador of juego.partida.jugadores) {
+    jugador.poderes = barajar(IDS).slice(0, 2);
   }
 }
 

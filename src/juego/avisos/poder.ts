@@ -13,7 +13,7 @@ import { colorVivo, enElPiso, pintarPiso } from './comun';
 import type { Datos } from './tipos';
 
 /** Tocó un cubo "?". poder: el que salió, o null si ya tenía tres */
-export function abrirCubo({ j, i, poder }: Datos<'bloque'>) {
+export function abrirCubo({ j: jugador, i, poder }: Datos<'bloque'>) {
   const { escena, partida, demo } = juego;
   const cubo = partida.mundo.bloques[i];
   if (!cubo) {
@@ -33,8 +33,8 @@ export function abrirCubo({ j, i, poder }: Datos<'bloque'>) {
     return;
   }
 
-  sonar('bloque', seOye(cubo, j));
-  if (esDeAca(j)) {
+  sonar('bloque', seOye(cubo, jugador));
+  if (esDeAca(jugador)) {
     aviso(poder ? `Conseguiste ${PODERES[poder].nombre}` : 'Ya tenés 3 poderes: este se perdió');
   }
 }
@@ -53,14 +53,14 @@ const SONIDOS: Partial<Record<IdPoder, Sonido>> = {
 
 /** Alguien usó un poder */
 export function verPoder(uso: Datos<'poder'>) {
-  const { id, j, otro } = uso;
+  const { id, j: jugador, otro } = uso;
   soltarChispas(uso);
   if (id === 'teleport' || id === 'rewind') {
     aparecerEnOtroLado(uso);
   }
 
   if (id === 'swap' && otro) {
-    cambiarDeLugar(j, otro);
+    cambiarDeLugar(jugador, otro);
   }
 
   if (juego.demo) {
@@ -69,14 +69,14 @@ export function verPoder(uso: Datos<'poder'>) {
 
   const contraMi = meComplica(uso);
   sonarPoder(uso, contraMi);
-  insignia(id, j, contraMi);
+  insignia(id, jugador, contraMi);
   anotarPoder(uso);
 }
 
-function soltarChispas({ id, j, p }: Datos<'poder'>) {
+function soltarChispas({ id, j: jugador, p: lugar }: Datos<'poder'>) {
   const color = colorDe(id);
-  const bola = j.bola.p;
-  const donde = p ? enElPiso(p) : bola;
+  const bola = jugador.bola.p;
+  const donde = lugar ? enElPiso(lugar) : bola;
   juego.escena.chispas.emitir(26, {
     p: { ...donde, y: donde.y + 0.2 },
     colores: [color, '#ffffff'],
@@ -91,12 +91,12 @@ function soltarChispas({ id, j, p }: Datos<'poder'>) {
 }
 
 /** Teleport y Rewind. de: dónde estaba */
-function aparecerEnOtroLado({ j, de }: Datos<'poder'>) {
+function aparecerEnOtroLado({ j: jugador, de }: Datos<'poder'>) {
   const { escena, hoyo } = juego;
   if (de) {
     escena.chispas.emitir(22, {
       p: de,
-      colores: ['#ffffff', colorVivo(j)],
+      colores: ['#ffffff', colorVivo(jugador)],
       velocidad: 2,
       sube: 3,
       vida: 0.6,
@@ -106,18 +106,18 @@ function aparecerEnOtroLado({ j, de }: Datos<'poder'>) {
     });
   }
 
-  olvidarCamino(j.i);
-  if (esDeAca(j)) {
-    escena.cam.encarar(j.bola.p);
+  olvidarCamino(jugador.i);
+  if (esDeAca(jugador)) {
+    escena.cam.encarar(jugador.bola.p);
     hoyo.girado = false;
   }
 }
 
 /** Swap Places: las dos cruzan por el aire */
-function cambiarDeLugar(j: Jugador, otro: Jugador) {
+function cambiarDeLugar(jugador: Jugador, otro: Jugador) {
   const { escena, hoyo } = juego;
   const controlado = yo();
-  for (const q of [j, otro]) {
+  for (const q of [jugador, otro]) {
     const de: V3 = cruzarPorElAire(q);
     escena.chispas.emitir(24, {
       p: de,
@@ -128,28 +128,28 @@ function cambiarDeLugar(j: Jugador, otro: Jugador) {
       tamano: 0.13,
       luz: 2.2
     });
-    if (esDeAca(q) && (q === controlado || q === j)) {
+    if (esDeAca(q) && (q === controlado || q === jugador)) {
       soltarMira();
       hoyo.girado = false;
       escena.cam.encarar(q.bola.p);
     }
   }
 
-  escena.animar('emocion', 1.8, 0.8, j.bola.p);
+  escena.animar('emocion', 1.8, 0.8, jugador.bola.p);
 }
 
 /** Lo usó otro y le cae a quien juega acá */
-function meComplica({ id, j, otro }: Datos<'poder'>): boolean {
+function meComplica({ id, j: jugador, otro }: Datos<'poder'>): boolean {
   const controlado = yo();
-  if (esDeAca(j) || !controlado || controlado.fase === 'listo') {
+  if (esDeAca(jugador) || !controlado || controlado.fase === 'listo') {
     return false;
   }
 
   return PODERES[id].clase === 'grupal' || otro === controlado;
 }
-function sonarPoder({ id, j }: Datos<'poder'>, contraMi: boolean) {
+function sonarPoder({ id, j: jugador }: Datos<'poder'>, contraMi: boolean) {
   const propio = SONIDOS[id];
-  sonar('poder', esDeAca(j) ? 1 : 0.6);
+  sonar('poder', esDeAca(jugador) ? 1 : 0.6);
   if (propio) {
     sonar(propio, 0.9);
   }
@@ -164,31 +164,31 @@ function sonarPoder({ id, j }: Datos<'poder'>, contraMi: boolean) {
 }
 
 /** En el registro y, si le toca a alguien de este equipo, también en un cartel */
-function anotarPoder({ id, j, otro, robado }: Datos<'poder'>) {
+function anotarPoder({ id, j: jugador, otro, robado }: Datos<'poder'>) {
   const { hud, partida } = juego;
   const anotar = (texto: string) =>
-    hud.anotar({ hoyo: partida.iTarjeta + 1, texto, a: j, b: otro, poder: id });
+    hud.anotar({ hoyo: partida.iTarjeta + 1, texto, a: jugador, b: otro, poder: id });
   if (id === 'steal') {
     anotar('{a} le sacó un poder a {b} con {p}');
     if (robado) {
-      avisarRobo(j, otro, robado);
+      avisarRobo(jugador, otro, robado);
     }
   } else if (id === 'swap') {
     anotar('{a} cambió de lugar con {b} con {p}');
-    if (esDeAca(j)) {
+    if (esDeAca(jugador)) {
       aviso(`Cambiaste de lugar con ${otro?.nombre}`);
     } else if (otro && esDeAca(otro)) {
-      aviso(`${j.nombre} cambió de lugar con vos`);
+      aviso(`${jugador.nombre} cambió de lugar con vos`);
     }
   } else {
     anotar('{a} activó {p}');
   }
 }
-function avisarRobo(j: Jugador, otro: Jugador | undefined, robado: IdPoder) {
+function avisarRobo(jugador: Jugador, otro: Jugador | undefined, robado: IdPoder) {
   const cual = PODERES[robado].nombre;
-  if (esDeAca(j)) {
+  if (esDeAca(jugador)) {
     aviso(`Le sacaste ${cual} a ${otro?.nombre}`);
   } else if (otro === yo()) {
-    aviso(`${j.nombre} te sacó ${cual}`);
+    aviso(`${jugador.nombre} te sacó ${cual}`);
   }
 }

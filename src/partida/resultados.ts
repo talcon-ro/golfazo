@@ -55,14 +55,14 @@ export function premiosDeLaPartida(partida: Partida): Premio[] {
     id: Premio['id'],
     nombre: string,
     min: number,
-    v: (j: Jugador) => number,
-    dato: (n: number, j: Jugador) => string
+    v: (jugador: Jugador) => number,
+    dato: (n: number, jugador: Jugador) => string
   ) => {
     if (r.length >= 3) {
       return;
     }
 
-    const l = J.map(j => ({ j, n: v(j) }));
+    const l = J.map(jugador => ({ j: jugador, n: v(jugador) }));
     const mx = Math.max(...l.map(q => q.n));
     const g = l.filter(q => q.n === mx);
     if (mx < min || g.length > 1 || r.some(q => q.jugador === g[0].j)) {
@@ -76,36 +76,37 @@ export function premiosDeLaPartida(partida: Partida): Premio[] {
     'uno',
     'De una',
     1,
-    j => j.tarjeta.filter(g => g === 1).length,
+    jugador => jugador.tarjeta.filter(g => g === 1).length,
     n => (n === 1 ? 'un hoyo en 1' : `${n} hoyos en 1`)
   );
   dar(
     'mago',
     'Truquero',
     2,
-    j => j.usados,
+    jugador => jugador.usados,
     n => `usó ${n} poderes`
   );
   dar(
     'vacio',
     'Paracaidista',
     2,
-    j => j.caidas,
+    jugador => jugador.caidas,
     n => `${n} caídas al vacío`
   );
   dar(
     'reloj',
     'Relojito',
     3,
-    j => j.tarjeta.filter((g, i) => g <= partida.pares[i]).length,
+    jugador => jugador.tarjeta.filter((g, i) => g <= partida.pares[i]).length,
     n => `${n} hoyos en par o menos`
   );
   dar(
     'hoyo',
     'Golpe de gracia',
     2,
-    j => Math.max(...j.tarjeta.map((g, i) => partida.pares[i] - g)),
-    (n, j) => `hoyo ${j.tarjeta.findIndex((g, i) => partida.pares[i] - g === n) + 1}, ${n} bajo el par`
+    jugador => Math.max(...jugador.tarjeta.map((g, i) => partida.pares[i] - g)),
+    (n, jugador) =>
+      `hoyo ${jugador.tarjeta.findIndex((g, i) => partida.pares[i] - g === n) + 1}, ${n} bajo el par`
   );
   return r;
 }

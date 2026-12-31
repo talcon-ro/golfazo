@@ -33,8 +33,8 @@ const lugarQuieto = (mundo: Mundo) =>
   );
 
 /** Deja al jugador esperando su tiro en ese lugar, con tiempo de sobra */
-const dejarEn = (j: Jugador, lugar: V3) =>
-  Object.assign(j, { bola: nuevaBola(lugar, j.i), salio: true, reloj: 1e6 });
+const dejarEn = (jugador: Jugador, lugar: V3) =>
+  Object.assign(jugador, { bola: nuevaBola(lugar, jugador.i), salio: true, reloj: 1e6 });
 
 /* ---------- en todos los hoyos ---------- */
 
@@ -45,8 +45,8 @@ const CON_RIVAL_XL = 2;
 function cambiarUnaVez(iCancha: number, iHoyo: number, caso: number): string[] {
   const { partida, avisos } = partidaNueva(3, { iCancha, iHoyo, turnos: caso % 2 === 1 });
   const [yo, rival] = partida.jugadores;
-  for (const j of partida.jugadores) {
-    dejarEn(j, lugarQuieto(partida.mundo));
+  for (const jugador of partida.jugadores) {
+    dejarEn(jugador, lugarQuieto(partida.mundo));
   }
 
   if (partida.config.turnos) {
@@ -115,8 +115,8 @@ function enTodosLosHoyos() {
 function conQuienNo() {
   const { partida } = partidaNueva(2);
   const [yo, rival] = partida.jugadores;
-  for (const j of partida.jugadores) {
-    dejarEn(j, lugarQuieto(partida.mundo));
+  for (const jugador of partida.jugadores) {
+    dejarEn(jugador, lugarQuieto(partida.mundo));
   }
 
   yo.poderes = ['swap'];
@@ -194,10 +194,10 @@ function conectar(iCancha: number, iHoyo: number, demora: number) {
 /** Todo lo que tienen que ver igual los tres equipos. Una pelota embocada puede ir hundiéndose con unas décimas de diferencia */
 const comoLaVe = (partida: Partida) =>
   partida.jugadores
-    .map(j => {
-      const { x, y, z } = apoyoDe(j);
+    .map(jugador => {
+      const { x, y, z } = apoyoDe(jugador);
       const lugar = [x, y, z].map(n => n.toFixed(2).replace('-0.00', '0.00')).join();
-      return `${j.golpes} ${j.fase} ${j.fase === 'listo' ? '' : lugar}`;
+      return `${jugador.golpes} ${jugador.fase} ${jugador.fase === 'listo' ? '' : lugar}`;
     })
     .join(' | ');
 
@@ -208,8 +208,8 @@ function cambiarEnLinea(vez: number, { tiraALaVez, seCruzan }: { tiraALaVez: boo
   const { mundo } = partidas[0];
   const lugares = EQUIPOS.map(() => lugarQuieto(mundo));
   for (const partida of partidas) {
-    for (const j of partida.jugadores) {
-      dejarEn(j, lugares[j.i]).golpes = 2;
+    for (const jugador of partida.jugadores) {
+      dejarEn(jugador, lugares[jugador.i]).golpes = 2;
     }
   }
 

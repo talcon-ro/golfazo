@@ -188,7 +188,8 @@ function pasoFantasma(mundo: Mundo, bola: Bola, entorno: Entorno): Resultado {
   bola.enPiso = !Number.isNaN(y);
   if (
     mundo.hoyos.some(
-      h => Math.hypot(h.x - p.x, h.z - p.z) < MEDIDAS.RADIO_HOYO && Math.abs(p.y - h.y - bola.r) < 0.2
+      copa =>
+        Math.hypot(copa.x - p.x, copa.z - p.z) < MEDIDAS.RADIO_HOYO && Math.abs(p.y - copa.y - bola.r) < 0.2
     ) &&
     (rapidez < FISICA.VELOCIDAD_QUE_EMBOCA || bola.mods.magnet)
   ) {

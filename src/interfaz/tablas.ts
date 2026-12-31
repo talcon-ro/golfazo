@@ -9,7 +9,7 @@ import { ICONO, ICONO_PODER } from './iconos';
 
 const sumar = (golpes: number[]) => golpes.reduce((a, b) => a + b, 0);
 /** Los golpes de todos los hoyos que jugó */
-export const totalDe = (j: Jugador) => sumar(j.tarjeta);
+export const totalDe = (jugador: Jugador) => sumar(jugador.tarjeta);
 
 /** Verde si es menos que el par, rojo si es más */
 function claseSegunPar(golpes: number, par: number): string {
@@ -21,16 +21,16 @@ function claseSegunPar(golpes: number, par: number): string {
 }
 
 /** Los golpes de alguien en un hoyo: los que anotó o, en el que se está jugando, los que lleva. undefined: todavía nada */
-export const golpesEn = (j: Jugador, hoyo: number, actual: number) =>
-  j.tarjeta[hoyo] ?? (hoyo === actual && j.golpes ? j.golpes : undefined);
+export const golpesEn = (jugador: Jugador, hoyo: number, actual: number) =>
+  jugador.tarjeta[hoyo] ?? (hoyo === actual && jugador.golpes ? jugador.golpes : undefined);
 
 /** La tarjeta completa, para mirarla durante la partida o entre hoyo y hoyo */
 export function tablaPuntos(p: Partida, enCurso: boolean): HTMLElement {
   const { hoyos } = p;
   const actual = enCurso ? p.iTarjeta : -1;
   const marcaDe = (hoyo: number) => (hoyo === actual ? 'act' : '');
-  const casillero = (j: Jugador, hoyo: number) => {
-    const golpes = golpesEn(j, hoyo, actual);
+  const casillero = (jugador: Jugador, hoyo: number) => {
+    const golpes = golpesEn(jugador, hoyo, actual);
     const clase = golpes === undefined ? '' : claseSegunPar(golpes, hoyos[hoyo].par);
     return `<td class="${clase}${hoyo === actual ? ' act' : ''}">${golpes ?? '·'}</td>`;
   };

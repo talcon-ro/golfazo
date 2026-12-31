@@ -52,8 +52,8 @@ const GANCHO: [number, number][] = [
 
 /** El gancho del "?". Con más borde sale más gordo: sirve de contorno */
 function gancho(borde: number) {
-  const s = new THREE.Shape(GANCHO.map(([x, y]) => new THREE.Vector2(x, y)));
-  return new THREE.ExtrudeGeometry(s, {
+  const forma = new THREE.Shape(GANCHO.map(([x, y]) => new THREE.Vector2(x, y)));
+  return new THREE.ExtrudeGeometry(forma, {
     depth: 0.02,
     bevelEnabled: true,
     bevelThickness: 0.012,
@@ -106,9 +106,15 @@ function cara(color: string, giro: Terna): Pieza[] {
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...giro));
   const v = new THREE.Vector3();
   /** una pieza de esta cara, dibujada como si la cara mirara al frente */
-  const pieza = (g: THREE.BufferGeometry, c: Pieza['color'], x: number, y: number, z: number): Pieza => {
+  const pieza = (
+    geometria: THREE.BufferGeometry,
+    c: Pieza['color'],
+    x: number,
+    y: number,
+    z: number
+  ): Pieza => {
     v.set(x, y, z).applyQuaternion(q);
-    return { forma: g, color: c, lugar: [v.x, v.y, v.z], giro: giro };
+    return { forma: geometria, color: c, lugar: [v.x, v.y, v.z], giro };
   };
 
   const piezas: Pieza[] = [];

@@ -103,8 +103,8 @@ interface Linea {
   seg: number[];
 }
 /** Línea central de un camino dibujado, ya suavizada */
-export function centro(p: Pieza): Linea {
-  const { pts, an: ancho, rec: sinRedondear } = con(p);
+export function centro(pieza: Pieza): Linea {
+  const { pts, an: ancho, rec: sinRedondear } = con(pieza);
   const puntos: number[][] = [];
   for (let i = 0; i + 2 < pts.length; i += 3) {
     const punto = [pts[i], pts[i + 1], pts[i + 2]];
@@ -186,25 +186,29 @@ function lineaCurva(puntos: number[][]): Linea {
 }
 
 /** Polígonos de piso de una pieza, en las coordenadas del hoyo */
-export function caras(p: Pieza): Cara[] {
-  const planta = PLANTA[p.t]?.(con(p)) ?? [];
+export function caras(pieza: Pieza): Cara[] {
+  const planta = PLANTA[pieza.t]?.(con(pieza)) ?? [];
   return planta.map(({ puntos, alturas, bordes: nombres }) => ({
-    puntos: puntos.map(([l, s]) => aHoyo(p, l, s)),
-    alturas: alturas.map(altura => r3(altura + p.h)),
+    puntos: puntos.map(([l, s]) => aHoyo(pieza, l, s)),
+    alturas: alturas.map(altura => r3(altura + pieza.h)),
     bordes: nombres
   }));
 }
 /** La forma de cada tipo de camino en sus propias coordenadas: el centro es (0, 0) y arranca a la altura cero */
-const PLANTA: Partial<Record<Tipo, (a: PiezaCompleta) => Cara[]>> = {
-  recto: ({ an, la, su }) => [
-    { puntos: rectangulo(an / 2, -la / 2, la / 2), alturas: [0, 0, su, su], bordes: ['a', 'd', 'b', 'i'] }
+const PLANTA: Partial<Record<Tipo, (completa: PiezaCompleta) => Cara[]>> = {
+  recto: ({ an: ancho, la: largo, su }) => [
+    {
+      puntos: rectangulo(ancho / 2, -largo / 2, largo / 2),
+      alturas: [0, 0, su, su],
+      bordes: ['a', 'd', 'b', 'i']
+    }
   ],
-  escalera: ({ an, la, su, n: cuantos }) => {
+  escalera: ({ an: ancho, la: largo, su, n: cuantos }) => {
     const n = Math.max(2, Math.round(cuantos));
     return enFila(n, i => {
       const altura = (su * i) / (n - 1);
       return {
-        puntos: rectangulo(an / 2, -la / 2 + (la * i) / n, -la / 2 + (la * (i + 1)) / n),
+        puntos: rectangulo(ancho / 2, -largo / 2 + (largo * i) / n, -largo / 2 + (largo * (i + 1)) / n),
         alturas: [altura, altura, altura, altura],
         bordes: [i ? null : 'a', 'd', i === n - 1 ? 'b' : null, 'i']
       };
@@ -231,9 +235,9 @@ const PLANTA: Partial<Record<Tipo, (a: PiezaCompleta) => Cara[]>> = {
 
     return puntos.length > 2 ? [{ puntos, alturas, bordes: puntos.map((_, i) => 'e' + i) }] : [];
   },
-  trazo: a => {
-    const { q, seg } = centro(a);
-    return q.length > 1 ? cinta(q, seg, a.an) : [];
+  trazo: completa => {
+    const { q, seg } = centro(completa);
+    return q.length > 1 ? cinta(q, seg, completa.an) : [];
   }
 };
 const enFila = <T>(n: number, hacer: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => hacer(i));
@@ -245,7 +249,7 @@ const rectangulo = (mitad: number, desde: number, hasta: number): Par[] => [
 ];
 
 /** Un arco de `gr` grados con el centro del giro a la derecha (o a la izquierda, si son negativos) */
-function plantaDeCurva({ an, r, gr, su }: PiezaCompleta): Cara[] {
+function plantaDeCurva({ an: ancho, r, gr, su }: PiezaCompleta): Cara[] {
   const lado = Math.sign(gr) || 1;
   const n = Math.max(2, Math.round(Math.abs(gr) / 11.25));
   const en = (radio: number, i: number): Par => {
@@ -253,8 +257,8 @@ function plantaDeCurva({ an, r, gr, su }: PiezaCompleta): Cara[] {
     return [lado * (r - radio * Math.cos(angulo)), radio * Math.sin(angulo)];
   };
 
-  const adentro = Math.max(0.01, r - an / 2);
-  const afuera = r + an / 2;
+  const adentro = Math.max(0.01, r - ancho / 2);
+  const afuera = r + ancho / 2;
   const [izquierda, derecha] = lado > 0 ? [afuera, adentro] : [adentro, afuera];
   return enFila(n, i => {
     const antes = (su * i) / n;
@@ -267,19 +271,19 @@ function plantaDeCurva({ an, r, gr, su }: PiezaCompleta): Cara[] {
   });
 }
 /** Un cuadrado con la punta de afuera cortada, para que la pelota doble */
-function plantaDeEsquina({ an, la, co, lado }: PiezaCompleta): Cara[] {
+function plantaDeEsquina({ an: ancho, la: largo, co, lado }: PiezaCompleta): Cara[] {
   const haciaDonde = lado < 0 ? -1 : 1;
-  const mitad = an / 2;
-  const corte = Math.max(0, Math.min(co, an - 0.4, la - 0.4));
-  const en = (adelante: number, costado: number): Par => [costado * haciaDonde, adelante - la / 2];
-  const base = [en(0, -mitad), en(0, mitad), en(la, mitad)];
+  const mitad = ancho / 2;
+  const corte = Math.max(0, Math.min(co, ancho - 0.4, largo - 0.4));
+  const en = (adelante: number, costado: number): Par => [costado * haciaDonde, adelante - largo / 2];
+  const base = [en(0, -mitad), en(0, mitad), en(largo, mitad)];
   if (corte <= 0) {
-    return [{ puntos: [...base, en(la, -mitad)], alturas: [0, 0, 0, 0], bordes: ['a', 'b', 'e', 'i'] }];
+    return [{ puntos: [...base, en(largo, -mitad)], alturas: [0, 0, 0, 0], bordes: ['a', 'b', 'e', 'i'] }];
   }
 
   return [
     {
-      puntos: [...base, en(la, -mitad + corte), en(la - corte, -mitad)],
+      puntos: [...base, en(largo, -mitad + corte), en(largo - corte, -mitad)],
       alturas: [0, 0, 0, 0, 0],
       bordes: ['a', 'b', 'e', 'c', 'i']
     }
@@ -316,8 +320,8 @@ export interface Borde {
   afueraV: number;
 }
 /** Los bordes de una pieza a los que se le puede enganchar otra. Los de adentro (las uniones) no cuentan */
-export function bordes(p: Pieza): Borde[] {
-  return caras(p).flatMap(({ puntos, alturas, bordes: nombres }) => {
+export function bordes(pieza: Pieza): Borde[] {
+  return caras(pieza).flatMap(({ puntos, alturas, bordes: nombres }) => {
     const n = puntos.length;
     let area = 0;
     puntos.forEach((a, i) => {

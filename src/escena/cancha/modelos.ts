@@ -104,7 +104,7 @@ export const gEje = (base: string, color: string) =>
       },
       {
         forma: cilindro(MEDIDAS.RADIO_EJE * 0.8, MEDIDAS.RADIO_EJE, 0.1, 20),
-        color: color,
+        color,
         lugar: [0, 0.57, 0]
       },
       { forma: new THREE.SphereGeometry(0.12, 14, 10), color: '#ffffff', lugar: [0, 0.64, 0] }

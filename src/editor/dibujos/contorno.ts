@@ -9,38 +9,38 @@ import type { Editor } from '../editor';
 import { esCuadrada, huellaDe } from './huella';
 import { dibujarLinea, ELEGIDO, puntasDelBorde, type PuntoEnPantalla } from './pincel';
 
-export function dibujarContorno(ed: Editor, p: Pieza, color: string) {
-  if (esCamino(p)) {
-    for (const borde of bordes(p)) {
+export function dibujarContorno(ed: Editor, pieza: Pieza, color: string) {
+  if (esCamino(pieza)) {
+    for (const borde of bordes(pieza)) {
       dibujarLinea(ed, puntasDelBorde(ed, borde), { color, ancho: 4 });
     }
 
     return;
   }
 
-  dibujarLinea(ed, contornoDe(ed, p), { color, ancho: 4, cierra: true });
-  const alcance = alcanceDe(p);
+  dibujarLinea(ed, contornoDe(ed, pieza), { color, ancho: 4, cierra: true });
+  const alcance = alcanceDe(pieza);
   if (alcance) {
-    const vuelta = redonda(ed, p, [alcance, alcance], 40, altoDePieza(ed, p) + 0.1);
+    const vuelta = redonda(ed, pieza, [alcance, alcance], 40, altoDePieza(ed, pieza) + 0.1);
     dibujarLinea(ed, vuelta, { color, ancho: 2, cierra: true, raya: [6, 8] });
   }
 
-  if (p.t === 'movil') {
-    dibujarRecorrido(ed, p);
-  } else if (p.t === 'portal') {
-    dibujarPareja(ed, p);
+  if (pieza.t === 'movil') {
+    dibujarRecorrido(ed, pieza);
+  } else if (pieza.t === 'portal') {
+    dibujarPareja(ed, pieza);
   }
 }
 
-function contornoDe(ed: Editor, p: Pieza): PuntoEnPantalla[] {
-  if (p.t === 'impulso') {
-    return apoyadoEnElPiso(ed, p);
+function contornoDe(ed: Editor, pieza: Pieza): PuntoEnPantalla[] {
+  if (pieza.t === 'impulso') {
+    return apoyadoEnElPiso(ed, pieza);
   }
 
-  const [a, b] = huellaDe(p);
-  const y = altoDePieza(ed, p) + 0.05;
-  if (!esCuadrada(p)) {
-    return redonda(ed, p, [a, b], 28, y);
+  const [a, b] = huellaDe(pieza);
+  const y = altoDePieza(ed, pieza) + 0.05;
+  if (!esCuadrada(pieza)) {
+    return redonda(ed, pieza, [a, b], 28, y);
   }
 
   return [
@@ -48,17 +48,17 @@ function contornoDe(ed: Editor, p: Pieza): PuntoEnPantalla[] {
     [a, -b],
     [a, b],
     [-a, b]
-  ].map(([l, s]) => enPantalla(ed, ...aHoyo(p, l, s), y));
+  ].map(([l, s]) => enPantalla(ed, ...aHoyo(pieza, l, s), y));
 }
-const redonda = (ed: Editor, p: Pieza, [a, b]: [number, number], lados: number, y: number) =>
+const redonda = (ed: Editor, pieza: Pieza, [a, b]: [number, number], lados: number, y: number) =>
   Array.from({ length: lados }, (_, i) => {
     const angulo = (i * Math.PI) / (lados / 2);
-    return enPantalla(ed, ...aHoyo(p, Math.cos(angulo) * a, Math.sin(angulo) * b), y);
+    return enPantalla(ed, ...aHoyo(pieza, Math.cos(angulo) * a, Math.sin(angulo) * b), y);
   });
 /** El contorno de un acelerador sigue la pendiente: se apoya en el piso punto por punto */
-function apoyadoEnElPiso(ed: Editor, p: Pieza): PuntoEnPantalla[] {
-  const [a, b] = huellaDe(p);
-  const delCentro = altoDePieza(ed, p);
+function apoyadoEnElPiso(ed: Editor, pieza: Pieza): PuntoEnPantalla[] {
+  const [a, b] = huellaDe(pieza);
+  const delCentro = altoDePieza(ed, pieza);
   const lados = [
     [-a, -b, a, -b],
     [a, -b, a, b],
@@ -69,17 +69,17 @@ function apoyadoEnElPiso(ed: Editor, p: Pieza): PuntoEnPantalla[] {
     Array.from({ length: 8 }, (_, k) => [l0 + ((l1 - l0) * k) / 8, s0 + ((s1 - s0) * k) / 8])
   );
   return puntos.map(([l, s]) => {
-    const [x, v] = aHoyo(p, l * 0.98, s * 0.98);
+    const [x, v] = aHoyo(pieza, l * 0.98, s * 0.98);
     const piso = alturaDelPiso(ed, x, v);
     const esElMismoPiso = Math.abs(piso - delCentro) < 1.7 * Math.hypot(l, s);
     return enPantalla(ed, x, v, (esElMismoPiso ? piso : delCentro) + 0.05);
   });
 }
 /** Hasta dónde llega, en metros */
-function alcanceDe(p: Pieza): number {
-  switch (p.t) {
+function alcanceDe(pieza: Pieza): number {
+  switch (pieza.t) {
     case 'aspa':
-      return con(p).la;
+      return con(pieza).la;
     case 'negro':
       return 3.2;
     case 'tornado':
@@ -88,19 +88,25 @@ function alcanceDe(p: Pieza): number {
       return 0;
   }
 }
-function dibujarRecorrido(ed: Editor, p: Pieza) {
-  const { rx, rv } = con(p);
-  const y = altoDePieza(ed, p) + 0.2;
-  dibujarLinea(ed, [enPantalla(ed, ...aHoyo(p, -rx, -rv), y), enPantalla(ed, ...aHoyo(p, rx, rv), y)], {
-    color: ELEGIDO,
-    ancho: 3,
-    raya: [7, 8]
-  });
+function dibujarRecorrido(ed: Editor, pieza: Pieza) {
+  const { rx, rv } = con(pieza);
+  const y = altoDePieza(ed, pieza) + 0.2;
+  dibujarLinea(
+    ed,
+    [enPantalla(ed, ...aHoyo(pieza, -rx, -rv), y), enPantalla(ed, ...aHoyo(pieza, rx, rv), y)],
+    {
+      color: ELEGIDO,
+      ancho: 3,
+      raya: [7, 8]
+    }
+  );
 }
-function dibujarPareja(ed: Editor, p: Pieza) {
-  const otro = ed.hoyo.piezas.find(q => q.t === 'portal' && q.par === p.par && q.i !== p.i);
+function dibujarPareja(ed: Editor, pieza: Pieza) {
+  const otro = ed.hoyo.piezas.find(
+    otra => otra.t === 'portal' && otra.par === pieza.par && otra.i !== pieza.i
+  );
   if (otro) {
-    const puntas = [p, otro].map(q => enPantalla(ed, q.x, q.v, altoDePieza(ed, q) + 0.6));
+    const puntas = [pieza, otro].map(otra => enPantalla(ed, otra.x, otra.v, altoDePieza(ed, otra) + 0.6));
     dibujarLinea(ed, puntas, { color: '#ff8ad0', ancho: 3, raya: [4, 10] });
   }
 }

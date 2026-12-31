@@ -71,7 +71,7 @@ export class Secretos {
   /** La ventana con todos: los encontrados con su nombre y los demás solo con la pista */
   mostrarLista() {
     const { secretos } = this.mandos.pref;
-    const { n, cuerpo } = ventana('Secretos', 620, cerrarModal);
+    const { n: nodo, cuerpo } = ventana('Secretos', 620, cerrarModal);
     const consejo = this.completos
       ? 'El nombre de la portada es de oro.'
       : 'Para los que faltan, va una pista.';
@@ -84,6 +84,6 @@ export class Secretos {
       el(`<p class="lema">Encontraste ${secretos.length} de ${TODOS.length}. ${consejo}</p>`),
       el(`<ol class="secretos">${renglones.join('')}</ol>`)
     );
-    modal(n);
+    modal(nodo);
   }
 }

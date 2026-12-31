@@ -16,8 +16,8 @@ interface Cohete {
   color: string;
 }
 
-export function fuegos(s: Sorpresas): Sorpresa {
-  const { marco, tamano } = s;
+export function fuegos(sorpresas: Sorpresas): Sorpresa {
+  const { marco, tamano } = sorpresas;
   const fuerza = tamano * (marco ? 3.4 : 6);
   const huecos = marco ? marco.libres.filter(q => q.r > Math.min(0.1, marco.hueco.r * 0.8)) : [];
   const cohetes: Cohete[] = [];
@@ -25,7 +25,7 @@ export function fuegos(s: Sorpresas): Sorpresa {
   const lanzar = (): Cohete => {
     if (marco) {
       const hueco = uno(huecos);
-      const explota = s.enPlano(hueco.x, hueco.y);
+      const explota = sorpresas.enPlano(hueco.x, hueco.y);
       return {
         p: explota.clone().setY(explota.y - marco.media * 0.9),
         velocidad: marco.media * entre(0.7, 0.95),
@@ -35,7 +35,7 @@ export function fuegos(s: Sorpresas): Sorpresa {
     }
 
     return {
-      p: s.alCostado(entre(-0.1, 1.2), entre(0, 0.8), -8),
+      p: sorpresas.alCostado(entre(-0.1, 1.2), entre(0, 0.8), -8),
       velocidad: entre(19, 25),
       techo: entre(4, 8) * tamano,
       color: uno(COLORES)
@@ -47,7 +47,7 @@ export function fuegos(s: Sorpresas): Sorpresa {
       const a = Math.random() * TAU;
       const h = entre(-1, 1);
       const r = Math.sqrt(1 - h * h) * fuerza;
-      s.chispas.emitir(1, {
+      sorpresas.chispas.emitir(1, {
         p,
         colores: [color, color, '#fff2c0'],
         velocidad: 0,
@@ -72,7 +72,7 @@ export function fuegos(s: Sorpresas): Sorpresa {
 
       for (const c of [...cohetes]) {
         c.p.y += c.velocidad * dt;
-        s.chispas.emitir(1, {
+        sorpresas.chispas.emitir(1, {
           p: c.p,
           colores: ['#fff2b0', c.color],
           velocidad: 0.3,

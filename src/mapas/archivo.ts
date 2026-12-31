@@ -17,7 +17,7 @@ export function escribir(mapa: Mapa): string {
       que: 'Mapa de Golfazo. Se abre desde el Creador de mapas.',
       mapa: {
         ...q,
-        hoyos: q.hoyos.map(hoyo => ({ ...hoyo, piezas: hoyo.piezas.map(p => JSON.stringify(p)) })),
+        hoyos: q.hoyos.map(hoyo => ({ ...hoyo, piezas: hoyo.piezas.map(pieza => JSON.stringify(pieza)) })),
         ...(foto ? { foto } : {})
       }
     },

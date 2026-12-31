@@ -36,7 +36,7 @@ import { quitarDemostracion, yaVioLaMano } from './mano/ayuda';
 import { quitarPiezas } from './quitar';
 import { hechas, r2, type GestoManija, type GestoMover } from './tipos';
 
-const numeros = (piezas: Pieza[]) => new Set(piezas.map(p => p.i));
+const numeros = (piezas: Pieza[]) => new Set(piezas.map(pieza => pieza.i));
 
 /* ---------------- agarrar ---------------- */
 
@@ -103,27 +103,27 @@ export function agarrarFicha(ed: Editor, ficha: Ficha, x: number, y: number) {
 
 /** x, y: el dedo, en píxeles. libre: sin imán ni grilla, mientras se aprieta Alt */
 export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean) {
-  const g = ed.gesto;
-  if (g?.tipo !== 'mover') {
+  const gesto = ed.gesto;
+  if (gesto?.tipo !== 'mover') {
     return;
   }
 
   ed.cursor = { x, y };
-  const punto = puntoDelHoyo(ed, x, y, g.altura);
+  const punto = puntoDelHoyo(ed, x, y, gesto.altura);
   if (!punto) {
     return;
   }
 
   const tacho = ed.raiz.querySelector('.ed-abajo')!.getBoundingClientRect();
-  g.enElTacho = y > tacho.top + 6 && x > tacho.left;
-  ed.raiz.classList.toggle('tira', g.enElTacho);
-  const { antes, ahora } = g;
-  ahora.x = r2(antes.x + punto[0] - g.x);
-  ahora.v = r2(antes.v + punto[1] - g.v);
+  gesto.enElTacho = y > tacho.top + 6 && x > tacho.left;
+  ed.raiz.classList.toggle('tira', gesto.enElTacho);
+  const { antes, ahora } = gesto;
+  ahora.x = r2(antes.x + punto[0] - gesto.x);
+  ahora.v = r2(antes.v + punto[1] - gesto.v);
   ahora.g = antes.g;
   ahora.h = antes.h;
-  g.enganche = null;
-  if (libre || !engancharSiHayCerca(ed, g)) {
+  gesto.enganche = null;
+  if (libre || !engancharSiHayCerca(ed, gesto)) {
     ahora.x = aLaGrilla(ed, ahora.x, libre);
     ahora.v = aLaGrilla(ed, ahora.v, libre);
     if (!libre && conIman(ed) && !esCamino(ahora) && !esVista(ahora)) {
@@ -133,25 +133,25 @@ export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean
 
   if (ahora.t === 'adorno') {
     const piso = alturaDelPiso(ed, ahora.x, ahora.v);
-    const torre = torreDebajo(ed, ahora.x, ahora.v, numeros(g.piezas));
+    const torre = torreDebajo(ed, ahora.x, ahora.v, numeros(gesto.piezas));
     ahora.h = Number.isNaN(piso) ? (torre ?? antes).h : piso;
   }
 
-  g.faltaMirar = true;
-  ponerPiezas(ed, g);
-  avisarSiEngancho(ed, g);
+  gesto.faltaMirar = true;
+  ponerPiezas(ed, gesto);
+  avisarSiEngancho(ed, gesto);
 }
 const conIman = (ed: Editor) => ed.facil || ed.iman;
 /** Un camino solo, cerca de la punta de otro, se engancha. Devuelve si lo hizo */
-function engancharSiHayCerca(ed: Editor, g: GestoMover): boolean {
-  const { ahora } = g;
-  const unCaminoSolo = esCamino(ahora) && g.piezas.filter(esCamino).length === 1;
+function engancharSiHayCerca(ed: Editor, gesto: GestoMover): boolean {
+  const { ahora } = gesto;
+  const unCaminoSolo = esCamino(ahora) && gesto.piezas.filter(esCamino).length === 1;
   if (!unCaminoSolo || !conIman(ed)) {
     return false;
   }
 
-  const seMueven = numeros(g.piezas);
-  const otras = ed.hoyo.piezas.filter(p => !seMueven.has(p.i));
+  const seMueven = numeros(gesto.piezas);
+  const otras = ed.hoyo.piezas.filter(pieza => !seMueven.has(pieza.i));
   const enganche = enganchar(ahora, otras, ed.facil ? 2.4 : 1.5);
   if (!enganche) {
     return false;
@@ -161,17 +161,17 @@ function engancharSiHayCerca(ed: Editor, g: GestoMover): boolean {
   ahora.v = enganche.v;
   ahora.g = enganche.g;
   ahora.h = enganche.h;
-  g.enganche = enganche.en;
+  gesto.enganche = enganche.en;
   return true;
 }
 /** Un clic al engancharse. Si se pasa rápido por muchas puntas, suena una sola vez */
-function avisarSiEngancho(ed: Editor, g: GestoMover) {
+function avisarSiEngancho(ed: Editor, gesto: GestoMover) {
   const ahora = performance.now();
-  if (g.enganche && !ed.pegado && ahora - ed.proximoArmado > 160) {
+  if (gesto.enganche && !ed.pegado && ahora - ed.proximoArmado > 160) {
     sonar('pique', 0.5);
   }
 
-  ed.pegado = !!g.enganche;
+  ed.pegado = !!gesto.enganche;
   ed.proximoArmado = ahora;
 }
 /** Lleva la copia que se ve a donde está el dedo */
@@ -196,16 +196,16 @@ export function ponerPiezas(ed: Editor, { antes, ahora }: GestoMover) {
   ed.fantasma.g.rotation.y = giro;
 }
 /** ¿Dejarlo así taparía un hoyo? Se ve en rojo antes de soltar */
-export function mirarSiTapa(ed: Editor, g: GestoManija | GestoMover) {
+export function mirarSiTapa(ed: Editor, gesto: GestoManija | GestoMover) {
   const empezo = performance.now();
-  g.faltaMirar = false;
-  if (g.tipo === 'manija') {
-    g.tapaUnHoyo = tapones(ed.hoyo, foto(JSON.parse(g.antes))).length > 0;
-    if (!g.tapaUnHoyo) {
-      g.sinTapar = JSON.stringify(ed.hoyo.piezas);
+  gesto.faltaMirar = false;
+  if (gesto.tipo === 'manija') {
+    gesto.tapaUnHoyo = tapones(ed.hoyo, foto(JSON.parse(gesto.antes))).length > 0;
+    if (!gesto.tapaUnHoyo) {
+      gesto.sinTapar = JSON.stringify(ed.hoyo.piezas);
     }
   } else {
-    g.tapaUnHoyo = !g.enElTacho && taparia(ed, g);
+    gesto.tapaUnHoyo = !gesto.enElTacho && taparia(ed, gesto);
   }
 
   // si en este equipo tarda, se mira más de vez en cuando
@@ -213,13 +213,13 @@ export function mirarSiTapa(ed: Editor, g: GestoManija | GestoMover) {
   ed.proximaRevision = ahora + (ahora - empezo) * 3;
 }
 /** Prueba con copias cómo quedaría el hoyo si se soltara ahora */
-function taparia({ hoyo }: Editor, g: GestoMover): boolean {
-  const seMueven = numeros(g.piezas);
-  const movidas = g.piezas.map(hechas);
-  llevarA(movidas, g);
-  const quietas = hoyo.piezas.filter(p => !seMueven.has(p.i));
+function taparia({ hoyo }: Editor, gesto: GestoMover): boolean {
+  const seMueven = numeros(gesto.piezas);
+  const movidas = gesto.piezas.map(hechas);
+  llevarA(movidas, gesto);
+  const quietas = hoyo.piezas.filter(pieza => !seMueven.has(pieza.i));
   const quedaria = { ...hoyo, piezas: [...quietas, ...movidas] };
-  return tapones(quedaria, foto(hoyo.piezas)).some(p => seMueven.has(p.i));
+  return tapones(quedaria, foto(hoyo.piezas)).some(pieza => seMueven.has(pieza.i));
 }
 /** Lleva las piezas juntas a donde quedó la que se agarró */
 function llevarA(piezas: Pieza[], { antes, ahora }: GestoMover, sube = 0) {
@@ -229,19 +229,19 @@ function llevarA(piezas: Pieza[], { antes, ahora }: GestoMover, sube = 0) {
 /* ---------------- soltar ---------------- */
 
 /** cortado: el gesto se interrumpió, así que todo queda como estaba */
-export function soltarPiezas(ed: Editor, g: GestoMover, cortado: boolean) {
+export function soltarPiezas(ed: Editor, gesto: GestoMover, cortado: boolean) {
   soltarFantasma(ed);
   ed.raiz.classList.remove('moviendo', 'tira');
   ed.pegado = false;
-  if (cortado || (g.fichaNueva && g.enElTacho)) {
+  if (cortado || (gesto.fichaNueva && gesto.enElTacho)) {
     armarHoyo(ed);
     return;
   }
 
-  if (g.enElTacho) {
+  if (gesto.enElTacho) {
     quitarPiezas(
       ed,
-      g.piezas.filter(p => ed.seleccion.has(p.i))
+      gesto.piezas.filter(pieza => ed.seleccion.has(pieza.i))
     );
     if (ed.vivo) {
       armarHoyo(ed);
@@ -252,16 +252,16 @@ export function soltarPiezas(ed: Editor, g: GestoMover, cortado: boolean) {
 
   const cabe = ed.hacer(
     () => {
-      if (g.fichaNueva) {
-        ed.hoyo.piezas.push(...g.piezas);
-        ed.seleccion = numeros(g.piezas);
+      if (gesto.fichaNueva) {
+        ed.hoyo.piezas.push(...gesto.piezas);
+        ed.seleccion = numeros(gesto.piezas);
       }
 
-      llevarA(g.piezas, g, r2(g.ahora.h - g.antes.h));
-      acomodarAlSoltar(ed, g.piezas, g.fichaNueva);
+      llevarA(gesto.piezas, gesto, r2(gesto.ahora.h - gesto.antes.h));
+      acomodarAlSoltar(ed, gesto.piezas, gesto.fichaNueva);
     },
     '',
-    numeros(g.piezas)
+    numeros(gesto.piezas)
   );
   armarHoyo(ed);
   if (!cabe) {
@@ -270,8 +270,8 @@ export function soltarPiezas(ed: Editor, g: GestoMover, cortado: boolean) {
   }
 
   sonar('bloque', 0.8);
-  levantarPolvo(ed, g.ahora);
-  if (g.fichaNueva) {
+  levantarPolvo(ed, gesto.ahora);
+  if (gesto.fichaNueva) {
     yaVioLaMano(ed);
   }
 }

@@ -168,7 +168,7 @@ function vistasDeCamara(obra: Obra) {
       const dx = Math.cos(a);
       const dz = -Math.sin(a);
       vistas.push({ x: x + origen.x, z: z + origen.z, dx, dz, ancho: i ? 2.6 : 4.6 });
-      if (mundo.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < 2)) {
+      if (mundo.hoyos.some(copa => Math.hypot(copa.x - x, copa.z - z) < 2)) {
         break;
       }
 
@@ -185,13 +185,13 @@ export function mirarAlrededor(obra: Obra): Alrededor {
   const vistas = vistasDeCamara(obra);
   return {
     libre: (x, z, r) =>
-      obra.lugares.every(({ mundo, origen: o }) => {
-        const [u, v] = [x - o.x, z - o.z];
+      obra.lugares.every(({ mundo, origen }) => {
+        const [u, v] = [x - origen.x, z - origen.z];
         return (
           !bordeCerca(mundo.contornos, u, v, r) &&
           !mundo.contornos.some(p => dentro(p, u, v)) &&
           mundo.ventiladores.every(
-            ventilador => Math.hypot(ventilador.x + o.x - x, ventilador.z + o.z - z) > r + 1
+            ventilador => Math.hypot(ventilador.x + origen.x - x, ventilador.z + origen.z - z) > r + 1
           )
         );
       }) && obra.ocupado.every(q => Math.hypot(q.x - x, q.z - z) > r + q.r),

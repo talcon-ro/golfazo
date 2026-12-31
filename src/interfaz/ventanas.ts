@@ -20,20 +20,20 @@ function avisarSiHayMas(caja: HTMLElement) {
 }
 
 /** Para que el teclado y los lectores de pantalla sigan desde acá */
-function enfocar(n: HTMLElement) {
-  n.tabIndex = -1;
-  n.focus({ preventScroll: true });
+function enfocar(nodo: HTMLElement) {
+  nodo.tabIndex = -1;
+  nodo.focus({ preventScroll: true });
 }
 
 /** Cambia lo que se ve en la pantalla; null la vacía. velo: oscurece la cancha de atrás */
-export function pantalla(n: HTMLElement | null, velo = false) {
+export function pantalla(nodo: HTMLElement | null, velo = false) {
   const p = $('#pantalla');
-  p.replaceChildren(...(n ? [n] : []));
+  p.replaceChildren(...(nodo ? [nodo] : []));
   p.classList.toggle('velo', velo);
   p.scrollTop = 0;
   avisarSiHayMas(p);
-  if (n) {
-    enfocar(n);
+  if (nodo) {
+    enfocar(nodo);
   }
 }
 export const hayPantalla = () => !!$('#pantalla').firstChild;
@@ -43,17 +43,17 @@ let alCerrar: (() => void) | undefined;
 let teniaFoco: HTMLElement | null = null;
 
 /** Muestra una ventana encima de todo. `cerrar`: qué hacer cuando se cierra */
-export function modal(n: HTMLElement, cerrar?: () => void) {
+export function modal(nodo: HTMLElement, cerrar?: () => void) {
   if (!hayModal()) {
     teniaFoco = document.activeElement as HTMLElement | null;
   }
 
-  n.setAttribute('role', 'dialog');
-  n.setAttribute('aria-modal', 'true');
-  $('#modal').replaceChildren(n);
+  nodo.setAttribute('role', 'dialog');
+  nodo.setAttribute('aria-modal', 'true');
+  $('#modal').replaceChildren(nodo);
   avisarSiHayMas($('#modal'));
   alCerrar = cerrar;
-  enfocar(n);
+  enfocar(nodo);
 }
 /** La cierra, y el foco del teclado vuelve a donde estaba */
 export function cerrarModal() {
@@ -76,13 +76,13 @@ $('#modal').addEventListener('pointerdown', e => {
 /** Ventana con barra de título. Si se puede cerrar, lleva la cruz */
 export function ventana(titulo: string, ancho: number, cerrar?: () => void) {
   const cruz = cerrar ? `<button class="cierra" aria-label="Cerrar">${ICONO.x}</button>` : '';
-  const n = el(`<section class="vent" style="--an:${ancho}px" aria-label="${titulo}">
+  const nodo = el(`<section class="vent" style="--an:${ancho}px" aria-label="${titulo}">
     <header><h2>${titulo}</h2>${cruz}</header>
     <div class="cuerpo"></div>
   </section>`);
   if (cerrar) {
-    n.querySelector<HTMLElement>('.cierra')!.onclick = cerrar;
+    nodo.querySelector<HTMLElement>('.cierra')!.onclick = cerrar;
   }
 
-  return { n, cuerpo: n.querySelector<HTMLElement>('.cuerpo')! };
+  return { n: nodo, cuerpo: nodo.querySelector<HTMLElement>('.cuerpo')! };
 }

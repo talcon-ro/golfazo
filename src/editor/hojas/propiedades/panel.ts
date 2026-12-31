@@ -49,7 +49,7 @@ export function panelPropiedades(ed: Editor, soloActualizar = false) {
 }
 function firmaDe(ed: Editor): string {
   const { elegidas, una } = ed;
-  const cuales = elegidas.map(p => p.i + p.t).join();
+  const cuales = elegidas.map(pieza => pieza.i + pieza.t).join();
   const como = una
     ? [
         una.hie,
@@ -62,17 +62,17 @@ function firmaDe(ed: Editor): string {
         una.cw,
         una.po?.length ?? 0
       ].join()
-    : elegidas.some(p => p.fija);
+    : elegidas.some(pieza => pieza.fija);
   return [cuales, ed.puntoElegido, una?.pts?.length ?? 0, ed.iHoyo + String(como)].join('|');
 }
 
 function partesDelPanel(ed: Editor, elegidas: Pieza[]): (HTMLElement | null)[] {
   const [{ t: tipo }] = elegidas;
-  const sonIguales = elegidas.every(p => p.t === tipo);
+  const sonIguales = elegidas.every(pieza => pieza.t === tipo);
   const partes: (HTMLElement | null)[] = [numeros(ed), ...puntasDeLaPieza(ed)];
   if (elegidas.some(esCamino)) {
     partes.push(...paredesYPiso(ed));
-  } else if (elegidas.some(p => p.t === 'torre')) {
+  } else if (elegidas.some(pieza => pieza.t === 'torre')) {
     partes.push(titulo('Color'), pintura(ed));
   }
 
@@ -91,15 +91,15 @@ function partesDelPanel(ed: Editor, elegidas: Pieza[]): (HTMLElement | null)[] {
   partes.push(trabada(ed, elegidas));
   return partes;
 }
-const aspecto = (ed: Editor, p: Pieza) =>
+const aspecto = (ed: Editor, pieza: Pieza) =>
   elegidor(
     'Aspecto',
     ASPECTOS.map((a, i) => [String(i), a.nombre]),
-    String(p.as ?? 0),
-    valor => cambiarElegidas(ed, 'as', q => (q.as = +valor))
+    String(pieza.as ?? 0),
+    valor => cambiarElegidas(ed, 'as', otra => (otra.as = +valor))
   );
 function poderesDeLaCaja(ed: Editor, elegidas: Pieza[]): HTMLElement {
-  const propios = elegidas.find(p => p.po?.length)?.po;
+  const propios = elegidas.find(pieza => pieza.po?.length)?.po;
   const pregunta = elegidas.length > 1 ? 'Qué dan' : 'Qué da';
   const respuesta = propios ? resumen(propios) : 'lo mismo que las demás';
   return cuadro(
@@ -113,7 +113,7 @@ const trabada = (ed: Editor, elegidas: Pieza[]) =>
     llave(
       'Trabada',
       E.candado,
-      elegidas.every(p => p.fija),
-      si => cambiarElegidas(ed, 'fija', p => pon(p, 'fija', si))
+      elegidas.every(pieza => pieza.fija),
+      si => cambiarElegidas(ed, 'fija', pieza => pon(pieza, 'fija', si))
     )
   );

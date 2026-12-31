@@ -142,38 +142,41 @@ const NUNCA_TAPAN: Tipo[] = ['hoyo', 'salida', 'cubo', 'impulso'];
 /** Qué pieza tapa qué hoyo: lo pisa, o entre todas le cierran la última entrada (y ahí la culpa es de cualquiera que,
     sacándola, la abra). `solo`: revisar únicamente estas piezas, por número */
 export function tapan(hoyo: HoyoMapa, solo?: Set<number>): Tapon[] {
-  const copas = hoyo.piezas.filter(p => p.t === 'hoyo');
+  const copas = hoyo.piezas.filter(pieza => pieza.t === 'hoyo');
   const sospechosas = hoyo.piezas.filter(
-    p => (vaEnPiso(p) || (p.t === 'adorno' && p.r)) && !NUNCA_TAPAN.includes(p.t)
+    pieza => (vaEnPiso(pieza) || (pieza.t === 'adorno' && pieza.r)) && !NUNCA_TAPAN.includes(pieza.t)
   );
-  const culpables: Tapon[] = copas.flatMap(h => sospechosas.filter(p => pisa(p, h)).map(p => ({ p, h })));
+  const culpables: Tapon[] = copas.flatMap(pieza =>
+    sospechosas.filter(p => pisa(p, pieza)).map(p => ({ p, h: pieza }))
+  );
   const cercanas = sospechosas.filter(
-    p => (!solo || solo.has(p.i)) && p.t !== 'tornado' && copas.some(copa => estaAMano(p, copa))
+    pieza =>
+      (!solo || solo.has(pieza.i)) && pieza.t !== 'tornado' && copas.some(copa => estaAMano(pieza, copa))
   );
   if (!cercanas.length || !hoyo.piezas.some(esCamino)) {
     return culpables;
   }
 
   const abiertas = cuantasEntradas(hoyo, hoyo.piezas);
-  copas.forEach((h, cual) => {
+  copas.forEach((pieza, cual) => {
     if (abiertas[cual] > 0) {
       return;
     }
 
     for (const p of cercanas) {
-      const yaEsta = culpables.some(tapon => tapon.p === p && tapon.h === h);
+      const yaEsta = culpables.some(tapon => tapon.p === p && tapon.h === pieza);
       const sinElla = hoyo.piezas.filter(otra => otra !== p);
       if (!yaEsta && cuantasEntradas(hoyo, sinElla)[cual] > 0) {
-        culpables.push({ p, h });
+        culpables.push({ p, h: pieza });
       }
     }
   });
   return culpables;
 }
 /** Bastante cerca del hoyo como para poder cerrarle una entrada */
-function estaAMano(p: Pieza, copa: Pieza) {
-  const { la, an } = con(p);
-  return Math.hypot(p.x - copa.x, p.v - copa.v) < 4.5 + Math.max(la ?? 0, an ?? 0) / 2;
+function estaAMano(pieza: Pieza, copa: Pieza) {
+  const { la: largo, an: ancho } = con(pieza);
+  return Math.hypot(pieza.x - copa.x, pieza.v - copa.v) < 4.5 + Math.max(largo ?? 0, ancho ?? 0) / 2;
 }
 /** Por cuántos rumbos se le puede llegar a cada copa con estas piezas */
 function cuantasEntradas(hoyo: HoyoMapa, piezas: Pieza[]): number[] {
@@ -191,20 +194,22 @@ function cuantasEntradas(hoyo: HoyoMapa, piezas: Pieza[]): number[] {
 
 /** Corre la pieza al lugar más cercano donde no tape ningún hoyo (o, si es un hoyo, donde nada lo tape), sin encimarla
     con otra. Falso: no hay dónde */
-export function destapar(hoyo: HoyoMapa, p: Pieza): boolean {
-  const otras = hoyo.piezas.filter(otra => otra !== p);
+export function destapar(hoyo: HoyoMapa, pieza: Pieza): boolean {
+  const otras = hoyo.piezas.filter(otra => otra !== pieza);
   const copas = otras.filter(otra => otra.t === 'hoyo');
   const mundo = compilar(aDatos({ ...hoyo, piezas: otras }, true), true);
-  const radio = REDONDAS[p.t] ?? 0.3;
-  const esHoyo = p.t === 'hoyo';
-  const estaba: Par = [p.x, p.v];
+  const radio = REDONDAS[pieza.t] ?? 0.3;
+  const esHoyo = pieza.t === 'hoyo';
+  const estaba: Par = [pieza.x, pieza.v];
   const nadaSePisa: Sirve = (x, v) =>
-    esHoyo ? !otras.some(otra => pisa(otra, { x, v })) : !copas.some(copa => pisa({ ...p, x, v }, copa));
+    esHoyo ? !otras.some(otra => pisa(otra, { x, v })) : !copas.some(copa => pisa({ ...pieza, x, v }, copa));
   const entra: Sirve = (x, v) => esHoyo || !ocupado(mundo, [], x, -v, suelo(mundo, x, -v), radio);
   const dejaEntrar: Sirve = (x, v) => {
-    [p.x, p.v] = [x, v];
-    const tapa = tapan(hoyo, new Set([esHoyo ? -1 : p.i])).some(tapon => tapon.p === p || tapon.h === p);
-    [p.x, p.v] = estaba;
+    [pieza.x, pieza.v] = [x, v];
+    const tapa = tapan(hoyo, new Set([esHoyo ? -1 : pieza.i])).some(
+      tapon => tapon.p === pieza || tapon.h === pieza
+    );
+    [pieza.x, pieza.v] = estaba;
     return !tapa;
   };
 
@@ -221,30 +226,34 @@ export function destapar(hoyo: HoyoMapa, p: Pieza): boolean {
     return false;
   }
 
-  [p.x, p.v] = lugar;
+  [pieza.x, pieza.v] = lugar;
   return true;
 }
 
 /** Cómo estaba cada pieza antes de un cambio (por número, escrita como texto), para saber cuáles se tocaron */
-export const foto = (piezas: Pieza[]) => new Map(piezas.map(p => [p.i, JSON.stringify(p)]));
+export const foto = (piezas: Pieza[]) => new Map(piezas.map(pieza => [pieza.i, JSON.stringify(pieza)]));
 /** Qué piezas recién tocadas quedaron tapando un hoyo (o qué hoyo quedó tapado). Lo que ya tapaba de antes no cuenta */
 export function tapones(hoyo: HoyoMapa, antes: Map<number, string>): Pieza[] {
   const tocadas = new Set(
-    hoyo.piezas.filter(p => !esCamino(p) && antes.get(p.i) !== JSON.stringify(p)).map(p => p.i)
+    hoyo.piezas
+      .filter(pieza => !esCamino(pieza) && antes.get(pieza.i) !== JSON.stringify(pieza))
+      .map(pieza => pieza.i)
   );
   if (!tocadas.size) {
     return [];
   }
 
-  const ahora = tapan(hoyo).filter(({ p, h }) => tocadas.has(p.i) || tocadas.has(h.i));
+  const ahora = tapan(hoyo).filter(({ p: pieza, h }) => tocadas.has(pieza.i) || tocadas.has(h.i));
   if (!ahora.length) {
     return [];
   }
 
-  const clave = ({ p, h }: Tapon) => `${p.i}-${h.i}`;
+  const clave = ({ p: pieza, h }: Tapon) => `${pieza.i}-${h.i}`;
   const comoEstaba = [...antes.values()].map(texto => JSON.parse(texto) as Pieza);
   const yaTapaban = new Set(tapan({ ...hoyo, piezas: comoEstaba }).map(clave));
-  return ahora.filter(tapon => !yaTapaban.has(clave(tapon))).map(({ p, h }) => (tocadas.has(p.i) ? p : h));
+  return ahora
+    .filter(tapon => !yaTapaban.has(clave(tapon)))
+    .map(({ p: pieza, h }) => (tocadas.has(pieza.i) ? pieza : h));
 }
 /** Después de un cambio, nada queda tapando un hoyo. Lo que ya estaba vuelve a como estaba, sin correrse a otro lado; lo
     que apareció sin que nadie eligiera el lugar (una ficha tocada, una copia) busca uno libre. Devuelve cuántas piezas

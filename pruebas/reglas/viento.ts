@@ -34,7 +34,7 @@ function soplar(iCancha: number, iHoyo: number, caso: number, nombre: string) {
   const { partida, avisos } = partidaNueva(4, { iCancha, iHoyo, turnos: caso === 3 });
   const [quienSopla] = partida.jugadores;
   repartirPelotas(partida);
-  const antes = partida.jugadores.map(j => ({ ...j.bola.p }));
+  const antes = partida.jugadores.map(jugador => ({ ...jugador.bola.p }));
   partida.turno = partida.config.turnos ? quienSopla : null;
   quienSopla.poderes = ['wind'];
   const dir = (caso * Math.PI) / 2 + 0.35 + iHoyo;
@@ -60,17 +60,23 @@ function soplar(iCancha: number, iHoyo: number, caso: number, nombre: string) {
   const rodo = [0, 0, 0, 0];
   for (let t = 0; t < 27; t += FISICA.PASO) {
     partida.paso();
-    for (const j of partida.jugadores) {
-      if (j.fase === 'rueda') {
-        rodo[j.i] = t;
+    for (const jugador of partida.jugadores) {
+      if (jugador.fase === 'rueda') {
+        rodo[jugador.i] = t;
       }
     }
   }
 
-  for (const j of partida.jugadores) {
-    const { x, z } = antes[j.i];
-    const seMovio = Math.hypot(j.bola.p.x - x, j.bola.p.z - z);
-    revisarPelota(partida, j, { avisos, laToca: lasToca[j.i], seMovio, rodo: rodo[j.i], nombre });
+  for (const jugador of partida.jugadores) {
+    const { x, z } = antes[jugador.i];
+    const seMovio = Math.hypot(jugador.bola.p.x - x, jugador.bola.p.z - z);
+    revisarPelota(partida, jugador, {
+      avisos,
+      laToca: lasToca[jugador.i],
+      seMovio,
+      rodo: rodo[jugador.i],
+      nombre
+    });
   }
 
   revisarQueTermine(partida, nombre);
@@ -79,11 +85,11 @@ function soplar(iCancha: number, iHoyo: number, caso: number, nombre: string) {
 function repartirPelotas(partida: Partida) {
   const suEntorno = partida.entorno;
   partida.entorno = nuevoEntorno();
-  for (const j of partida.jugadores.slice(1)) {
+  for (const jugador of partida.jugadores.slice(1)) {
     const lugar = lugarAlAzar(partida.mundo);
-    j.salio = true;
-    Object.assign(j.bola.p, { ...lugar, y: lugar.y + MEDIDAS.RADIO_PELOTA });
-    acomodar(partida.mundo, j.bola);
+    jugador.salio = true;
+    Object.assign(jugador.bola.p, { ...lugar, y: lugar.y + MEDIDAS.RADIO_PELOTA });
+    acomodar(partida.mundo, jugador.bola);
   }
 
   partida.entorno = suEntorno;
@@ -99,11 +105,11 @@ interface LoQuePaso {
 }
 function revisarPelota(
   { mundo, entorno }: Partida,
-  j: Jugador,
+  jugador: Jugador,
   { avisos, laToca, seMovio, rodo, nombre }: LoQuePaso
 ) {
-  const cayo = avisos.some(aviso => aviso.a === 'caida' && aviso.j === j);
-  if (avisos.some(aviso => aviso.a === 'empuje' && aviso.j === j && aviso.por === 'aspa')) {
+  const cayo = avisos.some(aviso => aviso.a === 'caida' && aviso.j === jugador);
+  if (avisos.some(aviso => aviso.a === 'empuje' && aviso.j === jugador && aviso.por === 'aspa')) {
     corridasPorUnAspa++;
     return;
   }
@@ -122,27 +128,29 @@ function revisarPelota(
   laQueMasRodo = Math.max(laQueMasRodo, rodo);
   cayeron += Number(cayo);
   movidas += Number(seMovio > 0.3 || cayo);
-  const golpesPosibles = j.embocada ? 1 + copaCerca(mundo, j.bola.p).suma : 0;
-  if (j.golpes > golpesPosibles) {
-    problemas.push(`${nombre}: le sumó ${j.golpes} golpes`);
+  const golpesPosibles = jugador.embocada ? 1 + copaCerca(mundo, jugador.bola.p).suma : 0;
+  if (jugador.golpes > golpesPosibles) {
+    problemas.push(`${nombre}: le sumó ${jugador.golpes} golpes`);
   }
 
-  if (j.fase === 'rueda' && rodo > 26) {
+  if (jugador.fase === 'rueda' && rodo > 26) {
     problemas.push(`${nombre}: sigue rodando a los 27 s`);
   }
 
   const quedoSinMover =
-    j.fase === 'apunta' &&
-    !j.vecesQueLaLlevo &&
-    enChorro(entorno.rafagas[0], j.bola.p) &&
-    laLleva(mundo, j.bola, entorno);
+    jugador.fase === 'apunta' &&
+    !jugador.vecesQueLaLlevo &&
+    enChorro(entorno.rafagas[0], jugador.bola.p) &&
+    laLleva(mundo, jugador.bola, entorno);
   if (quedoSinMover) {
-    problemas.push(`${nombre}: quedó una sin mover en ${j.bola.p.x.toFixed(1)}, ${j.bola.p.z.toFixed(1)}`);
+    problemas.push(
+      `${nombre}: quedó una sin mover en ${jugador.bola.p.x.toFixed(1)}, ${jugador.bola.p.z.toFixed(1)}`
+    );
   }
 }
 /** A los 30 segundos deja de soplar, y poco después no rueda nadie */
 function revisarQueTermine(partida: Partida, nombre: string) {
-  const alguienRueda = () => partida.jugadores.some(j => j.fase === 'rueda');
+  const alguienRueda = () => partida.jugadores.some(jugador => jugador.fase === 'rueda');
   correr(partida, 4);
   if (partida.entorno.rafagas.length) {
     problemas.push(`${nombre}: no para de soplar`);
@@ -199,7 +207,7 @@ function anchoDelAire() {
   const sopla = (x: number, z: number) => enChorro(haciaLaDerecha, { x, y: 0, z });
   const adentro = sopla(0.1, 0) && sopla(80, 1) && sopla(80, -1);
   const afuera = !sopla(5, 1.2) && !sopla(5, -1.2) && !sopla(-0.1, 0);
-  const ventiladores = CANCHAS.flatMap(c => c.hoyos.flatMap(datos => datos.ventiladores ?? []));
+  const ventiladores = CANCHAS.flatMap(cancha => cancha.hoyos.flatMap(datos => datos.ventiladores ?? []));
   const todosIguales = ventiladores.every(([, , , , ancho]) => ancho === MEDIDAS.ANCHO_VIENTO);
   comprobar(
     adentro && afuera && todosIguales,

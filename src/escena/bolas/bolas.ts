@@ -172,7 +172,7 @@ export class Bolas {
     }
   }
 
-  private soltarParticulas(bolita: Bolita, { p, radio, repele, gas }: VistaBola, dt: number) {
+  private soltarParticulas(bolita: Bolita, { p: punto, radio, repele, gas }: VistaBola, dt: number) {
     if (!repele && !gas) {
       return;
     }
@@ -184,28 +184,32 @@ export class Bolas {
 
     if (repele) {
       bolita.proxima = 0.055;
-      soltarCorazon(this.escena.corazones, p, radio);
+      soltarCorazon(this.escena.corazones, punto, radio);
     } else {
       bolita.proxima = 0.07;
-      soltarGas(this.escena.chispas, p);
+      soltarGas(this.escena.chispas, punto);
     }
   }
 
-  private dejarRastro({ radio }: Bolita, { jugador, color, p, v, efectos }: VistaBola, dt: number) {
+  private dejarRastro({ radio }: Bolita, { jugador, color, p: punto, v, efectos }: VistaBola, dt: number) {
     const { estela, chispas, pintable, mundo } = this.escena;
     const rapidez = Math.hypot(v.x, v.z);
     if (!efectos.ghost) {
-      estela.pisar({ pelota: jugador, p, radio, rapidez }, pintable, VIVO[color]);
+      estela.pisar({ pelota: jugador, p: punto, radio, rapidez }, pintable, VIVO[color]);
     }
 
     if (rapidez > RAPIDA && Math.random() < dt * 60) {
-      const atras = { x: p.x - (v.x / rapidez) * radio, y: p.y, z: p.z - (v.z / rapidez) * radio };
+      const atras = {
+        x: punto.x - (v.x / rapidez) * radio,
+        y: punto.y,
+        z: punto.z - (v.z / rapidez) * radio
+      };
       soltarRapidez(chispas, atras, VIVO[color]);
     }
 
-    const enElAire = p.y > mundo.caja.y0 + 0.6;
+    const enElAire = punto.y > mundo.caja.y0 + 0.6;
     if (efectos.chip && enElAire && Math.random() < dt * 40) {
-      soltarVuelo(chispas, p);
+      soltarVuelo(chispas, punto);
     }
   }
 }

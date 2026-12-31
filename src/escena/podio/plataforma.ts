@@ -28,15 +28,15 @@ export function ponerPlataforma(raiz: THREE.Object3D, taller: Taller) {
 function paredes({ tema, azar }: Taller): Pieza[] {
   const y = -ALTO / 2 + 0.02;
   const piezas: Pieza[] = [
-    ...LADOS.map((s): Pieza => ({
+    ...LADOS.map((lado): Pieza => ({
       forma: bloque(ANCHO, ALTO, 0.5, 0.1),
       color: tema.pared,
-      lugar: [0, y, s * (LARGO / 2 - 0.25)]
+      lugar: [0, y, lado * (LARGO / 2 - 0.25)]
     })),
-    ...LADOS.map((s): Pieza => ({
+    ...LADOS.map((lado): Pieza => ({
       forma: bloque(0.5, ALTO, LARGO, 0.1),
       color: tema.pared,
-      lugar: [s * (ANCHO / 2 - 0.25), y, 0]
+      lugar: [lado * (ANCHO / 2 - 0.25), y, 0]
     }))
   ];
   for (let i = 0; i < 15; i++) {
@@ -126,7 +126,7 @@ export function ponerTorresDelPublico(raiz: THREE.Object3D, { tema, azar, pared 
   const piezas = TORRES_PUBLICO.flatMap(([x, z, y, ancho]): Pieza[] => {
     const color = tema.mono[(azar() * 3) | 0];
     return [
-      { forma: bloque(ancho, 40, ancho, 0.1), color: color, lugar: [x, y - 20.02, z] },
+      { forma: bloque(ancho, 40, ancho, 0.1), color, lugar: [x, y - 20.02, z] },
       {
         forma: bloque(ancho + 0.12, 0.26, ancho + 0.12, 0.07),
         color: tenir(color, '#ffffff', 0.4),

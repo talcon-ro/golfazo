@@ -42,8 +42,8 @@ export class Serpentina {
   ) {
     const [color, otro, acento] = colores;
     const material = matColor({ roughness: 0.4 });
-    const repetida = (g: THREE.BufferGeometry) => {
-      const malla = new THREE.InstancedMesh(g, material, FAROLES);
+    const repetida = (geometria: THREE.BufferGeometry) => {
+      const malla = new THREE.InstancedMesh(geometria, material, FAROLES);
       malla.frustumCulled = false;
       return malla;
     };

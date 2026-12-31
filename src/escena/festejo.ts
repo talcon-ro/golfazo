@@ -35,11 +35,11 @@ export function confeti(chispas: Chispas, { x, y, z }: V3, cuantos: number, pica
 /** Las salvas del podio */
 export function salvasDelPodio(chispas: Chispas, tema: Tema): Salvas {
   const papeles = { colores: [...VIVOS, '#f2f3f8'], papel: true, piso: 0.1 };
-  return (p, cuantas, modo, dir) => {
+  return (punto, cuantas, modo, dir) => {
     if (modo === 'lluvia') {
       chispas.emitir(cuantas, {
         ...papeles,
-        p,
+        p: punto,
         velocidad: 0.6,
         sube: -0.3,
         vida: 4,
@@ -49,7 +49,7 @@ export function salvasDelPodio(chispas: Chispas, tema: Tema): Salvas {
     } else if (modo === 'canon') {
       chispas.emitir(cuantas, {
         ...papeles,
-        p,
+        p: punto,
         dir,
         velocidad: 2.4,
         // sin llegar al cartel del hoyo 19
@@ -61,7 +61,7 @@ export function salvasDelPodio(chispas: Chispas, tema: Tema): Salvas {
     } else if (modo === 'cohete') {
       const color = VIVOS[(Math.random() * VIVOS.length) | 0];
       chispas.emitir(cuantas, {
-        p,
+        p: punto,
         colores: [color, color, '#ffffff'],
         velocidad: 6.5,
         sube: 5.5,
@@ -72,7 +72,7 @@ export function salvasDelPodio(chispas: Chispas, tema: Tema): Salvas {
         luz: 2
       });
       chispas.emitir(cuantas >> 1, {
-        p,
+        p: punto,
         colores: [color],
         velocidad: 4,
         sube: -3.4,
@@ -84,7 +84,7 @@ export function salvasDelPodio(chispas: Chispas, tema: Tema): Salvas {
     } else {
       // el polvo que levanta alguien al caer
       chispas.emitir(cuantas, {
-        p,
+        p: punto,
         colores: [tema.piso, tema.pared, '#ffffff'],
         velocidad: 3,
         sube: 3.4,

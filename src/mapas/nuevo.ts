@@ -16,7 +16,7 @@ export const ambienteNuevo = (tema = 'plaza'): Ambiente => ({
   bicho: true,
   musica: Math.max(
     0,
-    CANCHAS.findIndex(c => c.id === tema)
+    CANCHAS.findIndex(cancha => cancha.id === tema)
   ),
   sucesos: [],
   cada: 40

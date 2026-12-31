@@ -27,7 +27,7 @@ export class Piezas {
 
   constructor() {
     this.raiz.replaceChildren(...el(PLANTILLA).childNodes);
-    todos('[data-q]', this.raiz).forEach(n => this.nodos.set(n.dataset.q!, n));
+    todos('[data-q]', this.raiz).forEach(nodo => this.nodos.set(nodo.dataset.q!, nodo));
   }
 
   dame(cual: Pieza): HTMLElement {

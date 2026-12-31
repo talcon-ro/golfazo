@@ -22,14 +22,20 @@ export const BAHIA: Record<string, Adorno> = {
     radio: 0.7,
     armar: () => [...mastil(), ...trasladar(aspasMolino(1), 0, EJE.alto, EJE.sale)]
   },
-  vidriera: { nombre: 'Torre de vidrio', grupo: 'bahia', variantes: 4, radio: 3, armar: v => edificios()[v] },
+  vidriera: {
+    nombre: 'Torre de vidrio',
+    grupo: 'bahia',
+    variantes: 4,
+    radio: 3,
+    armar: variante => edificios()[variante]
+  },
   pez: {
     nombre: 'Pez tropical',
     grupo: 'bahia',
     variantes: 3,
     radio: 0.8,
     anima: 'flota',
-    armar: v => peces()[v]
+    armar: variante => peces()[variante]
   },
   /** Solo existe como obstáculo: ver aspectos.ts */
   pezote: {
@@ -37,6 +43,6 @@ export const BAHIA: Record<string, Adorno> = {
     grupo: 'bahia',
     variantes: 3,
     radio: 0.8,
-    armar: v => trasladar(peces()[v], 0.22, 0.46, 0)
+    armar: variante => trasladar(peces()[variante], 0.22, 0.46, 0)
   }
 };

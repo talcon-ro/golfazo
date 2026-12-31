@@ -112,7 +112,16 @@ const obstaculos = ({ muros = [], cajas = [], bumpers = [], trampolines = [] }: 
     la: r3(Math.hypot(c - a, e - b)),
     g: r3(Math.atan2(e - b, c - a) / GRADO)
   })),
-  ...cajas.map(([x, v, an, la, al, g, as]): Suelta => ({ t: 'caja', x, v, an, la, al, g, as: as ?? 0 })),
+  ...cajas.map(([x, v, ancho, largo, al, g, as]): Suelta => ({
+    t: 'caja',
+    x,
+    v,
+    an: ancho,
+    la: largo,
+    al,
+    g,
+    as: as ?? 0
+  })),
   ...bumpers.map(([x, v]): Suelta => ({ t: 'bumper', x, v })),
   ...trampolines.map(([x, v, x2, v2, al]): Suelta => ({
     t: 'salto',
@@ -127,32 +136,40 @@ const obstaculos = ({ muros = [], cajas = [], bumpers = [], trampolines = [] }: 
 function mecanismos(datos: DatosHoyo): Suelta[] {
   const alturas = compilar(datos, true).ventiladores.map(ventilador => ventilador.y);
   return [
-    ...(datos.ventiladores ?? []).map(([x, v, dir, la, an, fz], i): Suelta => ({
+    ...(datos.ventiladores ?? []).map(([x, v, dir, largo, ancho, fz], i): Suelta => ({
       t: 'ventilador',
       x,
       v,
       h: r3(alturas[i]),
       g: giroDePieza(dir),
-      la,
-      an,
+      la: largo,
+      an: ancho,
       fz
     })),
-    ...(datos.aspas ?? []).map(([x, v, n, la, per, fase]): Suelta => ({ t: 'aspa', x, v, n, la, per, fase })),
+    ...(datos.aspas ?? []).map(([x, v, n, largo, per, fase]): Suelta => ({
+      t: 'aspa',
+      x,
+      v,
+      n,
+      la: largo,
+      per,
+      fase
+    })),
     ...(datos.portales ?? []).flatMap(([x, v, dir, x2, v2, dir2], par): Suelta[] => [
       { t: 'portal', x, v, g: giroDePieza(dir), par },
       { t: 'portal', x: x2, v: v2, g: giroDePieza(dir2), par }
     ]),
-    ...(datos.impulsos ?? []).map(([x, v, dir, la, an]): Suelta => ({
+    ...(datos.impulsos ?? []).map(([x, v, dir, largo, ancho]): Suelta => ({
       t: 'impulso',
       x,
       v,
       g: giroDePieza(dir),
-      la,
-      an
+      la: largo,
+      an: ancho
     })),
-    ...(datos.moviles ?? []).map(([x, v, an, la, al, g, haciaX, haciaV, per, fase, as]): Suelta => {
+    ...(datos.moviles ?? []).map(([x, v, ancho, largo, al, g, haciaX, haciaV, per, fase, as]): Suelta => {
       const [rx, rv] = aHoyo({ x: 0, v: 0, g: -g }, haciaX, haciaV);
-      return { t: 'movil', x, v, an, la, al, g, rx, rv, per, fase, as: as ?? 0 };
+      return { t: 'movil', x, v, an: ancho, la: largo, al, g, rx, rv, per, fase, as: as ?? 0 };
     })
   ];
 }
@@ -176,12 +193,12 @@ const poderesPuestos = (datos: DatosHoyo): Suelta[] => [
 ];
 
 const decorado = ({ torres = [], adornos = [], gradas = [] }: DatosHoyo): Suelta[] => [
-  ...torres.map(([x, v, an, la, h, g, c, col]): Suelta => ({
+  ...torres.map(([x, v, ancho, largo, h, g, c, col]): Suelta => ({
     t: 'torre',
     x,
     v,
-    an,
-    la,
+    an: ancho,
+    la: largo,
     h,
     g,
     c,

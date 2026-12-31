@@ -155,7 +155,7 @@ class Votacion {
     this.votos.set(String(this.votantes[this.turno].i), opcion);
     this.turno++;
     if (this.turno === this.votantes.length) {
-      const bots = juego.partida.jugadores.filter(j => j.tipo === 'bot');
+      const bots = juego.partida.jugadores.filter(jugador => jugador.tipo === 'bot');
       bots.forEach(({ i }) => this.votos.set(String(i), (Math.random() * this.ops.length) | 0));
     }
 
@@ -248,8 +248,8 @@ class Votacion {
 function caraDelVotante(quien: string): string {
   const { sala, partida } = juego;
   if (!sala) {
-    const j = partida.jugadores[Number(quien)];
-    return j ? cara(j.color, j.i) : '';
+    const jugador = partida.jugadores[Number(quien)];
+    return jugador ? cara(jugador.color, jugador.i) : '';
   }
 
   // puede haberse ido después de votar

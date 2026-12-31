@@ -86,9 +86,9 @@ function presentar(corrido: V3 | undefined) {
 }
 function avisarPelotasDeDeporte() {
   const personas = juego.partida.jugadores.filter(esDeAca);
-  const conOtra = personas.flatMap(j => {
-    const cual = pelotaDeporteDe(j.i);
-    return cual === undefined ? [] : [{ j, deporte: DEPORTES[cual].nombre }];
+  const conOtra = personas.flatMap(jugador => {
+    const cual = pelotaDeporteDe(jugador.i);
+    return cual === undefined ? [] : [{ j: jugador, deporte: DEPORTES[cual].nombre }];
   });
   if (!conOtra.length) {
     return;
@@ -99,6 +99,6 @@ function avisarPelotasDeDeporte() {
     return;
   }
 
-  const quienes = conOtra.map(({ j, deporte }) => `${j.nombre} juega con una de ${deporte}`);
+  const quienes = conOtra.map(({ j: jugador, deporte }) => `${jugador.nombre} juega con una de ${deporte}`);
   aviso(`En este hoyo, ${quienes.join(' y ')}`);
 }

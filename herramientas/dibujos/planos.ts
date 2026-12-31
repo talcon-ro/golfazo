@@ -11,9 +11,9 @@ let h =
   '<style>body{margin:0;background:#223;color:#fff;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:6px;padding:6px}figure{margin:0;background:#334;padding:4px}svg{display:block}</style>';
 const G = 180 / Math.PI;
 const col = (y: number) => `hsl(${190 - y * 28} 60% ${46 + y * 6}%)`;
-for (const c of CANCHAS) {
-  if (!solo || solo === c.id) {
-    for (const [i, d] of c.hoyos.entries()) {
+for (const cancha of CANCHAS) {
+  if (!solo || solo === cancha.id) {
+    for (const [i, d] of cancha.hoyos.entries()) {
       let mundo: Mundo;
       try {
         mundo = compilar(d);
@@ -100,7 +100,10 @@ for (const c of CANCHAS) {
           )
           .join('') +
         mundo.hoyos
-          .map(b => `<circle cx="${b.x}" cy="${b.z}" r=".5" fill="#000" stroke="#ff0" stroke-width=".15"/>`)
+          .map(
+            copa =>
+              `<circle cx="${copa.x}" cy="${copa.z}" r=".5" fill="#000" stroke="#ff0" stroke-width=".15"/>`
+          )
           .join('') +
         `<circle cx="${mundo.salida.x}" cy="${mundo.salida.z}" r=".35" fill="#fff" stroke="#000" stroke-width=".1"/>`;
       s =

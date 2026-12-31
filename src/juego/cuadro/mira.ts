@@ -15,13 +15,13 @@ export const tiroALaVista = ({ puedeTirar }: Cuadro) => (puedeTirar && !juego.co
 /** El aro del piso avisa que podés tirar; el tirador y las puntas aparecen al estirar */
 export function dibujarMira(cuadro: Cuadro) {
   const { escena, coloca } = juego;
-  const { controlado: j, puedeTirar } = cuadro;
+  const { controlado: jugador, puedeTirar } = cuadro;
   const tiro = tiroALaVista(cuadro);
-  const aCiegas = !!j?.proximoTiro.guess;
+  const aCiegas = !!jugador?.proximoTiro.guess;
   juego.lienzo.className = cursor(puedeTirar);
   const soloElAro = puedeTirar && !coloca && escena.cam.modo === 1;
-  if (j && !aCiegas && (tiro || soloElAro)) {
-    ponerMira(j, cuadro);
+  if (jugador && !aCiegas && (tiro || soloElAro)) {
+    ponerMira(jugador, cuadro);
   } else {
     escena.mira.ocultar();
   }
@@ -40,19 +40,19 @@ function cursor(puedeTirar: boolean): string {
 
   return puedeTirar ? 'apunta' : '';
 }
-function ponerMira(j: Jugador, cuadro: Cuadro) {
+function ponerMira(jugador: Jugador, cuadro: Cuadro) {
   const { escena, partida } = juego;
   const tiro = tiroALaVista(cuadro);
   const fuerza = tiro?.fuerza ?? 0;
-  const { miras } = punteria(j, tiro?.angulo ?? escena.cam.yawActual, fuerza);
-  const mods = partida.mods(j);
+  const { miras } = punteria(jugador, tiro?.angulo ?? escena.cam.yawActual, fuerza);
+  const mods = partida.mods(jugador);
   if (mods.chip && fuerza > 0) {
     // Chip Shot: el camino por el aire, con la física del tiro
     for (const mira of miras) {
       const { dir } = mira;
       mira.arco = vuelo(
         partida.mundo,
-        j.bola,
+        jugador.bola,
         Math.cos(dir),
         -Math.sin(dir),
         Math.max(0.03, fuerza),
@@ -63,8 +63,8 @@ function ponerMira(j: Jugador, cuadro: Cuadro) {
   }
 
   escena.mira.poner({
-    p: cuadro.lugares.get(j.i)!,
-    radio: j.bola.r,
+    p: cuadro.lugares.get(jugador.i)!,
+    radio: jugador.bola.r,
     fuerza,
     tira: !!tiro,
     miras,

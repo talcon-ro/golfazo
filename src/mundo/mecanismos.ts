@@ -30,13 +30,13 @@ export const armarPortales = (datos: DatosHoyo, en: EnPiso): Portal[] =>
 /** Con la velocidad justa para llegar a la altura pedida */
 export const armarTrampolines = (datos: DatosHoyo, en: EnPiso): Trampolin[] =>
   (datos.trampolines || []).map(t => {
-    const o = en(t[0], t[1]);
+    const origen = en(t[0], t[1]);
     const destino = en(t[2], t[3]);
     return {
-      ...o,
+      ...origen,
       destino,
       arco: t[4],
-      impulso: Math.sqrt(2 * MEDIDAS.GRAVEDAD * (Math.max(0, destino.y - o.y) + t[4]))
+      impulso: Math.sqrt(2 * MEDIDAS.GRAVEDAD * (Math.max(0, destino.y - origen.y) + t[4]))
     };
   });
 /** No hace falta que estén sobre el piso: pueden soplar desde afuera */

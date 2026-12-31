@@ -8,79 +8,79 @@ import { BLANCO, dibujarRedondel, dibujarRotulo, ELEGIDO, TINTA } from './pincel
 const RADIO: Partial<Record<Manija['dibujo'], number>> = { mas: 9, punto: 11 };
 
 /** Una manija: punto, flecha, giro o altura. `activa`: el mouse está encima o se la está moviendo */
-export function dibujarAsa(ed: Editor, a: Manija, activa: boolean) {
-  const c = ed.pincel;
-  const elegida = a.dibujo === 'punto' && a.nombre === 'v' + ed.puntoElegido;
-  const apagada = a.dibujo === 'mas' ? '#ffffffcc' : BLANCO;
-  c.save();
-  c.translate(a.pantallaX, a.pantallaY);
-  dibujarRedondel(c, [0, 0, RADIO[a.dibujo] ?? 17], activa || elegida ? ELEGIDO : apagada, TINTA);
-  c.strokeStyle = c.fillStyle = TINTA;
-  c.lineCap = c.lineJoin = 'round';
-  c.lineWidth = 3;
-  ICONO[a.dibujo]?.(c, a.giro ?? 0);
-  c.restore();
+export function dibujarAsa(ed: Editor, manija: Manija, activa: boolean) {
+  const pincel = ed.pincel;
+  const elegida = manija.dibujo === 'punto' && manija.nombre === 'v' + ed.puntoElegido;
+  const apagada = manija.dibujo === 'mas' ? '#ffffffcc' : BLANCO;
+  pincel.save();
+  pincel.translate(manija.pantallaX, manija.pantallaY);
+  dibujarRedondel(pincel, [0, 0, RADIO[manija.dibujo] ?? 17], activa || elegida ? ELEGIDO : apagada, TINTA);
+  pincel.strokeStyle = pincel.fillStyle = TINTA;
+  pincel.lineCap = pincel.lineJoin = 'round';
+  pincel.lineWidth = 3;
+  ICONO[manija.dibujo]?.(pincel, manija.giro ?? 0);
+  pincel.restore();
 }
 
-type Dibujar = (c: CanvasRenderingContext2D, angulo: number) => void;
+type Dibujar = (pincel: CanvasRenderingContext2D, angulo: number) => void;
 /** Los vértices no llevan dibujo: son un círculo y nada más */
 const ICONO: Partial<Record<Manija['dibujo'], Dibujar>> = {
   flecha: dobleFlecha,
   va: dobleFlecha,
-  alto: c => dobleFlecha(c, -Math.PI / 2),
-  gira: c => {
-    c.beginPath();
-    c.arc(0, 0, 7.5, -2.4, 1.6);
-    c.stroke();
-    punta(c, -1, 7.5, Math.PI, 5);
+  alto: pincel => dobleFlecha(pincel, -Math.PI / 2),
+  gira: pincel => {
+    pincel.beginPath();
+    pincel.arc(0, 0, 7.5, -2.4, 1.6);
+    pincel.stroke();
+    punta(pincel, -1, 7.5, Math.PI, 5);
   },
-  mas: c => {
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(-4, 0);
-    c.lineTo(4, 0);
-    c.moveTo(0, -4);
-    c.lineTo(0, 4);
-    c.stroke();
+  mas: pincel => {
+    pincel.lineWidth = 2.5;
+    pincel.beginPath();
+    pincel.moveTo(-4, 0);
+    pincel.lineTo(4, 0);
+    pincel.moveTo(0, -4);
+    pincel.lineTo(0, 4);
+    pincel.stroke();
   }
 };
-function dobleFlecha(c: CanvasRenderingContext2D, angulo: number) {
-  c.rotate(angulo);
-  punta(c, 8, 0, 0);
-  punta(c, -8, 0, Math.PI);
-  c.beginPath();
-  c.moveTo(-5, 0);
-  c.lineTo(5, 0);
-  c.stroke();
+function dobleFlecha(pincel: CanvasRenderingContext2D, angulo: number) {
+  pincel.rotate(angulo);
+  punta(pincel, 8, 0, 0);
+  punta(pincel, -8, 0, Math.PI);
+  pincel.beginPath();
+  pincel.moveTo(-5, 0);
+  pincel.lineTo(5, 0);
+  pincel.stroke();
 }
-function punta(c: CanvasRenderingContext2D, x: number, y: number, angulo: number, tamano = 5.5) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(angulo);
-  c.beginPath();
-  c.moveTo(tamano, 0);
-  c.lineTo(-tamano * 0.7, tamano * 0.85);
-  c.lineTo(-tamano * 0.7, -tamano * 0.85);
-  c.closePath();
-  c.fill();
-  c.restore();
+function punta(pincel: CanvasRenderingContext2D, x: number, y: number, angulo: number, tamano = 5.5) {
+  pincel.save();
+  pincel.translate(x, y);
+  pincel.rotate(angulo);
+  pincel.beginPath();
+  pincel.moveTo(tamano, 0);
+  pincel.lineTo(-tamano * 0.7, tamano * 0.85);
+  pincel.lineTo(-tamano * 0.7, -tamano * 0.85);
+  pincel.closePath();
+  pincel.fill();
+  pincel.restore();
 }
 
 /** Al lado del dedo. En modo fácil no hay números, salvo la altura */
-export function dibujarMedida(ed: Editor, g: GestoManija) {
-  const p = ed.pieza(g.pieza);
-  if (!p || !ed.cursor || (ed.facil && g.manija !== 'alza')) {
+export function dibujarMedida(ed: Editor, gesto: GestoManija) {
+  const pieza = ed.pieza(gesto.pieza);
+  if (!pieza || !ed.cursor || (ed.facil && gesto.manija !== 'alza')) {
     return;
   }
 
-  const texto = MEDIDA[g.manija]?.(con(p));
+  const texto = MEDIDA[gesto.manija]?.(con(pieza));
   if (texto) {
     dibujarRotulo(ed, texto, ed.cursor);
   }
 }
-type Medida = (p: ReturnType<typeof con>) => string;
-const largo: Medida = p => `${r2(p.la)}`;
-const ancho: Medida = p => `${r2(p.an)}`;
+type Medida = (completa: ReturnType<typeof con>) => string;
+const largo: Medida = completa => `${r2(completa.la)}`;
+const ancho: Medida = completa => `${r2(completa.an)}`;
 const MEDIDA: Partial<Record<string, Medida>> = {
   fin: largo,
   ini: largo,
@@ -90,13 +90,13 @@ const MEDIDA: Partial<Record<string, Medida>> = {
   punta1: largo,
   ancho,
   anchoT: ancho,
-  arco: p => `${r2(Math.abs(p.gr))}°`,
-  gira: p => `${r2(((p.g % 360) + 360) % 360)}°`,
-  rampa: p => `${p.su > 0 ? '+' : ''}${r2(p.su)}`,
-  alza: p => `${r2(p.h)}`,
-  radio: p => `${r2(p.r)}`,
-  radio2: p => `${r2(p.ri)}`,
-  tam: p => `×${r2(p.s)}`,
-  salto: p => `${r2(p.al)}`,
-  va: p => `${r2(p.rx)} ; ${r2(p.rv)}`
+  arco: completa => `${r2(Math.abs(completa.gr))}°`,
+  gira: completa => `${r2(((completa.g % 360) + 360) % 360)}°`,
+  rampa: completa => `${completa.su > 0 ? '+' : ''}${r2(completa.su)}`,
+  alza: completa => `${r2(completa.h)}`,
+  radio: completa => `${r2(completa.r)}`,
+  radio2: completa => `${r2(completa.ri)}`,
+  tam: completa => `×${r2(completa.s)}`,
+  salto: completa => `${r2(completa.al)}`,
+  va: completa => `${r2(completa.rx)} ; ${r2(completa.rv)}`
 };

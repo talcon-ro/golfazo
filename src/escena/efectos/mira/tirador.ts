@@ -81,7 +81,7 @@ export class Tirador {
   }
 
   actualizar(cuadro: Cuadro, { jala }: Apunte) {
-    const { p, radio, fuerza, tira, dt, color, base } = cuadro;
+    const { p: punto, radio, fuerza, tira, dt, color, base } = cuadro;
     this.material.color.copy(color);
     this.material.emissive.copy(color);
     this.material.emissiveIntensity = 0.16 + fuerza * 0.32;
@@ -91,11 +91,11 @@ export class Tirador {
     const lejos = radio + (0.52 + fuerza * 2.05) * this.sale;
     const dx = -cos(jala);
     const dz = sin(jala);
-    const x = p.x + dx * lejos;
-    const z = p.z + dz * lejos;
+    const x = punto.x + dx * lejos;
+    const z = punto.z + dz * lejos;
     this.sube += ((hayLugar(cuadro, x, z, dx, dz) ? 0 : 0.46) - this.sube) * 0.16;
     const y = max(alturaCerca(cuadro, x, z), base - 0.1) + 0.13 + this.sube;
-    const yPelota = p.y - radio * 0.25;
+    const yPelota = punto.y - radio * 0.25;
     this.raiz.position.set(x, y, z);
     this.raiz.rotation.set(0, jala, atan2(yPelota - y, lejos), 'YZX');
 

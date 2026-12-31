@@ -38,12 +38,12 @@ function marcarSiHayAlgo(ed: Editor, x: number, y: number) {
   ed.lienzo.classList.toggle('sobre', seAgarra);
 }
 
-function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; y: number }) {
+function seguirGesto(ed: Editor, gesto: Gesto, e: PointerEvent, antes: { x: number; y: number }) {
   const { clientX: x, clientY: y, altKey: libre } = e;
   const conElDedo = e.pointerType !== 'mouse';
-  switch (g.tipo) {
+  switch (gesto.tipo) {
     case 'camara':
-      if (g.orbita) {
+      if (gesto.orbita) {
         girarVista(ed, x - antes.x, y - antes.y);
       } else {
         correrVista(ed, antes.x, antes.y, x, y);
@@ -51,11 +51,11 @@ function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; 
 
       break;
     case 'marco':
-      g.x1 = x;
-      g.y1 = y;
+      gesto.x1 = x;
+      gesto.y1 = y;
       break;
     case 'dibujo':
-      seguirDibujo(ed, g, x, y);
+      seguirDibujo(ed, gesto, x, y);
       break;
     case 'goma':
       borrarDebajo(ed, x, y, conElDedo);
@@ -69,8 +69,8 @@ function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; 
       break;
     }
     case 'toque':
-      if (Math.hypot(x - g.x, y - g.y) > (conElDedo ? 9 : 5)) {
-        empezarArrastre(ed, g, x, y, libre);
+      if (Math.hypot(x - gesto.x, y - gesto.y) > (conElDedo ? 9 : 5)) {
+        empezarArrastre(ed, gesto, x, y, libre);
       }
 
       break;
@@ -78,26 +78,26 @@ function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; 
       arrastrarPiezas(ed, x, y, libre);
       break;
     case 'manija':
-      g.movio = true;
-      tirarDelAsa(ed, g, x, y, libre);
+      gesto.movio = true;
+      tirarDelAsa(ed, gesto, x, y, libre);
       break;
   }
 }
 /** Anota un punto cada 30 cm */
-function seguirDibujo(ed: Editor, g: GestoDibujo, x: number, y: number) {
-  const punto = puntoDelHoyo(ed, x, y, g.altura);
-  const ultimo = g.puntos[g.puntos.length - 1];
+function seguirDibujo(ed: Editor, gesto: GestoDibujo, x: number, y: number) {
+  const punto = puntoDelHoyo(ed, x, y, gesto.altura);
+  const ultimo = gesto.puntos[gesto.puntos.length - 1];
   if (punto && Math.hypot(punto[0] - ultimo[0], punto[1] - ultimo[1]) > 0.3) {
-    g.puntos.push(punto);
+    gesto.puntos.push(punto);
   }
 }
 /** Un toque que se alejó: es un arrastre. Las piezas trabadas no se mueven, salvo con Alt */
-function empezarArrastre(ed: Editor, g: GestoToque, x: number, y: number, libre: boolean) {
-  if (g.pieza.fija && !libre) {
+function empezarArrastre(ed: Editor, gesto: GestoToque, x: number, y: number, libre: boolean) {
+  if (gesto.pieza.fija && !libre) {
     ed.gesto = null;
     return;
   }
 
-  agarrarPiezas(ed, g.pieza, g.x, g.y);
+  agarrarPiezas(ed, gesto.pieza, gesto.x, gesto.y);
   arrastrarPiezas(ed, x, y, libre);
 }

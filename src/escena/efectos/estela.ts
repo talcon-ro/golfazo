@@ -154,24 +154,24 @@ export class Estela {
 
   /** Marca el camino de una pelota desde su posición anterior */
   pisar(
-    { pelota, p, radio, rapidez }: { pelota: number; p: V3; radio: number; rapidez: number },
+    { pelota, p: punto, radio, rapidez }: { pelota: number; p: V3; radio: number; rapidez: number },
     altura: Altura,
     color: string
   ) {
     const antes = this.antes.get(pelota);
-    const y = altura(p.x, p.z);
-    const toca = !Number.isNaN(y) && p.y - radio - y < 0.12;
+    const y = altura(punto.x, punto.z);
+    const toca = !Number.isNaN(y) && punto.y - radio - y < 0.12;
     if (!toca) {
       this.antes.delete(pelota);
       return;
     }
 
-    this.antes.set(pelota, { ...p });
+    this.antes.set(pelota, { ...punto });
     if (!antes || rapidez < 0.5) {
       return;
     }
 
-    const largo = hypot(p.x - antes.x, p.z - antes.z);
+    const largo = hypot(punto.x - antes.x, punto.z - antes.z);
     if (largo > 2.5) {
       return;
     }
@@ -179,8 +179,8 @@ export class Estela {
     const fuerza = clamp(rapidez / 9, 0.12, 1);
     const ancho = radio * 1.4 + fuerza * 0.75;
     for (let s = 0; s <= largo; s += PASO * 0.7) {
-      const x = antes.x + ((p.x - antes.x) * s) / (largo || 1);
-      const z = antes.z + ((p.z - antes.z) * s) / (largo || 1);
+      const x = antes.x + ((punto.x - antes.x) * s) / (largo || 1);
+      const z = antes.z + ((punto.z - antes.z) * s) / (largo || 1);
       this.encender(x, z, altura, { color, brillo: 1.25, vida: 1.5 + random() });
       for (let k = 0; k < 2; k++) {
         if (random() < 0.2 + fuerza * 0.55) {

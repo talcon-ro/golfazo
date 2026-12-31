@@ -40,7 +40,7 @@ export function enganchar(p: Pieza, otras: Pieza[], alcance = 1.8): Enganche | n
   const suyas = puntas(p);
   let mejor: Enganche | null = null;
   let menor = Infinity;
-  for (const libre of bordesLibres(otras.filter(q => esCamino(q) && q.i !== p.i))) {
+  for (const libre of bordesLibres(otras.filter(pieza => esCamino(pieza) && pieza.i !== p.i))) {
     const ventaja = libre.esUnaPunta ? VENTAJA_DE_LA_PUNTA : 0;
     for (const punta of suyas) {
       const donde = aHoyo(p, punta.l, punta.s);
@@ -100,14 +100,19 @@ const puntoDelBorde = ({ borde: { a, b }, largo }: BordeLibre, metros: number): 
   a[1] + ((b[1] - a[1]) * metros) / largo
 ];
 /** La pieza girada y corrida para que su punta quede contra el borde */
-function acomodada(p: Pieza, punta: Punta, libre: BordeLibre, metros: number): Omit<Enganche, 'distancia'> {
+function acomodada(
+  pieza: Pieza,
+  punta: Punta,
+  libre: BordeLibre,
+  metros: number
+): Omit<Enganche, 'distancia'> {
   const { borde, largo } = libre;
   const { afueraX, afueraV, alturaA, alturaB } = borde;
   const [x, v] = puntoDelBorde(libre, metros);
   const seMete = cuantoSeMete(libre, punta, [x, v]);
   const giro = Math.atan2(-afueraV, -afueraX) / GRADO - 90 - punta.hacia;
   // el mismo giro, pero contado desde el que ya tiene, para que no dé una vuelta entera
-  const g = ((((giro - p.g + 180) % 360) + 360) % 360) - 180 + p.g;
+  const g = ((((giro - pieza.g + 180) % 360) + 360) % 360) - 180 + pieza.g;
   const [dx, dv] = aHoyo({ x: 0, v: 0, g }, punta.l, punta.s);
   return {
     x: r3(x - afueraX * seMete - dx),
@@ -148,9 +153,9 @@ function cuantoSeMete({ borde, largo, caras: suyas }: BordeLibre, punta: Punta, 
 
 /** El borde de una pieza de camino más cercano a un punto, para saber qué pared se está tocando.
     k: nombre del borde · d: a qué distancia está */
-export const bordeCerca = (p: Pieza, x: number, v: number): { k: string; d: number; b: Borde } | null => {
+export const bordeCerca = (pieza: Pieza, x: number, v: number): { k: string; d: number; b: Borde } | null => {
   let mejor: { k: string; d: number; b: Borde } | null = null;
-  for (const borde of bordes(p)) {
+  for (const borde of bordes(pieza)) {
     const distancia = distSeg(x, v, borde.a[0], borde.a[1], borde.b[0], borde.b[1]);
     if (!mejor || distancia < mejor.d) {
       mejor = { k: borde.nombre, d: distancia, b: borde };

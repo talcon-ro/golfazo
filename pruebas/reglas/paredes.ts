@@ -47,7 +47,8 @@ function tirarEntreBumpers(mundo: Mundo, bumpers: Puesto[]) {
     const { estado } = rodarHastaElFinal(mundo, bola, entorno, {
       alAvisar: evento => {
         // como en una partida: al tercer golpe se rompe
-        const i = evento.tipo === 'puesto' ? entorno.puestos.findIndex(q => q.id === evento.id) : -1;
+        const i =
+          evento.tipo === 'puesto' ? entorno.puestos.findIndex(puesto => puesto.id === evento.id) : -1;
         if (i >= 0 && ++entorno.puestos[i].golpes >= VIDAS_DEL_BUMPER) {
           entorno.puestos.splice(i, 1);
         }

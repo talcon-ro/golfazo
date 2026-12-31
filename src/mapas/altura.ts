@@ -66,25 +66,34 @@ export function alturaDe(P: Piso[], x: number, v: number): number {
   return r;
 }
 /** Altura del camino de una lista de piezas en un punto */
-export const pisoEn = (l: Pieza[], x: number, v: number) =>
+export const pisoEn = (piezas: Pieza[], x: number, v: number) =>
   alturaDe(
-    l.filter(esCamino).flatMap(p => caras(p).map(cara => ({ p: cara.puntos.flat(), h: cara.alturas }))),
+    piezas
+      .filter(esCamino)
+      .flatMap(pieza => caras(pieza).map(cara => ({ p: cara.puntos.flat(), h: cara.alturas }))),
     x,
     v
   );
 /** Lo que está apoyado en estas piezas y en ninguna otra más alta */
-export const encima = (C: Pieza[], l: Pieza[]) => {
-  const s = new Set(C.map(p => p.i));
-  const R = l.filter(p => esCamino(p) && !s.has(p.i));
-  return l
-    .filter(p => !esCamino(p) && !s.has(p.i) && p.t !== 'viento' && p.t !== 'torre' && p.t !== 'gente')
-    .filter(p => {
-      const y = pisoEn(C, p.x, p.v);
+export const encima = (C: Pieza[], piezas: Pieza[]) => {
+  const s = new Set(C.map(pieza => pieza.i));
+  const R = piezas.filter(pieza => esCamino(pieza) && !s.has(pieza.i));
+  return piezas
+    .filter(
+      pieza =>
+        !esCamino(pieza) &&
+        !s.has(pieza.i) &&
+        pieza.t !== 'viento' &&
+        pieza.t !== 'torre' &&
+        pieza.t !== 'gente'
+    )
+    .filter(pieza => {
+      const y = pisoEn(C, pieza.x, pieza.v);
       if (Number.isNaN(y)) {
         return false;
       }
 
-      const z = pisoEn(R, p.x, p.v);
+      const z = pisoEn(R, pieza.x, pieza.v);
       return !(z > y + 0.01);
     });
 };

@@ -6,7 +6,7 @@ import type { Jugador } from '../../partida/tipos';
 import { juego, soloMira } from '../estado';
 import type { Cuadro } from './tipos';
 
-const primeroQueJuega = () => juego.partida.jugadores.find(j => j.fase !== 'listo') ?? null;
+const primeroQueJuega = () => juego.partida.jugadores.find(jugador => jugador.fase !== 'listo') ?? null;
 
 /** Cuando se termina de mirar la copa, o quien se miraba terminó, pasa a otro que siga jugando */
 export function elegirAQuienMirar(dt: number) {
@@ -37,7 +37,7 @@ export function aQuienSeguir(actual: Jugador | null): Jugador | null {
 /** El botón "Ver otro" */
 export function mirarAlSiguiente() {
   const { hoyo, partida } = juego;
-  const jugando = partida.jugadores.filter(j => j.fase !== 'listo');
+  const jugando = partida.jugadores.filter(jugador => jugador.fase !== 'listo');
   if (jugando.length) {
     hoyo.seguido = jugando[(jugando.indexOf(hoyo.seguido!) + 1) % jugando.length];
   }
@@ -49,8 +49,8 @@ export function aDondeMirar(cuadro: Cuadro): V3 {
   const { dt, actual, seguido, lugares } = cuadro;
   if (demo) {
     return menu.moverCamara(dt, i => {
-      const j = partida.jugadores[i];
-      return j && j.fase !== 'listo' && j.fase !== 'cae' ? lugares.get(i)! : null;
+      const jugador = partida.jugadores[i];
+      return jugador && jugador.fase !== 'listo' && jugador.fase !== 'cae' ? lugares.get(i)! : null;
     });
   }
 

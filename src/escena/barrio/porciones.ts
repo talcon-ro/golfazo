@@ -42,7 +42,7 @@ export class Porciones {
   private armar(porcion: string): THREE.BufferGeometry {
     const deAca = this.copias.map(({ modelo, puestos }) => ({
       modelo,
-      puestos: puestos.filter(p => porcionDe(p) === porcion)
+      puestos: puestos.filter(puesto => porcionDe(puesto) === porcion)
     }));
     const puntos = deAca.reduce(
       (suma, { modelo, puestos }) => suma + modelo.attributes.position.count * puestos.length,

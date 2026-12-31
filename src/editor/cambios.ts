@@ -32,11 +32,11 @@ export function guardarDespues(ed: Editor, ya = false) {
 export function retratarMapa(ed: Editor) {
   const { escena: esc } = ed.casa;
   try {
-    const c = canchaDe({ i: 0, m: ed.mapa });
+    const cancha = canchaDe({ i: 0, m: ed.mapa });
     esc.cargar({
-      mundos: c.hoyos.map(datos => compilar(datos, true)),
+      mundos: cancha.hoyos.map(datos => compilar(datos, true)),
       hoyo: 0,
-      cancha: c,
+      cancha,
       clave: 'foto' + ++ed.vecesArmado,
       semilla: semillaDe({ i: 0, m: ed.mapa })
     });
@@ -55,8 +55,8 @@ export function retratarMapa(ed: Editor) {
     };
     ed.mapa.foto = esc.foto(520, 360, 0.74);
     esc.cam.libre = null;
-  } catch (e) {
-    console.warn(e);
+  } catch (error) {
+    console.warn(error);
   }
 
   guardarDespues(ed, true);

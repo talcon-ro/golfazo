@@ -37,7 +37,7 @@ function puntaElegida(ed: Editor, cual: number): HTMLElement[] {
     numeroVivo(
       `Punta: ${nombre}`,
       () => ed.una?.pts?.[cual * 3 + lugar] ?? null,
-      valor => cambiarElegidas(ed, 'v' + cual + lugar, p => (p.pts![cual * 3 + lugar] = valor)),
+      valor => cambiarElegidas(ed, 'v' + cual + lugar, pieza => (pieza.pts![cual * 3 + lugar] = valor)),
       { paso: cuanto }
     );
   return [

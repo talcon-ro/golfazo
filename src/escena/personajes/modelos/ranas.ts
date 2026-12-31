@@ -7,18 +7,18 @@ export const RANAS = {
     fundir(
       [
         { forma: esfera(0.33, 20, 14), color: BLANCO, lugar: [0, 0.3, 0], escala: [1.05, 0.82, 0.98] },
-        ...aLosLados(s => [
-          { forma: esfera(0.125, 12, 9), color: BLANCO, lugar: trio(s * 0.175, 0.54, 0.1) },
+        ...aLosLados(lado => [
+          { forma: esfera(0.125, 12, 9), color: BLANCO, lugar: trio(lado * 0.175, 0.54, 0.1) },
           {
             forma: esfera(0.035, 7, 5),
             color: '#aed682',
-            lugar: trio(s * 0.2, 0.46, -0.2),
+            lugar: trio(lado * 0.2, 0.46, -0.2),
             escala: trio(1, 0.6, 1)
           },
           {
             forma: esfera(0.028, 7, 5),
             color: '#aed682',
-            lugar: trio(s * 0.09, 0.53, -0.2),
+            lugar: trio(lado * 0.09, 0.53, -0.2),
             escala: trio(1, 0.6, 1)
           }
         ])
@@ -42,7 +42,11 @@ export const RANAS = {
           giro: [-0.35, 0, Math.PI],
           escala: [1, 0.5, 1]
         },
-        ...aLosLados(s => ({ forma: esfera(0.011, 5, 4), color: '#2c3a1c', lugar: [s * 0.035, 0.435, 0.29] }))
+        ...aLosLados(lado => ({
+          forma: esfera(0.011, 5, 4),
+          color: '#2c3a1c',
+          lugar: [lado * 0.035, 0.435, 0.29]
+        }))
       ],
       true
     ),

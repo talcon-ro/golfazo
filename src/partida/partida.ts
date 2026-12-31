@@ -49,8 +49,8 @@ export class Partida {
     private alAvisar: (aviso: Aviso) => void,
     public pedirPlan: (q: PedidoPlan) => Promise<Plan>
   ) {
-    this.jugadores = config.jugadores.map((f, i) => ({
-      ...f,
+    this.jugadores = config.jugadores.map((ficha, i) => ({
+      ...ficha,
       i,
       bola: nuevaBola({ x: 0, y: 0, z: 0 }, i),
       previa: { p: { x: 0, y: 0, z: 0 }, portal: -1 },
@@ -118,12 +118,12 @@ export class Partida {
     return this.iTarjeta === this.hoyos.length - 1;
   }
 
-  rivales(j: Jugador) {
-    return this.jugadores.filter(q => q !== j && q.fase !== 'listo');
+  rivales(jugador: Jugador) {
+    return this.jugadores.filter(otro => otro !== jugador && otro.fase !== 'listo');
   }
 
-  propio(j: Jugador) {
-    return j.tipo !== 'remoto';
+  propio(jugador: Jugador) {
+    return jugador.tipo !== 'remoto';
   }
 
   iniciarHoyo(iC = this.iCancha, iH = this.iHoyo) {
@@ -136,9 +136,9 @@ export class Partida {
     this.entorno = entornoDe(this.mundo);
     this.ultimoPuesto = 0;
     this.bloques = this.mundo.bloques.map(p => ({ p, vuelve: 0 }));
-    for (const j of this.jugadores) {
-      Object.assign(j, {
-        bola: nuevaBola(this.mundo.salida, j.i),
+    for (const jugador of this.jugadores) {
+      Object.assign(jugador, {
+        bola: nuevaBola(this.mundo.salida, jugador.i),
         previa: { p: { ...this.mundo.salida, y: this.mundo.salida.y + MEDIDAS.RADIO_PELOTA }, portal: -1 },
         historia: [],
         fase: 'apunta',
@@ -194,11 +194,11 @@ export class Partida {
   }
 
   /** ¿Puede tirar ahora? */
-  puede(j: Jugador) {
+  puede(jugador: Jugador) {
     return (
       this.estado === 'juego' &&
-      j.fase === 'apunta' &&
-      (!this.config.turnos || this.turno === j) &&
+      jugador.fase === 'apunta' &&
+      (!this.config.turnos || this.turno === jugador) &&
       this.pausa <= 0
     );
   }
@@ -206,52 +206,55 @@ export class Partida {
   private pasarTurno() {
     const i = this.turno ? this.orden.indexOf(this.turno) : -1;
     for (let k = 1; k <= this.orden.length; k++) {
-      const j = this.orden[(i + k) % this.orden.length];
-      if (j.fase !== 'listo') {
-        this.turno = j;
+      const jugador = this.orden[(i + k) % this.orden.length];
+      if (jugador.fase !== 'listo') {
+        this.turno = jugador;
         this.pausa = 0;
-        j.bot.pausa = 0.8;
-        this.avisar({ a: 'turno', j });
+        jugador.bot.pausa = 0.8;
+        this.avisar({ a: 'turno', j: jugador });
         return;
       }
     }
   }
 
-  mods(j: Jugador): Mods {
-    const p = j.proximoTiro;
+  mods(jugador: Jugador): Mods {
+    const p = jugador.proximoTiro;
     return { ghost: p.ghost, magnet: p.magnet, chip: p.chip && !p.ghost, sticky: p.sticky, zany: p.zany };
   }
 
-  disparar(j: Jugador, ang: number, fuerza: number) {
-    if (!this.puede(j)) {
+  disparar(jugador: Jugador, ang: number, fuerza: number) {
+    if (!this.puede(jugador)) {
       return;
     }
 
-    const mods = this.mods(j);
-    j.previa = { p: { ...j.bola.p, y: j.bola.p.y - j.bola.r + MEDIDAS.RADIO_PELOTA }, portal: j.bola.portal };
-    j.historia.push(j.previa);
-    j.esteTiro = j.proximoTiro;
-    j.proximoTiro = {};
-    j.golpes++;
-    j.vecesCorrida = 0;
-    j.salio = true;
-    j.empujado = false;
-    j.tranquila = 9;
-    j.revisarViento = j.vecesQueLaLlevo = 0;
-    j.fase = 'rueda';
-    olvidarPlan(j);
-    golpear(j.bola, Math.cos(ang), -Math.sin(ang), Math.max(0.03, Math.min(1, fuerza)), mods);
-    this.avisar({ a: 'golpe', j, fuerza });
+    const mods = this.mods(jugador);
+    jugador.previa = {
+      p: { ...jugador.bola.p, y: jugador.bola.p.y - jugador.bola.r + MEDIDAS.RADIO_PELOTA },
+      portal: jugador.bola.portal
+    };
+    jugador.historia.push(jugador.previa);
+    jugador.esteTiro = jugador.proximoTiro;
+    jugador.proximoTiro = {};
+    jugador.golpes++;
+    jugador.vecesCorrida = 0;
+    jugador.salio = true;
+    jugador.empujado = false;
+    jugador.tranquila = 9;
+    jugador.revisarViento = jugador.vecesQueLaLlevo = 0;
+    jugador.fase = 'rueda';
+    olvidarPlan(jugador);
+    golpear(jugador.bola, Math.cos(ang), -Math.sin(ang), Math.max(0.03, Math.min(1, fuerza)), mods);
+    this.avisar({ a: 'golpe', j: jugador, fuerza });
   }
 
   /** Avanza la partida un paso fijo de física */
   paso() {
     const dt = FISICA.PASO;
     this.entorno.t += dt;
-    for (const j of this.jugadores) {
-      if (j.embocada && j.desdeQueEmboco < SEGUNDOS_EN_LA_COPA) {
-        j.desdeQueEmboco += dt;
-        pasoCopa(copaCerca(this.mundo, j.bola.p), j.bola);
+    for (const jugador of this.jugadores) {
+      if (jugador.embocada && jugador.desdeQueEmboco < SEGUNDOS_EN_LA_COPA) {
+        jugador.desdeQueEmboco += dt;
+        pasoCopa(copaCerca(this.mundo, jugador.bola.p), jugador.bola);
       }
     }
 
@@ -267,17 +270,17 @@ export class Partida {
       }
     }
 
-    for (const j of this.jugadores) {
-      if (j.fase === 'listo') {
-        this.pasoDelQueTermino(j, dt);
-      } else if (this.propio(j)) {
-        this.pasoPropio(j, dt);
+    for (const jugador of this.jugadores) {
+      if (jugador.fase === 'listo') {
+        this.pasoDelQueTermino(jugador, dt);
+      } else if (this.propio(jugador)) {
+        this.pasoPropio(jugador, dt);
       } else {
-        this.pasoRemoto(j, dt);
+        this.pasoRemoto(jugador, dt);
       }
     }
 
-    if (this.jugadores.every(j => j.fase === 'listo')) {
+    if (this.jugadores.every(jugador => jugador.fase === 'listo')) {
       terminarHoyo(this);
     }
   }
@@ -295,86 +298,86 @@ export class Partida {
       entorno.tornados = entorno.tornados.filter(q => entorno.t <= q.fin);
     }
 
-    if (entorno.rafagas.some(q => entorno.t > q.fin)) {
-      entorno.rafagas = entorno.rafagas.filter(q => entorno.t <= q.fin);
+    if (entorno.rafagas.some(rafaga => entorno.t > rafaga.fin)) {
+      entorno.rafagas = entorno.rafagas.filter(rafaga => entorno.t <= rafaga.fin);
     }
 
     entorno.repelen.length = 0;
-    for (const j of this.jugadores) {
-      if (j.quedaGas > 0) {
-        j.quedaGas -= dt;
+    for (const jugador of this.jugadores) {
+      if (jugador.quedaGas > 0) {
+        jugador.quedaGas -= dt;
       }
 
-      if (j.quedaUnlovaball > 0) {
-        j.quedaUnlovaball -= dt;
-        if (j.fase !== 'listo') {
-          entorno.repelen.push({ de: j.i, p: j.bola.p });
+      if (jugador.quedaUnlovaball > 0) {
+        jugador.quedaUnlovaball -= dt;
+        if (jugador.fase !== 'listo') {
+          entorno.repelen.push({ de: jugador.i, p: jugador.bola.p });
         }
       }
     }
   }
 
   /** Un bot que ya terminó sigue molestando con los poderes que le quedaron */
-  private pasoDelQueTermino(j: Jugador, dt: number) {
-    if (j.tipo !== 'bot' || !j.poderes.length) {
+  private pasoDelQueTermino(jugador: Jugador, dt: number) {
+    if (jugador.tipo !== 'bot' || !jugador.poderes.length) {
       return;
     }
 
-    j.bot.pausa -= dt;
-    if (j.bot.pausa <= 0) {
-      j.bot.pausa = 3 + Math.random() * 6;
+    jugador.bot.pausa -= dt;
+    if (jugador.bot.pausa <= 0) {
+      jugador.bot.pausa = 3 + Math.random() * 6;
       if (Math.random() < 0.5) {
-        usarPoderBot(this, j);
+        usarPoderBot(this, jugador);
       }
     }
   }
 
   /** De los que se simulan en otro equipo solo corre el reloj, por si se fueron sin avisar */
-  private pasoRemoto(j: Jugador, dt: number) {
-    if (j.fase !== 'rueda' || !j.empujado) {
-      j.reloj -= dt;
+  private pasoRemoto(jugador: Jugador, dt: number) {
+    if (jugador.fase !== 'rueda' || !jugador.empujado) {
+      jugador.reloj -= dt;
     }
 
-    if (this.anfitrion && j.reloj < -8) {
-      quedarSinTiempo(this, j);
+    if (this.anfitrion && jugador.reloj < -8) {
+      quedarSinTiempo(this, jugador);
     }
   }
 
-  private pasoPropio(j: Jugador, dt: number) {
-    if (j.fase === 'rueda') {
-      rodarPelota(this, j);
-    } else if (j.fase === 'cae') {
-      j.faltaVolver -= dt;
-      if (j.faltaVolver <= 0) {
-        volverDeLaCaida(this, j);
+  private pasoPropio(jugador: Jugador, dt: number) {
+    if (jugador.fase === 'rueda') {
+      rodarPelota(this, jugador);
+    } else if (jugador.fase === 'cae') {
+      jugador.faltaVolver -= dt;
+      if (jugador.faltaVolver <= 0) {
+        volverDeLaCaida(this, jugador);
       }
-    } else if (!this.pasoQuieta(j, dt)) {
+    } else if (!this.pasoQuieta(jugador, dt)) {
       return;
     }
 
-    if (j.fase !== 'apunta' && !j.empujado && !this.config.turnos) {
-      j.reloj = Math.max(0, j.reloj - dt);
+    if (jugador.fase !== 'apunta' && !jugador.empujado && !this.config.turnos) {
+      jugador.reloj = Math.max(0, jugador.reloj - dt);
     }
   }
 
   /** Quieta en la cancha: la pueden empujar, le corre el reloj y, si es un bot, piensa. Devuelve si sigue jugando */
-  private pasoQuieta(j: Jugador, dt: number): boolean {
-    if (!sacarDeAbajoDelBumper(this, j) && !(j.salio && moverSiLaEmpujan(this, j, dt))) {
-      moverSiSoplaWind(this, j);
+  private pasoQuieta(jugador: Jugador, dt: number): boolean {
+    if (!sacarDeAbajoDelBumper(this, jugador) && !(jugador.salio && moverSiLaEmpujan(this, jugador, dt))) {
+      moverSiSoplaWind(this, jugador);
     }
 
-    if (!this.puede(j)) {
+    if (!this.puede(jugador)) {
       return true;
     }
 
-    j.reloj -= dt;
-    if (j.reloj <= 0) {
-      quedarSinTiempo(this, j);
+    jugador.reloj -= dt;
+    if (jugador.reloj <= 0) {
+      quedarSinTiempo(this, jugador);
       return false;
     }
 
-    if (j.tipo === 'bot') {
-      pensarBot(this, j, dt);
+    if (jugador.tipo === 'bot') {
+      pensarBot(this, jugador, dt);
     }
 
     return true;
@@ -382,8 +385,8 @@ export class Partida {
 
   /* ---- poderes ---- */
   /** Ya terminó el hoyo y espera al resto: puede seguir usando los poderes que afectan a los demás */
-  esperando(j: Jugador) {
-    return this.estado === 'juego' && j.fase === 'listo';
+  esperando(jugador: Jugador) {
+    return this.estado === 'juego' && jugador.fase === 'listo';
   }
 
   entradasHechas: { clave: string; lista: Entradas[] } | null = null;
@@ -396,8 +399,8 @@ export function terminarHoyo(partida: Partida) {
 
   partida.estado = 'finHoyo';
   partida.turno = null;
-  for (const j of partida.jugadores) {
-    j.tarjeta.push(j.golpes);
+  for (const jugador of partida.jugadores) {
+    jugador.tarjeta.push(jugador.golpes);
   }
 
   partida.pares.push(partida.mundo.par);

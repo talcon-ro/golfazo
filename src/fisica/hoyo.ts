@@ -89,13 +89,15 @@ function chocarLabio({ bola, aviso }: Tramo, dx: number, dy: number, dz: number,
 }
 /** A un paso de una copa: ahí no se la frena por más que venga rodando hace rato */
 export const llegando = (mundo: Mundo, p: V3) =>
-  mundo.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1.2);
+  mundo.hoyos.some(copa => Math.hypot(copa.x - p.x, copa.z - p.z) < 1.2);
 /** Una pelota XL no entra en el hoyo: ¿está trabada en la boca? */
 export const enBoca = (mundo: Mundo, bola: Bola) =>
   bola.r > MEDIDAS.RADIO_HOYO &&
-  mundo.hoyos.some(h => {
-    const y = bola.p.y - h.y;
-    return y > 0 && y < bola.r - 0.02 && Math.hypot(h.x - bola.p.x, h.z - bola.p.z) < MEDIDAS.RADIO_HOYO;
+  mundo.hoyos.some(copa => {
+    const y = bola.p.y - copa.y;
+    return (
+      y > 0 && y < bola.r - 0.02 && Math.hypot(copa.x - bola.p.x, copa.z - bola.p.z) < MEDIDAS.RADIO_HOYO
+    );
   });
 /** Ya embocó: sigue cayendo adentro del hoyo, choca contra la pared del cilindro y se queda en el fondo. No afecta las reglas */
 export function pasoCopa(hoyo: V3, bola: Bola) {

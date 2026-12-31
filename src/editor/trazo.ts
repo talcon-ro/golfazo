@@ -56,9 +56,9 @@ function alturaDebajo(ed: Editor, x: number, y: number, desde: number): number |
 function alturaDeLaPuntaCercana(ed: Editor, x: number, y: number): number | null {
   let menor = 60;
   let altura: number | null = null;
-  for (const p of ed.hoyo.piezas.filter(esCamino)) {
-    for (const k of puntas(p).keys()) {
-      const punta = puntaDe(p, k)!;
+  for (const pieza of ed.hoyo.piezas.filter(esCamino)) {
+    for (const k of puntas(pieza).keys()) {
+      const punta = puntaDe(pieza, k)!;
       const lugar = enPantalla(ed, punta.x, punta.v, punta.h);
       const distancia = Math.hypot(lugar.x - x, lugar.y - y);
       if (distancia < menor) {
@@ -162,28 +162,28 @@ function sacarCercanos(linea: Linea, a: number[], por: 'principio' | 'final') {
 
 /** Agrega al hoyo el camino que se acaba de dibujar, a la altura h */
 export function agregarTrazo(ed: Editor, l: number[][], h: number) {
-  const p = trazoAPieza(ed, l, h);
-  if (!p) {
+  const pieza = trazoAPieza(ed, l, h);
+  if (!pieza) {
     return;
   }
 
   const C = ed.hoyo.piezas.filter(esCamino);
-  const H = ed.hoyo.piezas.filter(q => q.t === 'hoyo');
-  const base = C.find(q => H.length === 1 && encima([q], ed.hoyo.piezas).includes(H[0]));
+  const H = ed.hoyo.piezas.filter(otra => otra.t === 'hoyo');
+  const base = C.find(otra => H.length === 1 && encima([otra], ed.hoyo.piezas).includes(H[0]));
   const y = alturaDelPiso(ed, l[l.length - 1][0], l[l.length - 1][1]);
   ed.hacer(() => {
-    ed.hoyo.piezas.push(p);
-    const u = puntaDe(p, 0)!;
+    ed.hoyo.piezas.push(pieza);
+    const u = puntaDe(pieza, 0)!;
     if (base && Number.isNaN(y) && caras(base).some(cara => dentroDe(cara.puntos, u.x, u.v))) {
-      llevarHoyoALaPunta(ed, base, p);
+      llevarHoyoALaPunta(ed, base, pieza);
     }
   });
-  ed.ultimaElegida = p.i;
+  ed.ultimaElegida = pieza.i;
   sonar('bloque');
-  levantarPolvo(ed, p);
+  levantarPolvo(ed, pieza);
   if (ed.facil) {
     elegirHerramienta(ed, 'mano');
-    ed.seleccion = new Set([p.i]);
+    ed.seleccion = new Set([pieza.i]);
     ponerAlDia(ed);
   }
 
@@ -192,8 +192,8 @@ export function agregarTrazo(ed: Editor, l: number[][], h: number) {
 /* ---------------- goma y paredes ---------------- */
 /** La goma: borra la pieza que está debajo del dedo. Cada una, una sola vez por pasada */
 export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
-  const g = ed.gesto;
-  if (g?.tipo !== 'goma') {
+  const gesto = ed.gesto;
+  if (gesto?.tipo !== 'goma') {
     return;
   }
 
@@ -202,39 +202,39 @@ export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
     return;
   }
 
-  if (!g.borradas) {
+  if (!gesto.borradas) {
     ed.pasado.push(copiaDelHoyo(ed));
     ed.futuro = [];
   }
 
-  g.borradas++;
+  gesto.borradas++;
   levantarPolvo(ed, p);
   ed.hoyo.piezas = ed.hoyo.piezas.filter(
-    q => q !== p && !(p.t === 'portal' && q.t === 'portal' && q.par === p.par)
+    pieza => pieza !== p && !(p.t === 'portal' && pieza.t === 'portal' && pieza.par === p.par)
   );
   sonar('caida', 0.4);
   armarHoyo(ed);
 }
 /** Saca o pone la pared de un borde. En la misma pasada hace con todos lo mismo que con el primero */
 export function cambiarPared(ed: Editor, b: BordeDebajo) {
-  const g = ed.gesto;
-  if (g?.tipo !== 'pared') {
+  const gesto = ed.gesto;
+  if (gesto?.tipo !== 'pared') {
     return;
   }
 
   const c = b.pieza.i + b.borde;
-  if (g.vistos.has(c) || b.abierto !== g.pone) {
+  if (gesto.vistos.has(c) || b.abierto !== gesto.pone) {
     return;
   }
 
-  if (!g.vistos.size) {
+  if (!gesto.vistos.size) {
     ed.pasado.push(copiaDelHoyo(ed));
     ed.futuro = [];
   }
 
-  g.vistos.add(c);
+  gesto.vistos.add(c);
   const s = new Set(b.pieza.ab ?? []);
-  if (g.pone) {
+  if (gesto.pone) {
     s.delete(b.borde);
   } else {
     s.add(b.borde);

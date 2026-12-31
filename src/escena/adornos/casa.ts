@@ -25,8 +25,8 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 4,
     radio: 1.9,
-    armar: v => {
-      const c = alternar(['#a55a20', '#7a5aa0', '#a8453f', '#5a7fa8'], v);
+    armar: variante => {
+      const c = alternar(['#a55a20', '#7a5aa0', '#a8453f', '#5a7fa8'], variante);
       const costura = new THREE.Color(c).multiplyScalar(0.45);
       return [
         bloque(3.4, 0.42, 1.3, c, 0, 0.08, 0, 0.08),
@@ -43,8 +43,8 @@ export const CASA: Record<string, Adorno> = {
           rayita(0.13, x, 0.9, -0.305, [0, 0, 0.8], '#4a2a14'),
           rayita(0.13, x, 0.9, -0.305, [0, 0, -0.8], '#4a2a14')
         ]),
-        ...aLosLados(s =>
-          aLosLados(q => pieza(cilindro(0.07, 0.05, 0.12, 8), '#4a2a14', s * 1.5, 0.06, q * 0.5))
+        ...aLosLados(lado =>
+          aLosLados(q => pieza(cilindro(0.07, 0.05, 0.12, 8), '#4a2a14', lado * 1.5, 0.06, q * 0.5))
         )
       ];
     }
@@ -54,12 +54,14 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 2,
     radio: 1,
-    armar: v => {
-      const c = alternar(['#6d64a0', '#a9682f'], v);
+    armar: variante => {
+      const c = alternar(['#6d64a0', '#a9682f'], variante);
       const oscuro = new THREE.Color(c).multiplyScalar(0.55);
       return [
         bloque(1.7, 0.3, 0.9, '#7f4f8c', 0, 0.28, 0, 0.02),
-        ...aLosLados(s => aLosLados(q => pieza(caja(0.1, 0.3, 0.1), '#7f4f8c', s * 0.74, 0.15, q * 0.36))),
+        ...aLosLados(lado =>
+          aLosLados(q => pieza(caja(0.1, 0.3, 0.1), '#7f4f8c', lado * 0.74, 0.15, q * 0.36))
+        ),
         bloque(1.5, 1.15, 0.8, c, 0, 0.58, 0, 0.05),
         bloque(1.04, 0.9, 0.1, oscuro, -0.16, 0.7, 0.38, 0.1),
         bloque(0.9, 0.76, 0.1, '#9fd4d6', -0.16, 0.77, 0.4, 0.14),
@@ -81,8 +83,8 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 3,
     radio: 0.6,
-    armar: v => {
-      const pantalla = alternar(['#c96a3f', '#9a5fb0', '#d9b65a'], v);
+    armar: variante => {
+      const pantalla = alternar(['#c96a3f', '#9a5fb0', '#d9b65a'], variante);
       const pliegue = new THREE.Color(pantalla).multiplyScalar(0.6);
       return [
         pieza(cilindro(0.3, 0.36, 0.1, 16), '#8a5fa8', 0, 0.05, 0),
@@ -104,11 +106,11 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 2,
     radio: 1,
-    armar: v => {
-      const c = alternar(['#8a5596', '#a9682f'], v);
+    armar: variante => {
+      const c = alternar(['#8a5596', '#a9682f'], variante);
       return [
         bloque(1.8, 0.14, 1, c, 0, 0.46, 0, 0.02),
-        ...aLosLados(s => aLosLados(q => bloque(0.13, 0.46, 0.13, c, s * 0.78, 0, q * 0.4, 0.02))),
+        ...aLosLados(lado => aLosLados(q => bloque(0.13, 0.46, 0.13, c, lado * 0.78, 0, q * 0.4, 0.02))),
         bloque(1.56, 0.08, 0.76, c, 0, 0.14, 0, 0.02),
         ...enFila(4, 0.13, (x, i) =>
           bloque(
@@ -163,8 +165,8 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 3,
     radio: 2.6,
-    armar: v => {
-      const c = alternar(['#d58496', '#a9c7a0', '#b9a0d0'], v);
+    armar: variante => {
+      const c = alternar(['#d58496', '#a9c7a0', '#b9a0d0'], variante);
       const zocalo = new THREE.Color(c).multiplyScalar(0.72);
       // el cuadro cuelga de un clavo, y nunca está derecho
       const ladeado = 0.09;
@@ -206,9 +208,9 @@ export const CASA: Record<string, Adorno> = {
     grupo: 'casa',
     variantes: 3,
     radio: 0.5,
-    armar: v => [
-      pieza(cilindro(0.34, 0.24, 0.5, 16), alternar(['#c9743f', '#8a5fa8', '#6f9fc9'], v), 0, 0.25, 0),
-      pieza(aro(0.33, 0.06, TAU, 18), alternar(['#d98a55', '#9d75ba', '#86b2d6'], v), 0, 0.5, 0, [
+    armar: variante => [
+      pieza(cilindro(0.34, 0.24, 0.5, 16), alternar(['#c9743f', '#8a5fa8', '#6f9fc9'], variante), 0, 0.25, 0),
+      pieza(aro(0.33, 0.06, TAU, 18), alternar(['#d98a55', '#9d75ba', '#86b2d6'], variante), 0, 0.5, 0, [
         Math.PI / 2,
         0,
         0

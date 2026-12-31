@@ -13,7 +13,7 @@ function geometria(impulsos: Repetido<Impulso>[]) {
   const puntos: number[] = [];
   const uv: number[] = [];
   const indices: number[] = [];
-  for (const { dato: d, origen: o } of impulsos) {
+  for (const { dato: d, origen } of impulsos) {
     const llano = d.alturas.every(y => y === d.y);
     const n = llano ? 1 : PASOS_LARGO;
     const a = llano ? 1 : PASOS_ANCHO;
@@ -23,9 +23,9 @@ function geometria(impulsos: Repetido<Impulso>[]) {
         const l = (i / n - 0.5) * d.largo;
         const w = (k / a - 0.5) * d.ancho;
         puntos.push(
-          d.x + o.x + d.dx * l + d.dz * w,
-          (llano ? d.y : d.alturas[i * (a + 1) + k]) + o.y + 0.02,
-          d.z + o.z + d.dz * l - d.dx * w
+          d.x + origen.x + d.dx * l + d.dz * w,
+          (llano ? d.y : d.alturas[i * (a + 1) + k]) + origen.y + 0.02,
+          d.z + origen.z + d.dz * l - d.dx * w
         );
         uv.push(i / n, k / a);
       }

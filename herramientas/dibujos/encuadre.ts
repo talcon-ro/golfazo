@@ -13,13 +13,13 @@ export const FOV = 34;
 /** Qué parte de la ficha ocupa el dibujo */
 const MARGEN = 0.9;
 
-function tamano(p: Pieza): Tamano {
-  const a = con(p);
-  switch (p.t) {
+function tamano(pieza: Pieza): Tamano {
+  const completa = con(pieza);
+  switch (pieza.t) {
     case 'muro':
-      return [(a.la / 2) * (a.as ? 1.15 : 1), 0.5];
+      return [(completa.la / 2) * (completa.as ? 1.15 : 1), 0.5];
     case 'caja':
-      return [Math.max(a.an, a.la) / 2, a.al * (p.as ? 1.4 : 1)];
+      return [Math.max(completa.an, completa.la) / 2, completa.al * (pieza.as ? 1.4 : 1)];
     case 'movil':
       return [2, 0.9];
     case 'aspa':
@@ -27,13 +27,13 @@ function tamano(p: Pieza): Tamano {
     case 'ventilador':
       return [1.5, 2.2];
     case 'adorno':
-      return [(ADORNOS[a.q]?.radio ?? 1) * a.s, 0];
+      return [(ADORNOS[completa.q]?.radio ?? 1) * completa.s, 0];
     case 'torre':
-      return [a.an * 0.7, 0];
+      return [completa.an * 0.7, 0];
     case 'gente':
       return [1.5, 1.6];
     case 'hoyo':
-      return p.mas ? [1, 0] : [0.9, 2.5];
+      return pieza.mas ? [1, 0] : [0.9, 2.5];
     case 'negro':
       return [2.2, 0.4];
     case 'tornado':
@@ -50,46 +50,46 @@ function tamano(p: Pieza): Tamano {
 }
 
 /** Un pedazo de piso redondo y sin paredes para apoyar lo que va sobre la cancha */
-export function pisoPara(p: Pieza): Pieza | null {
-  if (esCamino(p) || esVista(p)) {
+export function pisoPara(pieza: Pieza): Pieza | null {
+  if (esCamino(pieza) || esVista(pieza)) {
     return null;
   }
 
-  const [radio] = tamano(p);
+  const [radio] = tamano(pieza);
   const disco: Pieza = { i: 2, t: 'disco', x: 0, v: 0, h: 0, g: 0, r: Math.max(1.3, radio + 0.55), n: 32 };
   return { ...disco, ab: bordes(disco).map(borde => borde.nombre) };
 }
 /** Corre un camino para que su centro quede en el medio */
-export function centrar(p: Pieza) {
-  const puntos = caras(p).flatMap(cara => cara.puntos);
+export function centrar(pieza: Pieza) {
+  const puntos = caras(pieza).flatMap(cara => cara.puntos);
   const medio = (l: number[]) => (Math.min(...l) + Math.max(...l)) / 2;
-  p.x = -medio(puntos.map(q => q[0]));
-  p.v = -medio(puntos.map(q => q[1]));
+  pieza.x = -medio(puntos.map(q => q[0]));
+  pieza.v = -medio(puntos.map(q => q[1]));
 }
 
 /** Todo lo que tiene que entrar en la ficha */
-function puntosParaVer(p: Pieza): Punto[] {
-  if (esCamino(p)) {
-    return caras(p).flatMap(cara =>
+function puntosParaVer(pieza: Pieza): Punto[] {
+  if (esCamino(pieza)) {
+    return caras(pieza).flatMap(cara =>
       cara.puntos.flatMap((q, k) => [-0.9, 0.45].map((y): Punto => [q[0], cara.alturas[k] + y, -q[1]]))
     );
   }
 
-  return p.t === 'adorno' ? puntosDelAdorno(p) : puntosAlrededor(p);
+  return pieza.t === 'adorno' ? puntosDelAdorno(pieza) : puntosAlrededor(pieza);
 }
-function puntosDelAdorno(p: Pieza): Punto[] {
-  const vertices = geoAdorno(p.q!, p.c ?? 0).attributes.position;
-  const esVapor = ADORNOS[p.q!].anima === 'vapor';
+function puntosDelAdorno(pieza: Pieza): Punto[] {
+  const vertices = geoAdorno(pieza.q!, pieza.c ?? 0).attributes.position;
+  const esVapor = ADORNOS[pieza.q!].anima === 'vapor';
   return Array.from({ length: vertices.count }, (_, k): Punto => {
     const punto: Punto = [vertices.getX(k), vertices.getY(k), vertices.getZ(k)];
     // el vapor sube y se agranda mientras se anima
     return esVapor ? [punto[0] * 1.15 + 0.65, punto[1] * 1.15 + 2, punto[2] * 1.15] : punto;
   });
 }
-function puntosAlrededor(p: Pieza): Punto[] {
-  const [radio, alto] = tamano(p);
-  const esTorre = p.t === 'torre';
-  const base = esTorre ? p.an! / 2 : (pisoPara(p)?.r ?? radio);
+function puntosAlrededor(pieza: Pieza): Punto[] {
+  const [radio, alto] = tamano(pieza);
+  const esTorre = pieza.t === 'torre';
+  const base = esTorre ? pieza.an! / 2 : (pisoPara(pieza)?.r ?? radio);
   const arriba = Math.min(base, Math.max(0.4, radio)) * 0.75;
   const puntos: Punto[] = [];
   for (let k = 0; k < 16; k++) {
@@ -100,11 +100,11 @@ function puntosAlrededor(p: Pieza): Punto[] {
     }
   }
 
-  if (p.t === 'hoyo' && !p.mas) {
+  if (pieza.t === 'hoyo' && !pieza.mas) {
     puntos.push([1.3, 3.2, 0]);
   }
 
-  if (p.t === 'gente') {
+  if (pieza.t === 'gente') {
     puntos.push([0, 3, 0], [0, -1.6, 0]);
   }
 
@@ -114,21 +114,21 @@ function puntosAlrededor(p: Pieza): Punto[] {
 const CUESTAS = ['sube', 'baja', 'escalera', 'loma'];
 const CHATAS = ['muro', 'impulso', 'negro', 'portal', 'aspa', 'movil', 'salto', 'salida', 'viento'];
 /** Los caminos se miran casi desde arriba; las cuestas, de costado, para que se note cuánto suben */
-function desdeDonde(p: Pieza, id: string): { yaw: number; pitch: number } {
+function desdeDonde(pieza: Pieza, id: string): { yaw: number; pitch: number } {
   const deFrente = Math.PI / 2;
   if (CUESTAS.includes(id)) {
     return { yaw: deFrente - 0.85, pitch: 0.42 };
   }
 
-  if (esCamino(p)) {
+  if (esCamino(pieza)) {
     return { yaw: deFrente, pitch: 0.98 };
   }
 
-  if (CHATAS.includes(p.t) || p.mas || (p.t === 'adorno' && ADORNOS[p.q!].plano)) {
+  if (CHATAS.includes(pieza.t) || pieza.mas || (pieza.t === 'adorno' && ADORNOS[pieza.q!].plano)) {
     return { yaw: deFrente - 0.5, pitch: 0.8 };
   }
 
-  return { yaw: deFrente - 0.5, pitch: p.t === 'torre' ? 0.6 : 0.42 };
+  return { yaw: deFrente - 0.5, pitch: pieza.t === 'torre' ? 0.6 : 0.42 };
 }
 
 const escalar = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

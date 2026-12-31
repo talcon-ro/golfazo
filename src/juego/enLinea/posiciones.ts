@@ -22,7 +22,7 @@ export function mandarPosiciones(dt: number) {
 
   pasaron = 0;
   const enMovimiento = partida.jugadores.filter(
-    j => partida.propio(j) && (j.fase === 'rueda' || j.fase === 'cae')
+    jugador => partida.propio(jugador) && (jugador.fase === 'rueda' || jugador.fase === 'cae')
   );
   if (enMovimiento.length) {
     sala.enviar({ k: 'pos', l: enMovimiento.map(empacar) });

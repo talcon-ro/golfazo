@@ -9,15 +9,15 @@ import { normalesDeJuguete } from '../pelotas/hoyuelos';
 import type { Sorpresas } from './sorpresas';
 import type { Sorpresa } from './tipos';
 
-export function pelotas(s: Sorpresas): Sorpresa {
-  const radio = 0.24 * s.tamano;
+export function pelotas(sorpresas: Sorpresas): Sorpresa {
+  const radio = 0.24 * sorpresas.tamano;
   const cuantas = 90;
-  const malla = s.copias(
+  const malla = sorpresas.copias(
     new THREE.SphereGeometry(radio, 18, 14),
     new THREE.MeshStandardMaterial({ roughness: PELOTA.aspereza, normalMap: normalesDeJuguete() }),
     cuantas
   );
-  const { lugares } = s.escena.campo;
+  const { lugares } = sorpresas.escena.campo;
   const lista = Array.from({ length: cuantas }, (_, i) => {
     const lugar = lugares[i % lugares.length];
     const { caja } = lugar.mundo;
@@ -52,7 +52,7 @@ export function pelotas(s: Sorpresas): Sorpresa {
         if (b.v.y < 0 && b.p.y < piso && b.p.y > piso - 1.4) {
           b.p.y = piso;
           if (b.v.y < -5) {
-            s.chispas.emitir(2, {
+            sorpresas.chispas.emitir(2, {
               p: b.p,
               colores: ['#ffffff'],
               velocidad: 1.5,
@@ -66,7 +66,7 @@ export function pelotas(s: Sorpresas): Sorpresa {
         }
 
         b.giro += dt * 5;
-        s.ponerCopia(malla, i, {
+        sorpresas.ponerCopia(malla, i, {
           x: b.p.x,
           y: b.p.y,
           z: b.p.z,

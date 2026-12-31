@@ -101,8 +101,8 @@ function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Ca
     partida.entorno.t += 0.05;
   }
 
-  const j = partida.jugadores[0];
-  Object.assign(j, {
+  const jugador = partida.jugadores[0];
+  Object.assign(jugador, {
     bola: nuevaBola(lugar),
     salio: true,
     reloj: 1e6,
@@ -112,7 +112,7 @@ function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Ca
   });
   avisos.length = 0;
   const donde = `${nombre} (${x.toFixed(1)}, ${(-z).toFixed(1)})`;
-  const { empujon, atravesadaPor, cayo } = mirarla(partida, j, avisos, nombre);
+  const { empujon, atravesadaPor, cayo } = mirarla(partida, jugador, avisos, nombre);
   if (empujon >= 0) {
     corridas++;
     laQueMasEspero = Math.max(laQueMasEspero, empujon);
@@ -130,14 +130,14 @@ function probarPelota(partida: Partida, avisos: Aviso[], { x, z, t, nombre }: Ca
   }
 }
 /** Deja correr la partida y anota qué le pasó: cuándo la empujaron (-1: nunca) y cuánto tiempo tuvo un brazo adentro */
-function mirarla(partida: Partida, j: Jugador, avisos: Aviso[], nombre: string) {
+function mirarla(partida: Partida, jugador: Jugador, avisos: Aviso[], nombre: string) {
   let empujon = -1;
   let seguido = 0;
   let atravesadaPor = 0;
   let cae = false;
   let vuelve = false;
   let t = 0;
-  for (; t < DURA && !j.embocada; t += FISICA.PASO) {
+  for (; t < DURA && !jugador.embocada; t += FISICA.PASO) {
     partida.paso();
     const nuevos = avisos.splice(0);
     if (empujon < 0 && nuevos.some(aviso => aviso.a === 'empuje' && aviso.por === 'aspa')) {
@@ -146,21 +146,21 @@ function mirarla(partida: Partida, j: Jugador, avisos: Aviso[], nombre: string) 
 
     if (nuevos.some(aviso => aviso.a === 'caida')) {
       cae = true;
-      if (j.golpes > 2) {
+      if (jugador.golpes > 2) {
         problemas.push(`${nombre}: sumó golpe`);
       }
     }
 
     if (nuevos.some(aviso => aviso.a === 'vuelve')) {
       vuelve = true;
-      const { p: lugar, r } = j.bola;
+      const { p: lugar, r } = jugador.bola;
       if (barrido(partida.mundo, lugar.x, lugar.z, lugar.y - r)) {
         problemas.push(`${nombre}: vuelve donde la alcanza`);
       }
     }
 
-    if (j.fase !== 'cae' && j.fase !== 'listo') {
-      seguido = atravesada(partida, j.bola, 0.09) ? seguido + FISICA.PASO : 0;
+    if (jugador.fase !== 'cae' && jugador.fase !== 'listo') {
+      seguido = atravesada(partida, jugador.bola, 0.09) ? seguido + FISICA.PASO : 0;
       atravesadaPor = Math.max(atravesadaPor, seguido);
     }
   }

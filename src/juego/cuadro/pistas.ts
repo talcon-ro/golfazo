@@ -46,14 +46,14 @@ function comoTirar(): string {
   return `Arrastrá hacia atrás desde cualquier parte y soltá. ${girar} girás la cámara`;
 }
 
-function comoColocar({ id, lugar: p, motivo: mal, fijo, lejos }: Colocando): string {
+function comoColocar({ id, lugar, motivo: mal, fijo, lejos }: Colocando): string {
   if (pideRival()) {
     return id === 'swap' && !rivalesPosibles().length
       ? 'Esperá a que alguna pelota rival quede quieta'
       : 'Tocá la pelota de un rival o elegilo en la lista';
   }
 
-  if (p && mal) {
+  if (lugar && mal) {
     return mal;
   }
 
@@ -82,6 +82,6 @@ function cuandoTermino({ controlado, actual }: Cuadro): Pista {
   }
 
   const { seguido } = hoyo;
-  const juega = (j: Jugador | null) => !!j && j.fase !== 'listo';
+  const juega = (jugador: Jugador | null) => !!jugador && jugador.fase !== 'listo';
   return !juega(actual) && juega(seguido) ? [`Mirando a ${txt(seguido!.nombre)}`, ['seguir']] : NADA;
 }

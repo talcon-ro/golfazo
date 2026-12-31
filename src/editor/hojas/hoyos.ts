@@ -204,7 +204,7 @@ function copiarHoyo(ed: Editor) {
   };
 
   const lista = el('<div class="canchas"></div>');
-  lista.append(...CANCHAS.map(c => botonCancha(c, () => elegirHoyo(c))));
+  lista.append(...CANCHAS.map(cancha => botonCancha(cancha, () => elegirHoyo(cancha))));
   cuerpo.append(lista);
   modal(nodo);
 }

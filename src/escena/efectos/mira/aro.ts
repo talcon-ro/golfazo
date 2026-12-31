@@ -23,15 +23,15 @@ export class Aro {
   }
 
   actualizar(cuadro: Cuadro) {
-    const { p, radio, t, tira, enteras, color } = cuadro;
+    const { p: punto, radio, t, tira, enteras, color } = cuadro;
     const { ayuda, malla } = this;
     const tenidas = tira ? round((enteras / PUNTAS) * POR_VUELTA) : 0;
     for (let vuelta = 0; vuelta < VUELTAS; vuelta++) {
       const lejos = radio + 0.74 + vuelta * 0.13;
       for (let i = 0; i < POR_VUELTA; i++) {
         const angulo = ((i + vuelta * 0.5) / POR_VUELTA) * TAU + t * 0.22;
-        const x = p.x + cos(angulo) * lejos;
-        const z = p.z - sin(angulo) * lejos;
+        const x = punto.x + cos(angulo) * lejos;
+        const z = punto.z - sin(angulo) * lejos;
         const tenida = i < tenidas;
         // la vuelta de afuera titila
         const seVe = vuelta === 0 || sin(i * 2.4 + t * 2.2) > 0.15;

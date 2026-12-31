@@ -93,8 +93,8 @@ function enElJuego(e: KeyboardEvent) {
   }
 }
 function apuntar(e: KeyboardEvent, tecla: string) {
-  const j = yo();
-  if (!j || juego.coloca || !juego.partida.puede(j)) {
+  const jugador = yo();
+  if (!jugador || juego.coloca || !juego.partida.puede(jugador)) {
     return;
   }
 

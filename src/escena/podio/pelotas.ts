@@ -45,8 +45,8 @@ export interface Pelota {
   faltaGuino: number;
 }
 
-const conSombra = (g: THREE.BufferGeometry, material: THREE.Material) => {
-  const malla = new THREE.Mesh(g, material);
+const conSombra = (geometria: THREE.BufferGeometry, material: THREE.Material) => {
+  const malla = new THREE.Mesh(geometria, material);
   malla.castShadow = true;
   return malla;
 };
@@ -137,14 +137,14 @@ interface Postura {
 }
 
 /** Sale del hoyo gigante y cae en su lugar dando vueltas. t: segundos desde que salió */
-function enElAire(p: Pelota, t: number): Postura {
+function enElAire(pelota: Pelota, t: number): Postura {
   const desde = -1.3;
-  const impulso = (p.piso - desde + 0.5 * GRAVEDAD * VUELO * VUELO) / VUELO;
+  const impulso = (pelota.piso - desde + 0.5 * GRAVEDAD * VUELO * VUELO) / VUELO;
   const avance = clamp((t - 0.16) / (VUELO - 0.16), 0, 1);
   return {
-    x: p.x * avance,
-    sube: desde + impulso * t - 0.5 * GRAVEDAD * t * t - p.piso,
-    z: mezcla(HOYO.z, p.z, avance),
+    x: pelota.x * avance,
+    sube: desde + impulso * t - 0.5 * GRAVEDAD * t * t - pelota.piso,
+    z: mezcla(HOYO.z, pelota.z, avance),
     vuelta: -TAU * (1 - suave(t / VUELO)),
     giro: 0,
     estira: 1 + 0.16 * clamp(1 - t * 3, 0, 1)
@@ -170,17 +170,17 @@ function aplaste(u: number) {
 }
 
 /** Ya en su lugar, festeja a los saltos. t: segundos desde que cayó */
-function festejando(p: Pelota, t: number): Postura {
-  const { cada, alto } = rebote(p);
+function festejando(pelota: Pelota, t: number): Postura {
+  const { cada, alto } = rebote(pelota);
   const saltos = t / cada;
   const u = saltos % 1;
-  const gana = p.puesto === 1;
+  const gana = pelota.puesto === 1;
   const fuerza = alto * clamp(t * 1.1 + 0.15, 0, 1) * (gana && t < 1.3 ? 0.35 : 1);
-  const daUnaVuelta = p.conTorre && !gana && floor(saltos) % 5 === 4;
+  const daUnaVuelta = pelota.conTorre && !gana && floor(saltos) % 5 === 4;
   return {
-    x: p.x,
+    x: pelota.x,
     sube: 4 * u * (1 - u) * fuerza,
-    z: p.z,
+    z: pelota.z,
     vuelta: 0,
     giro: daUnaVuelta ? suave(u) * TAU : 0,
     estira: 1 + aplaste(u) - max(0, 0.2 - t) * 0.8
@@ -188,50 +188,50 @@ function festejando(p: Pelota, t: number): Postura {
 }
 
 /** Mueve a una que ya salió. todas: para mirar a quien va cayendo */
-export function moverPelota(p: Pelota, todas: Pelota[], dt: number, t: number, hayGanador: boolean) {
-  const { grupo, radio, fase } = p;
-  const desdeQueCayo = t - p.cae;
+export function moverPelota(pelota: Pelota, todas: Pelota[], dt: number, t: number, hayGanador: boolean) {
+  const { grupo, radio, fase } = pelota;
+  const desdeQueCayo = t - pelota.cae;
   const { x, sube, z, vuelta, giro, estira } =
-    desdeQueCayo < 0 ? enElAire(p, t - p.sale) : festejando(p, desdeQueCayo);
-  grupo.position.set(x, p.piso + sube - (1 - estira) * radio, z);
+    desdeQueCayo < 0 ? enElAire(pelota, t - pelota.sale) : festejando(pelota, desdeQueCayo);
+  grupo.position.set(x, pelota.piso + sube - (1 - estira) * radio, z);
   grupo.rotation.set(vuelta, giro + sin(t * 1.5 + fase) * 0.2, sin(t * 2.9 + fase) * 0.07);
   grupo.scale.set(radio * (2 - estira), radio * estira, radio * (2 - estira));
-  mirar(p, x, todas, t, hayGanador);
-  pestanear(p, dt);
-  moverManos(p, desdeQueCayo, t);
+  mirar(pelota, x, todas, t, hayGanador);
+  pestanear(pelota, dt);
+  moverManos(pelota, desdeQueCayo, t);
 }
 
 /** El párpado baja desde arriba: los ojos se achatan hacia su parte de abajo, y cerrados son una rayita */
-function pestanear(p: Pelota, dt: number) {
-  p.faltaGuino = contarPestaneo(p.faltaGuino, dt);
-  const abiertos = 1 - cierreDeOjos(p.faltaGuino);
-  p.cerrados.visible = abiertos < 0.15;
-  p.ojos.visible = !p.cerrados.visible;
-  p.ojos.scale.y = abiertos;
-  p.ojos.position.y = ALTO_AL_CERRARSE * (1 - abiertos);
+function pestanear(pelota: Pelota, dt: number) {
+  pelota.faltaGuino = contarPestaneo(pelota.faltaGuino, dt);
+  const abiertos = 1 - cierreDeOjos(pelota.faltaGuino);
+  pelota.cerrados.visible = abiertos < 0.15;
+  pelota.ojos.visible = !pelota.cerrados.visible;
+  pelota.ojos.scale.y = abiertos;
+  pelota.ojos.position.y = ALTO_AL_CERRARSE * (1 - abiertos);
 }
 
 /** Miran a quien va cayendo; después a la cámara y, cada tanto, a quien ganó */
-function mirar(p: Pelota, x: number, todas: Pelota[], t: number, hayGanador: boolean) {
-  const cayendo = todas.find(otra => otra !== p && t > otra.sale && t < otra.cae);
-  let costado = sin(t * 0.9 + p.fase) * 0.025;
+function mirar(pelota: Pelota, x: number, todas: Pelota[], t: number, hayGanador: boolean) {
+  const cayendo = todas.find(otra => otra !== pelota && t > otra.sale && t < otra.cae);
+  let costado = sin(t * 0.9 + pelota.fase) * 0.025;
   if (cayendo) {
     costado = clamp((cayendo.grupo.position.x - x) * 0.02, -0.07, 0.07);
-  } else if (hayGanador && p.puesto > 1 && sin(t * 0.7 + p.fase) > 0.2) {
+  } else if (hayGanador && pelota.puesto > 1 && sin(t * 0.7 + pelota.fase) > 0.2) {
     costado = clamp(-x * 0.03, -0.07, 0.07);
   }
 
-  p.pupilas.position.set(costado, cayendo ? 0.05 : 0, 0);
+  pelota.pupilas.position.set(costado, cayendo ? 0.05 : 0, 0);
 }
 
 /** Manos sueltas, como las de la gente del fondo: vuelan abiertas, aplauden, y quien gana levanta la copa */
-function moverManos(p: Pelota, desdeQueCayo: number, t: number) {
+function moverManos(pelota: Pelota, desdeQueCayo: number, t: number) {
   if (desdeQueCayo < 0) {
-    manosAbiertas(p);
-  } else if (p.trofeos) {
-    levantarLaCopa(p, p.trofeos, desdeQueCayo, t);
+    manosAbiertas(pelota);
+  } else if (pelota.trofeos) {
+    levantarLaCopa(pelota, pelota.trofeos, desdeQueCayo, t);
   } else {
-    aplaudir(p, t);
+    aplaudir(pelota, t);
   }
 }
 

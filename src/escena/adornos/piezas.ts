@@ -65,7 +65,7 @@ export const pieza = (
   z = 0,
   giro?: Trio,
   escala?: Trio | number
-): Pieza => ({ forma: forma, color: color, lugar: [x, y, z], giro: giro, escala: escala });
+): Pieza => ({ forma, color, lugar: [x, y, z], giro, escala });
 
 /** Caja apoyada: (x, y, z) es el centro de la base */
 export const bloque = (
@@ -103,7 +103,7 @@ export const techo = (
 /** Figura plana acostada en el piso. Las de capa más alta tapan a las otras */
 export const pintura = (forma: THREE.Shape, color: string, capa = 0, curvas = 14): Pieza => ({
   forma: new THREE.ShapeGeometry(forma, curvas).rotateX(-Math.PI / 2),
-  color: color,
+  color,
   lugar: [0, 0.012 + capa * 0.014, 0]
 });
 

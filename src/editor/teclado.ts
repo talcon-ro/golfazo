@@ -85,7 +85,7 @@ const CON_CONTROL: Atajos = {
   d: duplicarElegidas,
   a: ed => {
     elegirHerramienta(ed, 'mano');
-    ed.seleccion = new Set(ed.hoyo.piezas.filter(p => !p.fija).map(p => p.i));
+    ed.seleccion = new Set(ed.hoyo.piezas.filter(pieza => !pieza.fija).map(pieza => pieza.i));
     ponerAlDia(ed);
   },
   g: agruparElegidas,
@@ -112,9 +112,11 @@ function conFlecha(ed: Editor, e: KeyboardEvent) {
 
   ed.hacer(
     () => {
-      const l = ed.elegidas;
-      const apoyadas = encima(l.filter(esCamino), ed.hoyo.piezas).filter(p => !ed.seleccion.has(p.i));
-      mover([...l, ...apoyadas], 0, 0, 0, x, v);
+      const piezas = ed.elegidas;
+      const apoyadas = encima(piezas.filter(esCamino), ed.hoyo.piezas).filter(
+        pieza => !ed.seleccion.has(pieza.i)
+      );
+      mover([...piezas, ...apoyadas], 0, 0, 0, x, v);
     },
     'flecha' + [...ed.seleccion].join(),
     new Set(ed.seleccion)
@@ -149,9 +151,9 @@ const SOLAS: Atajos = {
 };
 /** Con un vértice elegido saca solo ese; si no, las piezas elegidas */
 function suprimir(ed: Editor) {
-  const p = ed.una;
-  if (p?.pts && ed.puntoElegido >= 0) {
-    quitarVertice(ed, p, ed.puntoElegido);
+  const pieza = ed.una;
+  if (pieza?.pts && ed.puntoElegido >= 0) {
+    quitarVertice(ed, pieza, ed.puntoElegido);
   } else {
     quitarPiezas(ed);
   }

@@ -28,10 +28,10 @@ comprobar(
   `los estilos encuentran sus imágenes${faltan.length ? `. Faltan: ${faltan.join(', ')}` : ''}`
 );
 
-const sinFoto = CANCHAS.filter(c => !existsSync(resolve(proyecto, `public/canchas/${c.id}.jpg`)));
+const sinFoto = CANCHAS.filter(cancha => !existsSync(resolve(proyecto, `public/canchas/${cancha.id}.jpg`)));
 comprobar(
   !sinFoto.length,
-  `cada cancha tiene su foto para el menú${sinFoto.length ? `. Faltan: ${sinFoto.map(c => c.id).join(', ')}` : ''}`
+  `cada cancha tiene su foto para el menú${sinFoto.length ? `. Faltan: ${sinFoto.map(cancha => cancha.id).join(', ')}` : ''}`
 );
 
 /** Los archivos, carpetas y comandos que un texto nombra `así`. Los que tienen <algo> o *.algo son ejemplos */

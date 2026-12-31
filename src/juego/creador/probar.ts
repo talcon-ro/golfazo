@@ -111,8 +111,8 @@ function elegirPoderes() {
 }
 /** Lo da, o lo saca si ya lo tenía. Devuelve false si hubo que empezar de nuevo para sumar un rival */
 function darODevolver(id: IdPoder): boolean {
-  const j = yo()!;
-  const { poderes } = j;
+  const jugador = yo()!;
+  const { poderes } = jugador;
   const casillero = poderes.indexOf(id);
   if (casillero >= 0) {
     poderes.splice(casillero, 1);
@@ -145,8 +145,8 @@ function sumarRival(id: IdPoder, teniaPoderes: IdPoder[]) {
   darODevolver(id);
 }
 function darAlgoParaRobar() {
-  const rivales = juego.partida.jugadores.filter(q => q !== yo());
-  if (!rivales.some(q => q.poderes.length)) {
+  const rivales = juego.partida.jugadores.filter(jugador => jugador !== yo());
+  if (!rivales.some(jugador => jugador.poderes.length)) {
     const [regalo] = barajar(IDS.filter(q => q !== 'steal'));
     rivales[0].poderes.push(regalo);
   }

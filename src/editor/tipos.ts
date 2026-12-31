@@ -146,11 +146,11 @@ export const r2 = (n: number) => Math.round(n * 100) / 100;
 /** Con qué nombre se guardan las preferencias del creador en el navegador */
 export const PREF = 'golfazo-creador';
 /** Una copia de la pieza, con sus listas también copiadas */
-export const hechas = (p: Pieza): Pieza => ({
-  ...p,
-  ...(p.pts ? { pts: [...p.pts] } : {}),
-  ...(p.ab ? { ab: [...p.ab] } : {}),
-  ...(p.po ? { po: [...p.po] } : {})
+export const hechas = (pieza: Pieza): Pieza => ({
+  ...pieza,
+  ...(pieza.pts ? { pts: [...pieza.pts] } : {}),
+  ...(pieza.ab ? { ab: [...pieza.ab] } : {}),
+  ...(pieza.po ? { po: [...pieza.po] } : {})
 });
 /** Se reusan en cada cuadro, para no crear objetos nuevos */
 export const HSL = { h: 0, s: 0, l: 0 };

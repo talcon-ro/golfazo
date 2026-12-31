@@ -62,10 +62,11 @@ export const BRAZOS: Record<number, number[]> = {
 export const CAMINO: Tipo[] = ['recto', 'curva', 'esquina', 'disco', 'anillo', 'escalera', 'forma', 'trazo'];
 /** Las que solo están para que se vea lindo */
 export const VISTA: Tipo[] = ['torre', 'adorno', 'gente'];
-export const esCamino = (p: Pieza) => CAMINO.includes(p.t);
-export const esVista = (p: Pieza) => VISTA.includes(p.t);
+export const esCamino = (pieza: Pieza) => CAMINO.includes(pieza.t);
+export const esVista = (pieza: Pieza) => VISTA.includes(pieza.t);
 /** Va apoyada en el piso, a la altura que tenga ahí */
-export const vaEnPiso = (p: Pieza) => !esCamino(p) && !esVista(p) && p.t !== 'viento' && p.t !== 'ventilador';
+export const vaEnPiso = (pieza: Pieza) =>
+  !esCamino(pieza) && !esVista(pieza) && pieza.t !== 'viento' && pieza.t !== 'ventilador';
 /** Una pieza con todas las medidas que use su tipo */
 export type PiezaCompleta = Pieza &
   Required<
@@ -96,7 +97,7 @@ export type PiezaCompleta = Pieza &
     >
   >;
 /** La pieza con lo que le falte completado */
-export const con = (p: Pieza) => ({ ...DEF[p.t], ...p }) as PiezaCompleta;
+export const con = (pieza: Pieza) => ({ ...DEF[pieza.t], ...pieza }) as PiezaCompleta;
 /** Redondea a tres decimales, así los mapas guardados ocupan poco */
 export const r3 = (n: number) => Math.round(n * 1000) / 1000;
 /** De las coordenadas de la pieza (l a la derecha, s adelante) a las del hoyo, y al revés */

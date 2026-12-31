@@ -59,12 +59,12 @@ export class PoderesDelHud {
   private escuchar(caja: HTMLElement) {
     /** el poder que está debajo del cursor. jugador: solo si es de la reserva */
     const cual = (e: Event) => {
-      const n = (e.target as HTMLElement).closest<HTMLElement>('.ran.hay,.reserva [data-id]');
-      if (!n) {
+      const nodo = (e.target as HTMLElement).closest<HTMLElement>('.ran.hay,.reserva [data-id]');
+      if (!nodo) {
         return null;
       }
 
-      const { k, j, id } = n.dataset;
+      const { k, j, id } = nodo.dataset;
       return { casillero: +k!, jugador: j === undefined ? undefined : +j, id: id as IdPoder };
     };
 
@@ -182,13 +182,13 @@ export class PoderesDelHud {
   /** Por turnos: los poderes de quienes ya embocaron quedan a mano para usarlos contra el resto */
   private dibujarReserva(partida: Partida, juega: Jugador | null) {
     const grupos: string[] = [];
-    for (const j of partida.config.turnos ? partida.jugadores : []) {
-      if (j.tipo === 'humano' && j !== juega && partida.esperando(j)) {
-        const botones = j.poderes.map((id, k) =>
-          motivoNoUsar(partida, j, id) ? '' : this.botonDeReserva(j, id, k)
+    for (const jugador of partida.config.turnos ? partida.jugadores : []) {
+      if (jugador.tipo === 'humano' && jugador !== juega && partida.esperando(jugador)) {
+        const botones = jugador.poderes.map((id, k) =>
+          motivoNoUsar(partida, jugador, id) ? '' : this.botonDeReserva(jugador, id, k)
         );
         if (botones.some(b => b)) {
-          grupos.push(`<div>${caraDe(j)}${botones.join('')}</div>`);
+          grupos.push(`<div>${caraDe(jugador)}${botones.join('')}</div>`);
         }
       }
     }
@@ -197,21 +197,21 @@ export class PoderesDelHud {
     this.piezas.poner('reserva', grupos.join(''));
   }
 
-  private botonDeReserva(j: Jugador, id: IdPoder, k: number): string {
-    const elegido = this.esElElegido(j.i, k);
-    const enUso = this.estaEnUso(j.i, id) ? 'uso' : '';
-    const ayuda = `${txt(j.nombre)}: ${PODERES[id].nombre}. El primer toque lo elige y el segundo lo activa`;
-    return `<button class="${elegido ? 'pre' : enUso}" data-j="${j.i}" data-k="${k}" data-id="${id}" aria-pressed="${elegido}" aria-label="${ayuda}">${cubo(id)}</button>`;
+  private botonDeReserva(jugador: Jugador, id: IdPoder, k: number): string {
+    const elegido = this.esElElegido(jugador.i, k);
+    const enUso = this.estaEnUso(jugador.i, id) ? 'uso' : '';
+    const ayuda = `${txt(jugador.nombre)}: ${PODERES[id].nombre}. El primer toque lo elige y el segundo lo activa`;
+    return `<button class="${elegido ? 'pre' : enUso}" data-j="${jugador.i}" data-k="${k}" data-id="${id}" aria-pressed="${elegido}" aria-label="${ayuda}">${cubo(id)}</button>`;
   }
 
-  private dibujarCasilleros(partida: Partida, j: Jugador) {
+  private dibujarCasilleros(partida: Partida, jugador: Jugador) {
     const casilleros = [0, 1, 2].map(k => {
-      const id = j.poderes[k] as IdPoder | undefined;
+      const id = jugador.poderes[k] as IdPoder | undefined;
       return {
         id,
-        elegido: !!id && this.esElElegido(j.i, k),
-        enUso: !!id && this.estaEnUso(j.i, id) && j.poderes.indexOf(id) === k,
-        sirve: !id || !motivoNoUsar(partida, j, id)
+        elegido: !!id && this.esElElegido(jugador.i, k),
+        enUso: !!id && this.estaEnUso(jugador.i, id) && jugador.poderes.indexOf(id) === k,
+        sirve: !id || !motivoNoUsar(partida, jugador, id)
       };
     });
     if (!this.piezas.esNuevo('casilleros', JSON.stringify(casilleros))) {
@@ -219,29 +219,29 @@ export class PoderesDelHud {
     }
 
     const caja = this.piezas.dame('ranuras');
-    caja.classList.toggle('conpre', this.elegido?.jugador === j.i);
-    todos('.ran', caja).forEach((n, k) => {
+    caja.classList.toggle('conpre', this.elegido?.jugador === jugador.i);
+    todos('.ran', caja).forEach((nodo, k) => {
       const { id, elegido, enUso, sirve } = casilleros[k];
-      n.classList.toggle('hay', !!id);
-      n.classList.toggle('pre', elegido);
-      n.classList.toggle('uso', enUso);
-      n.classList.toggle('no', !sirve);
-      marcar(n, elegido || enUso);
-      n.setAttribute('aria-label', ayudaDelCasillero(k, id, elegido));
-      this.cambiarCubo(n, id);
+      nodo.classList.toggle('hay', !!id);
+      nodo.classList.toggle('pre', elegido);
+      nodo.classList.toggle('uso', enUso);
+      nodo.classList.toggle('no', !sirve);
+      marcar(nodo, elegido || enUso);
+      nodo.setAttribute('aria-label', ayudaDelCasillero(k, id, elegido));
+      this.cambiarCubo(nodo, id);
     });
   }
 
-  private cambiarCubo(n: HTMLElement, id?: IdPoder) {
-    if (n.dataset.id === (id ?? '')) {
+  private cambiarCubo(nodo: HTMLElement, id?: IdPoder) {
+    if (nodo.dataset.id === (id ?? '')) {
       return;
     }
 
-    n.dataset.id = id ?? '';
-    n.querySelector('.alza')!.innerHTML = id ? cubo(id) : '';
-    n.style.setProperty('--c', id ? colorDe(id) : '');
+    nodo.dataset.id = id ?? '';
+    nodo.querySelector('.alza')!.innerHTML = id ? cubo(id) : '';
+    nodo.style.setProperty('--c', id ? colorDe(id) : '');
     if (id) {
-      reanimar(n, 'entra');
+      reanimar(nodo, 'entra');
     }
   }
 }

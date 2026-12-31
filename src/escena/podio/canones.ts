@@ -18,7 +18,7 @@ interface Canon {
 const gTubo = (color: string) =>
   fundir(
     [
-      { forma: new THREE.CylinderGeometry(0.46, 0.36, 1.5, 24, 1, true), color: color, lugar: [0, 0.55, 0] },
+      { forma: new THREE.CylinderGeometry(0.46, 0.36, 1.5, 24, 1, true), color, lugar: [0, 0.55, 0] },
       {
         forma: new THREE.CylinderGeometry(0.38, 0.3, 1.5, 24, 1, true),
         color: '#33203f',
@@ -37,7 +37,7 @@ const gTubo = (color: string) =>
         lugar: [0, 1.3, 0],
         giro: [PI / 2, 0, 0]
       },
-      { forma: new THREE.SphereGeometry(0.38, 20, 12), color: color, lugar: [0, -0.2, 0] }
+      { forma: new THREE.SphereGeometry(0.38, 20, 12), color, lugar: [0, -0.2, 0] }
     ],
     true
   );
@@ -47,17 +47,17 @@ const gCarro = (claro: string, color: string) =>
   fundir(
     [
       { forma: bloque(1, 0.5, 0.9, 0.07), color: claro, lugar: [0, 0.32, 0] },
-      ...LADOS.flatMap((s): Pieza[] => [
+      ...LADOS.flatMap((lado): Pieza[] => [
         {
           forma: cilindro(0.42, 0.42, 0.16, 26),
           color: BLANCO,
-          lugar: [s * 0.58, 0.42, 0],
+          lugar: [lado * 0.58, 0.42, 0],
           giro: [0, 0, PI / 2]
         },
         {
           forma: cilindro(0.18, 0.18, 0.2, 16),
-          color: color,
-          lugar: [s * 0.59, 0.42, 0],
+          color,
+          lugar: [lado * 0.59, 0.42, 0],
           giro: [0, 0, PI / 2]
         }
       ])

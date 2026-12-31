@@ -30,7 +30,7 @@ export function destello(): THREE.Mesh {
     new THREE.InstancedBufferAttribute(new Float32Array(CIRCULOS.flatMap(d => d.slice(3))), 3)
   );
   g.instanceCount = CIRCULOS.length;
-  const m = new THREE.Mesh(
+  const malla = new THREE.Mesh(
     g,
     new THREE.ShaderMaterial({
       transparent: true,
@@ -43,7 +43,7 @@ export function destello(): THREE.Mesh {
         'varying vec2 vQ; varying vec3 vC; varying float vK; void main(){ float r = length( vQ ), a = mix( pow( max( 0., 1. - r ), 3. ) * .55, smoothstep( 1., .93, r ) * ( .05 + .1 * smoothstep( .6, .97, r ) ), vK ); gl_FragColor = vec4( vC * a, 1. ); }'
     })
   );
-  m.frustumCulled = false;
-  m.renderOrder = 60;
-  return m;
+  malla.frustumCulled = false;
+  malla.renderOrder = 60;
+  return malla;
 }

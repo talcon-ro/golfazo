@@ -32,7 +32,7 @@ const nombreLimpio = (nombre: unknown) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 12) || 'Jugador';
-const tipoDeError = (e: unknown) => (e as { type?: string }).type;
+const tipoDeError = (error: unknown) => (error as { type?: string }).type;
 
 interface Contacto {
   conexion: DataConnection;
@@ -82,9 +82,9 @@ export class Sala {
           }
         });
         return sala;
-      } catch (e) {
-        if (tipoDeError(e) !== 'unavailable-id' || intento > 3) {
-          throw e;
+      } catch (error) {
+        if (tipoDeError(error) !== 'unavailable-id' || intento > 3) {
+          throw error;
         }
       }
     }
@@ -99,9 +99,9 @@ export class Sala {
     });
     try {
       await sala.esperarRespuesta(conexion);
-    } catch (e) {
+    } catch (error) {
       sala.salir();
-      throw e;
+      throw error;
     }
 
     const seCerro = () => {

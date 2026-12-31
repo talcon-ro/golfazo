@@ -51,7 +51,7 @@ function pasoEnBorde(piso: number[], x0: number, v0: number, x1: number, v1: num
     nz,
     tx: -nz,
     tz: nx,
-    largo: largo,
+    largo,
     sube: ((alturaB - alturaA) / largo) * (-nz * tx + nx * tz),
     pareja: 0,
     color: 0

@@ -72,7 +72,9 @@ function mirarElJuego(dt: number): Cuadro {
 /** Metros desde cada copa hasta la pelota más cercana: la bandera se levanta */
 function pelotasCercaDeCadaCopa(): number[] {
   const { partida } = juego;
-  const pelotas = partida.jugadores.filter(j => (j.fase !== 'listo' && j.salio) || entraEnLaCopa(j));
+  const pelotas = partida.jugadores.filter(
+    jugador => (jugador.fase !== 'listo' && jugador.salio) || entraEnLaCopa(jugador)
+  );
   return partida.mundo.hoyos.map(copa =>
     Math.min(9, ...pelotas.map(({ bola: { p } }) => Math.hypot(copa.x - p.x, copa.z - p.z)))
   );

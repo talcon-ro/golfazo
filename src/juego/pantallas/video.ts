@@ -131,15 +131,15 @@ export function video() {
 
   const losFinos = el('<div class="finos"></div>');
   losFinos.append(...finos.map(control => control.n));
-  const n = el('<div class="ops"></div>');
-  n.append(estilo.n, notaDelEstilo, niveles.n, nota, laResolucion.n, losFinos);
+  const nodo = el('<div class="ops"></div>');
+  nodo.append(estilo.n, notaDelEstilo, niveles.n, nota, laResolucion.n, losFinos);
   // en los iPhone no existe
   if ('requestFullscreen' in document.documentElement) {
-    n.append(botonPantallaCompleta());
+    nodo.append(botonPantallaCompleta());
   }
 
   ponerAlDia();
-  return n;
+  return nodo;
 }
 
 /** Un renglón con varios botones, de los que se elige uno */
@@ -154,15 +154,15 @@ function botonera<Valor extends string | number | boolean>({
   elegida: () => Valor;
   alElegir: (valor: Valor) => void;
 }): Control {
-  const n = el(`<div class="op"><span>${titulo}</span><div class="seg"></div></div>`);
+  const nodo = el(`<div class="op"><span>${titulo}</span><div class="seg"></div></div>`);
   const botones = opciones.map(([valor, nombre]) => {
     const boton = el<HTMLButtonElement>(`<button>${nombre}</button>`);
     boton.onclick = () => alElegir(valor);
     return { boton, valor };
   });
-  n.querySelector('.seg')!.append(...botones.map(({ boton }) => boton));
+  nodo.querySelector('.seg')!.append(...botones.map(({ boton }) => boton));
   return {
-    n,
+    n: nodo,
     mostrar: () => {
       const actual = elegida();
       botones.forEach(({ boton, valor }) => marcar(boton, valor === actual));
@@ -172,14 +172,14 @@ function botonera<Valor extends string | number | boolean>({
 
 /** La resolución va en una barra, como el volumen. Se aplica al soltarla */
 function resolucion(alCambiar: () => void): Control {
-  const n = el(`<label class="op vol">Resolución
+  const nodo = el(`<label class="op vol">Resolución
     <output></output>
     <input type="range" min="50" max="200" step="5">
     <i class="banderin"></i>
   </label>`);
-  const barra = n.querySelector('input')!;
+  const barra = nodo.querySelector('input')!;
   const escribir = () => {
-    n.querySelector('output')!.textContent = `${barra.value} %`;
+    nodo.querySelector('output')!.textContent = `${barra.value} %`;
     barra.style.setProperty('--v', `${((Number(barra.value) - 50) / 150) * 100}%`);
   };
 
@@ -190,7 +190,7 @@ function resolucion(alCambiar: () => void): Control {
   };
 
   return {
-    n,
+    n: nodo,
     mostrar: () => {
       barra.value = String(Math.round(detalleActual().resolucion * 100));
       escribir();
@@ -199,8 +199,8 @@ function resolucion(alCambiar: () => void): Control {
 }
 
 function botonPantallaCompleta() {
-  const n = el('<div><button class="b s">Pantalla completa</button></div>');
-  n.querySelector('button')!.addEventListener('click', () => {
+  const nodo = el('<div><button class="b s">Pantalla completa</button></div>');
+  nodo.querySelector('button')!.addEventListener('click', () => {
     if (document.fullscreenElement) {
       void document.exitFullscreen();
     } else {
@@ -209,5 +209,5 @@ function botonPantallaCompleta() {
         .catch(() => aviso('Este navegador no permite pantalla completa.'));
     }
   });
-  return n;
+  return nodo;
 }

@@ -12,17 +12,17 @@ import { canjeables, motivoNoUsar, usarPoder } from './poderes';
 import type { Jugador, OpPoder } from './tipos';
 
 /** Prueba sus poderes en cualquier orden y usa el primero que le convenga. Devuelve si usó alguno */
-export function usarPoderBot(partida: Partida, j: Jugador): boolean {
-  for (const k of mezclar(j.poderes.map((_, i) => i))) {
-    const id = j.poderes[k];
-    if (motivoNoUsar(partida, j, id)) {
+export function usarPoderBot(partida: Partida, jugador: Jugador): boolean {
+  for (const k of mezclar(jugador.poderes.map((_, i) => i))) {
+    const id = jugador.poderes[k];
+    if (motivoNoUsar(partida, jugador, id)) {
       continue;
     }
 
     const como = COMO_LO_USA[id];
-    const datos = como ? como(partida, j, id) : {};
+    const datos = como ? como(partida, jugador, id) : {};
     if (datos) {
-      return usarPoder(partida, j, k, datos);
+      return usarPoder(partida, jugador, k, datos);
     }
   }
 
@@ -30,25 +30,28 @@ export function usarPoderBot(partida: Partida, j: Jugador): boolean {
 }
 
 /** Dónde o contra quién lo usa. null: ahora no le conviene. Los que no están acá se usan apenas se puede */
-type Como = (partida: Partida, j: Jugador, id: IdPoder) => OpPoder | null;
+type Como = (partida: Partida, jugador: Jugador, id: IdPoder) => OpPoder | null;
 const COMO_LO_USA: Partial<Record<IdPoder, Como>> = {
-  magnet: (partida, j) => (distanciaAlHoyo(partida, j) > 16 ? null : {}),
+  magnet: (partida, jugador) => (distanciaAlHoyo(partida, jugador) > 16 ? null : {}),
   ghost: soloDeLejos,
   chip: soloDeLejos,
-  rewind: (partida, j) => {
-    const { p } = j.historia[j.historia.length - 1];
+  rewind: (partida, jugador) => {
+    const { p } = jugador.historia[jugador.historia.length - 1];
     const deVuelta = distNav(partida.mundo.nav, p.x, p.z);
-    return deVuelta - distanciaAlHoyo(partida, j) > 4 ? null : {};
+    return deVuelta - distanciaAlHoyo(partida, jugador) > 4 ? null : {};
   },
-  unlova: (partida, j) => {
-    const cerca = ({ bola: { p } }: Jugador) => Math.hypot(p.x - j.bola.p.x, p.z - j.bola.p.z) < 7;
-    return !partida.rivales(j).some(cerca) && Math.random() < 0.8 ? null : {};
+  unlova: (partida, jugador) => {
+    const cerca = ({ bola: { p } }: Jugador) =>
+      Math.hypot(p.x - jugador.bola.p.x, p.z - jugador.bola.p.z) < 7;
+    return !partida.rivales(jugador).some(cerca) && Math.random() < 0.8 ? null : {};
   },
-  steal: (partida, j) => ({ otro: uno(partida.jugadores.filter(q => q !== j && q.poderes.length)) }),
-  swap: (partida, j) => {
-    const lejania = (q: Jugador) => distanciaAlHoyo(partida, q);
-    const [mejor] = canjeables(partida, j).sort((a, b) => lejania(a) - lejania(b));
-    return lejania(j) - lejania(mejor) < 5 ? null : { otro: mejor };
+  steal: (partida, jugador) => ({
+    otro: uno(partida.jugadores.filter(otro => otro !== jugador && otro.poderes.length))
+  }),
+  swap: (partida, jugador) => {
+    const lejania = (otro: Jugador) => distanciaAlHoyo(partida, otro);
+    const [mejor] = canjeables(partida, jugador).sort((a, b) => lejania(a) - lejania(b));
+    return lejania(jugador) - lejania(mejor) < 5 ? null : { otro: mejor };
   },
   teleport: elegirDondeAparecer,
   wind: soplarAUnRival,
@@ -57,16 +60,16 @@ const COMO_LO_USA: Partial<Record<IdPoder, Como>> = {
   tornado: ponerCercaDeUnRival
 };
 
-function soloDeLejos(partida: Partida, j: Jugador): OpPoder | null {
-  return distanciaAlHoyo(partida, j) < 9 ? null : {};
+function soloDeLejos(partida: Partida, jugador: Jugador): OpPoder | null {
+  return distanciaAlHoyo(partida, jugador) < 9 ? null : {};
 }
 
 /** Entre muchos lugares al azar, el más cercano al hoyo, si le ahorra bastante camino */
-function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder | null {
+function elegirDondeAparecer(partida: Partida, jugador: Jugador, id: IdPoder): OpPoder | null {
   const { mundo } = partida;
-  const { p: desde } = j.bola;
+  const { p: desde } = jugador.bola;
   let mejor: V3 | null = null;
-  let menor = distanciaAlHoyo(partida, j) - 5;
+  let menor = distanciaAlHoyo(partida, jugador) - 5;
   for (let n = 0; n < 60; n++) {
     const a = Math.random() * 6.283;
     const r = ALCANCE_TELEPORT * Math.sqrt(Math.random());
@@ -76,7 +79,7 @@ function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder
     }
 
     const d = distNav(mundo.nav, p.x, p.z);
-    if (d < menor && !motivoNoLugar(partida, j, id, p.x, p.z)) {
+    if (d < menor && !motivoNoLugar(partida, jugador, id, p.x, p.z)) {
       menor = d;
       mejor = p;
     }
@@ -86,8 +89,8 @@ function elegirDondeAparecer(partida: Partida, j: Jugador, id: IdPoder): OpPoder
 }
 
 /** Para alejarlo del hoyo, más o menos */
-function soplarAUnRival(partida: Partida, j: Jugador): OpPoder | null {
-  const rivales = partida.rivales(j);
+function soplarAUnRival(partida: Partida, jugador: Jugador): OpPoder | null {
+  const rivales = partida.rivales(jugador);
   if (!rivales.length) {
     return null;
   }
@@ -100,16 +103,16 @@ function soplarAUnRival(partida: Partida, j: Jugador): OpPoder | null {
 }
 
 /** Cerca de un rival, o en cualquier lado si ahí no hay lugar */
-function ponerCercaDeUnRival(partida: Partida, j: Jugador, id: IdPoder): OpPoder | null {
-  const rivales = partida.rivales(j);
-  const { p: centro } = (rivales.length ? uno(rivales) : j).bola;
+function ponerCercaDeUnRival(partida: Partida, jugador: Jugador, id: IdPoder): OpPoder | null {
+  const rivales = partida.rivales(jugador);
+  const { p: centro } = (rivales.length ? uno(rivales) : jugador).bola;
   const { x0, x1, z0, z1 } = partida.mundo.caja;
   for (let n = 0; n < 14; n++) {
     const p =
       n < 9
         ? { x: centro.x + (Math.random() - 0.5) * 9, y: 0, z: centro.z + (Math.random() - 0.5) * 9 }
         : { x: entre(x0, x1), y: 0, z: entre(z0, z1) };
-    if (!motivoNoLugar(partida, j, id, p.x, p.z) && !estorbaMucho(partida, id, p.x, p.z)) {
+    if (!motivoNoLugar(partida, jugador, id, p.x, p.z) && !estorbaMucho(partida, id, p.x, p.z)) {
       return { p };
     }
   }

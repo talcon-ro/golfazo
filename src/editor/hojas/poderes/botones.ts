@@ -9,16 +9,16 @@ export function botonesDePoderes(alTocar: (id: IdPoder) => void) {
   const nodo = el('<div class="ed-pods"></div>');
   for (const id of IDS) {
     const { nombre, desc } = PODERES[id];
-    const b = el(
+    const boton = el(
       `<button data-p="${id}" style="--c:${colorDe(id)}" title="${txt(desc)}">${cubo(id)}<span>${nombre}</span></button>`
     );
-    b.onclick = () => alTocar(id);
-    nodo.append(b);
+    boton.onclick = () => alTocar(id);
+    nodo.append(boton);
   }
 
   const marcar = (elegidos: IdPoder[]) => {
-    for (const b of nodo.querySelectorAll<HTMLElement>('[data-p]')) {
-      b.setAttribute('aria-pressed', String(elegidos.includes(b.dataset.p as IdPoder)));
+    for (const boton of nodo.querySelectorAll<HTMLElement>('[data-p]')) {
+      boton.setAttribute('aria-pressed', String(elegidos.includes(boton.dataset.p as IdPoder)));
     }
   };
 

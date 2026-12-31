@@ -117,11 +117,11 @@ export function gCopa(bandera: string): THREE.BufferGeometry {
         lugar: [0, 1.36, 0],
         giro: [PI / 2, 0, 0]
       },
-      ...LADOS.map((s): Pieza => ({
+      ...LADOS.map((lado): Pieza => ({
         forma: new THREE.TorusGeometry(0.2, 0.055, 8, 20, PI * 1.15),
         color: ORO_OSCURO,
-        lugar: [s * 0.46, 1.1, 0],
-        giro: [0, 0, s > 0 ? -PI * 0.6 : PI * 0.45]
+        lugar: [lado * 0.46, 1.1, 0],
+        giro: [0, 0, lado > 0 ? -PI * 0.6 : PI * 0.45]
       })),
       {
         forma: bloque(0.24, 0.24, 0.06, 0.03, 1),

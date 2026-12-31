@@ -3,12 +3,12 @@
 import { giro } from './tipos';
 
 /** ¿(x, v) está adentro del contorno P? */
-export const dentroDe = (P: number[][], x: number, v: number) => {
+export const dentroDe = (puntos: number[][], x: number, v: number) => {
   let r = false;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+  for (let i = 0, j = puntos.length - 1; i < puntos.length; j = i++) {
     if (
-      P[i][1] > v !== P[j][1] > v &&
-      x < ((P[j][0] - P[i][0]) * (v - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]
+      puntos[i][1] > v !== puntos[j][1] > v &&
+      x < ((puntos[j][0] - puntos[i][0]) * (v - puntos[i][1])) / (puntos[j][1] - puntos[i][1]) + puntos[i][0]
     ) {
       r = !r;
     }

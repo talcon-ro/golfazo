@@ -71,7 +71,11 @@ export const aclara = (color: string, k: number) =>
 export const oscurece = (color: string, k: number) => new THREE.Color(color).multiplyScalar(1 - k);
 
 /** Pasa un punto del hoyo a la cancha armada */
-export const enCancha = (o: V3, x: number, y: number, z: number) => [x + o.x, y + o.y, z + o.z];
+export const enCancha = (origen: V3, x: number, y: number, z: number) => [
+  x + origen.x,
+  y + origen.y,
+  z + origen.z
+];
 
 function cajaDe(lugares: Lugar[]) {
   const caja = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };

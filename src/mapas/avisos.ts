@@ -36,13 +36,13 @@ const NOMBRE: Partial<Record<Tipo, string>> = {
   negro: 'Un agujero negro',
   tornado: 'Un tornado'
 };
-const nombre = ({ t }: Pieza) => NOMBRE[t] ?? 'Algo';
+const nombre = ({ t: tipo }: Pieza) => NOMBRE[tipo] ?? 'Algo';
 
 /** Todo lo que hay para avisar, de lo más importante a lo menos */
-export function avisos(h: HoyoMapa): Aviso[] {
-  const { piezas } = h;
+export function avisos(hoyo: HoyoMapa): Aviso[] {
+  const { piezas } = hoyo;
   const caminos = piezas.filter(esCamino);
-  if (!caminos.some(p => caras(p).length)) {
+  if (!caminos.some(pieza => caras(pieza).length)) {
     return [
       {
         id: 'sinpiso',
@@ -53,18 +53,18 @@ export function avisos(h: HoyoMapa): Aviso[] {
     ];
   }
 
-  const salidas = piezas.filter(p => p.t === 'salida');
-  const hoyos = piezas.filter(p => p.t === 'hoyo');
-  const mundo = conectar(aDatos(h), h);
+  const salidas = piezas.filter(pieza => pieza.t === 'salida');
+  const hoyos = piezas.filter(pieza => pieza.t === 'hoyo');
+  const mundo = conectar(aDatos(hoyo), hoyo);
   const l: Aviso[] = [
     ...queFalta(salidas, hoyos),
-    ...salidas.flatMap(p => deLaSalida(mundo, p)),
-    ...hoyos.flatMap(p => delHoyo(mundo, p, hoyos.length === 1)),
-    ...piezas.flatMap(p => deLoDemas(mundo, p, piezas)),
-    ...caminos.filter(seCruza).map((p): Aviso => ({
+    ...salidas.flatMap(pieza => deLaSalida(mundo, pieza)),
+    ...hoyos.flatMap(pieza => delHoyo(mundo, pieza, hoyos.length === 1)),
+    ...piezas.flatMap(pieza => deLoDemas(mundo, pieza, piezas)),
+    ...caminos.filter(seCruza).map((pieza): Aviso => ({
       id: 'cruzada',
       grave: false,
-      pieza: p.i,
+      pieza: pieza.i,
       texto: 'Los bordes de esta forma se cruzan: una parte queda sin piso.',
       arreglo: 'Desenredarla'
     }))
@@ -79,7 +79,7 @@ export function avisos(h: HoyoMapa): Aviso[] {
     });
   }
 
-  agregarEstrechos(l, h);
+  agregarEstrechos(l, hoyo);
   l.push(...encimados(caminos));
   if (esEnorme(piezas, mundo)) {
     l.push({
@@ -115,51 +115,65 @@ function queFalta(salidas: Pieza[], hoyos: Pieza[]): Aviso[] {
   return l;
 }
 
-const enElAire = (mundo: Mundo, p: Pieza) => Number.isNaN(suelo(mundo, p.x, -p.v));
+const enElAire = (mundo: Mundo, pieza: Pieza) => Number.isNaN(suelo(mundo, pieza.x, -pieza.v));
 
-function deLaSalida(mundo: Mundo, p: Pieza): Aviso[] {
-  if (enElAire(mundo, p)) {
+function deLaSalida(mundo: Mundo, pieza: Pieza): Aviso[] {
+  if (enElAire(mundo, pieza)) {
     return [
       {
         id: 'aire',
         grave: true,
-        pieza: p.i,
+        pieza: pieza.i,
         texto: 'La salida quedó en el aire: la pelota se cae apenas empieza.',
         arreglo: 'Llevarla al camino'
       }
     ];
   }
 
-  return tapado(mundo, p.x, p.v, MEDIDAS.RADIO_PELOTA)
-    ? [{ id: 'tapado', grave: true, pieza: p.i, texto: 'Hay algo encima de la salida.', arreglo: 'Correrla' }]
+  return tapado(mundo, pieza.x, pieza.v, MEDIDAS.RADIO_PELOTA)
+    ? [
+        {
+          id: 'tapado',
+          grave: true,
+          pieza: pieza.i,
+          texto: 'Hay algo encima de la salida.',
+          arreglo: 'Correrla'
+        }
+      ]
     : [];
 }
 
-function delHoyo(mundo: Mundo, p: Pieza, esElUnico: boolean): Aviso[] {
-  if (enElAire(mundo, p)) {
+function delHoyo(mundo: Mundo, pieza: Pieza, esElUnico: boolean): Aviso[] {
+  if (enElAire(mundo, pieza)) {
     return [
       {
         id: 'aire',
         grave: true,
-        pieza: p.i,
+        pieza: pieza.i,
         texto: 'Un hoyo quedó en el aire.',
         arreglo: 'Llevarlo al camino'
       }
     ];
   }
 
-  if (tapado(mundo, p.x, p.v, 0.1, [p.x, p.v])) {
+  if (tapado(mundo, pieza.x, pieza.v, 0.1, [pieza.x, pieza.v])) {
     return [
-      { id: 'tapado', grave: esElUnico, pieza: p.i, texto: 'Hay algo encima del hoyo.', arreglo: 'Correrlo' }
+      {
+        id: 'tapado',
+        grave: esElUnico,
+        pieza: pieza.i,
+        texto: 'Hay algo encima del hoyo.',
+        arreglo: 'Correrlo'
+      }
     ];
   }
 
-  return estaChueco(mundo, p)
+  return estaChueco(mundo, pieza)
     ? [
         {
           id: 'chueco',
           grave: false,
-          pieza: p.i,
+          pieza: pieza.i,
           texto: 'Un hoyo está sobre una rampa o pegado al borde: la pelota puede pasar de largo.',
           arreglo: 'Llevarlo a un lugar plano'
         }
@@ -176,23 +190,26 @@ function estaChueco(mundo: Mundo, { x, v }: Pieza): boolean {
   });
 }
 
-function deLoDemas(mundo: Mundo, p: Pieza, piezas: Pieza[]): Aviso[] {
+function deLoDemas(mundo: Mundo, pieza: Pieza, piezas: Pieza[]): Aviso[] {
   const l: Aviso[] = [];
-  if (vaEnPiso(p) && p.t !== 'salida' && p.t !== 'hoyo' && enElAire(mundo, p)) {
+  if (vaEnPiso(pieza) && pieza.t !== 'salida' && pieza.t !== 'hoyo' && enElAire(mundo, pieza)) {
     l.push({
       id: 'aire',
       grave: false,
-      pieza: p.i,
-      texto: `${nombre(p)} quedó en el aire.`,
+      pieza: pieza.i,
+      texto: `${nombre(pieza)} quedó en el aire.`,
       arreglo: 'Llevarlo al camino'
     });
   }
 
-  if (p.t === 'portal' && piezas.filter(q => q.t === 'portal' && q.par === p.par).length % 2) {
+  if (
+    pieza.t === 'portal' &&
+    piezas.filter(otra => otra.t === 'portal' && otra.par === pieza.par).length % 2
+  ) {
     l.push({
       id: 'portalsolo',
       grave: false,
-      pieza: p.i,
+      pieza: pieza.i,
       texto: 'Este portal no tiene pareja: no lleva a ningún lado.',
       arreglo: 'Ponerle pareja'
     });
@@ -202,12 +219,12 @@ function deLoDemas(mundo: Mundo, p: Pieza, piezas: Pieza[]): Aviso[] {
 }
 
 /** Una forma libre con dos bordes que se cruzan */
-function seCruza(p: Pieza): boolean {
-  if (p.t !== 'forma') {
+function seCruza(pieza: Pieza): boolean {
+  if (pieza.t !== 'forma') {
     return false;
   }
 
-  const contorno = caras(p)[0]?.puntos ?? [];
+  const contorno = caras(pieza)[0]?.puntos ?? [];
   const n = contorno.length;
   const siguiente = (i: number) => contorno[(i + 1) % n];
   return contorno.some((a, i) =>
@@ -220,23 +237,23 @@ function seCruza(p: Pieza): boolean {
 
 /** Lo que no deja entrar bien la pelota a un hoyo, si no se avisó ya de otra manera */
 function agregarEstrechos(l: Aviso[], h: HoyoMapa) {
-  for (const { p, h: hoyo } of tapan(h)) {
+  for (const { p: pieza, h: hoyo } of tapan(h)) {
     if (
       l.some(
         aviso =>
           (aviso.id === 'tapado' && aviso.pieza === hoyo.i) ||
-          (aviso.id === 'estrecho' && aviso.pieza === p.i)
+          (aviso.id === 'estrecho' && aviso.pieza === pieza.i)
       )
     ) {
       continue;
     }
 
-    const queHace = p.t === 'tornado' ? 'pasa por arriba del' : 'no deja entrar bien la pelota al';
+    const queHace = pieza.t === 'tornado' ? 'pasa por arriba del' : 'no deja entrar bien la pelota al';
     l.push({
       id: 'estrecho',
       grave: false,
-      pieza: p.i,
-      texto: `${nombre(p)} ${queHace} hoyo.`,
+      pieza: pieza.i,
+      texto: `${nombre(pieza)} ${queHace} hoyo.`,
       arreglo: 'Correrlo'
     });
   }

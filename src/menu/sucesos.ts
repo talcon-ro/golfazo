@@ -157,7 +157,7 @@ export class Sucesos {
     const { sorpresas, cielo } = this.mandos.escena;
     const partida = this.mandos.partida();
     const quien = uno(partida.jugadores);
-    const jugando = partida.jugadores.find(j => j.fase !== 'listo') ?? quien;
+    const jugando = partida.jugadores.find(jugador => jugador.fase !== 'listo') ?? quien;
     if (esDePoder(cual)) {
       this.acercar(jugando.i);
     }
@@ -198,8 +198,8 @@ export class Sucesos {
         aplicarPoder(partida, quien, 'wind', { dir: Math.random() * 6.283 });
         break;
       case 'gigantes':
-        for (const j of partida.jugadores) {
-          j.proximoTiro.super = true;
+        for (const jugador of partida.jugadores) {
+          jugador.proximoTiro.super = true;
         }
 
         aplicarPoder(partida, quien, 'super');

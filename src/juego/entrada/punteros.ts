@@ -108,8 +108,8 @@ function empezarGesto(e: PointerEvent) {
     return;
   }
 
-  const j = yo();
-  if (apoyados.size === 1 && j && partida.puede(j)) {
+  const jugador = yo();
+  if (apoyados.size === 1 && jugador && partida.puede(jugador)) {
     empezarArrastre(e);
   }
 }
@@ -200,15 +200,15 @@ function soltarPoder(e: PointerEvent) {
 
   coloca.cursor = [e.clientX, e.clientY];
   moverPrevia();
-  const { lugar: p, motivo: mal, direccion: dir, lejos } = coloca;
+  const { lugar, motivo: mal, direccion: dir, lejos } = coloca;
   if (esViento) {
     // sin arrastrar, el lugar queda y falta tocar hacia dónde
-    if (p && lejos) {
-      confirmar({ p, dir });
+    if (lugar && lejos) {
+      confirmar({ p: lugar, dir });
     }
   } else if (mal) {
     aviso(mal);
-  } else if (p) {
-    confirmar({ p });
+  } else if (lugar) {
+    confirmar({ p: lugar });
   }
 }

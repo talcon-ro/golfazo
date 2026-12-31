@@ -9,26 +9,26 @@ import type { Sorpresa } from './tipos';
 
 const DURA = 20;
 
-export function luciernagas(s: Sorpresas): Sorpresa {
-  const { marco } = s;
+export function luciernagas(sorpresas: Sorpresas): Sorpresa {
+  const { marco } = sorpresas;
   const cuantas = marco ? 64 : 90;
   const vaiven = marco ? marco.media * 0.045 : 3;
-  const malla = s.copias(
-    bola(marco ? marco.media * 0.0062 : 0.055 * s.tamano, 1),
+  const malla = sorpresas.copias(
+    bola(marco ? marco.media * 0.0062 : 0.055 * sorpresas.tamano, 1),
     new THREE.MeshBasicMaterial({ color: brillo('#d4f090', 1.7) }),
     cuantas,
     false
   );
-  const { centro: c, radio } = s.escena.campo;
+  const { centro, radio } = sorpresas.escena.campo;
   const enElMenu = () => ({
-    x: c.x + entre(-radio, radio),
+    x: centro.x + entre(-radio, radio),
     y: entre(0.4, 5.5),
-    z: c.z + entre(-radio * 0.8, radio * 0.8)
+    z: centro.z + entre(-radio * 0.8, radio * 0.8)
   });
   const lista = Array.from({ length: cuantas }, () => {
     const hueco = marco ? uno(marco.libres) : null;
     const { x, y, z } = hueco
-      ? s.enPlano(hueco.x + entre(-0.08, 0.08), hueco.y + entre(-0.08, 0.08))
+      ? sorpresas.enPlano(hueco.x + entre(-0.08, 0.08), hueco.y + entre(-0.08, 0.08))
       : enElMenu();
     return { x, y, z, fase: Math.random() * 40, apuro: entre(0.25, 0.7) };
   });
@@ -37,7 +37,7 @@ export function luciernagas(s: Sorpresas): Sorpresa {
     paso: (_, t) => {
       const cuanta = Math.min(1, t * 0.7, (DURA - t) * 0.7);
       lista.forEach((q, i) =>
-        s.ponerCopia(malla, i, {
+        sorpresas.ponerCopia(malla, i, {
           x: q.x + Math.sin(t * q.apuro + q.fase) * vaiven,
           y: q.y + (Math.sin(t * q.apuro * 1.7 + q.fase) * vaiven) / 3,
           z: q.z + Math.cos(t * q.apuro * 0.8 + q.fase) * vaiven,

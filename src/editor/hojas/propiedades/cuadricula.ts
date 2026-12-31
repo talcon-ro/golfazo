@@ -34,7 +34,7 @@ export function cuadricula(ed: Editor): HTMLElement {
     valor => (ed.anchoDeTrazo = valor),
     TAMANO
   );
-  const hayTrabadas = ed.hoyo.piezas.some(p => p.fija);
+  const hayTrabadas = ed.hoyo.piezas.some(pieza => pieza.fija);
   return cuadro(
     'ed-pan',
     nota('Elegí una pieza para ver sus números. Con Shift elegís varias.'),
@@ -58,15 +58,15 @@ function refrescar(ed: Editor, accion: 'grilla' | 'iman') {
   hacerAccion(ed, accion);
 }
 function espejarTodo(ed: Editor) {
-  ed.seleccion = new Set(ed.hoyo.piezas.map(p => p.i));
+  ed.seleccion = new Set(ed.hoyo.piezas.map(pieza => pieza.i));
   hacerAccion(ed, 'espejo');
   ed.seleccion.clear();
   ponerAlDia(ed);
 }
 function destrabarTodo(ed: Editor) {
   ed.hacer(() => {
-    for (const p of ed.hoyo.piezas) {
-      delete p.fija;
+    for (const pieza of ed.hoyo.piezas) {
+      delete pieza.fija;
     }
   });
 }

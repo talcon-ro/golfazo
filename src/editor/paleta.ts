@@ -23,10 +23,10 @@ export interface Cajon {
   icono: string;
   l: Ficha[];
 }
-const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({
+const f = (id: string, n: string, tipo: Tipo, p: Partial<Pieza> = {}): Ficha => ({
   id,
   nombre: n,
-  tipo: t,
+  tipo,
   medidas: p
 });
 const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
@@ -128,7 +128,7 @@ export const CAJONES: Cajon[] = [
   }
 ];
 /** Todas las fichas, de corrido */
-export const FICHAS = CAJONES.flatMap(c => c.l);
+export const FICHAS = CAJONES.flatMap(cajon => cajon.l);
 /** Los dibujos de las fichas vienen todos en una imagen: cuántos por fila, cuántos píxeles mide cada uno y en qué
     orden están */
 export const COLS = 12;
@@ -174,22 +174,22 @@ export const NOMBRES: Record<Tipo, string> = {
   gente: 'Público'
 };
 /** Cómo se llama una pieza puesta. Un adorno, por lo que es */
-export const nombreDe = (p: Pieza) => {
-  if (p.t === 'adorno') {
-    return ADORNOS[p.q ?? '']?.nombre ?? 'Adorno';
+export const nombreDe = (pieza: Pieza) => {
+  if (pieza.t === 'adorno') {
+    return ADORNOS[pieza.q ?? '']?.nombre ?? 'Adorno';
   }
 
-  if (p.t === 'caja' && p.as) {
-    return ASPECTOS[p.as]?.nombre ?? 'Bloque';
+  if (pieza.t === 'caja' && pieza.as) {
+    return ASPECTOS[pieza.as]?.nombre ?? 'Bloque';
   }
 
-  if (p.t === 'muro' && p.as) {
-    return ['', 'Pared en Y', 'Pared en T', 'Codo', 'Cruz'][p.as] ?? 'Pared';
+  if (pieza.t === 'muro' && pieza.as) {
+    return ['', 'Pared en Y', 'Pared en T', 'Codo', 'Cruz'][pieza.as] ?? 'Pared';
   }
 
-  if (p.t === 'hoyo' && p.mas) {
-    return `Copa +${p.mas}`;
+  if (pieza.t === 'hoyo' && pieza.mas) {
+    return `Copa +${pieza.mas}`;
   }
 
-  return NOMBRES[p.t];
+  return NOMBRES[pieza.t];
 };

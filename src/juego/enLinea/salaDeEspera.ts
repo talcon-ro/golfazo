@@ -21,7 +21,7 @@ export function salaDeEspera() {
     jugarDeFondo();
   }
 
-  const n = el(`<section class="vent" style="--an:780px">
+  const nodo = el(`<section class="vent" style="--an:780px">
     <header><h2>Sala</h2></header>
     <div class="cuerpo">
       <div class="fila entre">
@@ -33,20 +33,20 @@ export function salaDeEspera() {
       <div class="fila entre"><button class="b s" data-v>Salir de la sala</button></div>
     </div>
   </section>`);
-  const copiar = n.querySelector<HTMLElement>('[data-l]')!;
+  const copiar = nodo.querySelector<HTMLElement>('[data-l]')!;
   copiar.onclick = () => void copiarEnlace(copiar, enlaceDe(sala));
-  n.querySelector<HTMLElement>('[data-v]')!.onclick = ir.alInicio;
-  const centro = n.querySelector('[data-c]')!;
+  nodo.querySelector<HTMLElement>('[data-v]')!.onclick = ir.alInicio;
+  const centro = nodo.querySelector('[data-c]')!;
   if (sala.anfitrion) {
     const empezar = el('<button class="b p g">Empezar</button>');
     empezar.onclick = () => empezarEnLinea(eleccion);
     centro.append(contadorDeBots(sala), selector(eleccion, true));
-    n.querySelector('.cuerpo')!.lastElementChild!.append(empezar);
+    nodo.querySelector('.cuerpo')!.lastElementChild!.append(empezar);
   } else {
     centro.append(el('<p class="lema">Esperando a que el anfitrión empiece la partida.</p>'));
   }
 
-  pantalla(n, true);
+  pantalla(nodo, true);
 }
 
 function listaDeGente({ gente, yo }: Sala): string {
@@ -83,15 +83,15 @@ async function copiarEnlace(boton: HTMLElement, enlace: string) {
 function contadorDeBots({ gente }: Sala) {
   const maximo = Math.max(0, LUGARES - gente.length);
   eleccion.bots = Math.min(eleccion.bots, maximo);
-  const n = el(`<div class="fila">
+  const nodo = el(`<div class="fila">
     <b>Bots</b>
     <button class="b s i" aria-label="Menos bots">−</button>
     <span class="num" style="font-size:1.4rem;font-weight:900;min-width:1em;text-align:center"></span>
     <button class="b s i" aria-label="Más bots">+</button>
   </div>`);
-  const [menos, mas] = n.querySelectorAll('button');
+  const [menos, mas] = nodo.querySelectorAll('button');
   const mostrar = () => {
-    n.querySelector('.num')!.textContent = String(eleccion.bots);
+    nodo.querySelector('.num')!.textContent = String(eleccion.bots);
     menos.disabled = eleccion.bots < 1;
     mas.disabled = eleccion.bots >= maximo;
   };
@@ -104,5 +104,5 @@ function contadorDeBots({ gente }: Sala) {
   menos.onclick = sumar(-1);
   mas.onclick = sumar(1);
   mostrar();
-  return n;
+  return nodo;
 }

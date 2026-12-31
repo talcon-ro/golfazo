@@ -9,7 +9,7 @@ import type { PedidoPlan } from '../partida/tipos';
 import { planear } from './planear';
 
 let clave = '';
-let m: Mundo;
+let mundo: Mundo;
 let mapa: Mapa | undefined;
 self.onmessage = (e: MessageEvent<PedidoPlan & { n: number; clave: string }>) => {
   const q = e.data;
@@ -22,9 +22,9 @@ self.onmessage = (e: MessageEvent<PedidoPlan & { n: number; clave: string }>) =>
   if (k !== clave) {
     const o = { i: c.i, m: mapa && claveDe({ i: 0, m: mapa }) === q.clave ? mapa : undefined };
     const datos = hoyoDe(o, q.hoyo);
-    m = compilar(c.espejo ? espejar(datos) : datos, !!o.m);
+    mundo = compilar(c.espejo ? espejar(datos) : datos, !!o.m);
     clave = k;
   }
 
-  self.postMessage({ n: q.n, plan: planear(m, q.bola, q.mods, q.entorno, q.error, q.visto) });
+  self.postMessage({ n: q.n, plan: planear(mundo, q.bola, q.mods, q.entorno, q.error, q.visto) });
 };

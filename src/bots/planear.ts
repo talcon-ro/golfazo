@@ -110,7 +110,7 @@ function caminoLibre(mundo: Mundo, bola: Bola, { puestos }: Entorno) {
   const lugares = puestos.map(({ p }) => p);
   const esquivando = lugares.length ? navegar(mundo, lugares) : mundo.nav;
   const hayPaso = distNav(esquivando, bola.p.x, bola.p.z) < Infinity;
-  const tapaUnaCopa = lugares.some(p => mundo.hoyos.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 1));
+  const tapaUnaCopa = lugares.some(p => mundo.hoyos.some(copa => Math.hypot(copa.x - p.x, copa.z - p.z) < 1));
   const tapado = !hayPaso || tapaUnaCopa;
   return { nav: tapado ? mundo.nav : esquivando, tapado };
 }

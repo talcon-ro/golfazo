@@ -52,44 +52,44 @@ export function actualizarPila(pila: Pila, tropa: Tropa, tema: Tema, { dt, reloj
 }
 
 /** Ánimo, parpadeo y mirada */
-function pasarElTiempo(b: Bicho, dt: number) {
-  b.tAnimo += dt;
-  if (b.animo !== 'quieto' && b.tAnimo > b.dura) {
-    b.animo = 'quieto';
-    b.tAnimo = 0;
+function pasarElTiempo(bicho: Bicho, dt: number) {
+  bicho.tAnimo += dt;
+  if (bicho.animo !== 'quieto' && bicho.tAnimo > bicho.dura) {
+    bicho.animo = 'quieto';
+    bicho.tAnimo = 0;
   }
 
-  b.faltaParpadeo = contarPestaneo(b.faltaParpadeo, dt);
+  bicho.faltaParpadeo = contarPestaneo(bicho.faltaParpadeo, dt);
 
-  b.faltaMirada -= dt;
-  if (b.faltaMirada < 0 && dt) {
-    b.faltaMirada = 0.5 + Math.random() * 2.4;
+  bicho.faltaMirada -= dt;
+  if (bicho.faltaMirada < 0 && dt) {
+    bicho.faltaMirada = 0.5 + Math.random() * 2.4;
     const alCentro = Math.random() < 0.5;
-    b.miraA.x = alCentro ? 0 : Math.random() * 2 - 1;
-    b.miraA.y = alCentro ? -0.25 : Math.random() * 1.2 - 0.7;
+    bicho.miraA.x = alCentro ? 0 : Math.random() * 2 - 1;
+    bicho.miraA.y = alCentro ? -0.25 : Math.random() * 1.2 - 0.7;
   }
 
   const k = min(1, dt * 14);
-  b.mira.x += (b.miraA.x - b.mira.x) * k;
-  b.mira.y += (b.miraA.y - b.mira.y) * k;
+  bicho.mira.x += (bicho.miraA.x - bicho.mira.x) * k;
+  bicho.mira.y += (bicho.miraA.y - bicho.mira.y) * k;
 }
 
 /** Alterna entre hacer algo y no hacer nada */
-function elegirActo(b: Bicho, dt: number, puedeDormir: boolean, acompanado: boolean) {
-  b.tActo += dt;
-  b.faltaActo -= dt;
-  if (b.faltaActo >= 0) {
+function elegirActo(bicho: Bicho, dt: number, puedeDormir: boolean, acompanado: boolean) {
+  bicho.tActo += dt;
+  bicho.faltaActo -= dt;
+  if (bicho.faltaActo >= 0) {
     return;
   }
 
-  const actos = esVecino(b.especie) ? DE_VECINO : ACTOS[b.especie];
-  b.acto = b.acto === 'nada' ? actos[(Math.random() * actos.length) | 0] : 'nada';
-  if ((b.acto === 'duerme' && !puedeDormir) || (b.acto === 'charla' && !acompanado)) {
-    b.acto = 'mira';
+  const actos = esVecino(bicho.especie) ? DE_VECINO : ACTOS[bicho.especie];
+  bicho.acto = bicho.acto === 'nada' ? actos[(Math.random() * actos.length) | 0] : 'nada';
+  if ((bicho.acto === 'duerme' && !puedeDormir) || (bicho.acto === 'charla' && !acompanado)) {
+    bicho.acto = 'mira';
   }
 
-  b.tActo = 0;
-  b.faltaActo = b.acto === 'duerme' ? 6 + Math.random() * 7 : 2.4 + Math.random() * 3.4;
+  bicho.tActo = 0;
+  bicho.faltaActo = bicho.acto === 'duerme' ? 6 + Math.random() * 7 : 2.4 + Math.random() * 3.4;
 }
 
 /** Sube al empezar y baja al terminar: así ningún movimiento arranca de golpe */
