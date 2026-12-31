@@ -36,8 +36,8 @@ export interface Penacho {
 const esCopa = (planta: Copa | Penacho): planta is Copa => 'centro' in planta;
 
 /** Las listas que llegan al shader. position: el centro de la lámina, igual en sus cuatro esquinas. esquina: hacia dónde
-    y cuánto se corre cada una. su tercer número: 0 si es de una copa, 1 si nace del suelo y no puede
-    volcarse, y 2 si además tiene florcitas, que son lo único que lleva el color de la luz */
+    y cuánto se corre cada una; su tercer número es 0 si es de una copa, 1 si nace del suelo y no puede volcarse, y 2 si
+    además tiene florcitas: ahí solo las flores llevan el color de la luz */
 class Laminas {
   private listas = {
     position: [3, [] as number[]],

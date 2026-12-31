@@ -37,11 +37,11 @@ Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio 
 
 **Nochebuena** es un pueblito nevado la noche del 24: nieve que cae y se junta en los bordes, lucecitas de colores en todas las paredes, torres envueltas para regalo, un taller de juguetes, un living con hogar, una pista de hielo donde la pelota casi no frena, techos con chimeneas y un árbol gigante con el hoyo en la estrella. Siempre es de noche, cada tanto cruza el trineo de Papá Noel y suenan villancicos tradicionales en una cajita de música. Los adornos y el trineo también están en el creador.
 
-**Colina Sakura** es un anime de seis episodios, dibujado para que parezca pintado en 2D: cielo de nubes gigantes, colores en dos tonos, línea fina de color, manchas de sol entre las hojas, pétalos que caen y líneas de velocidad en los tiros fuertes. Se va camino a la escuela, se cruza un estanque con carpas y un paso a nivel con tren, se pasa por la feria, se sube por los arcos del santuario y se termina abajo de un cerezo gigante. El público son animalitos de ojos grandes, la música es propia y por el cielo pasa una bandada de grullas de papel.
+**Colina Sakura** es un anime de seis episodios, dibujado como los fondos de una película pintada a mano: un valle con río y bosque, cielo de nubes a pincel, árboles con sus hojas, pastos que mueve el viento, muros de piedra con hiedra, pétalos que caen y líneas de velocidad en los tiros fuertes. La cancha y los personajes llevan línea fina de color y sombra en dos tonos, para que se distingan del fondo. Se va camino a la escuela, se cruza un estanque donde nadan las carpas y un paso a nivel con tren, se pasa por la feria, se sube por los arcos del santuario y se termina abajo de un cerezo gigante. El público son animalitos de ojos grandes, la música es propia y por el cielo pasa una bandada de grullas de papel.
 
 ## Creador de mapas
 
-Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 108 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
+Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 112 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
 
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.
@@ -124,9 +124,10 @@ Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen 
 | `npm run publicar`                  | Compila el juego en `publicado/`                                                                  |
 | `npm run dibujar:fichas`            | Rehace las miniaturas del creador. Hace falta después de sumar una pieza o un adorno              |
 | `npm run dibujar:mano`              | Rehace el guante del creador                                                                      |
+| `npm run dibujar:pinturas`          | Rehace a pincel las nubes, las hojas y los pastos de Colina Sakura                                |
 | `npm run dibujar:tarjetas -- plaza` | Rehace la foto de una cancha para el menú                                                         |
 
-Los tres `dibujar` abren un navegador solos y necesitan [Playwright](https://playwright.dev), que se instala aparte.
+Los cuatro `dibujar` abren un navegador solos y necesitan [Playwright](https://playwright.dev), que se instala aparte.
 
 Está hecho con TypeScript, [Three.js](https://threejs.org) para el 3D, [PeerJS](https://peerjs.com) para jugar en línea y [Vite](https://vite.dev) para compilar. Las carpetas están explicadas en la [guía](GUIA.md#cómo-está-armado).
 

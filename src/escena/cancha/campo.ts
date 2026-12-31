@@ -126,7 +126,7 @@ export class Campo {
     }
 
     if (tema.anime) {
-      this.raiz.add(armarValle(obra, alrededor, semilla, solo ? 0 : 1));
+      this.raiz.add(armarValle(obra, alrededor, semilla, !solo));
       plantarLomas(this.raiz, obra, semilla);
     }
 

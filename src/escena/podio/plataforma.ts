@@ -4,7 +4,19 @@ import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { matColor } from '../comun/colores';
 import { caja, fundir, type Pieza } from '../comun/piezas';
-import { BLANCO, bloque, borde, dePista, HOYO, LADOS, malla, tenir, type Taller } from './piezas';
+import {
+  BLANCO,
+  bloque,
+  borde,
+  CLASE,
+  comoPared,
+  dePista,
+  HOYO,
+  LADOS,
+  malla,
+  tenir,
+  type Taller
+} from './piezas';
 
 const { sin, cos, PI } = Math;
 const ANCHO = 15.4;
@@ -13,7 +25,8 @@ const ALTO = 34;
 const FONDO_HOYO = '#120b22';
 
 export function ponerPlataforma(raiz: THREE.Object3D, taller: Taller) {
-  malla(raiz, dePista(fundir(paredes(taller), true)), taller.pared);
+  const muros = fundir(paredes(taller), true);
+  malla(raiz, taller.tema.anime ? comoPared(muros, CLASE.muro, () => 0) : dePista(muros), taller.pared);
   malla(
     raiz,
     fundir(borde(ANCHO + 0.1, LARGO + 0.1, 0.1, taller.claro, { grosor: 0.34, alto: 0.34 }), true),
@@ -24,7 +37,7 @@ export function ponerPlataforma(raiz: THREE.Object3D, taller: Taller) {
   ponerVaso(raiz, taller);
 }
 
-/** Las cuatro paredes, con cubos que sobresalen adelante */
+/** Las cuatro paredes, con cubos que sobresalen adelante. En Colina Sakura son de piedra pintada, y los cubos sobran */
 function paredes({ tema, azar }: Taller): Pieza[] {
   const y = -ALTO / 2 + 0.02;
   const piezas: Pieza[] = [
@@ -39,7 +52,7 @@ function paredes({ tema, azar }: Taller): Pieza[] {
       lugar: [lado * (ANCHO / 2 - 0.25), y, 0]
     }))
   ];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < (tema.anime ? 0 : 15); i++) {
     const lado = 0.5 + azar();
     piezas.push({
       forma: bloque(lado, lado, lado, 0.05),
@@ -121,6 +134,12 @@ const TORRES_PUBLICO = [
   [14.8, -4.8, 0.6, 3.2]
 ];
 
+/** El techo de la torre que está más cerca de un punto */
+function altoDelPublico(x: number, z: number): number {
+  const lejos = ([tx, tz]: number[]) => Math.hypot(x - tx, z - tz);
+  return TORRES_PUBLICO.reduce((mejor, torre) => (lejos(torre) < lejos(mejor) ? torre : mejor))[2];
+}
+
 /** Devuelve dónde se para la gente */
 export function ponerTorresDelPublico(raiz: THREE.Object3D, { tema, azar, pared }: Taller): V3[] {
   const piezas = TORRES_PUBLICO.flatMap(([x, z, y, ancho]): Pieza[] => {
@@ -134,6 +153,7 @@ export function ponerTorresDelPublico(raiz: THREE.Object3D, { tema, azar, pared 
       }
     ];
   });
-  malla(raiz, dePista(fundir(piezas, true)), pared);
+  const torres = fundir(piezas, true);
+  malla(raiz, tema.anime ? comoPared(torres, CLASE.casa, altoDelPublico) : dePista(torres), pared);
   return TORRES_PUBLICO.map(([x, z, y]) => ({ x, y: y + 0.06, z }));
 }

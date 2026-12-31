@@ -39,7 +39,7 @@ export const CIELO_ANIME = `
     if ( el < .02 ) {   // más abajo del horizonte, prados que se pierden en la bruma
       vec2 p = v.xz / max( .012, - v.y ) * .32; float mano = texture2D( tPincel, p * .4 ).b + ( texture2D( tPincel, p * 1.7 ).r - .5 ) * .2;
       vec3 prado = mix( ${enShader('#5f9c5c')}, ${enShader('#8cba62')}, smoothstep( .46, .54, mano ) );
-      c = mix( prado * luz, b, smoothstep( -.5, -.04, el ) );
+      c = mix( prado * luz, b, .8 * smoothstep( -.2, 0., el ) );
     }
     vec4 nube = nubesPintadas( az + t * .0009, el, luz );
     if ( el > -.03 && el < .71 ) c = mix( c, nube.rgb, nube.a * smoothstep( -.02, .05, el ) );

@@ -96,7 +96,12 @@ function puntosDelAdorno(pieza: Pieza): Punto[] {
       return [x * 1.15 + 0.65, y * 1.15 + 2, z * 1.15];
     }
 
-    return anima === 'nada' ? [x + pez.x, y, z + pez.z] : [x, y, z];
+    if (anima === 'nada') {
+      const [c, s] = [Math.cos(pez.giro), Math.sin(pez.giro)];
+      return [pez.x + x * c + z * s, y, pez.z - x * s + z * c];
+    }
+
+    return [x, y, z];
   });
 }
 const puntosDe = ({ attributes: { position } }: BufferGeometry) =>
