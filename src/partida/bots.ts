@@ -3,7 +3,6 @@
 import { ERROR, normal, type Plan } from '../bots/planear';
 import { uno } from '../comun/azar';
 import type { V3 } from '../comun/tipos';
-import { MEDIDAS } from '../configuracion/medidas';
 import { copiaBola } from '../fisica/bola';
 import { copiaEntorno } from '../fisica/entorno';
 import { tresMiras } from './mira';
@@ -39,12 +38,11 @@ export function pensarBot(partida: Partida, jugador: Jugador, dt: number) {
   }
 }
 
-/** Con una XL en la boca del hoyo no se entra: conviene esperar a que se achique y caiga. Una que quedó quieta al lado
-    no se va sola, así que a esa no se la espera */
-const hayQueEsperar = ({ entorno, mundo }: Partida, { bola }: Jugador) =>
-  entorno.tapones.some(
-    ({ de, p }) =>
-      de !== bola.de && mundo.hoyos.some(copa => Math.hypot(copa.x - p.x, copa.z - p.z) < MEDIDAS.RADIO_HOYO)
+/** Con una XL tapando el hoyo no se entra: conviene esperar a que se achique y caiga. A una que quedó quieta al lado no se
+    la espera, porque no se va sola */
+const hayQueEsperar = ({ entorno, jugadores }: Partida, jugador: Jugador) =>
+  jugadores.some(
+    otro => otro !== jugador && otro.fase === 'rueda' && entorno.tapones.some(({ de }) => de === otro.bola.de)
   );
 
 /** El plan se calcula aparte, para que el juego no se trabe. Cuando llega, solo sirve si nada cambió mientras tanto */
