@@ -207,21 +207,21 @@ export const PODERES: Record<IdPoder, Poder> = {
     'Black Hole Bumper',
     'entorno',
     'punto',
-    'Un bumper que atrae a las pelotas cercanas. Tiene tres vidas a la vista.',
+    'Un bumper que atrae a las pelotas cercanas, también a la tuya. Tiene tres vidas a la vista.',
     ICONO_PODER.negro
   ),
   tornado: P(
     'Tornado',
     'entorno',
     'punto',
-    'Un tornado que por 30 segundos revolea a los rivales que se acercan.',
+    'Un tornado que por 30 segundos revolea a todas las pelotas que se acercan, también a la tuya.',
     ICONO_PODER.tornado
   ),
   wind: P(
     'Wind',
     'entorno',
     'viento',
-    'Por 30 segundos sopla una ráfaga fina desde donde elijas hasta el final del mapa. Se lleva las pelotas que toca, también las quietas, hasta que algo las frene.',
+    'Por 30 segundos sopla una ráfaga fina desde donde elijas hasta el final del mapa. Se lleva las pelotas que toca, también las quietas y la tuya, hasta que algo las frene.',
     ICONO_PODER.wind,
     true
   ),

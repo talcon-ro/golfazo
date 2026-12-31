@@ -66,14 +66,11 @@ function ponerARodar(partida: Partida, jugador: Jugador, { por, velocidad }: Emp
   partida.avisar({ a: 'empuje', j: jugador, por });
 }
 
-/** Un tornado la tira para arriba, para afuera y un poco de costado, como si girara con él */
+/** Un tornado la tira para arriba, para afuera y un poco de costado, como si girara con él. A todas, también a la de quien
+    lo puso */
 function empujonDeTornado({ entorno }: Partida, jugador: Jugador): Empujon | undefined {
   const { p } = jugador.bola;
   for (const tornado of entorno.tornados) {
-    if (tornado.de === jugador.i) {
-      continue;
-    }
-
     const centro = posTornado(tornado, entorno.t);
     const dx = p.x - centro.x;
     const dz = p.z - centro.z;

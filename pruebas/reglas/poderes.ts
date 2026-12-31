@@ -162,6 +162,71 @@ function alcanceDeUnlovaball() {
   );
 }
 
+/** Los que cambian la cancha */
+const DE_ENTORNO = IDS.filter(id => PODERES[id].clase === 'entorno');
+
+/** Un lugar en el camino de la salida al hoyo, un poco al costado: así el que atrae la desvía, en vez de solo apurarla */
+function enElCamino(partida: Partida, jugador: Jugador, id: IdPoder) {
+  const { salida } = partida.mundo;
+  const { dx, dz } = haciaElHoyo(partida.mundo);
+  for (let lejos = 2; lejos < 8; lejos += 0.25) {
+    const lugar = apoyoEn(partida.mundo, salida.x + dx * lejos + dz * 0.4, salida.z + dz * lejos - dx * 0.4);
+    if (!motivoNoLugar(partida, jugador, id, lugar.x, lugar.z)) {
+      return lugar;
+    }
+  }
+
+  throw new Error(`no hay lugar en el camino para ${id}`);
+}
+
+/** Dónde termina la pelota de alguien con un tiro de la salida al hoyo, y con ese poder puesto en el camino */
+function terminaEn(quienTira: number, id?: IdPoder) {
+  const { partida } = partidaNueva(2);
+  const [yo] = partida.jugadores;
+  const tira = partida.jugadores[quienTira];
+  const { dx, dz } = haciaElHoyo(partida.mundo);
+  const haciaDonde = Math.atan2(-dz, dx);
+  if (id) {
+    yo.poderes = [id];
+    usarPoder(partida, yo, 0, {
+      p: PODERES[id].pide === 'punto' ? enElCamino(partida, yo, id) : partida.mundo.salida,
+      dir: haciaDonde
+    });
+  }
+
+  partida.disparar(tira, haciaDonde, 0.75);
+  correr(partida, 2.5);
+  return { ...tira.bola.p };
+}
+
+/** Lo que se pone en la cancha vale para todos: también para quien lo puso */
+function entornoParaTodos() {
+  const [mia, suya] = [terminaEn(0), terminaEn(1)];
+  for (const id of DE_ENTORNO) {
+    const cuanto = (a: typeof mia, b: typeof mia) => Math.hypot(a.x - b.x, a.z - b.z);
+    const aMi = cuanto(terminaEn(0, id), mia);
+    const alOtro = cuanto(terminaEn(1, id), suya);
+    comprobar(
+      aMi > 0.2 && alOtro > 0.2,
+      `${PODERES[id].nombre}: le cambia el tiro a quien lo usó (${aMi.toFixed(1)}) y al rival (${alOtro.toFixed(1)})`
+    );
+  }
+}
+
+/** Un tornado también levanta a la pelota quieta de quien lo puso, y eso no suma golpes */
+function miTornadoMeLevanta() {
+  const { partida, avisos } = partidaNueva(2);
+  const [yo] = partida.jugadores;
+  yo.salio = true;
+  yo.poderes = ['tornado'];
+  usarPoder(partida, yo, 0, { p: { ...yo.bola.p } });
+  correr(partida, 3);
+  comprobar(
+    hubo(avisos, 'empuje') && yo.golpes === 0,
+    'Tornado: levanta la pelota quieta de quien lo puso, sin sumarle golpes'
+  );
+}
+
 /** Un bumper puesto por alguien aguanta tres choques y se rompe */
 function vidasDelBumper() {
   const { partida, avisos } = partidaNueva(2);
@@ -255,6 +320,8 @@ conElRelojAgotado();
 despuesDeEmbocar(false);
 despuesDeEmbocar(true);
 alcanceDeUnlovaball();
+entornoParaTodos();
+miTornadoMeLevanta();
 vidasDelBumper();
 tresMirasDistintas();
 [0.1, 0.5, 1].forEach(vaivenDeLaMira);
