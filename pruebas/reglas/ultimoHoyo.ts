@@ -178,19 +178,51 @@ function esBlanco({ guardian: { blanco } }: Luchador, id: number) {
 }
 
 /* ---------- partidas enteras ---------- */
+/** Segundos: ninguna partida puede durar tanto */
+const MUCHO = TIEMPOS.SIN_DEFENSAS + 60;
 {
   const duran: number[] = [];
   let conGanador = 0;
   const cruces = IDS_PERSONAJES.flatMap(a => IDS_PERSONAJES.map(b => [a, b]));
   for (const personajes of cruces) {
     const partida = dueloDe(personajes, 'bot');
-    pasar(partida, TIEMPOS.LIMITE + 5, () => partida.estado !== 'juego');
+    pasar(partida, MUCHO, () => partida.estado !== 'juego');
     duran.push(partida.entorno.t);
     conGanador += partida.luchadores.filter(({ puesto }) => puesto === 1).length === 1 ? 1 : 0;
   }
 
   comprobar(
-    conGanador === cruces.length && Math.max(...duran) <= TIEMPOS.LIMITE + 1,
-    `entre bots siempre gana alguien, y a tiempo: la más larga duró ${Math.round(Math.max(...duran))} s`
+    conGanador === cruces.length && Math.max(...duran) < MUCHO,
+    `entre bots siempre gana uno solo, y rápido: la más larga duró ${Math.round(Math.max(...duran))} s`
+  );
+}
+{
+  // el peor caso: nadie toca nada en toda la partida, y arrancan desde cualquier rincón
+  const rincones: [number, number][] = [
+    [9.7, -9.7],
+    [11, 11],
+    [-11, -11],
+    [12, 0],
+    [0, 12],
+    [7.4, 3.1],
+    [0, 0],
+    [-9.7, 9.7]
+  ];
+  let peor = 0;
+  let bien = 0;
+  for (const [x, z] of rincones) {
+    const partida = dueloQuieto();
+    const [yo, rival] = partida.luchadores;
+    partida.entorno.t = TIEMPOS.SIN_DEFENSAS - 1;
+    ponerEn(yo, { x, y: 0, z });
+    pasar(partida, 60, () => partida.estado !== 'juego');
+    const ganadores = [yo, rival].filter(({ puesto }) => puesto === 1);
+    bien += ganadores.length === 1 && ganadores[0].hizo.hoyos === 1 ? 1 : 0;
+    peor = Math.max(peor, partida.entorno.t);
+  }
+
+  comprobar(
+    bien === rincones.length && peor < MUCHO,
+    `aunque nadie tire, uno llega al hoyo enemigo: a más tardar a los ${Math.round(peor)} s`
   );
 }

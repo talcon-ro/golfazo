@@ -7,7 +7,7 @@ import { despegar } from '../fisica/lugares';
 import { paso } from '../fisica/paso';
 import { volverABase } from './corazones';
 import { chocarGuardian } from './guardianes';
-import { corazonesMaximos, enSuBase, radioDe } from './luchador';
+import { corazonesMaximos, enSuBase, estaCon, radioDe } from './luchador';
 import type { Luchador } from './tipos';
 import type { UltimoHoyo } from './ultimoHoyo';
 
@@ -27,6 +27,10 @@ export function pasoDelLuchador(partida: UltimoHoyo, luchador: Luchador, dt: num
 
   ajustarRadio(partida, luchador);
   curar(partida, luchador, dt);
+  if (partida.sinDefensas && jugador.fase === 'apunta' && !estaCon(luchador, 'plantarse')) {
+    empezarARodar(luchador);
+  }
+
   if (jugador.fase === 'rueda') {
     rodar(partida, luchador);
   }
@@ -67,6 +71,13 @@ function curar(partida: UltimoHoyo, luchador: Luchador, dt: number) {
     luchador.corazones++;
     partida.suceder(luchador, { q: 'cura' });
   }
+}
+
+/** Al final nadie se queda quieto: el hoyo enemigo se la va llevando (fisica/defensas.ts) */
+function empezarARodar({ jugador }: Luchador) {
+  jugador.fase = 'rueda';
+  jugador.empujado = true;
+  empujar(jugador.bola, 0, 0, 0);
 }
 
 function rodar(partida: UltimoHoyo, luchador: Luchador) {
@@ -120,34 +131,21 @@ function salvar(partida: UltimoHoyo, duenio: Luchador, por: Luchador) {
   duenio.cerradoHasta = partida.entorno.t + PELEA.TAPADO;
   partida.suceder(duenio, { q: 'salvado', de: por.jugador });
 }
-/** Le embocaron: queda afuera con todo lo suyo */
-export function eliminar(partida: UltimoHoyo, luchador: Luchador, por: Luchador | null) {
+/** Le embocaron: queda afuera con todo lo suyo. Es la única forma de perder, y de ganar: no hay puntos, ni tiempo, ni empate */
+function eliminar(partida: UltimoHoyo, luchador: Luchador, por: Luchador) {
   const { jugador } = luchador;
   luchador.puesto = partida.vivos.length;
   luchador.eliminado = true;
   jugador.fase = 'listo';
   jugador.salio = false;
   partida.bochitas = partida.bochitas.filter(({ de, contra }) => de !== jugador.i && contra !== jugador.i);
-  if (por) {
-    por.hizo.hoyos++;
-    por.monedas += PREMIOS.ELIMINAR;
-  }
-
-  partida.suceder(luchador, { q: 'eliminado', por: por?.jugador ?? null });
-  if (partida.vivos.length <= 1) {
-    seTermino(partida);
+  por.hizo.hoyos++;
+  por.monedas += PREMIOS.ELIMINAR;
+  partida.suceder(luchador, { q: 'eliminado', por: por.jugador });
+  const [ultimo, otro] = partida.vivos;
+  if (!otro) {
+    ultimo.puesto = 1;
+    partida.estado = 'finHoyo';
+    partida.avisar({ a: 'finHoyo' });
   }
 }
-
-/** Queda uno solo, o se acabó el tiempo: ahí gana quien más hizo */
-export function seTermino(partida: UltimoHoyo) {
-  const quedan = [...partida.vivos].sort((a, b) => loQueHizo(b) - loQueHizo(a));
-  quedan.forEach((luchador, i) => {
-    luchador.puesto = i + 1;
-  });
-  partida.estado = 'finHoyo';
-  partida.avisar({ a: 'finHoyo' });
-}
-/** Para desempatar: sobre todo cuánto lastimó a los guardianes, después a quién sacó y cuántas bochitas reventó */
-const loQueHizo = ({ hizo: { guardian, rivales, bochitas } }: Luchador) =>
-  guardian * 3 + rivales * 4 + bochitas * 0.5;

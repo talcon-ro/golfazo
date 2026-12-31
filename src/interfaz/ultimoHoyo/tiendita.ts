@@ -4,19 +4,20 @@ import { IDS_OBJETOS, OBJETOS, type IdObjeto } from '../../configuracion/objetos
 import { MAX_OBJETOS } from '../../configuracion/ultimoHoyo';
 import { porQueNoCompra, tiendaAbierta } from '../../ultimoHoyo/tienda';
 import type { Luchador } from '../../ultimoHoyo/tipos';
+import type { UltimoHoyo } from '../../ultimoHoyo/ultimoHoyo';
 import { el, todos } from '../dom';
 import { cerrarModal, modal, ventana } from '../ventanas';
 import { cuboDeObjeto, DIBUJO } from './dibujos';
 
 /** comprar: devuelve si pudo. Se puede mirar desde cualquier lado, pero se compra solo en la propia base */
-export function abrirTiendita(luchador: Luchador, comprar: (id: IdObjeto) => boolean) {
+export function abrirTiendita(partida: UltimoHoyo, luchador: Luchador, comprar: (id: IdObjeto) => boolean) {
   const { n: nodo, cuerpo } = ventana('Tiendita', 720, cerrarModal);
   nodo.classList.add('tiendita');
   const ver = () => {
     cuerpo.replaceChildren(
       el(`<p class="fila entre"><span class="nota">${queSePuede(luchador)}</span>
         <b class="monedas">${DIBUJO.moneda}<span>${luchador.monedas}</span></b></p>`),
-      el(`<div class="estante">${IDS_OBJETOS.map(id => tarjeta(luchador, id)).join('')}</div>`)
+      el(`<div class="estante">${IDS_OBJETOS.map(id => tarjeta(partida, luchador, id)).join('')}</div>`)
     );
     for (const boton of todos<HTMLButtonElement>('[data-o]', cuerpo)) {
       boton.onclick = () => {
@@ -45,9 +46,9 @@ const queSePuede = (luchador: Luchador) =>
     ? `Llevás ${luchador.objetos.length} de ${MAX_OBJETOS}. Duran toda la partida.`
     : 'Podés mirar, pero para comprar tenés que estar en tu base.';
 
-function tarjeta(luchador: Luchador, id: IdObjeto): string {
+function tarjeta(partida: UltimoHoyo, luchador: Luchador, id: IdObjeto): string {
   const { nombre, desc, precio } = OBJETOS[id];
-  const motivo = porQueNoCompra(luchador, id);
+  const motivo = porQueNoCompra(partida, luchador, id);
   const loTiene = luchador.objetos.includes(id);
   return `<button class="objeto${loTiene ? ' suyo' : ''}" data-o="${id}" ${motivo ? `disabled title="${motivo}"` : ''}>
     ${cuboDeObjeto(id)}

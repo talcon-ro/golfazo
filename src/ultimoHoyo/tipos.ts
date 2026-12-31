@@ -92,5 +92,7 @@ export type Suceso =
   | { q: 'habilidad'; id: IdHabilidad; de: V3 }
   | { q: 'compra'; id: IdObjeto }
   | { q: 'salvado'; de: Jugador }
-  | { q: 'eliminado'; por: Jugador | null }
-  | { q: 'rectaFinal' };
+  | { q: 'eliminado'; por: Jugador }
+  | { q: 'rectaFinal' }
+  /** ya nada defiende los hoyos, y cada uno se va llevando a las pelotas de los rivales */
+  | { q: 'sinDefensas' };

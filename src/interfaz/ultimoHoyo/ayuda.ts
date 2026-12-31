@@ -25,10 +25,11 @@ export const habilidadesDe = ({ habilidades }: Personaje) =>
 const minutos = (segundos: number) =>
   `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
 const REGLAS = [
+  'Se gana de una sola forma: embocando en el hoyo enemigo. No hay puntos ni empate.',
   'Se tira igual que en el golf, pero no hace falta esperar a que la pelota frene del todo.',
   `Chocar fuerte a un rival le saca un corazón. Quien se queda sin corazones vuelve a su base ${PELEA.VUELVE} segundos después. En tu base se recuperan de a uno.`,
   `El hoyo está cerrado mientras su guardián sigue en pie. Cuando cae, el escudo abre un hueco que gira durante ${GUARDIAN.CAIDO} segundos.`,
-  `Desde ${minutos(TIEMPOS.RECTA_FINAL)} los escudos se van abriendo solos y los guardianes ya no vuelven: ninguna partida se estira.`,
+  `Desde ${minutos(TIEMPOS.RECTA_FINAL)} los escudos se van abriendo solos y los guardianes que caen ya no vuelven. A los ${minutos(TIEMPOS.SIN_DEFENSAS)} caen todas las defensas y el hoyo enemigo te va llevando: gana quien llega primero.`,
   'Tu guardián y tu escudo te dejan pasar, y rodando pasás por arriba de tu propio hoyo.'
 ];
 const TECLAS = [

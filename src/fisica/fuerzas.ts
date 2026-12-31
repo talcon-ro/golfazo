@@ -3,6 +3,7 @@
 import { FISICA } from '../configuracion/fisica';
 import { MEDIDAS } from '../configuracion/medidas';
 import type { Mundo } from '../mundo/tipos';
+import { haciaElEnemigo } from './defensas';
 import { enChorro, type Entorno } from './entorno';
 import { frio } from './suelo';
 import type { Bola } from './tipos';
@@ -38,6 +39,12 @@ export function fuerzas(mundo: Mundo, bola: Bola, entorno: Entorno) {
     const queda = Math.max(0, 1 - (bola.t - FISICA.SEGUNDOS_HASTA_FRENAR) * 0.5);
     empuje.x *= queda;
     empuje.z *= queda;
+  }
+
+  const lleva = entorno.defensas && haciaElEnemigo(bola, entorno.defensas);
+  if (lleva) {
+    empuje.x += lleva.x;
+    empuje.z += lleva.z;
   }
 }
 function soplanVentiladores(mundo: Mundo, bola: Bola) {

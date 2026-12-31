@@ -106,7 +106,7 @@ export function pensarBot(partida: UltimoHoyo, luchador: Luchador, dt: number) {
 /** Va por lo que quiere en un orden sorteado al empezar: así se prueban todos los objetos */
 function comprarAlgo(partida: UltimoHoyo, luchador: Luchador) {
   const quiere = loQueQuiere(luchador);
-  if (quiere && !porQueNoCompra(luchador, quiere)) {
+  if (quiere && !porQueNoCompra(partida, luchador, quiere)) {
     comprar(partida, luchador, quiere);
   }
 }

@@ -153,7 +153,7 @@ export class ModoUltimoHoyo implements ModoAparte {
       luchadores: partida.luchadores,
       segundos: partida.entorno.t,
       abierta,
-      alcanza: Object.values(OBJETOS).some(({ id }) => !porQueNoCompra(yo, id)),
+      alcanza: Object.values(OBJETOS).some(({ id }) => !porQueNoCompra(partida, yo, id)),
       pista: this.pista(puedeTirar)
     });
   }
@@ -172,6 +172,10 @@ export class ModoUltimoHoyo implements ModoAparte {
 
     if (yo.jugador.fase === 'cae') {
       return `Volvés en ${Math.ceil(yo.jugador.faltaVolver)}. Mientras, podés comprar en la tiendita`;
+    }
+
+    if (partida.sinDefensas) {
+      return 'El hoyo enemigo te va llevando: tirá para llegar primero';
     }
 
     if (rival.guardian.caido > 0) {
@@ -251,7 +255,7 @@ export class ModoUltimoHoyo implements ModoAparte {
     const { partida, yo } = this;
     if (partida.estado === 'juego') {
       soltarMira();
-      abrirTiendita(yo, (id: IdObjeto) => comprar(partida, yo, id));
+      abrirTiendita(partida, yo, (id: IdObjeto) => comprar(partida, yo, id));
     }
   }
 

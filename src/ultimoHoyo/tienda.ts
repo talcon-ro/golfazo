@@ -10,10 +10,14 @@ export const tiendaAbierta = (luchador: Luchador) =>
   !luchador.eliminado && (luchador.jugador.fase === 'cae' || enSuBase(luchador));
 
 /** Por qué no lo puede comprar. Vacío: puede */
-export function porQueNoCompra(luchador: Luchador, id: IdObjeto): string {
+export function porQueNoCompra(partida: UltimoHoyo, luchador: Luchador, id: IdObjeto): string {
   const { objetos, monedas } = luchador;
   if (objetos.includes(id)) {
     return 'Ya lo tenés';
+  }
+
+  if (id === 'tapa' && partida.sinDefensas) {
+    return 'Ya no se vende: gana quien llegue primero';
   }
 
   if (objetos.length >= MAX_OBJETOS) {
@@ -28,7 +32,7 @@ export function porQueNoCompra(luchador: Luchador, id: IdObjeto): string {
 }
 
 export function comprar(partida: UltimoHoyo, luchador: Luchador, id: IdObjeto): boolean {
-  if (partida.estado !== 'juego' || porQueNoCompra(luchador, id)) {
+  if (partida.estado !== 'juego' || porQueNoCompra(partida, luchador, id)) {
     return false;
   }
 

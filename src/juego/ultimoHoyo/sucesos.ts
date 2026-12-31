@@ -157,6 +157,10 @@ const MOSTRAR: { [Q in Suceso['q']]: Muestra<Q> } = {
   rectaFinal() {
     sonar('redoble', 0.6);
     anuncio('Recta final', 'Los escudos se van abriendo y los guardianes ya no vuelven', '#ffc83d');
+  },
+  sinDefensas() {
+    sonar('redoble', 0.6);
+    anuncio('¡Los hoyos te llevan!', 'Cayeron las defensas: gana quien llegue primero', '#ffc83d');
   }
 };
 

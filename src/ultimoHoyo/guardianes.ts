@@ -21,12 +21,14 @@ export const enElCirculo = ({ base: { guardian } }: Luchador, p: V3) =>
 
 /** Pone en la cancha los guardianes que están en pie y los escudos como están ahora */
 export function ponerDefensas(partida: UltimoHoyo) {
-  const { entorno, luchadores } = partida;
+  const { entorno, luchadores, vivos } = partida;
+  const atraen = entorno.t >= TIEMPOS.SIN_DEFENSAS ? vivos : [];
   entorno.defensas = {
     columnas: luchadores
       .filter(guardianEnPie)
       .map(({ base, jugador }) => ({ ...base.guardian, de: jugador.i, radio: GUARDIAN.RADIO })),
-    escudos: luchadores.map(luchador => escudoDe(luchador, entorno.t))
+    escudos: luchadores.map(luchador => escudoDe(luchador, entorno.t)),
+    atraen: atraen.map(({ base: { hoyo }, jugador }) => ({ x: hoyo.x, z: hoyo.z, de: jugador.i }))
   };
 }
 function escudoDe(luchador: Luchador, t: number): Escudo {
@@ -48,8 +50,8 @@ export function huecoDe(luchador: Luchador, t: number): number {
     return 0;
   }
 
-  const { RECTA_FINAL, SIN_ESCUDOS } = TIEMPOS;
-  const avance = Math.max(0, Math.min(1, (t - RECTA_FINAL) / (SIN_ESCUDOS - RECTA_FINAL)));
+  const { RECTA_FINAL, SIN_DEFENSAS } = TIEMPOS;
+  const avance = Math.max(0, Math.min(1, (t - RECTA_FINAL) / (SIN_DEFENSAS - RECTA_FINAL)));
   const minimo = guardianEnPie(luchador) ? 0 : ESCUDO.HUECO;
   return Math.max(minimo, Math.PI * avance);
 }
@@ -170,6 +172,13 @@ function disparar(partida: UltimoHoyo, luchador: Luchador) {
   }
 }
 
+/** El guardián de este jugador deja de cuidar */
+export function voltear({ guardian }: Luchador) {
+  guardian.vida = 0;
+  guardian.caido = GUARDIAN.CAIDO;
+  guardian.blanco = null;
+}
+
 /* ---------- lastimarlo ---------- */
 
 /** Una pelota lo chocó a esa velocidad */
@@ -192,8 +201,7 @@ export function herirGuardian(partida: UltimoHoyo, luchador: Luchador, por: Luch
     return;
   }
 
-  guardian.caido = GUARDIAN.CAIDO;
-  guardian.blanco = null;
+  voltear(luchador);
   por.monedas += PREMIOS.GUARDIAN;
   partida.suceder(luchador, { q: 'guardianCae', por: por.jugador });
 }

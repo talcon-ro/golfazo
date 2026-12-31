@@ -67,11 +67,9 @@ const parte = (cuales: (q: Anotado) => boolean) =>
   `${((partidas.filter(cuales).length / partidas.length) * 100).toFixed(0)} %`;
 console.log(
   `${partidas.length} partidas de a ${jugadores}. Duran ${minutos(hastaDonde(segundos, 0.5))} (la del medio); ` +
-    `ocho de cada diez, entre ${minutos(hastaDonde(segundos, 0.1))} y ${minutos(hastaDonde(segundos, 0.9))}`
+    `ocho de cada diez, entre ${minutos(hastaDonde(segundos, 0.1))} y ${minutos(hastaDonde(segundos, 0.9))}; la más larga, ${minutos(Math.max(...segundos))}`
 );
-console.log(
-  `Con el guardián en pie se resolvió el ${parte(q => q.porElHueco > 0)}, y por tiempo el ${parte(q => q.porTiempo)}`
-);
+console.log(`Con el guardián en pie se resolvió el ${parte(q => q.porElHueco > 0)}`);
 /** Qué hace cada personaje en una partida, en promedio: sirve para entender por qué gana */
 const CUENTAS = [
   ['golpes', 'tiros'],

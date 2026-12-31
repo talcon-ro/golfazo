@@ -15,10 +15,10 @@ import type { Aviso, Config, Ficha, Jugador } from '../partida/tipos';
 import { moverBochitas } from './bochitas';
 import { pensarBot } from './bots';
 import { chocarPelotas } from './choques';
-import { cuidarHoyos, ponerDefensas } from './guardianes';
+import { cuidarHoyos, ponerDefensas, voltear } from './guardianes';
 import { pasarHabilidades } from './habilidades';
 import { enLaCancha, estaCon, fuerzaMaxima, nuevoLuchador, rapidezDe, yaPuedeTirar } from './luchador';
-import { pasoDelLuchador, seTermino } from './pelota';
+import { pasoDelLuchador } from './pelota';
 import type { BaseEnLaCancha, Bochita, Luchador, Suceso } from './tipos';
 
 /** Lo que hay que saber para empezar, además de los jugadores */
@@ -41,7 +41,8 @@ export class UltimoHoyo extends Partida {
   cuantasBochitas = 0;
   /** los caminos de cada base a cada otra */
   caminos: { x: number; z: number }[][][][] = [];
-  private yaEsLaRectaFinal = false;
+  /** en qué parte de la partida va: 0 = la primera, 1 = la recta final, 2 = ya nada defiende los hoyos */
+  private tramo = 0;
 
   constructor(
     jugadores: Ficha[],
@@ -78,7 +79,7 @@ export class UltimoHoyo extends Partida {
     this.bochitas = [];
     this.tandas = this.cuantasBochitas = 0;
     this.proximaTanda = 0;
-    this.yaEsLaRectaFinal = false;
+    this.tramo = 0;
     ponerDefensas(this);
   }
 
@@ -93,6 +94,11 @@ export class UltimoHoyo extends Partida {
 
   luchador(jugador: Jugador) {
     return this.luchadores[jugador.i];
+  }
+
+  /** ¿Ya cayeron todas las defensas? */
+  get sinDefensas() {
+    return this.tramo === 2;
   }
 
   /** Los que siguen en pie */
@@ -139,7 +145,7 @@ export class UltimoHoyo extends Partida {
       return;
     }
 
-    this.avisarRectaFinal();
+    this.pasarDeTramo();
     pasarHabilidades(this, dt);
     ponerDefensas(this);
     for (const luchador of this.vivos) {
@@ -156,15 +162,17 @@ export class UltimoHoyo extends Partida {
     chocarPelotas(this);
     moverBochitas(this, dt);
     cuidarHoyos(this, dt);
-    if (this.entorno.t >= TIEMPOS.LIMITE) {
-      seTermino(this);
-    }
   }
 
-  private avisarRectaFinal() {
-    if (!this.yaEsLaRectaFinal && this.entorno.t >= TIEMPOS.RECTA_FINAL) {
-      this.yaEsLaRectaFinal = true;
+  private pasarDeTramo() {
+    const { t } = this.entorno;
+    if (this.tramo === 0 && t >= TIEMPOS.RECTA_FINAL) {
+      this.tramo = 1;
       this.suceder(this.vivos[0], { q: 'rectaFinal' });
+    } else if (this.tramo === 1 && t >= TIEMPOS.SIN_DEFENSAS) {
+      this.tramo = 2;
+      this.vivos.forEach(voltear);
+      this.suceder(this.vivos[0], { q: 'sinDefensas' });
     }
   }
 }

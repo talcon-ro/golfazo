@@ -22,9 +22,10 @@ export interface Anotado {
   monedas: number[];
   /** embocaron con el guardián en pie */
   porElHueco: number;
-  /** nadie embocó: se decidió por tiempo */
-  porTiempo: boolean;
 }
+
+/** Segundos: si una llega a tanto, algo se trabó */
+const DEMASIADO = 900;
 
 export function jugarSola(personajes: IdPersonaje[]): Anotado {
   let porElHueco = 0;
@@ -43,6 +44,9 @@ export function jugarSola(personajes: IdPersonaje[]): Anotado {
   const queria = partida.luchadores.map(luchador => loQueQuiere(luchador)!);
   while (partida.estado === 'juego') {
     partida.paso();
+    if (partida.entorno.t > DEMASIADO) {
+      throw new Error(`Una partida de ${personajes.join(' y ')} no termina nunca`);
+    }
   }
 
   const { luchadores, entorno, jugadores } = partida;
@@ -57,7 +61,6 @@ export function jugarSola(personajes: IdPersonaje[]): Anotado {
     guardian: luchadores.map(({ hizo }) => hizo.guardian),
     golpes: jugadores.map(({ golpes }) => golpes),
     monedas: luchadores.map(({ monedas }) => monedas),
-    porElHueco,
-    porTiempo: partida.vivos.length > 1
+    porElHueco
   };
 }

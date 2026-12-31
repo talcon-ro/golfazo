@@ -3,14 +3,14 @@
    personaje, algún objeto o alguna esquina quedó con ventaja.
    Las distancias van en metros de la cancha y los tiempos en segundos. */
 
-/** Una partida tiene que durar entre 3 y 5 minutos, y nunca más de LIMITE */
+/** Una partida tiene que durar unos 3 minutos. No hay límite de tiempo, porque solo se gana embocando: lo que hace que
+    termine rápido es que cada vez queda menos defendiendo los hoyos, hasta que ellos mismos se llevan a las pelotas */
 export const TIEMPOS = {
   /** Desde acá los guardianes que caen no vuelven, y los escudos se van abriendo aunque sigan en pie */
-  RECTA_FINAL: 165,
-  /** Desde acá ya no queda ningún escudo */
-  SIN_ESCUDOS: 240,
-  /** Si todavía queda más de uno, gana quien hizo más */
-  LIMITE: 360
+  RECTA_FINAL: 150,
+  /** Desde acá nada los defiende (caen los guardianes que quedaban y no queda ningún escudo), y cada pelota se va yendo
+      sola hacia el hoyo enemigo: gana quien llega primero */
+  SIN_DEFENSAS: 210
 };
 
 export const PELEA = {

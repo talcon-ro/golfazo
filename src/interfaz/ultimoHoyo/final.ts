@@ -22,7 +22,7 @@ export function mostrarFinalDelUltimo({ yo, luchadores, segundos, otra, cambiar,
   const nodo = el(`<section class="vent finUltimo" style="--an:640px" aria-label="Resultado final">
     <header><h2>${gano ? '¡Ganaste!' : `¡Ganó ${txt(enOrden[0].jugador.nombre)}!`}</h2></header>
     <div class="cuerpo">
-      <p class="lema">${gano ? 'Tu hoyo es el último en pie.' : 'Te embocaron en tu hoyo.'} <span class="nota">Duró ${dura}.</span></p>
+      <p class="lema">${gano ? 'Embocaste en el hoyo enemigo.' : 'Te embocaron en tu hoyo.'} <span class="nota">Duró ${dura}.</span></p>
       <table><thead><tr><th></th><th>Bochitas</th><th>Rivales</th><th>Guardián</th></tr></thead>
         <tbody>${enOrden.map(renglon).join('')}</tbody></table>
       <div class="fila fin"></div>

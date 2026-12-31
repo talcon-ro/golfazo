@@ -3,8 +3,10 @@
    pasa por arriba de su hoyo */
 
 import type { V3 } from '../comun/tipos';
+import { FISICA } from '../configuracion/fisica';
 import type { Copa } from '../mundo/tipos';
 import { rodar } from './bola';
+import type { Bola } from './tipos';
 import { rebotar, type Tramo } from './tramo';
 
 /** Un guardián en pie */
@@ -27,7 +29,13 @@ export interface Escudo extends V3 {
 export interface Defensas {
   columnas: Columna[];
   escudos: Escudo[];
+  /** al final de la partida, los hoyos que se van llevando a las pelotas de los rivales. Antes, ninguno */
+  atraen: { x: number; z: number; de: number }[];
 }
+
+/** Cómo se la lleva un hoyo: a qué velocidad, con qué fuerza como mucho y cuánto la corre hacia un costado, en radianes.
+    Va por el costado hasta estar CERCA para que dos pelotas que cruzan la cancha no se queden trabadas de frente */
+const ATRAE = { VELOCIDAD: 1.4, FUERZA: 4, COSTADO: 0.3, CERCA: 3 };
 
 /** Qué tan alta es la pared del escudo: una pelota en el aire le puede pasar por arriba */
 export const ALTO_ESCUDO = 0.5;
@@ -65,13 +73,40 @@ export function pasarSobreElPropio({ bola, entorno }: Tramo, copa: Copa): boolea
   const { p, v, r, de } = bola;
   const esSuyo = entorno.defensas?.escudos.some(q => q.de === de && q.x === copa.x && q.z === copa.z);
   const altura = copa.y + r;
-  if (!esSuyo || Math.hypot(v.x, v.z) < PASA_DE_LARGO || p.y < altura - r) {
+  const vaDespacio = Math.hypot(v.x, v.z) < PASA_DE_LARGO && !entorno.defensas?.atraen.length;
+  if (!esSuyo || vaDespacio || p.y < altura - r) {
     return false;
   }
 
   p.y = Math.max(p.y, altura);
   v.y = Math.max(v.y, 0);
   return true;
+}
+
+/** Lo que la lleva hacia el hoyo enemigo más cercano. Es despacio, así siempre se puede volver a tirar, y si ya va más
+    rápido para ese lado no la toca */
+export function haciaElEnemigo({ p, v, de }: Bola, { atraen }: Defensas): { x: number; z: number } | null {
+  let hoyo: Defensas['atraen'][number] | undefined;
+  let distancia = Infinity;
+  for (const otro of atraen) {
+    const lejos = Math.hypot(otro.x - p.x, otro.z - p.z);
+    if (otro.de !== de && lejos < distancia) {
+      hoyo = otro;
+      distancia = lejos;
+    }
+  }
+
+  if (!hoyo) {
+    return null;
+  }
+
+  const costado = ATRAE.COSTADO * Math.max(0, Math.min(1, (distancia - ATRAE.CERCA) / ATRAE.CERCA));
+  const rumbo = Math.atan2(hoyo.z - p.z, hoyo.x - p.x) + costado;
+  const x = Math.cos(rumbo);
+  const z = Math.sin(rumbo);
+  const falta = ATRAE.VELOCIDAD - (v.x * x + v.z * z);
+  const fuerza = Math.max(0, Math.min(ATRAE.FUERZA, FISICA.ROCE + falta * 6));
+  return falta > 0 ? { x: x * fuerza, z: z * fuerza } : null;
 }
 
 function chocarColumna(tramo: Tramo, columna: Columna) {
