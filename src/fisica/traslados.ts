@@ -8,11 +8,11 @@ import { posTornado, type Entorno } from './entorno';
 import type { Bola } from './tipos';
 import { girar, type Aviso, type Tramo } from './tramo';
 
-/** Los tornados arrastran en espiral y en el centro la revolean */
+/** Los tornados arrastran en espiral y en el centro la revolean. A todas, también a la de quien lo puso */
 export function arrastranTornados(bola: Bola, entorno: Entorno, aviso: Aviso) {
   const { p, v } = bola;
   for (const tornado of entorno.tornados) {
-    if (tornado.de === bola.de || entorno.t > tornado.fin) {
+    if (entorno.t > tornado.fin) {
       continue;
     }
 
