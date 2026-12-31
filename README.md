@@ -115,6 +115,7 @@ Hay 24 poderes: 7 personales, 2 dirigidos, 9 grupales y 6 de entorno. 23 siguen 
 | `npm run formato`                   | Ordena el código (Prettier) y arregla lo que se puede arreglar solo                               |
 | `npm run revisar`                   | Revisa orden, buenas prácticas (oxlint) y tipos (TypeScript)                                      |
 | `npm run unos -- plaza 3`           | Busca el hoyo en uno de un hoyo y mide su dificultad con bots                                     |
+| `npm run planos -- planos.html`     | Dibuja los planos de todos los hoyos vistos de arriba, para revisar el diseño                     |
 | `npm run oficial`                   | Convierte un mapa del creador en cancha del juego (ver más abajo)                                 |
 | `npm run publicar`                  | Compila el juego en `publicado/`                                                                  |
 | `npm run dibujar:fichas`            | Rehace las miniaturas del creador. Hace falta después de sumar una pieza o un adorno              |

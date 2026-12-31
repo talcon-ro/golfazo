@@ -1,6 +1,7 @@
 /* Lo que mueve a una pelota quieta sin que nadie le pegue: tornados, Unlovaball, aspas, bloques, gas, Wind y los bumpers
    que le ponen encima. Moverse así no cuenta como golpe, y si se cae vuelve al lugar de donde la sacaron */
 
+import { TAU } from '../comun/numeros';
 import { FISICA } from '../configuracion/fisica';
 import { MEDIDAS } from '../configuracion/medidas';
 import { VIDAS_DEL_BUMPER } from '../configuracion/reglas';
@@ -140,7 +141,7 @@ function patadaDeGas(jugador: Jugador, dt: number): Empujon | undefined {
   }
 
   jugador.proximoGas = 1.8 + Math.random() * 3;
-  const angulo = Math.random() * 6.283;
+  const angulo = Math.random() * TAU;
   const fuerza = 1.8 + Math.random() * 2.2;
   return { por: 'gas', velocidad: [Math.cos(angulo) * fuerza, 0, Math.sin(angulo) * fuerza] };
 }

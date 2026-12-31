@@ -10,114 +10,107 @@ export interface Premio {
   jugador: Jugador;
   dato: string;
 }
-/** Cómo se llama en el golf hacer el hoyo en esa cantidad de golpes */
-export const nombreGolpe = (g: number, par: number): string => {
-  if (g === 1) {
+/** Cómo se llama en el golf terminar con tantos golpes de más o de menos que el par */
+const NOMBRES: Record<number, string> = {
+  [-2]: '¡Eagle!',
+  [-1]: '¡Birdie!',
+  0: 'Par',
+  1: 'Bogey',
+  2: 'Doble bogey',
+  3: 'Triple bogey'
+};
+/** El nombre de hacer el hoyo en esa cantidad de golpes */
+export function nombreGolpe(golpes: number, par: number): string {
+  if (golpes === 1) {
     return '¡Golfazo!';
   }
 
-  const d = g - par;
-  if (d <= -3) {
+  const diferencia = golpes - par;
+  if (diferencia <= -3) {
     return '¡Albatros!';
   }
 
-  if (d === -2) {
-    return '¡Eagle!';
-  }
-
-  if (d === -1) {
-    return '¡Birdie!';
-  }
-
-  if (d === 0) {
-    return 'Par';
-  }
-
-  if (d === 1) {
-    return 'Bogey';
-  }
-
-  if (d === 2) {
-    return 'Doble bogey';
-  }
-
-  if (d === 3) {
-    return 'Triple bogey';
-  }
-
-  return `${d} sobre el par`;
-};
-/** Hasta tres premios para el cierre, cada uno para una persona distinta y solo si nadie la empató */
-export function premiosDeLaPartida(partida: Partida): Premio[] {
-  const J = partida.jugadores;
-  const r: Premio[] = [];
-  const dar = (
-    id: Premio['id'],
-    nombre: string,
-    min: number,
-    v: (jugador: Jugador) => number,
-    dato: (n: number, jugador: Jugador) => string
-  ) => {
-    if (r.length >= 3) {
-      return;
-    }
-
-    const l = J.map(jugador => ({ j: jugador, n: v(jugador) }));
-    const mx = Math.max(...l.map(q => q.n));
-    const g = l.filter(q => q.n === mx);
-    if (mx < min || g.length > 1 || r.some(q => q.jugador === g[0].j)) {
-      return;
-    }
-
-    r.push({ id, nombre, jugador: g[0].j, dato: dato(mx, g[0].j) });
-  };
-
-  dar(
-    'uno',
-    'De una',
-    1,
-    jugador => jugador.tarjeta.filter(g => g === 1).length,
-    n => (n === 1 ? 'un hoyo en 1' : `${n} hoyos en 1`)
-  );
-  dar(
-    'mago',
-    'Truquero',
-    2,
-    jugador => jugador.usados,
-    n => `usó ${n} poderes`
-  );
-  dar(
-    'vacio',
-    'Paracaidista',
-    2,
-    jugador => jugador.caidas,
-    n => `${n} caídas al vacío`
-  );
-  dar(
-    'reloj',
-    'Relojito',
-    3,
-    jugador => jugador.tarjeta.filter((g, i) => g <= partida.pares[i]).length,
-    n => `${n} hoyos en par o menos`
-  );
-  dar(
-    'hoyo',
-    'Golpe de gracia',
-    2,
-    jugador => Math.max(...jugador.tarjeta.map((g, i) => partida.pares[i] - g)),
-    (n, jugador) =>
-      `hoyo ${jugador.tarjeta.findIndex((g, i) => partida.pares[i] - g === n) + 1}, ${n} bajo el par`
-  );
-  return r;
+  return NOMBRES[diferencia] ?? `${diferencia} sobre el par`;
 }
+
+/** Un premio que se puede ganar */
+interface PremioPosible {
+  id: Premio['id'];
+  nombre: string;
+  /** cuánto hay que juntar, como mínimo, para que se entregue */
+  minimo: number;
+  /** cuánto juntó alguien. Lo gana quien tiene más */
+  cuenta: (jugador: Jugador, pares: number[]) => number;
+  /** lo que se lee abajo del nombre */
+  dato: (cuanto: number, jugador: Jugador, pares: number[]) => string;
+}
+/** De los más difíciles a los más comunes */
+const PREMIOS: PremioPosible[] = [
+  {
+    id: 'uno',
+    nombre: 'De una',
+    minimo: 1,
+    cuenta: jugador => jugador.tarjeta.filter(golpes => golpes === 1).length,
+    dato: cuantos => (cuantos === 1 ? 'un hoyo en 1' : `${cuantos} hoyos en 1`)
+  },
+  {
+    id: 'mago',
+    nombre: 'Truquero',
+    minimo: 2,
+    cuenta: jugador => jugador.usados,
+    dato: cuantos => `usó ${cuantos} poderes`
+  },
+  {
+    id: 'vacio',
+    nombre: 'Paracaidista',
+    minimo: 2,
+    cuenta: jugador => jugador.caidas,
+    dato: cuantas => `${cuantas} caídas al vacío`
+  },
+  {
+    id: 'reloj',
+    nombre: 'Relojito',
+    minimo: 3,
+    cuenta: (jugador, pares) => jugador.tarjeta.filter((golpes, i) => golpes <= pares[i]).length,
+    dato: cuantos => `${cuantos} hoyos en par o menos`
+  },
+  {
+    id: 'hoyo',
+    nombre: 'Golpe de gracia',
+    minimo: 2,
+    cuenta: (jugador, pares) => Math.max(...bajoElPar(jugador, pares)),
+    dato: (cuanto, jugador, pares) =>
+      `hoyo ${bajoElPar(jugador, pares).indexOf(cuanto) + 1}, ${cuanto} bajo el par`
+  }
+];
+/** Cuántos golpes ahorró en cada hoyo */
+const bajoElPar = (jugador: Jugador, pares: number[]) =>
+  jugador.tarjeta.map((golpes, i) => pares[i] - golpes);
+
+/** Hasta tres premios para el cierre, cada uno para una persona distinta y solo si nadie la empató */
+export function premiosDeLaPartida({ jugadores, pares }: Partida): Premio[] {
+  const entregados: Premio[] = [];
+  for (const { id, nombre, minimo, cuenta, dato } of PREMIOS) {
+    const cuentas = jugadores.map(jugador => cuenta(jugador, pares));
+    const mayor = Math.max(...cuentas);
+    const ganadores = jugadores.filter((_, i) => cuentas[i] === mayor);
+    const [jugador] = ganadores;
+    const yaTieneUno = entregados.some(premio => premio.jugador === jugador);
+    if (mayor >= minimo && ganadores.length === 1 && !yaTieneUno && entregados.length < 3) {
+      entregados.push({ id, nombre, jugador, dato: dato(mayor, jugador, pares) });
+    }
+  }
+
+  return entregados;
+}
+
 /** Igual total, mismo puesto; el siguiente se saltea (1.º, 1.º, 3.º) */
 export function posicionesFinales(partida: Partida) {
-  const l = partida.jugadores
-    .map(jugador => ({ jugador, total: jugador.tarjeta.reduce((a, b) => a + b, 0), puesto: 1 }))
+  const totales = partida.jugadores.map(jugador => ({
+    jugador,
+    total: jugador.tarjeta.reduce((suma, golpes) => suma + golpes, 0)
+  }));
+  return totales
+    .map(uno => ({ ...uno, puesto: 1 + totales.filter(otro => otro.total < uno.total).length }))
     .sort((a, b) => a.total - b.total || a.jugador.i - b.jugador.i);
-  for (const x of l) {
-    x.puesto = 1 + l.filter(y => y.total < x.total).length;
-  }
-
-  return l;
 }

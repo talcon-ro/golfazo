@@ -6,10 +6,11 @@ import { distSeg } from '../mundo/geometria';
 export type Linea = number[][];
 
 /** Metros de una línea dibujada */
-export const largoDe = (l: Linea) =>
-  l.reduce((suma, p, i) => (i ? suma + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0), 0);
+export const largoDe = (linea: Linea) =>
+  linea.slice(1).reduce((suma, punto, i) => suma + entrePuntos(linea[i], punto), 0);
+const entrePuntos = (a: number[], b: number[]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
-/** ancho: cuanto más ancho el camino, más suaves tienen que ser las curvas */
+/** La línea alisada, con pocos puntos. ancho: cuanto más ancho el camino, más suaves tienen que ser las curvas */
 export function emprolijar(linea: Linea, ancho: number): Linea {
   const suave = alisar(puntosParejos(linea, 0.4), Math.max(2, Math.round(ancho * 0.8)));
   return separados(simplificar(suave, 0.1), 1.7);
@@ -19,9 +20,9 @@ function puntosParejos(linea: Linea, cada: number): Linea {
   const parejos: Linea = [linea[0]];
   for (const hasta of linea.slice(1)) {
     const desde = parejos[parejos.length - 1];
-    const largo = Math.hypot(hasta[0] - desde[0], hasta[1] - desde[1]);
+    const largo = entrePuntos(desde, hasta);
     for (let j = 1; j <= Math.floor(largo / cada); j++) {
-      parejos.push([0, 1].map(k => desde[k] + ((hasta[k] - desde[k]) * j * cada) / largo));
+      parejos.push([0, 1].map(eje => desde[eje] + ((hasta[eje] - desde[eje]) * j * cada) / largo));
     }
   }
 
@@ -29,60 +30,62 @@ function puntosParejos(linea: Linea, cada: number): Linea {
 }
 /** Cada punto pasa a ser el promedio de sus vecinos, tres veces. Las puntas no se mueven */
 function alisar(linea: Linea, vecinos: number): Linea {
-  let l = linea;
+  let alisada = linea;
   for (let vuelta = 0; vuelta < 3; vuelta++) {
-    const antes = l;
-    l = antes.map((punto, i) => {
-      const n = Math.min(vecinos, i, antes.length - 1 - i);
-      if (!n) {
+    const antes = alisada;
+    alisada = antes.map((punto, i) => {
+      const paraCadaLado = Math.min(vecinos, i, antes.length - 1 - i);
+      if (!paraCadaLado) {
         return punto;
       }
 
-      let x = 0;
-      let v = 0;
-      for (let j = -n; j <= n; j++) {
-        x += antes[i + j][0];
-        v += antes[i + j][1];
-      }
-
-      return [x / (2 * n + 1), v / (2 * n + 1)];
+      const cercanos = antes.slice(i - paraCadaLado, i + paraCadaLado + 1);
+      return [0, 1].map(eje => cercanos.reduce((suma, cercano) => suma + cercano[eje], 0) / cercanos.length);
     });
   }
 
-  return l;
+  return alisada;
 }
-/** Ramer-Douglas-Peucker: los puntos justos para que la línea se parezca a la dibujada */
-function simplificar(l: number[][], e: number): number[][] {
-  if (l.length < 3) {
-    return l;
+/** Los puntos justos para que la línea se parezca a la dibujada (es el método de Ramer, Douglas y Peucker).
+    Prueba con una recta de punta a punta: si algún punto le queda más lejos que `margen`, la parte ahí y prueba con
+    cada mitad */
+function simplificar(linea: Linea, margen: number): Linea {
+  if (linea.length < 3) {
+    return linea;
   }
 
-  const a = l[0];
-  const b = l[l.length - 1];
-  let m = 0;
-  let k = 0;
-  for (let i = 1; i < l.length - 1; i++) {
-    const d = distSeg(l[i][0], l[i][1], a[0], a[1], b[0], b[1]);
-    if (d > m) {
-      m = d;
-      k = i;
+  const primero = linea[0];
+  const ultimo = linea[linea.length - 1];
+  let mayor = 0;
+  let masLejos = 0;
+  for (let i = 1; i < linea.length - 1; i++) {
+    const [x, v] = linea[i];
+    const distancia = distSeg(x, v, primero[0], primero[1], ultimo[0], ultimo[1]);
+    if (distancia > mayor) {
+      mayor = distancia;
+      masLejos = i;
     }
   }
 
-  return m > e ? [...simplificar(l.slice(0, k + 1), e).slice(0, -1), ...simplificar(l.slice(k), e)] : [a, b];
+  if (mayor <= margen) {
+    return [primero, ultimo];
+  }
+
+  const antes = simplificar(linea.slice(0, masLejos + 1), margen);
+  const despues = simplificar(linea.slice(masLejos), margen);
+  return [...antes, ...despues.slice(1)];
 }
 /** Saca los puntos que quedaron demasiado juntos, menos las puntas */
 function separados(linea: Linea, minimo: number): Linea {
-  const cerca = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const quedan: Linea = [linea[0]];
   for (const punto of linea.slice(1, -1)) {
-    if (cerca(punto, quedan[quedan.length - 1]) > minimo) {
+    if (entrePuntos(punto, quedan[quedan.length - 1]) > minimo) {
       quedan.push(punto);
     }
   }
 
   const final = linea[linea.length - 1];
-  if (quedan.length > 1 && cerca(final, quedan[quedan.length - 1]) < minimo) {
+  if (quedan.length > 1 && entrePuntos(final, quedan[quedan.length - 1]) < minimo) {
     quedan.pop();
   }
 

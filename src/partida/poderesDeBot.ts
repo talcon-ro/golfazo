@@ -1,6 +1,7 @@
 /* Qué poder usa un bot, y cómo */
 
 import { entre, mezclar, uno } from '../comun/azar';
+import { TAU } from '../comun/numeros';
 import type { V3 } from '../comun/tipos';
 import type { IdPoder } from '../configuracion/poderes';
 import { ALCANCE_TELEPORT } from '../configuracion/reglas';
@@ -13,8 +14,8 @@ import type { Jugador, OpPoder } from './tipos';
 
 /** Prueba sus poderes en cualquier orden y usa el primero que le convenga. Devuelve si usó alguno */
 export function usarPoderBot(partida: Partida, jugador: Jugador): boolean {
-  for (const k of mezclar(jugador.poderes.map((_, i) => i))) {
-    const id = jugador.poderes[k];
+  for (const cual of mezclar([...jugador.poderes.keys()])) {
+    const id = jugador.poderes[cual];
     if (motivoNoUsar(partida, jugador, id)) {
       continue;
     }
@@ -22,7 +23,7 @@ export function usarPoderBot(partida: Partida, jugador: Jugador): boolean {
     const como = COMO_LO_USA[id];
     const datos = como ? como(partida, jugador, id) : {};
     if (datos) {
-      return usarPoder(partida, jugador, k, datos);
+      return usarPoder(partida, jugador, cual, datos);
     }
   }
 
@@ -70,18 +71,20 @@ function elegirDondeAparecer(partida: Partida, jugador: Jugador, id: IdPoder): O
   const { p: desde } = jugador.bola;
   let mejor: V3 | null = null;
   let menor = distanciaAlHoyo(partida, jugador) - 5;
-  for (let n = 0; n < 60; n++) {
-    const a = Math.random() * 6.283;
-    const r = ALCANCE_TELEPORT * Math.sqrt(Math.random());
-    const p = { x: desde.x + Math.cos(a) * r, y: 0, z: desde.z + Math.sin(a) * r };
-    if (Number.isNaN(suelo(mundo, p.x, p.z))) {
+  for (let intento = 0; intento < 60; intento++) {
+    const angulo = Math.random() * TAU;
+    // con la raíz, los lugares quedan repartidos parejo por todo el círculo y no amontonados en el medio
+    const lejos = ALCANCE_TELEPORT * Math.sqrt(Math.random());
+    const x = desde.x + Math.cos(angulo) * lejos;
+    const z = desde.z + Math.sin(angulo) * lejos;
+    if (Number.isNaN(suelo(mundo, x, z))) {
       continue;
     }
 
-    const d = distNav(mundo.nav, p.x, p.z);
-    if (d < menor && !motivoNoLugar(partida, jugador, id, p.x, p.z)) {
-      menor = d;
-      mejor = p;
+    const falta = distNav(mundo.nav, x, z);
+    if (falta < menor && !motivoNoLugar(partida, jugador, id, x, z)) {
+      menor = falta;
+      mejor = { x, y: 0, z };
     }
   }
 
@@ -107,13 +110,12 @@ function ponerCercaDeUnRival(partida: Partida, jugador: Jugador, id: IdPoder): O
   const rivales = partida.rivales(jugador);
   const { p: centro } = (rivales.length ? uno(rivales) : jugador).bola;
   const { x0, x1, z0, z1 } = partida.mundo.caja;
-  for (let n = 0; n < 14; n++) {
-    const p =
-      n < 9
-        ? { x: centro.x + (Math.random() - 0.5) * 9, y: 0, z: centro.z + (Math.random() - 0.5) * 9 }
-        : { x: entre(x0, x1), y: 0, z: entre(z0, z1) };
-    if (!motivoNoLugar(partida, jugador, id, p.x, p.z) && !estorbaMucho(partida, id, p.x, p.z)) {
-      return { p };
+  for (let intento = 0; intento < 14; intento++) {
+    const esCerca = intento < 9;
+    const x = esCerca ? centro.x + entre(-4.5, 4.5) : entre(x0, x1);
+    const z = esCerca ? centro.z + entre(-4.5, 4.5) : entre(z0, z1);
+    if (!motivoNoLugar(partida, jugador, id, x, z) && !estorbaMucho(partida, id, x, z)) {
+      return { p: { x, y: 0, z } };
     }
   }
 

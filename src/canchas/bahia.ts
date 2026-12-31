@@ -1,82 +1,113 @@
-/* Bahía Burbuja: redonda y de vidrio, como el futuro de 2006 */
+/* Bahía Burbuja: el futuro como se lo imaginaba en 2006. Vidrio, agua, cielo celeste y pasto que brilla. Un mundo por
+   hoyo: la hoja con rocío, el acuario, el reproductor de música, la ciudad verde, el globo de vidrio y la aurora.
+   Casi todo es redondo: acá arriba están las funciones para armar pisos curvos, y abajo, los hoyos */
 
-import { GRADO } from '../comun/numeros';
+import { GRADO, TAU } from '../comun/numeros';
 import type { DatosHoyo, Piso } from './tipos';
 import { ASPECTO, hoyo as H, type Trazo } from './trazo';
 
-/* Bahía Burbuja: el futuro como se lo imaginaba en 2006. Vidrio, agua, cielo celeste y pasto que brilla. Un mundo por hoyo:
-   la hoja con rocío, el acuario, el reproductor de música, la ciudad verde, el globo de vidrio y la aurora. */
-/** Anillo de n gajos entre dos radios, cada uno a su altura. Con radio 0 adentro, un disco */
-const anillo = (
-  cx: number,
-  cv: number,
-  r0: number,
-  r1: number,
-  h0: number,
-  h1: number,
-  n = 24,
-  c?: string
-): Piso[] =>
-  Array.from({ length: n }, (_, i) => {
-    const a = (i * 2 * Math.PI) / n;
-    const b = ((i + 1) * 2 * Math.PI) / n;
-    const q = (r: number, f: number) => [r3(cx + r * Math.cos(f)), r3(cv + r * Math.sin(f))];
-    return r0
-      ? { p: [...q(r0, a), ...q(r1, a), ...q(r1, b), ...q(r0, b)], h: [h0, h1, h1, h0], c }
-      : { p: [cx, cv, ...q(r1, a), ...q(r1, b)], h: [h0, h1, h1], c };
-  });
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
-/** Une una entrada recta (que termina en v0) con la rueda de n gajos que tiene arriba: sigue sus puntas de la i a la j, de derecha a izquierda */
-const cuello = (
-  cx: number,
-  cv: number,
-  R: number,
-  v0: number,
-  i: number,
-  j: number,
-  h = 0,
-  n = 24,
-  c?: string
-): Piso[] =>
-  Array.from({ length: j - i }, (_, k) => {
-    const q = (m: number) => {
-      const f = (m * 2 * Math.PI) / n;
-      return [r3(cx + R * Math.cos(f)), r3(cv + R * Math.sin(f))];
-    };
+type Punto = [x: number, v: number];
+type Movil = NonNullable<DatosHoyo['moviles']>[number];
 
-    const a = q(i + k);
-    const b = q(i + k + 1);
-    return { p: [a[0], v0, b[0], v0, ...b, ...a], h: [h, h, h, h], c };
+/** Las ruedas son de esta cantidad de gajos. El gajo 0 empieza a la derecha y se cuentan hacia adelante */
+const GAJOS = 24;
+const GRADOS_POR_GAJO = 360 / GAJOS;
+
+const redondear = (n: number) => Math.round(n * 1000) / 1000;
+/** Un punto de una circunferencia. angulo: en radianes, desde la derecha y hacia adelante */
+const enElBorde = ([x, v]: Punto, radio: number, angulo: number): Punto => [
+  redondear(x + radio * Math.cos(angulo)),
+  redondear(v + radio * Math.sin(angulo))
+];
+/** Donde empieza un gajo */
+const puntaDeGajo = (centro: Punto, radio: number, gajo: number) =>
+  enElBorde(centro, radio, (gajo * TAU) / GAJOS);
+
+/** Piso redondo y plano */
+const rueda = (centro: Punto, radio: number, altura = 0, color?: string): Piso[] =>
+  Array.from({ length: GAJOS }, (_, i) => ({
+    p: [...centro, ...puntaDeGajo(centro, radio, i), ...puntaDeGajo(centro, radio, i + 1)],
+    h: [altura, altura, altura],
+    c: color
+  }));
+/** Lo que rodea a una rueda, entre dos radios. alturaAdentro: si es distinta de cero, queda en pendiente */
+const anillo = (
+  centro: Punto,
+  radioAdentro: number,
+  radioAfuera: number,
+  alturaAdentro: number,
+  color: string
+): Piso[] =>
+  Array.from({ length: GAJOS }, (_, i) => ({
+    p: [
+      ...puntaDeGajo(centro, radioAdentro, i),
+      ...puntaDeGajo(centro, radioAfuera, i),
+      ...puntaDeGajo(centro, radioAfuera, i + 1),
+      ...puntaDeGajo(centro, radioAdentro, i + 1)
+    ],
+    h: [alturaAdentro, 0, 0, alturaAdentro],
+    c: color
+  }));
+/** Une un camino recto, que termina en vFinal, con la rueda que tiene adelante: rellena entre el borde recto y el curvo.
+    Llega a los gajos que van de `desde` hasta `hasta` */
+const cuello = (
+  centro: Punto,
+  radio: number,
+  vFinal: number,
+  [desde, hasta]: [number, number],
+  altura = 0
+): Piso[] =>
+  Array.from({ length: hasta - desde }, (_, i) => {
+    const izquierda = puntaDeGajo(centro, radio, desde + i);
+    const derecha = puntaDeGajo(centro, radio, desde + i + 1);
+    return {
+      p: [izquierda[0], vFinal, derecha[0], vFinal, ...derecha, ...izquierda],
+      h: [altura, altura, altura, altura],
+      c: undefined
+    };
   });
-/** Puentecito curvo sin paredes entre dos filas de puntos; sube de h0 a h1 */
-const puente = (trazo: Trazo, der: number[][], izq: number[][], h0: number, h1: number) => {
-  const n = der.length - 1;
-  for (let i = 0; i < n; i++) {
-    const a = r3(h0 + ((h1 - h0) * i) / n);
-    const b = r3(h0 + ((h1 - h0) * (i + 1)) / n);
-    trazo.crudo({ p: [...izq[i], ...der[i], ...der[i + 1], ...izq[i + 1]], h: [a, a, b, b] });
-    for (const l of [der, izq]) {
-      trazo.datos.abiertos!.push([l[i][0], l[i][1], l[i + 1][0], l[i + 1][1]]);
+/** Puentecito curvo sin paredes entre dos filas de puntos. Arranca a la altura cero */
+function puente(trazo: Trazo, derecha: Punto[], izquierda: Punto[], alturaFinal: number) {
+  const tramos = derecha.length - 1;
+  for (let i = 0; i < tramos; i++) {
+    const antes = redondear((alturaFinal * i) / tramos);
+    const despues = redondear((alturaFinal * (i + 1)) / tramos);
+    trazo.crudo({
+      p: [...izquierda[i], ...derecha[i], ...derecha[i + 1], ...izquierda[i + 1]],
+      h: [antes, antes, despues, despues]
+    });
+    for (const costado of [derecha, izquierda]) {
+      trazo.datos.abiertos!.push([...costado[i], ...costado[i + 1]]);
     }
   }
-};
+}
+/** Saca la pared del borde de una rueda, en tantos gajos desde ese */
+function abrirRueda(trazo: Trazo, centro: Punto, radio: number, desde: number, gajos: number) {
+  const punta = (gajo: number) => enElBorde(centro, radio, gajo * GRADOS_POR_GAJO * GRADO);
+  for (let gajo = desde; gajo < desde + gajos; gajo++) {
+    trazo.datos.abiertos!.push([...punta(gajo), ...punta(gajo + 1)]);
+  }
+}
+
 export const bahia: DatosHoyo[] = [
   H('Gota de rocío', 2, trazo => {
     trazo.colores('#58cf33', '#b9f28a').losa(-1.6, 0, 1.6, 5.4);
-    const N = 18;
-    const q = (i: number): [number, number, number] => {
-      const f = i / N;
-      return [
-        1.9 * f * f,
-        5.4 + 18 * f,
-        1.6 * (1 - f) + 4.7 * Math.pow(Math.sin(Math.PI * f), 0.8) + 0.5 * f
-      ];
-    }; // la hoja: gajos cada vez más angostos, con la punta doblada
+    // la hoja: gajos cada vez más angostos, con la punta doblada
+    const gajos = 18;
+    /** x del medio de la hoja, v y medio ancho, a esa parte del largo */
+    const corteDeLaHoja = (gajo: number): [x: number, v: number, medio: number] => {
+      const parte = gajo / gajos;
+      const panza = Math.pow(Math.sin(Math.PI * parte), 0.8);
+      return [1.9 * parte * parte, 5.4 + 18 * parte, 1.6 * (1 - parte) + 4.7 * panza + 0.5 * parte];
+    };
 
-    for (let i = 0; i < N; i++) {
-      const [a, v, w] = q(i);
-      const [b, u, z] = q(i + 1);
-      trazo.crudo({ p: [a - w, v, a + w, v, b + z, u, b - z, u].map(r3), h: [0, 0, 0, 0] });
+    for (let gajo = 0; gajo < gajos; gajo++) {
+      const [x, v, medio] = corteDeLaHoja(gajo);
+      const [x2, v2, medio2] = corteDeLaHoja(gajo + 1);
+      trazo.crudo({
+        p: [x - medio, v, x + medio, v, x2 + medio2, v2, x2 - medio2, v2].map(redondear),
+        h: [0, 0, 0, 0]
+      });
     }
 
     trazo.pon({
@@ -112,75 +143,62 @@ export const bahia: DatosHoyo[] = [
         [0, 2, 0, 2]
       )
       .cuesta(9.7, 22.6, 14, 26.6, 0.6, 1.8);
-    trazo
-      .crudo(...cuello(11.85, 31.4, 4.3, 26.6, 16, 20, 1.8), ...anillo(11.85, 31.4, 0, 4.3, 1.8, 1.8, 24))
-      .pon({
-        hoyos: [[12.2, 32]],
-        ventiladores: [
-          [-2.6, 21.2, 0, 9, 2.2, 6],
-          [14.4, 13.4, 180, 9, 2.2, 6],
-          [7, 29.2, 0, 7, 2.2, 6]
-        ],
-        abiertos: [
-          [2.4, 16.2, 4, 14.6],
-          [4, 14.6, 8, 14.6],
-          [8, 14.6, 9.6, 16.2],
-          [9.6, 16.2, 9.6, 18.4],
-          [9.6, 18.4, 8, 20],
-          [8, 20, 4, 20],
-          [4, 20, 2.4, 18.4],
-          [2.4, 18.4, 2.4, 16.2],
-          [14, 14.6, 14, 19.6],
-          [16.15, 31.4, 15.574, 33.55],
-          [15.574, 33.55, 14, 35.124]
-        ],
-        bumpers: [
-          [10.4, 32.6],
-          [14.6, 33]
-        ],
-        bloques: [
-          [0, 13.6],
-          [6, 13.2],
-          [6, 21.4],
-          [11.9, 25]
-        ],
-        impulsos: [
-          [0, 4.6, 90, 2.2, 1.8],
-          [2, 21.4, 0, 2.2, 1.8]
-        ],
-        muros: [[12.9, 21.3, 14, 22.4]],
-        aspas: [[12, 16.6, 3, 1.4, 5, 0]]
-      });
+    trazo.crudo(...cuello([11.85, 31.4], 4.3, 26.6, [16, 20], 1.8), ...rueda([11.85, 31.4], 4.3, 1.8)).pon({
+      hoyos: [[12.2, 32]],
+      ventiladores: [
+        [-2.6, 21.2, 0, 9, 2.2, 6],
+        [14.4, 13.4, 180, 9, 2.2, 6],
+        [7, 29.2, 0, 7, 2.2, 6]
+      ],
+      abiertos: [
+        [2.4, 16.2, 4, 14.6],
+        [4, 14.6, 8, 14.6],
+        [8, 14.6, 9.6, 16.2],
+        [9.6, 16.2, 9.6, 18.4],
+        [9.6, 18.4, 8, 20],
+        [8, 20, 4, 20],
+        [4, 20, 2.4, 18.4],
+        [2.4, 18.4, 2.4, 16.2],
+        [14, 14.6, 14, 19.6],
+        [16.15, 31.4, 15.574, 33.55],
+        [15.574, 33.55, 14, 35.124]
+      ],
+      bumpers: [
+        [10.4, 32.6],
+        [14.6, 33]
+      ],
+      bloques: [
+        [0, 13.6],
+        [6, 13.2],
+        [6, 21.4],
+        [11.9, 25]
+      ],
+      impulsos: [
+        [0, 4.6, 90, 2.2, 1.8],
+        [2, 21.4, 0, 2.2, 1.8]
+      ],
+      muros: [[12.9, 21.3, 14, 22.4]],
+      aspas: [[12, 16.6, 3, 1.4, 5, 0]]
+    });
   }),
 
   H('Dale play', 3, trazo => {
     trazo.colores('#1d4f7c', '#e9f4fb', '#3fd0ff').losa(-6.6, 0, -2.2, 4.4).losa(-6.6, 4.4, 6.6, 15.4);
-    const cv = 24.4;
-    const barra = (
-      x: number,
-      per: number,
-      f: number
-    ): [number, number, number, number, number, number, number, number, number, number] => [
-      x,
-      9.9,
-      1.2,
-      2.6,
-      0.8,
-      0,
-      0,
-      2.2,
-      per,
-      f
-    ];
+    const centro: Punto = [0, 24.4];
+    const [, medio] = centro;
+    /** Una barra del ecualizador: sube y baja. fase: en qué parte del recorrido arranca, de 0 a 1 */
+    const barra = (x: number, periodo: number, fase: number): Movil =>
+      [...[x, 9.9, 1.2, 2.6, 0.8, 0], ...[0, 2.2, periodo, fase]] as Movil;
+
     trazo.crudo(
-      ...cuello(0, cv, 7, 15.4, 16, 18),
-      ...anillo(0, cv, 2.9, 7, 0, 0, 24, '#f2f8fc'),
-      ...anillo(0, cv, 1.7, 2.9, 0.45, 0, 24, '#cfe3ef'),
-      ...anillo(0, cv, 0, 1.7, 0.45, 0.45, 24, '#f2f8fc')
+      ...cuello(centro, 7, 15.4, [16, 18]),
+      ...anillo(centro, 2.9, 7, 0, '#f2f8fc'),
+      ...anillo(centro, 1.7, 2.9, 0.45, '#cfe3ef'),
+      ...rueda(centro, 1.7, 0.45, '#f2f8fc')
     );
     trazo.pon({
       salida: [-4.4, 1.7],
-      hoyos: [[0, cv]],
+      hoyos: [centro],
       moviles: [
         barra(-6.05, 3.4, 0),
         barra(-4, 2.6, 0.3),
@@ -202,10 +220,10 @@ export const bahia: DatosHoyo[] = [
         [4.2, 22.9]
       ],
       adornos: [
-        ['mando', 0, cv - 4.8, 0, 0, 1.15, 0],
-        ['mando', 4.8, cv, 0, 0, 1.15, 1],
-        ['mando', -4.8, cv, 0, 0, 1.15, 2],
-        ['mando', 0, cv + 4.8, 0, 0, 1.15, 3]
+        ['mando', 0, medio - 4.8, 0, 0, 1.15, 0],
+        ['mando', 4.8, medio, 0, 0, 1.15, 1],
+        ['mando', -4.8, medio, 0, 0, 1.15, 2],
+        ['mando', 0, medio + 4.8, 0, 0, 1.15, 3]
       ]
     });
   }),
@@ -249,40 +267,23 @@ export const bahia: DatosHoyo[] = [
 
   H('Dos burbujas', 4, trazo => {
     trazo.colores('#2f9be0', '#c9f2ff', '#ffb02e').losa(-2.122, 0, 2.122, 4);
-    const cv = 13.2;
-    const R = (a: number, r: number, c: number) => [
-      r3(r * Math.cos(a * GRADO)),
-      r3(c + r * Math.sin(a * GRADO))
-    ];
-    trazo.crudo(
-      ...cuello(0, cv, 8.2, 4, 17, 19),
-      ...anillo(0, cv, 0, 8.2, 0, 0),
-      ...anillo(0, 29, 0, 5, 0.6, 0.6)
-    );
+    const grande: Punto = [0, 13.2];
+    const chica: Punto = [0, 29];
+    const enLaGrande = (grados: number) => enElBorde(grande, 8.2, grados * GRADO);
+    const enLaChica = (grados: number) => enElBorde(chica, 5, grados * GRADO);
+    trazo.crudo(...cuello(grande, 8.2, 4, [17, 19]), ...rueda(grande, 8.2), ...rueda(chica, 5, 0.6));
     puente(
       trazo,
-      [R(30, 8.2, cv), [8.8, 19.6], [9.6, 22.4], [9, 25.4], [7.3, 28.7], R(15, 5, 29)],
-      [R(45, 8.2, cv), [6.8, 20.7], [7.3, 22.6], [6.8, 24.3], [6, 26.2], R(-15, 5, 29)],
-      0,
+      [enLaGrande(30), [8.8, 19.6], [9.6, 22.4], [9, 25.4], [7.3, 28.7], enLaChica(15)],
+      [enLaGrande(45), [6.8, 20.7], [7.3, 22.6], [6.8, 24.3], [6, 26.2], enLaChica(-15)],
       0.6
     );
-    const ab = (c: number, r: number, i: number, n: number) => {
-      for (let k = 0; k < n; k++) {
-        trazo.datos.abiertos!.push([...R((i + k) * 15, r, c), ...R((i + k + 1) * 15, r, c)] as [
-          number,
-          number,
-          number,
-          number
-        ]);
-      }
-    };
-
-    ab(cv, 8.2, 5, 2);
-    ab(29, 5, 16, 4);
+    abrirRueda(trazo, grande, 8.2, 5, 2);
+    abrirRueda(trazo, chica, 5, 16, 4);
     trazo.pon({
       salida: [-1, 1.7],
       hoyos: [[-3.7, 30.4]],
-      aspas: [[0, cv, 3, 2.9, -9, 0]],
+      aspas: [[...grande, 3, 2.9, -9, 0]],
       trampolines: [[-2.9, 18.6, -3.6, 27, 1.8]],
       bumpers: [
         [5.4, 17.4],

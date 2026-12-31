@@ -44,7 +44,7 @@ export interface Caja {
   muro: boolean;
   /** sus cuatro puntas en planta */
   esquinas: [number, number][];
-  /** qué dibujo le toca: ver mapas/aspectos.ts */
+  /** qué dibujo le toca: ver escena/adornos/aspectos.ts */
   aspecto: number;
 }
 /** Un saltador. No tiene dirección: la pelota sigue con el rumbo que traía */
