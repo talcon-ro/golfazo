@@ -11,7 +11,7 @@ import { enShader } from '../materiales/trazos';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import { NUBES_PINTADAS } from './cielo';
 import { LAMINAS, pedirLaminas } from './laminas';
-import { PINTURA } from './pintura';
+import { PINTURA, SOMBRA_DE_NUBES } from './pintura';
 import { plantarValle } from './plantar';
 import { Terreno, VALLE } from './terreno';
 
@@ -46,23 +46,32 @@ const PINTAR = `
     agua = mix( agua, ${enShader('#dcebe4')}, .55 * ( 1. - smoothstep( .1, .22, abs( rio + .35 + .1 * sin( uT * .8 + vPunto.x * .3 ) ) ) ) * nitido );
     c = mix( agua, c, smoothstep( -.02, .08, rio ) );
   }
-  diffuseColor.rgb = c;`;
+  diffuseColor.rgb = aLaSombra( c, nublado( vMundo + ( mano.zx - .5 ) * 14. ) );`;
 
 function material(): THREE.MeshStandardMaterial {
   const pintado = new THREE.MeshStandardMaterial({ roughness: 1 });
   pintado.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, LAMINAS, { uT: UNIFORMES.uT, uAlto: CIELO.a, uBajo: CIELO.b });
-    const datos = 'varying vec3 vPunto, vZona, vOjo; uniform float uT; uniform vec3 uAlto, uBajo;';
+    Object.assign(shader.uniforms, LAMINAS, {
+      uT: UNIFORMES.uT,
+      uAlto: CIELO.a,
+      uBajo: CIELO.b,
+      uNoche: CIELO.e
+    });
+    const datos =
+      'varying vec3 vPunto, vZona, vOjo; varying vec2 vMundo; uniform float uT; uniform vec3 uAlto, uBajo;';
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec3 zona; ${datos}`)
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         // el ojo, contado desde el centro del valle: así el dibujo queda quieto aunque la cancha se corra
-        vPunto = position; vZona = zona; vOjo = cameraPosition - modelMatrix[ 3 ].xyz;`
+        vPunto = position; vZona = zona; vOjo = cameraPosition - modelMatrix[ 3 ].xyz; vMundo = ( modelMatrix * vec4( position, 1. ) ).xz;`
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${datos} ${RUIDO} ${PINTURA} ${NUBES_PINTADAS}`)
+      .replace(
+        '#include <common>',
+        `#include <common>\n${datos} ${RUIDO} ${PINTURA} ${SOMBRA_DE_NUBES} ${NUBES_PINTADAS}`
+      )
       .replace('#include <color_fragment>', PINTAR)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${FONDO_PINTADO}`);
   };

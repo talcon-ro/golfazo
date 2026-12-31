@@ -44,11 +44,17 @@ function repetir(geometria: THREE.BufferGeometry, material: THREE.Material, luga
 }
 
 /** Pone cada planta en los lugares que le tocaron */
-export function plantar(padre: THREE.Group, plantas: Planta[], lugares: Lugar[], semilla: number) {
+export function plantar(
+  padre: THREE.Group,
+  plantas: Planta[],
+  lugares: Lugar[],
+  semilla: number,
+  enElValle = false
+) {
   plantas.forEach((planta, cual) => {
     const suyos = lugares.filter((_, i) => i % plantas.length === cual);
     if (suyos.length) {
-      padre.add(repetir(geometriaDeHojas(planta.hojas, semilla + cual), matHojas(), suyos));
+      padre.add(repetir(geometriaDeHojas(planta.hojas, semilla + cual), matHojas(enElValle), suyos));
       if (planta.tronco.length) {
         padre.add(repetir(fundir(planta.tronco, true), matSinContorno(), suyos));
       }
@@ -115,8 +121,8 @@ export function plantarValle(
     }
   }
 
-  plantar(raiz, ARBOLES, arboles, semilla);
-  plantar(raiz, MATORRALES, matorrales, semilla + 50);
+  plantar(raiz, ARBOLES, arboles, semilla, true);
+  plantar(raiz, MATORRALES, matorrales, semilla + 50, true);
 }
 
 /** El pasto alto de las lomas: en los bordes, para que no se vean rectos, y alguno suelto en el medio. Es más bajo que las

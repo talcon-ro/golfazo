@@ -5,8 +5,10 @@ import type { Ambientacion } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
 import { sentarVecinos } from '../barrio/jardines';
+import { ponerLuciernagas } from '../anime/luciernagas';
 import { plantarLomas } from '../anime/plantar';
-import { armarValle } from '../anime/valle';
+import { Tren } from '../anime/tren';
+import { armarValle, nivelDelValle } from '../anime/valle';
 import { armarPueblo } from '../barrio/pueblo';
 import { matAero, matGel } from '../bahia/materiales';
 import { Paisaje } from '../bahia/paisaje';
@@ -82,6 +84,7 @@ export class Campo {
   /** cuánto se levantó cada bandera de su hoyo: se las puede llevar un ovni */
   banderaAlzada: number[] = [];
   private bahia: Paisaje | null = null;
+  private tren: Tren | null = null;
   private adornos: AdornosPuestos;
   private mecanismos: Mecanismos;
   private portales: Portales;
@@ -123,8 +126,7 @@ export class Campo {
     }
 
     if (tema.anime) {
-      this.raiz.add(armarValle(obra, alrededor, semilla, !solo));
-      plantarLomas(this.raiz, obra, semilla);
+      this.ponerAnime(obra, alrededor, semilla, !solo);
     }
 
     if (obra.aero) {
@@ -153,6 +155,18 @@ export class Campo {
     ponerCopas(lugares, tema, this.raiz);
     ponerPuntajes(lugares, this.raiz);
     this.banderas = new Banderas(lugares, tema, numeros, this.raiz);
+  }
+
+  /** El valle de Colina Sakura. completo: con el tren, las plantas y las luciérnagas; mientras se edita va solo el suelo */
+  private ponerAnime(obra: Obra, alrededor: Alrededor, semilla: number, completo: boolean) {
+    if (completo) {
+      const nivel = nivelDelValle(obra.lugares);
+      this.tren = new Tren(obra, nivel);
+      this.raiz.add(this.tren.raiz, ponerLuciernagas(obra, nivel, semilla));
+    }
+
+    this.raiz.add(armarValle(obra, alrededor, semilla, completo));
+    plantarLomas(this.raiz, obra, semilla);
   }
 
   /** Mar, islas, ciudad y burbujas de los mundos de vidrio, y sus obstáculos de gel */
@@ -255,6 +269,7 @@ export class Campo {
     this.bordes?.actualizar(dt);
     this.adornos.actualizar(reloj);
     this.bahia?.actualizar(reloj);
+    this.tren?.actualizar(reloj);
     const ojo = {
       x: camara.x - this.raiz.position.x,
       y: camara.y - this.raiz.position.y,

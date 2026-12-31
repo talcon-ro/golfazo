@@ -14,6 +14,8 @@ const HOYO_LARGO = 55;
 const COMIENZOS = [0, 0, 1, 2, 3];
 /** Lo que dura la Serpentina de colores cuando festeja */
 const SEGUNDOS_DE_COLORES = 6;
+/** El anime es un capítulo que pasa en un día: arranca a la mañana y termina de noche, abajo del gran cerezo */
+const CAPITULO: Momento[] = ['amanecer', 'dia', 'dia', 'tarde', 'tarde', 'noche'];
 /** El lugar de la noche en el día */
 const NOCHE = DIA.indexOf('noche');
 /** Las sorpresas que pueden cruzar. Las que caen sobre la cancha (nieve, lluvia, pelotas, confeti) quedan solo en el menú */
@@ -23,6 +25,16 @@ const DE_NOCHE: IdFenomeno[] = ['luna', 'fugaces', 'fuegos', 'luciernagas'];
 const DE_NOCHEBUENA: IdFenomeno[] = ['trineo', 'fugaces', 'fuegos', 'luna'];
 /** En el anime, de día, una bandada de grullas de papel */
 const DE_ANIME: IdFenomeno[] = ['grullas', 'grullas', 'globos', 'ballena'];
+
+/** Lo que hace falta saber para empezar un hoyo */
+interface Comienzo {
+  /** la misma en todos los equipos, para que en línea sea la misma hora para todos */
+  semilla: number;
+  hoyo: number;
+  /** los hoyos de una cancha van seguidos y el día avanza; en un torneo, cada uno es de otra */
+  seguido: boolean;
+  clima?: Ambientacion;
+}
 
 /** Lo que pasa alrededor mientras se juega: el día avanza de hoyo en hoyo y cada tanto cruza una sorpresa del
  * menú, siempre lejos de la cancha. No cambia nada de la partida. En Bahía Burbuja no pasa nada de esto, y un
@@ -46,8 +58,7 @@ export class Alrededor {
 
   constructor(private escena: Escena) {}
 
-  /** Empieza un hoyo. semilla: la misma en todos los equipos, para que en línea sea la misma hora para todos */
-  empezarHoyo(semilla: number, hoyo: number, clima?: Ambientacion) {
+  empezarHoyo({ semilla, hoyo, seguido, clima }: Comienzo) {
     const { sorpresas, tema, cielo } = this.escena;
     sorpresas.cortar();
     this.tiempo = 0;
@@ -62,9 +73,16 @@ export class Alrededor {
     }
 
     const natural = DIA.indexOf(cielo.siempreNoche ? 'noche' : 'dia');
-    // en Nochebuena el tiempo no pasa: siempre es de noche
-    const toca = tema.navidad ? NOCHE : natural + COMIENZOS[Math.abs(semilla) % COMIENZOS.length] + hoyo;
-    const esNuevo = this.avance < 0 || !hoyo;
+    const pasados = seguido ? hoyo : 0;
+    let toca = natural + COMIENZOS[Math.abs(semilla) % COMIENZOS.length] + pasados;
+    if (tema.navidad) {
+      // en Nochebuena el tiempo no pasa: siempre es de noche
+      toca = NOCHE;
+    } else if (tema.anime) {
+      toca = DIA.indexOf(CAPITULO[hoyo % CAPITULO.length]);
+    }
+
+    const esNuevo = this.avance < 0 || !pasados;
     if (esNuevo || this.avance < toca) {
       this.avanzar(toca, esNuevo ? 0 : 4);
     }

@@ -20,9 +20,17 @@ export function aviso(texto: string) {
   $('#avisos').replaceChildren(nodo);
 }
 
+/** Lo que duran las letras grandes, en milisegundos */
+const DURA_ANUNCIO = 3400;
+/** Muestra un anuncio ya armado, en lugar del que hubiera */
+export function anunciar(nodo: HTMLElement) {
+  setTimeout(() => nodo.remove(), DURA_ANUNCIO);
+  $('#anuncio').replaceChildren(nodo);
+}
+
 /** Letras grandes en el medio de la pantalla */
 export function anuncio(texto: string, detalle = '', color = '#fff') {
-  const nodo = pasajero('<div></div>', 3400);
+  const nodo = document.createElement('div');
   nodo.textContent = texto;
   nodo.style.setProperty('--k', color);
   if (detalle) {
@@ -31,7 +39,7 @@ export function anuncio(texto: string, detalle = '', color = '#fff') {
     nodo.append(abajo);
   }
 
-  $('#anuncio').replaceChildren(nodo);
+  anunciar(nodo);
 }
 
 /** Ficha grande con el poder recién activado y la cara de quién lo usó. Se ven hasta tres */

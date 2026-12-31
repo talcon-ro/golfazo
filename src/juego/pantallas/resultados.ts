@@ -14,12 +14,14 @@ const ESPERA_EN_LINEA = 12;
 
 /** La tabla al terminar cada hoyo */
 export function resultados() {
-  const { partida, sala } = juego;
+  const { partida, sala, escena } = juego;
   const { datos, iTarjeta: iT, hoyos } = partida;
   const { n: nodo, cuerpo } = ventana('', 820);
   nodo.querySelector('h2')!.textContent = comoFue() || 'Puntajes';
   cuerpo.append(
-    el(`<p class="lema">${datos.nombre} · Hoyo ${iT + 1} de ${hoyos.length}</p>`),
+    el(
+      `<p class="lema">${datos.nombre} · ${escena.tema.anime ? 'Episodio' : 'Hoyo'} ${iT + 1} de ${hoyos.length}</p>`
+    ),
     tablaPuntos(partida, false),
     el(`<div class="fila entre">
       <span class="nota pie"></span>
@@ -56,7 +58,7 @@ function comoFue(): string {
   return mejores.length === 1 ? `${mejores[0].nombre} ganó el hoyo` : `Empate en ${menos}`;
 }
 function loQueSigue(): string {
-  const { partida, sala } = juego;
+  const { partida, sala, escena } = juego;
   if (sala) {
     return sala.anfitrion
       ? `Sigue solo en ${ESPERA_EN_LINEA} segundos.`
@@ -64,7 +66,15 @@ function loQueSigue(): string {
   }
 
   const otra = partida.config.canchas[partida.iCancha + 1];
-  return otra ? `Sigue ${canchaDe(otra).nombre}. Conservás tus poderes.` : '';
+  if (otra) {
+    return `Sigue ${canchaDe(otra).nombre}. Conservás tus poderes.`;
+  }
+
+  if (escena.tema.anime) {
+    return partida.iTarjeta + 1 < partida.hoyos.length ? 'Continuará…' : 'Fin';
+  }
+
+  return '';
 }
 
 function pasarDeHoyo() {

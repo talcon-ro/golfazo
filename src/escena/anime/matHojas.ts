@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { matColor } from '../comun/colores';
 import { FONDO_PINTADO } from '../imagen/tinta';
 import { enShader } from '../materiales/trazos';
-import { UNIFORMES } from '../materiales/uniformes';
+import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import { LAMINAS, pedirLaminas } from './laminas';
+import { SOMBRA_DE_NUBES } from './pintura';
 
 const DATOS_DEL_VERTICE = `
   attribute vec3 sombra, esquina; varying vec3 vSombra; varying vec2 vLamina; varying float vFlores; uniform float uT;`;
@@ -46,8 +47,19 @@ function abrirLaminas(shader: THREE.WebGLProgramParametersWithUniforms) {
   );
 }
 
-/** Un material nuevo cada vez: lo libera quien lo pide */
-export function matHojas(): THREE.MeshStandardMaterial {
+/** La sombra de una nube tapa el árbol entero: alcanza con mirarla una vez por lámina */
+function nublar(shader: THREE.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.uNoche = CIELO.e;
+  shader.vertexShader = shader.vertexShader
+    .replace(DATOS_DEL_VERTICE, `${DATOS_DEL_VERTICE} varying float vNube; ${SOMBRA_DE_NUBES}`)
+    .replace('vec4 mvPosition = viewMatrix * enElMundo;', '$& vNube = nublado( puesta[ 3 ].xz );');
+  shader.fragmentShader = shader.fragmentShader
+    .replace(DATOS_DEL_PIXEL, `${DATOS_DEL_PIXEL} varying float vNube; uniform float uT; ${SOMBRA_DE_NUBES}`)
+    .replace(PINTAR, `${PINTAR} diffuseColor.rgb = aLaSombra( diffuseColor.rgb, vNube );`);
+}
+
+/** Un material nuevo cada vez: lo libera quien lo pide. enElValle: les pasan por arriba las sombras de las nubes */
+export function matHojas(enElValle = false): THREE.MeshStandardMaterial {
   void pedirLaminas();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
   material.onBeforeCompile = shader => {
@@ -55,8 +67,11 @@ export function matHojas(): THREE.MeshStandardMaterial {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>${RECORTAR}${PINTAR}`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${FONDO_PINTADO}`);
+    if (enElValle) {
+      nublar(shader);
+    }
   };
-  material.customProgramCacheKey = () => 'hojas';
+  material.customProgramCacheKey = () => (enElValle ? 'hojas del valle' : 'hojas');
   return material;
 }
 

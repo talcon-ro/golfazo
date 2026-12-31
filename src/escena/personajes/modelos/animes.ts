@@ -3,7 +3,7 @@
 import { TAU } from '../../../comun/numeros';
 import { flor } from '../../adornos/animePiezas';
 import { aLosLados, caja, cono, fundir, trio, type Pieza } from '../../comun/piezas';
-import { aro, BLANCO, capsula, esfera } from './piezas';
+import { aro, BLANCO, capsula, esfera, torno } from './piezas';
 
 const TINTA = '#2f2536';
 const ROSADO = '#e79aa3';
@@ -217,6 +217,26 @@ export const ANIMES = {
         lugar: trio(lado * 0.08, 0.36, -0.37),
         giro: trio(0.4, 0, lado * 0.8),
         escala: trio(1, 1, 0.5)
+      }))
+    ),
+  /** Sombrero cónico de paja, con su cinta */
+  anKasa: () =>
+    juntar(
+      {
+        forma: torno([
+          [0.52, 0.4],
+          [0.53, 0.42],
+          [0.3, 0.56],
+          [0.1, 0.68],
+          [0, 0.7]
+        ]),
+        color: '#dcbf83'
+      },
+      [0.2, 0.34, 0.46].map((radio): Pieza => ({
+        forma: aro(radio, 0.011, TAU, 26, 5),
+        color: '#b3925a',
+        lugar: [0, 0.725 - radio * 0.635, 0],
+        giro: [Math.PI / 2, 0, 0]
       }))
     ),
   /** Una flor de cerezo arriba de la oreja */

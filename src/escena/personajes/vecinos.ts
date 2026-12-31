@@ -257,7 +257,7 @@ function ponerPatas({ tropa, lugar, bicho, cuerpo, t }: Retrato, { talle, adelan
 
 /** Va apoyado justo arriba de los ojos, y la gorra con la visera levantada */
 function ponerGorro({ tropa, bicho, cuerpo }: Retrato, gorro: Parte, ojos: number) {
-  if (gorro === 'anVincha' || gorro === 'anFlor') {
+  if (gorro === 'anVincha' || gorro === 'anFlor' || gorro === 'anKasa') {
     // ya están dibujados en su lugar de la cabeza
     tropa.poner(gorro, cabeza);
   } else if (gorro === 'gorra') {

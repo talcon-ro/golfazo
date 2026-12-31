@@ -5,6 +5,7 @@ import { CARAS } from './caras';
 import { CARPINCHOS } from './carpinchos';
 import { CUERPO } from './cuerpo';
 import { EN_LA_MANO } from './enLaMano';
+import { ESPIRITUS } from './espiritus';
 import { HOYUELOS } from './hoyuelos';
 import { LORITOS } from './loritos';
 import { MACETAS } from './macetas';
@@ -21,6 +22,7 @@ export const PARTES = {
   ...CARPINCHOS,
   ...VECINOS,
   ...ANIMES,
+  ...ESPIRITUS,
   ...BALDOSAS,
   ...HOYUELOS,
   ...TOPOS,
