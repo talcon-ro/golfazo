@@ -20,6 +20,8 @@ interface Opciones {
   minimo: number;
   /** juega una sola persona: no se agrega ni se saca a nadie */
   soloUno?: boolean;
+  /** un modo distinto que se ofrece abajo de todo, en un renglón chico */
+  aparte?: { nombre: string; desc: string; alTocar(): void };
 }
 
 /** La pantalla donde se eligen los jugadores y la cancha */
@@ -41,6 +43,7 @@ export function armar(
         <span class="nota"></span>
       </div>
       <div data-s></div>
+      ${opciones.aparte ? renglonAparte(opciones.aparte) : ''}
       <div class="fila entre pegada"><button class="b s" data-v>Volver</button><button class="b p g" data-j>Jugar</button></div>
     </div>
   </section>`);
@@ -73,9 +76,16 @@ export function armar(
   buscar('[data-s]').append(selector(armado, true));
   buscar('[data-j]').onclick = jugar;
   buscar('[data-v]').onclick = volver;
+  if (opciones.aparte) {
+    buscar('[data-aparte]').onclick = opciones.aparte.alTocar;
+  }
+
   ver();
   pantalla(nodo, true);
 }
+
+const renglonAparte = ({ nombre, desc }: { nombre: string; desc: string }) =>
+  `<button class="aparte" data-aparte><b>${nombre}</b><span>${desc}</span></button>`;
 
 const personas = (jugadores: Ficha[]) => jugadores.filter(ficha => ficha.tipo === 'humano').length;
 

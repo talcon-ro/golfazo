@@ -1,7 +1,9 @@
 /* Lo que defiende un hoyo en el modo Último Hoyo: el guardián, que es una columna, y el escudo, una pared redonda que gira
-   alrededor de la copa con un solo hueco. A la pelota del dueño no la tocan: sus propias defensas la dejan pasar */
+   alrededor de la copa con un solo hueco. A la pelota del dueño no la tocan: sus propias defensas la dejan pasar, y rodando
+   pasa por arriba de su hoyo */
 
 import type { V3 } from '../comun/tipos';
+import type { Copa } from '../mundo/tipos';
 import { rodar } from './bola';
 import { rebotar, type Tramo } from './tramo';
 
@@ -32,6 +34,9 @@ export const ALTO_ESCUDO = 0.5;
 /** Cuánto devuelve cada uno: 1 = la pelota queda pegada, 2 = rebota con toda la velocidad que traía */
 const REBOTE = { guardian: 1.75, escudo: 1.6 };
 
+/** Más despacio que esto, el dueño también se cae en su hoyo: nadie se puede quedar parado ahí arriba */
+const PASA_DE_LARGO = 1.5;
+
 /** Hacia dónde mira el hueco en ese momento, en radianes */
 export const anguloDelHueco = ({ fase, giro }: Escudo, reloj: number) => fase + giro * reloj;
 
@@ -53,6 +58,20 @@ export function chocarDefensas(tramo: Tramo, reloj: number) {
       chocarEscudo(tramo, escudo, reloj);
     }
   }
+}
+
+/** Desde la base, su hoyo queda justo adelante: si se lo tragara, arruinaría los tiros más comunes */
+export function pasarSobreElPropio({ bola, entorno }: Tramo, copa: Copa): boolean {
+  const { p, v, r, de } = bola;
+  const esSuyo = entorno.defensas?.escudos.some(q => q.de === de && q.x === copa.x && q.z === copa.z);
+  const altura = copa.y + r;
+  if (!esSuyo || Math.hypot(v.x, v.z) < PASA_DE_LARGO || p.y < altura - r) {
+    return false;
+  }
+
+  p.y = Math.max(p.y, altura);
+  v.y = Math.max(v.y, 0);
+  return true;
 }
 
 function chocarColumna(tramo: Tramo, columna: Columna) {

@@ -25,7 +25,7 @@ export const PELEA = {
   /** Y al volver, cuánto dura la protección */
   PROTEGIDO: 1.6,
   /** La tapa de repuesto salva el hoyo y lo deja cerrado estos segundos */
-  TAPADO: 6,
+  TAPADO: 3,
   /** En su base recupera un corazón cada tantos segundos */
   CURA: 2.5,
   /** Hasta dónde llega la base, contando desde la salida: ahí se cura y se compra */

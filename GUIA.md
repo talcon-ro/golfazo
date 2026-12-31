@@ -38,6 +38,22 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Los hoyos especiales: cuáles hay y cada cuánto tocan          | `src/partida/especiales.ts`      |
 | Dónde caen las cajas `?` en cada partida                      | `src/mapas/repartirCajas.ts`     |
 
+### Último Hoyo, el modo aparte
+
+Tiene sus propias reglas y no toca las del golf: se puede cambiar todo esto sin miedo a romper lo demás.
+
+| Qué                                                               | Dónde                                                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Corazones, guardianes, escudos, bochitas y cuánto dura            | `src/configuracion/ultimoHoyo.ts`                                                   |
+| Los personajes y sus tres habilidades                             | `src/configuracion/personajes.ts`                                                   |
+| Qué se vende en la tiendita y a cuánto                            | `src/configuracion/objetos.ts`                                                      |
+| Las reglas: una parte por archivo                                 | `src/ultimoHoyo/`                                                                   |
+| La arena                                                          | `src/canchas/arenas.ts`                                                             |
+| Lo que se ve: guardianes, escudos y disfraces; ventanas y botones | `src/escena/ultimoHoyo/`, `src/interfaz/ultimoHoyo/` y `src/estilos/ultimoHoyo.css` |
+| Qué pasa en pantalla con cada cosa                                | `src/juego/ultimoHoyo/`                                                             |
+
+Después de cambiar un número, `npm run equilibrio` hace jugar cientos de partidas entre bots y dice cuánto gana cada personaje, cada objeto y cada esquina, y cuánto duran. También prueba un número sin guardarlo: `npm run equilibrio -- 400 2 GUARDIAN.VIDA=60`.
+
 ### Canchas
 
 | Qué                                       | Dónde                                                                     |
@@ -152,6 +168,7 @@ La física, las reglas y los bots no saben nada del dibujo ni de los botones. Po
 | `src/mundo/`         | Convierte los datos de un hoyo en pisos, paredes y caminos                |
 | `src/fisica/`        | Cómo se mueve la pelota                                                   |
 | `src/partida/`       | Las reglas: turnos, golpes y poderes. No dibuja nada, solo avisa qué pasó |
+| `src/ultimoHoyo/`    | Las reglas de Último Hoyo, el modo aparte                                 |
 | `src/bots/`          | Cómo elige su tiro un bot                                                 |
 | `src/red/`           | La conexión entre jugadores en línea                                      |
 | `src/escena/`        | Todo lo que se ve en 3D                                                   |

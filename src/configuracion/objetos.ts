@@ -5,6 +5,8 @@ export type IdObjeto = 'acero' | 'clavos' | 'reloj' | 'corazon' | 'palo' | 'alca
 /** Lo que suma quien lo lleva */
 export interface Mejora {
   peso?: number;
+  /** vida de más que le saca a un guardián en cada golpe */
+  golpe?: number;
   fuerza?: number;
   corazones?: number;
   /** parte de la espera de las habilidades que se ahorra */
@@ -41,21 +43,21 @@ export const OBJETOS: Record<IdObjeto, Objeto> = {
     id: 'corazon',
     nombre: 'Corazón de repuesto',
     desc: 'Un corazón más.',
-    precio: 55,
+    precio: 60,
     mejora: { corazones: 1 }
   },
   acero: {
     id: 'acero',
     nombre: 'Pelota de acero',
-    desc: 'Empujás más y te mueven menos.',
+    desc: 'Pesás más y lastimás más a los guardianes.',
     precio: 55,
-    mejora: { peso: 0.8 }
+    mejora: { peso: 0.5, golpe: 1 }
   },
   palo: {
     id: 'palo',
     nombre: 'Palo largo',
     desc: 'Tu tiro más fuerte llega más lejos.',
-    precio: 60,
+    precio: 45,
     mejora: { fuerza: 0.2 }
   },
   reloj: {
@@ -69,7 +71,7 @@ export const OBJETOS: Record<IdObjeto, Objeto> = {
     id: 'tapa',
     nombre: 'Tapa de repuesto',
     desc: 'Salva tu hoyo una sola vez.',
-    precio: 150,
+    precio: 220,
     mejora: {}
   }
 };

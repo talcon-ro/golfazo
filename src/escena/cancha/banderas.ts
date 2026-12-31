@@ -55,7 +55,7 @@ function numeros(color: string, lista: number[], filas: number): THREE.CanvasTex
 }
 
 /** El corte de la tela: con cola de golondrina o, en los mundos de vidrio, con las puntas redondas */
-function corte(aero: boolean) {
+export function corte(aero: boolean) {
   const forma = new THREE.Shape();
   forma.moveTo(0, 0);
   if (aero) {
@@ -94,7 +94,7 @@ function gTela(forma: THREE.Shape, numero: number, filas: number) {
   return g;
 }
 
-const gPalo = (punta: string) =>
+export const gPalo = (punta: string) =>
   fundir(
     [
       { forma: new RoundedBoxGeometry(0.13, 3.2, 0.13, 2, 0.04), color: '#ffffff', lugar: [0, 1.6, 0] },

@@ -72,6 +72,8 @@ export interface ModoAparte {
   dibujar(cuadro: Cuadro): void;
   /** Se apretó una tecla mientras se jugaba. Devuelve si la usó */
   tecla(tecla: string): boolean;
+  /** Lo que se lee en "Cómo jugar" */
+  ayuda(): HTMLElement;
   /** Se empieza otra cosa: saca todo lo suyo */
   irse(): void;
 }

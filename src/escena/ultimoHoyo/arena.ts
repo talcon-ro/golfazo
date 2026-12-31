@@ -10,6 +10,7 @@ import type { Luchador } from '../../ultimoHoyo/tipos';
 import type { UltimoHoyo } from '../../ultimoHoyo/ultimoHoyo';
 import { soltar } from '../comun/soltar';
 import type { Escena } from '../escena';
+import { Bandera3D } from './bandera';
 import { Bochitas3D } from './bochitas';
 import { Disfraz, type Burbuja } from './disfraz';
 import { Escudo3D } from './escudo';
@@ -22,6 +23,7 @@ export class ArenaEnEscena {
   private raiz = new THREE.Group();
   private guardianes: Guardian3D[];
   private escudos: Escudo3D[];
+  private banderas: Bandera3D[];
   private disfraces: Disfraz[];
   private bochitas: Bochitas3D;
 
@@ -32,6 +34,8 @@ export class ArenaEnEscena {
     const { luchadores } = partida;
     this.guardianes = luchadores.map(l => new Guardian3D(colorDe(l), l.base.guardian, CENTRO));
     this.escudos = luchadores.map(l => new Escudo3D(colorDe(l)));
+    this.banderas = luchadores.map(l => new Bandera3D(colorDe(l), l.base.hoyo));
+    escena.campo.ocultarBanderas(); // las del golf son todas iguales: acá cada hoyo tiene dueño
     this.disfraces = luchadores.map(l => {
       const { x, z } = l.base.salida;
       return new Disfraz(l.personaje.id, Math.atan2(z, -x));
@@ -39,7 +43,7 @@ export class ArenaEnEscena {
     this.bochitas = new Bochitas3D(luchadores.map(colorDe));
     this.raiz.add(
       this.bochitas.raiz,
-      ...[...this.guardianes, ...this.escudos, ...this.disfraces].map(({ raiz }) => raiz)
+      ...[...this.guardianes, ...this.escudos, ...this.banderas, ...this.disfraces].map(({ raiz }) => raiz)
     );
     escena.raiz.add(this.raiz);
   }
@@ -61,6 +65,7 @@ export class ArenaEnEscena {
         carga: 1 - Math.min(1, Math.max(0, recarga / GUARDIAN.ENTRE_DISPAROS))
       });
       this.escudos[i].actualizar(partida.entorno.defensas!.escudos[i], t);
+      this.banderas[i].actualizar(escena.reloj, escena.cam.lente.position, !luchador.eliminado);
       const { bola } = luchador.jugador;
       this.disfraces[i].actualizar(
         dt,

@@ -2,7 +2,7 @@
 
 import { IDS_OBJETOS, OBJETOS, type IdObjeto } from '../../configuracion/objetos';
 import { MAX_OBJETOS } from '../../configuracion/ultimoHoyo';
-import { porQueNoCompra } from '../../ultimoHoyo/tienda';
+import { porQueNoCompra, tiendaAbierta } from '../../ultimoHoyo/tienda';
 import type { Luchador } from '../../ultimoHoyo/tipos';
 import { el, todos } from '../dom';
 import { cerrarModal, modal, ventana } from '../ventanas';
@@ -14,7 +14,7 @@ export function abrirTiendita(luchador: Luchador, comprar: (id: IdObjeto) => boo
   nodo.classList.add('tiendita');
   const ver = () => {
     cuerpo.replaceChildren(
-      el(`<p class="fila entre"><span class="nota">Llevás ${luchador.objetos.length} de ${MAX_OBJETOS}. Duran toda la partida.</span>
+      el(`<p class="fila entre"><span class="nota">${queSePuede(luchador)}</span>
         <b class="monedas">${DIBUJO.moneda}<span>${luchador.monedas}</span></b></p>`),
       el(`<div class="estante">${IDS_OBJETOS.map(id => tarjeta(luchador, id)).join('')}</div>`)
     );
@@ -22,8 +22,17 @@ export function abrirTiendita(luchador: Luchador, comprar: (id: IdObjeto) => boo
       boton.onclick = () => {
         if (comprar(boton.dataset.o as IdObjeto)) {
           ver();
+          nodo.focus(); // el botón que tenía el foco se acaba de rehacer
         }
       };
+    }
+  };
+
+  // la misma tecla que la abre la cierra
+  nodo.onkeydown = e => {
+    if (e.key.toLowerCase() === 'b') {
+      e.stopPropagation(); // si no, la partida la recibe también y la vuelve a abrir
+      cerrarModal();
     }
   };
 
@@ -31,14 +40,18 @@ export function abrirTiendita(luchador: Luchador, comprar: (id: IdObjeto) => boo
   modal(nodo);
 }
 
+const queSePuede = (luchador: Luchador) =>
+  tiendaAbierta(luchador)
+    ? `Llevás ${luchador.objetos.length} de ${MAX_OBJETOS}. Duran toda la partida.`
+    : 'Podés mirar, pero para comprar tenés que estar en tu base.';
+
 function tarjeta(luchador: Luchador, id: IdObjeto): string {
   const { nombre, desc, precio } = OBJETOS[id];
   const motivo = porQueNoCompra(luchador, id);
   const loTiene = luchador.objetos.includes(id);
-  return `<button class="objeto${loTiene ? ' suyo' : ''}" data-o="${id}" ${motivo ? 'disabled' : ''}>
+  return `<button class="objeto${loTiene ? ' suyo' : ''}" data-o="${id}" ${motivo ? `disabled title="${motivo}"` : ''}>
     ${cuboDeObjeto(id)}
     <span><b>${nombre}</b><small>${desc}</small></span>
     <span class="precio">${loTiene ? 'Tuyo' : `${DIBUJO.moneda}${precio}`}</span>
-    ${motivo && !loTiene ? `<em>${motivo}</em>` : ''}
   </button>`;
 }

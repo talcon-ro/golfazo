@@ -5,6 +5,7 @@ import { OBJETOS, type IdObjeto } from '../../configuracion/objetos';
 import { ALCANCE_DESTELLO } from '../../configuracion/personajes';
 import { ArenaEnEscena } from '../../escena/ultimoHoyo/arena';
 import { anuncio, aviso } from '../../interfaz/avisos';
+import { comoSeJuegaAlUltimo } from '../../interfaz/ultimoHoyo/ayuda';
 import { CartelesDelUltimo } from '../../interfaz/ultimoHoyo/carteles';
 import { mostrarFinalDelUltimo } from '../../interfaz/ultimoHoyo/final';
 import { HudDelUltimo } from '../../interfaz/ultimoHoyo/hud';
@@ -25,7 +26,7 @@ import { ajustes } from '../pantallas/ajustes';
 import { mostrarSuceso } from './sucesos';
 
 /** La cámara va más alta y más lejos que en el golf: hay que ver venir a los demás. De pie entra menos a los costados */
-const CAMARA = { pitch: 0.86, dist: innerWidth < innerHeight ? 15 : 12.5 };
+const CAMARA = { pitch: 0.86, dist: innerWidth < innerHeight ? 13.5 : 11 };
 /** Segundos entre que alguien gana y la tabla */
 const HASTA_LA_TABLA = 2.6;
 
@@ -249,6 +250,8 @@ export class ModoUltimoHoyo implements ModoAparte {
       abrirTiendita(yo, (id: IdObjeto) => comprar(partida, yo, id));
     }
   }
+
+  ayuda = () => comoSeJuegaAlUltimo(this.yo.personaje);
 
   /* ---- irse ---- */
 

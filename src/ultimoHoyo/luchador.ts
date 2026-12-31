@@ -64,9 +64,10 @@ export const enSuBase = ({ base, jugador }: Luchador) =>
   Math.hypot(jugador.bola.p.x - base.salida.x, jugador.bola.p.z - base.salida.z) < PELEA.RADIO_BASE;
 /** Cuánta vida le saca a un guardián si lo choca ahora */
 export const golpeAlGuardian = (luchador: Luchador) =>
-  luchador.embiste || luchador.remata || estaCon(luchador, 'gigante')
+  deObjetos(luchador, 'golpe') +
+  (luchador.embiste || luchador.remata || estaCon(luchador, 'gigante')
     ? GUARDIAN.GOLPE_CON_HABILIDAD
-    : GUARDIAN.GOLPE_DE_PELOTA;
+    : GUARDIAN.GOLPE_DE_PELOTA);
 export const rapidezDe = ({ jugador }: Luchador) => Math.hypot(jugador.bola.v.x, jugador.bola.v.z);
 export const radioDe = (luchador: Luchador) =>
   estaCon(luchador, 'gigante') ? MEDIDAS.RADIO_SUPER_SIZE : MEDIDAS.RADIO_PELOTA;

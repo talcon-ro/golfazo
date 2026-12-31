@@ -58,11 +58,9 @@ export class UltimoHoyo extends Partida {
     super(config, avisar, () => new Promise(() => {}));
   }
 
-  override iniciarHoyo() {
-    const cuantos = this.jugadores.length;
-    super.iniciarHoyo(0, 0);
+  protected override alArmarHoyo() {
     const lugar = ([x, v]: [number, number]) => ({ x, y: suelo(this.mundo, x, -v), z: -v });
-    const bases = basesPara(cuantos);
+    const bases = basesPara(this.jugadores.length);
     this.luchadores = this.jugadores.map((jugador, i) => {
       const { guardian, hoyo, salida } = bases[i];
       const base: BaseEnLaCancha = { guardian: lugar(guardian), hoyo: lugar(hoyo), salida: lugar(salida) };

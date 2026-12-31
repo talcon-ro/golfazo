@@ -15,7 +15,7 @@ import { video } from './video';
 const PESTANAS = {
   audio: { titulo: 'Audio', armar: audio },
   video: { titulo: 'Video', armar: video },
-  ayuda: { titulo: 'Cómo jugar', armar: comoSeJuega },
+  ayuda: { titulo: 'Cómo jugar', armar: () => juego.aparte?.ayuda() ?? comoSeJuega() },
   poderes: { titulo: 'Poderes', armar: manualPoderes }
 };
 type Pestana = keyof typeof PESTANAS;
@@ -23,6 +23,7 @@ type Pestana = keyof typeof PESTANAS;
 /** La ventana de ajustes, abierta en una de sus pestañas */
 export function ajustes(empieza: Pestana = 'audio') {
   const botones = Object.entries(PESTANAS)
+    .filter(([id]) => !(juego.aparte && id === 'poderes')) // los poderes son solo del golf
     .map(([id, { titulo }]) => `<button role="tab" data-t="${id}">${titulo}</button>`)
     .join('');
   const nodo = el(`<section class="vent ajus" style="--an:800px" aria-label="Ajustes">

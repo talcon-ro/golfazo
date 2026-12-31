@@ -130,7 +130,7 @@ function marcador(yo: Luchador, luchadores: Luchador[], segundos: number): strin
 function lado({ personaje, jugador, guardian, eliminado }: Luchador): string {
   const parte = Math.round((guardian.vida / GUARDIAN.VIDA) * 20) / 20;
   const caido = guardian.caido > 0;
-  const estado = eliminado ? 'Afuera' : 'Hoyo abierto';
+  const estado = eliminado ? 'Afuera' : 'Abierto';
   return `<span class="lado${caido || eliminado ? ' abierto' : ''}">${retrato(personaje.id, jugador.color)}
     <span><i>${txt(jugador.nombre)}</i><em class="vida" style="--v:${parte}">${caido || eliminado ? estado : ''}</em></span>
   </span>`;

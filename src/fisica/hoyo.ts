@@ -5,6 +5,7 @@ import { FISICA } from '../configuracion/fisica';
 import { MEDIDAS } from '../configuracion/medidas';
 import type { Mundo } from '../mundo/tipos';
 import { rodar } from './bola';
+import { pasarSobreElPropio } from './defensas';
 import type { Bola } from './tipos';
 import { parar, type Tramo } from './tramo';
 
@@ -24,6 +25,11 @@ export function pasarPorLasCopas(tramo: Tramo, dt: number): boolean {
     }
 
     tramo.copa = i;
+    if (!esXL && pasarSobreElPropio(tramo, hoyo)) {
+      tramo.tocaPiso ||= dy <= r;
+      continue;
+    }
+
     if (!esXL && dy < -r * 0.5) {
       return true;
     }
