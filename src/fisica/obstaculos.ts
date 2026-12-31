@@ -184,10 +184,24 @@ export function chocarBloques(tramo: Tramo, reloj: number) {
   }
 }
 /** ¿El bloque la está empujando derecho contra una pared? Ahí se queda quieta hasta que el bloque pasa: rebotando entre
-    los dos ganaba velocidad en cada ida y vuelta, y salía disparada de la cancha */
+    los dos ganaba velocidad en cada ida y vuelta, y salía disparada de la cancha.
+    Mira todo el recorrido del empujón y no solo dónde termina: puede quedar del otro lado de una pared finita */
 function laAplasta({ mundo, bola: { p, r } }: Tramo, nx: number, nz: number, hundida: number): boolean {
-  const despues = distanciaAPared(mundo, p.x + nx * hundida, p.z + nz * hundida, p.y);
-  return despues < r - 0.01 && distanciaAPared(mundo, p.x, p.z, p.y) - despues > hundida * 0.7;
+  const antes = distanciaAPared(mundo, p.x, p.z, p.y);
+  if (antes - hundida >= r) {
+    return false; // no llega a ninguna
+  }
+
+  const miradas = Math.ceil(hundida / (r / 4));
+  for (let i = 1; i <= miradas; i++) {
+    const avanzo = (hundida * i) / miradas;
+    const ahora = distanciaAPared(mundo, p.x + nx * avanzo, p.z + nz * avanzo, p.y);
+    if (ahora < r - 0.01 && antes - ahora > avanzo * 0.7) {
+      return true;
+    }
+  }
+
+  return false;
 }
 /** Un círculo de radio r en (u, w) contra un rectángulo centrado: hacia dónde sale y cuánto está metido */
 function contraRectangulo(medioAncho: number, medioLargo: number, u: number, w: number, r: number) {
