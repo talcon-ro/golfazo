@@ -131,7 +131,12 @@ function ponerBaldosa({ tropa, tema, lugar, bicho, cuerpo, gesto, t }: Retrato):
 function ponerHoyuelo(r: Retrato): FormaDeCara {
   const { tropa, lugar, bicho, gesto } = r;
   tropa.poner('golf', lugar, {}, bicho.color);
-  tropa.poner('visera', lugar, {}, bicho.colorDetalle);
+  if (r.tema.navidad) {
+    tropa.poner('gorroNavidad', lugar, { y: 0.8, z: -0.03, rx: -0.12, tamano: 1.35 });
+  } else {
+    tropa.poner('visera', lugar, {}, bicho.colorDetalle);
+  }
+
   gesto.cejas = SIN_CEJAS;
   return {
     ojos: bicho.ojos,

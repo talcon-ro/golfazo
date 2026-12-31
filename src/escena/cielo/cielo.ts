@@ -69,6 +69,8 @@ export class Cielo {
   momentoActual: Momento | null = null;
   /** En la Bahía Burbuja siempre es de día y no pasa nada en el cielo; un mapa del creador con ese estilo sí elige su hora */
   horaFija = false;
+  /** En Nochebuena siempre es de noche, también en el menú, aunque sí pasan sorpresas por el cielo */
+  private nocheFija = false;
 
   constructor(private escena: THREE.Scene) {
     this.sol.castShadow = true;
@@ -94,6 +96,7 @@ export class Cielo {
   pintar(tema: Tema, { hora, propio, sinCancha, radio }: Lugar): boolean {
     this.tema = tema;
     this.horaFija = !!tema.aero && !propio;
+    this.nocheFija = !!tema.navidad && !propio;
     this.boveda.ponerNubes(this.nubesDe(tema));
     const arriba = this.tono(tema.cielo[0]);
     const abajo = this.tono(tema.cielo[1]);
@@ -211,7 +214,7 @@ export class Cielo {
   }
 
   private aireDelClima(hora: Hora): Aire {
-    if (hora === 'dia') {
+    if (hora === 'dia' || this.nocheFija) {
       return this.normal;
     }
 

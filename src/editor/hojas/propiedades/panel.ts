@@ -92,10 +92,11 @@ function partesDelPanel(ed: Editor, elegidas: Pieza[]): (HTMLElement | null)[] {
   partes.push(trabada(ed, elegidas));
   return partes;
 }
+const nombresDeAspectos = ASPECTOS.map((a, i): [string, string] => [String(i), a.nombre]);
 const aspecto = (ed: Editor, pieza: Pieza) =>
   elegidor(
     'Aspecto',
-    ASPECTOS.map((a, i) => [String(i), a.nombre]),
+    [...(pieza.as === -1 ? [['-1', 'No se ve'] as [string, string]] : []), ...nombresDeAspectos],
     String(pieza.as ?? 0),
     valor => cambiarElegidas(ed, 'as', otra => (otra.as = +valor))
   );

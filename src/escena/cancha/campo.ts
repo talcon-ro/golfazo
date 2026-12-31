@@ -12,6 +12,8 @@ import { fundir } from '../comun/piezas';
 import { soltar } from '../comun/soltar';
 import { matCancha } from '../materiales/cancha';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
+import { ponerLuces } from '../navidad/luces';
+import { ponerNevada } from '../navidad/nevada';
 import type { Sitio } from '../personajes/tipos';
 import { AdornosPuestos } from './adornos';
 import {
@@ -123,6 +125,12 @@ export class Campo {
 
     if (obra.aero) {
       this.ponerMar(obra, alrededor, semilla, solo ? 0 : (ambiente?.torres ?? 1));
+    }
+
+    UNIFORMES.uNieve.value = tema.navidad ? 1 : 0;
+    if (tema.navidad) {
+      ponerLuces(lugares, this.raiz);
+      ponerNevada(obra, alrededor, solo ? 0 : 1, this.raiz);
     }
 
     this.ponerMallas(obra);

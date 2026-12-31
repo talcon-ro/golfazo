@@ -21,7 +21,7 @@ const COPA: [number, number, number, number][] = [
 ];
 
 /** Un piso de ramas de pino: un cono con el borde en puntas */
-const ramas = (radio: number, alto: number): THREE.BufferGeometry => {
+export const ramas = (radio: number, alto: number): THREE.BufferGeometry => {
   const forma = new THREE.ConeGeometry(radio, alto, 18).translate(0, alto / 2, 0);
   const puntos = forma.attributes.position;
   for (let i = 0; i < puntos.count; i++) {

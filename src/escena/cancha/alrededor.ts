@@ -9,6 +9,7 @@ import { ADORNOS } from '../adornos/adornos';
 import { PASTO, PASTO_OSCURO, VEREDA } from '../barrio/colores';
 import { rumbo as haciaHoyo } from '../camara/rumbo';
 import type { Sitio } from '../personajes/tipos';
+import { ponerCintas } from '../navidad/regalos';
 import { aclara, ALTO_TORRE, oscurece, type HoyoEnObra, type Obra } from './obra';
 
 const VERDE = '#86bb67';
@@ -312,7 +313,7 @@ export function ponerIslasDeFondo(obra: Obra, { libre, estorba }: Alrededor, am?
     const y = lejos ? -3 + azar() * 7 : -2.5 + azar() * 3;
     const lado = tema.mono[puestas % 3];
     const isla: Isla = { x, y, z, ancho, largo, numero: puestas, lejos };
-    obra.macizo.cubo({
+    const torre = {
       x,
       z,
       ancho,
@@ -322,8 +323,13 @@ export function ponerIslasDeFondo(obra: Obra, { libre, estorba }: Alrededor, am?
       lado,
       tapa: aclara(lado, 0.22),
       canto: 0.12
-    });
-    const entraEdificio = tema.fondo && Math.min(ancho, largo) > 5;
+    };
+    obra.macizo.cubo(torre);
+    if (tema.navidad) {
+      ponerCintas(obra, torre, puestas);
+    }
+
+    const entraEdificio = tema.fondo && Math.min(ancho, largo) > 5 && !estorba(x, z);
     const edificio = entraEdificio ? tema.fondo![(azar() * tema.fondo!.length) | 0] : '';
     if (edificio) {
       const e = Math.min(1.15, Math.min(ancho, largo) / 2 / ADORNOS[edificio].radio);

@@ -7,6 +7,7 @@ import { cuerda } from './cuerda';
 import { fantasma } from './fantasma';
 import { islas } from './islas';
 import { jardin } from './jardin';
+import { navidad } from './navidad';
 import { neon } from './neon';
 import { OFICIALES } from './oficiales/indice';
 import { plaza } from './plaza';
@@ -80,6 +81,13 @@ const TODAS: DatosCancha[] = [
     nombre: 'Campo Abierto',
     lema: 'Mucho terreno y pocas paredes: elegí por dónde',
     hoyos: campo
+  },
+  {
+    id: 'navidad',
+    nombre: 'Nochebuena',
+    lema: 'Del pueblo nevado a la punta del árbol',
+    hoyos: navidad,
+    especial: true
   },
   ...OFICIALES
 ];

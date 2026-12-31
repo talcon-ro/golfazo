@@ -82,7 +82,9 @@ function paredBiselada(malla: Malla, pared: Pared, hoyo: HoyoEnObra) {
     franja([0, alto - canto], [1, alto], tapa, [borde0, borde1, arriba1, arriba0]);
     franja([1, alto], [ancho - 1, alto], tapa, techo);
     franja([ancho - 1, alto], [ancho, alto - canto], tapa, techo);
-    franja([ancho, alto - canto], [ancho, pie(i)], propio ?? colorPared);
+    const [fuera0, fuera1] = extras(alto - canto, POR_FUERA);
+    const [pie0, pie1] = extras(pie(i), POR_FUERA);
+    franja([ancho, alto - canto], [ancho, pie(i)], propio ?? colorPared, [fuera0, fuera1, pie1, pie0]);
     if (flota) {
       franja([ancho, -FLOTA], [0, -FLOTA], propio ?? colorPared);
     }

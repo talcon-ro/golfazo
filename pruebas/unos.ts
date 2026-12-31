@@ -142,7 +142,11 @@ function probarCaracter() {
       tiene: datos => datos.pisos.some(piso => piso.i),
       ajeno: ['trampolines', 'portales', 'pasos']
     },
-    campo: { tiene: datos => datos.pisos.some(piso => anchoDe(piso) > 12), ajeno: ['portales', 'pasos'] }
+    campo: { tiene: datos => datos.pisos.some(piso => anchoDe(piso) > 12), ajeno: ['portales', 'pasos'] },
+    navidad: {
+      tiene: datos => datos.pisos.some(piso => piso.f) || (datos.adornos?.length ?? 0) > 1,
+      ajeno: ['trampolines', 'portales', 'pasos', 'ventiladores']
+    }
   };
   const fallas: string[] = [];
   for (const { id, hoyos } of canchas) {

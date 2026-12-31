@@ -10,6 +10,8 @@ export const UNIFORMES = {
   /** cuánto moco (paredes pegajosas) y cuánto hielo hay, de 0 a 1 */
   uMoco: { value: 0 },
   uHielo: { value: 0 },
+  /** 1: hay nieve arriba de las paredes y de las torres (Nochebuena) */
+  uNieve: { value: 0 },
   /** 1: los cantos y el grano de bloques y baldosas. 0: lisos, para los gráficos más bajos */
   uGrano: { value: 1 },
   /** cuánto más color llevan las pelotas, para compensar lo que les saca el estilo elegido */

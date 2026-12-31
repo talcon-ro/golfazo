@@ -12,9 +12,13 @@ const DIA: Momento[] = ['amanecer', 'dia', 'tarde', 'noche'];
 const HOYO_LARGO = 55;
 /** Con qué momento puede empezar una partida, contado desde el natural de la cancha */
 const COMIENZOS = [0, 0, 1, 2, 3];
+/** El lugar de la noche en el día */
+const NOCHE = DIA.indexOf('noche');
 /** Las sorpresas que pueden cruzar. Las que caen sobre la cancha (nieve, lluvia, pelotas, confeti) quedan solo en el menú */
 const DE_DIA: IdFenomeno[] = ['globos', 'avioneta', 'ovni', 'ballena'];
 const DE_NOCHE: IdFenomeno[] = ['luna', 'fugaces', 'fuegos', 'luciernagas'];
+/** En Nochebuena pasa el trineo, y los fuegos de la medianoche */
+const DE_NOCHEBUENA: IdFenomeno[] = ['trineo', 'fugaces', 'fuegos', 'luna'];
 
 /** Lo que pasa alrededor mientras se juega: el día avanza de hoyo en hoyo y cada tanto cruza una sorpresa del
  * menú, siempre lejos de la cancha. No cambia nada de la partida. En Bahía Burbuja no pasa nada de esto, y un
@@ -52,7 +56,8 @@ export class Alrededor {
     }
 
     const natural = DIA.indexOf(cielo.siempreNoche ? 'noche' : 'dia');
-    const toca = natural + COMIENZOS[Math.abs(semilla) % COMIENZOS.length] + hoyo;
+    // en Nochebuena el tiempo no pasa: siempre es de noche
+    const toca = tema.navidad ? NOCHE : natural + COMIENZOS[Math.abs(semilla) % COMIENZOS.length] + hoyo;
     const esNuevo = this.avance < 0 || !hoyo;
     if (esNuevo || this.avance < toca) {
       this.avanzar(toca, esNuevo ? 0 : 4);
@@ -76,7 +81,7 @@ export class Alrededor {
     }
 
     this.tiempo += dt;
-    if (this.tiempo > HOYO_LARGO && this.avance === this.alEmpezar) {
+    if (!this.escena.tema.navidad && this.tiempo > HOYO_LARGO && this.avance === this.alEmpezar) {
       this.avanzar(this.avance + 1, 22);
     }
 
@@ -88,6 +93,15 @@ export class Alrededor {
     }
   }
 
+  /** Las sorpresas que pueden pasar en este momento */
+  private lasDeAhora(): IdFenomeno[] {
+    if (this.escena.tema.navidad) {
+      return DE_NOCHEBUENA;
+    }
+
+    return this.momento === 'noche' ? [...DE_NOCHE, ...DE_DIA] : DE_DIA;
+  }
+
   /** Lanza una sorpresa, si hay lugar en el cielo. Devuelve cuántos segundos esperar para la próxima */
   private sorprender(): number {
     const { sorpresas } = this.escena;
@@ -96,8 +110,7 @@ export class Alrededor {
     }
 
     sorpresas.mirar();
-    const todas = this.momento === 'noche' ? [...DE_NOCHE, ...DE_DIA] : DE_DIA;
-    const entran = todas.filter(s => sorpresas.cabe(s));
+    const entran = this.lasDeAhora().filter(s => sorpresas.cabe(s));
     if (!entran.length) {
       return 5;
     }

@@ -16,7 +16,8 @@ export type IdFenomeno =
   | 'serpentina'
   | 'luciernagas'
   | 'confeti'
-  | 'carpinchos';
+  | 'carpinchos'
+  | 'trineo';
 
 /** Algo que responde al toque */
 export interface Tocable {

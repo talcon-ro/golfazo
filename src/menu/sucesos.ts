@@ -8,7 +8,7 @@ import type { Mandos } from './tipos';
 /** Poderes del juego que se sueltan en la partida de fondo */
 const DE_PODER = ['tornado', 'viento', 'gigantes', 'chiquitas', 'moco', 'gas'] as const;
 type DePoder = (typeof DE_PODER)[number];
-type Suceso = DePoder | 'noche' | 'tarde' | Exclude<IdFenomeno, 'carpinchos' | 'luciernagas'>;
+type Suceso = DePoder | 'noche' | 'tarde' | Exclude<IdFenomeno, 'carpinchos' | 'luciernagas' | 'trineo'>;
 
 /** Todo lo que puede pasar en el menú */
 const SUCESOS: Suceso[] = [

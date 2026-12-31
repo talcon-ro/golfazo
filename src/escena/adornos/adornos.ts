@@ -7,6 +7,7 @@ import { CASA } from './casa';
 import { ESCUELA } from './escuela';
 import { JUGUETES } from './juguetes';
 import { NATURALEZA } from './naturaleza';
+import { NAVIDAD } from './navidad';
 import { PISO } from './piso';
 import { ROSQUILLAS } from './rosquillas';
 import type { Adorno } from './tipos';
@@ -20,6 +21,7 @@ export const ADORNOS: Record<string, Adorno> = {
   ...USINA,
   ...ROSQUILLAS,
   ...NATURALEZA,
+  ...NAVIDAD,
   ...JUGUETES,
   ...BAHIA,
   ...PISO

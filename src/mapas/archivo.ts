@@ -3,6 +3,7 @@
 import type { Hora } from '../canchas/tipos';
 import { TEMAS } from '../configuracion/colores/canchas';
 import { IDS, type IdPoder } from '../configuracion/poderes';
+import { ASPECTOS } from '../escena/adornos/aspectos';
 import { ambienteNuevo, hoyoNuevo, nuevoId } from './nuevo';
 import { COLORES_MAPA, DEF } from './piezas';
 import { VERSION, type Ambiente, type HoyoMapa, type Mapa, type Pieza } from './tipos';
@@ -58,7 +59,8 @@ const LIM: Record<string, [number, number]> = {
   fz: [-200, 200],
   rx: [-200, 200],
   rv: [-200, 200],
-  as: [0, 13],
+  // -1 es un obstáculo que no se ve, porque lo dibuja un adorno
+  as: [-1, ASPECTOS.length - 1],
   c: [0, 99],
   s: [0.05, 30],
   par: [0, 1e9],

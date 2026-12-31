@@ -55,7 +55,11 @@ export const ASPECTO: Record<string, number> = {
   barriles: 10,
   armarios: 11,
   mostrador: 12,
-  pez: 13
+  pez: 13,
+  regalo: 14,
+  trencito: 15,
+  hogar: 16,
+  muneco: 17
 };
 /** El aspecto va al final de los datos del obstáculo, y solo si tiene uno */
 const conAspecto = (aspecto?: string): [number?] => (aspecto ? [ASPECTO[aspecto]] : []);
@@ -403,6 +407,11 @@ export class Trazo {
   /** Los pisos que se dibujen ahí adentro están, pero no se ven: aparecen recién donde anda la pelota */
   fantasma(dibujar: (trazo: Trazo) => void) {
     return this.conPisos({ i: true }, dibujar);
+  }
+
+  /** Los pisos que se dibujen ahí adentro están congelados */
+  helado(dibujar: (trazo: Trazo) => void) {
+    return this.conPisos({ f: true }, dibujar);
   }
 
   /** Los pisos que se dibujen ahí adentro llevan ese color */

@@ -20,5 +20,9 @@ export const ASPECTOS: { nombre: string; adorno: string; medida: Trio }[] = [
   { nombre: 'Barriles', adorno: 'barriles', medida: [1.84, 1.1, 0.88] },
   { nombre: 'Armarios', adorno: 'locker', medida: [2.4, 2.1, 0.76] },
   { nombre: 'Mostrador', adorno: 'mostrador', medida: [2.4, 1, 1] },
-  { nombre: 'Pez', adorno: 'pezote', medida: [1.45, 0.95, 0.45] }
+  { nombre: 'Pez', adorno: 'pezote', medida: [1.45, 0.95, 0.45] },
+  { nombre: 'Regalo', adorno: 'regalo', medida: [1.52, 1.12, 1.52] },
+  { nombre: 'Trencito', adorno: 'trencito', medida: [2.6, 1.4, 1.1] },
+  { nombre: 'Hogar', adorno: 'hogar', medida: [3.1, 1.9, 1.14] },
+  { nombre: 'Muñeco de nieve', adorno: 'muneco', medida: [1.36, 2.3, 1.36] }
 ];
