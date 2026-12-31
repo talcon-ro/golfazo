@@ -20,6 +20,7 @@ import { contar, cuentasEnCero } from './cuentas';
 import { usarPoderBot } from './poderesDeBot';
 import { moverSiLaEmpujan, moverSiSoplaWind, sacarDeAbajoDelBumper } from './empujones';
 import { olvidarPlan, quedarSinTiempo, rodarPelota, volverDeLaCaida } from './movimiento';
+import { separarPelotas } from './roces';
 import type { Aviso, Config, Jugador, PedidoPlan } from './tipos';
 
 /** Segundos para un hoyo: lo que diga el mapa o lo que toca por su par */
@@ -67,6 +68,8 @@ export class Partida {
       quedaGas: 0,
       proximoGas: 0,
       empujado: false,
+      esRoce: false,
+      vecesSeparada: 0,
       empujadaDesde: 0,
       tranquila: 9,
       revisarViento: 0,
@@ -143,6 +146,8 @@ export class Partida {
         quedaUnlovaball: 0,
         quedaGas: 0,
         empujado: false,
+        esRoce: false,
+        vecesSeparada: 0,
         empujadaDesde: 0,
         tranquila: 9,
         revisarViento: 0,
@@ -187,11 +192,12 @@ export class Partida {
     this.iniciarHoyo();
   }
 
-  /** ¿Puede tirar ahora? */
+  /** ¿Puede tirar ahora? Que otra pelota la haya corrido un poquito no le saca el tiro de las manos */
   puede(jugador: Jugador) {
+    const laEstanCorriendo = jugador.fase === 'rueda' && jugador.empujado && jugador.esRoce;
     return (
       this.estado === 'juego' &&
-      jugador.fase === 'apunta' &&
+      (jugador.fase === 'apunta' || laEstanCorriendo) &&
       (!this.config.turnos || this.turno === jugador) &&
       this.pausa <= 0
     );
@@ -233,6 +239,7 @@ export class Partida {
     jugador.vecesCorrida = 0;
     jugador.salio = true;
     jugador.empujado = false;
+    jugador.vecesSeparada = 0;
     jugador.tranquila = 9;
     jugador.revisarViento = jugador.vecesQueLaLlevo = 0;
     jugador.fase = 'rueda';
@@ -274,6 +281,7 @@ export class Partida {
       }
     }
 
+    separarPelotas(this);
     if (this.jugadores.every(jugador => jugador.fase === 'listo')) {
       terminarHoyo(this);
     }

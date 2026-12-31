@@ -53,12 +53,13 @@ export function moverSiLaEmpujan(partida: Partida, jugador: Jugador, dt: number)
 }
 
 /** Empieza a rodar por un empujón: donde estaba queda anotado, para volver ahí si se cae */
-function ponerARodar(partida: Partida, jugador: Jugador, { por, velocidad }: Empujon) {
+export function ponerARodar(partida: Partida, jugador: Jugador, { por, velocidad }: Empujon) {
   const { bola } = jugador;
   const { p, r, portal } = bola;
   jugador.previa = { p: { ...p, y: p.y - r + MEDIDAS.RADIO_PELOTA }, portal };
   jugador.fase = 'rueda';
   jugador.empujado = true;
+  jugador.esRoce = por === 'pelota';
   olvidarPlan(jugador);
   empujar(bola, ...velocidad);
   // un tornado la tira para arriba: por un rato no la vuelve a agarrar

@@ -51,7 +51,7 @@ function cualSube(aviso: Aviso): keyof Cuentas | undefined {
     case 'bloque':
       return 'cajas';
     case 'empuje':
-      return aviso.por === 'rampa' ? undefined : 'empujones';
+      return aviso.por === 'rampa' || aviso.por === 'pelota' ? undefined : 'empujones';
     case 'limite':
       return 'sinTiempo';
     case 'golpe':

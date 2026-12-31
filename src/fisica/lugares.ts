@@ -31,6 +31,11 @@ const esTranquilo = (mundo: Mundo, x: number, z: number, altura: number) => {
   );
 };
 
+/** ¿Está arriba de un saltador o de un portal? */
+export const enUnMecanismo = (mundo: Mundo, x: number, z: number) =>
+  hayCerca(mundo.trampolines, x, z, MEDIDAS.RADIO_TRAMPOLIN + 0.1) ||
+  hayCerca(mundo.portales, x, z, MEDIDAS.RADIO_PORTAL + 0.1);
+
 /** Punto libre del recorrido más cercano a (x, z). Con la altura y, además queda lejos de aspas, bloques, bumpers y rampas */
 export function lugarLibre(mundo: Mundo, x: number, z: number, y = NaN): V3 {
   const { nav } = mundo;
@@ -47,8 +52,7 @@ export function lugarLibre(mundo: Mundo, x: number, z: number, y = NaN): V3 {
     const distancia = Math.hypot(suX - x, suZ - z);
     if (
       distancia < menor &&
-      !hayCerca(mundo.trampolines, suX, suZ, MEDIDAS.RADIO_TRAMPOLIN + 0.1) &&
-      !hayCerca(mundo.portales, suX, suZ, MEDIDAS.RADIO_PORTAL + 0.1) &&
+      !enUnMecanismo(mundo, suX, suZ) &&
       (Number.isNaN(y) || esTranquilo(mundo, suX, suZ, y))
     ) {
       menor = distancia;
@@ -206,7 +210,7 @@ export function acomodar(mundo: Mundo, bola: Bola): boolean {
   bola.portal = -1;
   return true;
 }
-const adentroDeUnaCaja = (mundo: Mundo, { x, y, z }: V3) =>
+export const adentroDeUnaCaja = (mundo: Mundo, { x, y, z }: V3) =>
   mundo.cajas.some(caja => {
     const [u, w] = enCaja(caja, x, z);
     return (

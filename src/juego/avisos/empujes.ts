@@ -15,7 +15,7 @@ interface Empuje {
   colores?: string[];
 }
 const DE_REPENTE = ['#ff5fb0', '#ffd0ea'];
-/** En las rampas no se avisa nada: la pelota cae sola y se entiende. Las aspas, aparte: ver `llevar` */
+/** En las rampas no se avisa nada: la pelota cae sola y se entiende. Las aspas y las otras pelotas, aparte */
 const EMPUJES: Partial<Record<Causa, Empuje>> = {
   gas: { texto: 'El gas te movió la pelota', sonido: 'gas', colores: ['#9bdc3a', '#c9f06a', '#5f9e22'] },
   tornado: { texto: '¡Te agarró el tornado!', sonido: 'tornado', colores: ['#ffffff', '#9fd8ff'] },
@@ -28,6 +28,12 @@ const EMPUJES: Partial<Record<Causa, Empuje>> = {
 export function empujar({ j: jugador, por }: Datos<'empuje'>) {
   if (por === 'aspa') {
     llevar(jugador);
+    return;
+  }
+
+  if (por === 'pelota') {
+    // es muy leve: ni carteles ni sacudones, solo el toquecito
+    sonar('rebote', 0.3 * seOye(jugador.bola.p, jugador));
     return;
   }
 
