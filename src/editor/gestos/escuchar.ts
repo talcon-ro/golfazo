@@ -79,7 +79,8 @@ function escucharBotones(ed: Editor) {
     const boton = (e.target as HTMLElement).closest<HTMLElement>(
       '[data-a],[data-h],[data-c],[data-k],[data-m]'
     );
-    if (!boton || boton.closest('.ed-hoja')) {
+    // los botones de los paneles se atienden solos. Algunos rearman su panel, y para cuando llega acá ya no están en la página
+    if (!boton?.isConnected || boton.closest('.ed-hoja')) {
       return;
     }
 

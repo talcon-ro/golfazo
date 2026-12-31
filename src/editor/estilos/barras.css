@@ -333,6 +333,71 @@
   }
 }
 
+/* celular angosto: Probar tiene que entrar en la primera fila. Si baja a la segunda, empuja a su vecino debajo del botón 3D */
+@media (max-width: 380px) and (min-height: 481px) {
+  .ed-arriba {
+    column-gap: 6px;
+  }
+  #editor .ed-probar {
+    padding-inline: 9px 10px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 350px) and (min-height: 481px) {
+  .ed-probar .ic {
+    display: none;
+  }
+}
+
+/* ventana baja (una notebook con las barras del navegador): los botones de Experto entran arriba de las piezas.
+   Son siete, y ocho hasta 1100 de ancho, porque ahí se suma el de cambiar de modo */
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 670px),
+  (min-width: 701px) and (max-width: 1100px) and (min-height: 481px) and (max-height: 730px) {
+  .ed-lado {
+    gap: 8px;
+  }
+  #editor .ed-lado .cu {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (min-width: 701px) and (min-height: 481px) and (max-height: 599px),
+  (min-width: 701px) and (max-width: 1100px) and (min-height: 481px) and (max-height: 649px) {
+  /* el zoom queda para la rueda o los dos dedos */
+  #editor.experto :is([data-a='cerca'], [data-a='lejos']) {
+    display: none;
+  }
+}
+
+/* celular de pie en Experto: son ocho botones, y en una sola columna pisaban la barra de la pieza elegida */
+@media (max-width: 700px) and (min-height: 481px) and (max-height: 840px) {
+  .experto .ed-lado {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, auto);
+  }
+  .experto .ed-lado.de {
+    direction: rtl;
+  }
+}
+
+/* celular de pie muy bajito: los costados terminan antes de la barra de la pieza elegida. El zoom se hace con dos dedos */
+@media (max-width: 700px) and (min-height: 481px) and (max-height: 630px) {
+  .ed-lado {
+    top: calc(128px + var(--st));
+    gap: 9px;
+  }
+  #editor .ed-lado .cu {
+    width: 36px;
+    height: 36px;
+  }
+  [data-a='cerca'],
+  [data-a='lejos'] {
+    display: none !important;
+  }
+}
+
 /* celular acostado */
 @media (max-height: 480px) {
   .ed-arriba {
