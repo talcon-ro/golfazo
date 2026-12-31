@@ -62,6 +62,7 @@ export const CAJONES: Cajon[] = [
       f('escalera', 'Escalones', 'escalera', { an: 4.4, la: 5, su: -1.8, n: 4 }),
       f('angosto', 'Puente angosto', 'recto', { an: 1.6, la: 7 }),
       f('soga', 'Cuerda floja', 'recto', { an: 1.2, la: 7, ab: ['d', 'i'], col: '#8a6d4c' }),
+      f('fantasma', 'Piso fantasma', 'recto', { an: 4.4, la: 8, ab: ['d', 'i'], fan: true }),
       f('loma', 'Loma', 'trazo', { an: 4.4, pts: [0, -5, 0, 0, -2.5, 0.3, 0, 0, 1.1, 0, 2.5, 0.3, 0, 5, 0] }),
       f('sinborde', 'Sin paredes', 'recto', { an: 4.4, la: 8, ab: ['d', 'i'] }),
       f('hexagono', 'Hexágono', 'disco', { r: 5, n: 6 }),

@@ -67,6 +67,18 @@ const PROPIAS: Record<number, Partitura> = {
     ],
     pulso: 98,
     raiz: 4
+  },
+  // el piso fantasma: escala de tonos enteros, que no termina de apoyarse en ningún lado
+  12: {
+    escala: [0, 2, 4, 6, 8, 10, 12, 14],
+    bajos: [
+      [0, 8],
+      [-2, 6],
+      [0, 8],
+      [2, 10]
+    ],
+    pulso: 90,
+    raiz: 1
   }
 };
 

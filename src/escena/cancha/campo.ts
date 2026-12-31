@@ -30,9 +30,10 @@ import { Cajas } from './cajas';
 import { ponerCopas } from './copas';
 import { ponerImpulsos } from './impulsos';
 import { Mecanismos } from './mecanismos';
-import { empezarObra, hoyoEnObra, type Obra } from './obra';
+import { empezarObra, hoyoEnObra, type Obra, type PisoEnObra } from './obra';
 import { ponerCostados, ponerObstaculos, ponerParedes } from './paredes';
 import { ponerBaldosaDeSalida, ponerPiso } from './piso';
+import { PisoFantasma } from './pisoFantasma';
 import { Portales } from './portales';
 import { ponerPuntajes } from './puntajes';
 import type { Lugar } from './repartir';
@@ -53,6 +54,15 @@ export interface EstadoDelHoyo {
   /** a qué distancia de cada copa está la pelota más próxima */
   cerca: number[];
   camara: V3;
+  /** dónde está cada pelota que se ve */
+  pelotas: V3[];
+}
+
+/** Junta los triángulos de un piso. "ih": de qué hoyo es cada punto, para helar uno solo */
+function geometriaDelPiso({ malla, hoyos }: PisoEnObra) {
+  const geometria = malla.geometria();
+  geometria.setAttribute('ih', new THREE.Float32BufferAttribute(hoyos, 1));
+  return geometria;
 }
 
 export class Campo {
@@ -74,6 +84,7 @@ export class Campo {
   private mecanismos: Mecanismos;
   private portales: Portales;
   private bordes: BordesPortal | null = null;
+  private fantasma: PisoFantasma | null = null;
   private cajas: Cajas;
   private banderas: Banderas;
 
@@ -152,18 +163,16 @@ export class Campo {
   }
 
   /** Paredes y torres, piso y marcas: tres mallas para toda la cancha */
-  private ponerMallas({ aero, tema, macizo, piso, hoyoDelPiso, marcas }: Obra) {
+  private ponerMallas({ aero, solo, tema, macizo, piso, pisoFantasma, marcas }: Obra) {
     const gMacizo = macizo.geometria();
     const pared = new THREE.Mesh(
       aero ? toCreasedNormals(gMacizo, 0.5) : gMacizo,
       aero ? matAero('pared') : matCancha('pared', { roughness: 0.5, metalness: 0.02 })
     );
     pared.castShadow = pared.receiveShadow = true;
-    const gPiso = piso.geometria();
-    gPiso.setAttribute('ih', new THREE.Float32BufferAttribute(hoyoDelPiso, 1));
     // en un piso oscuro cualquier reflejo se nota mucho y molesta: ese va mate
     const matPiso = aero ? matAero('piso') : matCancha('piso', { roughness: 0.42 }, tema.oscuro);
-    const suelo = new THREE.Mesh(gPiso, matPiso);
+    const suelo = new THREE.Mesh(geometriaDelPiso(piso), matPiso);
     suelo.receiveShadow = true;
     const pintado = new THREE.Mesh(
       marcas.geometria(),
@@ -178,6 +187,9 @@ export class Campo {
     );
     pintado.receiveShadow = true;
     this.raiz.add(pared, suelo, pintado);
+    if (pisoFantasma.hoyos.length) {
+      this.fantasma = new PisoFantasma(geometriaDelPiso(pisoFantasma), solo, this.raiz);
+    }
   }
 
   /** Dónde quedó un hoyo en la cancha armada */
@@ -213,11 +225,12 @@ export class Campo {
     this.bordes?.golpear(this.actual, indice);
   }
 
-  actualizar(dt: number, reloj: number, { tiempo, cajas, cerca, camara }: EstadoDelHoyo) {
+  actualizar(dt: number, reloj: number, { tiempo, cajas, cerca, camara, pelotas }: EstadoDelHoyo) {
     const relojDe = (hoyo: number) => (hoyo === this.actual ? tiempo : reloj);
     this.mecanismos.actualizar(dt, reloj, relojDe);
     this.portales.actualizar(dt, reloj);
     this.bordes?.actualizar(dt);
+    this.fantasma?.actualizar(dt, pelotas, this.origenDe(this.actual));
     this.adornos.actualizar(reloj);
     this.bahia?.actualizar(reloj);
     const ojo = {

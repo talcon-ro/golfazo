@@ -3,6 +3,7 @@
 import { bahia } from './bahia';
 import { cascada } from './cascada';
 import { cuerda } from './cuerda';
+import { fantasma } from './fantasma';
 import { islas } from './islas';
 import { jardin } from './jardin';
 import { neon } from './neon';
@@ -66,6 +67,12 @@ const TODAS: DatosCancha[] = [
     nombre: 'Cuerda Floja',
     lema: 'El atajo es angosto y no tiene baranda',
     hoyos: cuerda
+  },
+  {
+    id: 'fantasma',
+    nombre: 'Piso Fantasma',
+    lema: 'El piso está, pero no se ve',
+    hoyos: fantasma
   },
   ...OFICIALES
 ];

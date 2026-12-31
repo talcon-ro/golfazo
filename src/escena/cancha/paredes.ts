@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { MEDIDAS } from '../../configuracion/medidas';
-import type { Pared } from '../../mundo/tipos';
+import type { Costado, Pared } from '../../mundo/tipos';
 import { ASPECTOS } from '../adornos/aspectos';
 import type { Malla } from './malla';
 import { aclara, ALTO_TORRE, enCancha, type HoyoEnObra, type Obra } from './obra';
@@ -11,6 +11,8 @@ import { aclara, ALTO_TORRE, enCancha, type HoyoEnObra, type Obra } from './obra
 const POR_DENTRO = 1;
 const ARRIBA = 2;
 const POR_FUERA = 3;
+/** Cuánto baja por debajo del piso una pared que flota: la de un piso fantasma, que no tiene torre */
+const FLOTA = 0.3;
 
 /** Tramos de una pared: de cada punto al que sigue */
 const tramosDe = (pared: Pared) =>
@@ -53,9 +55,12 @@ function paredBiselada(malla: Malla, pared: Pared, hoyo: HoyoEnObra) {
     );
   };
 
+  /** hasta dónde baja cada tramo */
+  const pie = (tramo: number) => (pared.flota[tramo] ? -FLOTA : -ALTO_TORRE);
   let recorrido = 0;
   for (const { i, j } of tramosDe(pared)) {
     const propio = pared.colores[i];
+    const flota = pared.flota[i];
     const tapa = propio ? aclara(propio, 0.3) : hoyo.colorTapa;
     const dentro = propio ? aclara(propio, 0.06) : hoyo.colorDentro;
     const largo = Math.hypot(pared.adentroX[j] - pared.adentroX[i], pared.adentroZ[j] - pared.adentroZ[i]);
@@ -73,24 +78,40 @@ function paredBiselada(malla: Malla, pared: Pared, hoyo: HoyoEnObra) {
       x?: number[][]
     ) => malla.alReves(en(i, ...a), en(j, ...a), en(j, ...b), en(i, ...b), color, x);
     const techo = [arriba0, arriba1, arriba1, arriba0];
-    franja([0, -0.06], [0, alto - canto], dentro, [abajo0, abajo1, borde1, borde0]);
+    franja([0, flota ? -FLOTA : -0.06], [0, alto - canto], dentro, [abajo0, abajo1, borde1, borde0]);
     franja([0, alto - canto], [1, alto], tapa, [borde0, borde1, arriba1, arriba0]);
     franja([1, alto], [ancho - 1, alto], tapa, techo);
     franja([ancho - 1, alto], [ancho, alto - canto], tapa, techo);
-    franja([ancho, alto - canto], [ancho, -ALTO_TORRE], propio ?? colorPared);
+    franja([ancho, alto - canto], [ancho, pie(i)], propio ?? colorPared);
+    if (flota) {
+      franja([ancho, -FLOTA], [0, -FLOTA], propio ?? colorPared);
+    }
+
+    // donde la pared deja de flotar asoma el canto de la torre
+    if ((j || pared.cerrada) && pared.flota[j] !== undefined && pared.flota[j] !== flota) {
+      const canteado = [
+        en(j, 0, -ALTO_TORRE),
+        en(j, 0, -FLOTA),
+        en(j, ancho, -FLOTA),
+        en(j, ancho, -ALTO_TORRE)
+      ];
+      cerrarPunta(malla, canteado, !flota, propio ?? colorPared);
+    }
+
     recorrido += largo;
   }
 
   for (const { i, alReves } of puntasDe(pared)) {
+    const tramo = Math.min(i, pared.adentroX.length - 2);
     const perfil = [
-      en(i, 0, -ALTO_TORRE),
+      en(i, 0, pie(tramo)),
       en(i, 0, alto - canto),
       en(i, 1, alto),
       en(i, ancho - 1, alto),
       en(i, ancho, alto - canto),
-      en(i, ancho, -ALTO_TORRE)
+      en(i, ancho, pie(tramo))
     ];
-    cerrarPunta(malla, perfil, alReves, pared.colores[Math.min(i, pared.adentroX.length - 2)] ?? colorPared);
+    cerrarPunta(malla, perfil, alReves, pared.colores[tramo] ?? colorPared);
   }
 }
 
@@ -157,6 +178,11 @@ function paredDeVidrio(malla: Malla, pared: Pared, hoyo: HoyoEnObra, fondo: numb
       ]);
     }
 
+    if (pared.flota[i]) {
+      u += largo;
+      continue;
+    }
+
     const borde = perfil[perfil.length - 1];
     malla.alReves(en(i, borde), en(j, borde), enElMar(j, pie), enElMar(i, pie), color, [
       [numero, u, 0, POR_FUERA],
@@ -168,10 +194,12 @@ function paredDeVidrio(malla: Malla, pared: Pared, hoyo: HoyoEnObra, fondo: numb
   }
 
   for (const { i, alReves } of puntasDe(pared)) {
-    const corte = [enElMar(i, [0, fondo]), ...perfil.slice(1).map(a => en(i, a)), enElMar(i, pie)];
-    cerrarPunta(malla, corte, alReves, pared.colores[Math.min(i, pared.adentroX.length - 2)] ?? colorPared, [
-      [numero, 0, 0, 0]
-    ]);
+    const tramo = Math.min(i, pared.adentroX.length - 2);
+    const deArriba = perfil.map(a => en(i, a));
+    const corte = pared.flota[tramo]
+      ? deArriba
+      : [enElMar(i, [0, fondo]), ...deArriba.slice(1), enElMar(i, pie)];
+    cerrarPunta(malla, corte, alReves, pared.colores[tramo] ?? colorPared, [[numero, 0, 0, 0]]);
   }
 }
 
@@ -188,7 +216,15 @@ export function ponerParedes(obra: Obra, hoyo: HoyoEnObra) {
 
 /** Costados sin pared, con una franja de aviso en el borde por donde uno se puede caer */
 export function ponerCostados(obra: Obra, { mundo, origen, numero, colorPared }: HoyoEnObra) {
-  for (const costado of mundo.costados.filter(c => !c.pared)) {
+  // para los ojos, un piso común que sigue en uno fantasma termina ahí
+  const lindes = mundo.lindes.map((linde): Costado => ({
+    ...linde,
+    alto: ALTO_TORRE,
+    pared: false,
+    paso: true
+  }));
+  const aLaVista = mundo.costados.filter(costado => !costado.pared && !costado.fantasma);
+  for (const costado of [...aLaVista, ...lindes]) {
     const a = enCancha(origen, costado.a.x, costado.a.y, costado.a.z);
     const b = enCancha(origen, costado.b.x, costado.b.y, costado.b.z);
     const largo = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;

@@ -1,6 +1,7 @@
 /* La cámara del creador: moverla, acercarla, girarla y encuadrar el hoyo */
 
 import { GRADO, clamp } from '../comun/numeros';
+import { SIN_PARTIDA } from '../escena/escena';
 import type * as THREE from 'three';
 import { caras } from '../mapas/caras';
 import { esCamino, esVista } from '../mapas/piezas';
@@ -230,14 +231,13 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   escena.poderes.actualizar(ed.entorno, dt);
   if (ed.fantasma) {
     ed.fantasma.campo.actualizar(dt, escena.reloj, {
+      ...SIN_PARTIDA,
       tiempo: ed.entorno.t,
-      cajas: [],
-      cerca: [],
       camara: escena.cam.lente.position
     });
   }
 
-  escena.dibujar(dt, { foco: CERO, rapida: false, tiempo: ed.entorno.t, cajas: [], cerca: [] });
+  escena.dibujar(dt, { ...SIN_PARTIDA, tiempo: ed.entorno.t });
   dibujarAyudas(ed);
   tocarMusica();
   hacerLoPendiente(ed);

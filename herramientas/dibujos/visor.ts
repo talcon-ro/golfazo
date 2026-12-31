@@ -8,6 +8,7 @@ import type { Apunte } from '../../src/escena/efectos/mira/fuerza';
 import { Escena } from '../../src/escena/escena';
 import { nuevoEntorno, type Entorno } from '../../src/fisica/entorno';
 import { compilar } from '../../src/mundo/compilar';
+import { suelo } from '../../src/mundo/suelo';
 import type { Mundo } from '../../src/mundo/tipos';
 import type { Efectos } from '../../src/partida/tipos';
 import '@fontsource/bungee/latin-400.css';
@@ -33,6 +34,8 @@ interface Opciones {
   ef?: Efectos;
   rueda?: boolean;
   sinBola?: boolean;
+  /** por dónde anduvo la pelota, [x, v]: queda en el último lugar, y el piso fantasma se ve en todos */
+  rastro?: [number, number][];
   /** fuerza del tiro, de 0 a 1 */
   mira?: number;
   miras?: (p: V3, mundo: Mundo, a: number, entorno: Entorno, t: number) => Apunte[];
@@ -62,7 +65,13 @@ function visor(cancha: number, hoyo: number, op: Opciones = {}) {
     clave: String(cancha),
     semilla: cancha + 1
   });
-  const p = { x: mundo.salida.x, y: mundo.salida.y + MEDIDAS.RADIO_PELOTA, z: mundo.salida.z };
+  const enElPiso = (x: number, z: number): V3 => ({
+    x,
+    y: suelo(mundo, x, z) + MEDIDAS.RADIO_PELOTA,
+    z
+  });
+  const rastro = (op.rastro ?? [[mundo.salida.x, -mundo.salida.z]]).map(([x, v]) => enElPiso(x, -v));
+  const p = rastro[rastro.length - 1];
   const foco = focoDe(op, hoyo) ?? (op.rueda ? p : { ...p });
   ponerCamara(mundo, foco, op);
   if (op.animo) {
@@ -79,7 +88,14 @@ function visor(cancha: number, hoyo: number, op: Opciones = {}) {
     escena.poderes.actualizar(entorno, i ? DT : 1.5);
     entorno.t += DT;
     if (i === cuadros - 1 || i < 2) {
-      escena.dibujar(i ? DT : 0.5, { foco, rapida: true, tiempo: entorno.t, cajas, cerca: [9] });
+      escena.dibujar(i ? DT : 0.5, {
+        foco,
+        rapida: true,
+        tiempo: entorno.t,
+        cajas,
+        cerca: [9],
+        pelotas: op.sinBola ? [] : rastro
+      });
     } else {
       escena.reloj += DT;
     }

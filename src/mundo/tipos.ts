@@ -18,6 +18,8 @@ export interface Pared {
   cerrada: boolean;
   /** color propio de cada tramo (sin color, el de la cancha) */
   colores: (string | undefined)[];
+  /** si cada tramo rodea un piso fantasma: ahí no hay torre debajo, y la pared flota */
+  flota: boolean[];
 }
 /** El costado de un piso, de a hasta b */
 export interface Costado {
@@ -30,6 +32,14 @@ export interface Costado {
   pared: boolean;
   /** lleva a otra isla: no es un hueco */
   paso?: true;
+  /** es de un piso fantasma: no se dibuja */
+  fantasma?: true;
+}
+/** Donde un piso común termina y sigue uno fantasma. No cambia el juego: es para dibujar la torre también de ese lado */
+export interface Linde {
+  a: V3;
+  b: V3;
+  color?: string;
 }
 /** Un bloque quieto o un pedazo de muro */
 export interface Caja {
@@ -182,6 +192,7 @@ export interface Mundo {
   contornos: V3[][];
   helados: V3[][];
   costados: Costado[];
+  lindes: Linde[];
   paredes: Pared[];
 
   cajas: Caja[];

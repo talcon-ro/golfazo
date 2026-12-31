@@ -1,12 +1,12 @@
 /* Recorre el borde de los pisos: dónde va pared, dónde queda abierto y dónde hay un escalón */
 
-import type { DatosHoyo } from '../canchas/tipos';
+import type { DatosHoyo, Piso } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 import { distSeg } from './geometria';
 import { Mat, type Malla } from './malla';
 import type { Pisos } from './pisos';
 import { alturaLista } from './suelo';
-import type { Costado, Paso } from './tipos';
+import type { Costado, Linde, Paso } from './tipos';
 
 /** Qué hay del otro lado de un pedacito de borde. "abierto" es un borde sin pared o un escalón hacia abajo; "seguido", piso continuo o el pie de un escalón */
 type Lado = 'pared' | 'abierto' | 'seguido' | 'paso';
@@ -14,13 +14,19 @@ interface OtroLado {
   lado: Lado;
   /** cuánto baja el escalón */
   baja: number;
+  /** este piso se ve y el de al lado es fantasma */
+  linde: boolean;
 }
 /** Un pedazo de borde que lleva pared, y su color */
 export interface TramoPared {
   a: V3;
   b: V3;
   color?: string;
+  /** rodea un piso fantasma */
+  flota: boolean;
 }
+/** ¿Dos pedacitos de borde seguidos se dibujan juntos? */
+const vanJuntos = (uno: OtroLado, otro: OtroLado) => uno.lado === otro.lado && uno.linde === otro.linde;
 /** Mira qué hay del otro lado de cada borde de cada piso */
 class Bordes {
   private readonly marcos: number[][];
@@ -47,9 +53,10 @@ class Bordes {
     );
   }
 
-  /** La altura del piso vecino que está más a mano en (x, z). NaN si no hay */
+  /** El piso vecino que está más a mano en (x, z), y su altura ahí. Si no hay, la altura es NaN */
   private vecino(propio: number, x: number, y: number, z: number) {
     let mejor = NaN;
+    let cual = -1;
     this.marcos.forEach(([x0, x1, z0, z1], otro) => {
       if (otro === propio || x <= x0 || x >= x1 || z <= z0 || z >= z1) {
         return;
@@ -58,27 +65,29 @@ class Bordes {
       const altura = alturaLista(this.pisos.porPiso[otro], x, z);
       if (!Number.isNaN(altura) && (Number.isNaN(mejor) || Math.abs(altura - y) < Math.abs(mejor - y))) {
         mejor = altura;
+        cual = otro;
       }
     });
-    return mejor;
+    return { altura: mejor, cual };
   }
 
   /** Del otro lado del punto p del piso `propio`; (nx, nz) apunta hacia afuera */
   mirar(propio: number, p: V3, nx: number, nz: number): OtroLado {
-    const altura = this.vecino(propio, p.x + nx * 0.07, p.y, p.z + nz * 0.07);
+    const { altura, cual } = this.vecino(propio, p.x + nx * 0.07, p.y, p.z + nz * 0.07);
     if (Number.isNaN(altura) || altura < p.y - 3.2) {
       if (this.esPaso(p.x, p.z)) {
-        return { lado: 'paso', baja: 0 };
+        return { lado: 'paso', baja: 0, linde: false };
       }
 
-      return { lado: this.esAbierto(p.x, p.z) ? 'abierto' : 'pared', baja: 0 };
+      return { lado: this.esAbierto(p.x, p.z) ? 'abierto' : 'pared', baja: 0, linde: false };
     }
 
+    const linde = !this.datos.pisos[propio].i && !!this.datos.pisos[cual].i;
     if (Math.abs(altura - p.y) <= 0.12 || altura > p.y) {
-      return { lado: 'seguido', baja: 0 };
+      return { lado: 'seguido', baja: 0, linde };
     }
 
-    return { lado: 'abierto', baja: p.y - altura };
+    return { lado: 'abierto', baja: p.y - altura, linde };
   }
 }
 /** Un punto entre a y b */
@@ -97,10 +106,15 @@ function entre(a: V3, b: V3, t: number): V3 {
 export function armarBordes(datos: DatosHoyo, pisos: Pisos, pasos: Paso[], malla: Malla) {
   const bordes = new Bordes(datos, pisos, pasos);
   const costados: Costado[] = [];
+  const lindes: Linde[] = [];
   const conPared: TramoPared[] = [];
-  const cerrar = (a: V3, b: V3, color: string | undefined, { lado, baja }: OtroLado) => {
+  const cerrar = (a: V3, b: V3, { w: color, i: fantasma }: Piso, { lado, baja, linde }: OtroLado) => {
     if (lado === 'pared') {
-      conPared.push({ a, b, color });
+      conPared.push({ a, b, color, flota: !!fantasma });
+    }
+
+    if (linde) {
+      lindes.push({ a, b, color });
     }
 
     if (lado === 'seguido') {
@@ -116,7 +130,8 @@ export function armarBordes(datos: DatosHoyo, pisos: Pisos, pasos: Paso[], malla
       alto,
       pared: lado === 'pared',
       color,
-      ...(lado === 'paso' ? { paso: true } : {})
+      ...(lado === 'paso' ? { paso: true } : {}),
+      ...(fantasma ? { fantasma: true } : {})
     });
     malla.cuadrado(Mat.BORDE, a, { ...a, y: a.y - hasta }, { ...b, y: b.y - hasta }, b);
   };
@@ -134,18 +149,18 @@ export function armarBordes(datos: DatosHoyo, pisos: Pisos, pasos: Paso[], malla
       // los pedacitos seguidos que tienen lo mismo del otro lado van juntos
       let primero = 0;
       for (let j = 1; j <= pedacitos; j++) {
-        if (j < pedacitos && lados[j].lado === lados[primero].lado) {
+        if (j < pedacitos && vanJuntos(lados[j], lados[primero])) {
           continue;
         }
 
         const baja = Math.max(...lados.slice(primero, j).map(pedacito => pedacito.baja));
-        cerrar(entre(a, b, primero / pedacitos), entre(a, b, j / pedacitos), datos.pisos[cual].w, {
-          lado: lados[primero].lado,
+        cerrar(entre(a, b, primero / pedacitos), entre(a, b, j / pedacitos), datos.pisos[cual], {
+          ...lados[primero],
           baja
         });
         primero = j;
       }
     })
   );
-  return { costados, conPared };
+  return { costados, lindes, conPared };
 }

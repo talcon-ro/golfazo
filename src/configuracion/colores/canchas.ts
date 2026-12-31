@@ -160,6 +160,21 @@ export const TEMAS: Record<string, Tema> = {
     reflejo: 0.3,
     interfaz: { barra: '#5b4a78', barra2: '#403357', acento: '#e0b878', borde: '#e0b878' }
   },
+  fantasma: {
+    piso: '#24494b',
+    pared: '#b7aed2',
+    obst: '#cf8f72',
+    bandera: '#d08a5c',
+    mecanismos: ['#c9735f', '#ece6f2'],
+    cielo: ['#c3bdd8', '#7480a4'],
+    mono: ['#8a93b5', '#b9a6c4', '#6f9a98'],
+    bicho: ['#cf8f72', '#a5cdc4', '#a58fc0'],
+    sol: '#fdf2ff',
+    fuerzaSol: 2.24,
+    ambiente: 0.72,
+    reflejo: 0.3,
+    interfaz: { barra: '#3b5a66', barra2: '#28404a', acento: '#cdbfe6', borde: '#cdbfe6' }
+  },
   rosquilla: {
     piso: '#85807d',
     pared: '#bdbac4',

@@ -370,6 +370,18 @@ export class Trazo {
     return this;
   }
 
+  /** Los pisos que se dibujen ahí adentro están, pero no se ven: aparecen recién donde anda la pelota */
+  fantasma(dibujar: (trazo: Trazo) => void) {
+    const { pisos } = this.datos;
+    const yaEstaban = pisos.length;
+    dibujar(this);
+    for (const piso of pisos.slice(yaEstaban)) {
+      piso.i = true;
+    }
+
+    return this;
+  }
+
   /** Deja sin pared los cuatro lados de un rectángulo: un pozo abierto en el piso, o una isla sin bordes */
   borde(x0: number, v0: number, x1: number, v1: number) {
     this.datos.abiertos!.push([x0, v0, x1, v0], [x1, v0, x1, v1], [x1, v1, x0, v1], [x0, v1, x0, v0]);

@@ -1,5 +1,6 @@
 /* Dibuja un cuadro de la entrega de premios */
 
+import { SIN_PARTIDA } from '../../escena/escena';
 import { rotulosPodio } from '../../interfaz/podio';
 import { posicionesFinales } from '../../partida/resultados';
 import { juego } from '../estado';
@@ -15,7 +16,7 @@ export function dibujarPodio(dt: number) {
 
   const tabla = document.querySelector('.final')?.getBoundingClientRect();
   escena.tapa = parteTapada(tabla);
-  escena.dibujar(dt, { foco: { x: 0, y: 0, z: 0 }, rapida: false, tiempo: 0, cajas: [], cerca: [] });
+  escena.dibujar(dt, SIN_PARTIDA);
   hud.rotulos([]);
   rotulosPodio(tabla ? nombresDelPodio() : []);
 }

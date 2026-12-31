@@ -10,8 +10,10 @@ interface Foto {
   dist: number;
   pitch: number;
   yaw: number;
-  /** a qué punto del hoyo mira [x, y, z]. Si falta, al medio de la cancha */
+  /** a qué punto del hoyo mira [x, altura, v]. Si falta, al medio de la cancha */
   en?: [number, number, number];
+  /** por dónde anduvo la pelota, para que se vea el piso fantasma: [x, v]. Si falta, no hay pelota */
+  rastro?: [number, number][];
 }
 const COMUN: Foto = { hoyo: 0, dist: 50, pitch: 0.78, yaw: 1.2 };
 const FOTOS: Record<string, Foto> = {
@@ -26,7 +28,22 @@ const FOTOS: Record<string, Foto> = {
   jardin: { hoyo: 1, dist: 44, pitch: 0.8, yaw: 1.2 },
   cascada: { hoyo: 1, dist: 38, pitch: 0.85, yaw: 1.3 },
   islas: { hoyo: 2, dist: 40, pitch: 0.8, yaw: 1.2 },
-  cuerda: { hoyo: 4, dist: 34, pitch: 0.8, yaw: 1.2, en: [0, 0, -10] }
+  cuerda: { hoyo: 4, dist: 34, pitch: 0.8, yaw: 1.2, en: [0, 0, -10] },
+  fantasma: {
+    hoyo: 1,
+    dist: 25,
+    pitch: 0.72,
+    yaw: 1.2,
+    en: [4.6, 0, 8],
+    rastro: [
+      [-0.8, 6.6],
+      [-1, 8.2],
+      [-1.2, 9.8],
+      [0.4, 10.2],
+      [2, 10.4],
+      [3.4, 10.5]
+    ]
+  }
 };
 
 const pedidas = process.argv.slice(2);
@@ -34,7 +51,7 @@ await conPagina('visor.html', [520, 400], async pagina => {
   for (const id of pedidas.length ? pedidas : Object.keys(FOTOS)) {
     const { hoyo, ...camara } = FOTOS[id];
     const cancha = CANCHAS.findIndex(c => c.id === id);
-    const opciones = JSON.stringify({ general: !camara.en, cuadros: 12, sinBola: true, ...camara });
+    const opciones = JSON.stringify({ general: !camara.en, cuadros: 12, sinBola: !camara.rastro, ...camara });
     await pagina.evaluate(`void visor(${cancha}, ${hoyo}, ${opciones})`);
     await pagina.screenshot({ path: rutaDelProyecto(`public/canchas/${id}.jpg`), type: 'jpeg', quality: 82 });
     console.log(id);
