@@ -13,6 +13,7 @@ import {
   VIDAS_DEL_BUMPER
 } from '../configuracion/reglas';
 import { cambiarRadio, empujar, nuevaBola } from '../fisica/bola';
+import type { Tapon } from '../fisica/entorno';
 import { enBoca } from '../fisica/hoyo';
 import { acomodar, barrido, despegar, enRampa, lugarLibre } from '../fisica/lugares';
 import { paso } from '../fisica/paso';
@@ -117,8 +118,22 @@ function trabarEnLaBoca(partida: Partida, jugador: Jugador): boolean {
   partida.avisar({ a: 'trabada', j: jugador });
   return true;
 }
-/** ¿Es la de este jugador la que tapa un hoyo? */
-export const estaTapando = ({ fase, quedaTrabada }: Jugador) => fase === 'rueda' && quedaTrabada > 0;
+/** Si la de este jugador es una XL que está encima de un hoyo, cómo lo tapa. Cuenta desde que llega, aunque todavía no se
+    haya trabado: si no, por un momento se podría entrar a través de ella */
+export function taponDe({ mundo }: Partida, { fase, salio, bola }: Jugador): Tapon | undefined {
+  const { p, r, mods } = bola;
+  const estaEnLaCancha = salio && (fase === 'rueda' || fase === 'apunta');
+  if (!estaEnLaCancha || r <= MEDIDAS.RADIO_HOYO || mods.ghost) {
+    return;
+  }
+
+  const { x, y: boca, z } = copaCerca(mundo, p);
+  const vaPorElAire = p.y - boca > r + 0.15;
+  const dejaLugar = Math.hypot(p.x - x, p.z - z) >= r + MEDIDAS.RADIO_PELOTA;
+  if (!vaPorElAire && !dejaLugar) {
+    return { de: bola.de, p: { ...p }, r, boca };
+  }
+}
 
 /** Terminó en un lugar imposible: se la corre al piso libre más cercano, y si es una rampa sigue rodando */
 function seguirPorLaRampa({ mundo }: Partida, jugador: Jugador): boolean {
