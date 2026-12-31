@@ -172,6 +172,7 @@ function dejarCaer(partida: Partida, jugador: Jugador, enLaCopa: boolean) {
   jugador.vecesCorrida = 0;
   jugador.fase = 'rueda';
   jugador.empujado = true;
+  jugador.esRoce = false;
   empujar(jugador.bola, 0, 0, 0);
   partida.avisar({ a: 'empuje', j: jugador, por: 'rampa' });
   if (enLaCopa && enBoca(partida.mundo, jugador.bola)) {

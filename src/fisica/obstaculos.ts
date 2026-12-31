@@ -6,6 +6,7 @@ import { posMovil } from '../mundo/mecanismos';
 import type { Aspa } from '../mundo/tipos';
 import { rodar } from './bola';
 import { distanciaAPared } from './entradas';
+import type { Tapon } from './entorno';
 import type { Bola, Evento } from './tipos';
 import { parar, rebotar, type Tramo } from './tramo';
 
@@ -21,6 +22,50 @@ export function chocarBumpers(tramo: Tramo) {
     if (puesto) {
       chocarBumper(tramo, puesto.p, p => ({ tipo: 'puesto', p, id: puesto.id }));
     }
+  }
+}
+/** Qué parte de la velocidad devuelve una XL trabada: es una pelota, no un bumper */
+const REBOTE_EN_TAPON = 0.35;
+/** Una XL trabada tapa el hoyo: no se mueve, y la que llega rebota despacio y se queda afuera */
+export function chocarTapones(tramo: Tramo) {
+  for (const tapon of tramo.entorno.tapones) {
+    if (tapon.de !== tramo.bola.de) {
+      chocarTapon(tramo, tapon);
+    }
+  }
+}
+function chocarTapon(tramo: Tramo, { p: centro, r, boca }: Tapon) {
+  const { p, v, r: suRadio } = tramo.bola;
+  const dx = p.x - centro.x;
+  const dz = p.z - centro.z;
+  // rodando se tocan de costado; si viene por el aire, cuenta también cuánto más arriba está
+  const arriba = p.y - boca > suRadio + 0.05 ? p.y - centro.y : 0;
+  const distancia = Math.hypot(dx, arriba, dz);
+  const contacto = r + suRadio;
+  // la que ya estaba cayendo cuando llegó la XL sigue de largo
+  const yaEntraba = Math.hypot(dx, dz) < MEDIDAS.RADIO_HOYO && p.y - boca < suRadio * 0.4;
+  if (distancia >= contacto || distancia < 1e-6 || yaEntraba) {
+    return;
+  }
+
+  tramo.tocaAlgo = true;
+  const [nx, ny, nz] = [dx / distancia, arriba / distancia, dz / distancia];
+  // si estaba muy adentro sale de a poco, no de un salto
+  const sale = Math.min(contacto - distancia, 0.1);
+  p.x += nx * sale;
+  p.y += ny * sale;
+  p.z += nz * sale;
+  const contraElla = -(v.x * nx + v.y * ny + v.z * nz);
+  if (contraElla <= 0) {
+    return;
+  }
+
+  const devuelve = contraElla * (1 + REBOTE_EN_TAPON);
+  v.x += nx * devuelve;
+  v.y += ny * devuelve;
+  v.z += nz * devuelve;
+  if (contraElla > 0.5) {
+    tramo.aviso({ tipo: 'tapon', p: { ...p }, fuerza: contraElla });
   }
 }
 function chocarBumper(tramo: Tramo, centro: V3, evento: (p: V3) => Evento) {

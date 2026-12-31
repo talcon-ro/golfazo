@@ -89,6 +89,12 @@ export interface Jugador extends Ficha {
   /* ---- cuando la mueve otra cosa ---- */
   /** se mueve por un empujón, no por un tiro */
   empujado: boolean;
+  /** ese empujón fue el de otra pelota, apenas un roce: mientras rueda igual se puede tirar */
+  esRoce: boolean;
+  /** veces que se separó de otra que se frenó en el mismo lugar, desde el último tiro */
+  vecesSeparada: number;
+  /** cuándo la puede volver a correr otra pelota, en el reloj del hoyo */
+  proximoRoce: number;
   /** desde cuándo la traen a mal traer las aspas y los bloques */
   empujadaDesde: number;
   /** segundos que lleva sin que la toquen */
@@ -182,7 +188,11 @@ export type Aviso =
   | { a: 'embocada'; j: Jugador; suma: number }
   | { a: 'caida'; j: Jugador; p: V3; /** se cayó por su propio tiro, no la tiró nadie */ sola: boolean }
   | { a: 'vuelve'; j: Jugador }
-  | { a: 'empuje'; j: Jugador; por: 'gas' | 'tornado' | 'repele' | 'rampa' | 'bumper' | 'viento' | 'aspa' }
+  | {
+      a: 'empuje';
+      j: Jugador;
+      por: 'gas' | 'tornado' | 'repele' | 'rampa' | 'bumper' | 'viento' | 'aspa' | 'pelota';
+    }
   | { a: 'rompe'; j: Jugador; p: V3; id: number }
   // la pelota XL se traba en la boca del hoyo: no entra hasta que se le va el efecto y se suelta
   | { a: 'trabada'; j: Jugador }

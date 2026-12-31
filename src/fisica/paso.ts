@@ -6,11 +6,11 @@ import { celdasDe } from '../mundo/malla';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { detener, rodar } from './bola';
-import type { Entorno } from './entorno';
+import { estaTapado, type Entorno } from './entorno';
 import { empuje, fuerzas } from './fuerzas';
 import { llegando, pasarPorLasCopas } from './hoyo';
 import { acomodar, enRampa } from './lugares';
-import { chocarAspas, chocarBloques, chocarBumpers } from './obstaculos';
+import { chocarAspas, chocarBloques, chocarBumpers, chocarTapones } from './obstaculos';
 import { chocarTriangulos, sacarDeLaPared } from './paredes';
 import { acelerar, frenarConElPiso, frio } from './suelo';
 import type { Bola, Resultado } from './tipos';
@@ -93,6 +93,7 @@ function avanzarTramo(tramo: Tramo, dt: number, celdas: ArrayLike<number>[], rel
 
   chocarTriangulos(tramo, celdas);
   chocarBumpers(tramo);
+  chocarTapones(tramo);
   chocarAspas(tramo, reloj);
   chocarBloques(tramo, reloj);
   if (tramo.tocaAlgo) {
@@ -197,7 +198,9 @@ function pasoFantasma(mundo: Mundo, bola: Bola, entorno: Entorno): Resultado {
   if (
     mundo.hoyos.some(
       copa =>
-        Math.hypot(copa.x - p.x, copa.z - p.z) < MEDIDAS.RADIO_HOYO && Math.abs(p.y - copa.y - bola.r) < 0.2
+        Math.hypot(copa.x - p.x, copa.z - p.z) < MEDIDAS.RADIO_HOYO &&
+        Math.abs(p.y - copa.y - bola.r) < 0.2 &&
+        !estaTapado(entorno, copa)
     ) &&
     (rapidez < FISICA.VELOCIDAD_QUE_EMBOCA || bola.mods.magnet)
   ) {

@@ -3,6 +3,7 @@
 import type { V3 } from '../../comun/tipos';
 import { COLOR_PORTAL } from '../../configuracion/colores/canchas';
 import type { Evento } from '../../fisica/tipos';
+import { aviso } from '../../interfaz/avisos';
 import type { Jugador } from '../../partida/tipos';
 import { sonar } from '../../sonido/sonar';
 import { esDeAca, juego } from '../estado';
@@ -27,7 +28,8 @@ const EFECTOS: { [Tipo in Evento['tipo']]: Efecto<Tipo> } = {
   pegote: pegarse,
   portal: pasarPortal,
   paso: cruzarBorde,
-  labio: rozarCopa
+  labio: rozarCopa,
+  tapon: chocarConLaQueTapa
 };
 export function chocar({ j: jugador, e: choque }: Datos<'fisica'>) {
   const efecto = EFECTOS[choque.tipo] as (choque: Evento, jugador: Jugador) => void;
@@ -48,6 +50,14 @@ function rebotar({ p, fuerza }: Choque<'rebote'>, jugador: Jugador) {
       luz: 1.8
     });
     pintarPiso(enElPiso(p), 0.4 + fuerza * 0.04, vivo, 0.7);
+  }
+}
+
+/** Quiso entrar al hoyo y hay una XL trabada en la boca */
+function chocarConLaQueTapa({ p, fuerza }: Choque<'tapon'>, jugador: Jugador) {
+  rebotar({ tipo: 'rebote', p, fuerza }, jugador);
+  if (esDeAca(jugador)) {
+    aviso('El hoyo está tapado: esperá a que esa pelota se achique y entre');
   }
 }
 

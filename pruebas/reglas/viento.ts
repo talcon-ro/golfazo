@@ -23,7 +23,7 @@ import '../comun/azar';
 const problemas: string[] = [];
 let enElChorro = 0;
 let deAfuera = 0;
-let corridasPorUnAspa = 0;
+let corridasPorOtraCosa = 0;
 let movidas = 0;
 let cayeron = 0;
 let segundosRodando = 0;
@@ -109,8 +109,11 @@ function revisarPelota(
   { avisos, laToca, seMovio, rodo, nombre }: LoQuePaso
 ) {
   const cayo = avisos.some(aviso => aviso.a === 'caida' && aviso.j === jugador);
-  if (avisos.some(aviso => aviso.a === 'empuje' && aviso.j === jugador && aviso.por === 'aspa')) {
-    corridasPorUnAspa++;
+  const laMovioOtraCosa = avisos.some(
+    aviso => aviso.a === 'empuje' && aviso.j === jugador && (aviso.por === 'aspa' || aviso.por === 'pelota')
+  );
+  if (laMovioOtraCosa) {
+    corridasPorOtraCosa++;
     return;
   }
 
@@ -173,7 +176,7 @@ for (const { iCancha, iHoyo, nombre } of HOYOS) {
 
 sinProblemas(
   problemas,
-  `Wind: ${enElChorro} pelotas quietas en el chorro en ${HOYOS.length} hoyos, ${movidas} se las llevó el viento y al resto la atajaba algo; ${deAfuera} de afuera, ninguna se movió; ${corridasPorUnAspa} en el camino de un aspa o un bloque no cuentan; ${cayeron} cayeron al vacío, sin sumar golpes. Frenan a los ${(segundosRodando / enElChorro).toFixed(1)} s de media, la peor a los ${laQueMasRodo.toFixed(0)}`,
+  `Wind: ${enElChorro} pelotas quietas en el chorro en ${HOYOS.length} hoyos, ${movidas} se las llevó el viento y al resto la atajaba algo; ${deAfuera} de afuera, ninguna se movió; ${corridasPorOtraCosa} que movió un aspa, un bloque u otra pelota no cuentan; ${cayeron} cayeron al vacío, sin sumar golpes. Frenan a los ${(segundosRodando / enElChorro).toFixed(1)} s de media, la peor a los ${laQueMasRodo.toFixed(0)}`,
   movidas > enElChorro * 0.75 && deAfuera > enElChorro
 );
 

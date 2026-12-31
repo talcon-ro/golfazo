@@ -117,6 +117,9 @@ function trabarEnLaBoca(partida: Partida, jugador: Jugador): boolean {
   partida.avisar({ a: 'trabada', j: jugador });
   return true;
 }
+/** ¿Es la de este jugador la que tapa un hoyo? */
+export const estaTapando = ({ fase, quedaTrabada }: Jugador) => fase === 'rueda' && quedaTrabada > 0;
+
 /** Terminó en un lugar imposible: se la corre al piso libre más cercano, y si es una rampa sigue rodando */
 function seguirPorLaRampa({ mundo }: Partida, jugador: Jugador): boolean {
   if (!acomodar(mundo, jugador.bola)) {

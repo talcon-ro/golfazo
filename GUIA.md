@@ -26,6 +26,8 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Nombre, texto e ícono de un poder                             | `src/configuracion/poderes.ts`   |
 | Qué hace un poder al usarlo                                   | `src/partida/poderes.ts`         |
 | Lo que corre a una pelota quieta: aspas, tornados, viento     | `src/partida/empujones.ts`       |
+| El roce entre dos pelotas, para que no se encimen             | `src/partida/roces.ts`           |
+| Por dónde se puede correr a una quieta sin perjudicarla       | `src/fisica/caminoFirme.ts`      |
 | Cuánto se balancea la mira                                    | `src/partida/mira.ts`            |
 | Puntería de los bots                                          | `ERROR` en `src/bots/planear.ts` |
 | Cada cuánto toca una pelota de otro deporte                   | `src/escena/pelotas/sorteo.ts`   |

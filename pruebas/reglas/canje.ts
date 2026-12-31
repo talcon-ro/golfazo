@@ -32,6 +32,19 @@ const lugarQuieto = (mundo: Mundo) =>
       !enPlena(mundo, x, z)
   );
 
+/** Un lugar así para cada uno, lejos entre ellos: si no, las pelotas se harían lugar una a la otra */
+function lugaresQuietos(mundo: Mundo, cuantos: number): V3[] {
+  const lugares: V3[] = [];
+  while (lugares.length < cuantos) {
+    const lugar = lugarQuieto(mundo);
+    if (lugares.every(otro => Math.hypot(otro.x - lugar.x, otro.z - lugar.z) > 1.2)) {
+      lugares.push(lugar);
+    }
+  }
+
+  return lugares;
+}
+
 /** Deja al jugador esperando su tiro en ese lugar, con tiempo de sobra */
 const dejarEn = (jugador: Jugador, lugar: V3) =>
   Object.assign(jugador, { bola: nuevaBola(lugar, jugador.i), salio: true, reloj: 1e6 });
@@ -45,9 +58,8 @@ const CON_RIVAL_XL = 2;
 function cambiarUnaVez(iCancha: number, iHoyo: number, caso: number): string[] {
   const { partida, avisos } = partidaNueva(3, { iCancha, iHoyo, turnos: caso % 2 === 1 });
   const [yo, rival] = partida.jugadores;
-  for (const jugador of partida.jugadores) {
-    dejarEn(jugador, lugarQuieto(partida.mundo));
-  }
+  const lugares = lugaresQuietos(partida.mundo, 3);
+  partida.jugadores.forEach((jugador, i) => dejarEn(jugador, lugares[i]));
 
   if (partida.config.turnos) {
     partida.turno = yo;
@@ -236,7 +248,8 @@ function cambiarEnLinea(vez: number, { tiraALaVez, seCruzan }: { tiraALaVez: boo
     usarPoder(partidas[otro], rival, 0, { otro: partidas[otro].jugadores[aQuien] });
   }
 
-  avanzar(1.2);
+  // tiempo de sobra para que lleguen todos los avisos y no quede ninguna rodando
+  avanzar(5);
   // con aspas o bloques, cada equipo puede tenerlos en otro punto del recorrido
   const seMueveAlgo = mundo.moviles.length > 0 || mundo.aspas.length > 0;
   return seMueveAlgo || new Set(partidas.map(comoLaVe)).size === 1;

@@ -48,6 +48,19 @@ export const enChorro = (rafaga: Rafaga, p: V3) => {
     x * rafaga.dx + z * rafaga.dz > 0 && Math.abs(x * rafaga.dz - z * rafaga.dx) < MEDIDAS.ANCHO_VIENTO / 2
   );
 };
+/** Una pelota XL trabada en la boca de un hoyo: hasta que se achique y caiga, por ahí no entra nadie más */
+export interface Tapon {
+  /** de quién es la pelota */
+  de: number;
+  p: V3;
+  r: number;
+  /** altura del piso en el borde de ese hoyo */
+  boca: number;
+}
+/** ¿Hay una pelota tapando este hoyo? */
+export const estaTapado = ({ tapones }: Entorno, hoyo: { x: number; z: number }) =>
+  tapones.some(({ p }) => Math.hypot(p.x - hoyo.x, p.z - hoyo.z) < MEDIDAS.RADIO_HOYO);
+
 /** Todo lo que cambia mientras se juega un hoyo */
 export interface Entorno {
   /** reloj del hoyo: mueve aspas, bloques y tornados */
@@ -60,6 +73,8 @@ export interface Entorno {
   hielo: boolean;
   /** pelotas con Unlovaball activo */
   repelen: { de: number; p: V3 }[];
+  /** pelotas XL trabadas en la boca de un hoyo */
+  tapones: Tapon[];
 }
 /** Una cancha sin nada puesto, con el reloj en t */
 export const nuevoEntorno = (t = 0): Entorno => ({
@@ -69,7 +84,8 @@ export const nuevoEntorno = (t = 0): Entorno => ({
   rafagas: [],
   moco: false,
   hielo: false,
-  repelen: []
+  repelen: [],
+  tapones: []
 });
 /** El entorno con que arranca un hoyo: los poderes que vienen puestos en el mapa no se terminan nunca */
 export const entornoDe = (mundo: Mundo, t = 0): Entorno => {
@@ -109,7 +125,9 @@ export const copiaEntorno = (entorno: Entorno): Entorno => ({
   puestos: entorno.puestos.map(puesto => ({ ...puesto })),
   tornados: [...entorno.tornados],
   rafagas: [...entorno.rafagas],
-  repelen: entorno.repelen.map(r => ({ de: r.de, p: { ...r.p } }))
+  repelen: entorno.repelen.map(r => ({ de: r.de, p: { ...r.p } })),
+  // una foto de una versión anterior del juego no los trae
+  tapones: (entorno.tapones ?? []).map(tapon => ({ ...tapon, p: { ...tapon.p } }))
 });
 /** Un tornado pasea alrededor de donde lo pusieron */
 export const posTornado = (tornado: Torbellino, t: number) => {
