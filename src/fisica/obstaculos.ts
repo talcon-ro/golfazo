@@ -6,7 +6,7 @@ import { posMovil } from '../mundo/mecanismos';
 import type { Aspa } from '../mundo/tipos';
 import { rodar } from './bola';
 import { distanciaAPared } from './entradas';
-import type { Evento } from './tipos';
+import type { Bola, Evento } from './tipos';
 import { parar, rebotar, type Tramo } from './tramo';
 
 /** Bumpers de la cancha y los que pusieron los jugadores */
@@ -167,7 +167,7 @@ export function chocarBloques(tramo: Tramo, reloj: number) {
     }
 
     if (laAplasta(tramo, nx, nz, lado.hundida)) {
-      v.x = v.z = 0;
+      escurrir(bola, { x: nx, z: nz }, dx * -nz + dz * nx, Math.hypot(ahora.vx, ahora.vz));
       continue;
     }
 
@@ -183,8 +183,16 @@ export function chocarBloques(tramo: Tramo, reloj: number) {
     }
   }
 }
-/** ¿El bloque la está empujando derecho contra una pared? Ahí se queda quieta hasta que el bloque pasa: rebotando entre
-    los dos ganaba velocidad en cada ida y vuelta, y salía disparada de la cancha.
+/** Apretada entre un bloque y una pared, se escurre para el costado que le queda más cerca, a la velocidad del bloque.
+    empuje: hacia dónde va el bloque. corrida: cuánto está hacia un costado del centro del bloque */
+function escurrir(bola: Bola, empuje: { x: number; z: number }, corrida: number, rapidez: number) {
+  const costado = corrida < 0 ? -1 : 1;
+  bola.v.x = -empuje.z * costado * rapidez;
+  bola.v.z = empuje.x * costado * rapidez;
+  rodar(bola);
+}
+/** ¿El bloque la está empujando derecho contra una pared? Rebotando entre los dos ganaba velocidad en cada ida y vuelta, y
+    salía disparada de la cancha.
     Mira todo el recorrido del empujón y no solo dónde termina: puede quedar del otro lado de una pared finita */
 function laAplasta({ mundo, bola: { p, r } }: Tramo, nx: number, nz: number, hundida: number): boolean {
   const antes = distanciaAPared(mundo, p.x, p.z, p.y);
