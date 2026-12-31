@@ -116,7 +116,12 @@ export const nivelDelValle = (lugares: Lugar[]) =>
   Math.min(...lugares.map(({ origen, mundo }) => origen.y + mundo.caja.y0)) - BAJA;
 
 /** conPlantas: mientras se edita un mapa va solo el suelo, que se rehace a cada rato */
-export function armarValle(obra: Obra, alrededor: Alrededor, semilla: number, conPlantas: boolean): THREE.Group {
+export function armarValle(
+  obra: Obra,
+  alrededor: Alrededor,
+  semilla: number,
+  conPlantas: boolean
+): THREE.Group {
   void pedirLaminas();
   const raiz = new THREE.Group();
   const terreno = new Terreno(obra.radio, semilla);

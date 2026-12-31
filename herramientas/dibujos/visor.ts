@@ -5,6 +5,7 @@ import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
 import { MEDIDAS } from '../../src/configuracion/medidas';
 import type { Apunte } from '../../src/escena/efectos/mira/fuerza';
+import { pedirLaminas } from '../../src/escena/anime/laminas';
 import { Escena } from '../../src/escena/escena';
 import { nuevoEntorno, type Entorno } from '../../src/fisica/entorno';
 import { compilar } from '../../src/mundo/compilar';
@@ -43,7 +44,7 @@ interface Opciones {
 
 const DT = 1 / 30;
 const VELOCIDAD = 7;
-await document.fonts.load('40px Bungee');
+await Promise.all([document.fonts.load('40px Bungee'), pedirLaminas()]);
 const escena = new Escena(document.querySelector('canvas')!);
 escena.ponerDetalle(NIVELES.alto);
 
