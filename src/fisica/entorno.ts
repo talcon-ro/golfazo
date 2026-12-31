@@ -5,6 +5,7 @@ import type { V3 } from '../comun/tipos';
 import { MEDIDAS } from '../configuracion/medidas';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
+import type { Defensas } from './defensas';
 
 /** Bumper puesto por un jugador: desaparece al tercer golpe */
 export interface Puesto {
@@ -75,6 +76,8 @@ export interface Entorno {
   repelen: { de: number; p: V3 }[];
   /** pelotas XL que están encima de un hoyo */
   tapones: Tapon[];
+  /** guardianes y escudos de Último Hoyo. En los demás modos no hay */
+  defensas?: Defensas;
 }
 /** Una cancha sin nada puesto, con el reloj en t */
 export const nuevoEntorno = (t = 0): Entorno => ({

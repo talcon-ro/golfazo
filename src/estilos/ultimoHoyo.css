@@ -1,0 +1,514 @@
+/* El aspecto de Último Hoyo. Se baja junto con el modo (ver juego/ultimoHoyo/entrar.ts). Reusa la barra, las esquinas, la pista
+   y las ranuras del HUD del golf: acá está solo lo que cambia */
+
+/* ---- la elección de personaje, y la ayuda ---- */
+
+.tresPasos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.tresPasos li {
+  counter-increment: paso;
+  display: flex;
+  gap: 9px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.tresPasos li::before {
+  content: counter(paso);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--barra);
+  color: #fff;
+  font-weight: 800;
+}
+.personajes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.personaje {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 4px solid #0000001f;
+  border-radius: 10px;
+  background: #0000000a;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.personaje[aria-pressed='true'] {
+  border-color: var(--barra);
+  background: color-mix(in srgb, var(--barra) 9%, #0000);
+}
+.personaje > span {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+.personaje b {
+  font:
+    var(--grosor) 1.5rem/1 var(--titulos),
+    Rubik,
+    sans-serif;
+}
+.personaje em,
+.habi em {
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.detalle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 18px;
+  margin-top: 16px;
+}
+.detalle .nota {
+  grid-column: 1 / -1;
+}
+.detalle .habi {
+  align-items: flex-start;
+}
+.retrato {
+  display: block;
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+.vidas {
+  display: flex;
+  gap: 3px;
+  color: #d9534f;
+}
+.vidas .ic {
+  width: 1.15em;
+  height: 1.15em;
+}
+.habi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.habi .cubo {
+  --l: 42px;
+}
+.habi > span:last-child {
+  display: grid;
+  gap: 1px;
+}
+.habi small {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  opacity: 0.82;
+}
+
+/* ---- mientras se juega ---- */
+
+#ultimo {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+#ultimo[hidden] {
+  display: none;
+}
+#ultimo button {
+  pointer-events: auto;
+}
+
+/* la vida de un guardián: una barrita que se vacía */
+.vida {
+  display: block;
+  position: relative;
+  width: 96px;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(#83c88f, #5fae70) 0 0 / calc(var(--v) * 100%) 100% no-repeat #1d153899;
+  font: 700 0.78rem/1 var(--titulos);
+  font-style: normal;
+  white-space: nowrap;
+}
+.barra .lado {
+  gap: 8px;
+}
+.barra .lado > span {
+  display: grid;
+  gap: 4px;
+}
+.barra .lado .retrato {
+  width: 38px;
+  height: 38px;
+}
+.barra .lado i {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barra .lado.abierto .vida {
+  height: auto;
+  padding: 1px 0;
+  background: none;
+  color: var(--oro);
+}
+
+/* abajo a la izquierda: corazones, lo comprado y la tiendita */
+.mochila {
+  position: absolute;
+  left: calc(18px + var(--sl));
+  bottom: calc(18px + var(--sb));
+  display: grid;
+  justify-items: start;
+  gap: 11px;
+}
+.mochila .vidas {
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #130d28a6;
+}
+.mochila .vidas .ic {
+  width: 24px;
+  height: 24px;
+}
+.mochila .vidas .vacio,
+.rot.corazones .vacio {
+  color: #ffffff4d;
+}
+.mochila .vidas.salta {
+  animation: salta 0.35s;
+}
+.bolsillo {
+  display: flex;
+  gap: 6px;
+}
+.bolsillo i {
+  width: 38px;
+  height: 42px;
+  border-radius: 6px;
+  background: #130d2866;
+  display: grid;
+  place-items: center;
+}
+.bolsillo .cubo {
+  --l: 30px;
+}
+.monedas {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.monedas .ic {
+  width: 1.2em;
+  height: 1.2em;
+  color: #e0ad3c;
+  --c: #fff3cf;
+}
+.mochila .monedas {
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: #0000003d;
+}
+.mochila .monedas.salta {
+  animation: salta 0.35s;
+}
+.mochila .llama {
+  animation: apura 1.3s infinite;
+}
+
+/* las habilidades: los cubos del golf, con lo que falta para volver a usarlos */
+#ultimo .ran u,
+#ultimo .ran s {
+  position: absolute;
+  inset: 10% 3px 2px;
+  text-decoration: none;
+}
+#ultimo .ran u {
+  border-radius: 5px;
+  background: linear-gradient(#130d28b8, #130d28b8) 0 0 / 100% calc(var(--falta) * 100%) no-repeat;
+}
+#ultimo .ran s {
+  display: grid;
+  place-items: center;
+  font:
+    var(--grosor) 1.6rem/1 var(--titulos),
+    Rubik,
+    sans-serif;
+  text-shadow:
+    0 2px 3px #000,
+    0 0 6px #000;
+}
+#ultimo .ran.no .alza {
+  opacity: 1;
+}
+#ultimo .ran.no .cubo {
+  filter: saturate(0.45) brightness(0.85);
+}
+#ultimo .ran.ulti .base {
+  background: var(--oro);
+}
+
+/* ---- lo que flota en la cancha ---- */
+
+.rot.torreon .vida {
+  width: 78px;
+  height: 11px;
+  box-shadow:
+    0 0 0 2px #1d1538,
+    0 0 0 4px var(--c);
+}
+.rot.torreon b {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  border-radius: 5px;
+  background: #1d1538c7;
+  font-size: 0.95rem;
+}
+.rot.corazones {
+  display: flex;
+  gap: 1px;
+  color: #ff7a75;
+  filter: drop-shadow(0 1px 1px #000a);
+}
+.rot.corazones[hidden],
+.rot.torreon[hidden] {
+  display: none;
+}
+.rot.corazones .ic {
+  width: 15px;
+  height: 15px;
+}
+.gana {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  translate: -50% -100%;
+  color: #ffe08a;
+  font:
+    var(--grosor) 1.15rem/1 var(--titulos),
+    Rubik,
+    sans-serif;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000;
+  animation: gana 0.9s ease-out forwards;
+}
+.gana .ic {
+  width: 1em;
+  height: 1em;
+}
+@keyframes gana {
+  to {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+}
+
+/* ---- la tiendita ---- */
+
+.estante {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.objeto {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 11px 12px;
+  border: 3px solid #0000001a;
+  border-radius: 8px;
+  background: #ffffff80;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.objeto .cubo {
+  --l: 40px;
+}
+.objeto > span:nth-child(2) {
+  display: grid;
+  gap: 1px;
+}
+.objeto small {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  opacity: 0.82;
+}
+.objeto .precio {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+}
+.objeto .precio .ic {
+  width: 1.15em;
+  height: 1.15em;
+  color: #c08a1e;
+  --c: #fff3cf;
+}
+.objeto:disabled {
+  cursor: default;
+  background: #0000000a;
+}
+.objeto:disabled:not(.suyo) .cubo {
+  filter: saturate(0.4);
+  opacity: 0.7;
+}
+.objeto.suyo {
+  border-color: #5f9a72;
+}
+
+/* ---- el final ---- */
+
+.finUltimo table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 20px;
+}
+.finUltimo th,
+.finUltimo td {
+  padding: 8px 6px;
+  text-align: center;
+}
+.finUltimo thead th {
+  font-size: 0.84rem;
+  opacity: 0.75;
+}
+.finUltimo tbody th {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.finUltimo tbody th span {
+  display: grid;
+}
+.finUltimo tbody small {
+  font-weight: 500;
+  opacity: 0.75;
+}
+.finUltimo tbody td {
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.finUltimo .retrato {
+  width: 46px;
+  height: 46px;
+}
+.finUltimo .fin {
+  justify-content: center;
+}
+.finUltimo tbody th,
+.finUltimo thead th:first-child {
+  width: 40%;
+}
+
+/* ---- pantallas chicas ---- */
+
+@media (max-width: 700px) {
+  .finUltimo th,
+  .finUltimo td {
+    padding: 8px 2px;
+  }
+  .finUltimo thead th {
+    font-size: 0.76rem;
+  }
+  .tresPasos {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .detalle,
+  .estante {
+    grid-template-columns: 1fr;
+  }
+  .personajes {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .personaje {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+  .personaje > span {
+    justify-items: center;
+  }
+  .personaje b {
+    font-size: 1.15rem;
+  }
+  .personaje .retrato {
+    width: 64px;
+    height: 64px;
+  }
+  .barra .lado .vida {
+    width: 62px;
+  }
+  .barra .lado i {
+    max-width: 62px;
+  }
+  .barra .lado .retrato {
+    width: 30px;
+    height: 30px;
+  }
+  .mochila {
+    left: calc(10px + var(--sl));
+    bottom: calc(12px + var(--sb));
+    gap: 8px;
+  }
+  .estante {
+    gap: 7px;
+  }
+  .objeto {
+    padding: 7px 10px;
+  }
+  /* los avisos van arriba de la pista: acá la pista es más alta */
+  body:has(#ultimo) #avisos {
+    bottom: calc(284px + var(--sb));
+  }
+}
+
+@media (max-height: 480px) {
+  /* celular acostado: primero los personajes, que si no quedan abajo de los tres pasos */
+  .eleccion .cuerpo {
+    display: flex;
+    flex-direction: column;
+  }
+  .eleccion .tresPasos {
+    order: 1;
+    margin-top: 16px;
+  }
+  .eleccion .pegada {
+    order: 2;
+  }
+  .mochila {
+    bottom: calc(10px + var(--sb));
+    gap: 6px;
+  }
+  .bolsillo i {
+    width: 30px;
+    height: 33px;
+  }
+  .bolsillo .cubo {
+    --l: 23px;
+  }
+}

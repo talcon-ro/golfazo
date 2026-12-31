@@ -117,7 +117,11 @@ function sePuedeSeguirColocando(controlado: Jugador | null): boolean {
     return true;
   }
 
-  const { jugador, id } = coloca;
+  const { jugador, id, propio } = coloca;
+  if (propio) {
+    return jugador.fase === 'apunta' || jugador.fase === 'rueda'; // no es un poder: alcanza con seguir en la cancha
+  }
+
   const espera = partida.esperando(jugador);
   const leToca = jugador === controlado && partida.puede(jugador);
   return (leToca || espera) && jugador.poderes.includes(id);

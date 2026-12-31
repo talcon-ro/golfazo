@@ -260,8 +260,8 @@ export class Camara {
   }
 
   /** Se reacomoda detrás de la pelota mirando hacia donde sigue el camino */
-  encarar(punto: V3) {
-    this.yawMeta = rumbo(this.mundo, punto);
+  encarar(punto: V3, hacia?: V3) {
+    this.yawMeta = hacia ? Math.atan2(-(hacia.z - punto.z), hacia.x - punto.x) : rumbo(this.mundo, punto);
   }
 
   /** Deja de acomodarse sola: mientras se apunta, la vista queda fija */

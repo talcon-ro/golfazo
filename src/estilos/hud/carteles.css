@@ -168,6 +168,7 @@
 }
 #anuncio div {
   display: inline-block;
+  max-width: 100%; /* si no, un subtítulo largo la ensancha más que un celular */
   font: var(--grosor) clamp(2rem, 6.5vw, 4.4rem)/1 var(--titulos);
   color: var(--k, #fff);
   text-shadow:

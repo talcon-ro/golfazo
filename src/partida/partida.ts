@@ -168,8 +168,11 @@ export class Partida {
     this.turno = null;
     this.pausa = 0;
     this.estado = 'intro';
+    this.alArmarHoyo();
     this.avisar({ a: 'hoyo' });
   }
+  /** Para los modos que le agregan cosas al hoyo: se llama con todo armado, antes de avisar */
+  protected alArmarHoyo() {}
 
   empezar() {
     if (this.estado !== 'intro') {

@@ -12,6 +12,7 @@ import { llegando, pasarPorLasCopas } from './hoyo';
 import { acomodar, enRampa } from './lugares';
 import { chocarAspas, chocarBloques, chocarBumpers, chocarTapones } from './obstaculos';
 import { chocarTriangulos, sacarDeLaPared } from './paredes';
+import { chocarDefensas } from './defensas';
 import { acelerar, frenarConElPiso, frio } from './suelo';
 import type { Bola, Resultado } from './tipos';
 import { nada, type Aviso, type Tramo } from './tramo';
@@ -94,6 +95,7 @@ function avanzarTramo(tramo: Tramo, dt: number, celdas: ArrayLike<number>[], rel
   chocarTriangulos(tramo, celdas);
   chocarBumpers(tramo);
   chocarTapones(tramo);
+  chocarDefensas(tramo, reloj);
   chocarAspas(tramo, reloj);
   chocarBloques(tramo, reloj);
   if (tramo.tocaAlgo) {

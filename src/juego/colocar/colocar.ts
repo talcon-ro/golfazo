@@ -47,8 +47,13 @@ export function confirmar(opciones: OpPoder) {
     return;
   }
 
-  const { id, jugador } = coloca;
+  const { id, jugador, propio } = coloca;
   terminarColocar();
+  if (propio) {
+    propio.usar(opciones.p!);
+    return;
+  }
+
   if (!usarPoder(partida, jugador, jugador.poderes.indexOf(id), opciones)) {
     aviso('Ya no se puede usar');
   }
@@ -61,20 +66,23 @@ export function moverPrevia() {
     return;
   }
 
-  const { id, jugador, cursor } = coloca;
+  const { id, jugador, cursor, propio } = coloca;
   const { p: bola, r: radio } = jugador.bola;
   const suelo = bola.y - radio;
   if (cursor) {
     const punto = escena.alPiso(...cursor, suelo);
     coloca.cursor = null;
-    if (id === 'wind') {
+    if (propio) {
+      coloca.lugar = punto;
+      coloca.motivo = propio.motivo(punto);
+    } else if (id === 'wind') {
       apuntarViento(coloca, punto);
     } else {
       ({ lugar: coloca.lugar, motivo: coloca.motivo } = apuntarLugar(juego.partida, jugador, id, punto));
     }
   }
 
-  const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: ALCANCE_TELEPORT };
+  const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: propio?.alcance ?? ALCANCE_TELEPORT };
   escena.previa.mostrar(id, coloca.lugar, {
     ok: !coloca.motivo,
     dir: coloca.direccion,

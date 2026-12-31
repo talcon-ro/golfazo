@@ -1,5 +1,6 @@
 /* Un mapa del creador convertido en cancha: colores, ambiente y hoyos */
 
+import { ARENAS } from '../canchas/arenas';
 import { CANCHAS } from '../canchas/indice';
 import type { DatosCancha, DatosHoyo } from '../canchas/tipos';
 import { TEMAS } from '../configuracion/colores/canchas';
@@ -8,7 +9,7 @@ import { aDatos } from './aDatos';
 import { conectar } from './conectar';
 import type { Ambiente, Mapa } from './tipos';
 
-/** Lo que se eligió para jugar: el número de una cancha del juego, o un mapa del creador */
+/** Lo que se eligió para jugar: el número de una cancha del juego (negativo: una arena), o un mapa del creador */
 interface Elegida {
   i: number;
   m?: Mapa;
@@ -110,12 +111,14 @@ function coloresDeBotones({ pared, piso }: Tema): Tema['interfaz'] {
 }
 
 /* ---------- de mapa a cancha ---------- */
+/** -1 es la primera arena, -2 la segunda… */
+const delJuego = (i: number): DatosCancha => (i < 0 ? ARENAS[-1 - i] : CANCHAS[i]);
 const canchasListas = new Map<string, DatosCancha>();
 /** La cancha que se eligió: una del juego o un mapa del creador */
 export function canchaDe(elegida: Elegida): DatosCancha {
   const { i, m: mapa } = elegida;
   if (!mapa) {
-    return CANCHAS[i];
+    return delJuego(i);
   }
 
   const clave = claveDe(elegida);
@@ -138,7 +141,7 @@ function convertir(mapa: Mapa, id: string): DatosCancha {
 }
 /** Un solo hoyo, sin preparar los demás (para el Worker de los bots) */
 export const hoyoDe = ({ i, m: mapa }: Elegida, numero: number): DatosHoyo =>
-  mapa ? hoyoListo(mapa, numero) : CANCHAS[i].hoyos[numero];
+  mapa ? hoyoListo(mapa, numero) : delJuego(i).hoyos[numero];
 /** Un texto que distingue a cada cancha: el número si es del juego, el id y la revisión si es de un mapa */
 export const claveDe = ({ i, m: mapa }: Elegida) => (mapa ? `${mapa.id}@${mapa.rev}` : String(i));
 /** Los colores de una cancha: los propios de un mapa, o los que le tocan en configuracion/colores */

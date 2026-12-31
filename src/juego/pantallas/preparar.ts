@@ -3,6 +3,7 @@
 import { armar, colorLibre } from '../../interfaz/armado/armar';
 import { nickLibre } from '../../interfaz/armado/nicks';
 import type { Armado } from '../../interfaz/armado/tipos';
+import { aviso } from '../../interfaz/avisos';
 import type { Mapa } from '../../mapas/tipos';
 import type { Ficha } from '../../partida/tipos';
 import { comenzar } from '../comenzar';
@@ -21,6 +22,17 @@ const BOTS_AL_EMPEZAR = 3;
 /** Los nombres que se ponen solos: no se guardan como el del jugador */
 const SIN_NOMBRE = { solo: 'Vos', bots: 'Vos', turnos: 'Jugador 1' };
 
+/** Un modo opcional, distinto del golf. Se baja recién al tocarlo, así no le pesa a quien no lo juega */
+const ULTIMO_HOYO = {
+  nombre: 'Último Hoyo',
+  desc: 'Un modo aparte: personajes con habilidades, y gana el último hoyo en pie',
+  alTocar: () => {
+    import('../ultimoHoyo/entrar')
+      .then(({ entrar }) => entrar())
+      .catch(() => aviso('No se pudo cargar. Fijate si tenés conexión y probá otra vez'));
+  }
+};
+
 /** La pantalla donde se elige con quién y en qué cancha. mapa: uno propio, ya elegido */
 export function preparar(forma: Forma, mapa?: Mapa) {
   const armado: Armado = {
@@ -30,8 +42,12 @@ export function preparar(forma: Forma, mapa?: Mapa) {
     cuantas: 3,
     ...(mapa ? { mapa } : {})
   };
-  const limites = { minimo: forma === 'solo' ? 1 : 2, soloUno: forma === 'solo' };
-  armar(TITULOS[forma], armado, limites, () => empezar(armado), ir.alInicio);
+  const opciones = {
+    minimo: forma === 'solo' ? 1 : 2,
+    soloUno: forma === 'solo',
+    ...(forma === 'bots' && !mapa ? { aparte: ULTIMO_HOYO } : {})
+  };
+  armar(TITULOS[forma], armado, opciones, () => empezar(armado), ir.alInicio);
 }
 function jugadoresPara(forma: Forma): Ficha[] {
   const { nombre, color } = preferencias;

@@ -35,6 +35,10 @@ const QUE_HACER: { [Nombre in Aviso['a']]?: (aviso: Datos<Nombre>) => void } = {
 };
 
 export function atender(aviso: Aviso) {
+  if (juego.aparte?.atender(aviso)) {
+    return;
+  }
+
   contarALosDemas(aviso);
   const hacer = QUE_HACER[aviso.a] as ((aviso: Aviso) => void) | undefined;
   hacer?.(aviso);

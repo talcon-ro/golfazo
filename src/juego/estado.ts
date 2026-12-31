@@ -8,9 +8,10 @@ import type { Escena } from '../escena/escena';
 import type { Hud } from '../interfaz/hud/hud';
 import type { Menu } from '../menu/menu';
 import type { Partida } from '../partida/partida';
-import type { Config, Jugador } from '../partida/tipos';
+import type { Aviso, Config, Jugador } from '../partida/tipos';
 import type { Sala } from '../red/sala';
 import type { Alrededor } from './alrededor';
+import type { Cuadro } from './cuadro/tipos';
 
 /** Un tiro que se está armando con el teclado */
 export interface MiraDeTeclado {
@@ -54,10 +55,27 @@ export interface Colocando {
   lejos: boolean;
   /** cómo estaba la cámara, para devolverla */
   camara: { modo: 1 | 2; pitch: number; dist: number };
+  /** no es un poder: es de un modo aparte, que dice hasta dónde llega, si puede ir ahí y qué hacer con el lugar */
+  propio?: { alcance: number; motivo(lugar: V3): string; usar(lugar: V3): void };
   /** la lista de rivales, cómo ponerla al día y a quién se señala en ella */
   panel?: HTMLElement;
   pintar?: () => void;
   mira?: number;
+}
+
+/** Un modo que no es golf: tiene su propia partida, su HUD y su final (por ahora, ultimoHoyo/). El juego le pregunta acá, y
+    si no hay ninguno, todo sigue como siempre */
+export interface ModoAparte {
+  /** Pasó algo en la partida. Devuelve si se ocupó: si no, pasa lo mismo que en el golf */
+  atender(aviso: Aviso): boolean;
+  /** En cada cuadro, en lugar del HUD del golf */
+  dibujar(cuadro: Cuadro): void;
+  /** Se apretó una tecla mientras se jugaba. Devuelve si la usó */
+  tecla(tecla: string): boolean;
+  /** Lo que se lee en "Cómo jugar" */
+  ayuda(): HTMLElement;
+  /** Se empieza otra cosa: saca todo lo suyo */
+  irse(): void;
 }
 
 /** Lo que empieza de cero en cada hoyo */
@@ -85,6 +103,8 @@ interface Juego {
   alrededor: Alrededor;
 
   partida: Partida;
+  /** se está jugando a un modo que no es golf */
+  aparte: ModoAparte | null;
   /** se ve la partida de fondo del menú, entre bots */
   demo: boolean;
   /** cómo empezó la última partida, para repetirla */
@@ -109,6 +129,7 @@ interface Juego {
 /** Lo que comparten las partes del juego. main.ts pone la escena, el HUD y el menú al abrir */
 export const juego = {
   demo: true,
+  aparte: null,
   anterior: null,
   conRivales: true,
   hoyo: hoyoNuevo(),

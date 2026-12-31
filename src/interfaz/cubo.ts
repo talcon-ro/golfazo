@@ -10,6 +10,8 @@ const CUBO = `<svg class="cb" viewBox="0 0 64 70" aria-hidden="true">
   <path class="so" d="M9 47h46v7.500a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/>
   <path class="br" d="M9 18.500h46v3.500H9z"/>
 </svg>`;
+/** Un cubo de ese color con un dibujo adelante */
+export const cuboCon = (color: string, dibujo: string): string =>
+  `<span class="cubo" style="--c:${color}">${CUBO}${dibujo}</span>`;
 /** El cubo "?" de la cancha convertido en poder: marco claro, tapa a la vista y el frente del color de su clase */
-export const cubo = (id: IdPoder): string =>
-  `<span class="cubo" style="--c:${colorDe(id)}">${CUBO}${PODERES[id].icono}</span>`;
+export const cubo = (id: IdPoder): string => cuboCon(colorDe(id), PODERES[id].icono);
