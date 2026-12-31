@@ -81,6 +81,10 @@ function volverUnPaso() {
 
 function enElJuego(e: KeyboardEvent) {
   const tecla = e.key.toLowerCase();
+  if (!e.repeat && juego.aparte?.tecla(tecla)) {
+    return;
+  }
+
   const atajo = ATAJOS[tecla];
   if (atajo) {
     atajo();

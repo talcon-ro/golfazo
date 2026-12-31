@@ -29,7 +29,9 @@ const EFECTOS: { [Tipo in Evento['tipo']]: Efecto<Tipo> } = {
   portal: pasarPortal,
   paso: cruzarBorde,
   labio: rozarCopa,
-  tapon: chocarConLaQueTapa
+  tapon: chocarConLaQueTapa,
+  guardian: ({ p, fuerza }, jugador) => rebotar({ tipo: 'rebote', p, fuerza }, jugador),
+  escudo: ({ p, fuerza }, jugador) => rebotar({ tipo: 'rebote', p, fuerza }, jugador)
 };
 export function chocar({ j: jugador, e: choque }: Datos<'fisica'>) {
   const efecto = EFECTOS[choque.tipo] as (choque: Evento, jugador: Jugador) => void;

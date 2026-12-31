@@ -74,6 +74,8 @@ export type Evento =
   | { tipo: 'pegote'; p: V3; pared: boolean }
   | { tipo: 'labio'; p: V3 }
   /** chocó contra la XL que está tapando el hoyo */
-  | { tipo: 'tapon'; p: V3; fuerza: number };
+  | { tipo: 'tapon'; p: V3; fuerza: number }
+  /** Último Hoyo: chocó contra el guardián o contra el escudo del jugador `de` */
+  | { tipo: 'guardian' | 'escudo'; p: V3; de: number; fuerza: number };
 /** Cómo queda la pelota después de un paso */
 export type Resultado = 'rueda' | 'quieta' | 'hoyo' | 'caida';

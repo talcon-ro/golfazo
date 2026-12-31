@@ -85,7 +85,12 @@ function moverLosAlrededores(dt: number) {
   moverSorpresasDelMapa(dt);
 }
 function ponerElHud(cuadro: Cuadro) {
-  const { hud, partida, escena, coloca } = juego;
+  const { hud, partida, escena, coloca, aparte } = juego;
+  if (aparte) {
+    aparte.dibujar(cuadro);
+    return;
+  }
+
   const enUso = coloca && { jugador: coloca.jugador.i, id: coloca.id };
   hud.actualizar(partida, cuadro.controlado, escena.cam.modo, enUso);
   coloca?.pintar?.();
