@@ -1,11 +1,11 @@
 /* Materiales propios de la cancha */
 import * as THREE from 'three';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 
 /** Paredes del hoyo: del color de la cancha en el borde y cada vez más oscuras hacia el fondo, para que se note lo hondo */
 export function matCopa(a: THREE.Color, b: THREE.Color): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 });
-  m.onBeforeCompile = s => {
+  const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 });
+  material.onBeforeCompile = s => {
     s.uniforms.ca = { value: a };
     s.uniforms.cb = { value: b };
     s.vertexShader = s.vertexShader
@@ -15,17 +15,17 @@ export function matCopa(a: THREE.Color, b: THREE.Color): THREE.MeshStandardMater
       .replace('#include <common>', '#include <common>\nuniform vec3 ca, cb; varying float vH;')
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>\nfloat h = clamp( vH / ${M.PROF.toFixed(3)}, 0., 1. ); diffuseColor.rgb = mix( ca, cb, smoothstep( 0., .35, h ) ) * mix( .85, .3, h ) * ( 1. - .18 * step( .5, fract( vH * 3.4 ) ) );`
+        `#include <color_fragment>\nfloat h = clamp( vH / ${MEDIDAS.PROFUNDIDAD_HOYO.toFixed(3)}, 0., 1. ); diffuseColor.rgb = mix( ca, cb, smoothstep( 0., .35, h ) ) * mix( .85, .3, h ) * ( 1. - .18 * step( .5, fract( vH * 3.4 ) ) );`
       );
   };
 
-  m.customProgramCacheKey = () => 'copa';
-  return m;
+  material.customProgramCacheKey = () => 'copa';
+  return material;
 }
 /** Franjas de color a lo largo de x, calculadas en el shader para que no se deformen */
 export function rayado(a: string, b: string, n: number): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.32 });
-  m.onBeforeCompile = s => {
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.32 });
+  material.onBeforeCompile = s => {
     s.uniforms.ca = { value: new THREE.Color(a) };
     s.uniforms.cb = { value: new THREE.Color(b) };
     s.vertexShader = s.vertexShader
@@ -39,6 +39,6 @@ export function rayado(a: string, b: string, n: number): THREE.MeshStandardMater
       );
   };
 
-  m.customProgramCacheKey = () => 'rayado' + n;
-  return m;
+  material.customProgramCacheKey = () => 'rayado' + n;
+  return material;
 }

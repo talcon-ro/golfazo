@@ -1,9 +1,10 @@
-import type { DataConnection, Peer } from 'peerjs';
-import { conectar } from './conexion';
-
 /* Salas en línea: conexión directa entre navegadores (WebRTC) con PeerJS.
    Todos se conectan al anfitrión, que reenvía los mensajes. */
 
+import type { DataConnection, Peer } from 'peerjs';
+import { conectar } from './conexion';
+
+/** Alguien que está en la sala */
 export interface Persona {
   id: string;
   nombre: string;
@@ -31,7 +32,7 @@ const nombreLimpio = (nombre: unknown) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 12) || 'Jugador';
-const tipoDeError = (e: unknown) => (e as { type?: string }).type;
+const tipoDeError = (error: unknown) => (error as { type?: string }).type;
 
 interface Contacto {
   conexion: DataConnection;
@@ -41,6 +42,7 @@ interface Contacto {
   seFue: () => void;
 }
 
+/** Una sala, vista desde este navegador */
 export class Sala {
   gente: Persona[] = [];
   codigo = '';
@@ -80,9 +82,9 @@ export class Sala {
           }
         });
         return sala;
-      } catch (e) {
-        if (tipoDeError(e) !== 'unavailable-id' || intento > 3) {
-          throw e;
+      } catch (error) {
+        if (tipoDeError(error) !== 'unavailable-id' || intento > 3) {
+          throw error;
         }
       }
     }
@@ -97,9 +99,9 @@ export class Sala {
     });
     try {
       await sala.esperarRespuesta(conexion);
-    } catch (e) {
+    } catch (error) {
       sala.salir();
-      throw e;
+      throw error;
     }
 
     const seCerro = () => {

@@ -23,8 +23,8 @@ const matCola = () =>
     fragmentShader: 'varying float k; void main(){ gl_FragColor = vec4(vec3(1.6, 1.5, 1.15) * k * k, 1.); }'
   });
 
-export function fugaces(s: Sorpresas): Sorpresa {
-  const { marco, tamano } = s;
+export function fugaces(sorpresas: Sorpresas): Sorpresa {
+  const { marco, tamano } = sorpresas;
   const gCola = new THREE.CylinderGeometry(0, 0.17 * tamano, 1, 10, 1, true).translate(0, 0.5, 0);
   const gPunta = bola(0.2 * tamano, 2);
   const cola = matCola();
@@ -35,7 +35,7 @@ export function fugaces(s: Sorpresas): Sorpresa {
     const cabeza = new THREE.Mesh(gPunta, punta);
     grupo.add(estela, cabeza);
     grupo.visible = false;
-    s.raiz.add(grupo);
+    sorpresas.raiz.add(grupo);
     return { grupo, estela, cabeza, rumbo: new THREE.Vector3(), edad: 9 };
   });
   /** De dónde sale una estrella y hacia dónde va */
@@ -44,11 +44,11 @@ export function fugaces(s: Sorpresas): Sorpresa {
       const hueco = uno(marco.libres);
       const a = entre(0.35, 0.75);
       const lejos = entre(0.45, 0.7);
-      grupo.position.copy(s.enPlano(hueco.x + Math.cos(a) * lejos, hueco.y + Math.sin(a) * lejos));
-      rumbo.copy(s.enPlano(hueco.x, hueco.y));
+      grupo.position.copy(sorpresas.enPlano(hueco.x + Math.cos(a) * lejos, hueco.y + Math.sin(a) * lejos));
+      rumbo.copy(sorpresas.enPlano(hueco.x, hueco.y));
     } else {
-      grupo.position.copy(s.alCostado(entre(0.2, 1.7), entre(0.7, 1.3), entre(3.5, 9) * tamano));
-      rumbo.copy(s.alCostado(entre(-1, -0.3), entre(-0.2, 0.3), -6 * tamano));
+      grupo.position.copy(sorpresas.alCostado(entre(0.2, 1.7), entre(0.7, 1.3), entre(3.5, 9) * tamano));
+      rumbo.copy(sorpresas.alCostado(entre(-1, -0.3), entre(-0.2, 0.3), -6 * tamano));
     }
 
     rumbo.sub(grupo.position).normalize();

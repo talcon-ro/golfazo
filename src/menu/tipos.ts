@@ -1,3 +1,5 @@
+/* Lo que comparten las partes del menú */
+
 import type { V3 } from '../comun/tipos';
 import type { Escena } from '../escena/escena';
 import type { Partida } from '../partida/partida';
@@ -12,7 +14,7 @@ export interface PrefMenu {
 }
 /** Lo que el menú usa del resto del juego */
 export interface Mandos {
-  esc: Escena;
+  escena: Escena;
   /** la partida de fondo, entre bots */
   partida(): Partida;
   pref: PrefMenu;

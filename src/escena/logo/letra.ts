@@ -23,6 +23,7 @@ export interface Animo {
   vivo: number;
 }
 
+/** Una letra y cómo se mueve */
 export class Letra {
   readonly grupo = new THREE.Group();
   readonly malla: THREE.Mesh;

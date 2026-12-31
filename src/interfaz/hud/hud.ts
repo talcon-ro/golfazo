@@ -1,3 +1,5 @@
+/* El HUD: todo lo que se ve encima de la cancha mientras se juega */
+
 import type { Partida } from '../../partida/partida';
 import type { Jugador } from '../../partida/tipos';
 import { $, todos } from '../dom';
@@ -43,12 +45,12 @@ export class Hud {
     const { raiz } = this.piezas;
     this.poderes = new PoderesDelHud(this.piezas, acciones);
     this.carteles = new Rotulos(i => acciones.elegirRival(i));
-    for (const b of todos('[data-h]', raiz)) {
-      b.onclick = () => acciones[b.dataset.h as 'tabla']();
+    for (const nodo of todos('[data-h]', raiz)) {
+      nodo.onclick = () => acciones[nodo.dataset.h as 'tabla']();
     }
 
-    for (const b of todos('[data-a=abre]', raiz)) {
-      b.onclick = () => this.desplegarTarjeta(b);
+    for (const nodo of todos('[data-a=abre]', raiz)) {
+      nodo.onclick = () => this.desplegarTarjeta(nodo);
     }
 
     const llave = raiz.querySelector<HTMLElement>('.llave')!;
@@ -105,12 +107,12 @@ export class Hud {
   }
 
   /** Se llama en cada cuadro. yo: a quién se sigue; por turnos, manda a quien le toca */
-  actualizar(p: Partida, yo: Jugador | null, camara: number, enUso: EnUso | null) {
+  actualizar(partida: Partida, jugador: Jugador | null, camara: number, enUso: EnUso | null) {
     const { piezas } = this;
-    const q = p.turno || yo;
+    const q = partida.turno || jugador;
     const segundos = q ? Math.max(0, Math.ceil(q.reloj)) : 0;
-    piezas.poner('hoyo', String(p.iT + 1));
-    piezas.poner('par', String(p.m.par));
+    piezas.poner('hoyo', String(partida.iTarjeta + 1));
+    piezas.poner('par', String(partida.mundo.par));
     if (piezas.poner('golpes', q ? String(q.golpes) : '–')) {
       piezas.saltar('golpes');
     }
@@ -118,11 +120,11 @@ export class Hud {
     piezas.poner('reloj', q ? textoReloj(segundos) : '–');
     piezas.dame('reloj').classList.toggle('apuro', !!q && segundos <= 10 && q.fase !== 'listo');
     piezas.poner('cam', String(camara));
-    const hoyos = hoyosALaVista(p);
+    const hoyos = hoyosALaVista(partida);
     piezas.dame('mini').style.setProperty('--n', String(hoyos.length));
-    piezas.poner('mini', miniTarjeta(p, hoyos, q));
-    piezas.poner('males', estados(p, q));
-    this.poderes.actualizar(p, q?.tipo === 'humano' ? q : null, enUso);
+    piezas.poner('mini', miniTarjeta(partida, hoyos, q));
+    piezas.poner('males', estados(partida, q));
+    this.poderes.actualizar(partida, q?.tipo === 'humano' ? q : null, enUso);
   }
 
   /** Un renglón de ayuda arriba de los poderes. Vacío: lo saca */
@@ -130,8 +132,8 @@ export class Hud {
     this.piezas.mostrar('pista', !!html);
     const nombres = botones.map(b => `<button>${BOTONES_DE_PISTA[b]}</button>`).join('');
     if (this.piezas.poner('pista', html ? `<span>${html}</span>${nombres}` : '')) {
-      todos('button', this.piezas.dame('pista')).forEach((b, i) => {
-        b.onclick = () => this.acciones[botones[i]]();
+      todos('button', this.piezas.dame('pista')).forEach((nodo, i) => {
+        nodo.onclick = () => this.acciones[botones[i]]();
       });
     }
   }

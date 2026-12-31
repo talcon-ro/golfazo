@@ -1,7 +1,7 @@
 /* Saltadores, pasos, portales y tornados: lo que manda la pelota a otro lado */
 
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import { cruzar, giroPaso } from '../mundo/pasos';
 import { rodar } from './bola';
 import { posTornado, type Entorno } from './entorno';
@@ -9,134 +9,143 @@ import type { Bola } from './tipos';
 import { girar, type Aviso, type Tramo } from './tramo';
 
 /** Los tornados arrastran en espiral y en el centro la revolean */
-export function arrastranTornados(b: Bola, en: Entorno, aviso: Aviso) {
-  const { p, v } = b;
-  for (const q of en.tornados) {
-    if (q.de === b.de || en.t > q.fin) {
+export function arrastranTornados(bola: Bola, entorno: Entorno, aviso: Aviso) {
+  const { p, v } = bola;
+  for (const tornado of entorno.tornados) {
+    if (tornado.de === bola.de || entorno.t > tornado.fin) {
       continue;
     }
 
-    const c = posTornado(q, en.t);
-    const dx = p.x - c.x;
-    const dz = p.z - c.z;
-    const d = Math.hypot(dx, dz);
-    if (d > F.R_TORNADO || p.y - c.y > 4 || p.y < c.y - 0.6) {
+    const centro = posTornado(tornado, entorno.t);
+    const dx = p.x - centro.x;
+    const dz = p.z - centro.z;
+    const distancia = Math.hypot(dx, dz);
+    if (distancia > FISICA.RADIO_TORNADO || p.y - centro.y > 4 || p.y < centro.y - 0.6) {
       continue;
     }
 
-    if (d < 0.85) {
-      const a = en.t * 7 + b.de;
-      v.x = Math.cos(a) * 7.5;
-      v.z = Math.sin(a) * 7.5;
+    if (distancia < 0.85) {
+      const angulo = entorno.t * 7 + bola.de;
+      v.x = Math.cos(angulo) * 7.5;
+      v.z = Math.sin(angulo) * 7.5;
       v.y = 7;
-      b.enPiso = false;
-      b.espera = 1.1;
+      bola.enPiso = false;
+      bola.espera = 1.1;
       aviso({ tipo: 'tornado', p: { ...p } });
     } else {
-      const k = (1 - d / F.R_TORNADO) * F.DT;
-      v.x += ((-dz / d) * 34 - (dx / d) * 24) * k;
-      v.z += ((dx / d) * 34 - (dz / d) * 24) * k;
+      const cuanto = (1 - distancia / FISICA.RADIO_TORNADO) * FISICA.PASO;
+      v.x += ((-dz / distancia) * 34 - (dx / distancia) * 24) * cuanto;
+      v.z += ((dx / distancia) * 34 - (dz / distancia) * 24) * cuanto;
     }
   }
 }
 /** Saltadores: impulso hacia arriba; hacia adelante sigue con el rumbo y la velocidad que traía */
-export function saltar(t: Tramo) {
-  const { m, b, aviso } = t;
-  const { p, v } = b;
-  const i = m.trampolines.findIndex(
+export function saltar(tramo: Tramo) {
+  const { mundo, bola, aviso } = tramo;
+  const { p, v } = bola;
+  const i = mundo.trampolines.findIndex(
     c =>
-      Math.abs(p.x - c.x) <= M.R_TRAMPOLIN &&
-      Math.abs(p.z - c.z) <= M.R_TRAMPOLIN &&
-      Math.abs(p.y - c.y - b.r) <= 0.3
+      Math.abs(p.x - c.x) <= MEDIDAS.RADIO_TRAMPOLIN &&
+      Math.abs(p.z - c.z) <= MEDIDAS.RADIO_TRAMPOLIN &&
+      Math.abs(p.y - c.y - bola.r) <= 0.3
   );
-  if (i < 0 || b.botes >= 4) {
+  if (i < 0 || bola.botes >= 4) {
     return;
   }
 
-  const c = m.trampolines[i];
+  const trampolin = mundo.trampolines[i];
   v.x *= 1.06;
   v.z *= 1.06;
-  v.y = c.vy * Math.pow(0.74, b.botes);
-  b.botes++;
-  rodar(b, 0.6);
-  t.piso = false;
-  b.espera = 0.12;
-  b.pad = -2;
-  aviso({ tipo: 'trampolin', p: { x: c.x, y: c.y, z: c.z }, i });
+  v.y = trampolin.impulso * Math.pow(0.74, bola.botes);
+  bola.botes++;
+  rodar(bola, 0.6);
+  tramo.tocaPiso = false;
+  bola.espera = 0.12;
+  bola.acelerador = -2;
+  aviso({ tipo: 'trampolin', p: { x: trampolin.x, y: trampolin.y, z: trampolin.z }, i });
 }
 /** Pasos: la que cruza un borde pintado sigue de largo por el borde gemelo */
-export function cruzarBorde({ m, b, aviso, x0, z0 }: Tramo) {
-  const { p, v } = b;
-  for (let i = 0; i < m.pasos.length; i++) {
-    const c = m.pasos[i];
-    const dx = p.x - c.x;
-    const dz = p.z - c.z;
-    const n = dx * c.nx + dz * c.nz;
-    if (n <= 0 || n > 1 || (x0 - c.x) * c.nx + (z0 - c.z) * c.nz > 0.02) {
+export function cruzarBorde({ mundo, bola, aviso, antesX, antesZ }: Tramo) {
+  const { p, v } = bola;
+  for (let i = 0; i < mundo.pasos.length; i++) {
+    const borde = mundo.pasos[i];
+    const dx = p.x - borde.x;
+    const dz = p.z - borde.z;
+    const pasada = dx * borde.nx + dz * borde.nz;
+    if (pasada <= 0 || pasada > 1 || (antesX - borde.x) * borde.nx + (antesZ - borde.z) * borde.nz > 0.02) {
       continue;
     }
 
-    const s = dx * c.tx + dz * c.tz;
-    const y = c.y + c.sube * s;
-    if (Math.abs(s) > c.largo / 2 + 0.1 || p.y - y < -0.4 || p.y - y > 4) {
+    const aLoLargo = dx * borde.tx + dz * borde.tz;
+    const y = borde.y + borde.sube * aLoLargo;
+    if (Math.abs(aLoLargo) > borde.largo / 2 + 0.1 || p.y - y < -0.4 || p.y - y > 4) {
       continue;
     }
 
-    const q = m.pasos[c.par];
+    const gemelo = mundo.pasos[borde.pareja];
     const antes = { ...p };
-    const l = cruzar(c, q, Math.max(-c.largo / 2, Math.min(c.largo / 2, s)), n + 0.005);
-    const [co, si] = giroPaso(c, q);
-    p.x = l.x;
-    p.z = l.z;
-    p.y += q.y + q.sube * ((l.x - q.x) * q.tx + (l.z - q.z) * q.tz) - y;
-    girar(v, co, si);
-    girar(b.w, co, si);
-    b.portal = -1;
-    b.refT = 0;
-    contarSalto(b);
-    aviso({ tipo: 'paso', de: i, a: c.par, p: antes, q: { ...p } });
+    const llegada = cruzar(
+      borde,
+      gemelo,
+      Math.max(-borde.largo / 2, Math.min(borde.largo / 2, aLoLargo)),
+      pasada + 0.005
+    );
+    const [coseno, seno] = giroPaso(borde, gemelo);
+    p.x = llegada.x;
+    p.z = llegada.z;
+    p.y +=
+      gemelo.y + gemelo.sube * ((llegada.x - gemelo.x) * gemelo.tx + (llegada.z - gemelo.z) * gemelo.tz) - y;
+    girar(v, coseno, seno);
+    girar(bola.w, coseno, seno);
+    bola.portal = -1;
+    bola.controlT = 0;
+    contarSalto(bola);
+    aviso({ tipo: 'paso', de: i, a: borde.pareja, p: antes, q: { ...p } });
     return;
   }
 }
 /** Salió por otro lado: desde acá se vuelve a medir si avanza */
-function contarSalto(b: Bola) {
-  b.saltosPortal++;
-  b.refX = b.p.x;
-  b.refZ = b.p.z;
+function contarSalto(bola: Bola) {
+  bola.saltosPortal++;
+  bola.controlX = bola.p.x;
+  bola.controlZ = bola.p.z;
 }
-export function cruzarPortal({ m, b, aviso }: Tramo) {
-  const { p, v } = b;
+/** Portales: entra por uno y sale por su pareja, para donde mira ese */
+export function cruzarPortal({ mundo, bola, aviso }: Tramo) {
+  const { p, v } = bola;
   // recién se puede volver a usar el portal por el que salió cuando se aleja
-  if (b.portal >= 0) {
-    const c = m.portales[b.portal];
-    if (Math.hypot(p.x - c.x, p.z - c.z) > M.R_PORTAL + 0.25) {
-      b.portal = -1;
+  if (bola.portal >= 0) {
+    const ultimo = mundo.portales[bola.portal];
+    if (Math.hypot(p.x - ultimo.x, p.z - ultimo.z) > MEDIDAS.RADIO_PORTAL + 0.25) {
+      bola.portal = -1;
     }
   }
 
-  if (b.saltosPortal >= F.MAX_PORTALES) {
+  if (bola.saltosPortal >= FISICA.MAX_PORTALES) {
     return;
   }
 
-  const i = m.portales.findIndex(
+  const entrada = mundo.portales.findIndex(
     (c, k) =>
-      k !== b.portal && Math.hypot(p.x - c.x, p.z - c.z) <= M.R_PORTAL - 0.08 && Math.abs(p.y - c.y) <= 1.2
+      k !== bola.portal &&
+      Math.hypot(p.x - c.x, p.z - c.z) <= MEDIDAS.RADIO_PORTAL - 0.08 &&
+      Math.abs(p.y - c.y) <= 1.2
   );
-  if (i < 0) {
+  if (entrada < 0) {
     return;
   }
 
-  const par = m.portales[i].par;
-  const o = m.portales[par];
-  const s = Math.max(2.8, Math.hypot(v.x, v.z));
-  p.x = o.x;
-  p.y = o.y + b.r;
-  p.z = o.z;
-  v.x = o.dx * s;
+  const salida = mundo.portales[entrada].pareja;
+  const destino = mundo.portales[salida];
+  const rapidez = Math.max(2.8, Math.hypot(v.x, v.z));
+  p.x = destino.x;
+  p.y = destino.y + bola.r;
+  p.z = destino.z;
+  v.x = destino.dx * rapidez;
   v.y = 0;
-  v.z = o.dz * s;
-  rodar(b);
-  b.portal = par;
-  contarSalto(b);
-  aviso({ tipo: 'portal', de: i, a: par });
+  v.z = destino.dz * rapidez;
+  rodar(bola);
+  bola.portal = salida;
+  contarSalto(bola);
+  aviso({ tipo: 'portal', de: entrada, a: salida });
 }

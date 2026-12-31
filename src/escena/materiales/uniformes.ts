@@ -1,6 +1,7 @@
 /* Datos que comparten todos los materiales de la cancha: se cambian acá una sola vez y los ven todos */
 import * as THREE from 'three';
 
+/** Cada uno es un valor que leen los shaders. Cambiando .value se enteran todos */
 export const UNIFORMES = {
   /** el reloj de las animaciones, en segundos */
   uT: { value: 0 },

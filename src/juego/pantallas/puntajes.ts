@@ -1,3 +1,5 @@
+/* La tarjeta de puntajes durante la partida */
+
 import { tablaPuntos } from '../../interfaz/tablas';
 import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
 import { juego } from '../estado';
@@ -9,7 +11,7 @@ export function verPuntajes() {
     return;
   }
 
-  const { n, cuerpo } = ventana('Puntajes', 820, cerrarModal);
+  const { n: nodo, cuerpo } = ventana('Puntajes', 820, cerrarModal);
   cuerpo.append(tablaPuntos(partida, partida.estado !== 'finHoyo'));
-  modal(n);
+  modal(nodo);
 }

@@ -80,7 +80,7 @@ export function panelBiblioteca(biblio: Biblio, empezarNuevo = false): HTMLEleme
       'Mapa nuevo',
       botonDesdeCero(biblio),
       titulo('O arrancá con una copia de una cancha del juego'),
-      cuadro('canchas', ...CANCHAS.map(c => botonCancha(c, () => biblio.editar(copiaDe(c))))),
+      cuadro('canchas', ...CANCHAS.map(cancha => botonCancha(cancha, () => biblio.editar(copiaDe(cancha))))),
       ...(misMapas().length ? [volver] : [])
     );
   };
@@ -109,11 +109,11 @@ function cartaDe(mapa: Mapa, biblio: Biblio, alCambiar: () => void): HTMLElement
   const lema = `${cuantos} hoyo${cuantos > 1 ? 's' : ''}`;
   const foto = botonCancha({ ...canchaDe({ i: 0, m: mapa }), lema }, () => biblio.editar(mapa));
   const accion = (dibujo: string, nombre: string, hacer: () => void) => {
-    const b = el(
+    const nodo = el(
       `<button class="cu" aria-label="${nombre}: ${txt(mapa.nombre)}" title="${nombre}">${dibujo}</button>`
     );
-    b.onclick = hacer;
-    return b;
+    nodo.onclick = hacer;
+    return nodo;
   };
 
   const duplicar = () => {
@@ -145,35 +145,35 @@ function cartaDe(mapa: Mapa, biblio: Biblio, alCambiar: () => void): HTMLElement
   return cuadro('ed-carta', foto, acciones);
 }
 /** El primer toque pregunta "¿Sí?"; el segundo, si llega enseguida, lo hace */
-function pedirOtroToque(b: HTMLElement, dibujo: string, hacer: () => void) {
-  if (b.dataset.ok) {
+function pedirOtroToque(nodo: HTMLElement, dibujo: string, hacer: () => void) {
+  if (nodo.dataset.ok) {
     hacer();
     return;
   }
 
-  b.dataset.ok = '1';
-  b.innerHTML = '¿Sí?';
-  b.classList.add('rojo');
+  nodo.dataset.ok = '1';
+  nodo.innerHTML = '¿Sí?';
+  nodo.classList.add('rojo');
   setTimeout(() => {
-    if (b.isConnected) {
-      delete b.dataset.ok;
-      b.innerHTML = dibujo;
-      b.classList.remove('rojo');
+    if (nodo.isConnected) {
+      delete nodo.dataset.ok;
+      nodo.innerHTML = dibujo;
+      nodo.classList.remove('rojo');
     }
   }, 3500);
 }
 
 /* ---------- mapa nuevo ---------- */
 function botonDesdeCero(biblio: Biblio): HTMLElement {
-  const b = el(
+  const nodo = el(
     `<button class="ed-vacio">${ICONO.mas}<span>Desde cero<small>Un hoyo cortito para empezar a armar</small></span></button>`
   );
-  b.onclick = () => biblio.editar(mapaNuevo(nombreLibre()));
-  return b;
+  nodo.onclick = () => biblio.editar(mapaNuevo(nombreLibre()));
+  return nodo;
 }
 /** "Mi mapa", o "Mi mapa 2", "Mi mapa 3"… si ya está usado */
 function nombreLibre(): string {
-  const usados = new Set(misMapas().map(m => m.nombre));
+  const usados = new Set(misMapas().map(mapa => mapa.nombre));
   let nombre = 'Mi mapa';
   for (let i = 2; usados.has(nombre); i++) {
     nombre = `Mi mapa ${i}`;
@@ -181,6 +181,7 @@ function nombreLibre(): string {
 
   return nombre;
 }
+/** Una cancha del juego convertida en un mapa que se puede editar */
 export function copiaDe(cancha: DatosCancha): Mapa {
   const mapa = mapaNuevo(`${cancha.nombre} (copia)`.slice(0, 28));
   mapa.lema = cancha.lema;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { uno } from '../../comun/azar';
 import type { Campo } from '../cancha/campo';
 
+/** Un pedazo de cielo sin nada adelante */
 export interface Hueco {
   x: number;
   y: number;
@@ -59,7 +60,7 @@ function mirada(camara: THREE.PerspectiveCamera, raiz: THREE.Vector3): Mirada {
 
 const loQueTapa = (campo: Campo, p: THREE.Vector3): Tapa => ({
   hoyos: campo.lugares.flatMap(({ mundo, origen }) =>
-    mundo.polis.map(poligono => ({
+    mundo.contornos.map(poligono => ({
       contorno: poligono.map(a => [a.x + origen.x - p.x, a.z + origen.z - p.z]),
       alto: Math.max(...poligono.map(a => a.y)) + origen.y + 0.7 - p.y
     }))
@@ -207,10 +208,11 @@ function hastaDonde(m: Mirada, tapa: Tapa, campo: Campo) {
     sumar(q.x - p.x, q.z - p.z);
   }
 
-  const { mundo, origen: o } = campo.lugares[campo.actual];
+  const { mundo, origen } = campo.lugares[campo.actual];
   let finDelHoyo = 22;
-  for (const a of mundo.polis.flat()) {
-    const alFrente = (a.x + o.x - p.x) * f.x + (a.y + o.y - p.y) * f.y + (a.z + o.z - p.z) * f.z;
+  for (const a of mundo.contornos.flat()) {
+    const alFrente =
+      (a.x + origen.x - p.x) * f.x + (a.y + origen.y - p.y) * f.y + (a.z + origen.z - p.z) * f.z;
     finDelHoyo = Math.max(finDelHoyo, alFrente);
   }
 

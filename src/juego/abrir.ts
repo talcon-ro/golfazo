@@ -1,3 +1,5 @@
+/* Prepara el juego al abrir la página */
+
 import { Escena } from '../escena/escena';
 import { sonarBotones } from '../interfaz/botones';
 import { $, el, todos } from '../interfaz/dom';
@@ -28,7 +30,7 @@ export function abrirJuego() {
   juego.alrededor = new Alrededor(juego.escena);
   juego.escena.sorpresas.tapado = loQueTapaElHud;
   juego.menu = new Menu({
-    esc: juego.escena,
+    escena: juego.escena,
     partida: () => juego.partida,
     pref: preferencias,
     guardar: guardarPreferencias,
@@ -40,15 +42,15 @@ export function abrirJuego() {
 function abrirEscena(lienzo: HTMLCanvasElement): Escena {
   try {
     return new Escena(lienzo);
-  } catch (e) {
-    const { n, cuerpo } = ventana('No se pudo iniciar el 3D', 520);
+  } catch (error) {
+    const { n: nodo, cuerpo } = ventana('No se pudo iniciar el 3D', 520);
     cuerpo.append(
       el(
         '<p>Este navegador no tiene WebGL disponible. Probá con una versión actual de Chrome, Firefox, Edge o Safari, con la aceleración por hardware activada.</p>'
       )
     );
-    pantalla(n, true);
-    throw e;
+    pantalla(nodo, true);
+    throw error;
   }
 }
 
@@ -69,7 +71,7 @@ function armarHud(): Hud {
     jugadores: si => {
       juego.conRivales = si;
     },
-    elegirRival: i => elegirRival(juego.partida.jug[i])
+    elegirRival: i => elegirRival(juego.partida.jugadores[i])
   });
 }
 /** Las sorpresas que cruzan el cielo buscan pasar por donde el HUD no las tape */

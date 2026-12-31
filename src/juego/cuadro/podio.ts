@@ -1,3 +1,5 @@
+/* Dibuja un cuadro de la entrega de premios */
+
 import { rotulosPodio } from '../../interfaz/podio';
 import { posicionesFinales } from '../../partida/resultados';
 import { juego } from '../estado';
@@ -34,8 +36,8 @@ function nombresDelPodio() {
   const { escena, partida } = juego;
   const posiciones = posicionesFinales(partida);
   return escena.podio!.cabezas().map(({ i, p, abajo }) => {
-    const { j, total } = posiciones.find(x => x.j.i === i)!;
+    const { jugador, total } = posiciones.find(x => x.jugador.i === i)!;
     const { x, y } = escena.aPantalla(p);
-    return { j, total, abajo, x, y };
+    return { jugador, total, abajo, x, y };
   });
 }

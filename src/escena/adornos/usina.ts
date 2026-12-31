@@ -23,8 +23,8 @@ export const USINA: Record<string, Adorno> = {
     grupo: 'usina',
     variantes: 3,
     radio: 3.4,
-    armar: v => {
-      const c = alternar(['#bab7c3', '#c9bfa0', '#aebcae'], v);
+    armar: variante => {
+      const c = alternar(['#bab7c3', '#c9bfa0', '#aebcae'], variante);
       const l = [
         [2.9, 0],
         [2.5, 1.4],
@@ -84,8 +84,8 @@ export const USINA: Record<string, Adorno> = {
     variantes: 2,
     radio: 1.5,
     anima: 'vapor',
-    armar: v => {
-      const c = alternar(['#efedf4', '#c9e27a'], v);
+    armar: variante => {
+      const c = alternar(['#efedf4', '#c9e27a'], variante);
       return [
         pieza(esfera(0.9, 14, 10), c),
         pieza(esfera(0.62, 12, 8), c, 0.8, -0.1, 0.2),
@@ -117,8 +117,8 @@ export const USINA: Record<string, Adorno> = {
     grupo: 'usina',
     variantes: 3,
     radio: 0.55,
-    armar: v => {
-      const c = alternar(['#d9b13f', '#8f8a9c', '#c9743f'], v);
+    armar: variante => {
+      const c = alternar(['#d9b13f', '#8f8a9c', '#c9743f'], variante);
       return [
         pieza(cilindro(0.42, 0.42, 1.05, 20), c, 0, 0.53, 0),
         ...[0.12, 0.53, 0.95].map(y =>
@@ -136,15 +136,15 @@ export const USINA: Record<string, Adorno> = {
     grupo: 'usina',
     variantes: 3,
     radio: 1.2,
-    armar: v => {
-      const c = alternar(['#7fa05a', '#c98a6a', '#7f9fb8'], v);
+    armar: variante => {
+      const c = alternar(['#7fa05a', '#c98a6a', '#7f9fb8'], variante);
       return [
         pieza(cilindro(0.32, 0.32, 1.3, 18), c, -0.7, 0.65, 0),
         pieza(aro(0.32, 0.32, Math.PI, 20, 14), c, 0, 1.3, 0, undefined, [2.19, 1.6, 1]),
         pieza(cilindro(0.32, 0.32, 1.3, 18), c, 0.7, 0.65, 0),
-        ...aLosLados(s => [
-          pieza(cilindro(0.42, 0.42, 0.2, 18), c, s * 0.7, 0.1, 0),
-          pieza(cilindro(0.4, 0.4, 0.16, 18), c, s * 0.7, 1.2, 0)
+        ...aLosLados(lado => [
+          pieza(cilindro(0.42, 0.42, 0.2, 18), c, lado * 0.7, 0.1, 0),
+          pieza(cilindro(0.4, 0.4, 0.16, 18), c, lado * 0.7, 1.2, 0)
         ]),
         pieza(aro(0.26, 0.06, TAU, 18), '#c9433d', 0, 1.62, 0.42),
         pieza(cilindro(0.05, 0.05, 0.3, 8), METAL, 0, 1.62, 0.3, [Math.PI / 2, 0, 0])
@@ -182,8 +182,8 @@ export const USINA: Record<string, Adorno> = {
     grupo: 'usina',
     variantes: 3,
     radio: 1.8,
-    armar: v => {
-      const c = alternar(['#cf8a55', '#a9b4c0', '#b5bb95'], v);
+    armar: variante => {
+      const c = alternar(['#cf8a55', '#a9b4c0', '#b5bb95'], variante);
       return [
         ...enRonda(4, a =>
           pieza(cilindro(0.1, 0.1, 1.4, 8), METAL, Math.cos(a + 0.78) * 1.1, 0.7, Math.sin(a + 0.78) * 1.1)
@@ -210,6 +210,7 @@ export const USINA: Record<string, Adorno> = {
     grupo: 'usina',
     variantes: 3,
     radio: 1.1,
-    armar: v => aLosLados(lado => trasladar(USINA.barril.armar(v + (lado > 0 ? 1 : 0)), lado * 0.46, 0, 0))
+    armar: variante =>
+      aLosLados(lado => trasladar(USINA.barril.armar(variante + (lado > 0 ? 1 : 0)), lado * 0.46, 0, 0))
   }
 };

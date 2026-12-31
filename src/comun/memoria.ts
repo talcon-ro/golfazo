@@ -5,6 +5,7 @@ type Cuanto = 'siempre' | 'sesion';
 /** Se pide cada vez: con las cookies bloqueadas, hasta nombrarlo da error */
 const almacen = (cuanto: Cuanto) => (cuanto === 'siempre' ? localStorage : sessionStorage);
 
+/** Lo que se guardó con esa clave. Nada si no hay o no se puede leer */
 export function leerMemoria(clave: string, cuanto: Cuanto = 'siempre'): string | null {
   try {
     return almacen(cuanto).getItem(clave);

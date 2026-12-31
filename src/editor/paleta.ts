@@ -1,3 +1,5 @@
+/* Las fichas del creador: qué piezas ofrece, en qué cajón y con qué medidas arrancan */
+
 import { ADORNOS } from '../escena/adornos/adornos';
 import { ASPECTOS } from '../escena/adornos/aspectos';
 import { GRUPOS, type Grupo } from '../escena/adornos/tipos';
@@ -7,19 +9,26 @@ import { E } from './iconos';
 import orden from './piezas.json';
 
 /* Todo lo que se puede poner en un mapa. Cada ficha es una pieza con sus medidas de arranque; el dibujo sale de piezas.webp, y piezas.json dice en qué lugar de esa imagen está cada una (los dos se rehacen con npm run dibujar:fichas) */
+/** Una pieza tal como se ofrece: su nombre y las medidas con que arranca */
 export interface Ficha {
   id: string;
-  n: string;
-  t: Tipo;
-  p: Partial<Pieza>;
+  nombre: string;
+  tipo: Tipo;
+  medidas: Partial<Pieza>;
 }
+/** Un grupo de fichas */
 export interface Cajon {
   id: string;
-  n: string;
-  ic: string;
+  nombre: string;
+  icono: string;
   l: Ficha[];
 }
-const f = (id: string, n: string, t: Tipo, p: Partial<Pieza> = {}): Ficha => ({ id, n, t, p });
+const f = (id: string, n: string, tipo: Tipo, p: Partial<Pieza> = {}): Ficha => ({
+  id,
+  nombre: n,
+  tipo,
+  medidas: p
+});
 const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
   Object.entries(ADORNOS)
     .filter(([, d]) => d.grupo === g)
@@ -32,11 +41,12 @@ const adornos = (Object.keys(GRUPOS) as Grupo[]).flatMap(g =>
       })
     )
 );
+/** Los cajones, en el orden en que se ven. Para ofrecer una pieza nueva se agrega acá su ficha */
 export const CAJONES: Cajon[] = [
   {
     id: 'camino',
-    n: 'Camino',
-    ic: E.camino,
+    nombre: 'Camino',
+    icono: E.camino,
     l: [
       f('recto', 'Recto', 'recto', { an: 4.4, la: 8 }),
       f('curva-d', 'Curva', 'curva', { an: 4.4, r: 5, gr: 90, g: -45 }),
@@ -60,8 +70,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'juego',
-    n: 'Juego',
-    ic: ICONO.bandera,
+    nombre: 'Juego',
+    icono: ICONO.bandera,
     l: [
       f('salida', 'Salida', 'salida'),
       f('hoyo', 'Hoyo', 'hoyo'),
@@ -80,8 +90,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'obst',
-    n: 'Obstáculos',
-    ic: E.obstaculo,
+    nombre: 'Obstáculos',
+    icono: E.obstaculo,
     l: [
       f('muro', 'Pared', 'muro', { la: 3 }),
       f('muro-l', 'Codo', 'muro', { la: 5, as: 3 }),
@@ -97,8 +107,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'poder',
-    n: 'Poderes',
-    ic: E.poder,
+    nombre: 'Poderes',
+    icono: E.poder,
     l: [
       f('negro', 'Agujero negro', 'negro'),
       f('tornado', 'Tornado', 'tornado'),
@@ -107,8 +117,8 @@ export const CAJONES: Cajon[] = [
   },
   {
     id: 'adorno',
-    n: 'Decorado',
-    ic: E.adorno,
+    nombre: 'Decorado',
+    icono: E.adorno,
     l: [
       f('torre', 'Torre', 'torre', { an: 6, la: 6, c: 0 }),
       f('pasto', 'Pasto', 'torre', { an: 8, la: 8, c: 3 }),
@@ -117,7 +127,10 @@ export const CAJONES: Cajon[] = [
     ]
   }
 ];
-export const FICHAS = CAJONES.flatMap(c => c.l);
+/** Todas las fichas, de corrido */
+export const FICHAS = CAJONES.flatMap(cajon => cajon.l);
+/** Los dibujos de las fichas vienen todos en una imagen: cuántos por fila, cuántos píxeles mide cada uno y en qué
+    orden están */
 export const COLS = 12;
 export const LADO = 112;
 export const ORDEN: string[] = orden;
@@ -131,6 +144,7 @@ export const dibujo = (id: string) => {
 
   return `background-position:${((i % COLS) / (COLS - 1)) * 100}% ${filas > 1 ? (((i / COLS) | 0) / (filas - 1)) * 100 : 0}%;background-size:${COLS * 100}% ${filas * 100}%`;
 };
+/** Cómo se llama cada tipo de pieza en el panel */
 export const NOMBRES: Record<Tipo, string> = {
   recto: 'Recto',
   curva: 'Curva',
@@ -159,22 +173,23 @@ export const NOMBRES: Record<Tipo, string> = {
   adorno: 'Adorno',
   gente: 'Público'
 };
-export const nombreDe = (p: Pieza) => {
-  if (p.t === 'adorno') {
-    return ADORNOS[p.q ?? '']?.nombre ?? 'Adorno';
+/** Cómo se llama una pieza puesta. Un adorno, por lo que es */
+export const nombreDe = (pieza: Pieza) => {
+  if (pieza.t === 'adorno') {
+    return ADORNOS[pieza.q ?? '']?.nombre ?? 'Adorno';
   }
 
-  if (p.t === 'caja' && p.as) {
-    return ASPECTOS[p.as]?.nombre ?? 'Bloque';
+  if (pieza.t === 'caja' && pieza.as) {
+    return ASPECTOS[pieza.as]?.nombre ?? 'Bloque';
   }
 
-  if (p.t === 'muro' && p.as) {
-    return ['', 'Pared en Y', 'Pared en T', 'Codo', 'Cruz'][p.as] ?? 'Pared';
+  if (pieza.t === 'muro' && pieza.as) {
+    return ['', 'Pared en Y', 'Pared en T', 'Codo', 'Cruz'][pieza.as] ?? 'Pared';
   }
 
-  if (p.t === 'hoyo' && p.mas) {
-    return `Copa +${p.mas}`;
+  if (pieza.t === 'hoyo' && pieza.mas) {
+    return `Copa +${pieza.mas}`;
   }
 
-  return NOMBRES[p.t];
+  return NOMBRES[pieza.t];
 };

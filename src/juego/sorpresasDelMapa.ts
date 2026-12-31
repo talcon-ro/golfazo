@@ -1,3 +1,5 @@
+/* Las sorpresas del cielo que eligió el autor de un mapa */
+
 import type { Ambientacion } from '../canchas/tipos';
 import { entre, uno } from '../comun/azar';
 import type { IdFenomeno } from '../escena/sorpresas/tipos';
@@ -10,6 +12,7 @@ let falta = Infinity;
 export function empezarSorpresasDelMapa(clima: Ambientacion | undefined) {
   falta = clima?.sucesos.length ? entre(4, 12) : Infinity;
 }
+/** Cada tanto suelta una de las sorpresas que eligió el autor */
 export function moverSorpresasDelMapa(dt: number) {
   const { clima } = juego.partida.cancha;
   if (!clima) {

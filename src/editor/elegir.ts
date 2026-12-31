@@ -3,44 +3,47 @@
 import type { Pieza } from '../mapas/tipos';
 import type { Editor } from './editor';
 import { ponerAlDia } from './paneles';
-import type { Herr } from './tipos';
+import type { Herramienta } from './tipos';
 
+/** La pieza y las que están agrupadas con ella */
 export function conSuGrupo(ed: Editor, p: Pieza) {
-  return p.gru ? ed.hoyo.piezas.filter(q => q.gru === p.gru) : [p];
+  return p.gru ? ed.hoyo.piezas.filter(pieza => pieza.gru === p.gru) : [p];
 }
+/** Elige una pieza con su grupo, o nada. `suma`: la agrega a lo que ya estaba elegido */
 export function elegirPieza(ed: Editor, p: Pieza | null, suma = false) {
   if (!p) {
     if (!suma) {
-      ed.sel.clear();
+      ed.seleccion.clear();
     }
   } else {
-    const l = conSuGrupo(ed, p);
+    const piezas = conSuGrupo(ed, p);
     if (suma) {
-      const q = l.every(a => ed.sel.has(a.i));
-      for (const a of l) {
+      const q = piezas.every(pieza => ed.seleccion.has(pieza.i));
+      for (const pieza of piezas) {
         if (q) {
-          ed.sel.delete(a.i);
+          ed.seleccion.delete(pieza.i);
         } else {
-          ed.sel.add(a.i);
+          ed.seleccion.add(pieza.i);
         }
       }
-    } else if (!ed.sel.has(p.i)) {
-      ed.sel = new Set(l.map(a => a.i));
-      ed.vert = -1;
+    } else if (!ed.seleccion.has(p.i)) {
+      ed.seleccion = new Set(piezas.map(pieza => pieza.i));
+      ed.puntoElegido = -1;
     }
   }
 
   ponerAlDia(ed);
 }
-export function elegirHerramienta(ed: Editor, h: Herr) {
-  ed.herr = h;
+/** Cambia de herramienta: mano, dibujo, goma, pared o marco */
+export function elegirHerramienta(ed: Editor, h: Herramienta) {
+  ed.herramienta = h;
   if (h !== 'mano') {
-    ed.sel.clear();
+    ed.seleccion.clear();
   }
 
-  ed.lz.dataset.h = h;
+  ed.lienzo.dataset.h = h;
   ponerAlDia(ed);
-  const T: Record<Herr, string> = {
+  const T: Record<Herramienta, string> = {
     mano: '',
     marco: 'Arrastrá un recuadro para elegir varias piezas',
     dibujo: 'Dibujá el camino con el dedo',
@@ -49,8 +52,9 @@ export function elegirHerramienta(ed: Editor, h: Herr) {
   };
   mostrarPista(ed, T[h]);
 }
+/** El texto de ayuda de abajo. Vacío, lo esconde */
 export function mostrarPista(ed: Editor, t: string) {
-  const p = ed.n.querySelector<HTMLElement>('.ed-pista')!;
-  p.textContent = t;
-  p.hidden = !t;
+  const nodo = ed.raiz.querySelector<HTMLElement>('.ed-pista')!;
+  nodo.textContent = t;
+  nodo.hidden = !t;
 }

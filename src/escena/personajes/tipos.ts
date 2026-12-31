@@ -11,8 +11,10 @@ export type Vecino =
   'perro' | 'gato' | 'vaca' | 'mapache' | 'ganso' | 'chancho' | 'caballo' | 'mono' | 'elefante';
 /** Macetas (con planta en la cabeza), carpinchos, Baldosas (bichos de bloque con la bandera de un hoyo) y Hoyuelos (pelotas de golf con visera). En Barrio Rosquilla, los vecinos */
 export type Especie = 'maceta' | 'capi' | 'cubo' | 'hoyuelo' | Vecino;
+/** Lo que puede llevar en la mano */
 export type Objeto = 'banderin' | 'dedo' | 'corneta' | 'largavista';
 
+/** Un personaje del fondo */
 export interface Bicho {
   especie: Especie;
   color: string;

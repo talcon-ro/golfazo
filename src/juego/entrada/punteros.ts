@@ -1,3 +1,5 @@
+/* El dedo o el mouse sobre la cancha: tirar, girar la cámara y elegir dónde va un poder */
+
 import { puntas } from '../../escena/efectos/mira/fuerza';
 import { aviso } from '../../interfaz/avisos';
 import { iniciarAudio } from '../../sonido/mesa';
@@ -7,8 +9,6 @@ import { juego, soltarMira, tiroEnMano, yo } from '../estado';
 import { empezarArrastre, estirar } from '../punteria/arrastre';
 import { tirar } from '../punteria/miras';
 import { empezarToque, moverEnElMenu, olvidarToque, terminarToque } from './enElMenu';
-
-/* El dedo o el mouse sobre la cancha: tirar, girar la cámara y elegir dónde va un poder */
 
 const BOTON_IZQUIERDO = 0;
 const BOTON_DERECHO = 2;
@@ -22,8 +22,10 @@ let recorrido = 0;
 /** Distancia entre dos dedos: para acercar la cámara */
 let pellizco = 0;
 
+/** ¿Hay un dedo o un botón del mouse apretado sobre la cancha? */
 export const hayAlgoApoyado = () => apoyados.size > 0;
 
+/** Empieza a escuchar el dedo y el mouse. Se llama una sola vez */
 export function escucharPunteros() {
   const { lienzo } = juego;
   lienzo.addEventListener('pointerdown', apoyar);
@@ -102,12 +104,12 @@ function empezarGesto(e: PointerEvent) {
   if (coloca) {
     coloca.cursor = [e.clientX, e.clientY];
     moverPrevia();
-    coloca.fijo ||= !!coloca.p;
+    coloca.fijo ||= !!coloca.lugar;
     return;
   }
 
-  const j = yo();
-  if (apoyados.size === 1 && j && partida.puede(j)) {
+  const jugador = yo();
+  if (apoyados.size === 1 && jugador && partida.puede(jugador)) {
     empezarArrastre(e);
   }
 }
@@ -182,8 +184,8 @@ function levantar(e: PointerEvent, vale: boolean) {
   const { arrastre, coloca } = juego;
   if (arrastre?.id === e.pointerId) {
     juego.arrastre = null;
-    if (vale && puntas(arrastre.f)) {
-      tirar(arrastre.ang, arrastre.f);
+    if (vale && puntas(arrastre.fuerza)) {
+      tirar(arrastre.angulo, arrastre.fuerza);
     }
   } else if (coloca && vale && apoyado.boton === BOTON_IZQUIERDO && !pideRival()) {
     soltarPoder(e);
@@ -198,15 +200,15 @@ function soltarPoder(e: PointerEvent) {
 
   coloca.cursor = [e.clientX, e.clientY];
   moverPrevia();
-  const { p, mal, dir, lejos } = coloca;
+  const { lugar, motivo: mal, direccion: dir, lejos } = coloca;
   if (esViento) {
     // sin arrastrar, el lugar queda y falta tocar hacia dónde
-    if (p && lejos) {
-      confirmar({ p, dir });
+    if (lugar && lejos) {
+      confirmar({ p: lugar, dir });
     }
   } else if (mal) {
     aviso(mal);
-  } else if (p) {
-    confirmar({ p });
+  } else if (lugar) {
+    confirmar({ p: lugar });
   }
 }

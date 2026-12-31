@@ -1,3 +1,5 @@
+/* Se conecta al servidor que presenta a los jugadores entre sí */
+
 import type { Peer, PeerOptions } from 'peerjs';
 
 const DEMORA = 12000;

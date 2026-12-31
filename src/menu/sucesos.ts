@@ -1,3 +1,5 @@
+/* Las cosas que pasan solas en el menú: cuáles hay, cuándo y cuánto duran */
+
 import { entre, mezclar, uno } from '../comun/azar';
 import type { IdFenomeno } from '../escena/sorpresas/tipos';
 import { aplicarPoder } from '../partida/poderes';
@@ -45,11 +47,11 @@ export class Sucesos {
   private vistoso = true;
 
   constructor(
-    private m: Mandos,
+    private mandos: Mandos,
     private calmo: boolean,
     private acercar: (jugador: number) => void
   ) {
-    m.pref.bolsa = m.pref.bolsa.filter(s => (SUCESOS as string[]).includes(s));
+    mandos.pref.bolsa = mandos.pref.bolsa.filter(s => (SUCESOS as string[]).includes(s));
   }
 
   /** Se cargó otra cancha. suerte, de 0 a 1: decide con qué clima empieza */
@@ -67,20 +69,20 @@ export class Sucesos {
     if (suerte < deNoche) {
       this.anochecer(true, entre(24, 40));
     } else if (suerte < deNoche + 0.16) {
-      this.m.esc.cielo.clima('tarde', true);
+      this.mandos.escena.cielo.clima('tarde', true);
       this.clima = entre(24, 40);
     }
   }
 
   private anochecer(ya: boolean, dura: number) {
-    this.m.esc.cielo.clima('noche', ya);
+    this.mandos.escena.cielo.clima('noche', ya);
     this.clima = dura;
-    this.m.esc.sorpresas.lanzar(Math.random() < 0.6 ? 'luciernagas' : 'fugaces');
+    this.mandos.escena.sorpresas.lanzar(Math.random() < 0.6 ? 'luciernagas' : 'fugaces');
   }
 
   /** Oscurece al menos por unos segundos, para que algo luzca */
   asegurarNoche(dura: number) {
-    const { cielo } = this.m.esc;
+    const { cielo } = this.mandos.escena;
     if (cielo.siempreNoche) {
       return;
     }
@@ -93,7 +95,7 @@ export class Sucesos {
   }
 
   actualizar(dt: number) {
-    const { cielo, sorpresas } = this.m.esc;
+    const { cielo, sorpresas } = this.mandos.escena;
     if (this.clima > 0) {
       this.clima -= dt;
       if (this.clima <= 0) {
@@ -114,7 +116,7 @@ export class Sucesos {
 
   /** Los del cielo no se enciman; los que lucen de noche aprovechan si ya es de noche */
   private puede(s: Suceso): boolean {
-    const { cielo, sorpresas } = this.m.esc;
+    const { cielo, sorpresas } = this.mandos.escena;
     if (!DEL_CIELO.has(s)) {
       return esDePoder(s) || (!sorpresas.activa(s as IdFenomeno) && sorpresas.vaConElEstilo(s));
     }
@@ -130,13 +132,13 @@ export class Sucesos {
   /** Una bolsa mezclada: no se repite ninguno hasta que salieron todos, aunque se cierre el juego.
    * Si el de arriba no va con el clima, espera su turno */
   private sacarDeLaBolsa(): Suceso | null {
-    const { pref } = this.m;
+    const { pref } = this.mandos;
     for (let intento = 0; intento < 2; intento++) {
       for (let i = pref.bolsa.length - 1; i >= 0; i--) {
         const cual = pref.bolsa[i] as Suceso;
         if (this.puede(cual) && !(this.vistoso && DISCRETOS.has(cual))) {
           pref.bolsa.splice(i, 1);
-          this.m.guardar();
+          this.mandos.guardar();
           return cual;
         }
       }
@@ -152,10 +154,10 @@ export class Sucesos {
   }
 
   private suceder(cual: Suceso) {
-    const { sorpresas, cielo } = this.m.esc;
-    const p = this.m.partida();
-    const quien = uno(p.jug);
-    const jugando = p.jug.find(j => j.fase !== 'listo') ?? quien;
+    const { sorpresas, cielo } = this.mandos.escena;
+    const partida = this.mandos.partida();
+    const quien = uno(partida.jugadores);
+    const jugando = partida.jugadores.find(jugador => jugador.fase !== 'listo') ?? quien;
     if (esDePoder(cual)) {
       this.acercar(jugando.i);
     }
@@ -182,34 +184,34 @@ export class Sucesos {
         sorpresas.lanzar(cual);
         break;
       case 'nieve':
-        aplicarPoder(p, quien, 'ice');
+        aplicarPoder(partida, quien, 'ice');
         sorpresas.lanzar(cual);
         break;
       case 'tornado':
         for (let i = 0; i < 2; i++) {
           const { x, y, z } = jugando.bola.p;
-          aplicarPoder(p, quien, 'tornado', { p: { x: x + entre(-5, 5), y, z: z + entre(-5, 5) } });
+          aplicarPoder(partida, quien, 'tornado', { p: { x: x + entre(-5, 5), y, z: z + entre(-5, 5) } });
         }
 
         break;
       case 'viento':
-        aplicarPoder(p, quien, 'wind', { dir: Math.random() * 6.283 });
+        aplicarPoder(partida, quien, 'wind', { dir: Math.random() * 6.283 });
         break;
       case 'gigantes':
-        for (const j of p.jug) {
-          j.prox.super = true;
+        for (const jugador of partida.jugadores) {
+          jugador.proximoTiro.super = true;
         }
 
-        aplicarPoder(p, quien, 'super');
+        aplicarPoder(partida, quien, 'super');
         break;
       case 'chiquitas':
-        aplicarPoder(p, quien, 'fun');
+        aplicarPoder(partida, quien, 'fun');
         break;
       case 'moco':
-        aplicarPoder(p, quien, 'walls');
+        aplicarPoder(partida, quien, 'walls');
         break;
       case 'gas':
-        aplicarPoder(p, quien, 'gas');
+        aplicarPoder(partida, quien, 'gas');
         break;
       default:
         sorpresas.lanzar(cual);

@@ -42,13 +42,13 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 4,
     radio: 1.3,
-    armar: v => [
+    armar: variante => [
       pieza(cilindro(0.15, 0.27, 1.5, 8), '#7d5338', 0, 0.75, 0),
       pieza(cilindro(0.07, 0.11, 0.7, 6), '#7d5338', 0.3, 1.45, 0, [0, 0, -0.7]),
       pieza(cilindro(0.07, 0.11, 0.7, 6), '#7d5338', -0.28, 1.5, 0.05, [0, 0, 0.65]),
       rayita(0.4, 0.05, 0.6, 0.23, [0, 0, 1.5]),
       rayita(0.26, -0.08, 0.95, 0.19, [0, 0, 1.6]),
-      ...follaje(COPA, alternar(['#6b9140', '#8fb53c', '#4a8547', '#9b9440'], v))
+      ...follaje(COPA, alternar(['#6b9140', '#8fb53c', '#4a8547', '#9b9440'], variante))
     ]
   },
   pino: {
@@ -56,8 +56,8 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 2,
     radio: 1.1,
-    armar: v => {
-      const c = alternar(['#2f7a50', '#3a6f78'], v);
+    armar: variante => {
+      const c = alternar(['#2f7a50', '#3a6f78'], variante);
       return [
         pieza(cilindro(0.13, 0.18, 0.6, 7), '#7d5338', 0, 0.3, 0),
         // las puntas de las ramas salen en estrella, y cada piso va un poco girado
@@ -72,7 +72,7 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 3,
     radio: 0.9,
-    armar: v =>
+    armar: variante =>
       follaje(
         [
           [0, 0.38, 0, 0.46],
@@ -82,7 +82,7 @@ export const NATURALEZA: Record<string, Adorno> = {
           [-0.2, 0.6, 0.02, 0.26],
           [0.28, 0.62, 0, 0.24]
         ],
-        alternar(['#86b535', '#3f8a5a', '#a5a043'], v)
+        alternar(['#86b535', '#3f8a5a', '#a5a043'], variante)
       )
   },
   ligustro: {
@@ -103,7 +103,7 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 3,
     radio: 0.6,
-    armar: v =>
+    armar: variante =>
       [
         [-0.3, 0.1],
         [0.25, 0.2],
@@ -117,7 +117,7 @@ export const NATURALEZA: Record<string, Adorno> = {
             ['#cf5a52', '#e3c25a'],
             ['#9a7cc4', '#ffffff'],
             ['#d98ab0', '#6f9fc9']
-          ][v % 3],
+          ][variante % 3],
           i
         );
         return [
@@ -134,8 +134,8 @@ export const NATURALEZA: Record<string, Adorno> = {
     grupo: 'naturaleza',
     variantes: 2,
     radio: 0.8,
-    armar: v => {
-      const c = alternar(['#c3bab4', '#c79a74'], v);
+    armar: variante => {
+      const c = alternar(['#c3bab4', '#c79a74'], variante);
       return [
         pieza(new THREE.IcosahedronGeometry(0.52, 1), c, 0, 0.26, 0, [0.3, 0.5, 0], [1.2, 0.8, 1]),
         pieza(new THREE.IcosahedronGeometry(0.32, 1), c, 0.62, 0.16, 0.15, [0.8, 0.2, 0.4], [1.2, 0.8, 1]),
@@ -151,8 +151,8 @@ export const NATURALEZA: Record<string, Adorno> = {
     variantes: 2,
     radio: 3,
     anima: 'flota',
-    armar: v => {
-      const c = alternar([BLANCO, '#e4dcf0'], v);
+    armar: variante => {
+      const c = alternar([BLANCO, '#e4dcf0'], variante);
       return [
         pieza(esfera(1.3, 18, 12), c, 0, 0.3, 0),
         pieza(esfera(1, 16, 10), c, 1.3, 0, 0.1),

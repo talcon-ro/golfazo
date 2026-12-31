@@ -1,110 +1,126 @@
-import { CANCHAS } from '../../src/canchas/indice';
-import { M } from '../../src/configuracion/medidas';
+/* Un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla */
+
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import type { IdPoder } from '../../src/configuracion/poderes';
 import { nuevaBola } from '../../src/fisica/bola';
 import { acomodar } from '../../src/fisica/lugares';
-import { suelo } from '../../src/mundo/suelo';
 import { apuntarLugar } from '../../src/partida/lugares';
+import type { Partida } from '../../src/partida/partida';
 import { usarPoder } from '../../src/partida/poderes';
-import { comprobar } from '../comun/comprobar';
-import { correr, partidaNueva } from '../comun/partida';
+import type { Jugador } from '../../src/partida/tipos';
+import { sinProblemas } from '../comun/comprobar';
+import { HOYOS } from '../comun/hoyos';
+import { apoyoEn, puntoAlAzar } from '../comun/lugares';
+import { correr, hubo, partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// un bumper encima de una pelota quieta la corre, sin golpes de más y sin trabarla
-let n = 0;
+const problemas: string[] = [];
+let puestos = 0;
 let corridas = 0;
 let rotos = 0;
-const mal: string[] = [];
-for (const [c, C] of CANCHAS.entries()) {
-  for (let h = 0; h < C.hoyos.length; h++) {
-    for (let k = 0; k < 6; k++) {
-      const tee = k < 2;
-      const { p, l } = partidaNueva(tee ? 4 : 2, { c, h });
-      const m = p.m;
-      const a = p.jug[0];
-      const b = p.jug[1];
-      for (const j of p.jug) {
-        j.reloj = 1e6;
-      }
 
-      if (!tee) {
-        const x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
-        const z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
-        const q = apuntarLugar(p, b, 'bumper', { x, y: 0, z });
-        if (q.mal) {
-          k--;
-          continue;
-        }
+/** Deja a la rival quieta en un lugar donde entraría un bumper. Devuelve si encontró dónde */
+function dejarQuieta(partida: Partida, rival: Jugador): boolean {
+  const { mundo } = partida;
+  const lugar = apuntarLugar(partida, rival, 'bumper', { ...puntoAlAzar(mundo), y: 0 });
+  if (lugar.mal) {
+    return false;
+  }
 
-        b.salio = true;
-        const o = Math.random() * 6.3;
-        const d = Math.random() * 0.5;
-        const B = nuevaBola(
-          {
-            x: q.p.x + Math.cos(o) * d,
-            y: suelo(m, q.p.x + Math.cos(o) * d, q.p.z + Math.sin(o) * d),
-            z: q.p.z + Math.sin(o) * d
-          },
-          1
-        );
-        if (Number.isNaN(B.p.y) || acomodar(m, B)) {
-          k--;
-          continue;
-        }
+  rival.salio = true;
+  const angulo = Math.random() * 6.3;
+  const distancia = Math.random() * 0.5;
+  const apoyo = apoyoEn(
+    mundo,
+    lugar.p.x + Math.cos(angulo) * distancia,
+    lugar.p.z + Math.sin(angulo) * distancia
+  );
+  const bola = nuevaBola(apoyo, rival.i);
+  if (Number.isNaN(apoyo.y) || acomodar(mundo, bola)) {
+    return false;
+  }
 
-        b.bola = B;
-      }
+  rival.bola = bola;
+  return true;
+}
 
-      const id: IdPoder = k % 2 ? 'negro' : 'bumper';
-      const q = apuntarLugar(p, a, id, { ...b.bola.p });
-      if (q.mal) {
-        k--;
-        continue;
-      }
+/** Pone un bumper arriba de una pelota quieta y revisa cómo terminan todas. Devuelve si se pudo hacer la prueba */
+function ponerEncima(iCancha: number, iHoyo: number, caso: number, nombre: string): boolean {
+  // en los dos primeros casos la pelota está en la salida, con otras tres
+  const enLaSalida = caso < 2;
+  const { partida, avisos } = partidaNueva(enLaSalida ? 4 : 2, { iCancha, iHoyo });
+  const [yo, rival] = partida.jugadores;
+  for (const jugador of partida.jugadores) {
+    jugador.reloj = 1e6;
+  }
 
-      n++;
-      a.poderes = [id];
-      if (!usarPoder(p, a, 0, { p: q.p })) {
-        mal.push(`${C.id} ${h + 1} no se pudo`);
-        continue;
-      }
+  if (!enLaSalida && !dejarQuieta(partida, rival)) {
+    return false;
+  }
 
-      correr(p, 0.1);
-      if (l.some(x => x.a === 'empuje' && x.por === 'bumper')) {
-        corridas++;
-      }
+  const id: IdPoder = caso % 2 ? 'negro' : 'bumper';
+  const lugar = apuntarLugar(partida, yo, id, { ...rival.bola.p });
+  if (lugar.mal) {
+    return false;
+  }
 
-      if (l.some(x => x.a === 'rompe')) {
-        rotos++;
-      }
+  puestos++;
+  yo.poderes = [id];
+  if (!usarPoder(partida, yo, 0, { p: lugar.p })) {
+    problemas.push(`${nombre} no se pudo`);
+    return true;
+  }
 
-      correr(p, 25);
-      for (let i = 0; i < 25 && p.jug.some(j => j.fase === 'rueda' || j.fase === 'cae'); i++) {
-        correr(p, 1);
-      } // un aspa la puede estar corriendo justo ahora
+  correr(partida, 0.1);
+  corridas += Number(avisos.some(aviso => aviso.a === 'empuje' && aviso.por === 'bumper'));
+  rotos += Number(hubo(avisos, 'rompe'));
+  correr(partida, 25);
+  // un aspa la puede estar corriendo justo ahora: se espera a que terminen
+  for (
+    let i = 0;
+    i < 25 && partida.jugadores.some(jugador => jugador.fase === 'rueda' || jugador.fase === 'cae');
+    i++
+  ) {
+    correr(partida, 1);
+  }
 
-      for (const j of p.jug) {
-        const P = j.bola.p;
-        if (j.fase !== 'apunta' && j.fase !== 'listo') {
-          mal.push(`${C.id} ${h + 1} sigue ${j.fase}`);
-        } else if (j.golpes > 0 && !j.embocada) {
-          mal.push(`${C.id} ${h + 1} sumó ${j.golpes}`);
-        } else if (
-          j.fase === 'apunta' &&
-          p.en.puestos.some(
-            ({ p: bumper }) =>
-              Math.hypot(bumper.x - P.x, bumper.z - P.z) < M.R_BUMPER + j.bola.r - 0.05 &&
-              Math.abs(bumper.y - P.y + j.bola.r) < 0.3
-          )
-        ) {
-          mal.push(`${C.id} ${h + 1} quedó adentro`);
-        }
-      }
+  for (const jugador of partida.jugadores) {
+    const problema = comoQuedo(partida, jugador);
+    if (problema) {
+      problemas.push(`${nombre} ${problema}`);
+    }
+  }
+
+  return true;
+}
+function comoQuedo({ entorno }: Partida, { fase, golpes, embocada, bola }: Jugador): string | null {
+  if (fase !== 'apunta' && fase !== 'listo') {
+    return `sigue ${fase}`;
+  }
+
+  if (golpes > 0 && !embocada) {
+    return `sumó ${golpes}`;
+  }
+
+  const metida = entorno.puestos.some(
+    ({ p }) =>
+      Math.hypot(p.x - bola.p.x, p.z - bola.p.z) < MEDIDAS.RADIO_BUMPER + bola.r - 0.05 &&
+      Math.abs(p.y - bola.p.y + bola.r) < 0.3
+  );
+  return fase === 'apunta' && metida ? 'quedó adentro' : null;
+}
+
+for (const { iCancha, iHoyo, nombre } of HOYOS) {
+  for (let caso = 0; caso < 6; caso++) {
+    let hecho = false;
+    // si ahí no se podía, se busca otro lugar
+    while (!hecho) {
+      hecho = ponerEncima(iCancha, iHoyo, caso, nombre);
     }
   }
 }
 
-comprobar(
-  !mal.length,
-  `encima: ${n} bumpers sobre pelotas quietas, ${corridas} las corrieron y ${rotos} se rompieron por falta de lugar${mal.length ? ' | MAL ' + mal.length + ': ' + mal.slice(0, 8).join('; ') : ''}`
+sinProblemas(
+  problemas,
+  `encima: ${puestos} bumpers sobre pelotas quietas, ${corridas} las corrieron y ${rotos} se rompieron por falta de lugar`
 );

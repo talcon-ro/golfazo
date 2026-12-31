@@ -1,3 +1,5 @@
+/* Lo que el jugador le puede pedir a la cámara */
+
 import type { V3 } from '../comun/tipos';
 import { juego, yo } from './estado';
 

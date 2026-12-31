@@ -25,6 +25,7 @@ export interface Oveja {
 const MUNDO = new THREE.Matrix4();
 const cuerpo = new THREE.Matrix4();
 
+/** Una por color, repartidas en la vuelta */
 export const nuevasOvejas = ({ azar }: Sorteo): Oveja[] =>
   COLORES.map((color, i) => ({
     lugar: { x: 0, y: 0, z: 0 },

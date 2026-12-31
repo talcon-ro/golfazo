@@ -1,25 +1,39 @@
-/* Medidas de la pelota, el hoyo, las paredes y los mecanismos. 1 unidad es más o menos 1 baldosa chica */
+/* Medidas de la pelota, el hoyo, las paredes y los mecanismos. 1 unidad es más o menos una baldosa chica */
 
-/** Medidas del mundo (1 unidad ≈ 1 baldosa chica) */
-export const M = {
-  G: 22, // gravedad
-  RB: 0.2, // radio normal de la pelota
-  RXL: 0.56, // Super Size: es más grande que el hoyo, así que queda trabada en la boca
-  RXS: 0.11, // Fun Size
-  RH: 0.5, // radio del hoyo: dos pelotas y media de ancho
-  PROF: 1.5, // profundidad del hoyo
+export const MEDIDAS = {
+  GRAVEDAD: 22,
+
+  // ---- la pelota ----
+  RADIO_PELOTA: 0.2,
+  /** Más grande que el hoyo a propósito: queda trabada en la boca */
+  RADIO_SUPER_SIZE: 0.56,
+  RADIO_FUN_SIZE: 0.11,
+
+  // ---- el hoyo ----
+  /** Dos pelotas y media de ancho */
+  RADIO_HOYO: 0.5,
+  PROFUNDIDAD_HOYO: 1.5,
+
+  // ---- las paredes ----
   ALTO_PARED: 0.5,
+  /** Las que bordean el piso */
   ANCHO_PARED: 0.4,
+  /** Las sueltas, en el medio de un hoyo */
   ANCHO_MURO: 0.36,
-  ANCHO_AIRE: 2.2,
-  ALTO_AIRE: 2.4, // el chorro de viento mide lo mismo que la hélice
-  R_BUMPER: 0.56,
+
+  // ---- los mecanismos ----
+  /** El chorro de viento mide lo mismo que la hélice que lo tira */
+  ANCHO_VIENTO: 2.2,
+  ALTO_VIENTO: 2.4,
+  RADIO_BUMPER: 0.56,
   ALTO_BUMPER: 0.3,
-  R_TRAMPOLIN: 0.8,
-  R_ASPA: 0.17,
+  RADIO_TRAMPOLIN: 0.8,
+  /** Cada brazo de un aspa es un tubo: su radio, a qué altura gira y el radio del eje */
+  RADIO_ASPA: 0.17,
   ALTO_ASPA: 0.25,
-  R_EJE: 0.34,
-  R_PORTAL: 0.66
+  RADIO_EJE: 0.34,
+  RADIO_PORTAL: 0.66
 };
-/** Cuánto camino vale un golpe: una copa que suma queda, para los bots, así de lejos */
-export const GOLPE = 8;
+
+/** Cuánto camino vale un golpe. Para los bots, una copa que suma golpes queda así de más lejos por cada uno */
+export const CAMINO_POR_GOLPE = 8;

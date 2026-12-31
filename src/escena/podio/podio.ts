@@ -42,14 +42,14 @@ export class Podio3D {
     jugadores: Puesto3D[],
     tema: Tema,
     semilla: number,
-    private alCaer: (puesto: number, p: V3) => void,
+    private alCaer: (puesto: number, punto: V3) => void,
     private suena: (q: SonidoDePodio) => void
   ) {
     const { raiz } = this;
     const taller = nuevoTaller(tema, semilla);
     ponerPlataforma(raiz, taller);
     ponerArco(raiz, taller);
-    this.luces = new Luces(raiz, tema.mec);
+    this.luces = new Luces(raiz, tema.mecanismos);
     this.reflectores = new Reflectores(raiz, taller);
     this.canones = new Canones(raiz, taller);
 
@@ -80,7 +80,7 @@ export class Podio3D {
   /** Punto arriba de la cabeza de cada jugador, para su cartel. Vacío mientras no apareció */
   cabezas(): { i: number; p: V3; abajo: boolean }[] {
     return this.pelotas
-      .filter(p => p.cayo && this.t > p.cae + 0.25)
+      .filter(pelota => pelota.cayo && this.t > pelota.cae + 0.25)
       .map(({ jugador, puesto, conTorre, x, z, piso, radio }) => ({
         i: jugador,
         abajo: !conTorre,
@@ -99,9 +99,9 @@ export class Podio3D {
       this.t = this.fin;
     }
 
-    for (const p of this.pelotas) {
-      if (p.puesto > 1 && this.t > p.cae) {
-        p.salio = true;
+    for (const pelota of this.pelotas) {
+      if (pelota.puesto > 1 && this.t > pelota.cae) {
+        pelota.salio = true;
       }
     }
 
@@ -132,23 +132,23 @@ export class Podio3D {
     this.serpentina.actualizar(dt, reloj);
   }
 
-  private actualizarPelota(p: Pelota, dt: number, salva: Salvas) {
+  private actualizarPelota(pelota: Pelota, dt: number, salva: Salvas) {
     const { t } = this;
-    p.grupo.visible = t >= p.sale;
-    if (!p.grupo.visible) {
+    pelota.grupo.visible = t >= pelota.sale;
+    if (!pelota.grupo.visible) {
       return;
     }
 
-    if (!p.salio) {
-      p.salio = true;
+    if (!pelota.salio) {
+      pelota.salio = true;
       this.suena('sale');
       salva({ x: 0, y: 0.1, z: HOYO.z }, 16, 'polvo');
     }
 
-    if (!p.cayo && t >= p.cae) {
-      p.cayo = true;
-      this.alCaer(p.puesto, { x: p.x, y: p.piso - p.radio, z: p.z });
-      if (p.puesto === 1) {
+    if (!pelota.cayo && t >= pelota.cae) {
+      pelota.cayo = true;
+      this.alCaer(pelota.puesto, { x: pelota.x, y: pelota.piso - pelota.radio, z: pelota.z });
+      if (pelota.puesto === 1) {
         this.canones.tirarTodos(60, salva);
         this.suena('salva');
         this.falta.canon = 2.6;
@@ -156,7 +156,7 @@ export class Podio3D {
       }
     }
 
-    moverPelota(p, this.pelotas, dt, t, this.hayGanador);
+    moverPelota(pelota, this.pelotas, dt, t, this.hayGanador);
   }
 
   /** Papelitos, cañonazos y cohetes. Los cohetes paran a los 14 segundos */
@@ -186,10 +186,10 @@ export class Podio3D {
   /** Siguen a quien va a caer y, al final, a quien ganó. En el redoble se vuelven locos */
   private apuntarReflectores(dt: number) {
     const { t, hayGanador } = this;
-    const ganadores = this.pelotas.filter(p => p.puesto === 1);
+    const ganadores = this.pelotas.filter(pelota => pelota.puesto === 1);
     const [sigue] = this.pelotas
-      .filter(p => p.conTorre && t > p.sale - 1 && t < p.cae + 0.9)
-      .sort((a, b) => a.puesto - b.puesto);
+      .filter(pelota => pelota.conTorre && t > pelota.sale - 1 && t < pelota.cae + 0.9)
+      .sort((pelota, b) => pelota.puesto - b.puesto);
     const redoble = t < this.gran - 0.2 && sigue?.puesto === 1 && t < sigue.sale;
     let brillo = hayGanador ? 0.5 : 0.85;
     if (t < 0.4) {

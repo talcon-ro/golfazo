@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { posMovil } from '../../mundo/mecanismos';
 import type { Aspa, Movil, Trampolin, Ventilador } from '../../mundo/tipos';
 import { geoAdorno } from '../adornos/adornos';
@@ -44,46 +44,46 @@ export class Mecanismos {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    const [color, detalle] = tema.mec;
+    const [color, detalle] = tema.mecanismos;
     const base = aero ? '#dff1fa' : '#241b38';
     const material = aero ? matGel() : matColor({ roughness: 0.32 });
     this.bumpers = new Serie(
       aero ? gBumperGel(color) : gBumper(color, detalle),
       material,
-      deTodos(lugares, m => m.bumpers),
+      deTodos(lugares, mundo => mundo.bumpers),
       padre
     );
     this.saltadores = new Serie(
       aero ? gSaltadorGel(tema.bandera) : gSaltador(color, detalle),
       material,
-      deTodos(lugares, m => m.trampolines),
+      deTodos(lugares, mundo => mundo.trampolines),
       padre
     );
     this.barras = new Serie(
       gBarra(),
       aero ? matBarra(color, detalle, 'aspa') : rayado(color, detalle, 5),
-      deTodos(lugares, m =>
-        m.aspas.flatMap(aspa => Array.from({ length: aspa.n }, (_, brazo) => ({ aspa, brazo })))
+      deTodos(lugares, mundo =>
+        mundo.aspas.flatMap(aspa => Array.from({ length: aspa.brazos }, (_, brazo) => ({ aspa, brazo })))
       ),
       padre
     );
     this.ejes = new Serie(
       gEje(base, color),
       material,
-      deTodos(lugares, m => m.aspas),
+      deTodos(lugares, mundo => mundo.aspas),
       padre
     );
     this.moviles = new Serie(
       new RoundedBoxGeometry(1, 1, 1, aero ? 4 : 2, aero ? 0.1 : 0.06),
       aero ? matBarra('#0e3f66', detalle, 'movil') : rayado(color, detalle, 3),
-      deTodos(lugares, m => m.moviles.filter(b => !b.piel)),
+      deTodos(lugares, mundo => mundo.moviles.filter(movil => !movil.aspecto)),
       padre
     );
     this.disfrazados = this.disfrazar(lugares, padre);
     this.helices = new Serie(
       aero ? gHelice(color) : gPalas(),
       aero ? material : matColor({ roughness: 0.3, emissive: '#7a4a00', emissiveIntensity: 0.25 }),
-      deTodos(lugares, m => m.ventiladores),
+      deTodos(lugares, mundo => mundo.ventiladores),
       padre
     );
     const guardas = new Serie(
@@ -92,21 +92,30 @@ export class Mecanismos {
       this.helices.lista,
       padre
     );
-    guardas.lista.forEach(({ dato: d, origen: o }, i) =>
-      guardas.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y + ALTO_VENTILADOR, d.z + o.z);
-        q.rotation.y = giroHacia(d);
+    guardas.lista.forEach(({ dato: ventilador, origen }, i) =>
+      guardas.poner(i, objeto => {
+        objeto.position.set(
+          ventilador.x + origen.x,
+          ventilador.y + origen.y + ALTO_VENTILADOR,
+          ventilador.z + origen.z
+        );
+        objeto.rotation.y = giroHacia(ventilador);
       })
     );
     const viento = new Corrientes(Math.max(1, guardas.lista.length), { enteras: aero });
     viento.poner(
-      guardas.lista.map(({ dato: d, origen: o }) => ({ ...d, x: d.x + o.x, y: d.y + o.y, z: d.z + o.z }))
+      guardas.lista.map(({ dato: ventilador, origen }) => ({
+        ...ventilador,
+        x: ventilador.x + origen.x,
+        y: ventilador.y + origen.y,
+        z: ventilador.z + origen.z
+      }))
     );
     padre.add(viento.malla);
   }
 
   private disfrazar(lugares: Lugar[], padre: THREE.Group): Disfrazado[] {
-    const pieles = new Set(lugares.flatMap(({ mundo }) => mundo.moviles.map(b => b.piel)));
+    const pieles = new Set(lugares.flatMap(({ mundo }) => mundo.moviles.map(movil => movil.aspecto)));
     return [...pieles]
       .filter(piel => piel)
       .map(piel => {
@@ -115,7 +124,7 @@ export class Mecanismos {
           serie: new Serie(
             geoAdorno(adorno, 1),
             matColor({ roughness: 0.5 }),
-            deTodos(lugares, m => m.moviles.filter(b => b.piel === piel)),
+            deTodos(lugares, mundo => mundo.moviles.filter(movil => movil.aspecto === piel)),
             padre
           ),
           medida,
@@ -140,22 +149,26 @@ export class Mecanismos {
     this.moverSaltadores();
     this.moverMolinetes(relojDe);
     this.moverBloques(reloj, relojDe);
-    this.helices.lista.forEach(({ dato: d, origen: o }, i) =>
-      this.helices.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y + ALTO_VENTILADOR, d.z + o.z);
-        q.rotation.set(reloj * -(5 + d.fuerza), giroHacia(d), 0, 'YXZ');
+    this.helices.lista.forEach(({ dato: ventilador, origen }, i) =>
+      this.helices.poner(i, objeto => {
+        objeto.position.set(
+          ventilador.x + origen.x,
+          ventilador.y + origen.y + ALTO_VENTILADOR,
+          ventilador.z + origen.z
+        );
+        objeto.rotation.set(reloj * -(5 + ventilador.fuerza), giroHacia(ventilador), 0, 'YXZ');
       })
     );
   }
 
   private moverBumpers() {
     const { bumpers } = this;
-    bumpers.lista.forEach(({ dato: d, origen: o }, i) => {
+    bumpers.lista.forEach(({ dato: d, origen }, i) => {
       const golpe = bumpers.pulso[i];
       const tiembla = Math.sin(golpe * 14) * golpe * 0.16;
-      bumpers.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.scale.set(1 + golpe * 0.22 + tiembla, 1 - tiembla, 1 + golpe * 0.22 + tiembla);
+      bumpers.poner(i, objeto => {
+        objeto.position.set(d.x + origen.x, d.y + origen.y, d.z + origen.z);
+        objeto.scale.set(1 + golpe * 0.22 + tiembla, 1 - tiembla, 1 + golpe * 0.22 + tiembla);
       });
       bumpers.malla.setColorAt(i, this.color.setScalar(1 + golpe * 3));
     });
@@ -166,49 +179,49 @@ export class Mecanismos {
 
   private moverSaltadores() {
     const { saltadores } = this;
-    saltadores.lista.forEach(({ dato: d, origen: o }, i) => {
+    saltadores.lista.forEach(({ dato: d, origen }, i) => {
       const golpe = saltadores.pulso[i];
-      saltadores.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.scale.set(1 + golpe * 0.1, 1 + Math.max(0, Math.sin(golpe * 10)) * golpe * 5, 1 + golpe * 0.1);
+      saltadores.poner(i, objeto => {
+        objeto.position.set(d.x + origen.x, d.y + origen.y, d.z + origen.z);
+        objeto.scale.set(1 + golpe * 0.1, 1 + Math.max(0, Math.sin(golpe * 10)) * golpe * 5, 1 + golpe * 0.1);
       });
     });
   }
 
   private moverMolinetes(relojDe: (hoyo: number) => number) {
-    this.barras.lista.forEach(({ hoyo, dato: { aspa: a, brazo }, origen: o }, i) =>
-      this.barras.poner(i, q => {
-        q.position.set(a.x + o.x, a.y + o.y + M.ALTO_ASPA, a.z + o.z);
-        q.rotation.y = a.fase + a.w * relojDe(hoyo) + (brazo * TAU) / a.n;
-        q.scale.set(a.largo + M.R_ASPA * 0.5, 1, 1);
+    this.barras.lista.forEach(({ hoyo, dato: { aspa, brazo }, origen }, i) =>
+      this.barras.poner(i, objeto => {
+        objeto.position.set(aspa.x + origen.x, aspa.y + origen.y + MEDIDAS.ALTO_ASPA, aspa.z + origen.z);
+        objeto.rotation.y = aspa.fase + aspa.velocidad * relojDe(hoyo) + (brazo * TAU) / aspa.brazos;
+        objeto.scale.set(aspa.largo + MEDIDAS.RADIO_ASPA * 0.5, 1, 1);
       })
     );
-    this.ejes.lista.forEach(({ hoyo, dato: d, origen: o }, i) =>
-      this.ejes.poner(i, q => {
-        q.position.set(d.x + o.x, d.y + o.y, d.z + o.z);
-        q.rotation.y = d.w * relojDe(hoyo);
+    this.ejes.lista.forEach(({ hoyo, dato: aspa, origen }, i) =>
+      this.ejes.poner(i, objeto => {
+        objeto.position.set(aspa.x + origen.x, aspa.y + origen.y, aspa.z + origen.z);
+        objeto.rotation.y = aspa.velocidad * relojDe(hoyo);
       })
     );
   }
 
   private moverBloques(reloj: number, relojDe: (hoyo: number) => number) {
-    this.moviles.lista.forEach(({ hoyo, dato: d, origen: o }, i) => {
-      const p = posMovil(d, relojDe(hoyo));
-      this.moviles.poner(i, q => {
-        q.position.set(p.x + o.x, d.y + o.y + d.h / 2 + 0.01, p.z + o.z);
-        q.rotation.y = d.ang;
-        q.scale.set(d.w, d.h, d.d);
+    this.moviles.lista.forEach(({ hoyo, dato: movil, origen }, i) => {
+      const p = posMovil(movil, relojDe(hoyo));
+      this.moviles.poner(i, objeto => {
+        objeto.position.set(p.x + origen.x, movil.y + origen.y + movil.alto / 2 + 0.01, p.z + origen.z);
+        objeto.rotation.y = movil.giro;
+        objeto.scale.set(movil.ancho, movil.alto, movil.largo);
       });
     });
     for (const { serie, medida, nada } of this.disfrazados) {
-      serie.lista.forEach(({ hoyo, dato: d, origen: o }, i) => {
-        const p = posMovil(d, relojDe(hoyo));
-        serie.poner(i, q => {
-          q.position.set(p.x + o.x, d.y + o.y + 0.01, p.z + o.z);
-          q.rotation.y = d.ang;
-          q.scale.set(d.w / medida[0], d.h / medida[1], d.d / medida[2]);
+      serie.lista.forEach(({ hoyo, dato: movil, origen }, i) => {
+        const p = posMovil(movil, relojDe(hoyo));
+        serie.poner(i, objeto => {
+          objeto.position.set(p.x + origen.x, movil.y + origen.y + 0.01, p.z + origen.z);
+          objeto.rotation.y = movil.giro;
+          objeto.scale.set(movil.ancho / medida[0], movil.alto / medida[1], movil.largo / medida[2]);
           if (nada) {
-            q.rotation.y += giroDelPez(d, relojDe(hoyo)) + 0.16 * Math.sin(reloj * 9);
+            objeto.rotation.y += giroDelPez(movil, relojDe(hoyo)) + 0.16 * Math.sin(reloj * 9);
           }
         });
       });
@@ -217,9 +230,9 @@ export class Mecanismos {
 }
 
 /** El pez mira para el lado hacia el que nada, y se da vuelta de a poco */
-function giroDelPez(d: Movil, t: number) {
-  const antes = posMovil(d, t - 0.02);
-  const despues = posMovil(d, t + 0.02);
-  const avance = (despues.x - antes.x) * Math.cos(d.ang) - (despues.z - antes.z) * Math.sin(d.ang);
+function giroDelPez(movil: Movil, t: number) {
+  const antes = posMovil(movil, t - 0.02);
+  const despues = posMovil(movil, t + 0.02);
+  const avance = (despues.x - antes.x) * Math.cos(movil.giro) - (despues.z - antes.z) * Math.sin(movil.giro);
   return Math.PI * (0.5 - Math.min(1, Math.max(-1, avance * 40)) * 0.5);
 }

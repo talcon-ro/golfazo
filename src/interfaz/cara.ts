@@ -1,3 +1,5 @@
+/* La carita de cada jugador */
+
 import { COLORES } from '../configuracion/colores/jugadores';
 
 /** Dónde va cada ojo */
@@ -29,4 +31,5 @@ export function cara(color: number, numero = color): string {
     <path d="${boca}" fill="${TINTA}" stroke="${TINTA}" stroke-width="1.200" stroke-linejoin="round"/>
   </svg>`;
 }
+/** La carita de ese jugador, con su color */
 export const caraDe = (j: { color: number; i: number }) => cara(j.color, j.i);

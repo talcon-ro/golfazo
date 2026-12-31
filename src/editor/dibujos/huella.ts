@@ -6,23 +6,24 @@ import type { Pieza } from '../../mapas/tipos';
 
 type Huella = [medioAncho: number, medioLargo: number, desde: number, hasta: number];
 
-export function huellaDe(p: Pieza): Huella {
-  const a = con(p);
-  switch (p.t) {
+/** El rectángulo o el círculo que ocupa una pieza vista de arriba */
+export function huellaDe(pieza: Pieza): Huella {
+  const completa = con(pieza);
+  switch (pieza.t) {
     case 'muro':
-      return a.as ? [a.la / 2, a.la / 2, 0, 0.5] : [a.la / 2, 0.16, 0, 0.5];
+      return completa.as ? [completa.la / 2, completa.la / 2, 0, 0.5] : [completa.la / 2, 0.16, 0, 0.5];
     case 'caja':
     case 'movil':
-      return [a.an / 2, a.la / 2, 0, a.al];
+      return [completa.an / 2, completa.la / 2, 0, completa.al];
     case 'impulso':
-      return [a.an / 2, a.la / 2, 0, 0.1];
+      return [completa.an / 2, completa.la / 2, 0, 0.1];
     case 'torre':
-      return [a.an / 2, a.la / 2, -3, 0.1];
+      return [completa.an / 2, completa.la / 2, -3, 0.1];
     case 'gente':
       return [1.1, 1.1, -1, 3];
     case 'adorno': {
-      const adorno = ADORNOS[a.q];
-      const radio = (adorno?.radio ?? 1) * a.s;
+      const adorno = ADORNOS[completa.q];
+      const radio = (adorno?.radio ?? 1) * completa.s;
       return [radio, radio, 0, adorno?.plano ? 0.1 : radio * 1.6];
     }
     case 'aspa':
@@ -47,5 +48,5 @@ export function huellaDe(p: Pieza): Huella {
   }
 }
 /** Se marca con un rectángulo; el resto, con un círculo */
-export const esCuadrada = (p: Pieza) =>
-  ['caja', 'movil', 'impulso', 'torre', 'gente'].includes(p.t) || (p.t === 'muro' && !p.as);
+export const esCuadrada = (pieza: Pieza) =>
+  ['caja', 'movil', 'impulso', 'torre', 'gente'].includes(pieza.t) || (pieza.t === 'muro' && !pieza.as);

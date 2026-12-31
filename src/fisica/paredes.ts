@@ -1,8 +1,8 @@
 /* Choques contra pisos y paredes */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import { enCaja } from '../mundo/geometria';
 import { Mat } from '../mundo/malla';
 import { suelo } from '../mundo/suelo';
@@ -12,125 +12,129 @@ import { girar, parar, type Tramo } from './tramo';
 import { cerca, cercanoTri } from './triangulo';
 
 /** El punto más hundido que encontró buscarContacto() */
-const contacto = { x: 0, y: 0, z: 0, mat: Mat.PISO, d2: 0, altura: 0 };
+const contacto = { x: 0, y: 0, z: 0, material: Mat.PISO, distancia2: 0, altura: 0 };
 /** Punto del triángulo más cercano a la pelota, en `cerca`. Devuelve a qué altura se la considera */
-function acercarATriangulo({ m, b, xl, baja }: Tramo, i: number): number {
-  const { p, r } = b;
+function acercarATriangulo({ mundo, bola, esXL, deMas }: Tramo, triangulo: number): number {
+  const { p, r } = bola;
   // el centro de una XL queda más alto que las paredes: contra ellas choca a la altura de una pelota normal, así no se les trepa. El costado de un borde abierto queda todo debajo de la pelota: ese no la frena
-  if (xl && m.mat[i] !== Mat.PISO) {
-    cercanoTri(m.tri, i * 9, p.x, p.y - baja, p.z);
-    if (p.y - baja - cerca.y < r * 0.5 && cerca.y > p.y - r + 0.06) {
-      return p.y - baja;
+  if (esXL && mundo.materiales[triangulo] !== Mat.PISO) {
+    cercanoTri(mundo.triangulos, triangulo * 9, p.x, p.y - deMas, p.z);
+    if (p.y - deMas - cerca.y < r * 0.5 && cerca.y > p.y - r + 0.06) {
+      return p.y - deMas;
     }
   }
 
-  cercanoTri(m.tri, i * 9, p.x, p.y, p.z);
+  cercanoTri(mundo.triangulos, triangulo * 9, p.x, p.y, p.z);
   return p.y;
 }
-function buscarContacto(t: Tramo, lista: ArrayLike<number>): boolean {
-  const { m, b, copa } = t;
-  const p = b.p;
-  let peor = b.r * b.r;
+function buscarContacto(tramo: Tramo, lista: ArrayLike<number>): boolean {
+  const { mundo, bola, copa } = tramo;
+  const p = bola.p;
+  let menor = bola.r * bola.r;
   let hay = false;
-  for (let q = 0; q < lista.length; q++) {
-    const i = lista[q];
-    const y = acercarATriangulo(t, i);
+  for (let k = 0; k < lista.length; k++) {
+    const triangulo = lista[k];
+    const altura = acercarATriangulo(tramo, triangulo);
     const dx = p.x - cerca.x;
-    const dy = y - cerca.y;
+    const dy = altura - cerca.y;
     const dz = p.z - cerca.z;
-    const d = dx * dx + dy * dy + dz * dz;
-    if (d >= peor) {
+    const distancia2 = dx * dx + dy * dy + dz * dz;
+    if (distancia2 >= menor) {
       continue;
     }
 
-    const mat = m.mat[i];
+    const material = mundo.materiales[triangulo];
     if (
-      mat === Mat.PISO &&
+      material === Mat.PISO &&
       copa >= 0 &&
-      Math.hypot(cerca.x - m.hoyos[copa].x, cerca.z - m.hoyos[copa].z) < M.RH
+      Math.hypot(cerca.x - mundo.hoyos[copa].x, cerca.z - mundo.hoyos[copa].z) < MEDIDAS.RADIO_HOYO
     ) {
       continue;
     }
 
-    peor = d;
+    menor = distancia2;
     hay = true;
     contacto.x = cerca.x;
     contacto.y = cerca.y;
     contacto.z = cerca.z;
-    contacto.mat = mat;
-    contacto.altura = y;
+    contacto.material = material;
+    contacto.altura = altura;
   }
 
-  contacto.d2 = peor;
-  return hay && peor >= 1e-12;
+  contacto.distancia2 = menor;
+  return hay && menor >= 1e-12;
 }
 /** Pisos y paredes: resuelve siempre el contacto más hundido primero */
-export function chocarTriangulos(t: Tramo, celdas: ArrayLike<number>[]) {
-  const { m, b } = t;
-  const { p, v, r } = b;
-  const ci = Math.floor(p.x - m.cx);
-  const cj = Math.floor(p.z - m.cz);
-  if (ci < 0 || cj < 0 || ci >= m.nx || cj >= m.nz) {
+export function chocarTriangulos(tramo: Tramo, celdas: ArrayLike<number>[]) {
+  const { mundo, bola } = tramo;
+  const { p, v, r } = bola;
+  const columna = Math.floor(p.x - mundo.celdasX);
+  const fila = Math.floor(p.z - mundo.celdasZ);
+  if (columna < 0 || fila < 0 || columna >= mundo.columnas || fila >= mundo.filas) {
     return;
   }
 
-  const lista = celdas[cj * m.nx + ci];
-  for (let it = 0; it < 4 && buscarContacto(t, lista); it++) {
-    const d = Math.sqrt(contacto.d2);
-    const n = { x: (p.x - contacto.x) / d, y: (contacto.altura - contacto.y) / d, z: (p.z - contacto.z) / d };
-    const e = r - d;
-    p.x += n.x * e;
-    p.y += n.y * e;
-    p.z += n.z * e;
+  const lista = celdas[fila * mundo.columnas + columna];
+  for (let vuelta = 0; vuelta < 4 && buscarContacto(tramo, lista); vuelta++) {
+    const distancia = Math.sqrt(contacto.distancia2);
+    const n = {
+      x: (p.x - contacto.x) / distancia,
+      y: (contacto.altura - contacto.y) / distancia,
+      z: (p.z - contacto.z) / distancia
+    };
+    const hundida = r - distancia;
+    p.x += n.x * hundida;
+    p.y += n.y * hundida;
+    p.z += n.z * hundida;
     const vn = v.x * n.x + v.y * n.y + v.z * n.z;
-    if (contacto.mat === Mat.PISO && n.y > 0.4) {
-      t.piso = true;
-      t.pend = Math.min(t.pend, n.y);
+    if (contacto.material === Mat.PISO && n.y > 0.4) {
+      tramo.tocaPiso = true;
+      tramo.derecho = Math.min(tramo.derecho, n.y);
       if (vn < 0) {
-        apoyar(t, n, vn);
+        apoyar(tramo, n, vn);
       }
 
       continue;
     }
 
-    t.toca = true;
+    tramo.tocaAlgo = true;
     if (n.y < 0.4) {
-      t.paredX = n.x;
-      t.paredZ = n.z;
+      tramo.paredX = n.x;
+      tramo.paredZ = n.z;
     }
 
     if (vn < 0) {
-      chocarPared(t, n, vn);
+      chocarPared(tramo, n, vn);
     }
   }
 }
 /** Llega al piso: pica si viene cayendo; si no, sigue la pendiente sin perder velocidad */
-function apoyar({ b, aviso }: Tramo, n: V3, vn: number) {
-  const { v, mods } = b;
+function apoyar({ bola, aviso }: Tramo, n: V3, vn: number) {
+  const { v, mods } = bola;
   const donde = { x: contacto.x, y: contacto.y, z: contacto.z };
-  const s = Math.hypot(v.x, v.y, v.z);
-  if (-vn <= 1.6 || -vn / s <= 0.3) {
+  const antes = Math.hypot(v.x, v.y, v.z);
+  if (-vn <= 1.6 || -vn / antes <= 0.3) {
     v.x -= vn * n.x;
     v.y -= vn * n.y;
     v.z -= vn * n.z;
-    const s2 = Math.hypot(v.x, v.y, v.z);
-    if (vn < -0.3 && s > 2.5 && s2 > 0) {
-      const q = Math.min(1.08, s / s2);
-      v.x *= q;
-      v.y *= q;
-      v.z *= q;
+    const despues = Math.hypot(v.x, v.y, v.z);
+    if (vn < -0.3 && antes > 2.5 && despues > 0) {
+      const recupera = Math.min(1.08, antes / despues);
+      v.x *= recupera;
+      v.y *= recupera;
+      v.z *= recupera;
     }
 
     return;
   }
 
   // al aterrizar de un salto pierde algo de envión
-  if (b.pad === -2) {
-    b.pad = -1;
+  if (bola.acelerador === -2) {
+    bola.acelerador = -1;
     v.x *= 0.8;
     v.z *= 0.8;
-    b.w.x *= 0.8;
-    b.w.z *= 0.8;
+    bola.w.x *= 0.8;
+    bola.w.z *= 0.8;
   }
 
   if (mods.sticky) {
@@ -140,21 +144,21 @@ function apoyar({ b, aviso }: Tramo, n: V3, vn: number) {
   }
 
   // pica y el roce le cambia el giro
-  const el = mods.zany ? 0.82 : F.PIQUE;
-  roce(b, n.x, n.y, n.z, 0.32 * (1 + el) * -vn);
+  const pique = mods.zany ? 0.82 : FISICA.PIQUE;
+  roce(bola, n.x, n.y, n.z, 0.32 * (1 + pique) * -vn);
   const vm = v.x * n.x + v.y * n.y + v.z * n.z;
-  v.x -= vm * n.x + vn * el * n.x;
-  v.y -= vm * n.y + vn * el * n.y;
-  v.z -= vm * n.z + vn * el * n.z;
+  v.x -= vm * n.x + vn * pique * n.x;
+  v.y -= vm * n.y + vn * pique * n.y;
+  v.z -= vm * n.z + vn * pique * n.z;
   aviso({ tipo: 'pique', p: donde, fuerza: -vn });
 }
-function chocarPared({ m, b, en, aviso }: Tramo, n: V3, vn: number) {
-  const { p, v, mods } = b;
+function chocarPared({ mundo, bola, entorno, aviso }: Tramo, n: V3, vn: number) {
+  const { p, v, mods } = bola;
   const donde = { x: contacto.x, y: contacto.y, z: contacto.z };
   if (mods.sticky) {
     parar(v);
     aviso({ tipo: 'pegote', p: donde, pared: false });
-  } else if (en.moco && n.y < 0.5) {
+  } else if (entorno.moco && n.y < 0.5) {
     // Sticky Walls
     v.x = (v.x - vn * n.x) * 0.12 - vn * 0.05 * n.x;
     v.z = (v.z - vn * n.z) * 0.12 - vn * 0.05 * n.z;
@@ -166,9 +170,9 @@ function chocarPared({ m, b, en, aviso }: Tramo, n: V3, vn: number) {
       aviso({ tipo: 'pegote', p: donde, pared: true });
     }
 
-    rodar(b);
+    rodar(bola);
   } else {
-    rebotarEnPared(b, n, vn);
+    rebotarEnPared(bola, n, vn);
     if (vn < -0.5) {
       aviso({ tipo: 'rebote', p: donde, fuerza: -vn });
     }
@@ -176,65 +180,65 @@ function chocarPared({ m, b, en, aviso }: Tramo, n: V3, vn: number) {
 
   // no se queda arriba de una pared
   if (n.y > 0.5) {
-    v.x += Number.isNaN(suelo(m, p.x + 0.5, p.z)) ? -1.2 : 1.2;
+    v.x += Number.isNaN(suelo(mundo, p.x + 0.5, p.z)) ? -1.2 : 1.2;
   }
 }
-function rebotarEnPared(b: Bola, n: V3, vn: number) {
-  const { v, mods } = b;
-  let el = F.REBOTE;
+function rebotarEnPared(bola: Bola, n: V3, vn: number) {
+  const { v, mods } = bola;
+  let rebote = FISICA.REBOTE;
   if (mods.zany) {
-    el = b.t < 6 ? 0.9 + Math.random() * 0.35 : 0.5;
+    rebote = bola.t < 6 ? 0.9 + Math.random() * 0.35 : 0.5;
   }
 
-  v.x = (v.x - vn * n.x) * F.TANG - vn * el * n.x;
-  v.y = (v.y - vn * n.y) * F.TANG - vn * el * n.y;
-  v.z = (v.z - vn * n.z) * F.TANG - vn * el * n.z;
+  v.x = (v.x - vn * n.x) * FISICA.CONSERVA_AL_ROZAR - vn * rebote * n.x;
+  v.y = (v.y - vn * n.y) * FISICA.CONSERVA_AL_ROZAR - vn * rebote * n.y;
+  v.z = (v.z - vn * n.z) * FISICA.CONSERVA_AL_ROZAR - vn * rebote * n.z;
   // Zany Ball sale para cualquier lado
   if (mods.zany && vn < -1) {
-    const a = (Math.random() - 0.5) * 0.9;
-    girar(v, Math.cos(a), Math.sin(a));
+    const desvio = (Math.random() - 0.5) * 0.9;
+    girar(v, Math.cos(desvio), Math.sin(desvio));
   }
 
-  const q = Math.hypot(v.x, v.z);
-  if (q > 24) {
-    v.x *= 24 / q;
-    v.z *= 24 / q;
+  const rapidez = Math.hypot(v.x, v.z);
+  if (rapidez > 24) {
+    v.x *= 24 / rapidez;
+    v.z *= 24 / rapidez;
   }
 
   if (n.y < 0.5) {
-    rodar(b, 0.92);
+    rodar(bola, 0.92);
   }
 }
 /** Apretada entre un bumper, un aspa o un bloque móvil y una pared: nunca termina del otro lado */
-export function sacarDeLaPared({ m, b, baja, x0, z0 }: Tramo) {
-  const { p, v, r } = b;
-  for (const c of m.cajas) {
-    if (p.y - baja > c.y + c.h || p.y < c.y - 0.3) {
+export function sacarDeLaPared({ mundo, bola, deMas, antesX, antesZ }: Tramo) {
+  const { p, v, r } = bola;
+  for (const caja of mundo.cajas) {
+    if (p.y - deMas > caja.y + caja.alto || p.y < caja.y - 0.3) {
       continue;
     }
 
-    const [u, w] = enCaja(c, p.x, p.z);
-    if (Math.abs(u) >= c.w / 2 || Math.abs(w) >= c.d / 2) {
+    const [u, w] = enCaja(caja, p.x, p.z);
+    if (Math.abs(u) >= caja.ancho / 2 || Math.abs(w) >= caja.largo / 2) {
       continue;
     }
 
-    const [u0, w0] = enCaja(c, x0, z0);
-    if (Math.abs(u0) < c.w / 2 && Math.abs(w0) < c.d / 2) {
-      const q = (c.w / 2 - Math.abs(u) + r) * (Math.sign(u) || 1);
-      const s = (c.d / 2 - Math.abs(w) + r) * (Math.sign(w) || 1);
-      const [x1, z1] = enCaja({ x: 0, z: 0, ang: c.ang }, 1, 0);
-      const [x2, z2] = enCaja({ x: 0, z: 0, ang: c.ang }, 0, 1);
-      const porU = Math.abs(q) < Math.abs(s);
-      p.x += porU ? x1 * q : z1 * s;
-      p.z += porU ? x2 * q : z2 * s;
+    const [antesU, antesW] = enCaja(caja, antesX, antesZ);
+    if (Math.abs(antesU) < caja.ancho / 2 && Math.abs(antesW) < caja.largo / 2) {
+      const saleU = (caja.ancho / 2 - Math.abs(u) + r) * (Math.sign(u) || 1);
+      const saleW = (caja.largo / 2 - Math.abs(w) + r) * (Math.sign(w) || 1);
+      const [x1, z1] = enCaja({ x: 0, z: 0, giro: caja.giro }, 1, 0);
+      const [x2, z2] = enCaja({ x: 0, z: 0, giro: caja.giro }, 0, 1);
+      const porU = Math.abs(saleU) < Math.abs(saleW);
+      p.x += porU ? x1 * saleU : z1 * saleW;
+      p.z += porU ? x2 * saleU : z2 * saleW;
     } else {
-      p.x = x0;
-      p.z = z0;
+      p.x = antesX;
+      p.z = antesZ;
     }
 
     v.x *= -0.5;
     v.z *= -0.5;
-    rodar(b);
+    rodar(bola);
     return;
   }
 }

@@ -1,7 +1,7 @@
 /* Los aceleradores: alfombras con flechas que corren, acostadas sobre el piso que tienen debajo */
 import * as THREE from 'three';
 import type { Tema } from '../../configuracion/colores/tema';
-import { AI as PASOS_ANCHO, LI as PASOS_LARGO } from '../../mundo/impulsos';
+import { A_LO_ANCHO as PASOS_ANCHO, A_LO_LARGO as PASOS_LARGO } from '../../mundo/impulsos';
 import type { Impulso } from '../../mundo/tipos';
 import { brillo } from '../comun/colores';
 import { UNIFORMES } from '../materiales/uniformes';
@@ -13,8 +13,8 @@ function geometria(impulsos: Repetido<Impulso>[]) {
   const puntos: number[] = [];
   const uv: number[] = [];
   const indices: number[] = [];
-  for (const { dato: d, origen: o } of impulsos) {
-    const llano = d.ys.every(y => y === d.y);
+  for (const { dato: d, origen } of impulsos) {
+    const llano = d.alturas.every(y => y === d.y);
     const n = llano ? 1 : PASOS_LARGO;
     const a = llano ? 1 : PASOS_ANCHO;
     const base = puntos.length / 3;
@@ -23,9 +23,9 @@ function geometria(impulsos: Repetido<Impulso>[]) {
         const l = (i / n - 0.5) * d.largo;
         const w = (k / a - 0.5) * d.ancho;
         puntos.push(
-          d.x + o.x + d.dx * l + d.dz * w,
-          (llano ? d.y : d.ys[i * (a + 1) + k]) + o.y + 0.02,
-          d.z + o.z + d.dz * l - d.dx * w
+          d.x + origen.x + d.dx * l + d.dz * w,
+          (llano ? d.y : d.alturas[i * (a + 1) + k]) + origen.y + 0.02,
+          d.z + origen.z + d.dz * l - d.dx * w
         );
         uv.push(i / n, k / a);
       }
@@ -47,7 +47,7 @@ function geometria(impulsos: Repetido<Impulso>[]) {
   return g;
 }
 
-function colorDeFlecha({ mec, aero }: Tema) {
+function colorDeFlecha({ mecanismos: mec, aero }: Tema) {
   const claro = aero ? '#fff6d8' : '#edd773';
   return brillo(mec[1] === '#ffffff' ? claro : mec[1], 1.15);
 }
@@ -57,7 +57,7 @@ function material(tema: Tema) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uT: UNIFORMES.uT,
-      a: { value: new THREE.Color(tema.mec[0]) },
+      a: { value: new THREE.Color(tema.mecanismos[0]) },
       b: { value: colorDeFlecha(tema) }
     },
     polygonOffset: true,
@@ -70,7 +70,7 @@ function material(tema: Tema) {
 }
 
 export function ponerImpulsos(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
-  const impulsos = deTodos(lugares, m => m.impulsos);
+  const impulsos = deTodos(lugares, mundo => mundo.impulsos);
   if (!impulsos.length) {
     return;
   }

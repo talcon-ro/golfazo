@@ -1,3 +1,5 @@
+/* Lo que los poderes le agregan a la cancha */
+
 import type { Object3D } from 'three';
 import { posTornado, type Entorno } from '../../fisica/entorno';
 import { soltar } from '../comun/soltar';
@@ -70,7 +72,7 @@ export class EntornoEnEscena {
     for (const datos of puestos) {
       let puesto = this.puestos.get(datos.id);
       if (!puesto) {
-        puesto = new Puesto(datos, tema.mec[0]);
+        puesto = new Puesto(datos, tema.mecanismos[0]);
         this.puestos.set(datos.id, puesto);
         raiz.add(puesto.raiz);
       }
@@ -78,7 +80,7 @@ export class EntornoEnEscena {
       puesto.actualizar(datos.golpes, dt, reloj);
     }
 
-    this.sacar(this.puestos, id => puestos.some(q => q.id === id));
+    this.sacar(this.puestos, id => puestos.some(puesto => puesto.id === id));
   }
 
   private ponerTornados({ tornados, t: ahora }: Entorno, dt: number) {
@@ -109,22 +111,26 @@ export class EntornoEnEscena {
   }
 
   private ponerVientos({ rafagas }: Entorno) {
-    const clave = rafagas.map(r => r.fin.toFixed(1)).join();
+    const clave = rafagas.map(rafaga => rafaga.fin.toFixed(1)).join();
     if (clave === this.vientosPuestos) {
       return;
     }
 
     this.vientosPuestos = clave;
     const { mundo, altura } = this.escena;
-    const enTodoElHoyo = rafagas.filter(r => r.x === undefined);
-    const desdeUnPunto = rafagas.filter(r => r.x !== undefined).slice(-4);
+    const enTodoElHoyo = rafagas.filter(rafaga => rafaga.x === undefined);
+    const desdeUnPunto = rafagas.filter(rafaga => rafaga.x !== undefined).slice(-4);
     const lineas = enTodoElHoyo.length > 1 ? 44 : 90;
     this.vendavales.poner(
-      enTodoElHoyo.slice(-2).flatMap(r => vendaval(mundo, altura, { x: r.dx, z: r.dz }, lineas))
+      enTodoElHoyo
+        .slice(-2)
+        .flatMap(rafaga => vendaval(mundo, altura, { x: rafaga.dx, z: rafaga.dz }, lineas))
     );
     const tramos = Math.floor(48 / desdeUnPunto.length);
     this.chorros.poner(
-      desdeUnPunto.flatMap(r => chorro(mundo, altura, { x: r.x!, z: r.z! }, { x: r.dx, z: r.dz }, tramos))
+      desdeUnPunto.flatMap(rafaga =>
+        chorro(mundo, altura, { x: rafaga.x!, z: rafaga.z! }, { x: rafaga.dx, z: rafaga.dz }, tramos)
+      )
     );
   }
 }

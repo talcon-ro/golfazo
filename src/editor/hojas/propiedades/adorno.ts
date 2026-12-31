@@ -11,24 +11,27 @@ import { numeroVivo } from './numeros';
 
 export function adorno(ed: Editor, elegidas: Pieza[]): HTMLElement[] {
   const cual = elegidor('Adorno', todosPorGrupo(), elegidas[0].q ?? 'arbol', id =>
-    cambiarElegidas(ed, 'q', p => {
-      p.q = id;
-      if (p.r) {
-        p.r = ADORNOS[id].radio;
+    cambiarElegidas(ed, 'q', pieza => {
+      pieza.q = id;
+      if (pieza.r) {
+        pieza.r = ADORNOS[id].radio;
       }
     })
   );
   const variante = numeroVivo(
     'Variante',
-    () => enComun(ed, p => p.c ?? 0),
-    valor => cambiarElegidas(ed, 'c', p => (p.c = valor)),
+    () => enComun(ed, pieza => pieza.c ?? 0),
+    valor => cambiarElegidas(ed, 'c', pieza => (pieza.c = valor)),
     { paso: 1, min: 0, max: 99 }
   );
   const macizo = llave(
     'Macizo sobre el camino',
     E.obstaculo,
-    elegidas.every(p => !!p.r),
-    si => cambiarElegidas(ed, 'r', p => pon(p, 'r', si ? (ADORNOS[p.q ?? 'arbol']?.radio ?? 1) : undefined))
+    elegidas.every(pieza => !!pieza.r),
+    si =>
+      cambiarElegidas(ed, 'r', pieza =>
+        pon(pieza, 'r', si ? (ADORNOS[pieza.q ?? 'arbol']?.radio ?? 1) : undefined)
+      )
   );
   return [cual, cuadro('ed-nums', variante), cuadro('ed-ops', macizo)];
 }

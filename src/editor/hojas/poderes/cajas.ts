@@ -35,8 +35,8 @@ export function ventanaCajas(cajas: Cajas, alVolver?: () => void) {
     const propias = conPoderesPropios(cajas).length;
     const falta = queFalta(cajas);
     poderes.marcar(actuales);
-    for (const b of quien.querySelectorAll<HTMLElement>('[data-s]')) {
-      b.setAttribute('aria-pressed', String((b.dataset.s === '1') === lista.sonPropios));
+    for (const boton of quien.querySelectorAll<HTMLElement>('[data-s]')) {
+      boton.setAttribute('aria-pressed', String((boton.dataset.s === '1') === lista.sonPropios));
     }
 
     cualquiera.hidden = lista.sonPropios;
@@ -58,8 +58,8 @@ export function ventanaCajas(cajas: Cajas, alVolver?: () => void) {
     mostrar();
   };
 
-  for (const b of quien.querySelectorAll<HTMLElement>('[data-s]')) {
-    b.onclick = () => cambiar(() => lista.usarPropios(b.dataset.s === '1'));
+  for (const boton of quien.querySelectorAll<HTMLElement>('[data-s]')) {
+    boton.onclick = () => cambiar(() => lista.usarPropios(boton.dataset.s === '1'));
   }
 
   cualquiera.onclick = () => cambiar(() => lista.poner([]));
@@ -86,11 +86,11 @@ class ListaDePoderes {
 
   constructor(private cajas: Cajas) {
     this.elegidas = cajas.elegidas();
-    this.sonPropios = this.elegidas.some(p => p.po?.length);
+    this.sonPropios = this.elegidas.some(pieza => pieza.po?.length);
   }
 
   poderes(): IdPoder[] {
-    const propios = this.elegidas.find(p => p.po?.length)?.po;
+    const propios = this.elegidas.find(pieza => pieza.po?.length)?.po;
     return (this.sonPropios ? propios : this.cajas.hoyo().poderes) ?? [];
   }
 

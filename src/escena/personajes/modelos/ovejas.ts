@@ -27,29 +27,33 @@ export const OVEJAS = {
     fundir(
       [
         { forma: esfera(0.32, 18, 13), color: '#4b3f66', lugar: [0, 0.12, 0.98], escala: [0.88, 1.02, 0.92] },
-        ...aLosLados(s => [
+        ...aLosLados(lado => [
           {
             forma: esfera(0.15, 10, 7),
             color: '#5b4d7a',
-            lugar: trio(s * 0.37, 0.2, 0.92),
-            giro: trio(0, 0, -s * 0.35),
+            lugar: trio(lado * 0.37, 0.2, 0.92),
+            giro: trio(0, 0, -lado * 0.35),
             escala: trio(1.3, 0.5, 0.6)
           },
           {
             forma: esfera(0.09, 8, 6),
             color: '#ffb0c0',
-            lugar: trio(s * 0.385, 0.19, 0.965),
-            giro: trio(0, 0, -s * 0.35),
+            lugar: trio(lado * 0.385, 0.19, 0.965),
+            giro: trio(0, 0, -lado * 0.35),
             escala: trio(1.3, 0.4, 0.4)
           },
           ...[0.32, -0.5].map(z => ({
             forma: capsula(0.085, 0.24, 8),
             color: '#4b3f66',
-            lugar: trio(s * 0.28, -0.5, z)
+            lugar: trio(lado * 0.28, -0.5, z)
           }))
         ]),
         { forma: esfera(0.24, 12, 9), color: BLANCO, lugar: [0, 0.42, 0.93], escala: [1.1, 0.7, 0.9] },
-        ...aLosLados(s => ({ forma: esfera(0.02, 6, 5), color: '#2a2140', lugar: [s * 0.055, 0.03, 1.265] }))
+        ...aLosLados(lado => ({
+          forma: esfera(0.02, 6, 5),
+          color: '#2a2140',
+          lugar: [lado * 0.055, 0.03, 1.265]
+        }))
       ],
       true
     )

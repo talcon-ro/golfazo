@@ -5,7 +5,7 @@ import { correrVista, girarVista, puntoDelHoyo } from '../camara';
 import { asaDebajo, bordeDebajo, piezaDebajo } from '../debajo';
 import type { Editor } from '../editor';
 import { tirarDelAsa } from '../manijas/tirar';
-import type { Gesto } from '../tipos';
+import type { Gesto, GestoDibujo, GestoToque } from '../tipos';
 import { borrarDebajo, cambiarPared } from '../trazo';
 import { moverPinza } from './pinza';
 
@@ -33,16 +33,17 @@ export function alMover(ed: Editor, e: PointerEvent) {
 }
 /** Sin apretar nada: el cursor cambia si está sobre algo que se puede agarrar */
 function marcarSiHayAlgo(ed: Editor, x: number, y: number) {
-  const seAgarra = !ed.previa && ed.herr === 'mano' && !!(asaDebajo(ed, x, y) || piezaDebajo(ed, x, y));
-  ed.lz.classList.toggle('sobre', seAgarra);
+  const seAgarra =
+    !ed.previa && ed.herramienta === 'mano' && !!(asaDebajo(ed, x, y) || piezaDebajo(ed, x, y));
+  ed.lienzo.classList.toggle('sobre', seAgarra);
 }
 
-function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; y: number }) {
+function seguirGesto(ed: Editor, gesto: Gesto, e: PointerEvent, antes: { x: number; y: number }) {
   const { clientX: x, clientY: y, altKey: libre } = e;
   const conElDedo = e.pointerType !== 'mouse';
-  switch (g.t) {
+  switch (gesto.tipo) {
     case 'camara':
-      if (g.orbita) {
+      if (gesto.orbita) {
         girarVista(ed, x - antes.x, y - antes.y);
       } else {
         correrVista(ed, antes.x, antes.y, x, y);
@@ -50,11 +51,11 @@ function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; 
 
       break;
     case 'marco':
-      g.x1 = x;
-      g.y1 = y;
+      gesto.x1 = x;
+      gesto.y1 = y;
       break;
     case 'dibujo':
-      seguirDibujo(ed, g, x, y);
+      seguirDibujo(ed, gesto, x, y);
       break;
     case 'goma':
       borrarDebajo(ed, x, y, conElDedo);
@@ -68,41 +69,35 @@ function seguirGesto(ed: Editor, g: Gesto, e: PointerEvent, antes: { x: number; 
       break;
     }
     case 'toque':
-      if (Math.hypot(x - g.x, y - g.y) > (conElDedo ? 9 : 5)) {
-        empezarArrastre(ed, g, x, y, libre);
+      if (Math.hypot(x - gesto.x, y - gesto.y) > (conElDedo ? 9 : 5)) {
+        empezarArrastre(ed, gesto, x, y, libre);
       }
 
       break;
     case 'mover':
       arrastrarPiezas(ed, x, y, libre);
       break;
-    case 'asa':
-      g.movio = true;
-      tirarDelAsa(ed, g, x, y, libre);
+    case 'manija':
+      gesto.movio = true;
+      tirarDelAsa(ed, gesto, x, y, libre);
       break;
   }
 }
 /** Anota un punto cada 30 cm */
-function seguirDibujo(ed: Editor, g: Extract<Gesto, { t: 'dibujo' }>, x: number, y: number) {
-  const punto = puntoDelHoyo(ed, x, y, g.h);
-  const ultimo = g.l[g.l.length - 1];
+function seguirDibujo(ed: Editor, gesto: GestoDibujo, x: number, y: number) {
+  const punto = puntoDelHoyo(ed, x, y, gesto.altura);
+  const ultimo = gesto.puntos[gesto.puntos.length - 1];
   if (punto && Math.hypot(punto[0] - ultimo[0], punto[1] - ultimo[1]) > 0.3) {
-    g.l.push(punto);
+    gesto.puntos.push(punto);
   }
 }
 /** Un toque que se alejó: es un arrastre. Las piezas trabadas no se mueven, salvo con Alt */
-function empezarArrastre(
-  ed: Editor,
-  g: Extract<Gesto, { t: 'toque' }>,
-  x: number,
-  y: number,
-  libre: boolean
-) {
-  if (g.p.fija && !libre) {
+function empezarArrastre(ed: Editor, gesto: GestoToque, x: number, y: number, libre: boolean) {
+  if (gesto.pieza.fija && !libre) {
     ed.gesto = null;
     return;
   }
 
-  agarrarPiezas(ed, g.p, g.x, g.y);
+  agarrarPiezas(ed, gesto.pieza, gesto.x, gesto.y);
   arrastrarPiezas(ed, x, y, libre);
 }

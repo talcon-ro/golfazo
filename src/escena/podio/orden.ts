@@ -4,6 +4,7 @@ import type { Puesto3D, Turno } from './tipos';
 
 /** Lo que tarda cada pelota en el aire, y cada torre en subir */
 export const VUELO = 1.2;
+/** Segundos que tarda una pelota en subir a su torre */
 export const SUBIDA = 0.62;
 /** Segundos desde que cae quien ganó hasta que entra la tabla */
 const FESTEJO = 2.2;

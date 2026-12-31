@@ -10,6 +10,7 @@ const CUANTAS = 4;
 /** Altura del centro cuando está apoyada */
 export const APOYADA = RADIO_PELOTA + 0.004;
 
+/** Un tramo del recorrido, de un apoyo a otro */
 export interface Salto {
   desde: THREE.Vector3;
   hasta: THREE.Vector3;
@@ -36,6 +37,7 @@ function vestir(malla: Pelotita['malla'], deFutbol: boolean) {
   malla.material = matDePelota(new THREE.Color(color), { piel: deFutbol ? FUTBOL : undefined });
 }
 
+/** Las pelotas del nombre, cada una en su parte del recorrido */
 export class Pelotitas {
   private lista: Pelotita[];
   private antes = new THREE.Vector3();
@@ -57,11 +59,11 @@ export class Pelotitas {
 
   /** Alguna que no esté en el aire */
   get hayLibre() {
-    return this.lista.some(p => !p.malla.visible);
+    return this.lista.some(pelotita => !pelotita.malla.visible);
   }
 
   tirar(saltos: Salto[], deFutbol: boolean) {
-    const libre = this.lista.find(p => !p.malla.visible);
+    const libre = this.lista.find(pelotita => !pelotita.malla.visible);
     if (libre) {
       libre.saltos = saltos;
       libre.avance = 0;
@@ -72,37 +74,37 @@ export class Pelotitas {
   }
 
   quitar() {
-    for (const p of this.lista) {
-      p.malla.visible = false;
-      p.saltos = [];
+    for (const pelotita of this.lista) {
+      pelotita.malla.visible = false;
+      pelotita.saltos = [];
     }
   }
 
   actualizar(dt: number) {
-    for (const p of this.lista) {
-      if (p.malla.visible) {
-        this.mover(p, dt);
+    for (const pelotita of this.lista) {
+      if (pelotita.malla.visible) {
+        this.mover(pelotita, dt);
       }
     }
   }
 
-  private mover(p: Pelotita, dt: number) {
-    const [salto] = p.saltos;
+  private mover(pelotita: Pelotita, dt: number) {
+    const [salto] = pelotita.saltos;
     if (!salto) {
-      p.malla.visible = false;
+      pelotita.malla.visible = false;
       return;
     }
 
-    const lugar = p.malla.position;
+    const lugar = pelotita.malla.position;
     this.antes.copy(lugar);
-    p.avance += dt / salto.dura;
-    ponerEn(lugar, salto, min(1, p.avance));
-    this.rodar(p.malla);
-    if (p.avance >= 1) {
-      p.avance = 0;
-      p.saltos.shift();
+    pelotita.avance += dt / salto.dura;
+    ponerEn(lugar, salto, min(1, pelotita.avance));
+    this.rodar(pelotita.malla);
+    if (pelotita.avance >= 1) {
+      pelotita.avance = 0;
+      pelotita.saltos.shift();
       salto.alLlegar?.();
-      p.malla.visible = p.saltos.length > 0;
+      pelotita.malla.visible = pelotita.saltos.length > 0;
     }
   }
 

@@ -1,227 +1,260 @@
-import { M } from '../../src/configuracion/medidas';
+/* Reglas sueltas de los poderes: hasta cuándo se pueden usar, a quién alcanzan y cuánto empujan */
+
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import { IDS, PODERES, type IdPoder } from '../../src/configuracion/poderes';
-import { sinTiempo, VIDAS } from '../../src/configuracion/reglas';
-import { suelo } from '../../src/mundo/suelo';
+import { golpesSinTiempo, VIDAS_DEL_BUMPER } from '../../src/configuracion/reglas';
+import type { Mundo } from '../../src/mundo/tipos';
 import { motivoNoLugar } from '../../src/partida/lugares';
 import { balanceo, tresMiras } from '../../src/partida/mira';
+import type { Partida } from '../../src/partida/partida';
 import { motivoNoUsar, usarPoder } from '../../src/partida/poderes';
-import { comprobar } from '../comun/comprobar';
-import { correr, partidaNueva } from '../comun/partida';
+import type { Jugador } from '../../src/partida/tipos';
+import { comprobar, sinProblemas } from '../comun/comprobar';
+import { apoyoEn, puntoAlAzar } from '../comun/lugares';
+import { correr, hubo, partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-{
-  const { p, l } = partidaNueva(1);
-  const j = p.jug[0];
+const enGrados = (radianes: number) => (radianes * 180) / Math.PI;
+
+function sinMaximoDeGolpes() {
+  const TIROS = 40;
+  const { partida, avisos } = partidaNueva(1);
+  const [j] = partida.jugadores;
   j.reloj = 1e6;
-  let n = 0;
-  for (let i = 0; i < 40; i++) {
-    while (!p.puede(j)) {
-      p.paso();
+  for (let i = 0; i < TIROS; i++) {
+    while (!partida.puede(j)) {
+      partida.paso();
     }
 
-    p.disparar(j, i % 2 ? Math.PI : 0, 0.04);
-    n++;
+    partida.disparar(j, i % 2 ? Math.PI : 0, 0.04);
   }
 
-  correr(p, 3);
+  correr(partida, 3);
   comprobar(
-    j.golpes === n && j.fase !== 'listo' && !l.some(a => a.a === 'limite'),
-    `sin máximo de golpes: ${n} tiros seguidos y el hoyo sigue abierto`
+    j.golpes === TIROS && j.fase !== 'listo' && !hubo(avisos, 'limite'),
+    `sin máximo de golpes: ${TIROS} tiros seguidos y el hoyo sigue abierto`
   );
 }
 
-{
-  const { p } = partidaNueva(1);
-  const j = p.jug[0];
+function conElRelojAgotado() {
+  const { partida } = partidaNueva(1);
+  const [j] = partida.jugadores;
   j.golpes = 7;
   j.reloj = 0.01;
-  correr(p, 0.1);
+  correr(partida, 0.1);
   comprobar(
-    j.fase === 'listo' && j.golpes === sinTiempo(7, p.m.par) && j.golpes === 9,
+    j.fase === 'listo' && j.golpes === golpesSinTiempo(7, partida.mundo.par) && j.golpes === 9,
     `reloj agotado con 7 golpes: anota ${j.golpes}`
   );
 }
 
-for (const turnos of [false, true]) {
-  const mal: string[] = [];
-  const libres: string[] = [];
-  const no: string[] = [];
-  for (const id of IDS) {
-    const { p } = partidaNueva(3, { turnos });
-    const [a, b, c] = p.jug;
-    for (const j of [a, b, c]) {
-      j.salio = true;
-    }
+/* ---------- después de embocar ---------- */
 
-    a.fase = 'listo';
-    a.embocada = true;
-    a.golpes = 2;
-    a.poderes = [id];
-    b.poderes = ['magnet'];
-    if (turnos) {
-      p.turno = b;
-    }
-
-    const m = p.m;
-    const q = { x: 0, y: 0, z: 0 };
-    if (PODERES[id].pide === 'punto') {
-      let k = 0;
-      do {
-        q.x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
-        q.z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
-      } while (motivoNoLugar(p, a, id, q.x, q.z) && k++ < 4000);
-    }
-
-    const ok = usarPoder(p, a, 0, { p: q, dir: 1, otro: b });
-    const personal = PODERES[id].clase === 'personal' || id === 'swap';
-    if (ok === personal) {
-      mal.push(id + (ok ? ' se pudo' : ' no se pudo: ' + motivoNoUsar(p, a, id)));
-    }
-
-    (ok ? libres : no).push(id);
-    const en = p.en;
-    const efecto: Partial<Record<IdPoder, boolean>> = {
-      steal: a.poderes[0] === 'magnet' && !b.poderes.length,
-      unlova: a.repele > 0,
-      gas: b.gas > 0 && c.gas > 0,
-      bumper: en.puestos.length === 1,
-      negro: en.puestos.length === 1,
-      tornado: en.tornados.length === 1,
-      wind: en.rafagas.length === 1,
-      walls: en.moco,
-      ice: en.hielo
-    };
-    if (
-      ok &&
-      !(
-        efecto[id] ??
-        ((b.prox as Record<string, boolean>)[id] &&
-          (c.prox as Record<string, boolean>)[id] &&
-          !(a.prox as Record<string, boolean>)[id])
-      )
-    ) {
-      mal.push(id + ' sin efecto');
-    }
+/** Quien ya embocó usa un poder. Devuelve si pudo, y si se notó en los demás */
+function usarDespuesDeEmbocar(id: IdPoder, turnos: boolean) {
+  const { partida } = partidaNueva(3, { turnos });
+  const [yo, otro, tercero] = partida.jugadores;
+  for (const jugador of partida.jugadores) {
+    jugador.salio = true;
   }
 
-  comprobar(
-    !mal.length,
-    `después de embocar (${turnos ? 'por turnos' : 'todos a la vez'}) se usan ${libres.length}: ${libres.join(', ')}. Para el próximo hoyo: ${no.join(', ')}${mal.length ? ' | MAL: ' + mal.join('; ') : ''}`
+  Object.assign(yo, { fase: 'listo', embocada: true, golpes: 2, poderes: [id] });
+  otro.poderes = ['magnet'];
+  if (turnos) {
+    partida.turno = otro;
+  }
+
+  const lugar = { x: 0, y: 0, z: 0 };
+  if (PODERES[id].pide === 'punto') {
+    let intentos = 0;
+    do {
+      Object.assign(lugar, puntoAlAzar(partida.mundo));
+    } while (motivoNoLugar(partida, yo, id, lugar.x, lugar.z) && intentos++ < 4000);
+  }
+
+  const sePudo = usarPoder(partida, yo, 0, { p: lugar, dir: 1, otro });
+  return {
+    sePudo,
+    motivo: sePudo ? '' : motivoNoUsar(partida, yo, id),
+    seNoto: seNota(partida, id, [yo, otro, tercero])
+  };
+}
+/** ¿El poder hizo lo suyo? Los que no están en la lista son los que cambian el próximo tiro de los rivales */
+function seNota({ entorno }: Partida, id: IdPoder, [yo, otro, tercero]: Jugador[]): boolean {
+  const alcanza = (jugador: Jugador) => !!(jugador.proximoTiro as Partial<Record<IdPoder, boolean>>)[id];
+  const propios: Partial<Record<IdPoder, boolean>> = {
+    steal: yo.poderes[0] === 'magnet' && !otro.poderes.length,
+    unlova: yo.quedaUnlovaball > 0,
+    gas: otro.quedaGas > 0 && tercero.quedaGas > 0,
+    bumper: entorno.puestos.length === 1,
+    negro: entorno.puestos.length === 1,
+    tornado: entorno.tornados.length === 1,
+    wind: entorno.rafagas.length === 1,
+    walls: entorno.moco,
+    ice: entorno.hielo
+  };
+  return propios[id] ?? (alcanza(otro) && alcanza(tercero) && !alcanza(yo));
+}
+
+/** Los que molestan a los demás se siguen usando; los que ayudan a la pelota propia quedan para el próximo hoyo */
+function despuesDeEmbocar(turnos: boolean) {
+  const problemas: string[] = [];
+  const seUsan: string[] = [];
+  const seGuardan: string[] = [];
+  for (const id of IDS) {
+    const { sePudo, motivo, seNoto } = usarDespuesDeEmbocar(id, turnos);
+    const necesitaMiPelota = PODERES[id].clase === 'personal' || id === 'swap';
+    if (sePudo === necesitaMiPelota) {
+      problemas.push(id + (sePudo ? ' se pudo' : ` no se pudo: ${motivo}`));
+    }
+
+    if (sePudo && !seNoto) {
+      problemas.push(id + ' sin efecto');
+    }
+
+    (sePudo ? seUsan : seGuardan).push(id);
+  }
+
+  sinProblemas(
+    problemas,
+    `después de embocar (${turnos ? 'por turnos' : 'todos a la vez'}) se usan ${seUsan.length}: ${seUsan.join(', ')}. Para el próximo hoyo: ${seGuardan.join(', ')}`
   );
 }
 
-{
-  // Unlovaball: a qué distancia empuja a una pelota quieta y cuánto la corre
-  let lejos = 0;
-  let corre0 = 0;
-  for (let d = 1; d < 6; d += 0.1) {
-    const { p } = partidaNueva(2);
-    const [a, b] = p.jug;
-    const s = p.m.salida;
-    const h = p.m.hoyos[0];
-    const l = Math.hypot(h.x - s.x, h.z - s.z);
-    const ux = (h.x - s.x) / l;
-    const uz = (h.z - s.z) / l;
-    a.salio = b.salio = true;
-    const y = suelo(p.m, s.x + ux * d, s.z + uz * d);
-    if (Number.isNaN(y)) {
+/* ---------- cuánto empujan ---------- */
+
+/** Dirección de la salida al hoyo */
+function haciaElHoyo({ salida, hoyos: [copa] }: Mundo) {
+  const largo = Math.hypot(copa.x - salida.x, copa.z - salida.z);
+  return { dx: (copa.x - salida.x) / largo, dz: (copa.z - salida.z) / largo };
+}
+
+/** Unlovaball: a qué distancia empuja a una pelota quieta y cuánto la corre */
+function alcanceDeUnlovaball() {
+  let alcance = 0;
+  let laQueMasCorrio = 0;
+  for (let distancia = 1; distancia < 6; distancia += 0.1) {
+    const { partida } = partidaNueva(2);
+    const [yo, otro] = partida.jugadores;
+    const { mundo } = partida;
+    const { salida } = mundo;
+    const { dx, dz } = haciaElHoyo(mundo);
+    const lugar = apoyoEn(mundo, salida.x + dx * distancia, salida.z + dz * distancia);
+    if (Number.isNaN(lugar.y)) {
       continue;
     }
 
-    Object.assign(b.bola.p, { x: s.x + ux * d, y: y + M.RB, z: s.z + uz * d });
-    a.poderes = ['unlova'];
-    usarPoder(p, a, 0);
-    correr(p, 4);
-    const q = Math.hypot(b.bola.p.x - s.x, b.bola.p.z - s.z) - d;
-    if (q > 0.2) {
-      lejos = d;
-      corre0 = Math.max(corre0, q);
+    yo.salio = otro.salio = true;
+    Object.assign(otro.bola.p, { ...lugar, y: lugar.y + MEDIDAS.RADIO_PELOTA });
+    yo.poderes = ['unlova'];
+    usarPoder(partida, yo, 0);
+    correr(partida, 4);
+    const corrio = Math.hypot(otro.bola.p.x - salida.x, otro.bola.p.z - salida.z) - distancia;
+    if (corrio > 0.2) {
+      alcance = distancia;
+      laQueMasCorrio = Math.max(laQueMasCorrio, corrio);
     }
   }
 
   comprobar(
-    lejos >= 3 && corre0 > 4,
-    `Unlovaball: empuja pelotas quietas hasta a ${lejos.toFixed(1)} y las aleja hasta ${corre0.toFixed(1)}`
+    alcance >= 3 && laQueMasCorrio > 4,
+    `Unlovaball: empuja pelotas quietas hasta a ${alcance.toFixed(1)} y las aleja hasta ${laQueMasCorrio.toFixed(1)}`
   );
 }
 
-{
-  // bumpers puestos: tres choques y se rompen
-  const { p, l } = partidaNueva(2);
-  const [a, b] = p.jug;
-  const s = p.m.salida;
-  a.salio = b.salio = true;
-  a.reloj = b.reloj = 1e6;
-  let q = { x: 0, y: 0, z: 0 };
-  do {
-    const d = 3 + Math.random() * 3;
-    const g = Math.random() * 6.3;
-    q = { x: s.x + Math.cos(g) * d, y: 0, z: s.z + Math.sin(g) * d };
-  } while (motivoNoLugar(p, a, 'bumper', q.x, q.z));
+/** Un bumper puesto por alguien aguanta tres choques y se rompe */
+function vidasDelBumper() {
+  const { partida, avisos } = partidaNueva(2);
+  const [yo, otro] = partida.jugadores;
+  const { salida } = partida.mundo;
+  for (const jugador of partida.jugadores) {
+    Object.assign(jugador, { salio: true, reloj: 1e6 });
+  }
 
-  a.poderes = ['bumper'];
-  usarPoder(p, a, 0, { p: q });
+  let lugar: { x: number; y: number; z: number };
+  do {
+    const distancia = 3 + Math.random() * 3;
+    const angulo = Math.random() * 6.3;
+    lugar = { x: salida.x + Math.cos(angulo) * distancia, y: 0, z: salida.z + Math.sin(angulo) * distancia };
+  } while (motivoNoLugar(partida, yo, 'bumper', lugar.x, lugar.z));
+
+  yo.poderes = ['bumper'];
+  usarPoder(partida, yo, 0, { p: lugar });
+  const { entorno } = partida;
   const vidas: number[] = [];
-  let n = 0;
-  while (p.en.puestos.length && n++ < 12) {
-    Object.assign(b.bola.p, { x: s.x, y: s.y + M.RB, z: s.z });
-    b.fase = 'apunta';
-    p.disparar(b, Math.atan2(-(q.z - s.z), q.x - s.x), 0.5);
-    const g0 = p.en.puestos[0].golpes;
-    for (let i = 0; i < 1200 && p.en.puestos[0]?.golpes === g0; i++) {
-      p.paso();
+  while (entorno.puestos.length && vidas.length < 12) {
+    // un tiro derecho al bumper, desde la salida
+    Object.assign(otro.bola.p, { x: salida.x, y: salida.y + MEDIDAS.RADIO_PELOTA, z: salida.z });
+    otro.fase = 'apunta';
+    partida.disparar(otro, Math.atan2(-(lugar.z - salida.z), lugar.x - salida.x), 0.5);
+    const { golpes } = entorno.puestos[0];
+    for (let i = 0; i < 1200 && entorno.puestos[0]?.golpes === golpes; i++) {
+      partida.paso();
     }
 
-    vidas.push(p.en.puestos.length ? VIDAS - p.en.puestos[0].golpes : 0);
-    b.bola.v = { x: 0, y: 0, z: 0 };
+    vidas.push(entorno.puestos.length ? VIDAS_DEL_BUMPER - entorno.puestos[0].golpes : 0);
+    otro.bola.v = { x: 0, y: 0, z: 0 };
   }
 
   comprobar(
-    vidas.join() === '2,1,0' && l.some(aviso => aviso.a === 'rompe'),
+    vidas.join() === '2,1,0' && hubo(avisos, 'rompe'),
     `bumper puesto: vidas después de cada choque ${vidas.join(', ')}`
   );
 }
 
-{
-  // One Too Many: tres miras que no van juntas
-  const T = Array.from({ length: 4000 }, (_, i) => tresMiras(i * 0.01));
-  const med = (k: number) => T.reduce((a, t) => a + t[k], 0) / T.length;
-  const m = [0, 1, 2].map(med);
-  const sd = m.map((media, k) => Math.sqrt(T.reduce((a, t) => a + (t[k] - media) ** 2, 0) / T.length));
-  const cor = (i: number, j: number) =>
-    T.reduce((a, t) => a + (t[i] - m[i]) * (t[j] - m[j]), 0) / T.length / sd[i] / sd[j];
-  const c = [cor(0, 1), cor(0, 2), cor(1, 2)];
+/* ---------- la mira ---------- */
+
+/** One Too Many: tres miras que no van juntas. Se mide la correlación: 0 = nada que ver, 1 = siempre igual */
+function tresMirasDistintas() {
+  const momentos = Array.from({ length: 4000 }, (_, i) => tresMiras(i * 0.01));
+  const promedio = (de: (miras: number[]) => number) =>
+    momentos.reduce((suma, miras) => suma + de(miras), 0) / momentos.length;
+  const medias = [0, 1, 2].map(k => promedio(miras => miras[k]));
+  const amplitudes = medias.map((media, k) => Math.sqrt(promedio(miras => (miras[k] - media) ** 2)));
+  const correlacion = (a: number, b: number) =>
+    promedio(miras => (miras[a] - medias[a]) * (miras[b] - medias[b])) / amplitudes[a] / amplitudes[b];
+  const entreMiras = [correlacion(0, 1), correlacion(0, 2), correlacion(1, 2)];
   comprobar(
-    c.every(x => Math.abs(x) < 0.3) && sd.every(x => x > 0.08),
-    `One Too Many: correlación entre miras ${c.map(x => x.toFixed(2)).join(', ')}; amplitud ${sd.map(x => ((x * 180) / Math.PI).toFixed(0) + '°').join(', ')}`
+    entreMiras.every(c => Math.abs(c) < 0.3) && amplitudes.every(a => a > 0.08),
+    `One Too Many: correlación entre miras ${entreMiras.map(c => c.toFixed(2)).join(', ')}; amplitud ${amplitudes.map(a => enGrados(a).toFixed(0) + '°').join(', ')}`
   );
 }
 
-{
-  // la mira: un solo vaivén parejo, sin temblor
-  for (const f of [0.1, 0.5, 1]) {
-    let giros = 0;
-    let ant = 0;
-    let max = 0;
-    let min = 0;
-    let suma = 0;
-    const n = 60000;
-    for (let i = 0; i < n; i++) {
-      const o = balanceo(i * 0.001, f);
-      const d = Math.sign(balanceo((i + 1) * 0.001, f) - o);
-      if (ant && d !== ant) {
-        giros++;
-      }
-
-      ant = d;
-      max = Math.max(max, o);
-      min = Math.min(min, o);
-      suma += o;
+/** La mira va y viene con un solo vaivén parejo, sin temblor */
+function vaivenDeLaMira(fuerza: number) {
+  const SEGUNDOS = 60;
+  const PASO = 0.001;
+  const cuantos = SEGUNDOS / PASO;
+  let cambiosDeLado = 0;
+  let sentidoAntes = 0;
+  let maximo = 0;
+  let minimo = 0;
+  let suma = 0;
+  for (let i = 0; i < cuantos; i++) {
+    const angulo = balanceo(i * PASO, fuerza);
+    const sentido = Math.sign(balanceo((i + 1) * PASO, fuerza) - angulo);
+    if (sentidoAntes && sentido !== sentidoAntes) {
+      cambiosDeLado++;
     }
 
-    comprobar(
-      giros < 60 && Math.abs(max + min) < 0.002 && Math.abs(suma / n) < 0.003,
-      `mira con fuerza ${f}: ${(giros / 60).toFixed(2)} cambios de lado por segundo, de ${((min * 180) / Math.PI).toFixed(1)}° a ${((max * 180) / Math.PI).toFixed(1)}°`
-    );
+    sentidoAntes = sentido;
+    maximo = Math.max(maximo, angulo);
+    minimo = Math.min(minimo, angulo);
+    suma += angulo;
   }
+
+  const parejo = Math.abs(maximo + minimo) < 0.002 && Math.abs(suma / cuantos) < 0.003;
+  comprobar(
+    cambiosDeLado < SEGUNDOS && parejo,
+    `mira con fuerza ${fuerza}: ${(cambiosDeLado / SEGUNDOS).toFixed(2)} cambios de lado por segundo, de ${enGrados(minimo).toFixed(1)}° a ${enGrados(maximo).toFixed(1)}°`
+  );
 }
+
+sinMaximoDeGolpes();
+conElRelojAgotado();
+despuesDeEmbocar(false);
+despuesDeEmbocar(true);
+alcanceDeUnlovaball();
+vidasDelBumper();
+tresMirasDistintas();
+[0.1, 0.5, 1].forEach(vaivenDeLaMira);

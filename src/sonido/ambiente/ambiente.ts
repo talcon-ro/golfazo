@@ -1,9 +1,10 @@
+/* Sonidos de cada momento del día: muy bajitos, detrás del
+   juego y con silencios en el medio para que no cansen.
+   Van con el volumen del mundo. */
+
 import type { Momento } from '../../canchas/tipos';
 import { mesa, volumenes } from '../mesa';
 import { brisa, chicharras, grillo, lechuza, pajaro, rana } from './bichos';
-
-/* Sonidos de cada momento del día: muy bajitos, detrás del juego y con silencios en el medio para que no cansen.
-   Van con el volumen del mundo. */
 
 type Fondo = Momento | 'nublado';
 interface Turno {

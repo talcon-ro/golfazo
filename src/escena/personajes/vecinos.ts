@@ -28,6 +28,7 @@ interface Animal {
   boca: { y: number; z: number; tamano?: number } | null;
 }
 
+/** Cómo es cada animal. Los números son metros */
 export const ANIMALES: Record<Vecino, Animal> = {
   perro: {
     colores: ['#dcc08c', '#a3a0ab', '#b08d74', '#c9a07c'],
@@ -150,6 +151,7 @@ export const altoDeVecino = (especie: Vecino) => {
   return talle[1] * 0.8 + ojos.y + 0.17;
 };
 
+/** Dibuja un vecino en este cuadro: cuerpo, cara, brazos y gorro */
 export function ponerVecino(retrato: Retrato, especie: Vecino) {
   const { tropa, lugar, bicho, cuerpo, gesto, t } = retrato;
   const { color, colorDetalle } = bicho;

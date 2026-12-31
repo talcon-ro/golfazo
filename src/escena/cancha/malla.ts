@@ -4,6 +4,7 @@ import * as THREE from 'three';
 type Color = THREE.ColorRepresentation;
 type Punto = number[];
 
+/** Un contorno levantado: una torre, un bloque, una pared */
 export interface Prisma {
   /** alturas */
   abajo: number;
@@ -15,6 +16,7 @@ export interface Prisma {
   /** es un edificio: en Barrio Rosquilla el shader le dibuja ventanas a los costados */
   ventanas?: boolean;
 }
+/** Un prisma de base rectangular */
 export interface Cubo extends Omit<Prisma, 'canto'> {
   x: number;
   z: number;
@@ -32,6 +34,7 @@ export const CON_VENTANAS = 4;
 /** Lo que lleva un triángulo que no necesita datos extra */
 const SIN_DATOS = [[-1, 0, 0, 0]];
 
+/** Junta triángulos y al final los convierte en una sola malla */
 export class Malla {
   /** Con contorno, los biseles casi desaparecen: si no, salen dos líneas pegadas */
   bisel = 1;

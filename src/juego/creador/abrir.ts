@@ -1,3 +1,5 @@
+/* Abre y cierra el creador de mapas */
+
 import type * as Creador from '../../editor/entrada';
 import { pruebaSana } from '../../editor/hojas/poderes/prueba';
 import type { Casa } from '../../editor/tipos';
@@ -65,11 +67,11 @@ function cerrarEditor() {
 
 /** Lo que el creador le pide al juego */
 const CASA: Casa = {
-  get esc() {
+  get escena() {
     return juego.escena;
   },
   bots: () => pruebaSana(preferencias.prueba).bots,
-  opciones: listo => elegirPrueba(false, juego.editor!.k, listo),
+  opciones: listo => elegirPrueba(false, juego.editor!.iHoyo, listo),
   probar,
   jugar: mapa => {
     cerrarEditor();

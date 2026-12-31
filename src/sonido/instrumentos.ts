@@ -1,13 +1,14 @@
-import { mesa } from './mesa';
+/* Los instrumentos con que se arman los sonidos. Las notas van en hercios, los tiempos en segundos y los
+   volúmenes de 0 a 1. */
 
-/* Los instrumentos con que se arman los sonidos. Las notas van en hercios, los tiempos en segundos y los volúmenes de 0 a 1. */
+import { mesa } from './mesa';
 
 interface Tono {
   /** nota con que empieza y, si se desliza, con la que termina */
   de: number;
   a?: number;
   dura: number;
-  vol: number;
+  volumen: number;
   onda?: OscillatorType;
   /** segundos que espera para sonar */
   cuando?: number;
@@ -17,7 +18,16 @@ interface Tono {
 }
 /** Una nota que se apaga sola */
 export function tono(que: Tono) {
-  const { de, a = de, dura, vol, onda = 'sine', cuando = 0, salida = mesa!.salida, ataque = 0.004 } = que;
+  const {
+    de,
+    a = de,
+    dura,
+    volumen: vol,
+    onda = 'sine',
+    cuando = 0,
+    salida = mesa!.salida,
+    ataque = 0.004
+  } = que;
   const { audio } = mesa!;
   const t = audio.currentTime + cuando;
   const nota = audio.createOscillator();
@@ -41,14 +51,14 @@ interface Soplo {
   de: number;
   a: number;
   dura: number;
-  vol: number;
+  volumen: number;
   /** cuanto más alto, más parecido a un silbido */
   foco?: number;
   cuando?: number;
   filtro?: BiquadFilterType;
 }
 /** Ruido filtrado: soplidos, roces, golpes secos */
-export function soplo({ de, a, dura, vol, foco = 1, cuando = 0, filtro = 'bandpass' }: Soplo) {
+export function soplo({ de, a, dura, volumen: vol, foco = 1, cuando = 0, filtro = 'bandpass' }: Soplo) {
   const { audio, ruido, salida } = mesa!;
   const t = audio.currentTime + cuando;
   const fuente = audio.createBufferSource();
@@ -71,12 +81,12 @@ export const arpegio = (notas: number[], cada: number, tocar: (nota: number, cua
 
 /** Burbuja: un tono redondo que sube rápido hasta la nota */
 export function gota(nota: number, vol: number, cuando = 0, salida: AudioNode = mesa!.salida) {
-  tono({ de: nota * 0.45, a: nota, dura: 0.055, vol, cuando, salida, ataque: 0.003 });
+  tono({ de: nota * 0.45, a: nota, dura: 0.055, volumen: vol, cuando, salida, ataque: 0.003 });
   tono({
     de: nota,
     a: nota * 1.12,
     dura: 0.09,
-    vol: vol * 0.5,
+    volumen: vol * 0.5,
     cuando: cuando + 0.04,
     salida,
     ataque: 0.006
@@ -93,10 +103,10 @@ const PARCIALES = [
 export function vidrio(nota: number, vol: number, dura = 1.1, cuando = 0, salida: AudioNode = mesa!.salida) {
   const fuerte = salida === mesa!.musica ? vol : vol * 0.72;
   for (const [aguda, v, d] of PARCIALES) {
-    tono({ de: nota * aguda, dura: dura * d, vol: fuerte * v, cuando, salida, ataque: 0.003 });
+    tono({ de: nota * aguda, dura: dura * d, volumen: fuerte * v, cuando, salida, ataque: 0.003 });
   }
 
-  tono({ de: nota, dura: dura * 0.8, vol: fuerte * 0.3, cuando, salida: eco(salida), ataque: 0.003 });
+  tono({ de: nota, dura: dura * 0.8, volumen: fuerte * 0.3, cuando, salida: eco(salida), ataque: 0.003 });
 }
 
 const ecos = new Map<AudioNode, GainNode>();

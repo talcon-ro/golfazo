@@ -6,15 +6,15 @@ import { aro, BLANCO, capsula, esfera, NEGRO, redondeada } from './piezas';
 
 /** Boca abierta: media luna con dientes arriba y lengua abajo */
 const bocaza = (w: number, h: number): Pieza[] => {
-  const s = new THREE.Shape();
-  s.moveTo(-w, 0);
-  s.quadraticCurveTo(0, h * 0.16, w, 0);
-  s.bezierCurveTo(w, -h * 1.25, -w, -h * 1.25, -w, 0);
+  const forma = new THREE.Shape();
+  forma.moveTo(-w, 0);
+  forma.quadraticCurveTo(0, h * 0.16, w, 0);
+  forma.bezierCurveTo(w, -h * 1.25, -w, -h * 1.25, -w, 0);
   const l = new THREE.Shape();
   l.absellipse(0, -h * 0.72, w * 0.52, h * 0.24, 0, TAU, false, 0);
   return [
     {
-      forma: new THREE.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false, curveSegments: 10 }),
+      forma: new THREE.ExtrudeGeometry(forma, { depth: 0.02, bevelEnabled: false, curveSegments: 10 }),
       color: '#5a1230',
       lugar: [0, 0, -0.008]
     },
@@ -54,7 +54,7 @@ export const CARAS = {
           lugar: [0, 0.03, 0],
           giro: [0, 0, Math.PI]
         },
-        ...aLosLados(s => ({ forma: esfera(0.018, 6, 5), color: NEGRO, lugar: [s * 0.068, 0.03, 0] }))
+        ...aLosLados(lado => ({ forma: esfera(0.018, 6, 5), color: NEGRO, lugar: [lado * 0.068, 0.03, 0] }))
       ],
       true
     ),
@@ -65,7 +65,7 @@ export const CARAS = {
     fundir(
       [
         { forma: aro(0.06, 0.014, Math.PI, 12, 5), color: NEGRO, lugar: [0, -0.045, 0] },
-        ...aLosLados(s => ({ forma: esfera(0.018, 6, 5), color: NEGRO, lugar: [s * 0.06, -0.045, 0] }))
+        ...aLosLados(lado => ({ forma: esfera(0.018, 6, 5), color: NEGRO, lugar: [lado * 0.06, -0.045, 0] }))
       ],
       true
     ),

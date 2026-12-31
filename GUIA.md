@@ -25,6 +25,7 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Segundos por hoyo, golpes de castigo, cuánto dura cada poder | `src/configuracion/reglas.ts`    |
 | Nombre, texto e ícono de un poder                            | `src/configuracion/poderes.ts`   |
 | Qué hace un poder al usarlo                                  | `src/partida/poderes.ts`         |
+| Lo que corre a una pelota quieta: aspas, tornados, viento    | `src/partida/empujones.ts`       |
 | Cuánto se balancea la mira                                   | `src/partida/mira.ts`            |
 | Puntería de los bots                                         | `ERROR` en `src/bots/planear.ts` |
 | Cada cuánto toca una pelota de otro deporte                  | `src/escena/pelotas/sorteo.ts`   |
@@ -90,6 +91,8 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 | Las piezas que ofrece                 | `src/editor/paleta.ts`                        |
 | Qué se puede cambiar de cada pieza    | `src/editor/hojas/propiedades/`               |
 | Los paneles                           | `src/editor/hojas/`                           |
+| La barra de lo elegido                | `src/editor/barraDeLoElegido.ts`              |
+| La mano que muestra cómo se usa       | `src/editor/mano/`                            |
 | Los gestos con el mouse y con el dedo | `src/editor/gestos/`                          |
 | Los atajos del teclado                | `src/editor/teclado.ts`                       |
 | El archivo `.golfazo` y los avisos    | `src/mapas/archivo.ts`, `src/mapas/avisos.ts` |
@@ -129,27 +132,69 @@ npm run unos -- plaza 1
 
 La física, las reglas y los bots no saben nada del dibujo ni de los botones. Por eso se puede cambiar cómo se ve el juego sin romper cómo se juega, y las pruebas corren sin abrir el navegador.
 
-| Carpeta              | Qué tiene                                                                     |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `src/configuracion/` | Los números, los poderes y los colores. Es lo que más se toca                 |
-| `src/comun/`         | Azar, cuentas y memoria del navegador, para todos                             |
-| `src/canchas/`       | Los hoyos. Solo datos                                                         |
-| `src/mapas/`         | Los mapas del creador: guardarlos, revisarlos y convertirlos en cancha        |
-| `src/mundo/`         | Convierte los datos de un hoyo en pisos, paredes y caminos                    |
-| `src/fisica/`        | Cómo se mueve la pelota                                                       |
-| `src/partida/`       | Las reglas: turnos, golpes y poderes. No dibuja nada, solo avisa qué pasó     |
-| `src/bots/`          | Cómo elige su tiro un bot                                                     |
-| `src/red/`           | La conexión entre jugadores en línea                                          |
-| `src/escena/`        | Todo lo que se ve en 3D                                                       |
-| `src/sonido/`        | Efectos, música y ambiente                                                    |
-| `src/interfaz/`      | Botones, ventanas, tablas e íconos                                            |
-| `src/estilos/`       | Los colores y tamaños de esos botones y ventanas                              |
-| `src/menu/`          | Lo que pasa en el menú                                                        |
-| `src/editor/`        | El creador de mapas                                                           |
-| `src/juego/`         | Une todo lo anterior: escucha al jugador, mueve la partida y la dibuja        |
-| `src/main.ts`        | Por donde arranca                                                             |
-| `pruebas/`           | Lo que revisa que nada se haya roto                                           |
-| `herramientas/`      | Programas de ayuda: publicar, buscar hoyos en uno, sacar fotos de las canchas |
+| Carpeta              | Qué tiene                                                                 |
+| -------------------- | ------------------------------------------------------------------------- |
+| `src/configuracion/` | Los números, los poderes y los colores. Es lo que más se toca             |
+| `src/comun/`         | Azar, cuentas y memoria del navegador, para todos                         |
+| `src/canchas/`       | Los hoyos. Solo datos                                                     |
+| `src/mapas/`         | Los mapas del creador: guardarlos, revisarlos y convertirlos en cancha    |
+| `src/mundo/`         | Convierte los datos de un hoyo en pisos, paredes y caminos                |
+| `src/fisica/`        | Cómo se mueve la pelota                                                   |
+| `src/partida/`       | Las reglas: turnos, golpes y poderes. No dibuja nada, solo avisa qué pasó |
+| `src/bots/`          | Cómo elige su tiro un bot                                                 |
+| `src/red/`           | La conexión entre jugadores en línea                                      |
+| `src/escena/`        | Todo lo que se ve en 3D                                                   |
+| `src/sonido/`        | Efectos, música y ambiente                                                |
+| `src/interfaz/`      | Botones, ventanas, tablas e íconos                                        |
+| `src/estilos/`       | Los colores y tamaños de esos botones y ventanas                          |
+| `src/menu/`          | Lo que pasa en el menú                                                    |
+| `src/editor/`        | El creador de mapas                                                       |
+| `src/juego/`         | Une todo lo anterior: escucha al jugador, mueve la partida y la dibuja    |
+| `src/main.ts`        | Por donde arranca                                                         |
+| `pruebas/`           | Lo que revisa que nada se haya roto: un archivo por tema                  |
+| `herramientas/`      | Programas de ayuda: publicar, buscar hoyos en uno, planos y fotos         |
+
+## Cómo leer el código
+
+Todo está en castellano: los nombres dicen qué guarda cada cosa o qué hace cada función, y cada archivo empieza contando para qué está. Un buen recorrido para entender el juego es:
+
+1. `src/canchas/plaza.ts`: un hoyo escrito con pocas palabras.
+2. `src/mundo/compilar.ts`: cómo esos datos se convierten en pisos, paredes y caminos.
+3. `src/fisica/paso.ts`: un pasito de la pelota. Se repite 240 veces por segundo.
+4. `src/partida/partida.ts`: de quién es el turno y cuándo termina un hoyo.
+5. `src/juego/cuadro/`: lo que pasa en cada cuadro que se dibuja.
+
+### Lugares y medidas
+
+Las distancias van en metros y los tiempos, en segundos. Los ángulos van en grados en los hoyos y en las piezas del creador, y en radianes en la física y el dibujo. Hay dos maneras de decir dónde está algo:
+
+| Dónde                              | Cómo                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| En los hoyos y en el creador       | `x` a la derecha, `v` hacia adelante y `h` la altura. La salida suele estar cerca del (0, 0)                |
+| En el mundo, la física y el dibujo | `x` a la derecha, `y` para arriba y `z` hacia atrás. Es la de Three.js: `z` es `v` con el signo dado vuelta |
+
+### Letras sueltas
+
+Se usan solo donde se repiten mucho, y siempre quieren decir lo mismo:
+
+| Letra              | Qué es                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `i`, `j`, `k`      | El número de orden en una lista                                                                 |
+| `t`, `dt`          | Un tiempo, y los segundos que pasaron desde el cuadro anterior                                  |
+| `a`, `b`           | Las dos cosas que se comparan, o las dos puntas de un tramo                                     |
+| `dx`, `dz`         | Lo que hay de una cosa a otra, o hacia dónde apunta algo                                        |
+| `l`, `s`           | Un lugar visto desde una pieza o desde el lápiz: a la derecha y hacia adelante                  |
+| `p`, `v`, `w`, `r` | En la física: lugar, velocidad, giro y radio de la pelota. Están todas en `src/fisica/tipos.ts` |
+| `ed`               | El creador de mapas que está abierto                                                            |
+
+Los datos que se guardan o viajan en línea también tienen nombres cortos, para ocupar menos: los de una pieza están en `src/mapas/tipos.ts`, los de un hoyo en `src/canchas/tipos.ts` y los que viajan en línea en `src/partida/tipos.ts`. Esos no se pueden cambiar: los mapas ya guardados y quien tenga la versión anterior abierta dejarían de entenderlos.
+
+### Costumbres
+
+- Cada función hace una sola cosa y cabe en la pantalla. Lo que se repite va en `src/comun/`, `src/mundo/geometria.ts` o el archivo `comun.ts` de su carpeta.
+- Los comentarios cuentan lo que el código no dice: el porqué, la unidad de medida o un caso raro.
+- Los números que se puedan querer cambiar van en `src/configuracion/`, no perdidos en el medio.
+- `src/fisica/` se ejecuta miles de veces por segundo: ahí no se arman listas ni objetos nuevos en cada paso.
 
 ## Antes de publicar
 

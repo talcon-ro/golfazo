@@ -6,6 +6,7 @@ export interface Volumenes {
   vMun: number;
   vMus: number;
 }
+/** Volumen de la interfaz, del mundo y de la música, de 0 a 1 */
 export const volumenes: Volumenes = { vInt: 0.8, vMun: 0.8, vMus: 0.4 };
 
 interface Mesa {
@@ -21,6 +22,7 @@ interface Mesa {
 /** No existe hasta el primer toque: los navegadores no dejan sonar nada antes */
 export let mesa: Mesa | null = null;
 
+/** Prende el sonido. Los navegadores solo dejan hacerlo después de que alguien toca algo */
 export function iniciarAudio() {
   if (mesa) {
     if (mesa.audio.state === 'suspended') {
@@ -69,6 +71,7 @@ function hacerRuido(audio: AudioContext): AudioBuffer {
 /** Cuánto suena la música con el volumen elegido. Va al cuadrado porque el oído no mide parejo */
 export const gananciaDeMusica = () => volumenes.vMus * volumenes.vMus * 1.6;
 
+/** Cambia los volúmenes */
 export function ajustarAudio(nuevos: Partial<Volumenes>) {
   for (const cual of ['vInt', 'vMun', 'vMus'] as const) {
     volumenes[cual] = nuevos[cual] ?? volumenes[cual];

@@ -10,7 +10,7 @@ export const TEMAS: Record<string, Tema> = {
     pared: '#6f5b96',
     obst: '#c4705f',
     bandera: '#d5524a',
-    mec: ['#c24a42', '#dcb252'],
+    mecanismos: ['#c24a42', '#dcb252'],
     cielo: ['#d3d7e3', '#b9bfd0'],
     mono: ['#b57c6e', '#b6bbc8', '#675390'],
     bicho: ['#4a9a88', '#d6b660', '#b0708c'],
@@ -18,14 +18,14 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.42,
     ambiente: 0.71,
     reflejo: 0.31,
-    ui: { barra: '#4c3d73', barra2: '#352a53', acento: '#86c3ce', borde: '#86c3ce' }
+    interfaz: { barra: '#4c3d73', barra2: '#352a53', acento: '#86c3ce', borde: '#86c3ce' }
   },
   rebote: {
     piso: '#85503e',
     pared: '#cbb78c',
     obst: '#5a867f',
     bandera: '#3d8c86',
-    mec: ['#465a9e', '#dfe2ea'],
+    mecanismos: ['#465a9e', '#dfe2ea'],
     cielo: ['#d4dccf', '#b6c4b5'],
     mono: ['#72958e', '#bbb5a4', '#b3967c'],
     bicho: ['#5f73b3', '#c0626d', '#efeee8'],
@@ -33,14 +33,14 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.2,
     ambiente: 0.68,
     reflejo: 0.28,
-    ui: { barra: '#84482f', barra2: '#5f3221', acento: '#e3c577', borde: '#e3c577' }
+    interfaz: { barra: '#84482f', barra2: '#5f3221', acento: '#e3c577', borde: '#e3c577' }
   },
   salto: {
     piso: '#5a9ea6',
     pared: '#c7b1ac',
     obst: '#6d6499',
     bandera: '#4b7ab3',
-    mec: ['#5a5194', '#dfe2ea'],
+    mecanismos: ['#5a5194', '#dfe2ea'],
     cielo: ['#d0dbe3', '#b4c4cf'],
     mono: ['#6e9891', '#babfc9', '#b09a9a'],
     bicho: ['#cf8a5c', '#e0cf8c', '#7a6ea8'],
@@ -48,7 +48,7 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.34,
     ambiente: 0.74,
     reflejo: 0.31,
-    ui: { barra: '#39566b', barra2: '#263b4b', acento: '#a3d0d2', borde: '#a3d0d2' }
+    interfaz: { barra: '#39566b', barra2: '#263b4b', acento: '#a3d0d2', borde: '#a3d0d2' }
   },
   ventolera: {
     estrellas: true,
@@ -57,7 +57,7 @@ export const TEMAS: Record<string, Tema> = {
     pared: '#56799c',
     obst: '#c48a58',
     bandera: '#dcc262',
-    mec: ['#c0584d', '#dcc262'],
+    mecanismos: ['#c0584d', '#dcc262'],
     cielo: ['#0c0b18', '#282341'],
     mono: ['#94a489', '#9fa4b1', '#5f518c'],
     bicho: ['#c07684', '#dcc262', '#83b7c6'],
@@ -65,7 +65,7 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.26,
     ambiente: 0.65,
     reflejo: 0.25,
-    ui: { barra: '#30557b', barra2: '#213c58', acento: '#a9cd90', borde: '#a9cd90' }
+    interfaz: { barra: '#30557b', barra2: '#213c58', acento: '#a9cd90', borde: '#a9cd90' }
   },
   neon: {
     difuso: 0.75,
@@ -73,7 +73,7 @@ export const TEMAS: Record<string, Tema> = {
     pared: '#5d5585',
     obst: '#c46c57',
     bandera: '#e2c878',
-    mec: ['#c25a49', '#dfe2ea'],
+    mecanismos: ['#c25a49', '#dfe2ea'],
     cielo: ['#6c9e95', '#477e76'],
     mono: ['#b57869', '#aaafbc', '#534c7e'],
     bicho: ['#c98660', '#f0f0f0', '#7a6bb0'],
@@ -82,14 +82,14 @@ export const TEMAS: Record<string, Tema> = {
     ambiente: 0.68,
     reflejo: 0.34,
     oscuro: true,
-    ui: { barra: '#3a3260', barra2: '#282243', acento: '#de937d', borde: '#de937d' }
+    interfaz: { barra: '#3a3260', barra2: '#282243', acento: '#de937d', borde: '#de937d' }
   },
   puertas: {
     piso: '#836041',
     pared: '#4e8480',
     obst: '#c38770',
     bandera: '#cb6854',
-    mec: ['#cb6854', '#e2ded4'],
+    mecanismos: ['#cb6854', '#e2ded4'],
     cielo: ['#c2bdd0', '#a19cb6'],
     mono: ['#b68c76', '#bfb7a6', '#4a7773'],
     bicho: ['#dbbd68', '#bf6a7a', '#5a6a9e'],
@@ -97,14 +97,14 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.26,
     ambiente: 0.68,
     reflejo: 0.31,
-    ui: { barra: '#2f605d', barra2: '#204442', acento: '#debe86', borde: '#debe86' }
+    interfaz: { barra: '#2f605d', barra2: '#204442', acento: '#debe86', borde: '#debe86' }
   },
   jardin: {
     piso: '#8f89b0',
     pared: '#5d8a70',
     obst: '#bd8b6c',
     bandera: '#c3667b',
-    mec: ['#c3667b', '#eae1c6'],
+    mecanismos: ['#c3667b', '#eae1c6'],
     cielo: ['#cfd8d1', '#afbfb6'],
     mono: ['#789881', '#c0bdcb', '#ad8a93'],
     bicho: ['#c78d9c', '#e2d190', '#5f967b'],
@@ -113,14 +113,14 @@ export const TEMAS: Record<string, Tema> = {
     ambiente: 0.72,
     reflejo: 0.28,
     fondo: ['arbol', 'pino', 'ligustro', 'flores'],
-    ui: { barra: '#3c654f', barra2: '#2a4839', acento: '#ddc583', borde: '#ddc583' }
+    interfaz: { barra: '#3c654f', barra2: '#2a4839', acento: '#ddc583', borde: '#ddc583' }
   },
   cascada: {
     piso: '#927534',
     pared: '#629795',
     obst: '#b36b79',
     bandera: '#4e8d69',
-    mec: ['#b55b52', '#ede5d1'],
+    mecanismos: ['#b55b52', '#ede5d1'],
     cielo: ['#9792ae', '#726c8f'],
     mono: ['#867ea6', '#608f8c', '#c0b58f'],
     bicho: ['#dcc06c', '#c08a9b', '#86b9b5'],
@@ -128,14 +128,14 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.24,
     ambiente: 0.7,
     reflejo: 0.28,
-    ui: { barra: '#50477b', barra2: '#3a3357', acento: '#dcc27a', borde: '#dcc27a' }
+    interfaz: { barra: '#50477b', barra2: '#3a3357', acento: '#dcc27a', borde: '#dcc27a' }
   },
   islas: {
     piso: '#2c3f5e',
     pared: '#dcd8e3',
     obst: '#c98a76',
     bandera: '#c9727b',
-    mec: ['#c9735f', '#ebe7f2'],
+    mecanismos: ['#c9735f', '#ebe7f2'],
     cielo: ['#ddc6ba', '#a099b9'],
     mono: ['#828db3', '#d6bfb4', '#aa9dbd'],
     bicho: ['#d6aa74', '#94c4bb', '#c993a8'],
@@ -143,14 +143,14 @@ export const TEMAS: Record<string, Tema> = {
     fuerzaSol: 2.24,
     ambiente: 0.72,
     reflejo: 0.3,
-    ui: { barra: '#3f4e7a', barra2: '#2b375a', acento: '#e5bb9d', borde: '#e5bb9d' }
+    interfaz: { barra: '#3f4e7a', barra2: '#2b375a', acento: '#e5bb9d', borde: '#e5bb9d' }
   },
   rosquilla: {
     piso: '#85807d',
     pared: '#bdbac4',
     obst: '#d9763f',
     bandera: '#cf5a52',
-    mec: ['#c9433d', '#f7f5f0'],
+    mecanismos: ['#c9433d', '#f7f5f0'],
     cielo: ['#3f9fd0', '#a5d8ea'],
     mono: ['#d9a27e', '#c99cc4', '#cfc08c'],
     bicho: ['#ba7fc6', '#f7f5f0', '#6f9fc9'],
@@ -160,14 +160,14 @@ export const TEMAS: Record<string, Tema> = {
     reflejo: 0.2,
     tinta: '#241d1c',
     pueblo: true,
-    ui: { barra: '#4870b3', barra2: '#304e80', acento: '#ecc53c', borde: '#ecc53c' }
+    interfaz: { barra: '#4870b3', barra2: '#304e80', acento: '#ecc53c', borde: '#ecc53c' }
   },
   bahia: {
     piso: '#70b356',
     pared: '#a0cfe0',
     obst: '#dd9a52',
     bandera: '#3c8fc0',
-    mec: ['#d88b45', '#ffffff'],
+    mecanismos: ['#d88b45', '#ffffff'],
     cielo: ['#4287c0', '#b5d8e8'],
     mono: ['#a0cfe0', '#ffffff', '#95c26a'],
     bicho: ['#dd9a52', '#ffffff', '#5aaccb'],
@@ -176,7 +176,7 @@ export const TEMAS: Record<string, Tema> = {
     ambiente: 0.75,
     reflejo: 0.5,
     aero: true,
-    ui: { barra: '#3278a7', barra2: '#23597f', acento: '#a8cd72', borde: '#a8cd72' }
+    interfaz: { barra: '#3278a7', barra2: '#23597f', acento: '#a8cd72', borde: '#a8cd72' }
   }
 };
 /** Los pares de portales y de bordes de isla, en orden */

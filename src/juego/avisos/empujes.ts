@@ -1,11 +1,11 @@
+/* Lo que se ve y suena cuando algo empuja a una pelota quieta */
+
 import { aviso } from '../../interfaz/avisos';
 import type { Sonido } from '../../sonido/efectos';
 import { sonar } from '../../sonido/sonar';
 import { esDeAca, juego } from '../estado';
 import { seOye } from '../oido';
 import type { Datos } from './tipos';
-
-/* Lo que mueve a una pelota que estaba quieta */
 
 type Causa = Datos<'empuje'>['por'];
 interface Empuje {
@@ -24,9 +24,10 @@ const EMPUJES: Partial<Record<Causa, Empuje>> = {
   bumper: { texto: 'Un bumper te corrió la pelota', sonido: 'bumper' }
 };
 
-export function empujar({ j, por }: Datos<'empuje'>) {
+/** Cada empujón con su efecto y su sonido */
+export function empujar({ j: jugador, por }: Datos<'empuje'>) {
   if (por === 'aspa') {
-    llevar(j);
+    llevar(jugador);
     return;
   }
 
@@ -36,9 +37,9 @@ export function empujar({ j, por }: Datos<'empuje'>) {
   }
 
   const { escena } = juego;
-  sonar(empuje.sonido ?? 'empuje', seOye(j.bola.p, j));
+  sonar(empuje.sonido ?? 'empuje', seOye(jugador.bola.p, jugador));
   escena.chispas.emitir(12, {
-    p: j.bola.p,
+    p: jugador.bola.p,
     colores: empuje.colores ?? DE_REPENTE,
     velocidad: 1.8,
     sube: 1.4,
@@ -46,7 +47,7 @@ export function empujar({ j, por }: Datos<'empuje'>) {
     gravedad: 0,
     tamano: 0.17
   });
-  if (esDeAca(j)) {
+  if (esDeAca(jugador)) {
     escena.cam.golpe(0.4);
     aviso(empuje.texto);
   }
@@ -55,9 +56,9 @@ export function empujar({ j, por }: Datos<'empuje'>) {
 /** Un aspa puede empujar muchas veces seguidas: se avisa de tanto en tanto, en milisegundos */
 const CADA_CUANTO = 4000;
 let ultimoAviso = 0;
-function llevar(j: Datos<'empuje'>['j']) {
+function llevar(jugador: Datos<'empuje'>['j']) {
   const ahora = performance.now();
-  if (esDeAca(j) && ahora - ultimoAviso > CADA_CUANTO) {
+  if (esDeAca(jugador) && ahora - ultimoAviso > CADA_CUANTO) {
     ultimoAviso = ahora;
     aviso('¡Te llevaron por delante!');
   }
@@ -69,7 +70,7 @@ export function romper({ p }: Datos<'rompe'>) {
   sonar('rompe', seOye(p));
   chispas.emitir(26, {
     p: { ...p, y: p.y + 0.4 },
-    colores: ['#ffffff', '#ffe23a', tema.mec[0]],
+    colores: ['#ffffff', '#ffe23a', tema.mecanismos[0]],
     velocidad: 4,
     sube: 4,
     vida: 0.7,

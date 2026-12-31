@@ -32,7 +32,7 @@ const gAvion = (color: string) => {
   const oscuro = new THREE.Color(color).multiplyScalar(0.6);
   return fundir(
     [
-      { forma: new RoundedBoxGeometry(2.5, 0.72, 0.72, 3, 0.26), color: color },
+      { forma: new RoundedBoxGeometry(2.5, 0.72, 0.72, 3, 0.26), color },
       {
         forma: cilindro(0.38, 0.38, 0.2, 18),
         color: '#ffffff',
@@ -97,22 +97,22 @@ class Cartel {
   /** Elige un mensaje y lo pinta */
   escribir() {
     const texto = uno(this.enPartida ? CARTELES.filter(q => !SOLO_MENU.test(q)) : CARTELES);
-    const x = this.lienzo.getContext('2d')!;
+    const pincel = this.lienzo.getContext('2d')!;
     const letra = '900 76px Bungee, Rubik, sans-serif';
     const alto = 128;
-    x.font = letra;
-    const ancho = Math.ceil(x.measureText(texto).width) + 90;
+    pincel.font = letra;
+    const ancho = Math.ceil(pincel.measureText(texto).width) + 90;
     this.lienzo.width = ancho;
     this.lienzo.height = alto;
-    x.fillStyle = '#ffffff';
-    x.fillRect(0, 0, ancho, alto);
-    x.fillStyle = this.color;
-    x.fillRect(0, 0, ancho, 10);
-    x.fillRect(0, alto - 10, ancho, 10);
-    x.fillStyle = '#1b1430';
-    x.font = letra;
-    x.textBaseline = 'middle';
-    x.fillText(texto, 45, alto / 2 + 5);
+    pincel.fillStyle = '#ffffff';
+    pincel.fillRect(0, 0, ancho, alto);
+    pincel.fillStyle = this.color;
+    pincel.fillRect(0, 0, ancho, 10);
+    pincel.fillRect(0, alto - 10, ancho, 10);
+    pincel.fillStyle = '#1b1430';
+    pincel.font = letra;
+    pincel.textBaseline = 'middle';
+    pincel.fillText(texto, 45, alto / 2 + 5);
     this.ancho = (ancho / alto) * this.alto;
     const { material } = this.malla;
     material.map?.dispose();
@@ -148,8 +148,8 @@ class Cartel {
   }
 }
 
-export function avioneta(s: Sorpresas): Sorpresa {
-  const { marco, tamano } = s;
+export function avioneta(sorpresas: Sorpresas): Sorpresa {
+  const { marco, tamano } = sorpresas;
   const color = uno(DE_FIESTA.slice(0, 7));
   const avion = new THREE.Group();
   const helice = new THREE.Mesh(gHelice(), matColor());
@@ -157,14 +157,17 @@ export function avioneta(s: Sorpresas): Sorpresa {
   avion.add(new THREE.Mesh(gAvion(color), matColor({ roughness: 0.35 })), helice);
   avion.scale.setScalar(1.2 * tamano);
   const cartel = new Cartel(color, tamano, !!marco);
-  s.raiz.add(avion, cartel.malla);
+  sorpresas.raiz.add(avion, cartel.malla);
   const altura = entre(5.5, 8) + tamano * 1.5;
   const desde = marco
-    ? s.enPlano(-marco.proporcion - 0.2, marco.fila.y - 0.02)
-    : s.alCostado(-1.7, 0.05, altura);
+    ? sorpresas.enPlano(-marco.proporcion - 0.2, marco.fila.y - 0.02)
+    : sorpresas.alCostado(-1.7, 0.05, altura);
   const hasta = marco
-    ? s.enPlano(marco.proporcion + 0.3 + (cartel.ancho + 4 * tamano) / marco.media, marco.fila.y + 0.03)
-    : s.alCostado(3, 0.05, altura + 1);
+    ? sorpresas.enPlano(
+        marco.proporcion + 0.3 + (cartel.ancho + 4 * tamano) / marco.media,
+        marco.fila.y + 0.03
+      )
+    : sorpresas.alCostado(3, 0.05, altura + 1);
   const rumbo = hasta.clone().sub(desde).normalize();
   const giro = Math.atan2(-rumbo.z, rumbo.x);
   const dura = marco ? Math.max(13, desde.distanceTo(hasta) / marco.media / 0.21) : 21;
@@ -176,7 +179,7 @@ export function avioneta(s: Sorpresas): Sorpresa {
     if (!rulo) {
       rulo = 1;
       cartel.escribir();
-      s.alTocar('avioneta', avion.position);
+      sorpresas.alTocar('avioneta', avion.position);
     }
   };
 
@@ -195,7 +198,7 @@ export function avioneta(s: Sorpresas): Sorpresa {
       cartel.malla.position.y += Math.sin(t * 1.3 - 0.6) * vaiven;
       cartel.malla.rotation.y = giro;
       if (Math.random() < dt * 12) {
-        s.chispas.emitir(1, {
+        sorpresas.chispas.emitir(1, {
           p: avion.position,
           colores: ['#ffffff', '#e6e9f5'],
           velocidad: 0.3,

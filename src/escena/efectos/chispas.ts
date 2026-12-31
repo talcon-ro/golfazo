@@ -44,6 +44,7 @@ interface Chispa {
   papel: boolean;
 }
 
+/** Un montón de partículas que se reusan: cuando no hay más, la nueva ocupa el lugar de la más vieja */
 export class Chispas {
   readonly malla: THREE.InstancedMesh;
   /** giro de la cámara, para la forma parada */
@@ -152,13 +153,13 @@ export class Chispas {
 }
 
 function nuevaChispa(emision: Emision): Chispa {
-  const { p, velocidad = 3, sube = 3, vida = 0.7, gravedad = 12, tamano = 0.1, radio = 0 } = emision;
+  const { p: punto, velocidad = 3, sube = 3, vida = 0.7, gravedad = 12, tamano = 0.1, radio = 0 } = emision;
   const { dir, piso = SIN_PISO, papel = false } = emision;
   const angulo = random() * TAU;
   const rapidez = velocidad * (0.35 + random() * 0.65);
   const lejos = radio * sqrt(random());
   return {
-    lugar: { x: p.x + cos(angulo) * lejos, y: p.y, z: p.z + sin(angulo) * lejos },
+    lugar: { x: punto.x + cos(angulo) * lejos, y: punto.y, z: punto.z + sin(angulo) * lejos },
     velocidad: {
       x: cos(angulo) * rapidez + (dir?.x ?? 0),
       y: sube * (0.5 + random() * 0.7) + (dir?.y ?? 0),

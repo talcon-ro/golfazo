@@ -1,7 +1,7 @@
+/* La fanfarria de estadio para cuando ganás: órgano y trompetas que cargan, y la tribuna que contesta. */
+
 import { eco, soplo, tono } from './instrumentos';
 import { gananciaDeMusica, mesa } from './mesa';
-
-/* La fanfarria de estadio para cuando ganás: órgano y trompetas que cargan, y la tribuna que contesta. */
 
 /** Lo que dura un tiempo de la melodía */
 const TIEMPO = 0.125;
@@ -39,13 +39,13 @@ export function fanfarria() {
 
   for (const [entra, vol] of GOLPES) {
     const cuando = entra * TIEMPO;
-    tono({ de: 130, a: 46, dura: 0.3, vol, cuando, salida });
-    soplo({ de: 3800, a: 6800, dura: 0.5 * vol, vol: 0.2 * vol, foco: 0.6, cuando, filtro: 'highpass' });
+    tono({ de: 130, a: 46, dura: 0.3, volumen: vol, cuando, salida });
+    soplo({ de: 3800, a: 6800, dura: 0.5 * vol, volumen: 0.2 * vol, foco: 0.6, cuando, filtro: 'highpass' });
   }
 
   tribuna(GRITO, 1.15, 1.25, salida);
-  tono({ de: 130, a: 44, dura: 0.32, vol: 0.8, cuando: GRITO, salida });
-  soplo({ de: 4200, a: 7200, dura: 0.8, vol: 0.16, foco: 0.6, cuando: GRITO, filtro: 'highpass' });
+  tono({ de: 130, a: 44, dura: 0.32, volumen: 0.8, cuando: GRITO, salida });
+  soplo({ de: 4200, a: 7200, dura: 0.8, volumen: 0.16, foco: 0.6, cuando: GRITO, filtro: 'highpass' });
 }
 
 /** Una salida propia, con un poco de eco, que se cierra cuando termina */

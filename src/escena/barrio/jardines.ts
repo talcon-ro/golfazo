@@ -1,10 +1,11 @@
 /* Sienta a los vecinos en los jardines y las veredas que hay al lado de cada hoyo, donde quede lugar entre la casa, el
    árbol y lo demás. Nunca adentro de la cancha ni entre la cámara y la pelota */
+import { adentro } from '../../mundo/geometria';
+import { GRADO } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { ADORNOS } from '../adornos/adornos';
 import { bordeCerca, type Alrededor } from '../cancha/alrededor';
 import type { Obra } from '../cancha/obra';
-import { dentro } from '../cancha/piso';
 import type { Sitio } from '../personajes/tipos';
 
 /** Lo que ocupa cada uno sentado, desde su centro */
@@ -19,7 +20,7 @@ export function sentarVecinos(obra: Obra, { estorba }: Alrededor, gente: number)
   const { azar } = obra;
   for (const { mundo, origen } of obra.lugares) {
     for (const [x, v, ancho, largo, alto, grados] of mundo.datos.torres ?? []) {
-      const giro = (grados * Math.PI) / 180;
+      const giro = grados * GRADO;
       const sentar = (jardin: NonNullable<Sitio['jardin']>): boolean => {
         const radio = RADIO[jardin];
         for (let intento = 0; intento < INTENTOS; intento++) {
@@ -56,14 +57,17 @@ export function sentarVecinos(obra: Obra, { estorba }: Alrededor, gente: number)
 function hayLugar({ lugares, adornos, sitios }: Obra, { x, z }: V3, radio: number): boolean {
   const lejosDeLosHoyos = lugares.every(({ mundo, origen }) => {
     const [u, v] = [x - origen.x, z - origen.z];
-    return !bordeCerca(mundo.polis, u, v, radio + 0.3) && !mundo.polis.some(p => dentro(p, u, v));
+    return (
+      !bordeCerca(mundo.contornos, u, v, radio + 0.3) &&
+      !mundo.contornos.some(contorno => adentro(contorno, u, v))
+    );
   });
   return (
     lejosDeLosHoyos &&
     sitios.every(s => Math.hypot(s.x - x, s.z - z) > radio + RADIO[s.jardin ?? 'mediano'] + 0.1) &&
-    adornos.every(a => {
-      const { plano, radio: delAdorno } = ADORNOS[a.id];
-      return plano || Math.hypot(a.x - x, a.z - z) > delAdorno * a.escala[0] * 0.85 + radio;
+    adornos.every(puesto => {
+      const { plano, radio: delAdorno } = ADORNOS[puesto.id];
+      return plano || Math.hypot(puesto.x - x, puesto.z - z) > delAdorno * puesto.escala[0] * 0.85 + radio;
     })
   );
 }

@@ -1,11 +1,13 @@
-/* Cuánto falta para el hoyo desde cada lugar, por el camino de la cancha */
+/* Cuánto falta para el hoyo desde cada lugar, por el camino de la cancha. Lo usan los bots para elegir el tiro, las
+   reglas para saber si una pelota se acercó y el creador para avisar que no se puede llegar */
 
-import { GOLPE, M } from '../configuracion/medidas';
+import { CAMINO_POR_GOLPE, MEDIDAS } from '../configuracion/medidas';
 import { Atajos } from './atajos';
 import { ColaOrdenada } from './cola';
-import { grillaDe, MARGEN, PASO } from './grilla';
+import { grillaDe, MARGEN, PASO, type Grilla } from './grilla';
 import type { Mundo, Nav } from './tipos';
 
+/** Las ocho celdas de alrededor: columna y fila */
 const VECINOS = [
   [-1, -1],
   [0, -1],
@@ -16,92 +18,112 @@ const VECINOS = [
   [0, 1],
   [1, 1]
 ];
-/** Distancia de juego de cada celda al hoyo (Dijkstra al revés, con portales, trampolines, saltos y escalones).
+/** Lo que sube rodando, y lo más alto desde donde se deja caer */
+const ESCALON = 0.35;
+const CAIDA = 3.3;
+
+/** Distancia de juego de cada celda al hoyo, con portales, trampolines, saltos y escalones. Va del hoyo para afuera: de
+    todas las celdas pendientes toma siempre la más cercana y calcula sus vecinas (es el algoritmo de Dijkstra).
     `extra`: bumpers puestos por jugadores, que también cierran el paso */
-export function navegar(m: Mundo, extra: { x: number; z: number }[]): Nav {
-  const g = grillaDe(m).copia();
-  for (const e of extra) {
-    for (const k of g.cercanas(e.x, e.z, M.R_BUMPER + MARGEN)) {
-      g.y[k] = NaN;
+export function navegar(mundo: Mundo, extra: { x: number; z: number }[]): Nav {
+  const grilla = grillaDe(mundo).copia();
+  for (const { x, z } of extra) {
+    for (const celda of grilla.cercanas(x, z, MEDIDAS.RADIO_BUMPER + MARGEN)) {
+      grilla.y[celda] = NaN;
     }
   }
 
-  const { nx, nz, y } = g;
-  const atajos = new Atajos(g, m);
-  const d = new Float64Array(nx * nz).fill(Infinity);
-  const cola = new ColaOrdenada();
-  const poner = (i: number, v: number) => {
-    if (v < d[i]) {
-      d[i] = v;
-      cola.poner(v, i);
+  const atajos = new Atajos(grilla, mundo);
+  const distancias = new Float64Array(grilla.columnas * grilla.filas).fill(Infinity);
+  const pendientes = new ColaOrdenada();
+  const anotar = (celda: number, distancia: number) => {
+    if (distancia < distancias[celda]) {
+      distancias[celda] = distancia;
+      pendientes.poner(distancia, celda);
     }
   };
 
-  for (const h of m.hoyos) {
-    const i = g.celda(h.x, h.z);
-    if (!g.hay(i)) {
-      y[i] = h.y;
+  for (const hoyo of mundo.hoyos) {
+    const celda = grilla.celda(hoyo.x, hoyo.z);
+    if (!grilla.hay(celda)) {
+      grilla.y[celda] = hoyo.y;
     }
 
-    poner(i, h.suma * GOLPE);
+    // una copa que suma golpes queda "más lejos"
+    anotar(celda, hoyo.suma * CAMINO_POR_GOLPE);
   }
 
-  while (!cola.vacia) {
-    const [v, i] = cola.sacar();
-    if (v > d[i]) {
+  while (!pendientes.vacia) {
+    const [distancia, celda] = pendientes.sacar();
+    // ya se le encontró un camino mejor
+    if (distancia > distancias[celda]) {
       continue;
     }
 
-    for (const [o, c] of atajos.para(i)) {
-      poner(o, v + c);
+    for (const [origen, costo] of atajos.para(celda)) {
+      anotar(origen, distancia + costo);
     }
 
-    const a = i % nx;
-    const b = (i / nx) | 0;
-    for (const [p, q] of VECINOS) {
-      const j = (b + q) * nx + a + p;
-      if (a + p < 0 || a + p >= nx || b + q < 0 || b + q >= nz || !g.hay(j) || atajos.bloqueadas.has(j)) {
-        continue;
+    visitarVecinas(grilla, celda, (vecina, costo) => {
+      if (!atajos.bloqueadas.has(vecina)) {
+        anotar(vecina, distancia + costo);
       }
-
-      const dy = y[i] - y[j]; // avanzar de j hacia i
-      if (dy > 0.35 || dy < -3.3) {
-        continue;
-      }
-
-      // en diagonal no se pasa por entre dos esquinas
-      if (dy >= -0.35 && p && q && !(g.hay(b * nx + a + p) && g.hay((b + q) * nx + a))) {
-        continue;
-      }
-
-      poner(j, v + PASO * Math.hypot(p, q) * (1 + Math.max(0, dy) * 1.5));
-    }
+    });
   }
 
-  return { x0: g.x0, z0: g.z0, nx, nz, paso: PASO, d };
+  const { x0, z0, columnas, filas } = grilla;
+  return { x0, z0, columnas, filas, lado: PASO, distancias };
 }
-/** Metros de juego que faltan desde (x, z) hasta el hoyo */
-export function distNav(n: Nav, x: number, z: number): number {
-  const i = Math.round((x - n.x0) / n.paso);
-  const j = Math.round((z - n.z0) / n.paso);
-  let m = Infinity;
-  for (let r = 0; r <= 2 && m === Infinity; r++) {
-    for (let b = -r; b <= r; b++) {
-      for (let a = -r; a <= r; a++) {
-        if (Math.max(Math.abs(a), Math.abs(b)) !== r) {
-          continue;
-        }
+/** Llama a `hacer` con cada celda de al lado desde la que se puede venir, y lo que cuesta */
+function visitarVecinas(grilla: Grilla, celda: number, hacer: (vecina: number, costo: number) => void) {
+  const { columnas, filas, y } = grilla;
+  const columna = celda % columnas;
+  const fila = (celda / columnas) | 0;
+  for (const [dc, df] of VECINOS) {
+    const [suColumna, suFila] = [columna + dc, fila + df];
+    const vecina = suFila * columnas + suColumna;
+    const estaAfuera = suColumna < 0 || suColumna >= columnas || suFila < 0 || suFila >= filas;
+    if (estaAfuera || !grilla.hay(vecina)) {
+      continue;
+    }
 
-        const p = i + a;
-        const q = j + b;
-        if (p < 0 || q < 0 || p >= n.nx || q >= n.nz) {
-          continue;
-        }
+    // lo que hay que subir para venir de la vecina
+    const sube = y[celda] - y[vecina];
+    if (sube > ESCALON || sube < -CAIDA) {
+      continue;
+    }
 
-        m = Math.min(m, n.d[q * n.nx + p] + r * n.paso);
+    // en diagonal no se pasa por entre dos esquinas
+    const enDiagonal = dc !== 0 && df !== 0;
+    const seToca = grilla.hay(fila * columnas + suColumna) && grilla.hay(suFila * columnas + columna);
+    if (enDiagonal && sube >= -ESCALON && !seToca) {
+      continue;
+    }
+
+    hacer(vecina, PASO * Math.hypot(dc, df) * (1 + Math.max(0, sube) * 1.5));
+  }
+}
+
+/** Metros de juego que faltan desde (x, z) hasta el hoyo. Si justo ahí no entra la pelota, vale la celda más cercana, a
+    no más de dos. Infinity: no se puede llegar */
+export function distNav(nav: Nav, x: number, z: number): number {
+  const columna = Math.round((x - nav.x0) / nav.lado);
+  const fila = Math.round((z - nav.z0) / nav.lado);
+  let menor = Infinity;
+  for (let anillo = 0; anillo <= 2 && menor === Infinity; anillo++) {
+    for (let df = -anillo; df <= anillo; df++) {
+      for (let dc = -anillo; dc <= anillo; dc++) {
+        const esDelAnillo = Math.max(Math.abs(dc), Math.abs(df)) === anillo;
+        const suColumna = columna + dc;
+        const suFila = fila + df;
+        const estaAdentro = suColumna >= 0 && suFila >= 0 && suColumna < nav.columnas && suFila < nav.filas;
+        if (esDelAnillo && estaAdentro) {
+          const distancia = nav.distancias[suFila * nav.columnas + suColumna];
+          menor = Math.min(menor, distancia + anillo * nav.lado);
+        }
       }
     }
   }
 
-  return m;
+  return menor;
 }

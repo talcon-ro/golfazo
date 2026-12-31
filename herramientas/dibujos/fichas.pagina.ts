@@ -37,7 +37,7 @@ pincel.fillRect(0, 0, hoja.width, hoja.height);
 
 /** Dibuja la ficha en su lugar de la hoja y devuelve cuál es */
 async function ficha(i: number): Promise<string> {
-  const { id, t, p } = FICHAS[i];
+  const { id, tipo: t, medidas: p } = FICHAS[i];
   const pieza = { i: 1, t, x: 0, v: 0, h: 0, g: 0, ...structuredClone(p) } as Pieza;
   if (pieza.t === 'viento') {
     pieza.fz = 0;
@@ -48,10 +48,10 @@ async function ficha(i: number): Promise<string> {
   }
 
   const piso = pisoPara(pieza);
-  const m = mostrar(piso ? [piso, pieza] : [pieza], pieza, id, i);
+  const mundo = mostrar(piso ? [piso, pieza] : [pieza], pieza, id, i);
   recortar(pieza);
   escena.cam.libre = encuadrar(pieza, id);
-  ponerEnHora(pieza, m);
+  ponerEnHora(pieza, mundo);
   await pegar(escena.foto(GRANDE, GRANDE, 0.95), i);
   return id;
 }
@@ -63,9 +63,9 @@ function mostrar(piezas: Pieza[], pieza: Pieza, id: string, i: number): Mundo {
     datos.salida = [0, -1];
   }
 
-  const m = compilar(datos, true);
+  const mundo = compilar(datos, true);
   escena.cargar({
-    mundos: [m],
+    mundos: [mundo],
     hoyo: 0,
     cancha: {
       id: 'x',
@@ -83,7 +83,7 @@ function mostrar(piezas: Pieza[], pieza: Pieza, id: string, i: number): Mundo {
     escena.campo!.ocultarBanderas();
   }
 
-  return m;
+  return mundo;
 }
 function recortar(pieza: Pieza) {
   corte.constant = esCamino(pieza) || pieza.t === 'torre' ? 1.1 : 0.45;
@@ -91,14 +91,14 @@ function recortar(pieza: Pieza) {
   escena.imagen.renderer.clippingPlanes = entera ? [] : [corte];
 }
 /** Lo que se mueve se dibuja en un momento en que se entienda qué es */
-function ponerEnHora(pieza: Pieza, m: Mundo) {
+function ponerEnHora(pieza: Pieza, mundo: Mundo) {
   const anima = pieza.t === 'adorno' ? ADORNOS[pieza.q!].anima : undefined;
   escena.reloj = anima === 'vapor' ? 2.5 : 3;
   if (anima === 'flota') {
     escena.reloj = 0;
   }
 
-  const entorno = entornoDe(m);
+  const entorno = entornoDe(mundo);
   entorno.t = pieza.t === 'movil' ? 1 : 0.6;
   escena.poderes.actualizar(entorno, 3);
   escena.poderes.actualizar(entorno, 0.3);

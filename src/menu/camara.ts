@@ -1,3 +1,5 @@
+/* Cómo se mueve la cámara del menú */
+
 import { entre, uno } from '../comun/azar';
 import { clamp } from '../comun/numeros';
 import type { V3 } from '../comun/tipos';
@@ -37,15 +39,15 @@ export class CamaraDelMenu {
   private inercia = 0;
 
   constructor(
-    private m: Mandos,
+    private mandos: Mandos,
     private calmo: boolean
   ) {}
 
   /** Se cargó otra cancha: empieza ya con otra toma */
   empezar() {
-    this.foco = this.m.centro();
+    this.foco = this.mandos.centro();
     this.cambiarToma();
-    const { cam } = this.m.esc;
+    const { cam } = this.mandos.escena;
     cam.pitch = this.toma.pitch;
     cam.dist = this.unidad() * this.toma.distancia * 1.5;
     cam.yaw = Math.random() * 6.283;
@@ -65,7 +67,7 @@ export class CamaraDelMenu {
     };
   }
 
-  private cualquiera = () => (Math.random() * this.m.partida().jug.length) | 0;
+  private cualquiera = () => (Math.random() * this.mandos.partida().jugadores.length) | 0;
 
   /** Se acerca un rato a donde está la acción */
   acercar(jugador: number) {
@@ -82,12 +84,12 @@ export class CamaraDelMenu {
 
   /** En pantallas altas y angostas hay que alejarse más */
   private unidad() {
-    return this.m.esc.campo.radio * (innerWidth < innerHeight ? 1.45 : 1);
+    return this.mandos.escena.campo.radio * (innerWidth < innerHeight ? 1.45 : 1);
   }
 
   /** Mueve la cámara y devuelve a dónde mirar. bola: dónde está la de un jugador, si se la puede seguir */
   mover(dt: number, bola: (jugador: number) => V3 | null): V3 {
-    const { cam } = this.m.esc;
+    const { cam } = this.mandos.escena;
     const { toma, foco } = this;
     toma.resta -= dt;
     if (toma.resta <= 0) {
@@ -104,7 +106,7 @@ export class CamaraDelMenu {
       toma.jugador = this.cualquiera();
     }
 
-    const meta = seguida ?? this.m.centro();
+    const meta = seguida ?? this.mandos.centro();
     const paso = Math.min(1, dt * 1.7);
     foco.x += (meta.x - foco.x) * paso;
     foco.y += (meta.y - foco.y) * paso;
@@ -114,7 +116,7 @@ export class CamaraDelMenu {
 
   /** Empujarla con el mouse o el dedo. dx, dy: cuánto se movió en dt segundos */
   arrastrar(dx: number, dy: number, dt: number) {
-    const { cam } = this.m.esc;
+    const { cam } = this.mandos.escena;
     const gira = -dx * 0.005;
     cam.yaw += gira;
     cam.pitch = clamp(cam.pitch + dy * 0.004, 0.15, 1.3);

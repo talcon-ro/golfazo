@@ -32,12 +32,12 @@ function gPano(): THREE.BufferGeometry {
     }
   }
 
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(lugares, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(triangulos);
-  g.computeVertexNormals();
-  return g;
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute('position', new THREE.Float32BufferAttribute(lugares, 3));
+  geometria.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometria.setIndex(triangulos);
+  geometria.computeVertexNormals();
+  return geometria;
 }
 
 export class Bandera {

@@ -1,123 +1,129 @@
 /* La pelota: crearla, pegarle, empujarla y cambiarle el tamaño */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import type { Bola, Mods, Resultado } from './tipos';
 
-export const nuevaBola = (s: V3, de = -1): Bola => ({
-  p: { x: s.x, y: s.y + M.RB, z: s.z },
+/** Una pelota quieta, apoyada en ese punto del piso. `de`: el jugador dueño */
+export const nuevaBola = (apoyo: V3, de = -1): Bola => ({
+  p: { x: apoyo.x, y: apoyo.y + MEDIDAS.RADIO_PELOTA, z: apoyo.z },
   v: { x: 0, y: 0, z: 0 },
   w: { x: 0, y: 0, z: 0 },
-  r: M.RB,
+  r: MEDIDAS.RADIO_PELOTA,
   t: 0,
   enPiso: true,
   portal: -1,
   saltosPortal: 0,
   empujes: 0,
-  pad: -1,
-  inc: 0,
+  acelerador: -1,
+  pendiente: 0,
   botes: 0,
   toca: false,
-  refX: 0,
-  refZ: 0,
-  refT: 0,
+  controlX: 0,
+  controlZ: 0,
+  controlT: 0,
   espera: 0,
   mods: {},
   de
 });
-export const copiaBola = (b: Bola): Bola => ({
-  ...b,
-  p: { ...b.p },
-  v: { ...b.v },
-  w: { ...b.w },
-  mods: { ...b.mods }
+/** Una copia suelta, para probar un tiro sin mover la de verdad */
+export const copiaBola = (bola: Bola): Bola => ({
+  ...bola,
+  p: { ...bola.p },
+  v: { ...bola.v },
+  w: { ...bola.w },
+  mods: { ...bola.mods }
 });
 /** Deja la pelota lista para un movimiento nuevo */
-function preparar(b: Bola, mods: Mods) {
-  b.t = 0;
-  b.saltosPortal = 0;
-  b.empujes = 0;
-  b.pad = -1;
-  b.botes = 0;
-  b.toca = false;
-  b.mods = mods;
-  b.refX = b.p.x;
-  b.refZ = b.p.z;
-  b.refT = 0;
-  b.espera = 0;
+function preparar(bola: Bola, mods: Mods) {
+  bola.t = 0;
+  bola.saltosPortal = 0;
+  bola.empujes = 0;
+  bola.acelerador = -1;
+  bola.botes = 0;
+  bola.toca = false;
+  bola.mods = mods;
+  bola.controlX = bola.p.x;
+  bola.controlZ = bola.p.z;
+  bola.controlT = 0;
+  bola.espera = 0;
 }
-export function golpear(b: Bola, dx: number, dz: number, fuerza: number, mods: Mods) {
-  const l = Math.hypot(dx, dz) || 1;
-  const v = F.VMAX * fuerza * (mods.zany ? 1.1 + Math.random() * 0.45 : 1);
-  preparar(b, mods);
-  dx /= l;
-  dz /= l;
+/** Un golpe: hacia dónde (dx, dz; no importa el largo) y con qué fuerza, de 0 a 1 */
+export function golpear(bola: Bola, dx: number, dz: number, fuerza: number, mods: Mods) {
+  const largo = Math.hypot(dx, dz) || 1;
+  const rapidez = FISICA.VELOCIDAD_MAXIMA * fuerza * (mods.zany ? 1.1 + Math.random() * 0.45 : 1);
+  preparar(bola, mods);
+  dx /= largo;
+  dz /= largo;
+  // un globo, con efecto hacia atrás
   if (mods.chip) {
-    b.v.x = dx * v * 0.6;
-    b.v.z = dz * v * 0.6;
-    b.v.y = v * 0.7 + 1;
-    b.enPiso = false;
-    b.w.x = (-dz * v * 0.5) / b.r;
-    b.w.z = (dx * v * 0.5) / b.r;
-    b.w.y = 0;
+    bola.v.x = dx * rapidez * 0.6;
+    bola.v.z = dz * rapidez * 0.6;
+    bola.v.y = rapidez * 0.7 + 1;
+    bola.enPiso = false;
+    bola.w.x = (-dz * rapidez * 0.5) / bola.r;
+    bola.w.z = (dx * rapidez * 0.5) / bola.r;
+    bola.w.y = 0;
     return;
-  } // globo con efecto hacia atrás
+  }
 
-  b.v.x = dx * v;
-  b.v.y = 0;
-  b.v.z = dz * v;
-  b.w.x = (b.v.z / b.r) * F.GIRO0;
-  b.w.y = 0;
-  b.w.z = (-b.v.x / b.r) * F.GIRO0;
+  bola.v.x = dx * rapidez;
+  bola.v.y = 0;
+  bola.v.z = dz * rapidez;
+  bola.w.x = (bola.v.z / bola.r) * FISICA.GIRO_INICIAL;
+  bola.w.y = 0;
+  bola.w.z = (-bola.v.x / bola.r) * FISICA.GIRO_INICIAL;
 }
 /** Empujón que no cuenta como golpe */
-export function empujar(b: Bola, x: number, y: number, z: number) {
-  preparar(b, {});
-  b.v.x = x;
-  b.v.y = y;
-  b.v.z = z;
-  b.w.x = z / b.r;
-  b.w.y = 0;
-  b.w.z = -x / b.r;
+export function empujar(bola: Bola, x: number, y: number, z: number) {
+  preparar(bola, {});
+  bola.v.x = x;
+  bola.v.y = y;
+  bola.v.z = z;
+  bola.w.x = z / bola.r;
+  bola.w.y = 0;
+  bola.w.z = -x / bola.r;
   if (y > 0) {
-    b.enPiso = false;
+    bola.enPiso = false;
   }
 }
 /** Cambia el tamaño sin que la pelota quede hundida en el piso */
-export function cambiarRadio(b: Bola, r: number) {
-  b.p.y += r - b.r;
-  b.r = r;
+export function cambiarRadio(bola: Bola, r: number) {
+  bola.p.y += r - bola.r;
+  bola.r = r;
 }
 /** Roce en un contacto de normal n: cambia velocidad y giro hasta que el punto de apoyo deja de resbalar */
-export function roce(b: Bola, nx: number, ny: number, nz: number, tope: number) {
-  const { v, w, r } = b;
+export function roce(bola: Bola, nx: number, ny: number, nz: number, tope: number) {
+  const { v, w, r } = bola;
   const vn = v.x * nx + v.y * ny + v.z * nz;
   // velocidad del punto de contacto, sin la parte normal
   const ux = v.x - vn * nx - r * (w.y * nz - w.z * ny);
   const uy = v.y - vn * ny - r * (w.z * nx - w.x * nz);
   const uz = v.z - vn * nz - r * (w.x * ny - w.y * nx);
-  const u = Math.hypot(ux, uy, uz);
-  if (u < 1e-7) {
+  const resbala = Math.hypot(ux, uy, uz);
+  if (resbala < 1e-7) {
     return;
   }
 
-  const j = Math.min(tope, (u * 2) / 7);
-  const k = j / u;
-  const g = (2.5 * k) / r;
-  v.x -= ux * k;
-  v.y -= uy * k;
-  v.z -= uz * k;
-  w.x += (ny * uz - nz * uy) * g;
-  w.y += (nz * ux - nx * uz) * g;
-  w.z += (nx * uy - ny * ux) * g;
+  const impulso = Math.min(tope, (resbala * 2) / 7);
+  const cuanto = impulso / resbala;
+  const giro = (2.5 * cuanto) / r;
+  v.x -= ux * cuanto;
+  v.y -= uy * cuanto;
+  v.z -= uz * cuanto;
+  w.x += (ny * uz - nz * uy) * giro;
+  w.y += (nz * ux - nx * uz) * giro;
+  w.z += (nx * uy - ny * ux) * giro;
 }
-export const rodar = (b: Bola, k = 1) => {
-  b.w.x = (b.v.z / b.r) * k;
-  b.w.y *= 0.5;
-  b.w.z = (-b.v.x / b.r) * k;
+/** Le pone el giro que corresponde a rodar sin patinar. cuanto: 1 = justo, menos = patina un poco */
+export const rodar = (bola: Bola, cuanto = 1) => {
+  bola.w.x = (bola.v.z / bola.r) * cuanto;
+  bola.w.y *= 0.5;
+  bola.w.z = (-bola.v.x / bola.r) * cuanto;
 };
-export function detener(b: Bola): Resultado {
-  b.v.x = b.v.y = b.v.z = b.w.x = b.w.y = b.w.z = 0;
+/** La deja quieta del todo */
+export function detener(bola: Bola): Resultado {
+  bola.v.x = bola.v.y = bola.v.z = bola.w.x = bola.w.y = bola.w.z = 0;
   return 'quieta';
 }

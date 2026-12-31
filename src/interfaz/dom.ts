@@ -1,6 +1,7 @@
 /* Atajos para armar y buscar elementos de la página. */
 
 export const $ = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!;
+/** Todos los elementos que cumplen con un selector de CSS */
 export const todos = <T extends HTMLElement = HTMLElement>(q: string, en: ParentNode = document) => [
   ...en.querySelectorAll<T>(q)
 ];
@@ -26,8 +27,8 @@ export function el<T extends HTMLElement = HTMLElement>(html: string): T {
 export const marcar = (boton: HTMLElement, si: boolean) => boton.setAttribute('aria-pressed', String(si));
 
 /** Repite desde el principio la animación de una clase */
-export function reanimar(n: HTMLElement, clase: string) {
-  n.classList.remove(clase);
-  void n.offsetWidth;
-  n.classList.add(clase);
+export function reanimar(nodo: HTMLElement, clase: string) {
+  nodo.classList.remove(clase);
+  void nodo.offsetWidth;
+  nodo.classList.add(clase);
 }

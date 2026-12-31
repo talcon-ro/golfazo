@@ -1,3 +1,5 @@
+/* Acomoda el nombre en 3D dentro de la portada */
+
 import { juego } from '../estado';
 
 /** El nombre en 3D de la portada va justo donde la página deja lugar para el título */

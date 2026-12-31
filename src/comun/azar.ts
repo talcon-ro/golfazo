@@ -7,16 +7,14 @@ export const uno = <T>(lista: readonly T[]) => lista[(Math.random() * lista.leng
 /** Un número cualquiera entre los dos */
 export const entre = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** La misma lista en otro orden */
-export const mezclar = <T>(lista: readonly T[]) => [...lista].sort(() => Math.random() - 0.5);
-
-/** Lo mismo que mezclar, pero con todos los órdenes igual de probables */
-export function barajar<T>(lista: readonly T[]): T[] {
-  const mazo = [...lista];
-  for (let i = mazo.length - 1; i > 0; i--) {
-    const k = (Math.random() * (i + 1)) | 0;
-    [mazo[i], mazo[k]] = [mazo[k], mazo[i]];
+/** La misma lista en otro orden. Todos los órdenes son igual de probables */
+export function mezclar<T>(lista: readonly T[]): T[] {
+  const mezclada = [...lista];
+  // de atrás para adelante, cada uno cambia de lugar con otro cualquiera de los que faltan
+  for (let i = mezclada.length - 1; i > 0; i--) {
+    const otro = (Math.random() * (i + 1)) | 0;
+    [mezclada[i], mezclada[otro]] = [mezclada[otro], mezclada[i]];
   }
 
-  return mazo;
+  return mezclada;
 }

@@ -4,8 +4,8 @@ import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
 export const neon: DatosHoyo[] = [
-  H('Lomitas', 2, t =>
-    t
+  H('Lomitas', 2, trazo =>
+    trazo
       .losa(-2.4, 0, 2.4, 5)
       .cuesta(-2.4, 5, 2.4, 7.6, 0, 0.55)
       .cuesta(-2.4, 7.6, 2.4, 10.2, 0.55, 0)
@@ -26,8 +26,8 @@ export const neon: DatosHoyo[] = [
         ]
       })
   ),
-  H('Doble aspa', 3, t =>
-    t
+  H('Doble aspa', 3, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 6)
       .losa(-6, 6, 6, 18, 0, [3.4, 3.4, 3.4, 3.4])
       .losa(-1.6, 18, 1.6, 23.6)
@@ -52,8 +52,8 @@ export const neon: DatosHoyo[] = [
         ]
       })
   ),
-  H('Cuatro rieles', 3, t =>
-    t.losa(-6, 0, 6, 20.6, 0, [0, 1.8, 1.4, 1.8]).pon({
+  H('Cuatro rieles', 3, trazo =>
+    trazo.losa(-6, 0, 6, 20.6, 0, [0, 1.8, 1.4, 1.8]).pon({
       salida: [-4, 1.8],
       hoyos: [[4.4, 19.2]],
       abiertos: [
@@ -75,8 +75,8 @@ export const neon: DatosHoyo[] = [
       ]
     })
   ),
-  H('Cruce de avenidas', 5, t =>
-    t
+  H('Cruce de avenidas', 5, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 4)
       .cuesta(-2.2, 4, 2.2, 8.4, 0, 1.2)
       .losa(-8, 8.4, 8, 12.4, 1.2, [2.6, 1.8])
@@ -131,8 +131,8 @@ export const neon: DatosHoyo[] = [
         ]
       })
   ),
-  H('La horquilla', 4, t =>
-    t
+  H('La horquilla', 4, trazo =>
+    trazo
       .losa(0, 0, 4.4, 4.6)
       .cuesta(0, 4.6, 4.4, 10, 0, 1.4)
       .losa(0, 10, 12, 16.4, 1.4, [0, 0, 3, 3])
@@ -164,8 +164,8 @@ export const neon: DatosHoyo[] = [
         ]
       })
   ),
-  H('Engranajes', 4, t =>
-    t
+  H('Engranajes', 4, trazo =>
+    trazo
       .losa(-2.2, 0, 2.2, 6)
       .losa(-7, 6, 7, 20, 0, [4, 4, 4, 4])
       .losa(7, 10.8, 12.4, 15.2)

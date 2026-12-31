@@ -1,3 +1,5 @@
+/* Materiales y cuentas de color que se usan en toda la escena */
+
 import * as THREE from 'three';
 import { PISO } from '../../configuracion/graficos';
 

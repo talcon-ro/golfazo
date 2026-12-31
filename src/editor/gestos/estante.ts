@@ -4,13 +4,13 @@ import { agregarFicha } from '../agregar';
 import { agarrarFicha, arrastrarPiezas, soltarPiezas } from '../arrastrar';
 import type { Editor } from '../editor';
 import { FICHAS } from '../paleta';
-import { marcarOrillas } from '../paneles';
+import { marcarOrillas } from '../estante';
 
 export function escucharEstante(ed: Editor) {
-  const tira = ed.n.querySelector<HTMLElement>('.ed-tira')!;
+  const tira = ed.raiz.querySelector<HTMLElement>('.ed-tira')!;
   tira.addEventListener('scroll', () => marcarOrillas(ed), { passive: true });
   new ResizeObserver(() => marcarOrillas(ed)).observe(tira);
-  for (const flecha of ed.n.querySelectorAll<HTMLElement>('[data-ir]')) {
+  for (const flecha of ed.raiz.querySelectorAll<HTMLElement>('[data-ir]')) {
     flecha.onclick = () => {
       tira.scrollBy({ left: +flecha.dataset.ir! * tira.clientWidth * 0.8, behavior: 'smooth' });
     };
@@ -37,16 +37,16 @@ export function escucharEstante(ed: Editor) {
 
 /** Desde que se toca una ficha hasta que se la suelta */
 function seguirFicha(ed: Editor, id: string, { clientX: x, clientY: y, pointerId }: PointerEvent) {
-  ed.gesto = { t: 'ficha', f: FICHAS.find(q => q.id === id)!, x, y };
+  ed.gesto = { tipo: 'ficha', ficha: FICHAS.find(ficha => ficha.id === id)!, x, y };
   const alMover = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) {
       return;
     }
 
-    const g = ed.gesto;
-    if (g?.t === 'ficha' && saleDelEstante(e, g)) {
-      agarrarFicha(ed, g.f, e.clientX, e.clientY);
-    } else if (g?.t === 'mover') {
+    const gesto = ed.gesto;
+    if (gesto?.tipo === 'ficha' && saleDelEstante(e, gesto)) {
+      agarrarFicha(ed, gesto.ficha, e.clientX, e.clientY);
+    } else if (gesto?.tipo === 'mover') {
       arrastrarPiezas(ed, e.clientX, e.clientY, e.altKey);
     }
   };
@@ -59,13 +59,13 @@ function seguirFicha(ed: Editor, id: string, { clientX: x, clientY: y, pointerId
     removeEventListener('pointermove', alMover);
     removeEventListener('pointerup', alSoltar);
     removeEventListener('pointercancel', alSoltar);
-    const g = ed.gesto;
+    const gesto = ed.gesto;
     ed.gesto = null;
     const cortado = e.type !== 'pointerup';
-    if (g?.t === 'ficha' && !cortado) {
-      agregarFicha(ed, g.f);
-    } else if (g?.t === 'mover') {
-      soltarPiezas(ed, g, cortado);
+    if (gesto?.tipo === 'ficha' && !cortado) {
+      agregarFicha(ed, gesto.ficha);
+    } else if (gesto?.tipo === 'mover') {
+      soltarPiezas(ed, gesto, cortado);
     }
   };
 

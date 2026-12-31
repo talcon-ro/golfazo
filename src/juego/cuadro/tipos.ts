@@ -1,3 +1,5 @@
+/* Los datos que se comparten mientras se dibuja un cuadro */
+
 import type { V3 } from '../../comun/tipos';
 import type { Jugador } from '../../partida/tipos';
 

@@ -1,3 +1,5 @@
+/* El corazón del juego: se repite en cada cuadro, primero avanza y después dibuja */
+
 import { cuadroDelEditor } from '../../editor/camara';
 import { juego } from '../estado';
 import { medirCuadro } from '../graficos';

@@ -30,7 +30,7 @@ export class Cajas {
 
   constructor(lugares: Lugar[], tema: Tema, padre: THREE.Group) {
     const aero = !!tema.aero;
-    const todas = deTodos(lugares, m => m.bloques);
+    const todas = deTodos(lugares, mundo => mundo.bloques);
     if (aero) {
       this.cajas = new Serie(gSignoGel('#ea975b'), matGel(), todas, padre);
     } else {
@@ -70,19 +70,19 @@ export class Cajas {
   actualizar(dt: number, reloj: number, ojo: V3, usada: (hoyo: number, indice: number) => boolean) {
     let cerca = 0;
     let lejos = 0;
-    this.cajas.lista.forEach(({ hoyo, indice, dato: d, origen: o }, i) => {
+    this.cajas.lista.forEach(({ hoyo, indice, dato: d, origen }, i) => {
       const falta = usada(hoyo, indice);
       this.tamano[i] += ((falta ? 0 : 1) - this.tamano[i]) * Math.min(1, dt * (falta ? 18 : 5));
       const tamano = this.tamano[i];
       const visible = Math.max(0.001, tamano);
-      const centro = { x: d.x + o.x, y: d.y + o.y + 0.56, z: d.z + o.z };
+      const centro = { x: d.x + origen.x, y: d.y + origen.y + 0.56, z: d.z + origen.z };
       const deLejos =
         this.lejanas && Math.hypot(centro.x - ojo.x, centro.y - ojo.y, centro.z - ojo.z) > LEJOS;
       const serie = deLejos ? this.lejanas! : this.cajas;
-      serie.poner(deLejos ? lejos++ : cerca++, q => {
-        q.position.set(centro.x, centro.y + Math.sin(reloj * 2 + i * 1.3) * 0.07, centro.z);
-        q.rotation.set(Math.sin(reloj * 0.9 + i) * 0.12, reloj * 0.8 + i + (1 - tamano) * 6, 0);
-        q.scale.setScalar(visible);
+      serie.poner(deLejos ? lejos++ : cerca++, objeto => {
+        objeto.position.set(centro.x, centro.y + Math.sin(reloj * 2 + i * 1.3) * 0.07, centro.z);
+        objeto.rotation.set(Math.sin(reloj * 0.9 + i) * 0.12, reloj * 0.8 + i + (1 - tamano) * 6, 0);
+        objeto.scale.setScalar(visible);
       });
       for (let n = 0; n < CHISPAS.length; n++) {
         this.ponerChispa(i, n, centro, reloj, visible);
@@ -97,16 +97,16 @@ export class Cajas {
   }
 
   private ponerChispa(caja: number, n: number, centro: V3, reloj: number, tamano: number) {
-    const o = this.ayuda;
+    const objeto = this.ayuda;
     const vuelta = reloj * -1.5 + caja + (n * TAU) / 4;
-    o.position.set(
+    objeto.position.set(
       centro.x + Math.cos(vuelta) * 0.56,
       centro.y + Math.sin(reloj * 2.3 + n * 1.7 + caja) * 0.2,
       centro.z + Math.sin(vuelta) * 0.56
     );
-    o.rotation.set(reloj * 1.7 + n, vuelta, 0);
-    o.scale.setScalar(tamano);
-    o.updateMatrix();
-    this.chispas.setMatrixAt(caja * CHISPAS.length + n, o.matrix);
+    objeto.rotation.set(reloj * 1.7 + n, vuelta, 0);
+    objeto.scale.setScalar(tamano);
+    objeto.updateMatrix();
+    this.chispas.setMatrixAt(caja * CHISPAS.length + n, objeto.matrix);
   }
 }

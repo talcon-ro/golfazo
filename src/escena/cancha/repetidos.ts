@@ -14,7 +14,7 @@ export interface Repetido<T> {
 }
 
 /** Junta de todos los hoyos los mecanismos de un tipo */
-export const deTodos = <T>(lugares: Lugar[], cuales: (m: Mundo) => T[]): Repetido<T>[] =>
+export const deTodos = <T>(lugares: Lugar[], cuales: (mundo: Mundo) => T[]): Repetido<T>[] =>
   lugares.flatMap(({ mundo, origen }, hoyo) =>
     cuales(mundo).map((dato, indice) => ({ hoyo, indice, dato, origen }))
   );
@@ -42,7 +42,7 @@ export class Serie<T> {
   }
 
   /** Ubica uno: la función recibe un objeto vacío y le pone posición, giro y tamaño */
-  poner(i: number, ubicar: (o: THREE.Object3D) => void) {
+  poner(i: number, ubicar: (objeto: THREE.Object3D) => void) {
     const o = this.ayuda;
     o.position.set(0, 0, 0);
     o.rotation.set(0, 0, 0);

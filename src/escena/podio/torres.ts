@@ -28,8 +28,8 @@ function cartel(puesto: number, alto: number): Pieza[] {
   return [
     { forma: bloque(lado + 0.14, lado + 0.14, 0.2, 0.09), color: TINTA, lugar: [0, y, LARGO / 2 + 0.02] },
     { forma: bloque(lado, lado, 0.2, 0.08), color: BLANCO, lugar: [0, y, LARGO / 2 + 0.08] },
-    ...relieve(String(puesto), { alto: lado * 0.66, hondo: 0.08, bisel: 0.025 }).map((g): Pieza => ({
-      forma: g,
+    ...relieve(String(puesto), { alto: lado * 0.66, hondo: 0.08, bisel: 0.025 }).map((geometria): Pieza => ({
+      forma: geometria,
       color: TINTA,
       lugar: [0, y, LARGO / 2 + 0.18]
     }))

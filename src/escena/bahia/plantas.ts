@@ -51,7 +51,7 @@ export const palmera = (x: number, y: number, z: number, tamano: number): Pieza[
 export const flor = (x: number, y: number, z: number, color: string, tamano = 1): Pieza[] => [
   ...Array.from({ length: 5 }, (_, i): Pieza => ({
     forma: esfera(0.13, 10),
-    color: color,
+    color,
     lugar: [
       x + Math.cos((i * TAU) / 5) * 0.15 * tamano,
       y + 0.3 * tamano,

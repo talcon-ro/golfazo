@@ -30,7 +30,7 @@ export function gFarol(color: string, otro: string) {
   }));
   const centro: Pieza = {
     forma: cilindro(0.8, 0.8, 1.3, 16),
-    color: color,
+    color,
     lugar: [0, 0, 0],
     giro: [0, 0, PI / 2]
   };
@@ -96,7 +96,7 @@ const bonete = (acento: string): Pieza[] => [
 export const gCabeza = (color: string, otro: string, acento: string) =>
   fundir(
     [
-      { forma: esfera(1.25, 20, 14), color: color, escala: [1.1, 0.95, 1] },
+      { forma: esfera(1.25, 20, 14), color, escala: [1.1, 0.95, 1] },
       {
         forma: new THREE.TorusGeometry(1.18, 0.13, 8, 28),
         color: otro,

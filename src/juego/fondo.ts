@@ -1,5 +1,7 @@
+/* La partida de bots que se ve detrás del menú */
+
 import { CANCHAS } from '../canchas/indice';
-import { barajar } from '../comun/azar';
+import { mezclar } from '../comun/azar';
 import { guardarMemoria, leerJson } from '../comun/memoria';
 import { COLORES } from '../configuracion/colores/jugadores';
 import { IDS } from '../configuracion/poderes';
@@ -25,8 +27,8 @@ interface Fondo {
 /** La partida del menú: mapa, hoyo, pelotas y poderes al azar, y todos bots */
 export function jugarDeFondo() {
   const { i, mapa, hoyos } = elegirFondo();
-  const colores = barajar(COLORES.map((_, color) => color)).slice(0, (3 + Math.random() * 4) | 0);
-  const [hoyo] = barajar(hoyos);
+  const colores = mezclar(COLORES.map((_, color) => color)).slice(0, (3 + Math.random() * 4) | 0);
+  const [hoyo] = mezclar(hoyos);
   comenzar(
     {
       demo: true,
@@ -40,8 +42,8 @@ export function jugarDeFondo() {
     undefined,
     hoyo
   );
-  for (const j of juego.partida.jug) {
-    j.poderes = barajar(IDS).slice(0, 2);
+  for (const jugador of juego.partida.jugadores) {
+    jugador.poderes = mezclar(IDS).slice(0, 2);
   }
 }
 
@@ -72,7 +74,7 @@ function elegirFondo(): Fondo {
     vistos = [];
   }
 
-  const [elegido] = barajar(faltan);
+  const [elegido] = mezclar(faltan);
   guardarMemoria(CLAVE, JSON.stringify([...vistos, elegido.clave]));
   return elegido;
 }
@@ -80,7 +82,7 @@ function elegirFondo(): Fondo {
 function hoyosTerminados(mapa: Mapa): number[] {
   return mapa.hoyos.flatMap((hoyo, i) => {
     try {
-      return avisos(hoyo).some(aviso => aviso.mal) ? [] : [i];
+      return avisos(hoyo).some(aviso => aviso.grave) ? [] : [i];
     } catch {
       return [];
     }

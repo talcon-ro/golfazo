@@ -1,3 +1,5 @@
+/* Los peces que nadan en burbujas */
+
 import type { Pieza } from '../comun/piezas';
 import { esfera } from './piezas';
 

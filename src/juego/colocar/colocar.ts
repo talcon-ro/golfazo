@@ -1,15 +1,17 @@
+/* Los poderes que piden un lugar o un rival se resuelven en la
+   cancha, sin ventanas. Hasta confirmar no se gasta nada */
+
 import { clamp } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { PODERES } from '../../configuracion/poderes';
-import { RANGO_TELE } from '../../configuracion/reglas';
+import { ALCANCE_TELEPORT } from '../../configuracion/reglas';
 import { aviso } from '../../interfaz/avisos';
 import { apuntarLugar } from '../../partida/lugares';
 import { canjeables, usarPoder } from '../../partida/poderes';
 import type { Jugador, OpPoder } from '../../partida/tipos';
 import { juego, type Colocando } from '../estado';
 
-/* Los poderes que piden un lugar o un rival se resuelven en la cancha, sin ventanas. Hasta confirmar no se gasta nada */
-
+/** ¿El poder que se está por usar necesita que se elija a alguien? */
 export const pideRival = () => !!juego.coloca && PODERES[juego.coloca.id].pide === 'rival';
 
 /** A quiénes se les puede usar el poder que se está apuntando */
@@ -20,10 +22,10 @@ export function rivalesPosibles(): Jugador[] {
   }
 
   if (coloca.id === 'swap') {
-    return canjeables(partida, coloca.j);
+    return canjeables(partida, coloca.jugador);
   }
 
-  return partida.jug.filter(q => q !== coloca.j && q.poderes.length > 0);
+  return partida.jugadores.filter(jugador => jugador !== coloca.jugador && jugador.poderes.length > 0);
 }
 
 /** Deja de colocar, con o sin haberlo usado, y devuelve la cámara a como estaba */
@@ -38,15 +40,16 @@ export function terminarColocar() {
   escena.previa.ocultar();
   Object.assign(escena.cam, coloca.camara);
 }
+/** Usa el poder con el lugar o el rival elegido */
 export function confirmar(opciones: OpPoder) {
   const { coloca, partida } = juego;
   if (!coloca) {
     return;
   }
 
-  const { id, j } = coloca;
+  const { id, jugador } = coloca;
   terminarColocar();
-  if (!usarPoder(partida, j, j.poderes.indexOf(id), opciones)) {
+  if (!usarPoder(partida, jugador, jugador.poderes.indexOf(id), opciones)) {
     aviso('Ya no se puede usar');
   }
 }
@@ -58,8 +61,8 @@ export function moverPrevia() {
     return;
   }
 
-  const { id, j, cursor } = coloca;
-  const { p: bola, r: radio } = j.bola;
+  const { id, jugador, cursor } = coloca;
+  const { p: bola, r: radio } = jugador.bola;
   const suelo = bola.y - radio;
   if (cursor) {
     const punto = escena.alPiso(...cursor, suelo);
@@ -67,31 +70,31 @@ export function moverPrevia() {
     if (id === 'wind') {
       apuntarViento(coloca, punto);
     } else {
-      Object.assign(coloca, apuntarLugar(juego.partida, j, id, punto));
+      Object.assign(coloca, apuntarLugar(juego.partida, jugador, id, punto));
     }
   }
 
-  const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: RANGO_TELE };
-  escena.previa.mostrar(id, coloca.p, {
-    ok: !coloca.mal,
-    dir: coloca.dir,
+  const alcance = { centro: { x: bola.x, y: suelo, z: bola.z }, rango: ALCANCE_TELEPORT };
+  escena.previa.mostrar(id, coloca.lugar, {
+    ok: !coloca.motivo,
+    dir: coloca.direccion,
     radio,
     ...(id === 'teleport' ? alcance : {})
   });
 }
 /** Primero se elige de dónde sale el viento y después se arrastra hacia dónde va */
 function apuntarViento(coloca: Colocando, punto: V3) {
-  if (!coloca.fijo || !coloca.p) {
-    const { x0, x1, z0, z1 } = juego.partida.m.caja;
-    coloca.p = { x: clamp(punto.x, x0 - 3, x1 + 3), y: punto.y, z: clamp(punto.z, z0 - 3, z1 + 3) };
+  if (!coloca.fijo || !coloca.lugar) {
+    const { x0, x1, z0, z1 } = juego.partida.mundo.caja;
+    coloca.lugar = { x: clamp(punto.x, x0 - 3, x1 + 3), y: punto.y, z: clamp(punto.z, z0 - 3, z1 + 3) };
     return;
   }
 
-  const dx = punto.x - coloca.p.x;
-  const dz = punto.z - coloca.p.z;
+  const dx = punto.x - coloca.lugar.x;
+  const dz = punto.z - coloca.lugar.z;
   const largo = Math.hypot(dx, dz);
   coloca.lejos = largo > 0.9;
   if (largo > 0.4) {
-    coloca.dir = Math.atan2(-dz, dx);
+    coloca.direccion = Math.atan2(-dz, dx);
   }
 }

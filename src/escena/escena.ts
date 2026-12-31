@@ -1,10 +1,12 @@
+/* Todo lo que se ve en 3D. Junta la cancha, el cielo, las pelotas y los efectos, y los dibuja */
+
 import * as THREE from 'three';
 import type { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import type { DatosCancha } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 import { TEMAS } from '../configuracion/colores/canchas';
 import type { Tema } from '../configuracion/colores/tema';
-import { M } from '../configuracion/medidas';
+import { MEDIDAS } from '../configuracion/medidas';
 import { ESTILOS, type AspectoDeEstilo } from '../configuracion/estilos';
 import { NIVELES, type Detalle } from '../configuracion/niveles';
 import { suelo } from '../mundo/suelo';
@@ -237,14 +239,16 @@ export class Escena {
   altura = (x: number, z: number) => suelo(this.mundo, x, z);
   /** Igual, pero sin piso adentro del hoyo: para no pintar baldosas en el aire */
   pintable = (x: number, z: number) =>
-    this.mundo.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < M.RH + 0.1) ? NaN : this.altura(x, z);
+    this.mundo.hoyos.some(copa => Math.hypot(copa.x - x, copa.z - z) < MEDIDAS.RADIO_HOYO + 0.1)
+      ? NaN
+      : this.altura(x, z);
 
   /* ---- el podio y la portada ---- */
 
   /** La ceremonia final: reemplaza a la cancha hasta que se carga otra */
   abrirPodio(
     puestos: Puesto3D[],
-    alCaer: (puesto: number, p: V3) => void,
+    alCaer: (puesto: number, punto: V3) => void,
     suena: (sonido: SonidoDePodio) => void
   ) {
     this.cerrarPodio();
@@ -365,25 +369,25 @@ export class Escena {
 
   /* ---- reacciones ---- */
 
-  confeti(p: V3, cuantos = 90) {
+  confeti(punto: V3, cuantos = 90) {
     if (this.estilo.fiesta) {
-      confeti(this.chispas, p, cuantos, this.cam.picado);
+      confeti(this.chispas, punto, cuantos, this.cam.picado);
     }
 
     this.serpentina.apurar();
   }
 
   /** Hace reaccionar al público que está cerca de un punto del hoyo */
-  animar(animo: Parameters<Publico['reaccionar']>[0], dura: number, parte = 1, p?: V3) {
+  animar(animo: Parameters<Publico['reaccionar']>[0], dura: number, parte = 1, lugar?: V3) {
     const origen = this.campo.origenDe(this.campo.actual);
-    const donde = p && { x: p.x + origen.x, y: 0, z: p.z + origen.z };
+    const donde = lugar && { x: lugar.x + origen.x, y: 0, z: lugar.z + origen.z };
     this.publico.reaccionar(animo, dura, parte, donde);
   }
 
   /* ---- la pantalla ---- */
 
-  aPantalla(p: V3): V3 {
-    return aPantalla(this.cam.lente, p);
+  aPantalla(punto: V3): V3 {
+    return aPantalla(this.cam.lente, punto);
   }
 
   rayo(x: number, y: number) {

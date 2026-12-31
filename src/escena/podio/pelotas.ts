@@ -14,6 +14,7 @@ import { gCopa, gCorona, gGuante } from './trofeos';
 const { sin, abs, floor, max, PI } = Math;
 const GRAVEDAD = 16;
 
+/** Una de las pelotas de la ceremonia */
 export interface Pelota {
   jugador: number;
   puesto: number;
@@ -44,8 +45,8 @@ export interface Pelota {
   faltaGuino: number;
 }
 
-const conSombra = (g: THREE.BufferGeometry, material: THREE.Material) => {
-  const malla = new THREE.Mesh(g, material);
+const conSombra = (geometria: THREE.BufferGeometry, material: THREE.Material) => {
+  const malla = new THREE.Mesh(geometria, material);
   malla.castShadow = true;
   return malla;
 };
@@ -136,14 +137,14 @@ interface Postura {
 }
 
 /** Sale del hoyo gigante y cae en su lugar dando vueltas. t: segundos desde que salió */
-function enElAire(p: Pelota, t: number): Postura {
+function enElAire(pelota: Pelota, t: number): Postura {
   const desde = -1.3;
-  const impulso = (p.piso - desde + 0.5 * GRAVEDAD * VUELO * VUELO) / VUELO;
+  const impulso = (pelota.piso - desde + 0.5 * GRAVEDAD * VUELO * VUELO) / VUELO;
   const avance = clamp((t - 0.16) / (VUELO - 0.16), 0, 1);
   return {
-    x: p.x * avance,
-    sube: desde + impulso * t - 0.5 * GRAVEDAD * t * t - p.piso,
-    z: mezcla(HOYO.z, p.z, avance),
+    x: pelota.x * avance,
+    sube: desde + impulso * t - 0.5 * GRAVEDAD * t * t - pelota.piso,
+    z: mezcla(HOYO.z, pelota.z, avance),
     vuelta: -TAU * (1 - suave(t / VUELO)),
     giro: 0,
     estira: 1 + 0.16 * clamp(1 - t * 3, 0, 1)
@@ -159,78 +160,78 @@ function rebote({ puesto, conTorre }: Pelota) {
   return conTorre ? { cada: 0.8 + puesto * 0.04, alto: 0.4 } : { cada: 1.05, alto: 0.2 };
 }
 
-/** Se aplasta al tocar el piso y al despegar. u: en qué parte del rebote va, de 0 a 1 */
-function aplaste(u: number) {
-  if (u < 0.14) {
-    return -(0.14 - u) * 1.3;
+/** Se aplasta al tocar el piso y al despegar. parte: por dónde va el rebote, de 0 a 1 */
+function aplaste(parte: number) {
+  if (parte < 0.14) {
+    return -(0.14 - parte) * 1.3;
   }
 
-  return u > 0.9 ? -(u - 0.9) : 0.04;
+  return parte > 0.9 ? -(parte - 0.9) : 0.04;
 }
 
 /** Ya en su lugar, festeja a los saltos. t: segundos desde que cayó */
-function festejando(p: Pelota, t: number): Postura {
-  const { cada, alto } = rebote(p);
+function festejando(pelota: Pelota, t: number): Postura {
+  const { cada, alto } = rebote(pelota);
   const saltos = t / cada;
-  const u = saltos % 1;
-  const gana = p.puesto === 1;
+  const parte = saltos % 1;
+  const gana = pelota.puesto === 1;
   const fuerza = alto * clamp(t * 1.1 + 0.15, 0, 1) * (gana && t < 1.3 ? 0.35 : 1);
-  const daUnaVuelta = p.conTorre && !gana && floor(saltos) % 5 === 4;
+  const daUnaVuelta = pelota.conTorre && !gana && floor(saltos) % 5 === 4;
   return {
-    x: p.x,
-    sube: 4 * u * (1 - u) * fuerza,
-    z: p.z,
+    x: pelota.x,
+    sube: 4 * parte * (1 - parte) * fuerza,
+    z: pelota.z,
     vuelta: 0,
-    giro: daUnaVuelta ? suave(u) * TAU : 0,
-    estira: 1 + aplaste(u) - max(0, 0.2 - t) * 0.8
+    giro: daUnaVuelta ? suave(parte) * TAU : 0,
+    estira: 1 + aplaste(parte) - max(0, 0.2 - t) * 0.8
   };
 }
 
 /** Mueve a una que ya salió. todas: para mirar a quien va cayendo */
-export function moverPelota(p: Pelota, todas: Pelota[], dt: number, t: number, hayGanador: boolean) {
-  const { grupo, radio, fase } = p;
-  const desdeQueCayo = t - p.cae;
+export function moverPelota(pelota: Pelota, todas: Pelota[], dt: number, t: number, hayGanador: boolean) {
+  const { grupo, radio, fase } = pelota;
+  const desdeQueCayo = t - pelota.cae;
   const { x, sube, z, vuelta, giro, estira } =
-    desdeQueCayo < 0 ? enElAire(p, t - p.sale) : festejando(p, desdeQueCayo);
-  grupo.position.set(x, p.piso + sube - (1 - estira) * radio, z);
+    desdeQueCayo < 0 ? enElAire(pelota, t - pelota.sale) : festejando(pelota, desdeQueCayo);
+  grupo.position.set(x, pelota.piso + sube - (1 - estira) * radio, z);
   grupo.rotation.set(vuelta, giro + sin(t * 1.5 + fase) * 0.2, sin(t * 2.9 + fase) * 0.07);
   grupo.scale.set(radio * (2 - estira), radio * estira, radio * (2 - estira));
-  mirar(p, x, todas, t, hayGanador);
-  pestanear(p, dt);
-  moverManos(p, desdeQueCayo, t);
+  mirar(pelota, x, todas, t, hayGanador);
+  pestanear(pelota, dt);
+  moverManos(pelota, desdeQueCayo, t);
 }
 
 /** El párpado baja desde arriba: los ojos se achatan hacia su parte de abajo, y cerrados son una rayita */
-function pestanear(p: Pelota, dt: number) {
-  p.faltaGuino = contarPestaneo(p.faltaGuino, dt);
-  const abiertos = 1 - cierreDeOjos(p.faltaGuino);
-  p.cerrados.visible = abiertos < 0.15;
-  p.ojos.visible = !p.cerrados.visible;
-  p.ojos.scale.y = abiertos;
-  p.ojos.position.y = ALTO_AL_CERRARSE * (1 - abiertos);
+function pestanear(pelota: Pelota, dt: number) {
+  pelota.faltaGuino = contarPestaneo(pelota.faltaGuino, dt);
+  const abiertos = 1 - cierreDeOjos(pelota.faltaGuino);
+  pelota.cerrados.visible = abiertos < 0.15;
+  pelota.ojos.visible = !pelota.cerrados.visible;
+  pelota.ojos.scale.y = abiertos;
+  pelota.ojos.position.y = ALTO_AL_CERRARSE * (1 - abiertos);
 }
 
 /** Miran a quien va cayendo; después a la cámara y, cada tanto, a quien ganó */
-function mirar(p: Pelota, x: number, todas: Pelota[], t: number, hayGanador: boolean) {
-  const cayendo = todas.find(otra => otra !== p && t > otra.sale && t < otra.cae);
-  let costado = sin(t * 0.9 + p.fase) * 0.025;
+function mirar(pelota: Pelota, x: number, todas: Pelota[], t: number, hayGanador: boolean) {
+  const cayendo = todas.find(otra => otra !== pelota && t > otra.sale && t < otra.cae);
+  let costado = sin(t * 0.9 + pelota.fase) * 0.025;
   if (cayendo) {
     costado = clamp((cayendo.grupo.position.x - x) * 0.02, -0.07, 0.07);
-  } else if (hayGanador && p.puesto > 1 && sin(t * 0.7 + p.fase) > 0.2) {
+  } else if (hayGanador && pelota.puesto > 1 && sin(t * 0.7 + pelota.fase) > 0.2) {
     costado = clamp(-x * 0.03, -0.07, 0.07);
   }
 
-  p.pupilas.position.set(costado, cayendo ? 0.05 : 0, 0);
+  pelota.pupilas.position.set(costado, cayendo ? 0.05 : 0, 0);
 }
 
 /** Manos sueltas, como las de la gente del fondo: vuelan abiertas, aplauden, y quien gana levanta la copa */
-function moverManos(p: Pelota, desdeQueCayo: number, t: number) {
+function moverManos(pelota: Pelota, desdeQueCayo: number, t: number) {
   if (desdeQueCayo < 0) {
-    manosAbiertas(p);
-  } else if (p.trofeos) {
-    levantarLaCopa(p, p.trofeos, desdeQueCayo, t);
+    manosAbiertas(pelota);
+  } else if (pelota.trofeos) {
+    levantarLaCopa(pelota, pelota.trofeos, desdeQueCayo, t);
   } else {
-    aplaudir(p, t);
+    aplaudir(pelota, t);
   }
 }
 
@@ -255,28 +256,28 @@ function aplaudir({ manos: [izquierda, derecha], conTorre, fase }: Pelota, t: nu
   derecha.rotation.set(-0.5, 0, 0.9 - abre * 0.5);
 }
 
-/** Saluda con una mano, levanta la copa con la otra y le cae la corona del cielo. e: segundos desde que cayó */
+/** Saluda con una mano, levanta la copa con la otra y le cae la corona del cielo. desde: segundos desde que cayó */
 function levantarLaCopa(
   { manos: [izquierda, derecha], jugador, fase }: Pelota,
   { corona, copa }: NonNullable<Pelota['trofeos']>,
-  e: number,
+  desde: number,
   t: number
 ) {
-  const sube = suave((e - 0.75) / 0.5);
+  const sube = suave((desde - 0.75) / 0.5);
   const saludo = sin(t * 7 + fase);
   izquierda.position.set(-1.22 - saludo * 0.06, mezcla(0.1, 0.72, sube) + saludo * 0.1, 0.3);
   izquierda.rotation.set(0, 0, 0.5 + saludo * 0.35);
   derecha.position.set(1.24, mezcla(-0.1, 0.62, sube) + sin(t * 4.5) * 0.05, 0.38);
   derecha.rotation.set(0, 0, -0.12 + sin(t * 2.2) * 0.06);
-  copa.visible = e > 0.7;
-  copa.scale.setScalar(max(0.001, conRebote((e - 0.75) / 0.45) * 1.02));
+  copa.visible = desde > 0.7;
+  copa.scale.setScalar(max(0.001, conRebote((desde - 0.75) / 0.45) * 1.02));
   copa.rotation.y = t * 1.1;
 
   const cabeza = cabezaDe(jugador);
-  const cae = clamp((e - 0.1) / 0.5, 0, 1);
+  const cae = clamp((desde - 0.1) / 0.5, 0, 1);
   const alto = cabeza === 'bonete' || cabeza === 'gorra' ? 1.12 : 1.02;
-  const rebota = e > 0.6 && e < 0.95 ? sin(((e - 0.6) / 0.35) * PI) * 0.16 : 0;
-  corona.visible = e > 0.1;
+  const rebota = desde > 0.6 && desde < 0.95 ? sin(((desde - 0.6) / 0.35) * PI) * 0.16 : 0;
+  corona.visible = desde > 0.1;
   corona.position.set(0, alto + 5 * (1 - cae * cae) + rebota, 0);
   corona.rotation.set(0, (1 - cae) * 6 + 0.3, -0.08);
   corona.scale.setScalar(cabeza === 'oso' ? 0.88 : 1);

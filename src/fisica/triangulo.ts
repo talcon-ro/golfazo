@@ -2,7 +2,10 @@
 
 /** El resultado de cercanoTri(): un solo objeto que se reusa, porque se llama miles de veces por segundo */
 export const cerca = { x: 0, y: 0, z: 0 };
-/** El punto más cercano de un triángulo (Ericson) */
+/** Deja en `cerca` el punto del triángulo más cercano a (px, py, pz). El triángulo son los nueve números de t que
+    empiezan en i: las puntas a, b y c.
+    Es la receta clásica de Christer Ericson (Real-Time Collision Detection, 5.1.5): se fija si el punto más cercano es
+    una punta, está en un lado o cae adentro, en ese orden, para hacer la menor cantidad de cuentas */
 export function cercanoTri(t: Float64Array, i: number, px: number, py: number, pz: number) {
   const ax = t[i];
   const ay = t[i + 1];
@@ -13,6 +16,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
   const acx = t[i + 6] - ax;
   const acy = t[i + 7] - ay;
   const acz = t[i + 8] - az;
+  // ¿la punta a?
   const apx = px - ax;
   const apy = py - ay;
   const apz = pz - az;
@@ -25,6 +29,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
     return;
   }
 
+  // ¿la punta b?
   const bpx = apx - abx;
   const bpy = apy - aby;
   const bpz = apz - abz;
@@ -37,6 +42,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
     return;
   }
 
+  // ¿el lado ab?
   const vc = d1 * d4 - d3 * d2;
   if (vc <= 0 && d1 >= 0 && d3 <= 0) {
     const v = d1 / (d1 - d3);
@@ -46,6 +52,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
     return;
   }
 
+  // ¿la punta c?
   const cpx = apx - acx;
   const cpy = apy - acy;
   const cpz = apz - acz;
@@ -58,6 +65,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
     return;
   }
 
+  // ¿el lado ac?
   const vb = d5 * d2 - d1 * d6;
   if (vb <= 0 && d2 >= 0 && d6 <= 0) {
     const w = d2 / (d2 - d6);
@@ -67,6 +75,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
     return;
   }
 
+  // ¿el lado bc?
   const va = d3 * d6 - d5 * d4;
   if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
     const w = (d4 - d3) / (d4 - d3 + d5 - d6);
@@ -76,6 +85,7 @@ export function cercanoTri(t: Float64Array, i: number, px: number, py: number, p
     return;
   }
 
+  // adentro del triángulo
   const den = 1 / (va + vb + vc);
   const v = vb * den;
   const w = vc * den;

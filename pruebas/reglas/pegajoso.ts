@@ -1,70 +1,55 @@
-import { ERROR, normal, planear } from '../../src/bots/planear';
+/* Con Sticky Walls (y hielo la mitad de las veces) ningún bot se queda yendo y viniendo en un rincón */
+
 import type { V3 } from '../../src/comun/tipos';
 import { nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
-import { simular } from '../../src/fisica/simular';
-import { distNav } from '../../src/mundo/navegar';
-import { suelo } from '../../src/mundo/suelo';
-import { comprobar } from '../comun/comprobar';
+import type { Mundo } from '../../src/mundo/tipos';
+import { tiroDeBot } from '../comun/bots';
+import { sinProblemas } from '../comun/comprobar';
 import { HOYOS } from '../comun/hoyos';
+import { lugarAlAzar } from '../comun/lugares';
 import '../comun/azar';
 
-// con Sticky Walls (y hielo la mitad de las veces) ningún bot se queda yendo y viniendo en un rincón
-let n = 0;
-let suma = 0;
-let peor = 0;
-const mal: string[] = [];
-for (const [i, { n: nombre, m }] of HOYOS.entries()) {
-  for (let v = 0; v < 2; v++) {
-    let x = 0;
-    let z = 0;
-    let y = NaN;
-    do {
-      x = m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0);
-      z = m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0);
-      y = suelo(m, x, z);
-    } while (Number.isNaN(y) || !(distNav(m.nav, x, z) < Infinity));
+const TIROS_MAXIMOS = 22;
 
-    let b = nuevaBola({ x, y, z });
-    let k = 0;
-    let listo = false;
-    acomodar(m, b);
-    const visto: V3[] = [];
-    while (k < 22 && !listo) {
-      const en = nuevoEntorno(Math.random() * 16);
-      en.moco = true;
-      en.hielo = (i + v) % 2 > 0;
-      const q = planear(m, b, {}, en, ERROR, visto);
-      const a = q.ang + normal() * ERROR.ang;
-      const r = simular(
-        m,
-        b,
-        Math.cos(a),
-        -Math.sin(a),
-        Math.max(0.03, Math.min(1, q.fuerza * (1 + normal() * ERROR.fuerza))),
-        {},
-        en
-      );
-      visto.push({ ...b.p });
-      k++;
-      if (r.fin === 'hoyo') {
-        listo = true;
-      } else if (r.fin !== 'caida') {
-        b = r.b;
-      }
+/** Un bot juega desde ese lugar. Devuelve en cuántos tiros emboca. null: no pudo */
+function jugarDesde(mundo: Mundo, lugar: V3, hielo: boolean): number | null {
+  let bola = nuevaBola(lugar);
+  acomodar(mundo, bola);
+  const vistos: V3[] = [];
+  for (let tiro = 1; tiro <= TIROS_MAXIMOS; tiro++) {
+    const entorno = { ...nuevoEntorno(Math.random() * 16), moco: true, hielo };
+    const { b, fin } = tiroDeBot(mundo, bola, entorno, { vistos });
+    vistos.push({ ...bola.p });
+    if (fin === 'hoyo') {
+      return tiro;
     }
 
-    n++;
-    suma += k;
-    peor = Math.max(peor, k);
-    if (!listo) {
-      mal.push(`${nombre} desde ${x.toFixed(1)}, ${z.toFixed(1)}`);
+    if (fin !== 'caida') {
+      bola = b;
+    }
+  }
+
+  return null;
+}
+
+const problemas: string[] = [];
+const tiros: number[] = [];
+for (const [i, { nombre, mundo }] of HOYOS.entries()) {
+  for (let vez = 0; vez < 2; vez++) {
+    const lugar = lugarAlAzar(mundo);
+    const embocoEn = jugarDesde(mundo, lugar, (i + vez) % 2 > 0);
+    if (embocoEn) {
+      tiros.push(embocoEn);
+    } else {
+      problemas.push(`${nombre} desde ${lugar.x.toFixed(1)}, ${lugar.z.toFixed(1)}`);
     }
   }
 }
 
-comprobar(
-  !mal.length,
-  `pegajoso: los bots terminan ${n - mal.length} de ${n} desde cualquier lugar, con ${(suma / n).toFixed(1)} tiros de media y ${peor} como mucho${mal.length ? ': ' + mal.join('; ') : ''}`
+const media = tiros.reduce((suma, n) => suma + n, 0) / tiros.length;
+sinProblemas(
+  problemas,
+  `pegajoso: los bots terminan ${tiros.length} de ${HOYOS.length * 2} desde cualquier lugar, con ${media.toFixed(1)} tiros de media y ${Math.max(...tiros)} como mucho`
 );

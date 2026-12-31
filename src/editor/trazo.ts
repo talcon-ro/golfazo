@@ -1,6 +1,6 @@
 /* Camino dibujado a mano, goma y paredes */
 
-import { encima } from '../mapas/altura';
+import { encima, enCara } from '../mapas/altura';
 import { libreId } from '../mapas/arreglar';
 import { bordes, caras, type Borde } from '../mapas/caras';
 import { esCamino } from '../mapas/piezas';
@@ -10,15 +10,15 @@ import { distSeg } from '../mundo/geometria';
 import { sonar } from '../sonido/sonar';
 import { llevarHoyoALaPunta } from './agregar';
 import { altoDePieza, alturaDelPiso, armarHoyo } from './armar';
-import { alturaBase, levantarPolvo } from './arrastrar';
+import { alturaBase, levantarPolvo } from './acomodar';
 import { enPantalla, puntoDelHoyo } from './camara';
 import { copiaDelHoyo } from './cambios';
 import { piezaDebajo, type BordeDebajo } from './debajo';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';
-import { ponerAlDia, yaVioLaMano } from './paneles';
+import { yaVioLaMano } from './mano/ayuda';
+import { ponerAlDia } from './paneles';
 import { sePuedeQuitar } from './quitar';
-import { dentroDe } from './rayos';
 import { emprolijar, largoDe, type Linea } from './suavizar';
 import { r2 } from './tipos';
 
@@ -55,9 +55,9 @@ function alturaDebajo(ed: Editor, x: number, y: number, desde: number): number |
 function alturaDeLaPuntaCercana(ed: Editor, x: number, y: number): number | null {
   let menor = 60;
   let altura: number | null = null;
-  for (const p of ed.hoyo.piezas.filter(esCamino)) {
-    for (const k of puntas(p).keys()) {
-      const punta = puntaDe(p, k)!;
+  for (const pieza of ed.hoyo.piezas.filter(esCamino)) {
+    for (const k of puntas(pieza).keys()) {
+      const punta = puntaDe(pieza, k)!;
       const lugar = enPantalla(ed, punta.x, punta.v, punta.h);
       const distancia = Math.hypot(lugar.x - x, lugar.y - y);
       if (distancia < menor) {
@@ -89,7 +89,7 @@ export function trazoAPieza(ed: Editor, dibujado: Linea, h: number): Pieza | nul
     linea.unshift(...principio.entrada);
   }
 
-  const ancho = ed.facil ? 4.4 : ed.anchoT;
+  const ancho = ed.facil ? 4.4 : ed.anchoDeTrazo;
   const puntos = emprolijar(linea, ancho);
   const x = r2(puntos.reduce((s, p) => s + p[0], 0) / puntos.length);
   const v = r2(puntos.reduce((s, p) => s + p[1], 0) / puntos.length);
@@ -137,13 +137,13 @@ function enganchar(ed: Editor, [x, v]: number[]): Enganche {
     return {};
   }
 
-  const { a, b, ha, hb, nx, nv } = borde;
-  const [mx, mv] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const { a, b, alturaA, alturaB, afueraX, afueraV } = borde;
+  const [medioX, medioV] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   return {
-    altura: (ha + hb) / 2,
+    altura: (alturaA + alturaB) / 2,
     entrada: [
-      [mx - nx * 0.3, mv - nv * 0.3],
-      [mx + nx * 1.6, mv + nv * 1.6]
+      [medioX - afueraX * 0.3, medioV - afueraV * 0.3],
+      [medioX + afueraX * 1.6, medioV + afueraV * 1.6]
     ]
   };
 }
@@ -159,86 +159,102 @@ function sacarCercanos(linea: Linea, a: number[], por: 'principio' | 'final') {
   }
 }
 
-export function agregarTrazo(ed: Editor, l: number[][], h: number) {
-  const p = trazoAPieza(ed, l, h);
-  if (!p) {
+/** Agrega al hoyo el camino que se acaba de dibujar, a la altura h */
+export function agregarTrazo(ed: Editor, dibujado: Linea, h: number) {
+  const camino = trazoAPieza(ed, dibujado, h);
+  if (!camino) {
     return;
   }
 
-  const C = ed.hoyo.piezas.filter(esCamino);
-  const H = ed.hoyo.piezas.filter(q => q.t === 'hoyo');
-  const base = C.find(q => H.length === 1 && encima([q], ed.hoyo.piezas).includes(H[0]));
-  const y = alturaDelPiso(ed, l[l.length - 1][0], l[l.length - 1][1]);
+  // de donde sale: si ahí estaba el hoyo y el camino nuevo termina en el aire, el hoyo se va a la punta
+  const base = caminoDelHoyo(ed);
+  const [finX, finV] = dibujado.at(-1)!;
+  const terminaEnElAire = Number.isNaN(alturaDelPiso(ed, finX, finV));
   ed.hacer(() => {
-    ed.hoyo.piezas.push(p);
-    const u = puntaDe(p, 0)!;
-    if (base && Number.isNaN(y) && caras(base).some(c => dentroDe(c.p, u.x, u.v))) {
-      llevarHoyoALaPunta(ed, base, p);
+    ed.hoyo.piezas.push(camino);
+    const { x, v } = puntaDe(camino, 0)!;
+    if (base && terminaEnElAire && caras(base).some(cara => enCara(cara, x, v))) {
+      llevarHoyoALaPunta(ed, base, camino);
     }
   });
-  ed.ultSel = p.i;
+  ed.ultimaElegida = camino.i;
   sonar('bloque');
-  levantarPolvo(ed, p);
+  levantarPolvo(ed, camino);
   if (ed.facil) {
     elegirHerramienta(ed, 'mano');
-    ed.sel = new Set([p.i]);
+    ed.seleccion = new Set([camino.i]);
     ponerAlDia(ed);
   }
 
   yaVioLaMano(ed);
 }
+/** El camino donde está el hoyo. Si hay más de un hoyo, ninguno */
+function caminoDelHoyo(ed: Editor): Pieza | undefined {
+  const { piezas } = ed.hoyo;
+  const hoyos = piezas.filter(pieza => pieza.t === 'hoyo');
+  return hoyos.length === 1
+    ? piezas.filter(esCamino).find(camino => encima([camino], piezas).includes(hoyos[0]))
+    : undefined;
+}
 /* ---------------- goma y paredes ---------------- */
+/** La goma: borra la pieza que está debajo del dedo. Cada una, una sola vez por pasada */
 export function borrarDebajo(ed: Editor, x: number, y: number, dedo: boolean) {
-  const g = ed.gesto;
-  if (g?.t !== 'goma') {
+  const gesto = ed.gesto;
+  if (gesto?.tipo !== 'goma') {
     return;
   }
 
-  const p = piezaDebajo(ed, x, y, dedo);
-  if (!p || !sePuedeQuitar(ed, [p])) {
+  const tocada = piezaDebajo(ed, x, y, dedo);
+  if (!tocada || !sePuedeQuitar(ed, [tocada])) {
     return;
   }
 
-  if (!g.n) {
-    ed.pasado.push(copiaDelHoyo(ed));
-    ed.futuro = [];
+  if (!gesto.borradas) {
+    guardarParaDeshacer(ed);
   }
 
-  g.n++;
-  levantarPolvo(ed, p);
-  ed.hoyo.piezas = ed.hoyo.piezas.filter(
-    q => q !== p && !(p.t === 'portal' && q.t === 'portal' && q.par === p.par)
-  );
+  gesto.borradas++;
+  levantarPolvo(ed, tocada);
+  // un portal se va con su pareja
+  const seVa = (pieza: Pieza) =>
+    pieza === tocada || (tocada.t === 'portal' && pieza.t === 'portal' && pieza.par === tocada.par);
+  ed.hoyo.piezas = ed.hoyo.piezas.filter(pieza => !seVa(pieza));
   sonar('caida', 0.4);
   armarHoyo(ed);
 }
-export function cambiarPared(ed: Editor, b: BordeDebajo) {
-  const g = ed.gesto;
-  if (g?.t !== 'pared') {
+/** Una pasada entera de la goma o de las paredes se deshace de una sola vez */
+function guardarParaDeshacer(ed: Editor) {
+  ed.pasado.push(copiaDelHoyo(ed));
+  ed.futuro = [];
+}
+/** Saca o pone la pared de un borde. En la misma pasada hace con todos lo mismo que con el primero */
+export function cambiarPared(ed: Editor, { pieza, borde, abierto }: BordeDebajo) {
+  const gesto = ed.gesto;
+  if (gesto?.tipo !== 'pared') {
     return;
   }
 
-  const c = b.p.i + b.k;
-  if (g.vistos.has(c) || b.abierto !== g.pone) {
+  const clave = pieza.i + borde;
+  if (gesto.vistos.has(clave) || abierto !== gesto.pone) {
     return;
   }
 
-  if (!g.vistos.size) {
-    ed.pasado.push(copiaDelHoyo(ed));
-    ed.futuro = [];
+  if (!gesto.vistos.size) {
+    guardarParaDeshacer(ed);
   }
 
-  g.vistos.add(c);
-  const s = new Set(b.p.ab ?? []);
-  if (g.pone) {
-    s.delete(b.k);
+  gesto.vistos.add(clave);
+  const sinPared = new Set(pieza.ab ?? []);
+  if (gesto.pone) {
+    sinPared.delete(borde);
   } else {
-    s.add(b.k);
+    sinPared.add(borde);
   }
 
-  b.p.ab = s.size ? [...s] : undefined;
-  if (!b.p.ab) {
-    delete b.p.ab;
+  if (sinPared.size) {
+    pieza.ab = [...sinPared];
+  } else {
+    delete pieza.ab;
   }
 
   armarHoyo(ed);

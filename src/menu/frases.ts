@@ -1,3 +1,5 @@
+/* Las frases que pasan debajo del nombre. Para sumar una, se agrega a la lista */
+
 import { mezclar } from '../comun/azar';
 
 /** Las que van pasando debajo del nombre. La primera es la que ve quien llega por primera vez */
@@ -45,13 +47,13 @@ export class Frases {
   }
 
   private pasar() {
-    const n = document.querySelector<HTMLElement>('.frase span');
-    if (n) {
-      n.classList.add('sale');
+    const nodo = document.querySelector<HTMLElement>('.frase span');
+    if (nodo) {
+      nodo.classList.add('sale');
       setTimeout(() => {
         this.cual = (this.cual + 1) % this.orden.length;
-        n.textContent = FRASES[this.orden[this.cual]];
-        n.classList.remove('sale');
+        nodo.textContent = FRASES[this.orden[this.cual]];
+        nodo.classList.remove('sale');
       }, 260);
     }
   }

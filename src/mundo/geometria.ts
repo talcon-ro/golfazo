@@ -2,86 +2,113 @@
 
 import type { V3 } from '../comun/tipos';
 
-export const area2 = (p: V3[]) => {
-  let a = 0;
-  for (let i = 0; i < p.length; i++) {
-    const q = p[(i + 1) % p.length];
-    a += p[i].x * -q.z - q.x * -p[i].z;
+/** El doble del área de un contorno. El signo dice para qué lado se lo recorre */
+export const dobleDelArea = (contorno: V3[]) => {
+  let suma = 0;
+  for (let i = 0; i < contorno.length; i++) {
+    const siguiente = contorno[(i + 1) % contorno.length];
+    suma += contorno[i].x * -siguiente.z - siguiente.x * -contorno[i].z;
   }
 
-  return a;
+  return suma;
 };
 /** ¿(x, z) está adentro del contorno? */
-export const adentro = (P: { x: number; z: number }[], x: number, z: number): boolean => {
-  let r = false;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    if (P[i].z > z !== P[j].z > z && x < ((P[j].x - P[i].x) * (z - P[i].z)) / (P[j].z - P[i].z) + P[i].x) {
-      r = !r;
+export const adentro = (contorno: { x: number; z: number }[], x: number, z: number): boolean => {
+  let estaAdentro = false;
+  for (let i = 0, j = contorno.length - 1; i < contorno.length; j = i++) {
+    if (
+      contorno[i].z > z !== contorno[j].z > z &&
+      x <
+        ((contorno[j].x - contorno[i].x) * (z - contorno[i].z)) / (contorno[j].z - contorno[i].z) +
+          contorno[i].x
+    ) {
+      estaAdentro = !estaAdentro;
     }
   }
 
-  return r;
+  return estaAdentro;
 };
 /** Triangulación por orejas en planta (los contornos son simples y chicos) */
-export function triangular(p: { x: number; z: number }[]): number[] {
-  const idx = p.map((_, i) => i);
-  const res: number[] = [];
-  const cr = (a: number, b: number, c: number) =>
-    (p[b].x - p[a].x) * -(p[c].z - p[a].z) + (p[b].z - p[a].z) * (p[c].x - p[a].x);
+function triangular(contorno: { x: number; z: number }[]): number[] {
+  const quedan = contorno.map((_, i) => i);
+  const triangulos: number[] = [];
+  const giro = (a: number, b: number, c: number) =>
+    (contorno[b].x - contorno[a].x) * -(contorno[c].z - contorno[a].z) +
+    (contorno[b].z - contorno[a].z) * (contorno[c].x - contorno[a].x);
   let guarda = 0;
-  while (idx.length > 3 && guarda++ < 500) {
-    let ok = false;
-    for (let i = 0; i < idx.length; i++) {
-      const a = idx[(i + idx.length - 1) % idx.length];
-      const b = idx[i];
-      const c = idx[(i + 1) % idx.length];
-      if (cr(a, b, c) <= 1e-9) {
+  while (quedan.length > 3 && guarda++ < 500) {
+    let corto = false;
+    for (let i = 0; i < quedan.length; i++) {
+      const a = quedan[(i + quedan.length - 1) % quedan.length];
+      const b = quedan[i];
+      const c = quedan[(i + 1) % quedan.length];
+      if (giro(a, b, c) <= 1e-9) {
         continue;
       }
 
       if (
-        idx.some(
+        quedan.some(
           k =>
             k !== a &&
             k !== b &&
             k !== c &&
-            cr(a, b, k) >= -1e-9 &&
-            cr(b, c, k) >= -1e-9 &&
-            cr(c, a, k) >= -1e-9
+            giro(a, b, k) >= -1e-9 &&
+            giro(b, c, k) >= -1e-9 &&
+            giro(c, a, k) >= -1e-9
         )
       ) {
         continue;
       }
 
-      res.push(a, b, c);
-      idx.splice(i, 1);
-      ok = true;
+      triangulos.push(a, b, c);
+      quedan.splice(i, 1);
+      corto = true;
       break;
     }
 
-    if (!ok) {
+    if (!corto) {
       break;
     }
   }
 
-  if (idx.length === 3) {
-    res.push(idx[0], idx[1], idx[2]);
+  if (quedan.length === 3) {
+    triangulos.push(quedan[0], quedan[1], quedan[2]);
   }
 
-  return res;
+  return triangulos;
 }
+/** El contorno cortado en triángulos: x, y, z de cada punta, todo seguido */
+export function enTriangulos(contorno: V3[]): number[] {
+  // `triangular` necesita que se lo recorra siempre para el mismo lado
+  const derecho = dobleDelArea(contorno) < 0 ? [...contorno].reverse() : contorno;
+  return triangular(derecho).flatMap(i => [derecho[i].x, derecho[i].y, derecho[i].z]);
+}
+/** Metros de un punto (x, z) al tramo que va de a hasta b */
 export const distSeg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
   const dx = bx - ax;
   const dz = bz - az;
-  const l = dx * dx + dz * dz;
-  const t = l ? Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / l)) : 0;
-  return Math.hypot(x - ax - dx * t, z - az - dz * t);
+  const largo2 = dx * dx + dz * dz;
+  const parte = largo2 ? Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / largo2)) : 0;
+  return Math.hypot(x - ax - dx * parte, z - az - dz * parte);
 };
 /** Punto del mundo en coordenadas propias de una caja (u = ancho, w = largo) */
-export const enCaja = (c: { x: number; z: number; ang: number }, x: number, z: number): [number, number] => {
-  const dx = x - c.x;
-  const dz = z - c.z;
-  const s = Math.sin(c.ang);
-  const k = Math.cos(c.ang);
-  return [dx * k - dz * s, -dx * s - dz * k];
+export const enCaja = (
+  caja: { x: number; z: number; giro: number },
+  x: number,
+  z: number
+): [number, number] => {
+  const dx = x - caja.x;
+  const dz = z - caja.z;
+  const seno = Math.sin(caja.giro);
+  const coseno = Math.cos(caja.giro);
+  return [dx * coseno - dz * seno, -dx * seno - dz * coseno];
+};
+/** Metros en planta de un punto a una caja girada. Adentro, 0 */
+export const distanciaACaja = (
+  caja: { x: number; z: number; giro: number; ancho: number; largo: number },
+  x: number,
+  z: number
+) => {
+  const [u, w] = enCaja(caja, x, z);
+  return Math.hypot(Math.max(0, Math.abs(u) - caja.ancho / 2), Math.max(0, Math.abs(w) - caja.largo / 2));
 };

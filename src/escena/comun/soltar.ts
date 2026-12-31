@@ -1,3 +1,5 @@
+/* Libera la memoria de la placa de video de lo que ya no se ve */
+
 import type * as THREE from 'three';
 
 /** Saca un grupo de la escena y libera sus geometrías y materiales */

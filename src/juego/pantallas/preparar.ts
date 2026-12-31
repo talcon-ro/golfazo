@@ -1,3 +1,5 @@
+/* La pantalla para elegir jugadores y cancha */
+
 import { armar, colorLibre } from '../../interfaz/armado/armar';
 import { nickLibre } from '../../interfaz/armado/nicks';
 import type { Armado } from '../../interfaz/armado/tipos';
@@ -24,7 +26,7 @@ export function preparar(forma: Forma, mapa?: Mapa) {
   const armado: Armado = {
     jugadores: jugadoresPara(forma),
     modo: 'casual',
-    cancha: juego.partida.cfg.canchas[0].i,
+    cancha: juego.partida.config.canchas[0].i,
     cuantas: 3,
     ...(mapa ? { mapa } : {})
   };
@@ -50,7 +52,7 @@ export function sumarBots(jugadores: Ficha[], cuantos: number) {
 }
 function empezar(armado: Armado) {
   const { jugadores, modo } = armado;
-  const personas = jugadores.filter(j => j.tipo === 'humano');
+  const personas = jugadores.filter(ficha => ficha.tipo === 'humano');
   const [{ nombre, color }] = personas;
   preferencias.nombre = Object.values(SIN_NOMBRE).includes(nombre) ? '' : nombre;
   preferencias.color = color;
@@ -58,7 +60,7 @@ function empezar(armado: Armado) {
   comenzar({
     modo,
     canchas: sortearCanchas(armado),
-    jugadores: jugadores.map(j => ({ ...j })),
+    jugadores: jugadores.map(ficha => ({ ...ficha })),
     turnos: personas.length > 1
   });
 }

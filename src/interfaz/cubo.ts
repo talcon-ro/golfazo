@@ -1,3 +1,5 @@
+/* El dibujo de un poder: un cubo "?" con su ícono */
+
 import { colorDe, PODERES, type IdPoder } from '../configuracion/poderes';
 
 const CUBO = `<svg class="cb" viewBox="0 0 64 70" aria-hidden="true">

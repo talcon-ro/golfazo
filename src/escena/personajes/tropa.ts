@@ -48,6 +48,7 @@ const GRANDES = CON_SOMBRA.slice(0, 10);
 const RECIBEN_SOMBRA: Parte[] = ['capi', 'labio', 'tierra'];
 const BOCAS: Parte[] = ['bSon', 'bRie', 'bMal', 'bAy'];
 
+/** Todos los personajes de la escena */
 export class Tropa {
   raiz = new THREE.Group();
   /** cuántas caras hay en total */

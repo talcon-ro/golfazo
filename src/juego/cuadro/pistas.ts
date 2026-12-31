@@ -1,3 +1,5 @@
+/* La ayuda de una línea que se lee abajo mientras se juega */
+
 import { PODERES } from '../../configuracion/poderes';
 import { txt } from '../../interfaz/dom';
 import type { Jugador } from '../../partida/tipos';
@@ -28,7 +30,7 @@ function queDecir(cuadro: Cuadro): Pista {
   }
 
   const { controlado, puedeTirar } = cuadro;
-  if (puedeTirar && controlado!.prox.guess) {
+  if (puedeTirar && controlado!.proximoTiro.guess) {
     return ['Guess Work: tirás a ciegas'];
   }
 
@@ -44,14 +46,14 @@ function comoTirar(): string {
   return `Arrastrá hacia atrás desde cualquier parte y soltá. ${girar} girás la cámara`;
 }
 
-function comoColocar({ id, p, mal, fijo, lejos }: Colocando): string {
+function comoColocar({ id, lugar, motivo: mal, fijo, lejos }: Colocando): string {
   if (pideRival()) {
     return id === 'swap' && !rivalesPosibles().length
       ? 'Esperá a que alguna pelota rival quede quieta'
       : 'Tocá la pelota de un rival o elegilo en la lista';
   }
 
-  if (p && mal) {
+  if (lugar && mal) {
     return mal;
   }
 
@@ -70,7 +72,7 @@ function comoColocar({ id, p, mal, fijo, lejos }: Colocando): string {
 /** Ya terminó el hoyo y los demás siguen */
 function cuandoTermino({ controlado, actual }: Cuadro): Pista {
   const { partida, hoyo, sala } = juego;
-  if (hoyo.fijo || partida.cfg.turnos) {
+  if (hoyo.fijo || partida.config.turnos) {
     return NADA;
   }
 
@@ -80,6 +82,6 @@ function cuandoTermino({ controlado, actual }: Cuadro): Pista {
   }
 
   const { seguido } = hoyo;
-  const juega = (j: Jugador | null) => !!j && j.fase !== 'listo';
+  const juega = (jugador: Jugador | null) => !!jugador && jugador.fase !== 'listo';
   return !juega(actual) && juega(seguido) ? [`Mirando a ${txt(seguido!.nombre)}`, ['seguir']] : NADA;
 }

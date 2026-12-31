@@ -1,3 +1,5 @@
+/* El teclado durante la partida */
+
 import { puntas } from '../../escena/efectos/mira/fuerza';
 import { cerrarModal, hayModal, hayPantalla } from '../../interfaz/ventanas';
 import { centrarCamara, girarCamara } from '../camara';
@@ -91,8 +93,8 @@ function enElJuego(e: KeyboardEvent) {
   }
 }
 function apuntar(e: KeyboardEvent, tecla: string) {
-  const j = yo();
-  if (!j || juego.coloca || !juego.partida.puede(j)) {
+  const jugador = yo();
+  if (!jugador || juego.coloca || !juego.partida.puede(jugador)) {
     return;
   }
 
@@ -119,7 +121,7 @@ function soltar(e: KeyboardEvent) {
 
   e.preventDefault();
   juego.tecla = null;
-  if (puntas(mira.f)) {
-    tirar(mira.ang, mira.f);
+  if (puntas(mira.fuerza)) {
+    tirar(mira.angulo, mira.fuerza);
   }
 }

@@ -1,16 +1,15 @@
 /* Lo que rodea a los hoyos: torres, tribunas, bloques gigantes de fondo y los lugares para el público */
 import * as THREE from 'three';
 import type { Ambientacion } from '../../canchas/tipos';
-import { TAU } from '../../comun/numeros';
+import { GRADO, TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
-import { distSeg } from '../../mundo/geometria';
+import { adentro, distSeg } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import { ADORNOS } from '../adornos/adornos';
 import { PASTO, PASTO_OSCURO, VEREDA } from '../barrio/colores';
 import { rumbo as haciaHoyo } from '../camara/rumbo';
 import type { Sitio } from '../personajes/tipos';
 import { aclara, ALTO_TORRE, oscurece, type HoyoEnObra, type Obra } from './obra';
-import { dentro } from './piso';
 
 const VERDE = '#86bb67';
 const GRIS = '#d3d0e2';
@@ -42,7 +41,7 @@ export function ponerTorres(obra: Obra, { mundo, origen, colorPared }: HoyoEnObr
         pueblo && color === 3 && !propio ? new THREE.Color(PASTO) : aclara(lado, color === 3 ? 0.12 : 0.25),
       canto: 0.08,
       ventanas: pueblo && color !== 3 && color !== 5,
-      giro: (grados * Math.PI) / 180
+      giro: grados * GRADO
     });
     obra.ocupado.push({
       x: x + origen.x,
@@ -66,7 +65,7 @@ export function ponerAdornosDelMapa(obra: Obra, { mundo, origen }: HoyoEnObra) {
       id,
       variante,
       ...lugar,
-      giro: (grados * Math.PI) / 180,
+      giro: grados * GRADO,
       escala: [tamano, tamano, tamano]
     });
     if (!adorno.plano) {
@@ -94,6 +93,7 @@ function ponerPilar(obra: Obra, { x, y, z }: V3, lado: string, canto: number) {
   obra.ocupado.push({ x, z, r: 1.5, y: y + 2.4 });
 }
 
+/** Las tribunas que pide el hoyo (`gradas`), con el color de las torres */
 export function ponerTribunas(obra: Obra, { mundo, origen, numero }: HoyoEnObra) {
   for (const [x, v, y] of mundo.datos.gradas ?? []) {
     const lado = obra.tema.mono[(numero + obra.pilares.length) % 3];
@@ -105,7 +105,7 @@ export function ponerTribunas(obra: Obra, { mundo, origen, numero }: HoyoEnObra)
 export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: HoyoEnObra) {
   const { azar, tema } = obra;
   const tramos = mundo.paredes
-    .flatMap(p => p.ix.map((_, i) => ({ p, i, j: (i + 1) % p.ix.length })))
+    .flatMap(pared => pared.adentroX.map((_, i) => ({ p: pared, i, j: (i + 1) % pared.adentroX.length })))
     .filter(q => q.p.cerrada || q.j);
   if (tema.tinta || obra.aero || !tramos.length) {
     return;
@@ -115,8 +115,8 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
   let puestos = 0;
   for (let intento = 0; intento < 90 && puestos < cuantos; intento++) {
     const { p, i, j } = tramos[(azar() * tramos.length) | 0];
-    const dx = p.ox[j] - p.ox[i];
-    const dz = p.oz[j] - p.oz[i];
+    const dx = p.afueraX[j] - p.afueraX[i];
+    const dz = p.afueraZ[j] - p.afueraZ[i];
     const largo = Math.hypot(dx, dz);
     if (largo < 1.4) {
       continue;
@@ -126,10 +126,10 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
     const donde = 0.5 + (azar() - 0.5) * Math.max(0, 1 - lado / largo);
     const nx = -dz / largo;
     const nz = dx / largo;
-    const x = p.ox[i] + dx * donde + nx * (lado / 2 - 0.12);
-    const z = p.oz[i] + dz * donde + nz * (lado / 2 - 0.12);
-    const y = Math.min(p.y[i], p.y[j]) - 0.5 - Math.pow(azar(), 1.4) * 9;
-    if (bordeCerca(mundo.polis, x + nx * lado * 0.4, z + nz * lado * 0.4, lado * 0.45)) {
+    const x = p.afueraX[i] + dx * donde + nx * (lado / 2 - 0.12);
+    const z = p.afueraZ[i] + dz * donde + nz * (lado / 2 - 0.12);
+    const y = Math.min(p.alturas[i], p.alturas[j]) - 0.5 - Math.pow(azar(), 1.4) * 9;
+    if (bordeCerca(mundo.contornos, x + nx * lado * 0.4, z + nz * lado * 0.4, lado * 0.45)) {
       continue;
     }
 
@@ -149,6 +149,7 @@ export function ponerCubosSalientes(obra: Obra, { mundo, origen, colorPared }: H
   }
 }
 
+/** Preguntas sobre el lugar que queda alrededor de los hoyos */
 export interface Alrededor {
   /** ¿Entra algo de ese radio sin tocar la cancha ni lo que ya está puesto? */
   libre: (x: number, z: number, r: number) => boolean;
@@ -166,7 +167,7 @@ function vistasDeCamara(obra: Obra) {
       const dx = Math.cos(a);
       const dz = -Math.sin(a);
       vistas.push({ x: x + origen.x, z: z + origen.z, dx, dz, ancho: i ? 2.6 : 4.6 });
-      if (mundo.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < 2)) {
+      if (mundo.hoyos.some(copa => Math.hypot(copa.x - x, copa.z - z) < 2)) {
         break;
       }
 
@@ -178,16 +179,19 @@ function vistasDeCamara(obra: Obra) {
   });
 }
 
+/** Junta lo que ya está puesto y desde dónde mira la cámara, para saber dónde entra algo nuevo sin tapar nada */
 export function mirarAlrededor(obra: Obra): Alrededor {
   const vistas = vistasDeCamara(obra);
   return {
     libre: (x, z, r) =>
-      obra.lugares.every(({ mundo, origen: o }) => {
-        const [u, v] = [x - o.x, z - o.z];
+      obra.lugares.every(({ mundo, origen }) => {
+        const [u, v] = [x - origen.x, z - origen.z];
         return (
-          !bordeCerca(mundo.polis, u, v, r) &&
-          !mundo.polis.some(p => dentro(p, u, v)) &&
-          mundo.ventiladores.every(q => Math.hypot(q.x + o.x - x, q.z + o.z - z) > r + 1)
+          !bordeCerca(mundo.contornos, u, v, r) &&
+          !mundo.contornos.some(contorno => adentro(contorno, u, v)) &&
+          mundo.ventiladores.every(
+            ventilador => Math.hypot(ventilador.x + origen.x - x, ventilador.z + origen.z - z) > r + 1
+          )
         );
       }) && obra.ocupado.every(q => Math.hypot(q.x - x, q.z - z) > r + q.r),
     estorba: (x, z) =>

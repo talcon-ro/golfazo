@@ -19,17 +19,17 @@ interface OtroLado {
 export interface TramoPared {
   a: V3;
   b: V3;
-  w?: string;
+  color?: string;
 }
 /** Mira qué hay del otro lado de cada borde de cada piso */
 class Bordes {
   private readonly marcos: number[][];
   constructor(
-    private readonly d: DatosHoyo,
+    private readonly datos: DatosHoyo,
     private readonly pisos: Pisos,
     private readonly pasos: Paso[]
   ) {
-    this.marcos = pisos.polis.map(p => [
+    this.marcos = pisos.contornos.map(p => [
       Math.min(...p.map(v => v.x)) - 0.01,
       Math.max(...p.map(v => v.x)) + 0.01,
       Math.min(...p.map(v => v.z)) - 0.01,
@@ -38,24 +38,26 @@ class Bordes {
   }
 
   private esPaso(x: number, z: number) {
-    return this.pasos.some(p => distSeg(x, z, p.a.x, p.a.z, p.b.x, p.b.z) < 0.12);
+    return this.pasos.some(paso => distSeg(x, z, paso.a.x, paso.a.z, paso.b.x, paso.b.z) < 0.12);
   }
 
   private esAbierto(x: number, z: number) {
-    return (this.d.abiertos || []).some(a => distSeg(x, -z, a[0], a[1], a[2], a[3]) < 0.12);
+    return (this.datos.abiertos || []).some(
+      tramo => distSeg(x, -z, tramo[0], tramo[1], tramo[2], tramo[3]) < 0.12
+    );
   }
 
   /** La altura del piso vecino que está más a mano en (x, z). NaN si no hay */
   private vecino(propio: number, x: number, y: number, z: number) {
     let mejor = NaN;
-    this.marcos.forEach(([x0, x1, z0, z1], q) => {
-      if (q === propio || x <= x0 || x >= x1 || z <= z0 || z >= z1) {
+    this.marcos.forEach(([x0, x1, z0, z1], otro) => {
+      if (otro === propio || x <= x0 || x >= x1 || z <= z0 || z >= z1) {
         return;
       }
 
-      const h = alturaLista(this.pisos.porPiso[q], x, z);
-      if (!Number.isNaN(h) && (Number.isNaN(mejor) || Math.abs(h - y) < Math.abs(mejor - y))) {
-        mejor = h;
+      const altura = alturaLista(this.pisos.porPiso[otro], x, z);
+      if (!Number.isNaN(altura) && (Number.isNaN(mejor) || Math.abs(altura - y) < Math.abs(mejor - y))) {
+        mejor = altura;
       }
     });
     return mejor;
@@ -63,8 +65,8 @@ class Bordes {
 
   /** Del otro lado del punto p del piso `propio`; (nx, nz) apunta hacia afuera */
   mirar(propio: number, p: V3, nx: number, nz: number): OtroLado {
-    const v = this.vecino(propio, p.x + nx * 0.07, p.y, p.z + nz * 0.07);
-    if (Number.isNaN(v) || v < p.y - 3.2) {
+    const altura = this.vecino(propio, p.x + nx * 0.07, p.y, p.z + nz * 0.07);
+    if (Number.isNaN(altura) || altura < p.y - 3.2) {
       if (this.esPaso(p.x, p.z)) {
         return { lado: 'paso', baja: 0 };
       }
@@ -72,11 +74,11 @@ class Bordes {
       return { lado: this.esAbierto(p.x, p.z) ? 'abierto' : 'pared', baja: 0 };
     }
 
-    if (Math.abs(v - p.y) <= 0.12 || v > p.y) {
+    if (Math.abs(altura - p.y) <= 0.12 || altura > p.y) {
       return { lado: 'seguido', baja: 0 };
     }
 
-    return { lado: 'abierto', baja: p.y - v };
+    return { lado: 'abierto', baja: p.y - altura };
   }
 }
 /** Un punto entre a y b */
@@ -92,13 +94,13 @@ function entre(a: V3, b: V3, t: number): V3 {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t };
 }
 /** Recorre el borde de todos los pisos: dónde va pared (donde no hay otro piso al lado) y qué se ve de costado */
-export function armarBordes(d: DatosHoyo, pisos: Pisos, pasos: Paso[], malla: Malla) {
-  const bordes = new Bordes(d, pisos, pasos);
+export function armarBordes(datos: DatosHoyo, pisos: Pisos, pasos: Paso[], malla: Malla) {
+  const bordes = new Bordes(datos, pisos, pasos);
   const costados: Costado[] = [];
   const conPared: TramoPared[] = [];
-  const cerrar = (a: V3, b: V3, w: string | undefined, { lado, baja }: OtroLado) => {
+  const cerrar = (a: V3, b: V3, color: string | undefined, { lado, baja }: OtroLado) => {
     if (lado === 'pared') {
-      conPared.push({ a, b, w });
+      conPared.push({ a, b, color });
     }
 
     if (lado === 'seguido') {
@@ -106,30 +108,42 @@ export function armarBordes(d: DatosHoyo, pisos: Pisos, pasos: Paso[], malla: Ma
     }
 
     // cara lateral: honda si da al vacío, corta si hay un escalón
-    const h = lado === 'abierto' && baja > 0 ? baja + 0.2 : 40;
-    const q = Math.min(h, 7);
-    costados.push({ a, b, h, pared: lado === 'pared', w, ...(lado === 'paso' ? { paso: true } : {}) });
-    malla.cuadrado(Mat.BORDE, a, { ...a, y: a.y - q }, { ...b, y: b.y - q }, b);
+    const alto = lado === 'abierto' && baja > 0 ? baja + 0.2 : 40;
+    const hasta = Math.min(alto, 7);
+    costados.push({
+      a,
+      b,
+      alto,
+      pared: lado === 'pared',
+      color,
+      ...(lado === 'paso' ? { paso: true } : {})
+    });
+    malla.cuadrado(Mat.BORDE, a, { ...a, y: a.y - hasta }, { ...b, y: b.y - hasta }, b);
   };
 
-  pisos.polis.forEach((p, k) =>
-    p.forEach((a, i) => {
-      const b = p[(i + 1) % p.length];
-      const l = Math.hypot(b.x - a.x, b.z - a.z);
-      const n = Math.max(1, Math.round(l / 0.2));
-      const nx = -(b.z - a.z) / l;
-      const nz = (b.x - a.x) / l;
-      const lados = Array.from({ length: n }, (_, j) => bordes.mirar(k, entre(a, b, (j + 0.5) / n), nx, nz));
+  pisos.contornos.forEach((contorno, cual) =>
+    contorno.forEach((a, i) => {
+      const b = contorno[(i + 1) % contorno.length];
+      const largo = Math.hypot(b.x - a.x, b.z - a.z);
+      const pedacitos = Math.max(1, Math.round(largo / 0.2));
+      const nx = -(b.z - a.z) / largo;
+      const nz = (b.x - a.x) / largo;
+      const lados = Array.from({ length: pedacitos }, (_, j) =>
+        bordes.mirar(cual, entre(a, b, (j + 0.5) / pedacitos), nx, nz)
+      );
       // los pedacitos seguidos que tienen lo mismo del otro lado van juntos
-      let ini = 0;
-      for (let j = 1; j <= n; j++) {
-        if (j < n && lados[j].lado === lados[ini].lado) {
+      let primero = 0;
+      for (let j = 1; j <= pedacitos; j++) {
+        if (j < pedacitos && lados[j].lado === lados[primero].lado) {
           continue;
         }
 
-        const baja = Math.max(...lados.slice(ini, j).map(q => q.baja));
-        cerrar(entre(a, b, ini / n), entre(a, b, j / n), d.pisos[k].w, { lado: lados[ini].lado, baja });
-        ini = j;
+        const baja = Math.max(...lados.slice(primero, j).map(pedacito => pedacito.baja));
+        cerrar(entre(a, b, primero / pedacitos), entre(a, b, j / pedacitos), datos.pisos[cual].w, {
+          lado: lados[primero].lado,
+          baja
+        });
+        primero = j;
       }
     })
   );

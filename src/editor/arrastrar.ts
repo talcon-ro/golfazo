@@ -1,20 +1,24 @@
-/* Arrastrar piezas y soltarlas en su lugar */
+/* Arrastrar piezas de un lugar a otro: agarrarlas, llevarlas y soltarlas.
+   Mientras se arrastran, el hoyo no cambia: lo que se ve moverse es una copia (el fantasma). Recién al soltar
+   se mueven las piezas de verdad. Así se puede cortar a la mitad sin que quede nada a medio hacer. */
 
-import { ADORNOS } from '../escena/adornos/adornos';
-import { aDatos } from '../mapas/aDatos';
+import { GRADO } from '../comun/numeros';
 import { encima } from '../mapas/altura';
-import { libreId } from '../mapas/arreglar';
 import { enganchar } from '../mapas/enganche';
 import { mover } from '../mapas/mover';
-import { aHoyo, aPieza, con, esCamino, esVista, vaEnPiso } from '../mapas/piezas';
-import { foto, pisoCerca, tapones } from '../mapas/tapar';
+import { esCamino, esVista, vaEnPiso } from '../mapas/piezas';
+import { foto, tapones } from '../mapas/tapar';
 import type { Pieza } from '../mapas/tipos';
-import { compilar } from '../mundo/compilar';
-import { suelo } from '../mundo/suelo';
 import { sonar } from '../sonido/sonar';
-import { numeroDeGrupo } from './copiar';
-import { quitarPiezas } from './quitar';
-import { buscarLugarLibre } from './agregar';
+import {
+  acomodarAlSoltar,
+  aLaGrilla,
+  alturaBase,
+  colorDeParLibre,
+  crearPieza,
+  levantarPolvo,
+  llevarAlCentro
+} from './acomodar';
 import {
   altoDePieza,
   alturaDelPiso,
@@ -28,221 +32,216 @@ import { puntoDelHoyo } from './camara';
 import type { Editor } from './editor';
 import { elegirHerramienta } from './elegir';
 import type { Ficha } from './paleta';
-import { quitarDemostracion, yaVioLaMano } from './paneles';
-import { G, hechas, r2, type Gesto } from './tipos';
+import { quitarDemostracion, yaVioLaMano } from './mano/ayuda';
+import { quitarPiezas } from './quitar';
+import { hechas, r2, type GestoManija, type GestoMover } from './tipos';
 
-/* ---- arrastrar piezas ---- */
-/** Agarra lo elegido, con todo lo que tenga apoyado encima */
-export function agarrarPiezas(ed: Editor, p: Pieza, x: number, y: number) {
-  const C = ed.elegidas;
-  const l = [...C, ...encima(C.filter(esCamino), ed.hoyo.piezas).filter(q => !ed.sel.has(q.i))].filter(
-    q => !q.fija || ed.sel.has(q.i)
-  );
-  const h = esCamino(p) ? altoDePieza(ed, p) : altoDePieza(ed, p);
-  const q = puntoDelHoyo(ed, x, y, h) ?? [p.x, p.v];
-  ed.gesto = {
-    t: 'mover',
-    l,
-    p,
-    ini: hechas(p),
-    x: q[0],
-    v: q[1],
-    h,
-    nueva: null,
-    d: hechas(p),
-    en: null,
-    basura: false
+const numeros = (piezas: Pieza[]) => new Set(piezas.map(pieza => pieza.i));
+
+/* ---------------- agarrar ---------------- */
+
+function gestoDeMover(
+  pieza: Pieza,
+  piezas: Pieza[],
+  [x, v]: number[],
+  altura: number,
+  fichaNueva: Ficha | null
+): GestoMover {
+  return {
+    tipo: 'mover',
+    piezas,
+    pieza,
+    antes: hechas(pieza),
+    ahora: hechas(pieza),
+    x,
+    v,
+    altura,
+    fichaNueva,
+    enganche: null,
+    enElTacho: false
   };
-  armarHoyo(ed, new Set(l.map(a => a.i)));
-  armarFantasma(ed, l);
-  ed.n.classList.add('moviendo');
-  ponerPiezas(ed, ed.gesto as Extract<Gesto, { t: 'mover' }>);
+}
+/** Agarra lo elegido, con todo lo que tenga apoyado encima. x, y: el dedo, en píxeles */
+export function agarrarPiezas(ed: Editor, pieza: Pieza, x: number, y: number) {
+  const { elegidas } = ed;
+  const apoyadas = encima(elegidas.filter(esCamino), ed.hoyo.piezas).filter(p => !ed.seleccion.has(p.i));
+  const piezas = [...elegidas, ...apoyadas].filter(p => !p.fija || ed.seleccion.has(p.i));
+  const altura = altoDePieza(ed, pieza);
+  const punto = puntoDelHoyo(ed, x, y, altura) ?? [pieza.x, pieza.v];
+  const gesto = gestoDeMover(pieza, piezas, punto, altura, null);
+  ed.gesto = gesto;
+  armarHoyo(ed, numeros(piezas));
+  armarFantasma(ed, piezas);
+  ed.raiz.classList.add('moviendo');
+  ponerPiezas(ed, gesto);
   sonar('voto');
 }
-export function crearPieza(ed: Editor, f: Ficha): Pieza {
-  return { i: libreId(ed.hoyo), t: f.t, x: 0, v: 0, h: 0, g: 0, ...structuredClone(f.p) };
-}
-/** Una ficha arrastrada desde la paleta */
-export function agarrarFicha(ed: Editor, f: Ficha, x: number, y: number) {
-  const h = alturaBase(ed);
-  const p = crearPieza(ed, f);
-  const q = puntoDelHoyo(ed, x, y, h) ?? [0, 0];
-  p.x = r2(q[0]);
-  p.v = r2(q[1]);
-  p.h = f.t === 'torre' || f.t === 'gente' || f.t === 'adorno' ? r2(h - 0.6) : h;
-  if (f.t === 'portal') {
-    p.par = colorDeParLibre(ed);
+/** Saca del estante una pieza nueva. Todavía no es parte del hoyo: se agrega al soltarla */
+export function agarrarFicha(ed: Editor, ficha: Ficha, x: number, y: number) {
+  const altura = alturaBase(ed);
+  const pieza = crearPieza(ed, ficha);
+  const punto = puntoDelHoyo(ed, x, y, altura) ?? [0, 0];
+  pieza.x = r2(punto[0]);
+  pieza.v = r2(punto[1]);
+  // lo que solo se mira arranca un poco más abajo que el camino
+  pieza.h = ['torre', 'gente', 'adorno'].includes(ficha.tipo) ? r2(altura - 0.6) : altura;
+  if (ficha.tipo === 'portal') {
+    pieza.par = colorDeParLibre(ed);
   }
 
-  const g: Extract<Gesto, { t: 'mover' }> = {
-    t: 'mover',
-    l: [p],
-    p,
-    ini: hechas(p),
-    x: q[0],
-    v: q[1],
-    h,
-    nueva: f,
-    d: hechas(p),
-    en: null,
-    basura: false
-  };
+  const gesto = gestoDeMover(pieza, [pieza], punto, altura, ficha);
   elegirHerramienta(ed, 'mano');
-  ed.gesto = g;
-  armarFantasma(ed, [p]);
-  ed.n.classList.add('moviendo');
+  ed.gesto = gesto;
+  armarFantasma(ed, [pieza]);
+  ed.raiz.classList.add('moviendo');
   quitarDemostracion(ed);
   arrastrarPiezas(ed, x, y, false);
   sonar('voto');
 }
-export function alturaBase(ed: Editor) {
-  const c = ed.una && esCamino(ed.una) ? ed.una : ed.hoyo.piezas.filter(esCamino).pop();
-  return c ? r2(c.h + (con(c).su || 0)) : 0;
-}
-export function colorDeParLibre(ed: Editor) {
-  return ed.hoyo.piezas.reduce((a, p) => (p.t === 'portal' ? Math.max(a, (p.par ?? 0) + 1) : a), 0);
-}
-export function aLaGrilla(ed: Editor, n: number, libre: boolean) {
-  const p = ed.facil ? 0.5 : ed.paso;
-  return !p || libre ? n : r2(Math.round(n / p) * p);
-}
+
+/* ---------------- llevar ---------------- */
+
+/** x, y: el dedo, en píxeles. libre: sin imán ni grilla, mientras se aprieta Alt */
 export function arrastrarPiezas(ed: Editor, x: number, y: number, libre: boolean) {
-  const g = ed.gesto;
-  if (g?.t !== 'mover') {
+  const gesto = ed.gesto;
+  if (gesto?.tipo !== 'mover') {
     return;
   }
 
   ed.cursor = { x, y };
-  const q = puntoDelHoyo(ed, x, y, g.h);
-  if (!q) {
+  const punto = puntoDelHoyo(ed, x, y, gesto.altura);
+  if (!punto) {
     return;
   }
 
-  const d = g.d;
-  const t0 = g.ini;
-  const caja = ed.n.querySelector('.ed-abajo')!.getBoundingClientRect();
-  g.basura = y > caja.top + 6 && x > caja.left;
-  ed.n.classList.toggle('tira', g.basura);
-  d.x = r2(t0.x + q[0] - g.x);
-  d.v = r2(t0.v + q[1] - g.v);
-  d.g = t0.g;
-  d.h = t0.h;
-  g.en = null;
-  const s = new Set(g.l.map(a => a.i));
-  const solo = g.l.filter(esCamino).length === 1 && esCamino(d);
-  if (solo && (ed.facil || ed.iman) && !libre) {
-    const e = enganchar(
-      d,
-      ed.hoyo.piezas.filter(a => !s.has(a.i)),
-      ed.facil ? 2.4 : 1.5
-    );
-    if (e) {
-      d.x = e.x;
-      d.v = e.v;
-      d.g = e.g;
-      d.h = e.h;
-      g.en = e.en;
-    } else {
-      d.x = aLaGrilla(ed, d.x, libre);
-      d.v = aLaGrilla(ed, d.v, libre);
-    }
-  } else {
-    d.x = aLaGrilla(ed, d.x, libre);
-    d.v = aLaGrilla(ed, d.v, libre);
-    if (!esCamino(d) && !esVista(d) && (ed.facil || ed.iman) && !libre) {
-      llevarAlCentro(ed, d);
+  const tacho = ed.raiz.querySelector('.ed-abajo')!.getBoundingClientRect();
+  gesto.enElTacho = y > tacho.top + 6 && x > tacho.left;
+  ed.raiz.classList.toggle('tira', gesto.enElTacho);
+  const { antes, ahora } = gesto;
+  ahora.x = r2(antes.x + punto[0] - gesto.x);
+  ahora.v = r2(antes.v + punto[1] - gesto.v);
+  ahora.g = antes.g;
+  ahora.h = antes.h;
+  gesto.enganche = null;
+  if (libre || !engancharSiHayCerca(ed, gesto)) {
+    ahora.x = aLaGrilla(ed, ahora.x, libre);
+    ahora.v = aLaGrilla(ed, ahora.v, libre);
+    if (!libre && conIman(ed) && !esCamino(ahora) && !esVista(ahora)) {
+      llevarAlCentro(ed, ahora);
     }
   }
 
-  if (d.t === 'adorno') {
-    const piso = alturaDelPiso(ed, d.x, d.v);
-    d.h = Number.isNaN(piso) ? (torreDebajo(ed, d.x, d.v, s) ?? t0).h : piso;
+  if (ahora.t === 'adorno') {
+    const piso = alturaDelPiso(ed, ahora.x, ahora.v);
+    const torre = torreDebajo(ed, ahora.x, ahora.v, numeros(gesto.piezas));
+    ahora.h = Number.isNaN(piso) ? (torre ?? antes).h : piso;
   }
 
-  g.mira = true;
-  ponerPiezas(ed, g);
-  const T = performance.now();
-  if (g.en && T - ed.tG > 160 && !ed.pegado) {
+  gesto.faltaMirar = true;
+  ponerPiezas(ed, gesto);
+  avisarSiEngancho(ed, gesto);
+}
+const conIman = (ed: Editor) => ed.facil || ed.iman;
+/** Un camino solo, cerca de la punta de otro, se engancha. Devuelve si lo hizo */
+function engancharSiHayCerca(ed: Editor, gesto: GestoMover): boolean {
+  const { ahora } = gesto;
+  const unCaminoSolo = esCamino(ahora) && gesto.piezas.filter(esCamino).length === 1;
+  if (!unCaminoSolo || !conIman(ed)) {
+    return false;
+  }
+
+  const seMueven = numeros(gesto.piezas);
+  const otras = ed.hoyo.piezas.filter(pieza => !seMueven.has(pieza.i));
+  const enganche = enganchar(ahora, otras, ed.facil ? 2.4 : 1.5);
+  if (!enganche) {
+    return false;
+  }
+
+  ahora.x = enganche.x;
+  ahora.v = enganche.v;
+  ahora.g = enganche.g;
+  ahora.h = enganche.h;
+  gesto.enganche = enganche.en;
+  return true;
+}
+/** Un clic al engancharse. Si se pasa rápido por muchas puntas, suena una sola vez */
+function avisarSiEngancho(ed: Editor, gesto: GestoMover) {
+  const ahora = performance.now();
+  if (gesto.enganche && !ed.pegado && ahora - ed.proximoArmado > 160) {
     sonar('pique', 0.5);
   }
 
-  ed.pegado = !!g.en;
-  ed.tG = T;
+  ed.pegado = !!gesto.enganche;
+  ed.proximoArmado = ahora;
 }
-/** ¿Dejarlo así taparía un hoyo? Se ve en rojo antes de soltar */
-export function mirarSiTapa(ed: Editor, g: Extract<Gesto, { t: 'mover' | 'asa' }>) {
-  const t = performance.now();
-  const h = ed.hoyo;
-  g.mira = false;
-  if (g.t === 'asa') {
-    g.tapa = tapones(h, foto(JSON.parse(g.ini))).length > 0;
-    if (!g.tapa) {
-      g.ok = JSON.stringify(h.piezas);
-    }
-  } else {
-    const s = new Set(g.l.map(p => p.i));
-    const { ini, d } = g;
-    const l = g.l.map(hechas);
-    mover(l, ini.x, ini.v, d.g - ini.g, d.x - ini.x, d.v - ini.v);
-    g.tapa =
-      !g.basura &&
-      tapones({ ...h, piezas: [...h.piezas.filter(p => !s.has(p.i)), ...l] }, foto(h.piezas)).some(p =>
-        s.has(p.i)
-      );
-  }
-
-  ed.tTapa = performance.now() + (performance.now() - t) * 3;
-}
-/** Los objetos se acomodan solos en el medio del camino */
-export function llevarAlCentro(ed: Editor, d: Pieza) {
-  for (const p of ed.hoyo.piezas) {
-    if ((p.t === 'recto' || p.t === 'escalera') && ed.tris.has(p.i)) {
-      const a = con(p);
-      const [l, s] = aPieza(p, d.x, d.v);
-      if (Math.abs(l) < 0.4 && Math.abs(s) < a.la / 2) {
-        [d.x, d.v] = aHoyo(p, 0, s);
-        return;
-      }
-    } else if (p.t === 'disco' && Math.hypot(d.x - p.x, d.v - p.v) < 0.6) {
-      d.x = p.x;
-      d.v = p.v;
-      return;
-    }
-  }
-}
-export function ponerPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>) {
-  if (!ed.fan) {
+/** Lleva la copia que se ve a donde está el dedo */
+export function ponerPiezas(ed: Editor, { antes, ahora }: GestoMover) {
+  if (!ed.fantasma) {
     return;
   }
 
-  const { ini, d } = g;
-  const a = (d.g - ini.g) * G;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  const x = d.x - (ini.x * c - ini.v * s);
-  const v = d.v - (ini.x * s + ini.v * c);
-  let y = d.h - ini.h;
-  if (vaEnPiso(d) || d.t === 'ventilador') {
-    const e = alturaDelPiso(ed, d.x, d.v);
-    y = !Number.isNaN(e) ? e : pisoMasCerca(ed, d.x, d.v);
+  // la copia está armada en el lugar de antes: se la gira alrededor del origen y después se la corre
+  const giro = (ahora.g - antes.g) * GRADO;
+  const coseno = Math.cos(giro);
+  const seno = Math.sin(giro);
+  const x = ahora.x - (antes.x * coseno - antes.v * seno);
+  const v = ahora.v - (antes.x * seno + antes.v * coseno);
+  let sube = ahora.h - antes.h;
+  if (vaEnPiso(ahora) || ahora.t === 'ventilador') {
+    const piso = alturaDelPiso(ed, ahora.x, ahora.v);
+    sube = Number.isNaN(piso) ? pisoMasCerca(ed, ahora.x, ahora.v) : piso;
   }
 
-  ed.fan.g.position.set(x, y, -v);
-  ed.fan.g.rotation.y = a;
+  ed.fantasma.grupo.position.set(x, sube, -v);
+  ed.fantasma.grupo.rotation.y = giro;
 }
-export function soltarPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>, corte: boolean) {
+/** ¿Dejarlo así taparía un hoyo? Se ve en rojo antes de soltar */
+export function mirarSiTapa(ed: Editor, gesto: GestoManija | GestoMover) {
+  const empezo = performance.now();
+  gesto.faltaMirar = false;
+  if (gesto.tipo === 'manija') {
+    gesto.tapaUnHoyo = tapones(ed.hoyo, foto(JSON.parse(gesto.antes))).length > 0;
+    if (!gesto.tapaUnHoyo) {
+      gesto.sinTapar = JSON.stringify(ed.hoyo.piezas);
+    }
+  } else {
+    gesto.tapaUnHoyo = !gesto.enElTacho && taparia(ed, gesto);
+  }
+
+  // si en este equipo tarda, se mira más de vez en cuando
+  const ahora = performance.now();
+  ed.proximaRevision = ahora + (ahora - empezo) * 3;
+}
+/** Prueba con copias cómo quedaría el hoyo si se soltara ahora */
+function taparia({ hoyo }: Editor, gesto: GestoMover): boolean {
+  const seMueven = numeros(gesto.piezas);
+  const movidas = gesto.piezas.map(hechas);
+  llevarA(movidas, gesto);
+  const quietas = hoyo.piezas.filter(pieza => !seMueven.has(pieza.i));
+  const quedaria = { ...hoyo, piezas: [...quietas, ...movidas] };
+  return tapones(quedaria, foto(hoyo.piezas)).some(pieza => seMueven.has(pieza.i));
+}
+/** Lleva las piezas juntas a donde quedó la que se agarró */
+function llevarA(piezas: Pieza[], { antes, ahora }: GestoMover, sube = 0) {
+  mover(piezas, antes.x, antes.v, ahora.g - antes.g, ahora.x - antes.x, ahora.v - antes.v, sube);
+}
+
+/* ---------------- soltar ---------------- */
+
+/** cortado: el gesto se interrumpió, así que todo queda como estaba */
+export function soltarPiezas(ed: Editor, gesto: GestoMover, cortado: boolean) {
   soltarFantasma(ed);
-  ed.n.classList.remove('moviendo', 'tira');
+  ed.raiz.classList.remove('moviendo', 'tira');
   ed.pegado = false;
-  if (corte || (g.nueva && g.basura)) {
+  if (cortado || (gesto.fichaNueva && gesto.enElTacho)) {
     armarHoyo(ed);
     return;
   }
 
-  if (g.basura) {
+  if (gesto.enElTacho) {
     quitarPiezas(
       ed,
-      g.l.filter(p => ed.sel.has(p.i))
+      gesto.piezas.filter(pieza => ed.seleccion.has(pieza.i))
     );
     if (ed.vivo) {
       armarHoyo(ed);
@@ -253,18 +252,16 @@ export function soltarPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>, cort
 
   const cabe = ed.hacer(
     () => {
-      const { d, ini, l } = g;
-      const P = ed.hoyo.piezas;
-      if (g.nueva) {
-        P.push(...l);
-        ed.sel = new Set(l.map(p => p.i));
+      if (gesto.fichaNueva) {
+        ed.hoyo.piezas.push(...gesto.piezas);
+        ed.seleccion = numeros(gesto.piezas);
       }
 
-      mover(l, ini.x, ini.v, d.g - ini.g, d.x - ini.x, d.v - ini.v, r2(d.h - ini.h));
-      acomodarAlSoltar(ed, l, g.nueva);
+      llevarA(gesto.piezas, gesto, r2(gesto.ahora.h - gesto.antes.h));
+      acomodarAlSoltar(ed, gesto.piezas, gesto.fichaNueva);
     },
     '',
-    new Set(g.l.map(p => p.i))
+    numeros(gesto.piezas)
   );
   armarHoyo(ed);
   if (!cabe) {
@@ -273,98 +270,8 @@ export function soltarPiezas(ed: Editor, g: Extract<Gesto, { t: 'mover' }>, cort
   }
 
   sonar('bloque', 0.8);
-  levantarPolvo(ed, g.d);
-  if (g.nueva) {
+  levantarPolvo(ed, gesto.ahora);
+  if (gesto.fichaNueva) {
     yaVioLaMano(ed);
   }
-}
-/** Lo que se acomoda solo al soltar: una salida por hoyo, nada en el aire en modo fácil, cada adorno con su torre */
-export function acomodarAlSoltar(ed: Editor, l: Pieza[], nueva: Ficha | null) {
-  const P = ed.hoyo.piezas;
-  for (const p of l) {
-    if (p.t === 'salida') {
-      ed.hoyo.piezas = ed.hoyo.piezas.filter(q => q.t !== 'salida' || q.i === p.i);
-    }
-
-    if (nueva && p.t === 'portal') {
-      parejaDe(ed, p);
-    }
-
-    if (p.t === 'adorno') {
-      darleTorre(ed, p);
-    }
-
-    if (ed.facil && vaEnPiso(p) && !esVista(p)) {
-      const m = compilar(aDatos({ ...ed.hoyo, piezas: P.filter(esCamino) }, true), true);
-      if (m.piso.length && suelo(m, p.x, -p.v) !== suelo(m, p.x, -p.v)) {
-        const q = pisoCerca(m, p.x, p.v, 0.7);
-        if (q && Math.hypot(q[0] - p.x, q[1] - p.v) < 5) {
-          [p.x, p.v] = q;
-        }
-      }
-    }
-  }
-}
-/** Un adorno en el vacío trae su propia torre */
-export function darleTorre(ed: Editor, p: Pieza) {
-  const a = con(p);
-  const P = ed.hoyo.piezas;
-  const d = ADORNOS[a.q];
-  if (!d || d.anima === 'flota' || d.anima === 'vapor') {
-    if (d && !torreDebajo(ed, p.x, p.v)) {
-      p.h = Math.max(p.h, 5);
-    }
-
-    return;
-  }
-
-  const m = compilar(aDatos({ ...ed.hoyo, piezas: P.filter(esCamino) }, true), true);
-  const y = suelo(m, p.x, -p.v);
-  const t = torreDebajo(ed, p.x, p.v);
-  if (!Number.isNaN(y)) {
-    p.h = r2(y);
-    return;
-  }
-
-  if (t) {
-    p.h = t.h;
-    return;
-  }
-
-  const L = r2(d.radio * a.s * 2 + 1.2);
-  const gru = p.gru ?? numeroDeGrupo(ed);
-  p.gru = gru;
-  P.push({
-    i: libreId(ed.hoyo),
-    t: 'torre',
-    x: p.x,
-    v: p.v,
-    h: p.h,
-    g: p.g,
-    an: L,
-    la: L,
-    c: (p.i * 7) % 3,
-    gru
-  });
-  if (ed.sel.has(p.i)) {
-    ed.sel.add(P[P.length - 1].i);
-  }
-}
-export function parejaDe(ed: Editor, p: Pieza) {
-  const m = ed.m;
-  const q = buscarLugarLibre(ed, -p.x, -p.v, (x, v) => Math.hypot(x - p.x, v - p.v) > 5) ??
-    pisoCerca(m, p.x + 2, p.v, 0.7) ?? [p.x + 3, p.v];
-  ed.hoyo.piezas.push({ i: libreId(ed.hoyo), t: 'portal', x: q[0], v: q[1], h: 0, g: 0, par: p.par });
-}
-export function levantarPolvo(ed: Editor, p: Pieza) {
-  const y = altoDePieza(ed, p);
-  ed.casa.esc.chispas.emitir(16, {
-    p: { x: p.x, y: y + 0.1, z: -p.v },
-    colores: ['#ffffff', ed.tema.piso, ed.tema.mec[1]],
-    velocidad: 3,
-    sube: 2,
-    vida: 0.5,
-    tamano: 0.16,
-    luz: 1.2
-  });
 }

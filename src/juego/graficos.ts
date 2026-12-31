@@ -25,6 +25,7 @@ export function empezarGraficos() {
   aplicar(direccion.has('calidad') ? entender(direccion.get('calidad')) : preferencias.graficos);
 }
 
+/** Cambia el estilo y lo recuerda */
 export function ponerEstilo(estilo: Estilo) {
   preferencias.estilo = estilo;
   guardarPreferencias();
@@ -34,6 +35,7 @@ export function ponerEstilo(estilo: Estilo) {
   classList.toggle('nada-cuqui', estilo === 'nadaCuqui');
 }
 
+/** Cambia los gráficos y los recuerda */
 export function elegirGraficos(graficos: Graficos) {
   preferencias.graficos = graficos;
   guardarPreferencias();

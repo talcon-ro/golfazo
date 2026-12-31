@@ -1,3 +1,5 @@
+/* La ficha que explica el poder elegido */
+
 import { CLASES, colorDe, PODERES, type IdPoder, type Pide } from '../../configuracion/poderes';
 import type { Partida } from '../../partida/partida';
 import { motivoNoUsar } from '../../partida/poderes';
@@ -20,11 +22,11 @@ export class FichaDePoder {
     return this.piezas.dame('globo').classList.contains('no');
   }
 
-  actualizar(p: Partida, elegido: PoderALaVista | null, apuntado: PoderALaVista | null, dueno: number) {
+  actualizar(partida: Partida, elegido: PoderALaVista | null, apuntado: PoderALaVista | null, dueno: number) {
     const { piezas } = this;
     const cual = elegido ?? apuntado;
-    const j = cual && p.jug[cual.jugador];
-    if (!cual || j?.poderes[cual.casillero] !== cual.id) {
+    const jugador = cual && partida.jugadores[cual.jugador];
+    if (!cual || jugador?.poderes[cual.casillero] !== cual.id) {
       piezas.mostrar('globo', false);
       piezas.raiz.classList.remove('eligiendo');
       return;
@@ -32,7 +34,7 @@ export class FichaDePoder {
 
     const { id, casillero } = cual;
     const propio = cual.jugador === dueno;
-    const motivo = motivoNoUsar(p, j, id);
+    const motivo = motivoNoUsar(partida, jugador, id);
     const globo = piezas.dame('globo');
     piezas.raiz.classList.toggle('eligiendo', !!elegido);
     globo.classList.toggle('no', !!motivo);

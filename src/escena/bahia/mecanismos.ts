@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TAU } from '../../comun/numeros';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { cilindro, fundir, type Pieza } from '../comun/piezas';
 import { NIVEL_MAR } from './mar';
 import { torno } from './piezas';
@@ -16,8 +16,8 @@ const aclarar = (color: string, cuanto: number) =>
 
 /** Botón de gel: aro cromado y una gota gorda de color, con su reflejo blanco arriba */
 export const gBumperGel = (color: string): THREE.BufferGeometry => {
-  const R = M.R_BUMPER;
-  const H = M.ALTO_BUMPER;
+  const R = MEDIDAS.RADIO_BUMPER;
+  const H = MEDIDAS.ALTO_BUMPER;
   const aro = torno(
     [
       [R * 1.08, 0],
@@ -45,7 +45,7 @@ export const gBumperGel = (color: string): THREE.BufferGeometry => {
   return fundir(
     [
       { forma: aro, color: '#e8f3fa' },
-      { forma: gota, color: color },
+      { forma: gota, color },
       { forma: reflejo, color: aclarar(color, 0.75), lugar: [0, H * 0.985, 0], giro: [PI / 2, 0, 0] }
     ],
     true
@@ -57,7 +57,7 @@ export const gSaltadorGel = (color: string): THREE.BufferGeometry =>
   fundir(
     [
       { forma: new RoundedBoxGeometry(1.6, 0.08, 1.6, 4, 0.04), color: '#eef7fc', lugar: [0, 0.04, 0] },
-      { forma: new RoundedBoxGeometry(1.42, 0.09, 1.42, 4, 0.045), color: color, lugar: [0, 0.085, 0] },
+      { forma: new RoundedBoxGeometry(1.42, 0.09, 1.42, 4, 0.045), color, lugar: [0, 0.085, 0] },
       ...[0.52, 0.35, 0.17].map((radio, i): Pieza => ({
         forma: new THREE.TorusGeometry(radio, 0.035, 8, 40),
         color: i % 2 ? aclarar(color, 0.55) : BLANCO,
@@ -87,7 +87,7 @@ export const gHelice = (color: string): THREE.BufferGeometry => {
       },
       {
         forma: new THREE.SphereGeometry(0.5, 14, 10),
-        color: color,
+        color,
         lugar: aDistancia(0.93),
         giro: [-angulo, 0, 0.34],
         escala: [0.072, 0.2, 0.2]

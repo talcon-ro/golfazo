@@ -1,3 +1,5 @@
+/* Empieza una partida en línea para todos a la vez */
+
 import { colorLibre } from '../../interfaz/armado/armar';
 import { nickLibre } from '../../interfaz/armado/nicks';
 import type { QueJugar } from '../../interfaz/armado/tipos';
@@ -42,7 +44,7 @@ export function empezarEnLinea(que: QueJugar) {
 }
 /** Con esto, otro equipo arma la misma partida */
 export function datosDeLaPartida(): Mensaje {
-  const { cfg, jug: jugadores } = juego.partida;
+  const { config: cfg, jugadores } = juego.partida;
   return {
     k: 'partida',
     m: cfg.modo,

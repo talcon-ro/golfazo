@@ -5,6 +5,7 @@
      l  línea gruesa      s  segundo tono, más suave
      c  calado (se pinta con el fondo del casillero)    d  línea calada
    ------------------------------------------------------------------ */
+/** Un ícono a partir de sus trazos (el atributo d de un path) */
 export const icono = (d: string) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 /** Punta triangular como las de la mira: x, y son la punta y g el giro (0 = arriba) */
 const punta = (x: number, y: number, g = 0, e = 1, cl = '') =>

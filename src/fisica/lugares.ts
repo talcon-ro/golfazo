@@ -1,8 +1,8 @@
 /* Dónde puede quedarse quieta una pelota, y a dónde se la corre si no puede */
 
 import type { V3 } from '../comun/tipos';
-import { F } from '../configuracion/fisica';
-import { M } from '../configuracion/medidas';
+import { FISICA } from '../configuracion/fisica';
+import { MEDIDAS } from '../configuracion/medidas';
 import { distSeg, enCaja } from '../mundo/geometria';
 import { celdasDe, Mat } from '../mundo/malla';
 import { posMovil } from '../mundo/mecanismos';
@@ -12,141 +12,175 @@ import type { Mundo } from '../mundo/tipos';
 import type { Bola } from './tipos';
 import { cerca, cercanoTri } from './triangulo';
 
-const tranquilo = (m: Mundo, x: number, z: number, y: number) => {
-  const s = suelo(m, x, z, y + 0.5);
+/** ¿Alguna de estas cosas está a menos de `distancia` de (x, z)? */
+const hayCerca = (cosas: { x: number; z: number }[], x: number, z: number, distancia: number) =>
+  cosas.some(cosa => Math.hypot(cosa.x - x, cosa.z - z) < distancia);
+
+/** Un lugar donde nada la va a molestar: sin aspas, pendientes, bumpers, hoyos ni bordes abiertos al lado */
+const esTranquilo = (mundo: Mundo, x: number, z: number, altura: number) => {
+  const y = suelo(mundo, x, z, altura + 0.5);
   return (
-    Math.abs(s - y) < 0.7 &&
-    !barrido(m, x, z, s) &&
-    !enRampa(m, { x, y: s, z }) &&
-    !m.bumpers.some(b => Math.hypot(b.x - x, b.z - z) < M.R_BUMPER + M.RB + 0.05) &&
-    !m.hoyos.some(h => Math.hypot(h.x - x, h.z - z) < M.RH + M.RB) &&
-    !m.costados.some(c => !c.pared && distSeg(x, z, c.a.x, c.a.z, c.b.x, c.b.z) < M.RB + 0.1)
+    Math.abs(y - altura) < 0.7 &&
+    !barrido(mundo, x, z, y) &&
+    !enRampa(mundo, { x, y, z }) &&
+    !hayCerca(mundo.bumpers, x, z, MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA + 0.05) &&
+    !hayCerca(mundo.hoyos, x, z, MEDIDAS.RADIO_HOYO + MEDIDAS.RADIO_PELOTA) &&
+    !mundo.costados.some(
+      ({ pared, a, b }) => !pared && distSeg(x, z, a.x, a.z, b.x, b.z) < MEDIDAS.RADIO_PELOTA + 0.1
+    )
   );
 };
+
 /** Punto libre del recorrido más cercano a (x, z). Con la altura y, además queda lejos de aspas, bloques, bumpers y rampas */
-export function lugarLibre(m: Mundo, x: number, z: number, y = NaN): V3 {
-  const n = m.nav;
-  let d = Infinity;
-  let bx = m.salida.x;
-  let bz = m.salida.z;
-  for (let i = 0; i < n.d.length; i++) {
-    if (n.d[i] === Infinity) {
+export function lugarLibre(mundo: Mundo, x: number, z: number, y = NaN): V3 {
+  const { nav } = mundo;
+  let menor = Infinity;
+  let mejorX = mundo.salida.x;
+  let mejorZ = mundo.salida.z;
+  for (let celda = 0; celda < nav.distancias.length; celda++) {
+    if (nav.distancias[celda] === Infinity) {
       continue;
     }
 
-    const px = n.x0 + (i % n.nx) * n.paso;
-    const pz = n.z0 + ((i / n.nx) | 0) * n.paso;
-    const q = Math.hypot(px - x, pz - z);
+    const suX = nav.x0 + (celda % nav.columnas) * nav.lado;
+    const suZ = nav.z0 + ((celda / nav.columnas) | 0) * nav.lado;
+    const distancia = Math.hypot(suX - x, suZ - z);
     if (
-      q < d &&
-      !m.trampolines.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_TRAMPOLIN + 0.1) &&
-      !m.portales.some(t => Math.hypot(t.x - px, t.z - pz) < M.R_PORTAL + 0.1) &&
-      (Number.isNaN(y) || tranquilo(m, px, pz, y))
+      distancia < menor &&
+      !hayCerca(mundo.trampolines, suX, suZ, MEDIDAS.RADIO_TRAMPOLIN + 0.1) &&
+      !hayCerca(mundo.portales, suX, suZ, MEDIDAS.RADIO_PORTAL + 0.1) &&
+      (Number.isNaN(y) || esTranquilo(mundo, suX, suZ, y))
     ) {
-      d = q;
-      bx = px;
-      bz = pz;
+      menor = distancia;
+      mejorX = suX;
+      mejorZ = suZ;
     }
   }
 
-  return { x: bx, y: suelo(m, bx, bz), z: bz };
+  return { x: mejorX, y: suelo(mundo, mejorX, mejorZ), z: mejorZ };
 }
-/** ¿Hay pendiente en (x, z)? Una pelota quieta ahí se tiene que ir para abajo */
-export function enRampa(m: Mundo, p: V3): boolean {
-  const y = suelo(m, p.x, p.z, p.y + 0.1);
-  if (Number.isNaN(y)) {
+
+/** ¿Hay pendiente ahí? Una pelota quieta se tiene que ir para abajo */
+export function enRampa(mundo: Mundo, { x, y, z }: V3): boolean {
+  const altura = suelo(mundo, x, z, y + 0.1);
+  if (Number.isNaN(altura)) {
     return false;
   }
 
-  let mx = 0;
-  for (const [a, b] of [
-    [0.05, 0],
-    [-0.05, 0],
-    [0, 0.05],
-    [0, -0.05]
+  // se compara con la altura del piso cinco centímetros para cada lado
+  const CERCA = 0.05;
+  let pendiente = 0;
+  for (const [dx, dz] of [
+    [CERCA, 0],
+    [-CERCA, 0],
+    [0, CERCA],
+    [0, -CERCA]
   ]) {
-    const q = suelo(m, p.x + a, p.z + b, p.y + 0.1);
-    if (!Number.isNaN(q) && Math.abs(q - y) < 0.06) {
-      mx = Math.max(mx, Math.abs(q - y) / 0.05);
+    const alLado = suelo(mundo, x + dx, z + dz, y + 0.1);
+    const diferencia = Math.abs(alLado - altura);
+    // más de 6 cm de golpe es un escalón, no una pendiente
+    if (!Number.isNaN(alLado) && diferencia < 0.06) {
+      pendiente = Math.max(pendiente, diferencia / CERCA);
     }
   }
 
-  return mx > F.PLANO * 1.5;
+  return pendiente > FISICA.PENDIENTE_MINIMA * 1.5;
 }
-/** ¿Un aspa o un bloque que se desliza está llegando a esta pelota quieta? Es el mismo contacto que resuelve paso(), pero solo si viene hacia ella */
-export function laEmpujan(m: Mundo, b: Bola, t: number): boolean {
-  const p = b.p;
-  const r = b.r;
-  const baja = Math.max(0, r - M.RB);
-  for (const a of m.aspas) {
-    const dx = p.x - a.x;
-    const dz = p.z - a.z;
-    const d = Math.hypot(dx, dz);
-    if (d > a.largo + M.R_ASPA + r || Math.abs(p.y - baja - a.y - M.ALTO_ASPA) > 0.55) {
-      continue;
-    }
 
-    for (let i = 0; i < a.n; i++) {
-      const an = a.fase + a.w * t + (i * Math.PI * 2) / a.n;
-      const ux = Math.cos(an);
-      const uz = -Math.sin(an);
-      const s = Math.max(0, Math.min(a.largo, dx * ux + dz * uz));
-      const ex = dx - ux * s;
-      const ez = dz - uz * s;
-      if (Math.hypot(ex, ez) < M.R_ASPA + r && (-Math.sin(an) * ex - Math.cos(an) * ez) * a.w * s > 0) {
-        return true;
-      }
-    }
+/** ¿Un aspa o un bloque que se desliza está llegando a esta pelota quieta? Es el mismo contacto que resuelve la física,
+    pero solo cuenta si viene hacia ella */
+export function laEmpujan(mundo: Mundo, bola: Bola, t: number): boolean {
+  return (
+    mundo.aspas.some(aspa => laAlcanzaElAspa(aspa, bola, t)) ||
+    mundo.moviles.some(movil => laAlcanzaElMovil(movil, bola, t))
+  );
+}
+
+function laAlcanzaElAspa(aspa: Mundo['aspas'][number], { p, r }: Bola, t: number): boolean {
+  const dx = p.x - aspa.x;
+  const dz = p.z - aspa.z;
+  // una XL se mide como si fuera de las comunes, apoyada en el mismo piso
+  const deMas = Math.max(0, r - MEDIDAS.RADIO_PELOTA);
+  const contacto = MEDIDAS.RADIO_ASPA + r;
+  if (
+    Math.hypot(dx, dz) > aspa.largo + contacto ||
+    Math.abs(p.y - deMas - aspa.y - MEDIDAS.ALTO_ASPA) > 0.55
+  ) {
+    return false;
   }
 
-  for (const c of m.moviles) {
-    if (p.y - c.y > c.h + r || p.y < c.y - 0.3) {
-      continue;
-    }
-
-    const q = posMovil(c, t);
-    const dx = p.x - q.x;
-    const dz = p.z - q.z;
-    if (Math.hypot(dx, dz) > Math.hypot(c.w, c.d) / 2 + r) {
-      continue;
-    }
-
-    const co = Math.cos(c.ang);
-    const si = Math.sin(c.ang);
-    const u = dx * co - dz * si;
-    const w = -dx * si - dz * co;
-    const nu = u - Math.max(-c.w / 2, Math.min(c.w / 2, u));
-    const nw = w - Math.max(-c.d / 2, Math.min(c.d / 2, w));
-    const d = Math.hypot(nu, nw);
-    if (d >= r) {
-      continue;
-    }
-
-    if (d < 1e-6 || q.vx * (nu * co - nw * si) + q.vz * (-nu * si - nw * co) > 0) {
+  for (let brazo = 0; brazo < aspa.brazos; brazo++) {
+    const angulo = aspa.fase + aspa.velocidad * t + (brazo * Math.PI * 2) / aspa.brazos;
+    const haciaX = Math.cos(angulo);
+    const haciaZ = -Math.sin(angulo);
+    // el punto del brazo más cercano a la pelota, y de ahí a la pelota
+    const largo = Math.max(0, Math.min(aspa.largo, dx * haciaX + dz * haciaZ));
+    const ex = dx - haciaX * largo;
+    const ez = dz - haciaZ * largo;
+    const vieneHaciaElla = (-Math.sin(angulo) * ex - Math.cos(angulo) * ez) * aspa.velocidad * largo > 0;
+    if (Math.hypot(ex, ez) < contacto && vieneHaciaElla) {
       return true;
     }
   }
 
   return false;
 }
+
+function laAlcanzaElMovil(movil: Mundo['moviles'][number], { p, r }: Bola, t: number): boolean {
+  if (p.y - movil.y > movil.alto + r || p.y < movil.y - 0.3) {
+    return false;
+  }
+
+  const ahora = posMovil(movil, t);
+  const dx = p.x - ahora.x;
+  const dz = p.z - ahora.z;
+  if (Math.hypot(dx, dz) > Math.hypot(movil.ancho, movil.largo) / 2 + r) {
+    return false;
+  }
+
+  // en las coordenadas del bloque: cuánto se sale la pelota de él, a lo ancho y a lo largo
+  const coseno = Math.cos(movil.giro);
+  const seno = Math.sin(movil.giro);
+  const u = dx * coseno - dz * seno;
+  const w = -dx * seno - dz * coseno;
+  const afueraU = u - Math.max(-movil.ancho / 2, Math.min(movil.ancho / 2, u));
+  const afueraW = w - Math.max(-movil.largo / 2, Math.min(movil.largo / 2, w));
+  const distancia = Math.hypot(afueraU, afueraW);
+  if (distancia >= r) {
+    return false;
+  }
+
+  const estaAdentro = distancia < 1e-6;
+  const vieneHaciaElla =
+    ahora.vx * (afueraU * coseno - afueraW * seno) + ahora.vz * (-afueraU * seno - afueraW * coseno) > 0;
+  return estaAdentro || vieneHaciaElla;
+}
+
 /** Hasta dónde llegan las aspas y los bloques: ahí una pelota quieta no puede esperar tranquila */
-export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): boolean {
-  const g = r + M.R_ASPA + 0.12;
-  if (m.aspas.some(a => Math.abs(y - a.y) < 0.6 && Math.hypot(a.x - x, a.z - z) < a.largo + g)) {
+export function barrido(mundo: Mundo, x: number, z: number, y: number, r = MEDIDAS.RADIO_PELOTA): boolean {
+  const margen = r + MEDIDAS.RADIO_ASPA + 0.12;
+  const llegaUnAspa = mundo.aspas.some(
+    aspa => Math.abs(y - aspa.y) < 0.6 && Math.hypot(aspa.x - x, aspa.z - z) < aspa.largo + margen
+  );
+  if (llegaUnAspa) {
     return true;
   }
 
-  return m.moviles.some(c => {
-    if (Math.abs(y - c.y) > 0.6) {
+  return mundo.moviles.some(movil => {
+    if (Math.abs(y - movil.y) > 0.6) {
       return false;
     }
 
-    const co = Math.cos(c.ang);
-    const si = Math.sin(c.ang);
-    for (let k = -6; k <= 6; k++) {
-      const dx = x - c.x - (c.mx * k) / 6;
-      const dz = z - c.z - (c.mz * k) / 6;
-      if (Math.abs(dx * co - dz * si) < c.w / 2 + g && Math.abs(-dx * si - dz * co) < c.d / 2 + g) {
+    // el bloque en 13 lugares de su recorrido, de una punta a la otra
+    const coseno = Math.cos(movil.giro);
+    const seno = Math.sin(movil.giro);
+    for (let parte = -6; parte <= 6; parte++) {
+      const dx = x - movil.x - (movil.recorridoX * parte) / 6;
+      const dz = z - movil.z - (movil.recorridoZ * parte) / 6;
+      if (
+        Math.abs(dx * coseno - dz * seno) < movil.ancho / 2 + margen &&
+        Math.abs(-dx * seno - dz * coseno) < movil.largo / 2 + margen
+      ) {
         return true;
       }
     }
@@ -154,67 +188,70 @@ export function barrido(m: Mundo, x: number, z: number, y: number, r = M.RB): bo
     return false;
   });
 }
-/** Si la pelota quedó en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano */
-export function acomodar(m: Mundo, b: Bola): boolean {
-  const y = suelo(m, b.p.x, b.p.z, b.p.y + 0.05);
-  const ok =
-    !Number.isNaN(y) &&
-    b.p.y - y < b.r + 0.1 &&
-    distNav(m.nav, b.p.x, b.p.z) < Infinity &&
-    !m.cajas.some(c => {
-      const [u, w] = enCaja(c, b.p.x, b.p.z);
-      return Math.abs(u) < c.w / 2 + M.RB - 0.03 && Math.abs(w) < c.d / 2 + M.RB - 0.03 && b.p.y < c.y + c.h;
-    });
-  if (ok) {
+
+/** Si la pelota quedó en el aire, adentro de un muro o sobre una pared, la lleva al piso libre más cercano.
+    Devuelve si la tuvo que correr */
+export function acomodar(mundo: Mundo, bola: Bola): boolean {
+  const { p, r } = bola;
+  const y = suelo(mundo, p.x, p.z, p.y + 0.05);
+  const estaApoyada = !Number.isNaN(y) && p.y - y < r + 0.1;
+  if (estaApoyada && distNav(mundo.nav, p.x, p.z) < Infinity && !adentroDeUnaCaja(mundo, p)) {
     return false;
   }
 
-  const q = lugarLibre(m, b.p.x, b.p.z);
-  b.p.x = q.x;
-  b.p.z = q.z;
-  b.p.y = q.y + b.r;
-  b.portal = -1;
+  const lugar = lugarLibre(mundo, p.x, p.z);
+  p.x = lugar.x;
+  p.z = lugar.z;
+  p.y = lugar.y + r;
+  bola.portal = -1;
   return true;
 }
-/** Saca a una pelota quieta de adentro de paredes y pisos (al crecer con Super Size) */
-export function despegar(m: Mundo, b: Bola) {
-  const p = b.p;
-  const baja = b.r > M.RH ? b.r - M.RB : 0;
-  for (let it = 0; it < 12; it++) {
-    const i = Math.floor(p.x - m.cx);
-    const j = Math.floor(p.z - m.cz);
-    if (i < 0 || j < 0 || i >= m.nx || j >= m.nz) {
+const adentroDeUnaCaja = (mundo: Mundo, { x, y, z }: V3) =>
+  mundo.cajas.some(caja => {
+    const [u, w] = enCaja(caja, x, z);
+    return (
+      Math.abs(u) < caja.ancho / 2 + MEDIDAS.RADIO_PELOTA - 0.03 &&
+      Math.abs(w) < caja.largo / 2 + MEDIDAS.RADIO_PELOTA - 0.03 &&
+      y < caja.y + caja.alto
+    );
+  });
+
+/** Saca a una pelota quieta de adentro de paredes y pisos (al crecer con Super Size). De a un contacto por vuelta: el
+    más hundido primero, porque al sacarla de uno puede quedar metida en otro */
+export function despegar(mundo: Mundo, { p, r }: Bola) {
+  for (let vuelta = 0; vuelta < 12; vuelta++) {
+    const contacto = contactoMasHundido(mundo, p, r);
+    if (!contacto) {
       return;
     }
 
-    let peor = b.r * b.r - 1e-6;
-    let x = 0;
-    let y = 0;
-    let z = 0;
-    let py = 0;
-    let hay = false;
-    for (const k of celdasDe(m, b.r)[j * m.nx + i]) {
-      const h = m.mat[k] === Mat.PISO ? p.y : p.y - baja;
-      cercanoTri(m.tri, k * 9, p.x, h, p.z);
-      const d = (p.x - cerca.x) ** 2 + (h - cerca.y) ** 2 + (p.z - cerca.z) ** 2;
-      if (d < peor && d > 1e-10) {
-        peor = d;
-        x = cerca.x;
-        y = cerca.y;
-        z = cerca.z;
-        py = h;
-        hay = true;
-      }
-    }
-
-    if (!hay) {
-      return;
-    }
-
-    const d = Math.sqrt(peor);
-    const e = (b.r - d) / d;
-    p.x += (p.x - x) * e;
-    p.y += (py - y) * e;
-    p.z += (p.z - z) * e;
+    const { x, y, z, altura, distancia } = contacto;
+    const empuje = (r - distancia) / distancia;
+    p.x += (p.x - x) * empuje;
+    p.y += (altura - y) * empuje;
+    p.z += (p.z - z) * empuje;
   }
+}
+function contactoMasHundido(mundo: Mundo, p: V3, r: number) {
+  const columna = Math.floor(p.x - mundo.celdasX);
+  const fila = Math.floor(p.z - mundo.celdasZ);
+  if (columna < 0 || fila < 0 || columna >= mundo.columnas || fila >= mundo.filas) {
+    return null;
+  }
+
+  // contra las paredes, una XL choca a la altura de una pelota común
+  const deMas = r > MEDIDAS.RADIO_HOYO ? r - MEDIDAS.RADIO_PELOTA : 0;
+  let menor = r * r - 1e-6;
+  let contacto: (V3 & { altura: number }) | null = null;
+  for (const triangulo of celdasDe(mundo, r)[fila * mundo.columnas + columna]) {
+    const altura = mundo.materiales[triangulo] === Mat.PISO ? p.y : p.y - deMas;
+    cercanoTri(mundo.triangulos, triangulo * 9, p.x, altura, p.z);
+    const distancia2 = (p.x - cerca.x) ** 2 + (altura - cerca.y) ** 2 + (p.z - cerca.z) ** 2;
+    if (distancia2 < menor && distancia2 > 1e-10) {
+      menor = distancia2;
+      contacto = { x: cerca.x, y: cerca.y, z: cerca.z, altura };
+    }
+  }
+
+  return contacto && { ...contacto, distancia: Math.sqrt(menor) };
 }

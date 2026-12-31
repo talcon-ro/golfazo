@@ -1,98 +1,91 @@
+/* Las cajas "?" dan todos los poderes por igual, y si el mapa eligió cuáles dan, solo esos. Cada caja se rompe en una
+   partida de verdad */
+
 import { IDS, PODERES, type IdPoder } from '../../src/configuracion/poderes';
 import { empujar, nuevaBola } from '../../src/fisica/bola';
+import type { Partida } from '../../src/partida/partida';
+import type { Aviso } from '../../src/partida/tipos';
 import { comprobar } from '../comun/comprobar';
 import { partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// cada caja "?" se rompe en una partida de verdad; el azar va con semilla para que la prueba dé siempre lo mismo
-const azar = Math.random;
-let s = 20260704;
-Math.random = () => {
-  s = (s + 0x6d2b79f5) | 0;
-  let t = Math.imul(s ^ (s >>> 15), 1 | s);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
+/** Una pelota rompe esa caja. Devuelve el poder que le dio */
+function romper(partida: Partida, avisos: Aviso[], cual: number): IdPoder | null {
+  const [j] = partida.jugadores;
+  const caja = partida.bloques[cual];
+  caja.vuelve = 0;
+  Object.assign(j, { poderes: [], reloj: 1e6, fase: 'rueda', salio: true, bola: nuevaBola({ ...caja.p }) });
+  empujar(j.bola, 1, 0, 0);
+  avisos.length = 0;
+  partida.paso();
+  const rota = avisos.find(aviso => aviso.a === 'bloque');
+  return rota?.poder ?? null;
+}
 
-for (const [n, ids] of [
-  [2, IDS],
-  [1, IDS.filter(k => PODERES[k].solo)]
-] as const) {
-  const { p, l } = partidaNueva(n, { h: 0 });
-  const j = p.jug[0];
-  const c = new Map<string, number>();
-  const N = 2000 * ids.length;
-  let i = 0;
-  while (i < N) {
-    const b = p.bloques[i % p.bloques.length];
-    b.vuelve = 0;
-    j.poderes = [];
-    j.reloj = 1e6;
-    j.fase = 'rueda';
-    j.salio = true;
-    j.bola = nuevaBola({ ...b.p });
-    empujar(j.bola, 1, 0, 0);
-    l.length = 0;
-    p.paso();
-    const a = l.find(q => q.a === 'bloque');
-    if (!a || a.a !== 'bloque' || !a.poder) {
+/** Rompe miles y mira que ninguno salga de más ni de menos, con la prueba de chi cuadrado: suma cuánto se aparta cada uno
+    de lo parejo. Hasta el tope, la diferencia puede ser casualidad */
+function todosPorIgual(cuantosJuegan: number, posibles: IdPoder[]) {
+  const { partida, avisos } = partidaNueva(cuantosJuegan);
+  const esperado = 2000;
+  const rotas = esperado * posibles.length;
+  const salieron = new Map<IdPoder, number>();
+  for (let i = 0; i < rotas; i++) {
+    const poder = romper(partida, avisos, i % partida.bloques.length);
+    if (!poder) {
       comprobar(false, 'cajas: una caja no dio poder');
-      break;
+      return;
     }
 
-    c.set(a.poder, (c.get(a.poder) ?? 0) + 1);
-    i++;
+    salieron.set(poder, (salieron.get(poder) ?? 0) + 1);
   }
 
-  const e = N / ids.length;
-  const chi = ids.reduce((q, k) => q + ((c.get(k) ?? 0) - e) ** 2 / e, 0);
-  const v = [...c.values()];
-  const g = ids.length - 1;
-  const tope = g + 3.1 * Math.sqrt(2 * g) + 6;
+  const chi2 = posibles.reduce((suma, id) => suma + ((salieron.get(id) ?? 0) - esperado) ** 2 / esperado, 0);
+  const libertad = posibles.length - 1;
+  const tope = libertad + 3.1 * Math.sqrt(2 * libertad) + 6;
+  const porCiento = (veces: number) => ((veces / rotas) * 100).toFixed(2);
+  const veces = [...salieron.values()];
   comprobar(
-    c.size === ids.length && chi < tope,
-    `cajas, ${n > 1 ? 'con rivales' : 'en solitario'}: ${N} rotas, salieron los ${c.size} poderes, entre ${((Math.min(...v) / N) * 100).toFixed(2)} % y ${((Math.max(...v) / N) * 100).toFixed(2)} % cada uno (parejo sería ${(100 / ids.length).toFixed(2)} %); chi² ${chi.toFixed(1)}, tope ${tope.toFixed(1)}`
+    salieron.size === posibles.length && chi2 < tope,
+    `cajas, ${cuantosJuegan > 1 ? 'con rivales' : 'en solitario'}: ${rotas} rotas, salieron los ${salieron.size} poderes, entre ${porCiento(Math.min(...veces))} % y ${porCiento(Math.max(...veces))} % cada uno (parejo sería ${porCiento(esperado)} %); chi² ${chi2.toFixed(1)}, tope ${tope.toFixed(1)}`
   );
 }
 
-// lo que se elige en el mapa manda: primero lo propio de la caja, después lo del hoyo
-for (const [n, prueba, hoyo, propia, da] of [
-  [2, false, ['wind', 'swap'], null, 'swap,wind'],
-  [2, false, ['wind', 'swap'], ['zany'], 'zany'],
-  [2, false, undefined, ['ice'], 'ice'],
-  [1, true, ['swap'], null, 'swap'],
-  [1, false, ['swap', 'wind'], null, 'wind']
-] as [number, boolean, IdPoder[] | undefined, IdPoder[] | null, string][]) {
-  const { p, l } = partidaNueva(n, { h: 0 });
-  const j = p.jug[0];
-  const sale = new Set<string>();
-  p.cfg.prueba = prueba;
-  p.m = {
-    ...p.m,
-    datos: { ...p.m.datos, poderes: hoyo, deCubo: p.bloques.map((_, i) => (i ? null : propia)) }
+interface Eleccion {
+  cuantosJuegan: number;
+  /** probando un mapa desde el creador: sale lo elegido aunque juegue una sola persona */
+  probando?: boolean;
+  /** los poderes que eligió el mapa para todo el hoyo y para la primera caja */
+  delHoyo?: IdPoder[];
+  deLaCaja?: IdPoder[];
+  sale: string;
+}
+/** Manda lo propio de la caja; después, lo del hoyo */
+function loQueEligioElMapa({ cuantosJuegan, probando = false, delHoyo, deLaCaja, sale }: Eleccion) {
+  const { partida, avisos } = partidaNueva(cuantosJuegan);
+  partida.config.prueba = probando;
+  partida.mundo = {
+    ...partida.mundo,
+    datos: {
+      ...partida.mundo.datos,
+      poderes: delHoyo,
+      deCubo: partida.bloques.map((_, i) => (i ? null : (deLaCaja ?? null)))
+    }
   };
-  for (let i = 0; i < 200; i++) {
-    const b = p.bloques[0];
-    b.vuelve = 0;
-    j.poderes = [];
-    j.reloj = 1e6;
-    j.fase = 'rueda';
-    j.salio = true;
-    j.bola = nuevaBola({ ...b.p });
-    empujar(j.bola, 1, 0, 0);
-    l.length = 0;
-    p.paso();
-    for (const a of l) {
-      if (a.a === 'bloque' && a.poder) {
-        sale.add(a.poder);
-      }
-    }
-  }
-
+  const salieron = new Set(Array.from({ length: 200 }, () => romper(partida, avisos, 0)));
+  const lista = [...salieron].sort();
   comprobar(
-    [...sale].sort().join() === da,
-    `cajas: el hoyo da ${hoyo?.join('+') ?? 'cualquiera'} y la caja ${propia?.join('+') ?? 'lo mismo'}${prueba ? ', probando' : ''}, con ${n}: sale ${[...sale].sort().join('+')}`
+    lista.join() === sale,
+    `cajas: el hoyo da ${delHoyo?.join('+') ?? 'cualquiera'} y la caja ${deLaCaja?.join('+') ?? 'lo mismo'}${probando ? ', probando' : ''}, con ${cuantosJuegan}: sale ${lista.join('+')}`
   );
 }
 
-Math.random = azar;
+todosPorIgual(2, IDS);
+todosPorIgual(
+  1,
+  IDS.filter(id => PODERES[id].solo)
+);
+loQueEligioElMapa({ cuantosJuegan: 2, delHoyo: ['wind', 'swap'], sale: 'swap,wind' });
+loQueEligioElMapa({ cuantosJuegan: 2, delHoyo: ['wind', 'swap'], deLaCaja: ['zany'], sale: 'zany' });
+loQueEligioElMapa({ cuantosJuegan: 2, deLaCaja: ['ice'], sale: 'ice' });
+loQueEligioElMapa({ cuantosJuegan: 1, probando: true, delHoyo: ['swap'], sale: 'swap' });
+loQueEligioElMapa({ cuantosJuegan: 1, delHoyo: ['swap', 'wind'], sale: 'wind' });

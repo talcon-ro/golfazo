@@ -1,102 +1,90 @@
-import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
-import { VIDAS } from '../../src/configuracion/reglas';
-import { copiaBola, golpear, nuevaBola } from '../../src/fisica/bola';
-import { nuevoEntorno } from '../../src/fisica/entorno';
+/* Tiros al azar con bumpers apretados contra las paredes: nada las atraviesa ni queda atrapado */
+
+import { VIDAS_DEL_BUMPER } from '../../src/configuracion/reglas';
+import { golpear, nuevaBola } from '../../src/fisica/bola';
+import { nuevoEntorno, type Puesto } from '../../src/fisica/entorno';
 import { acomodar } from '../../src/fisica/lugares';
-import { paso } from '../../src/fisica/paso';
-import { enCaja } from '../../src/mundo/geometria';
-import { distNav } from '../../src/mundo/navegar';
-import { suelo } from '../../src/mundo/suelo';
+import type { Mundo } from '../../src/mundo/tipos';
 import { apuntarLugar } from '../../src/partida/lugares';
-import { comprobar } from '../comun/comprobar';
+import { sinProblemas } from '../comun/comprobar';
+import { HOYOS } from '../comun/hoyos';
+import { hayCamino, puntoAlAzar } from '../comun/lugares';
+import { atravesoUnaPared, rodarHastaElFinal } from '../comun/pelotas';
 import { partidaNueva } from '../comun/partida';
 import '../comun/azar';
 
-// tiros al azar con bumpers apretados contra las paredes: nada las atraviesa ni queda atrapado
-let n = 0;
-let cruces = 0;
-let atrap = 0;
-let tMax = 0;
-const mal: string[] = [];
-for (const [c, C] of CANCHAS.entries()) {
-  for (let h = 0; h < C.hoyos.length; h++) {
-    const { p } = partidaNueva(1, { c, h });
-    const m = p.m;
-    const j = p.jug[0];
-    const en = nuevoEntorno();
-    for (let k = 0; k < 14; k++) {
-      const q = apuntarLugar(p, j, 'bumper', {
-        x: m.caja.x0 + Math.random() * (m.caja.x1 - m.caja.x0),
-        y: 0,
-        z: m.caja.z0 + Math.random() * (m.caja.z1 - m.caja.z0)
-      });
-      if (q.mal) {
-        continue;
-      }
+const TIROS = 90;
 
-      const u = { id: k, tipo: k % 3 ? 'bumper' : 'negro', p: q.p, golpes: 0, de: 0 } as never;
-      p.en.puestos.push(u);
+/** Hasta catorce bumpers en lugares al azar, donde el juego los deja poner */
+function llenarDeBumpers(iCancha: number, iHoyo: number): Puesto[] {
+  const { partida } = partidaNueva(1, { iCancha, iHoyo });
+  const { puestos } = partida.entorno;
+  for (let id = 0; id < 14; id++) {
+    const lugar = apuntarLugar(partida, partida.jugadores[0], 'bumper', {
+      ...puntoAlAzar(partida.mundo),
+      y: 0
+    });
+    if (!lugar.mal) {
+      puestos.push({ id, tipo: id % 3 ? 'bumper' : 'negro', p: lugar.p, golpes: 0, de: 0 });
     }
+  }
 
-    let b = nuevaBola(m.salida);
-    for (let k = 0; k < 90; k++) {
-      en.puestos = p.en.puestos.map(q => ({ ...q, golpes: 0 }));
-      en.t = Math.random() * 16;
-      const q = copiaBola(b);
-      const a = Math.random() * 6.283;
-      n++;
-      golpear(q, Math.cos(a), Math.sin(a), 0.1 + Math.random() * 0.9, {});
-      let r;
-      let cr = false;
-      do {
-        const px = q.p.x;
-        const pz = q.p.z;
-        r = paso(m, q, en, e => {
-          if (e.tipo === 'puesto') {
-            const i = en.puestos.findIndex(x => x.id === e.id);
-            if (i >= 0 && ++en.puestos[i].golpes >= VIDAS) {
-              en.puestos.splice(i, 1);
-            }
-          }
-        });
-        en.t += F.DT;
-        if (
-          r === 'rueda' &&
-          q.p.y < suelo(m, q.p.x, q.p.z) + 0.35 &&
-          Math.hypot(px - q.p.x, pz - q.p.z) < 0.5
-        ) {
-          for (const w of m.cajas) {
-            const [u, y] = enCaja(w, q.p.x, q.p.z);
-            if (Math.abs(u) < w.w / 2 && Math.abs(y) < w.d / 2) {
-              cr = true;
-            }
-          }
+  return puestos;
+}
+
+/** Tiros encadenados: cada uno sale de donde quedó el anterior */
+function tirarEntreBumpers(mundo: Mundo, bumpers: Puesto[]) {
+  let cruzaron = 0;
+  let atrapadas = 0;
+  let elMasLargo = 0;
+  let bola = nuevaBola(mundo.salida);
+  for (let k = 0; k < TIROS; k++) {
+    const entorno = nuevoEntorno(Math.random() * 16);
+    entorno.puestos = bumpers.map(puesto => ({ ...puesto, golpes: 0 }));
+    const angulo = Math.random() * 6.283;
+    golpear(bola, Math.cos(angulo), Math.sin(angulo), 0.1 + Math.random() * 0.9, {});
+    let cruzo = false;
+    const { estado } = rodarHastaElFinal(mundo, bola, entorno, {
+      alAvisar: evento => {
+        // como en una partida: al tercer golpe se rompe
+        const i =
+          evento.tipo === 'puesto' ? entorno.puestos.findIndex(puesto => puesto.id === evento.id) : -1;
+        if (i >= 0 && ++entorno.puestos[i].golpes >= VIDAS_DEL_BUMPER) {
+          entorno.puestos.splice(i, 1);
         }
-      } while (r === 'rueda');
-
-      tMax = Math.max(tMax, q.t);
-      if (cr) {
-        cruces++;
-        mal.push(`${C.id} ${h + 1}`);
+      },
+      enCadaPaso: antes => {
+        cruzo ||= atravesoUnaPared(mundo, bola, antes);
       }
-
-      if (r === 'quieta') {
-        acomodar(m, q);
-        if (!(distNav(m.nav, q.p.x, q.p.z) < Infinity)) {
-          atrap++;
-          mal.push(`${C.id} ${h + 1} atrapada`);
-        }
-
-        b = q;
-      } else {
-        b = nuevaBola(m.salida);
-      }
+    });
+    cruzaron += Number(cruzo);
+    elMasLargo = Math.max(elMasLargo, bola.t);
+    if (estado === 'quieta') {
+      acomodar(mundo, bola);
+      atrapadas += Number(!hayCamino(mundo, bola.p));
+    } else {
+      bola = nuevaBola(mundo.salida);
     }
+  }
+
+  return { cruzaron, atrapadas, elMasLargo };
+}
+
+const problemas: string[] = [];
+let elMasLargo = 0;
+for (const { iCancha, iHoyo, nombre, mundo } of HOYOS) {
+  const hoyo = tirarEntreBumpers(mundo, llenarDeBumpers(iCancha, iHoyo));
+  elMasLargo = Math.max(elMasLargo, hoyo.elMasLargo);
+  if (hoyo.cruzaron) {
+    problemas.push(`${nombre}: ${hoyo.cruzaron} cruzaron una pared`);
+  }
+
+  if (hoyo.atrapadas) {
+    problemas.push(`${nombre}: ${hoyo.atrapadas} atrapadas`);
   }
 }
 
-comprobar(
-  !cruces && !atrap,
-  `paredes: ${n} tiros entre bumpers pegados a las paredes, ${cruces} las cruzaron y ${atrap} quedaron atrapadas. El más largo, ${tMax.toFixed(1)} s${mal.length ? ' | ' + [...new Set(mal)].slice(0, 8).join('; ') : ''}`
+sinProblemas(
+  problemas,
+  `paredes: ${HOYOS.length * TIROS} tiros entre bumpers pegados a las paredes, ninguno las cruza ni queda atrapado. El más largo, ${elMasLargo.toFixed(1)} s`
 );

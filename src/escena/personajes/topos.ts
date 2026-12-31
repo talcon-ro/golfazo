@@ -12,6 +12,7 @@ const COLORES = ['#7a5ba6', '#8a6a5a', '#5f6b9a'];
 /** Cuánto asoma cuando espía */
 const A_MEDIAS = 0.42;
 
+/** Un topo y su hoyo */
 export interface Topo {
   lugar: V3;
   tamano: number;
@@ -31,6 +32,7 @@ const MUNDO = new THREE.Matrix4();
 const hoyo = new THREE.Matrix4();
 const cuerpo = new THREE.Matrix4();
 
+/** Empieza escondido */
 export const nuevoTopo = (lugar: V3, tamano: number, sorteo: Sorteo): Topo => ({
   lugar,
   tamano,
@@ -43,6 +45,7 @@ export const nuevoTopo = (lugar: V3, tamano: number, sorteo: Sorteo): Topo => ({
   color: sorteo.uno(COLORES)
 });
 
+/** Se asoma por lo que pasó en el juego: con un lamento, hasta la mitad */
 export function reaccionarTopo(topo: Topo, animo: Animo, dura: number) {
   topo.meta = animo === 'lamento' ? A_MEDIAS : 1;
   topo.falta = dura + Math.random();
@@ -69,6 +72,7 @@ function cambiarDeIdea(topo: Topo) {
   }
 }
 
+/** Un cuadro de un topo: decide si sale o entra, y se mueve */
 export function actualizarTopo(topo: Topo, tropa: Tropa, { dt, reloj, foco }: Cuadro) {
   topo.falta -= dt;
   if (topo.falta < 0) {

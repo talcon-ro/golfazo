@@ -1,3 +1,5 @@
+/* Formas simples con las que se arma lo demás de la bahía */
+
 import * as THREE from 'three';
 
 /** Forma de torno: un perfil [distancia al eje, altura] que da la vuelta */

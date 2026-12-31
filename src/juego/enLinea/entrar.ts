@@ -1,3 +1,5 @@
+/* La pantalla para crear una sala o entrar con un código */
+
 import { el } from '../../interfaz/dom';
 import { pantalla, ventana } from '../../interfaz/ventanas';
 import { Sala } from '../../red/sala';
@@ -11,7 +13,7 @@ const LARGO_DEL_CODIGO = 5;
 
 /** La pantalla para crear una sala o entrar con un código. Con un enlace (?sala=) el código ya viene puesto */
 export function entrarEnLinea() {
-  const n = el(`<section class="vent" style="--an:520px">
+  const nodo = el(`<section class="vent" style="--an:520px">
     <header><h2>En línea</h2></header>
     <div class="cuerpo">
       <p class="nota">Se conectan los navegadores directamente entre sí. Quien crea la sala tiene que dejar el juego abierto.</p>
@@ -25,10 +27,10 @@ export function entrarEnLinea() {
       <div><button class="b s" data-v>Volver</button></div>
     </div>
   </section>`);
-  const [nombre, codigo] = n.querySelectorAll('input');
-  const boton = (cual: string) => n.querySelector<HTMLElement>(`[data-${cual}]`)!;
-  const error = n.querySelector('.err')!;
-  const habilitar = (si: boolean) => n.querySelectorAll('button').forEach(b => (b.disabled = !si));
+  const [nombre, codigo] = nodo.querySelectorAll('input');
+  const boton = (cual: string) => nodo.querySelector<HTMLElement>(`[data-${cual}]`)!;
+  const error = nodo.querySelector('.err')!;
+  const habilitar = (si: boolean) => nodo.querySelectorAll('button').forEach(b => (b.disabled = !si));
   nombre.value = preferencias.nombre;
   codigo.value = (direccion.get('sala') || '').toUpperCase();
 
@@ -64,7 +66,7 @@ export function entrarEnLinea() {
     }
   };
 
-  pantalla(n, true);
+  pantalla(nodo, true);
   if (codigo.value) {
     (nombre.value ? boton('u') : nombre).focus();
   }
@@ -79,12 +81,12 @@ function entrarA(sala: Sala) {
     return;
   }
 
-  const { n, cuerpo } = ventana('Conectado', 460);
+  const { n: nodo, cuerpo } = ventana('Conectado', 460);
   cuerpo.append(el('<p>Esperando los datos de la sala…</p>'));
-  pantalla(n, true);
+  pantalla(nodo, true);
 }
-function porQueNo(e: unknown): string {
-  const { type, message } = e as { type?: string; message?: string };
+function porQueNo(error: unknown): string {
+  const { type, message } = error as { type?: string; message?: string };
   if (type === 'network' || type === 'server-error') {
     return 'No se pudo contactar al servidor de salas. Revisá tu conexión y probá de nuevo.';
   }

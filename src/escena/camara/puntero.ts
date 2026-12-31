@@ -1,7 +1,7 @@
 /* De la pantalla al mundo 3D, y al revés */
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import type { Mundo } from '../../mundo/tipos';
 
 /** Un punto de la pantalla, de -1 a 1 */
@@ -31,7 +31,7 @@ function enPlano({ origin, direction }: THREE.Ray, alto: number, limitar = (k: n
 /** El triángulo del piso que toca primero, y a qué distancia (al cuadrado) */
 function enPiso(linea: THREE.Ray, piso: ArrayLike<number>): { p: V3 | null; lejos: number } {
   const [a, b, c, toca] = Array.from({ length: 4 }, () => new THREE.Vector3());
-  let p: V3 | null = null;
+  let lugar: V3 | null = null;
   let lejos = Infinity;
   for (let i = 0; i < piso.length; i += 9) {
     a.fromArray(piso as number[], i);
@@ -41,30 +41,30 @@ function enPiso(linea: THREE.Ray, piso: ArrayLike<number>): { p: V3 | null; lejo
       const d = toca.distanceToSquared(linea.origin);
       if (d < lejos) {
         lejos = d;
-        p = { x: toca.x, y: toca.y, z: toca.z };
+        lugar = { x: toca.x, y: toca.y, z: toca.z };
       }
     }
   }
 
-  return { p, lejos };
+  return { p: lugar, lejos };
 }
 
 /** Punto del piso del hoyo bajo el cursor. Si apunta al vacío, el del plano a esa altura */
 export function alPiso(lente: THREE.Camera, mundo: Mundo, x: number, y: number, alto: number): V3 {
   const puntero = new THREE.Raycaster();
   puntero.setFromCamera(enLente(x, y), lente);
-  const { p, lejos } = enPiso(puntero.ray, mundo.piso);
+  const { p: lugar, lejos } = enPiso(puntero.ray, mundo.piso);
   // la boca del hoyo no tiene piso
   for (const hoyo of mundo.hoyos) {
     const boca = enPlano(puntero.ray, hoyo.y);
     const adelante = boca.k > 0 && boca.k * boca.k < lejos;
-    if (adelante && Math.hypot(boca.x - hoyo.x, boca.z - hoyo.z) < M.RH + 0.05) {
+    if (adelante && Math.hypot(boca.x - hoyo.x, boca.z - hoyo.z) < MEDIDAS.RADIO_HOYO + 0.05) {
       return { x: boca.x, y: boca.y, z: boca.z };
     }
   }
 
-  if (p) {
-    return p;
+  if (lugar) {
+    return lugar;
   }
 
   const vacio = enPlano(puntero.ray, alto, k => Math.min(80, Math.max(1, k)));

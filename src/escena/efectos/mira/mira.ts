@@ -31,13 +31,13 @@ export class Mira {
   }
 
   poner(punteria: Punteria) {
-    const { p, radio, fuerza, tira, miras, t, escala = 1 } = punteria;
+    const { p: punto, radio, fuerza, tira, miras, t, escala = 1 } = punteria;
     const cuadro: Cuadro = {
       ...punteria,
       escala,
       dt: clamp(t - this.tAnterior, 0, 0.1),
       color: colorDeFuerza(fuerza, this.color),
-      base: p.y - radio,
+      base: punto.y - radio,
       enteras: tira ? puntas(fuerza) : 0
     };
     this.tAnterior = t;

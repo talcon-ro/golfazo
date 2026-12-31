@@ -9,12 +9,12 @@ type Caja = [number, number, number, number, number, number];
    No hay ningún piso plano antes de las copas: ahí alguien frenaría y le apuntaría tranquilo a la del medio. */
 /** La última rampa, de v0 a v1 y desde la altura h hasta 0, con las cinco copas al pie: la pelota que entra en ella termina en alguna.
     El medio está levantado (lomo) y la rampa se abre hacia las copas que suman: a la buena se llega con suerte o con un tiro muy fino */
-const caida = (t: Trazo, v0: number, v1: number, h: number, lomo: number) => {
+const caida = (trazo: Trazo, v0: number, v1: number, h: number, lomo: number) => {
   const vf = v1 - 1.4;
   const hf = (h * 1.4) / (v1 - v0);
   const m = (v0 + vf) / 2;
   const cima = (h + hf) / 2 + lomo; // el lomo no llega a las paredes ni a las bocas: apretaba a la pelota contra la pared y ahí se frenaba
-  return t
+  return trazo
     .cuesta(-3.9, v0, -2.6, vf, h, hf)
     .cuesta(2.6, v0, 3.9, vf, h, hf)
     .crudo(
@@ -41,6 +41,7 @@ const caida = (t: Trazo, v0: number, v1: number, h: number, lomo: number) => {
 };
 /** Los cuatro separadores dejan las cinco bocas del mismo ancho. Terminan en punta: contra un frente plano la pelota se quedaba apoyada */
 const SEPARAN = [-2.448, -0.816, 0.816, 2.448];
+/** Un bloque parado de punta, que parte el camino en dos */
 export const rombo = (x: number, v: number, l = 0.7): Caja => [x, v, l, l, 0.8, 45];
 /** Un rombo que va y viene: por más que alguien se aprenda el tiro, el resultado depende del momento */
 const baila = (
@@ -51,8 +52,14 @@ const baila = (
   seg: number
 ): NonNullable<DatosHoyo['moviles']>[number] => [x, v, l, l, 0.8, 45, a, 0, seg, 0];
 export const cascada: DatosHoyo[] = [
-  H('Dos caídas', 2, t =>
-    caida(t.losa(-3.9, 0, 3.9, 3, 3.4, [1.4, 1.4]).cuesta(-3.9, 3, 3.9, 9, 3.4, 2.3), 9, 18, 1.85, 0.25).pon({
+  H('Dos caídas', 2, trazo =>
+    caida(
+      trazo.losa(-3.9, 0, 3.9, 3, 3.4, [1.4, 1.4]).cuesta(-3.9, 3, 3.9, 9, 3.4, 2.3),
+      9,
+      18,
+      1.85,
+      0.25
+    ).pon({
       salida: [0, 1.4],
       cajas: [rombo(0.07, 7.2, 1.2)],
       moviles: [
@@ -70,8 +77,8 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('Los clavos', 2, t =>
-    caida(t.losa(-3.9, 0, 3.9, 3, 2.5, [1.4, 1.4]), 3, 15.4, 2.5, 0.2).pon({
+  H('Los clavos', 2, trazo =>
+    caida(trazo.losa(-3.9, 0, 3.9, 3, 2.5, [1.4, 1.4]), 3, 15.4, 2.5, 0.2).pon({
       salida: [0, 1.4],
       cajas: [5.8, 10.4].flatMap(v => [rombo(-1.3, v, 0.6), rombo(1.3, v, 0.6)]),
       moviles: [
@@ -85,9 +92,9 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('El partidor', 2, t =>
+  H('El partidor', 2, trazo =>
     caida(
-      t
+      trazo
         .losa(-3.9, 0, 3.9, 3.4, 2.4, [1.4, 1.4])
         .crudo(
           { p: [-3.9, 3.4, -1.6, 3.4, -1.6, 10.4, -3.9, 10.4], h: [2.4, 2.4, 2, 2] },
@@ -120,8 +127,8 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('Tres filas', 2, t =>
-    caida(t.losa(-3.9, 0, 3.9, 3, 3.3, [1.4, 1.4]), 3, 18, 3.3, 0.2).pon({
+  H('Tres filas', 2, trazo =>
+    caida(trazo.losa(-3.9, 0, 3.9, 3, 3.3, [1.4, 1.4]), 3, 18, 3.3, 0.2).pon({
       salida: [0, 1.4],
       cajas: [
         rombo(0.07, 6, 1.4),
@@ -145,8 +152,8 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('Los aceleradores', 2, t =>
-    caida(t.losa(-3.9, 0, 3.9, 9, 2.4, [1.4, 1.4]), 9, 20, 2.4, 0.25).pon({
+  H('Los aceleradores', 2, trazo =>
+    caida(trazo.losa(-3.9, 0, 3.9, 9, 2.4, [1.4, 1.4]), 9, 20, 2.4, 0.25).pon({
       salida: [-2.4, 1.4],
       muros: [
         ...linea([-3.7, 3.6], [-0.4, 3.6]),
@@ -169,9 +176,9 @@ export const cascada: DatosHoyo[] = [
       ]
     })
   ),
-  H('Salto al vacío', 2, t =>
+  H('Salto al vacío', 2, trazo =>
     caida(
-      t
+      trazo
         .losa(-3.9, 0, 3.9, 4, 5.2, [1.4, 1.4])
         .cuesta(-3.9, 4, 3.9, 9, 5.2, 4)
         .cuesta(-3.9, 10.6, 3.9, 17, 3.2, 2.5),

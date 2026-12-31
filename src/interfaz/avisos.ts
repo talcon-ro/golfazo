@@ -1,3 +1,5 @@
+/* Los mensajes que aparecen y se van solos */
+
 import { colorDe, PODERES, type IdPoder } from '../configuracion/poderes';
 import type { Jugador } from '../partida/tipos';
 import { caraDe } from './cara';
@@ -6,39 +8,39 @@ import { $, el } from './dom';
 
 /** Crea un elemento que desaparece solo */
 function pasajero(html: string, dura: number) {
-  const n = el(html);
-  setTimeout(() => n.remove(), dura);
-  return n;
+  const nodo = el(html);
+  setTimeout(() => nodo.remove(), dura);
+  return nodo;
 }
 
 /** Mensaje breve abajo, para lo que solo le importa a quien juega */
 export function aviso(texto: string) {
-  const n = pasajero('<div></div>', 3200);
-  n.textContent = texto;
-  $('#avisos').replaceChildren(n);
+  const nodo = pasajero('<div></div>', 3200);
+  nodo.textContent = texto;
+  $('#avisos').replaceChildren(nodo);
 }
 
 /** Letras grandes en el medio de la pantalla */
 export function anuncio(texto: string, detalle = '', color = '#fff') {
-  const n = pasajero('<div></div>', 3400);
-  n.textContent = texto;
-  n.style.setProperty('--k', color);
+  const nodo = pasajero('<div></div>', 3400);
+  nodo.textContent = texto;
+  nodo.style.setProperty('--k', color);
   if (detalle) {
     const abajo = document.createElement('small');
     abajo.textContent = detalle;
-    n.append(abajo);
+    nodo.append(abajo);
   }
 
-  $('#anuncio').replaceChildren(n);
+  $('#anuncio').replaceChildren(nodo);
 }
 
 /** Ficha grande con el poder recién activado y la cara de quién lo usó. Se ven hasta tres */
-export function insignia(id: IdPoder, j: Jugador, contra: boolean) {
+export function insignia(id: IdPoder, jugador: Jugador, contra: boolean) {
   const caja = $('#insignias');
   const clase = contra ? 'insi contra' : 'insi';
   caja.append(
     pasajero(
-      `<div class="${clase}" style="--c:${colorDe(id)}">${cubo(id)}${caraDe(j)}<b>${PODERES[id].nombre}</b></div>`,
+      `<div class="${clase}" style="--c:${colorDe(id)}">${cubo(id)}${caraDe(jugador)}<b>${PODERES[id].nombre}</b></div>`,
       2600
     )
   );

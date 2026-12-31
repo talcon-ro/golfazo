@@ -20,17 +20,17 @@ export const TOPOS = {
       [
         { forma: esfera(0.068, 12, 9), color: '#ee8ba0', lugar: [0, 0.545, 0.375], escala: [1.1, 0.85, 0.9] },
         { forma: esfera(0.02, 6, 5), color: '#ffd5df', lugar: [0.022, 0.568, 0.425] },
-        ...aLosLados(s => [
+        ...aLosLados(lado => [
           {
             forma: redondeada(0.036, 0.055, 0.02, 0.008, 1),
             color: BLANCO,
-            lugar: trio(s * 0.02, 0.425, 0.345)
+            lugar: trio(lado * 0.02, 0.425, 0.345)
           },
           ...[0, 1].map(i => ({
             forma: cilindro(0.005, 0.005, 0.17, 4),
             color: '#3a2c44',
-            lugar: trio(s * 0.19, 0.5 - i * 0.045, 0.3),
-            giro: trio(0, -s * 0.35, Math.PI / 2 + s * (i * 0.3 - 0.1))
+            lugar: trio(lado * 0.19, 0.5 - i * 0.045, 0.3),
+            giro: trio(0, -lado * 0.35, Math.PI / 2 + lado * (i * 0.3 - 0.1))
           }))
         ])
       ],

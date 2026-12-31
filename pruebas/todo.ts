@@ -13,24 +13,23 @@ const pedida = process.argv[2];
 const PARTES = ['hoyos', 'reglas', 'partidas'];
 
 /* ---------- qué pruebas hay ---------- */
-const canchas = CANCHAS.filter(c => !pedida || PARTES.includes(pedida) || c.id === pedida);
+const canchas = CANCHAS.filter(cancha => !pedida || PARTES.includes(pedida) || cancha.id === pedida);
 if (!canchas.length) {
   console.error(`No hay ninguna cancha "${pedida}".`);
   process.exit(1);
 }
 
-const unos = canchas.map((c): Prueba => ['pruebas/unos.ts', c.id]);
-const hoyos = canchas.flatMap(c =>
-  c.hoyos.map((_, i): Prueba => ['pruebas/hoyos.ts', c.id, String(i + 1), '8'])
+const unos = canchas.map((cancha): Prueba => ['pruebas/unos.ts', cancha.id]);
+const hoyos = canchas.flatMap(cancha =>
+  cancha.hoyos.map((_, i): Prueba => ['pruebas/hoyos.ts', cancha.id, String(i + 1), '8'])
 );
 const partidas = ['casual', 'turnos', 'solo', 'torneo'].map((modo): Prueba => ['pruebas/partidas.ts', modo]);
 /** Una prueba por archivo: agregar uno a la carpeta alcanza para que se corra */
-const deReglas = readdirSync(new URL('reglas', import.meta.url)).filter(f => f.endsWith('.ts'));
-const reglas: Prueba[] = [
-  ['pruebas/archivos.ts'],
-  ['pruebas/mapas.ts'],
-  ...deReglas.map((archivo): Prueba => [`pruebas/reglas/${archivo}`])
-];
+const deLaCarpeta = (carpeta: string) =>
+  readdirSync(new URL(carpeta, import.meta.url))
+    .filter(archivo => archivo.endsWith('.ts'))
+    .map((archivo): Prueba => [`pruebas/${carpeta}/${archivo}`]);
+const reglas = [['pruebas/archivos.ts'] satisfies Prueba, ...deLaCarpeta('mapas'), ...deLaCarpeta('reglas')];
 
 function elegidas(): Prueba[] {
   switch (pedida) {

@@ -1,3 +1,5 @@
+/* Carga un hoyo en la escena y lo presenta con la cámara */
+
 import type { DatosCancha } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import { DEPORTES } from '../../escena/pelotas/deportes';
@@ -18,16 +20,16 @@ import { pelotaDeporteDe } from '../sorteos';
 /** Empieza un hoyo: arma la cancha, si no era la misma, y acomoda la cámara */
 export function ponerHoyo() {
   const { partida, demo, hud, alrededor } = juego;
-  const torneo = partida.cfg.modo === 'torneo';
-  const elegida = partida.cfg.canchas[partida.iC];
   const { cancha } = partida;
+  const torneo = partida.config.modo === 'torneo';
+  const elegida = partida.config.canchas[partida.iCancha];
   probarMejoresGraficos();
   const tema = temaDe(cancha);
   ponerTema(tema, !demo);
   const corrido = cargarEscena(cancha);
   empezarSorpresasDelMapa(cancha.clima);
   if (!demo) {
-    alrededor.empezarHoyo(elegida.hora ?? 0, torneo ? 0 : partida.iH, cancha.clima);
+    alrededor.empezarHoyo(elegida.hora ?? 0, torneo ? 0 : partida.iHoyo, cancha.clima);
   }
 
   temaMusical(cancha.clima?.musica ?? elegida.i);
@@ -46,11 +48,11 @@ export function ponerHoyo() {
 /** Devuelve cuánto se corrió el mundo si la cancha ya estaba armada */
 function cargarEscena(cancha: DatosCancha): V3 | undefined {
   const { partida, demo, escena } = juego;
-  const elegida = partida.cfg.canchas[partida.iC];
-  const numero = partida.cfg.modo === 'torneo' ? partida.iT + 1 : undefined;
+  const elegida = partida.config.canchas[partida.iCancha];
+  const numero = partida.config.modo === 'torneo' ? partida.iTarjeta + 1 : undefined;
   const corrido = escena.cargar({
     mundos: mundosDe(elegida),
-    hoyo: partida.iH,
+    hoyo: partida.iHoyo,
     cancha,
     clave: `${claveDe(elegida)}/${elegida.espejo}/${demo}/${numero ?? ''}`,
     semilla: semillaDe(elegida),
@@ -65,10 +67,10 @@ function mostrarDeFondo(corrido: V3 | undefined) {
   const { partida, escena, menu } = juego;
   partida.empezar();
   if (corrido) {
-    escena.cam.mudar(partida.m, corrido);
+    escena.cam.mudar(partida.mundo, corrido);
     menu.mudar(corrido);
   } else {
-    escena.cam.nuevoHoyo(partida.m, centroDeLaCancha(), false);
+    escena.cam.nuevoHoyo(partida.mundo, centroDeLaCancha(), false);
     menu.nueva();
   }
 }
@@ -76,17 +78,17 @@ function mostrarDeFondo(corrido: V3 | undefined) {
 /** La cámara recorre el hoyo mientras se anuncia cuál es */
 function presentar(corrido: V3 | undefined) {
   const { partida, escena } = juego;
-  const { m: mundo, datos, cancha, iT, hoyos, cfg } = partida;
+  const { mundo, datos, cancha, iTarjeta: iT, hoyos, config: cfg } = partida;
   escena.cam.nuevoHoyo(mundo, mundo.salida, true, corrido);
   const nombre = cfg.modo === 'torneo' ? `${cancha.nombre} · ` : '';
   anuncio(datos.nombre, `Hoyo ${iT + 1} de ${hoyos.length} · ${nombre}Par ${mundo.par}`);
   avisarPelotasDeDeporte();
 }
 function avisarPelotasDeDeporte() {
-  const personas = juego.partida.jug.filter(esDeAca);
-  const conOtra = personas.flatMap(j => {
-    const cual = pelotaDeporteDe(j.i);
-    return cual === undefined ? [] : [{ j, deporte: DEPORTES[cual].nombre }];
+  const personas = juego.partida.jugadores.filter(esDeAca);
+  const conOtra = personas.flatMap(jugador => {
+    const cual = pelotaDeporteDe(jugador.i);
+    return cual === undefined ? [] : [{ j: jugador, deporte: DEPORTES[cual].nombre }];
   });
   if (!conOtra.length) {
     return;
@@ -97,6 +99,6 @@ function avisarPelotasDeDeporte() {
     return;
   }
 
-  const quienes = conOtra.map(({ j, deporte }) => `${j.nombre} juega con una de ${deporte}`);
+  const quienes = conOtra.map(({ j: jugador, deporte }) => `${jugador.nombre} juega con una de ${deporte}`);
   aviso(`En este hoyo, ${quienes.join(' y ')}`);
 }

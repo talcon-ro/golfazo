@@ -1,3 +1,5 @@
+/* Qué datos tiene un adorno, y los grupos en que se ordenan */
+
 import type { Pieza } from '../comun/piezas';
 
 /** Los grupos en que se ordenan en el creador, con el nombre que se muestra */
@@ -13,8 +15,10 @@ export const GRUPOS = {
   piso: 'En el piso'
 };
 
+/** Los grupos en que se ordenan en el creador */
 export type Grupo = keyof typeof GRUPOS;
 
+/** Un adorno: su modelo y lo que hace falta para ponerlo */
 export interface Adorno {
   /** el que se ve en el creador */
   nombre: string;

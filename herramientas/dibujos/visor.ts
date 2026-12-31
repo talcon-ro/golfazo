@@ -3,7 +3,7 @@
 import { NIVELES } from '../../src/configuracion/niveles';
 import { CANCHAS } from '../../src/canchas/indice';
 import type { V3 } from '../../src/comun/tipos';
-import { M } from '../../src/configuracion/medidas';
+import { MEDIDAS } from '../../src/configuracion/medidas';
 import type { Apunte } from '../../src/escena/efectos/mira/fuerza';
 import { Escena } from '../../src/escena/escena';
 import { nuevoEntorno, type Entorno } from '../../src/fisica/entorno';
@@ -26,7 +26,7 @@ interface Opciones {
   /* el momento */
   cuadros?: number;
   t?: number;
-  entorno?: (en: Entorno, m: Mundo) => void;
+  entorno?: (entorno: Entorno, mundo: Mundo) => void;
   animo?: 'festejo' | 'lamento';
 
   /* la pelota y la mira */
@@ -35,7 +35,7 @@ interface Opciones {
   sinBola?: boolean;
   /** fuerza del tiro, de 0 a 1 */
   mira?: number;
-  miras?: (p: V3, m: Mundo, a: number, en: Entorno, t: number) => Apunte[];
+  miras?: (p: V3, mundo: Mundo, a: number, entorno: Entorno, t: number) => Apunte[];
 }
 
 const DT = 1 / 30;
@@ -46,7 +46,7 @@ escena.ponerDetalle(NIVELES.alto);
 
 const armadas = new Map<number, Mundo[]>();
 function mundosDe(cancha: number): Mundo[] {
-  const mundos = armadas.get(cancha) ?? CANCHAS[cancha].hoyos.map(d => compilar(d));
+  const mundos = armadas.get(cancha) ?? CANCHAS[cancha].hoyos.map(datos => compilar(datos));
   armadas.set(cancha, mundos);
   return mundos;
 }
@@ -54,7 +54,7 @@ function mundosDe(cancha: number): Mundo[] {
 /** Muestra un hoyo. Devuelve cuánto trabajo le dio a la placa de video */
 function visor(cancha: number, hoyo: number, op: Opciones = {}) {
   const mundos = mundosDe(cancha);
-  const m = mundos[hoyo];
+  const mundo = mundos[hoyo];
   escena.cargar({
     mundos,
     hoyo,
@@ -62,20 +62,20 @@ function visor(cancha: number, hoyo: number, op: Opciones = {}) {
     clave: String(cancha),
     semilla: cancha + 1
   });
-  const p = { x: m.salida.x, y: m.salida.y + M.RB, z: m.salida.z };
+  const p = { x: mundo.salida.x, y: mundo.salida.y + MEDIDAS.RADIO_PELOTA, z: mundo.salida.z };
   const foco = focoDe(op, hoyo) ?? (op.rueda ? p : { ...p });
-  ponerCamara(m, foco, op);
+  ponerCamara(mundo, foco, op);
   if (op.animo) {
     escena.publico.reaccionar(op.animo, 9);
   }
 
   const entorno = nuevoEntorno(op.t ?? 1.2);
-  op.entorno?.(entorno, m);
-  const cajas = m.bloques.map(() => ({ vuelve: 0 }));
+  op.entorno?.(entorno, mundo);
+  const cajas = mundo.bloques.map(() => ({ vuelve: 0 }));
   const cuadros = op.cuadros ?? 4;
   for (let i = 0; i < cuadros; i++) {
     ponerPelota(p, op);
-    ponerMira(p, m, entorno, op);
+    ponerMira(p, mundo, entorno, op);
     escena.poderes.actualizar(entorno, i ? DT : 1.5);
     entorno.t += DT;
     if (i === cuadros - 1 || i < 2) {
@@ -98,9 +98,9 @@ function focoDe({ en, general }: Opciones, hoyo: number): V3 | undefined {
 
   return en && { x: en[0], y: en[1], z: -en[2] };
 }
-function ponerCamara(m: Mundo, foco: V3, op: Opciones) {
+function ponerCamara(mundo: Mundo, foco: V3, op: Opciones) {
   const { cam } = escena;
-  cam.nuevoHoyo(m, foco, false);
+  cam.nuevoHoyo(mundo, foco, false);
   cam.modo = op.modo ?? 1;
   cam.yaw = op.yaw ?? cam.yaw;
   cam.pitch = op.pitch ?? cam.pitch;
@@ -141,12 +141,12 @@ function ponerPelota(p: V3, { rueda, sinBola, ef = {} }: Opciones) {
 }
 function radioCon(ef: Efectos): number {
   if (ef.super) {
-    return M.RXL;
+    return MEDIDAS.RADIO_SUPER_SIZE;
   }
 
-  return ef.fun ? M.RXS : M.RB;
+  return ef.fun ? MEDIDAS.RADIO_FUN_SIZE : MEDIDAS.RADIO_PELOTA;
 }
-function ponerMira(p: V3, m: Mundo, entorno: Entorno, { mira, miras }: Opciones) {
+function ponerMira(p: V3, mundo: Mundo, entorno: Entorno, { mira, miras }: Opciones) {
   if (mira === undefined) {
     return;
   }
@@ -154,10 +154,10 @@ function ponerMira(p: V3, m: Mundo, entorno: Entorno, { mira, miras }: Opciones)
   const { cam, reloj, altura } = escena;
   escena.mira.poner({
     p,
-    radio: M.RB,
+    radio: MEDIDAS.RADIO_PELOTA,
     fuerza: mira,
     tira: mira > 0,
-    miras: miras?.(p, m, cam.yaw, entorno, reloj) ?? [{ dir: cam.yaw, jala: cam.yaw }],
+    miras: miras?.(p, mundo, cam.yaw, entorno, reloj) ?? [{ dir: cam.yaw, jala: cam.yaw }],
     altura,
     t: reloj
   });

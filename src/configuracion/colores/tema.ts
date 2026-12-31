@@ -7,7 +7,7 @@ export interface Tema {
   obst: string;
   bandera: string;
   /** mecanismos: trampolines, bumpers y bloques móviles */
-  mec: [string, string];
+  mecanismos: [string, string];
   /** arriba y abajo del vacío: las torres se funden con el segundo */
   cielo: [string, string];
   /** bloques gigantes de fondo */
@@ -31,5 +31,5 @@ export interface Tema {
   aero?: boolean;
   /** adornos que aparecen al azar sobre las torres del fondo */
   fondo?: string[];
-  ui: { barra: string; barra2: string; acento: string; borde: string };
+  interfaz: { barra: string; barra2: string; acento: string; borde: string };
 }

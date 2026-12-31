@@ -15,13 +15,14 @@ const LUCES_POR_LADO = 9;
 const REFLECTORES = [-4.1, -1.9, 1.9, 4.1];
 const ARRIBA = new THREE.Vector3(0, 1, 0);
 
+/** Arma el arco y lo cuelga de `raiz` */
 export function ponerArco(raiz: THREE.Object3D, taller: Taller) {
   const { tema, claro, pared, liso } = taller;
   const estructura: Pieza[] = [
-    ...LADOS.map((s): Pieza => ({
+    ...LADOS.map((lado): Pieza => ({
       forma: bloque(1.15, ALTO + 0.1, 1.15, 0.07),
       color: tema.pared,
-      lugar: [s * PILAR, ALTO / 2, Z]
+      lugar: [lado * PILAR, ALTO / 2, Z]
     })),
     { forma: bloque(PILAR * 2 + 1.7, 1.05, 1.3, 0.08), color: tema.pared, lugar: [0, ALTO + 0.5, Z] }
   ];
@@ -34,13 +35,13 @@ export function ponerArco(raiz: THREE.Object3D, taller: Taller) {
       return { ...pieza, lugar: [x, y, z + Z] };
     }),
     { forma: bloque(PILAR * 2 + 1.5, 0.08, 1.1, 0.03), color: tema.piso, lugar: [0, ALTO + 1.04, Z] },
-    ...LADOS.flatMap((s): Pieza[] => [
-      { forma: bloque(1.55, 0.3, 1.55, 0.08), color: claro, lugar: [s * PILAR, 0.17, Z] },
-      { forma: bloque(1.42, 0.22, 1.42, 0.07), color: claro, lugar: [s * PILAR, ALTO - 0.12, Z] },
+    ...LADOS.flatMap((lado): Pieza[] => [
+      { forma: bloque(1.55, 0.3, 1.55, 0.08), color: claro, lugar: [lado * PILAR, 0.17, Z] },
+      { forma: bloque(1.42, 0.22, 1.42, 0.07), color: claro, lugar: [lado * PILAR, ALTO - 0.12, Z] },
       {
         forma: new THREE.SphereGeometry(0.52, 28, 18),
         color: BLANCO,
-        lugar: [s * (PILAR + 0.1), ALTO + 1.6, Z]
+        lugar: [lado * (PILAR + 0.1), ALTO + 1.6, Z]
       }
     ]),
     ...cartel(tema.bandera)
@@ -66,16 +67,17 @@ const cartel = (marco: string): Pieza[] => {
 function lugaresDeLuces(): V3[] {
   const luces: V3[] = [];
   for (let i = 1; i < LUCES_POR_LADO; i++) {
-    luces.push(...LADOS.map(s => ({ x: s * (3.1 + i * 0.42), y: ALTO + 0.5, z: Z + 0.7 })));
+    luces.push(...LADOS.map(lado => ({ x: lado * (3.1 + i * 0.42), y: ALTO + 0.5, z: Z + 0.7 })));
   }
 
   for (let i = 0; i < LUCES_POR_LADO; i++) {
-    luces.push(...LADOS.map(s => ({ x: s * PILAR, y: 0.85 + i * 0.68, z: Z + 0.62 })));
+    luces.push(...LADOS.map(lado => ({ x: lado * PILAR, y: 0.85 + i * 0.68, z: Z + 0.62 })));
   }
 
   return luces;
 }
 
+/** Las lámparas del travesaño, que se prenden en ola */
 export class Luces {
   private lamparas: THREE.InstancedMesh;
   private color = new THREE.Color();

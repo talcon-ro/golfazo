@@ -1,3 +1,5 @@
+/* Lo que se sortea al empezar: canchas, hora del día y pelotas de otros deportes */
+
 import { repartirPelotas, sorteo } from '../escena/pelotas/sorteo';
 import type { QueJugar } from '../interfaz/armado/tipos';
 import type { Mapa } from '../mapas/tipos';
@@ -33,10 +35,10 @@ export function pelotasDeEstaPartida(): number | undefined {
 /** Qué pelota de otro deporte le tocó a un jugador en este hoyo. undefined: la de siempre */
 export function pelotaDeporteDe(jugador: number): number | undefined {
   const { partida } = juego;
-  const { pel: semilla } = partida.cfg.canchas[partida.iC];
+  const { pel: semilla } = partida.config.canchas[partida.iCancha];
   return semilla === undefined
     ? undefined
-    : repartirPelotas(semilla, partida.iH, partida.jug.length)[jugador];
+    : repartirPelotas(semilla, partida.iHoyo, partida.jugadores.length)[jugador];
 }
 
 /** Casual: la cancha elegida. Torneo: tantos hoyos como se pidan, cada uno de una cancha distinta */

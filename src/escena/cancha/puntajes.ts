@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
-import { M } from '../../configuracion/medidas';
+import { MEDIDAS } from '../../configuracion/medidas';
 import { enCaja } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import type { Copa, Mundo } from '../../mundo/tipos';
@@ -12,7 +12,7 @@ import type { Lugar } from './repartir';
 /** Verde para el +0, naranja para el +1 y rojo desde el +2 */
 const COLORES = ['#439961', '#d78f4c', '#be5e56'];
 const ANCHO_ARO = 0.11;
-const RADIO_ARO = M.RH + 0.05;
+const RADIO_ARO = MEDIDAS.RADIO_HOYO + 0.05;
 /** Del centro de la copa al centro del cartel */
 const AL_CARTEL = RADIO_ARO + ANCHO_ARO + 0.4;
 /* La textura: 5 cuadros por fila, dos filas */
@@ -76,9 +76,9 @@ function entraCartel({ copa, mundo }: Pintura, [c, s]: Direccion) {
       const z = copa.z + s * (AL_CARTEL + lejos) + c * costado;
       return (
         Math.abs(suelo(mundo, x, z) - copa.y) < 0.6 &&
-        !mundo.cajas.some(k => {
-          const [u, v] = enCaja(k, x, z);
-          return Math.abs(u) < k.w / 2 && Math.abs(v) < k.d / 2;
+        !mundo.cajas.some(caja => {
+          const [u, v] = enCaja(caja, x, z);
+          return Math.abs(u) < caja.ancho / 2 && Math.abs(v) < caja.largo / 2;
         })
       );
     })
@@ -131,17 +131,17 @@ function textura() {
   const lienzo = document.createElement('canvas');
   lienzo.width = ancho * porFila;
   lienzo.height = alto * filas;
-  const x = lienzo.getContext('2d')!;
-  x.font = '900 84px Bungee, Rubik, sans-serif';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
+  const pincel = lienzo.getContext('2d')!;
+  pincel.font = '900 84px Bungee, Rubik, sans-serif';
+  pincel.textAlign = 'center';
+  pincel.textBaseline = 'middle';
   for (let n = 0; n < porFila * filas; n++) {
     const izquierda = (n % porFila) * ancho;
     const arriba = Math.floor(n / porFila) * alto;
-    x.fillStyle = COLORES[Math.min(2, n)];
-    x.fillRect(izquierda, arriba, ancho, alto);
-    x.fillStyle = '#ffffff';
-    x.fillText(`+${n}`, izquierda + ancho / 2, arriba + alto / 2 + 5);
+    pincel.fillStyle = COLORES[Math.min(2, n)];
+    pincel.fillRect(izquierda, arriba, ancho, alto);
+    pincel.fillStyle = '#ffffff';
+    pincel.fillText(`+${n}`, izquierda + ancho / 2, arriba + alto / 2 + 5);
   }
 
   const t = new THREE.CanvasTexture(lienzo);
@@ -152,7 +152,7 @@ function textura() {
 
 export function ponerPuntajes(lugares: Lugar[], padre: THREE.Group) {
   const pinturas = lugares
-    .filter(({ mundo }) => copasDe(mundo).length && mundo.hoyos.some(h => h.suma))
+    .filter(({ mundo }) => copasDe(mundo).length && mundo.hoyos.some(copa => copa.suma))
     .flatMap(({ mundo, origen }) => mundo.hoyos.map(copa => new Pintura(copa, mundo, origen)));
   if (!pinturas.length) {
     return;
@@ -174,13 +174,13 @@ export function ponerPuntajes(lugares: Lugar[], padre: THREE.Group) {
     indices.push(...p.indices.map(i => i + base));
   }
 
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(puntos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(indices);
-  g.computeVertexNormals();
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute('position', new THREE.Float32BufferAttribute(puntos, 3));
+  geometria.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometria.setIndex(indices);
+  geometria.computeVertexNormals();
   const malla = new THREE.Mesh(
-    g,
+    geometria,
     new THREE.MeshStandardMaterial({
       map: textura(),
       roughness: 0.7,

@@ -69,7 +69,7 @@ export class Marcas {
   }
 
   /** Una punta en p, mirando hacia d. `sombra`: a qué altura cae */
-  punta(p: V3, d: V3, tamano: number, luz: number, sombra: number) {
+  punta(punto: V3, d: V3, tamano: number, luz: number, sombra: number) {
     const i = this.van.puntas;
     if (i >= MAX_PUNTAS) {
       return;
@@ -79,11 +79,14 @@ export class Marcas {
     x.set(d.x, d.y, d.z).normalize();
     z.set(-x.z, 0, x.x).normalize();
     y.crossVectors(z, x);
-    this.matriz.makeBasis(x, y, z).setPosition(p.x, p.y, p.z).scale(this.tamano.setScalar(tamano));
+    this.matriz
+      .makeBasis(x, y, z)
+      .setPosition(punto.x, punto.y, punto.z)
+      .scale(this.tamano.setScalar(tamano));
     this.puntas.setMatrixAt(i, this.matriz);
     this.puntas.setColorAt(i, this.color.setScalar(luz));
     const largo = hypot(d.x, d.z) || 1;
-    this.ayuda.position.set(p.x, sombra, p.z);
+    this.ayuda.position.set(punto.x, sombra, punto.z);
     this.ayuda.rotation.set(0, atan2(-d.z / largo, d.x / largo), 0);
     this.ayuda.scale.setScalar(tamano);
     this.ayuda.updateMatrix();
@@ -92,20 +95,20 @@ export class Marcas {
   }
 
   /** Una bolita del arco, con su sombra redonda en el piso para leer la altura. Sin piso (NaN) no hay sombra */
-  bolita(p: V3, tamano: number, luz: number, piso: number) {
+  bolita(punto: V3, tamano: number, luz: number, piso: number) {
     if (this.van.bolitas >= MAX_BOLITAS) {
       return;
     }
 
     const { ayuda, van } = this;
-    ayuda.position.set(p.x, p.y, p.z);
+    ayuda.position.set(punto.x, punto.y, punto.z);
     ayuda.rotation.set(0, 0, 0);
     ayuda.scale.setScalar(tamano);
     ayuda.updateMatrix();
     this.bolitas.setMatrixAt(van.bolitas, ayuda.matrix);
     this.bolitas.setColorAt(van.bolitas, this.color.setScalar(luz));
     van.bolitas++;
-    if (piso < p.y - 0.3 && van.puntas < MAX_PUNTAS) {
+    if (piso < punto.y - 0.3 && van.puntas < MAX_PUNTAS) {
       // la sombra ocupa el lugar de una punta, que queda escondida
       this.puntas.setMatrixAt(van.puntas, this.matriz.makeScale(INVISIBLE, INVISIBLE, INVISIBLE));
       this.puntas.setColorAt(van.puntas, this.color);

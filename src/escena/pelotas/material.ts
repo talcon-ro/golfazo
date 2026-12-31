@@ -1,3 +1,5 @@
+/* El material de las pelotas de otros deportes */
+
 import * as THREE from 'three';
 import { PELOTA } from '../../configuracion/graficos';
 import { MARCA_DE_LINEA } from '../imagen/tinta';

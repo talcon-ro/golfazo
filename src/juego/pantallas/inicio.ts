@@ -1,3 +1,5 @@
+/* La portada: los botones del menú y la versión */
+
 import { $, el, todos } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
 import { pantalla } from '../../interfaz/ventanas';
@@ -35,7 +37,7 @@ const AL_TOCAR: Record<string, () => void> = {
 /** La portada. Si se estaba probando un mapa, vuelve al creador */
 export function inicio() {
   const { sala, hud, menu } = juego;
-  if (juego.partida?.cfg.prueba) {
+  if (juego.partida?.config.prueba) {
     volverAEditar();
     return;
   }

@@ -79,7 +79,7 @@ export function numeros(ed: Editor): HTMLElement {
   const { elegidas } = ed;
   const paso = ed.paso || 0.1;
   const campos = [dato(ed, 'X', 'x', { paso }), dato(ed, 'Y', 'v', { paso })];
-  if (elegidas.some(p => esCamino(p) || ['torre', 'gente', 'adorno'].includes(p.t))) {
+  if (elegidas.some(pieza => esCamino(pieza) || ['torre', 'gente', 'adorno'].includes(pieza.t))) {
     campos.push(dato(ed, 'Altura', 'h', { paso: 0.1, min: -200, max: 200 }));
   }
 
@@ -87,7 +87,7 @@ export function numeros(ed: Editor): HTMLElement {
     campos.push(giro(ed));
   }
 
-  if (elegidas.every(p => p.t === elegidas[0].t)) {
+  if (elegidas.every(pieza => pieza.t === elegidas[0].t)) {
     campos.push(...(MEDIDAS[elegidas[0].t] ?? []).map(m => medida(ed, m)));
   }
 
@@ -96,13 +96,13 @@ export function numeros(ed: Editor): HTMLElement {
 const dato = (ed: Editor, nombre: string, clave: 'x' | 'v' | 'h', limites: Limites) =>
   numeroVivo(
     nombre,
-    () => enComun(ed, p => p[clave]),
-    valor => cambiarElegidas(ed, clave, p => (p[clave] = valor)),
+    () => enComun(ed, pieza => pieza[clave]),
+    valor => cambiarElegidas(ed, clave, pieza => (pieza[clave] = valor)),
     limites
   );
 /** Una sola gira con lo que tenga enganchado; varias toman todas el mismo ángulo */
 function giro(ed: Editor): HTMLElement {
-  const deUnaVuelta = (p: Pieza) => ((p.g % 360) + 360) % 360;
+  const deUnaVuelta = (pieza: Pieza) => ((pieza.g % 360) + 360) % 360;
   return numeroVivo(
     'Giro',
     () => enComun(ed, deUnaVuelta),
@@ -110,7 +110,7 @@ function giro(ed: Editor): HTMLElement {
       if (ed.una) {
         girarElegidas(ed, valor - deUnaVuelta(ed.una));
       } else {
-        cambiarElegidas(ed, 'g', p => (p.g = valor));
+        cambiarElegidas(ed, 'g', pieza => (pieza.g = valor));
       }
     },
     { paso: 5, min: -720, max: 720, unidad: '°' }
@@ -120,20 +120,20 @@ type ConMedidas = Record<string, number>;
 const medida = (ed: Editor, [clave, nombre, limites]: Medida) =>
   numeroVivo(
     nombre,
-    () => enComun(ed, p => (con(p) as unknown as ConMedidas)[clave]),
+    () => enComun(ed, pieza => (con(pieza) as unknown as ConMedidas)[clave]),
     valor =>
-      cambiarElegidas(ed, clave, p => {
-        (p as unknown as ConMedidas)[clave] = valor;
-        cuidarForma(p);
+      cambiarElegidas(ed, clave, pieza => {
+        (pieza as unknown as ConMedidas)[clave] = valor;
+        cuidarForma(pieza);
       }),
     limites
   );
 /** El agujero no puede ser más grande que el anillo, ni el corte que la esquina */
-function cuidarForma(p: Pieza) {
-  const { ri, r, co, an, la } = con(p);
-  if (p.t === 'anillo') {
-    p.ri = Math.min(ri, r - 0.3);
-  } else if (p.t === 'esquina') {
-    p.co = Math.min(co, Math.min(an, la) - 0.1);
+function cuidarForma(pieza: Pieza) {
+  const { ri, r, co, an: ancho, la: largo } = con(pieza);
+  if (pieza.t === 'anillo') {
+    pieza.ri = Math.min(ri, r - 0.3);
+  } else if (pieza.t === 'esquina') {
+    pieza.co = Math.min(co, Math.min(ancho, largo) - 0.1);
   }
 }

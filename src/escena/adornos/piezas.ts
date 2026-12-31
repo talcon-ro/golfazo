@@ -17,6 +17,7 @@ export const MARCO = '#6d4630';
 export const TRAZO = '#33272a';
 /** Los baños de las rosquillas */
 export const BANOS = ['#e58fb5', '#a58ac9', '#8cc9b4', '#74432a', '#f3e6c6'];
+/** Los colores de los autos estacionados */
 export const AUTOS = ['#ba7fc6', '#dc7440', '#6f9fc9', '#d2b04f', '#b84f47'];
 
 /** El que toca de la lista. Cuando se termina, vuelve a empezar */
@@ -36,6 +37,7 @@ export const esfera = (radio: number, gajos = 14, anillos = 10) =>
 export const aro = (radio: number, grosor: number, angulo = TAU, tramos = 24, caras = 8) =>
   new THREE.TorusGeometry(radio, grosor, caras, tramos, angulo);
 
+/** Un óvalo chato, como el de una pileta */
 export const ovalo = (radioX: number, radioZ: number) => {
   const forma = new THREE.Shape();
   forma.absellipse(0, 0, radioX, radioZ, 0, TAU, false, 0);
@@ -63,7 +65,7 @@ export const pieza = (
   z = 0,
   giro?: Trio,
   escala?: Trio | number
-): Pieza => ({ forma: forma, color: color, lugar: [x, y, z], giro: giro, escala: escala });
+): Pieza => ({ forma, color, lugar: [x, y, z], giro, escala });
 
 /** Caja apoyada: (x, y, z) es el centro de la base */
 export const bloque = (
@@ -101,7 +103,7 @@ export const techo = (
 /** Figura plana acostada en el piso. Las de capa más alta tapan a las otras */
 export const pintura = (forma: THREE.Shape, color: string, capa = 0, curvas = 14): Pieza => ({
   forma: new THREE.ShapeGeometry(forma, curvas).rotateX(-Math.PI / 2),
-  color: color,
+  color,
   lugar: [0, 0.012 + capa * 0.014, 0]
 });
 

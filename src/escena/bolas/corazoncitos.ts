@@ -1,7 +1,9 @@
+/* Los corazones que giran alrededor de una pelota con Unlovaball */
+
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
-import { F } from '../../configuracion/fisica';
+import { FISICA } from '../../configuracion/fisica';
 import { gCorazon } from '../efectos/corazon';
 
 const POR_VUELTA = 34;
@@ -28,7 +30,7 @@ export class Corazoncitos {
     for (const centro of centros) {
       for (let i = 0; i < POR_VUELTA; i++) {
         const angulo = (i / POR_VUELTA) * TAU + reloj * 0.5;
-        const radio = F.R_REPELE * (0.97 + Math.sin(reloj * 4) * 0.03);
+        const radio = FISICA.RADIO_RECHAZO * (0.97 + Math.sin(reloj * 4) * 0.03);
         const x = centro.x + Math.cos(angulo) * radio;
         const z = centro.z - Math.sin(angulo) * radio;
         const y = altura(x, z);

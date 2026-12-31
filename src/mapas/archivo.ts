@@ -9,15 +9,15 @@ import { VERSION, type Ambiente, type HoyoMapa, type Mapa, type Pieza } from './
 
 /* ---------- archivo .golfazo ---------- */
 /** Texto del archivo: legible, para poder abrirlo, compararlo o mandárselo a alguien */
-export function escribir(m: Mapa): string {
-  const { foto, ...q } = m;
+export function escribir(mapa: Mapa): string {
+  const { foto, ...q } = mapa;
   return JSON.stringify(
     {
       golfazo: VERSION,
       que: 'Mapa de Golfazo. Se abre desde el Creador de mapas.',
       mapa: {
         ...q,
-        hoyos: q.hoyos.map(h => ({ ...h, piezas: h.piezas.map(p => JSON.stringify(p)) })),
+        hoyos: q.hoyos.map(hoyo => ({ ...hoyo, piezas: hoyo.piezas.map(pieza => JSON.stringify(pieza)) })),
         ...(foto ? { foto } : {})
       }
     },
@@ -194,38 +194,38 @@ const leerFoto = (foto: unknown) =>
 
 function leerHoyo(crudo: unknown): HoyoMapa {
   const q = (crudo ?? {}) as Crudo;
-  const h: HoyoMapa = {
+  const hoyo: HoyoMapa = {
     nombre: txt(q.nombre, 32),
     par: num(q.par, 0, 0, 99) | 0,
     piezas: leerPiezas(q.piezas)
   };
   const col = leerColores(q.col, ['piso', 'pared', 'obst']);
   if (Object.keys(col).length) {
-    h.col = col;
+    hoyo.col = col;
   }
 
   if (q.hielo === true) {
-    h.hielo = true;
+    hoyo.hielo = true;
   }
 
   if (q.moco === true) {
-    h.moco = true;
+    hoyo.moco = true;
   }
 
   if (esNum(q.suelo)) {
-    h.suelo = num(q.suelo, 0, 0, 5) | 0;
+    hoyo.suelo = num(q.suelo, 0, 0, 5) | 0;
   }
 
   const poderes = Array.isArray(q.poderes) ? q.poderes.filter(esPoder) : [];
   if (poderes.length) {
-    h.poderes = poderes;
+    hoyo.poderes = poderes;
   }
 
   if (esNum(q.reloj) && q.reloj) {
-    h.reloj = q.reloj < 0 ? -1 : num(q.reloj, 0, 5, 36000);
+    hoyo.reloj = q.reloj < 0 ? -1 : num(q.reloj, 0, 5, 36000);
   }
 
-  return h;
+  return hoyo;
 }
 /** Cada pieza conserva su número. Si le falta o está repetido, recibe el primero libre */
 function leerPiezas(crudas: unknown): Pieza[] {

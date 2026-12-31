@@ -25,6 +25,7 @@ export interface Vista {
 }
 const ORIGEN: V3 = { x: 0, y: 0, z: 0 };
 
+/** Todos los personajes de una cancha */
 export class Publico {
   private tropa: Tropa;
   readonly raiz: THREE.Group;
@@ -106,7 +107,7 @@ export class Publico {
 
   /** Reaccionan los que están cerca de un punto; la ola sube por cada pila. `parte`: qué proporción se entera, de 0 a 1 */
   reaccionar(animo: Animo, dura: number, parte = 1, en?: V3) {
-    const cerca = (p: V3, radio = 22) => !en || Math.hypot(p.x - en.x, p.z - en.z) < radio;
+    const cerca = (punto: V3, radio = 22) => !en || Math.hypot(punto.x - en.x, punto.z - en.z) < radio;
     for (const pila of this.pilas) {
       if (cerca(pila) && Math.random() < parte) {
         reaccionarPila(pila, animo, dura);
@@ -170,11 +171,12 @@ export class Publico {
   actualizar(dt: number, reloj: number, foco: V3, vista?: Vista) {
     const { tropa, charca, cielo } = this;
     const cuadro: Cuadro = { dt, reloj, foco };
-    const elegirDetalle = (p: V3, falta = false) => {
+    const elegirDetalle = (punto: V3, falta = false) => {
       if (vista) {
         const { ojo, cuadro: loQueSeVe } = vista;
-        this.contorno.center.set(p.x, p.y + CONTORNO / 2, p.z);
-        tropa.liviano = (p.x - ojo.x) ** 2 + (p.y - ojo.y) ** 2 + (p.z - ojo.z) ** 2 > LEJOS * LEJOS;
+        this.contorno.center.set(punto.x, punto.y + CONTORNO / 2, punto.z);
+        tropa.liviano =
+          (punto.x - ojo.x) ** 2 + (punto.y - ojo.y) ** 2 + (punto.z - ojo.z) ** 2 > LEJOS * LEJOS;
         tropa.escondido = falta || !loQueSeVe.intersectsSphere(this.contorno);
       }
     };

@@ -1,3 +1,5 @@
+/* La forma de corazón de algunos poderes */
+
 import * as THREE from 'three';
 
 /** Corazón macizo, parado y mirando a z */

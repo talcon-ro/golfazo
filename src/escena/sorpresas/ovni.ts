@@ -98,8 +98,8 @@ const armarBandera = () =>
   );
 
 /** En el menú: uno de los dos hoyos que mejor se ven, sin contar el del medio */
-function elegirHoyo(s: Sorpresas) {
-  const { campo } = s.escena;
+function elegirHoyo(sorpresas: Sorpresas) {
+  const { campo } = sorpresas.escena;
   const todos = campo.lugares.map((_, i) => i);
   const otros = todos.length > 1 ? todos.filter(i => i !== campo.actual) : todos;
   const medioX = innerWidth * (innerWidth < innerHeight ? 0.5 : 0.66);
@@ -107,10 +107,10 @@ function elegirHoyo(s: Sorpresas) {
   const r = campo.raiz.position;
   const porCercania = otros
     .map(hoyo => {
-      const { mundo, origen: o } = campo.lugares[hoyo];
+      const { mundo, origen } = campo.lugares[hoyo];
       const copa = mundo.hoyos[0];
-      const p = new THREE.Vector3(copa.x + o.x, copa.y + o.y, copa.z + o.z);
-      const enPantalla = s.escena.aPantalla({ x: p.x + r.x, y: p.y + 4 + r.y, z: p.z + r.z });
+      const p = new THREE.Vector3(copa.x + origen.x, copa.y + origen.y, copa.z + origen.z);
+      const enPantalla = sorpresas.escena.aPantalla({ x: p.x + r.x, y: p.y + 4 + r.y, z: p.z + r.z });
       return { hoyo, p, lejos: Math.hypot(enPantalla.x - medioX, enPantalla.y - medioY) };
     })
     .sort((a, b) => a.lejos - b.lejos);
@@ -118,40 +118,42 @@ function elegirHoyo(s: Sorpresas) {
 }
 
 /** De dónde viene, dónde se queda y por dónde se va */
-function recorrido(s: Sorpresas, marco: Marco | null, bandera: THREE.Vector3) {
+function recorrido(sorpresas: Sorpresas, marco: Marco | null, bandera: THREE.Vector3) {
   if (marco) {
     const { x, y } = marco.hueco;
     return {
-      viene: s.enPlano(marco.proporcion + 0.35, y + 0.3),
-      queda: s.enPlano(x, y + 0.04),
-      sale: s.enPlano(-marco.proporcion - 0.5, y + 0.7)
+      viene: sorpresas.enPlano(marco.proporcion + 0.35, y + 0.3),
+      queda: sorpresas.enPlano(x, y + 0.04),
+      sale: sorpresas.enPlano(-marco.proporcion - 0.5, y + 0.7)
     };
   }
 
   return {
-    viene: s.alCostado(1.9, 0.6, 24),
-    queda: bandera.clone().setY(bandera.y + 4.6 + 2.2 * s.tamano),
-    sale: s.alCostado(-1.5, 1.6, 34)
+    viene: sorpresas.alCostado(1.9, 0.6, 24),
+    queda: bandera.clone().setY(bandera.y + 4.6 + 2.2 * sorpresas.tamano),
+    sale: sorpresas.alCostado(-1.5, 1.6, 34)
   };
 }
 
-export function ovni(s: Sorpresas): Sorpresa {
-  const { marco, tamano } = s;
-  const { campo } = s.escena;
-  const elegido = marco ? { hoyo: -1, p: s.enPlano(marco.hueco.x, marco.hueco.y - 0.62) } : elegirHoyo(s);
+export function ovni(sorpresas: Sorpresas): Sorpresa {
+  const { marco, tamano } = sorpresas;
+  const { campo } = sorpresas.escena;
+  const elegido = marco
+    ? { hoyo: -1, p: sorpresas.enPlano(marco.hueco.x, marco.hueco.y - 0.62) }
+    : elegirHoyo(sorpresas);
   const base = elegido.p;
   const { nave, luces } = armarNave();
   nave.scale.setScalar(1.15 * tamano);
   const rayo = armarRayo(!!marco);
   const { k: fuerzaDelRayo, t: tiempoDelRayo } = rayo.material.uniforms;
-  s.raiz.add(nave, rayo);
+  sorpresas.raiz.add(nave, rayo);
   const bandera = marco ? armarBandera() : null;
   if (bandera) {
     bandera.scale.setScalar(1e-4);
-    s.raiz.add(bandera);
+    sorpresas.raiz.add(bandera);
   }
 
-  const { viene, queda, sale } = recorrido(s, marco, base);
+  const { viene, queda, sale } = recorrido(sorpresas, marco, base);
   const escala = marco ? tamano : 1;
   const p = new THREE.Vector3();
   /** segundos desde que lo tocaron: se va enseguida */
@@ -201,7 +203,7 @@ export function ovni(s: Sorpresas): Sorpresa {
 
   const espantar = () => {
     huye = 0.001;
-    s.chispas.emitir(50, {
+    sorpresas.chispas.emitir(50, {
       p: nave.position,
       colores: CONFETI,
       velocidad: 5 * tamano,
@@ -212,7 +214,7 @@ export function ovni(s: Sorpresas): Sorpresa {
       papel: true,
       luz: 1.2
     });
-    s.alTocar('ovni', nave.position);
+    sorpresas.alTocar('ovni', nave.position);
   };
 
   return {
@@ -232,7 +234,7 @@ export function ovni(s: Sorpresas): Sorpresa {
       rayo.visible = fuerzaDelRayo.value > 0.02;
       levantarBandera(t, momento);
       if (prendido && Math.random() < dt * 14) {
-        s.chispas.emitir(1, {
+        sorpresas.chispas.emitir(1, {
           p: { x: base.x + entre(-1, 1) * escala, y: base.y + 0.3, z: base.z + entre(-1, 1) * escala },
           colores: ['#abed9e', '#ffffff'],
           velocidad: 0.1,

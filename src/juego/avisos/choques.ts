@@ -1,3 +1,5 @@
+/* Lo que se ve y suena cuando la pelota choca o pasa por algo */
+
 import type { V3 } from '../../comun/tipos';
 import { COLOR_PORTAL } from '../../configuracion/colores/canchas';
 import type { Evento } from '../../fisica/tipos';
@@ -9,11 +11,9 @@ import { olvidarCamino } from '../pelotas';
 import { colorVivo, enElPiso, pintarPiso } from './comun';
 import type { Datos } from './tipos';
 
-/* Cada cosa que toca la pelota mientras rueda */
-
 type Choque<Tipo extends Evento['tipo']> = Extract<Evento, { tipo: Tipo }>;
 /** Con cuánto volumen suena lo que hizo este jugador ahí */
-type Efecto<Tipo extends Evento['tipo']> = (choque: Choque<Tipo>, j: Jugador) => void;
+type Efecto<Tipo extends Evento['tipo']> = (choque: Choque<Tipo>, jugador: Jugador) => void;
 
 const EFECTOS: { [Tipo in Evento['tipo']]: Efecto<Tipo> } = {
   rebote: rebotar,
@@ -29,14 +29,14 @@ const EFECTOS: { [Tipo in Evento['tipo']]: Efecto<Tipo> } = {
   paso: cruzarBorde,
   labio: rozarCopa
 };
-export function chocar({ j, e: choque }: Datos<'fisica'>) {
-  const efecto = EFECTOS[choque.tipo] as (choque: Evento, j: Jugador) => void;
-  efecto(choque, j);
+export function chocar({ j: jugador, e: choque }: Datos<'fisica'>) {
+  const efecto = EFECTOS[choque.tipo] as (choque: Evento, jugador: Jugador) => void;
+  efecto(choque, jugador);
 }
 
-function rebotar({ p, fuerza }: Choque<'rebote'>, j: Jugador) {
-  const vivo = colorVivo(j);
-  sonar('rebote', Math.min(1, fuerza / 9) * seOye(p, j));
+function rebotar({ p, fuerza }: Choque<'rebote'>, jugador: Jugador) {
+  const vivo = colorVivo(jugador);
+  sonar('rebote', Math.min(1, fuerza / 9) * seOye(p, jugador));
   if (fuerza > 1.5) {
     juego.escena.chispas.emitir((3 + Math.min(9, fuerza)) | 0, {
       p,
@@ -52,7 +52,7 @@ function rebotar({ p, fuerza }: Choque<'rebote'>, j: Jugador) {
 }
 
 /** Uno de la cancha, o uno puesto con un poder */
-function tocarBumper(choque: Choque<'bumper'> | Choque<'puesto'>, j: Jugador) {
+function tocarBumper(choque: Choque<'bumper'> | Choque<'puesto'>, jugador: Jugador) {
   const { escena } = juego;
   const { p } = choque;
   if (choque.tipo === 'bumper') {
@@ -61,30 +61,30 @@ function tocarBumper(choque: Choque<'bumper'> | Choque<'puesto'>, j: Jugador) {
     escena.poderes.golpear(choque.id);
   }
 
-  sonar('bumper', seOye(p, j));
-  if (esDeAca(j)) {
+  sonar('bumper', seOye(p, jugador));
+  if (esDeAca(jugador)) {
     escena.cam.golpe(0.5);
   }
 
   escena.chispas.emitir(14, {
     p,
-    colores: [...escena.tema.mec, '#ffffff', colorVivo(j)],
+    colores: [...escena.tema.mecanismos, '#ffffff', colorVivo(jugador)],
     velocidad: 4,
     sube: 2.6,
     vida: 0.45,
     tamano: 0.11,
     luz: 2
   });
-  pintarPiso(enElPiso(p), 1.1, colorVivo(j), 0.6);
+  pintarPiso(enElPiso(p), 1.1, colorVivo(jugador), 0.6);
 }
 
-function saltar({ p, i }: Choque<'trampolin'>, j: Jugador) {
+function saltar({ p, i }: Choque<'trampolin'>, jugador: Jugador) {
   const { escena } = juego;
   escena.campo.golpearSaltador(i);
-  sonar('trampolin', seOye(p, j));
+  sonar('trampolin', seOye(p, jugador));
   escena.chispas.emitir(22, {
     p,
-    colores: ['#ffffff', ...escena.tema.mec],
+    colores: ['#ffffff', ...escena.tema.mecanismos],
     velocidad: 3,
     sube: 5,
     vida: 0.6,
@@ -92,16 +92,16 @@ function saltar({ p, i }: Choque<'trampolin'>, j: Jugador) {
     luz: 1.6
   });
   pintarPiso(p, 1.4, '#ffffff', 0.6);
-  if (esDeAca(j)) {
+  if (esDeAca(jugador)) {
     escena.animar('emocion', 1.6, 0.5, p);
   }
 }
 
-function acelerar({ p }: Choque<'impulso'>, j: Jugador) {
-  sonar('impulso', seOye(p, j));
+function acelerar({ p }: Choque<'impulso'>, jugador: Jugador) {
+  sonar('impulso', seOye(p, jugador));
   juego.escena.chispas.emitir(18, {
     p: { ...p, y: p.y + 0.1 },
-    colores: ['#ffe04a', '#ffffff', colorVivo(j)],
+    colores: ['#ffe04a', '#ffffff', colorVivo(jugador)],
     velocidad: 2.6,
     sube: 2.4,
     vida: 0.45,
@@ -110,8 +110,8 @@ function acelerar({ p }: Choque<'impulso'>, j: Jugador) {
   });
 }
 
-function girarEnTornado({ p }: Choque<'tornado'>, j: Jugador) {
-  sonar('tornado', seOye(p, j));
+function girarEnTornado({ p }: Choque<'tornado'>, jugador: Jugador) {
+  sonar('tornado', seOye(p, jugador));
   juego.escena.chispas.emitir(16, {
     p,
     colores: ['#ffffff', '#9fd8ff'],
@@ -123,16 +123,16 @@ function girarEnTornado({ p }: Choque<'tornado'>, j: Jugador) {
   });
 }
 
-function golpeDeAspa({ p, fuerza }: Choque<'aspa'>, j: Jugador) {
+function golpeDeAspa({ p, fuerza }: Choque<'aspa'>, jugador: Jugador) {
   const { escena } = juego;
-  sonar('aspa', Math.min(1, fuerza / 8) * seOye(p, j));
-  if (esDeAca(j)) {
+  sonar('aspa', Math.min(1, fuerza / 8) * seOye(p, jugador));
+  if (esDeAca(jugador)) {
     escena.cam.golpe(0.35);
   }
 
   escena.chispas.emitir(7, {
     p,
-    colores: ['#ffffff', ...escena.tema.mec],
+    colores: ['#ffffff', ...escena.tema.mecanismos],
     velocidad: 2.6,
     sube: 2,
     vida: 0.35,
@@ -142,9 +142,9 @@ function golpeDeAspa({ p, fuerza }: Choque<'aspa'>, j: Jugador) {
 }
 
 /** Cae de arriba y pica */
-function picar({ p, fuerza }: Choque<'pique'>, j: Jugador) {
+function picar({ p, fuerza }: Choque<'pique'>, jugador: Jugador) {
   const { chispas, tema } = juego.escena;
-  sonar('pique', Math.min(1, fuerza / 9) * seOye(p, j));
+  sonar('pique', Math.min(1, fuerza / 9) * seOye(p, jugador));
   if (fuerza > 2.5) {
     chispas.emitir(9, {
       p,
@@ -154,13 +154,13 @@ function picar({ p, fuerza }: Choque<'pique'>, j: Jugador) {
       vida: 0.4,
       tamano: 0.09
     });
-    pintarPiso(p, 0.8, colorVivo(j), 0.6);
+    pintarPiso(p, 0.8, colorVivo(jugador), 0.6);
   }
 }
 
 /** pared: moco del poder Sticky Walls. Si no, la miel de Sticky Ball */
-function pegarse({ p, pared }: Choque<'pegote'>, j: Jugador) {
-  sonar('pegote', seOye(p, j));
+function pegarse({ p, pared }: Choque<'pegote'>, jugador: Jugador) {
+  sonar('pegote', seOye(p, jugador));
   juego.escena.chispas.emitir(11, {
     p,
     colores: pared ? ['#6fe01a', '#c6ff5c'] : ['#ffb21a', '#ffe08a'],
@@ -171,8 +171,8 @@ function pegarse({ p, pared }: Choque<'pegote'>, j: Jugador) {
   });
 }
 
-function pasarPortal({ de, a }: Choque<'portal'>, j: Jugador) {
-  const { portales } = juego.partida.m;
+function pasarPortal({ de, a }: Choque<'portal'>, jugador: Jugador) {
+  const { portales } = juego.partida.mundo;
   const { campo, chispas } = juego.escena;
   campo.golpearPortal(de);
   campo.golpearPortal(a);
@@ -189,14 +189,14 @@ function pasarPortal({ de, a }: Choque<'portal'>, j: Jugador) {
     });
   }
 
-  sonar('portal', seOye(portales[a], j));
-  olvidarCamino(j.i);
+  sonar('portal', seOye(portales[a], jugador));
+  olvidarCamino(jugador.i);
 }
 
 /** Un borde de isla: sale por uno y entra por el otro */
-function cruzarBorde({ de, a, p, q }: Choque<'paso'>, j: Jugador) {
+function cruzarBorde({ de, a, p, q }: Choque<'paso'>, jugador: Jugador) {
   const { campo, chispas } = juego.escena;
-  const { color } = juego.partida.m.pasos[de];
+  const { color } = juego.partida.mundo.pasos[de];
   const colores = ['#ffffff', COLOR_PORTAL[color % COLOR_PORTAL.length]];
   const lados: [borde: number, lugar: V3][] = [
     [de, p],
@@ -216,14 +216,14 @@ function cruzarBorde({ de, a, p, q }: Choque<'paso'>, j: Jugador) {
     });
   }
 
-  sonar('portal', 0.75 * seOye(q, j));
-  olvidarCamino(j.i);
+  sonar('portal', 0.75 * seOye(q, jugador));
+  olvidarCamino(jugador.i);
 }
 
 /** Dio en el borde del hoyo y no entró */
-function rozarCopa({ p }: Choque<'labio'>, j: Jugador) {
-  sonar('labio', seOye(p, j));
-  if (esDeAca(j)) {
+function rozarCopa({ p }: Choque<'labio'>, jugador: Jugador) {
+  sonar('labio', seOye(p, jugador));
+  if (esDeAca(jugador)) {
     juego.escena.animar('emocion', 1.2, 0.5, p);
   }
 }

@@ -1,3 +1,5 @@
+/* Los íconos que solo usa el creador */
+
 import { ICONO, icono } from '../interfaz/iconos';
 
 /* Iconos del creador de mapas, con las mismas reglas que los del juego: macizos, de dos tonos y legibles sin texto */

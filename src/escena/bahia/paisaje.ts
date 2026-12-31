@@ -257,7 +257,7 @@ export class Paisaje {
           tamano: 1.35 + this.azar() * 0.5
         }))
       )
-    ].map(q => ({ ...q, giro: atan2(centro.x - q.x, centro.z - q.z) * 0.4 }));
+    ].map(puesto => ({ ...puesto, giro: atan2(centro.x - puesto.x, centro.z - puesto.z) * 0.4 }));
     this.copias(mastil(), material, puestos);
     const lista = puestos.map(q => ({ ...q, fase: this.azar() * TAU }));
     return { malla: this.copias(aspasMolino(), material, puestos), lista };

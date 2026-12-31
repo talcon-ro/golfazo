@@ -1,3 +1,5 @@
+/* Lo que se ve reflejado en las superficies lisas */
+
 import * as THREE from 'three';
 import type { Tema } from '../../configuracion/colores/tema';
 import { NUBES_DE, type Boveda } from './boveda';

@@ -1,81 +1,117 @@
+/* Por dónde se puede entrar a un hoyo, y qué tan cerca se le puede poner algo.
+
+   Nada puede tapar un hoyo. La misma regla vale para los poderes que se ponen jugando y para las piezas del creador: se
+   puede poner bien pegado, para molestar, pero la pelota siempre tiene por dónde entrar. Nada se corre solo: donde no
+   entra, no se puede poner */
+
 import type { V3 } from '../comun/tipos';
-import { M } from '../configuracion/medidas';
-import { distSeg, enCaja } from '../mundo/geometria';
+import { MEDIDAS } from '../configuracion/medidas';
+import { distanciaACaja, distSeg } from '../mundo/geometria';
 import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 
-/* Nada puede tapar un hoyo. La misma regla vale para los poderes que se ponen jugando y para las piezas del creador:
-   se puede poner bien pegado, para molestar, pero la pelota siempre tiene por dónde entrar. Nada se corre solo: donde no entra, no se puede poner. */
-/** Lo que queda libre entre algo redondo y el borde del hoyo: media pelota, así la que pasa rozando el bumper va con el centro justo en el borde y puede caer */
-export const AIRE = M.RB;
+/** Un punto en planta */
+type Punto = { x: number; z: number };
+
+/** Lo que queda libre entre algo redondo y el borde del hoyo: media pelota. Así la que pasa rozando el bumper va con el
+    centro justo en el borde y puede caer */
+const AIRE = MEDIDAS.RADIO_PELOTA;
 /** Entre algo recto (un muro, un bloque) y el centro del hoyo: lo justo para que la XL se apoye en la boca */
 export const AIRE_MURO = 0.62;
-/** Un tornado pasea hasta esto para cada lado y en el medio revolea: nunca pasa por arriba del hoyo */
+/** Un tornado pasea hasta PASEO para cada lado y a menos de OJO del centro revolea: nunca pasa por arriba del hoyo */
 const PASEO = 1.1;
 const OJO = 0.85;
-type P2 = { x: number; z: number };
-/** Algo redondo de radio r en (x, z) pisa la copa o no deja pasar la pelota */
-export const pisaCopa = (h: P2, x: number, z: number, r: number) =>
-  Math.hypot(h.x - x, h.z - z) < M.RH + r + AIRE;
-export const pisaTornado = (h: P2, x: number, z: number) =>
-  Math.hypot(Math.max(0, Math.abs(h.x - x) - PASEO), Math.max(0, Math.abs(h.z - z) - PASEO)) < M.RH + OJO;
-/** ¿Hay una pared a menos de d? */
-const pared = (m: Mundo, x: number, z: number, y: number, d: number) =>
-  m.cajas.some(c => {
-    const [u, w] = enCaja(c, x, z);
-    return Math.hypot(Math.max(0, Math.abs(u) - c.w / 2), Math.max(0, Math.abs(w) - c.d / 2)) < d;
-  }) ||
-  m.paredes.some(w =>
-    w.ix.some((_, i) => {
-      const k = (i + 1) % w.ix.length;
+/** Desde cuántos rumbos se prueba llegar a un hoyo, y desde qué distancia */
+const RUMBOS = 36;
+const DESDE = 2;
+
+/** Algo redondo en (x, z) pisa la copa o no deja pasar la pelota */
+export const pisaCopa = (hoyo: Punto, x: number, z: number, radio: number) =>
+  Math.hypot(hoyo.x - x, hoyo.z - z) < MEDIDAS.RADIO_HOYO + radio + AIRE;
+export const pisaTornado = (hoyo: Punto, x: number, z: number) =>
+  Math.hypot(Math.max(0, Math.abs(hoyo.x - x) - PASEO), Math.max(0, Math.abs(hoyo.z - z) - PASEO)) <
+  MEDIDAS.RADIO_HOYO + OJO;
+
+/** ¿Hay una pared o una caja a menos de `distancia`? */
+const hayPared = (mundo: Mundo, x: number, z: number, y: number, distancia: number) =>
+  mundo.cajas.some(caja => distanciaACaja(caja, x, z) < distancia) ||
+  mundo.paredes.some(({ adentroX, adentroZ, alturas, cerrada }) =>
+    adentroX.some((_, i) => {
+      const siguiente = (i + 1) % adentroX.length;
+      const esTramo = siguiente !== 0 || cerrada;
       return (
-        (k || w.cerrada) && Math.abs(w.y[i] - y) < 1 && distSeg(x, z, w.ix[i], w.iz[i], w.ix[k], w.iz[k]) < d
+        esTramo &&
+        Math.abs(alturas[i] - y) < 1 &&
+        distSeg(x, z, adentroX[i], adentroZ[i], adentroX[siguiente], adentroZ[siguiente]) < distancia
       );
     })
   );
-/** Algo redondo de radio r no entra en (x, z) porque se mete en una pared, en un bumper o en el eje de un molino */
-export const ocupado = (m: Mundo, puestos: P2[], x: number, z: number, y: number, r: number): boolean => {
-  const l = (p: P2, d: number) => Math.hypot(p.x - x, p.z - z) < d;
+/** Algo redondo no entra en (x, z) porque se mete en una pared, en un bumper o en el eje de un molino. `puestos` son los
+    bumpers que pusieron los jugadores */
+export const ocupado = (
+  mundo: Mundo,
+  puestos: Punto[],
+  x: number,
+  z: number,
+  y: number,
+  radio: number
+): boolean => {
+  const hayUno = (cosas: Punto[], suRadio: number) =>
+    cosas.some(cosa => Math.hypot(cosa.x - x, cosa.z - z) < suRadio + radio);
   return (
-    m.bumpers.some(b => l(b, M.R_BUMPER + r)) ||
-    puestos.some(q => l(q, M.R_BUMPER + r)) ||
-    m.aspas.some(a => l(a, M.R_EJE + r)) ||
-    pared(m, x, z, y, r)
+    hayUno(mundo.bumpers, MEDIDAS.RADIO_BUMPER) ||
+    hayUno(puestos, MEDIDAS.RADIO_BUMPER) ||
+    hayUno(mundo.aspas, MEDIDAS.RADIO_EJE) ||
+    hayPared(mundo, x, z, y, radio)
   );
 };
+
+/** Un hoyo y los rumbos (coseno y seno) desde los que se le puede llegar derecho */
 export interface Entradas {
-  h: V3;
-  l: [number, number][];
+  hoyo: V3;
+  rumbos: [number, number][];
 }
-/** Por dónde se llega derecho a cada copa, con lo que hay puesto: rectas de 2 que la pelota puede rodar */
-export const entradas = (m: Mundo, puestos: P2[]): Entradas[] =>
-  m.hoyos.map(h => ({
-    h,
-    l: Array.from({ length: 36 }, (_, i): [number, number] => [
-      Math.cos((i * Math.PI) / 18),
-      Math.sin((i * Math.PI) / 18)
-    ]).filter(([c, s]) => {
-      let y = h.y;
-      for (let d = 0.45; d <= 2; d += 0.155) {
-        const x = h.x + c * d;
-        const z = h.z + s * d;
-        const a = suelo(m, x, z, y + 0.5);
-        if (!(Math.abs(a - y) < 0.4) || ocupado(m, puestos, x, z, a, M.RB)) {
-          return false;
-        }
+/** Por dónde se llega derecho a cada copa, con lo que hay puesto: rectas de 2 m que la pelota puede rodar */
+export const entradas = (mundo: Mundo, puestos: Punto[]): Entradas[] =>
+  mundo.hoyos.map(hoyo => {
+    const todos = Array.from({ length: RUMBOS }, (_, i): [number, number] => [
+      Math.cos((i * Math.PI) / (RUMBOS / 2)),
+      Math.sin((i * Math.PI) / (RUMBOS / 2))
+    ]);
+    return { hoyo, rumbos: todos.filter(rumbo => sePuedeRodar(mundo, puestos, hoyo, rumbo)) };
+  });
+/** Del borde del hoyo para afuera, paso a paso: siempre hay piso, sin escalones y con lugar para la pelota */
+function sePuedeRodar(mundo: Mundo, puestos: Punto[], hoyo: V3, [haciaX, haciaZ]: [number, number]) {
+  let anterior = hoyo.y;
+  for (let distancia = 0.45; distancia <= DESDE; distancia += 0.155) {
+    const x = hoyo.x + haciaX * distancia;
+    const z = hoyo.z + haciaZ * distancia;
+    const y = suelo(mundo, x, z, anterior + 0.5);
+    // si no hay piso, y es NaN y la comparación da falso
+    const sigueElPiso = Math.abs(y - anterior) < 0.4;
+    if (!sigueElPiso || ocupado(mundo, puestos, x, z, y, MEDIDAS.RADIO_PELOTA)) {
+      return false;
+    }
 
-        y = a;
-      }
+    anterior = y;
+  }
 
-      return true;
-    })
-  }));
+  return true;
+}
+
 /** Un bumper en (x, z) pisaría una copa, no dejaría pasar la pelota o le cerraría la última entrada */
-export const bumperTapa = (e: Entradas[], x: number, z: number) =>
-  e.some(
-    ({ h, l }) =>
-      pisaCopa(h, x, z, M.R_BUMPER) ||
-      (Math.hypot(h.x - x, h.z - z) < 2 + M.R_BUMPER + M.RB &&
-        l.length > 0 &&
-        !l.some(([c, s]) => distSeg(x, z, h.x, h.z, h.x + c * 2, h.z + s * 2) > M.R_BUMPER + M.RB + 0.03))
-  );
+export const bumperTapa = (todas: Entradas[], x: number, z: number) => {
+  const loQueOcupa = MEDIDAS.RADIO_BUMPER + MEDIDAS.RADIO_PELOTA;
+  return todas.some(({ hoyo, rumbos }) => {
+    if (pisaCopa(hoyo, x, z, MEDIDAS.RADIO_BUMPER)) {
+      return true;
+    }
+
+    const estaCerca = Math.hypot(hoyo.x - x, hoyo.z - z) < DESDE + loQueOcupa;
+    const quedaUna = rumbos.some(
+      ([haciaX, haciaZ]) =>
+        distSeg(x, z, hoyo.x, hoyo.z, hoyo.x + haciaX * DESDE, hoyo.z + haciaZ * DESDE) > loQueOcupa + 0.03
+    );
+    return estaCerca && rumbos.length > 0 && !quedaUna;
+  });
+};

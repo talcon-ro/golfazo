@@ -1,3 +1,5 @@
+/* Qué hacer con lo que pasa en una sala en línea */
+
 import { aviso } from '../../interfaz/avisos';
 import { el } from '../../interfaz/dom';
 import { cerrarModal, modal, ventana } from '../../interfaz/ventanas';
@@ -24,18 +26,18 @@ export function atenderSala(sala: Sala) {
 
   sala.alSalir = quien => {
     const { partida, hud } = juego;
-    const j = partida.jug.find(q => q.red === quien);
-    if (j && juego.jugandoEnSala) {
-      hud.anotar({ hoyo: partida.iT + 1, texto: '{a} se desconectó', a: j });
-      retirarJugador(partida, j);
+    const jugador = partida.jugadores.find(otro => otro.red === quien);
+    if (jugador && juego.jugandoEnSala) {
+      hud.anotar({ hoyo: partida.iTarjeta + 1, texto: '{a} se desconectó', a: jugador });
+      retirarJugador(partida, jugador);
     }
   };
 
   sala.alMensaje = (mensaje, de) => {
     try {
       atenderMensaje(mensaje, de);
-    } catch (e) {
-      console.warn('Mensaje de red descartado', e);
+    } catch (error) {
+      console.warn('Mensaje de red descartado', error);
     }
   };
 
@@ -49,7 +51,7 @@ export function atenderSala(sala: Sala) {
 function recibirALosQueLlegan(sala: Sala) {
   const { partida } = juego;
   for (const { id, nombre } of sala.gente) {
-    const juega = id === sala.yo || partida.jug.some(j => j.red === id);
+    const juega = id === sala.yo || partida.jugadores.some(jugador => jugador.red === id);
     if (!juega && !avisados.has(id)) {
       avisados.add(id);
       sala.enviarA(id, { ...datosDeLaPartida(), f: fotoDeLaPartida(partida) });
@@ -58,9 +60,9 @@ function recibirALosQueLlegan(sala: Sala) {
   }
 }
 function avisarFin(motivo: string) {
-  const { n, cuerpo } = ventana('Fin de la conexión', 420);
+  const { n: nodo, cuerpo } = ventana('Fin de la conexión', 420);
   cuerpo.append(el('<p></p>'), el('<button class="b p">Entendido</button>'));
-  n.querySelector('p')!.textContent = motivo;
-  n.querySelector<HTMLElement>('.b')!.onclick = cerrarModal;
-  modal(n);
+  nodo.querySelector('p')!.textContent = motivo;
+  nodo.querySelector<HTMLElement>('.b')!.onclick = cerrarModal;
+  modal(nodo);
 }

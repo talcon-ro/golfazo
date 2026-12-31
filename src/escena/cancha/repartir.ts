@@ -1,8 +1,10 @@
 /* Dónde va cada hoyo en la cancha armada: como torres vecinas, en filas que van y vuelven */
+import { GRADO } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
 import { ADORNOS } from '../adornos/adornos';
 
+/** Un hoyo y el punto de la cancha donde va */
 export interface Lugar {
   mundo: Mundo;
   origen: V3;
@@ -25,15 +27,15 @@ function marcoDelHoyo(mundo: Mundo, aire: boolean) {
     z1 = Math.max(z1, z + largo);
   };
 
-  for (const v of mundo.ventiladores) {
-    sumar(v.x, v.z, 1);
+  for (const ventilador of mundo.ventiladores) {
+    sumar(ventilador.x, ventilador.z, 1);
   }
 
   if (aire) {
     const { torres, adornos, gradas } = mundo.datos;
     for (const [x, v, ancho, largo, , grados] of torres ?? []) {
-      const c = Math.abs(Math.cos((grados * Math.PI) / 180)) / 2;
-      const s = Math.abs(Math.sin((grados * Math.PI) / 180)) / 2;
+      const c = Math.abs(Math.cos(grados * GRADO)) / 2;
+      const s = Math.abs(Math.sin(grados * GRADO)) / 2;
       sumar(x, -v, ancho * c + largo * s, ancho * s + largo * c);
     }
 
@@ -51,7 +53,7 @@ function marcoDelHoyo(mundo: Mundo, aire: boolean) {
 
 /** Con 6 hoyos quedan 1-2-3 adelante y 4-5-6 detrás, de vuelta */
 export function repartir(mundos: Mundo[], aire = false): Lugar[] {
-  const marcos = mundos.map(m => marcoDelHoyo(m, aire));
+  const marcos = mundos.map(mundo => marcoDelHoyo(mundo, aire));
   const cuantos = mundos.length;
   const columnas = Math.min(cuantos, Math.ceil(Math.sqrt(cuantos * 1.5)));
   const lugares: Lugar[] = [];

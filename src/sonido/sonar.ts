@@ -1,3 +1,5 @@
+/* Para hacer sonar algo: sonar('golpe') */
+
 import { EFECTOS, type Sonido } from './efectos';
 import { EFECTOS_BAHIA } from './efectosBahia';
 import { tono } from './instrumentos';
@@ -35,7 +37,7 @@ export function sonarLetra(i: number) {
   if (mesa) {
     mesa.salida = mesa.mundo;
     const nota = TECLAS[i % TECLAS.length];
-    tono({ de: nota, dura: 0.42, vol: 0.3, onda: 'triangle' });
-    tono({ de: nota * 2, dura: 0.16, vol: 0.1 });
+    tono({ de: nota, dura: 0.42, volumen: 0.3, onda: 'triangle' });
+    tono({ de: nota * 2, dura: 0.16, volumen: 0.1 });
   }
 }

@@ -79,7 +79,8 @@ function ponerBrazosYPiernas(
 }
 
 /** Los objetos usan el color de los detalles, salvo que sea tan claro que no se vea */
-const colorDeObjeto = (b: Bicho) => (b.colorDetalle === CREMA ? b.colorZapas : b.colorDetalle);
+const colorDeObjeto = (bicho: Bicho) =>
+  bicho.colorDetalle === CREMA ? bicho.colorZapas : bicho.colorDetalle;
 
 function ponerMaceta(r: Retrato): FormaDeCara {
   const { tropa, lugar, bicho, cuerpo } = r;

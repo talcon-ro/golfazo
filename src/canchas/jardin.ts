@@ -1,5 +1,6 @@
 /* Jardín Laberinto: un laberinto de paredes */
 
+import { GRADO } from '../comun/numeros';
 import type { DatosHoyo } from './tipos';
 import { hoyo as H } from './trazo';
 
@@ -7,14 +8,15 @@ import { hoyo as H } from './trazo';
    Canchas que se sumaron después de las seis primeras. Cada una tiene
    una idea propia, y sus hoyos van de más fácil a más difícil.
    ------------------------------------------------------------------ */
+/** Una pared, de una punta a la otra: x, v, x, v */
 export type M4 = [number, number, number, number];
 /** Paredes sueltas con forma: brazos que salen de un punto, cada uno [dirección°, largo] */
 const brazos = (x: number, v: number, ...l: [number, number][]): M4[] =>
   l.map(([a, r]) => [
     x,
     v,
-    +(x + Math.cos((a * Math.PI) / 180) * r).toFixed(3),
-    +(v + Math.sin((a * Math.PI) / 180) * r).toFixed(3)
+    +(x + Math.cos(a * GRADO) * r).toFixed(3),
+    +(v + Math.sin(a * GRADO) * r).toFixed(3)
   ]);
 const Y = (x: number, v: number, r: number, gira = 0) =>
   brazos(x, v, [90 + gira, r], [210 + gira, r], [330 + gira, r]);
@@ -41,8 +43,8 @@ export const linea = (...p: [number, number][]): M4[] =>
   });
 /* Jardín Laberinto: un laberinto de paredes, todo a la misma altura y sin pozos. Lo difícil es encontrar la banda justa. */
 export const jardin: DatosHoyo[] = [
-  H('La horqueta', 2, t =>
-    t.losa(-5, 0, 5, 16.4, 0, [2, 2, 2.4, 2.4]).pon({
+  H('La horqueta', 2, trazo =>
+    trazo.losa(-5, 0, 5, 16.4, 0, [2, 2, 2.4, 2.4]).pon({
       hoyos: [[0, 11.4]],
       muros: Y(0, 8.6, 3, 180),
       cajas: [[-3.6, 13.8, 1.2, 1.2, 0.8, 45]],
@@ -53,8 +55,8 @@ export const jardin: DatosHoyo[] = [
       ]
     })
   ),
-  H('Dos codos', 3, t =>
-    t.losa(-6.4, 0, 6.4, 18, 0, [2.2, 2.2, 2.2, 2.2]).pon({
+  H('Dos codos', 3, trazo =>
+    trazo.losa(-6.4, 0, 6.4, 18, 0, [2.2, 2.2, 2.2, 2.2]).pon({
       salida: [-4, 1.9],
       hoyos: [[4, 14.4]],
       muros: [...linea([-1.6, 0.2], [-1.6, 7.2], [3.2, 7.2]), ...linea([1, 17.8], [1, 11.2], [-3.2, 11.2])],
@@ -67,8 +69,8 @@ export const jardin: DatosHoyo[] = [
       ]
     })
   ),
-  H('Dos diagonales', 3, t =>
-    t
+  H('Dos diagonales', 3, trazo =>
+    trazo
       .planta([
         -4.6, 0, 4.6, 0, 7, 2.4, 7, 12.6, 4.6, 15, 0.8, 15, 0.8, 18.2, -1.4, 20.4, -5, 20.4, -7, 18.4, -7, 2.4
       ])
@@ -90,8 +92,8 @@ export const jardin: DatosHoyo[] = [
         ]
       })
   ),
-  H('Dos banderas', 3, t =>
-    t
+  H('Dos banderas', 3, trazo =>
+    trazo
       .planta([
         -3.2, 0, 3.2, 0, 5, 1.8, 5, 7.6, 7.6, 7.6, 10, 10, 10, 17, 7.6, 19.4, -7.6, 19.4, -10, 17, -10, 10,
         -7.6, 7.6, -5, 7.6, -5, 1.8
@@ -124,8 +126,8 @@ export const jardin: DatosHoyo[] = [
         ]
       })
   ),
-  H('Los pasadizos', 4, t =>
-    t.losa(-7, 0, 7, 21, 0, [2.2, 2.2, 2.2, 2.2]).pon({
+  H('Los pasadizos', 4, trazo =>
+    trazo.losa(-7, 0, 7, 21, 0, [2.2, 2.2, 2.2, 2.2]).pon({
       salida: [-4.4, 1.9],
       hoyos: [[5.6, 17.4]],
       muros: [
@@ -148,8 +150,8 @@ export const jardin: DatosHoyo[] = [
       ]
     })
   ),
-  H('El caracol', 4, t =>
-    t.losa(-9, 0, 9, 23, 0, [3.6, 3.6, 3.6, 3.6]).pon({
+  H('El caracol', 4, trazo =>
+    trazo.losa(-9, 0, 9, 23, 0, [3.6, 3.6, 3.6, 3.6]).pon({
       hoyos: [[0.4, 13]],
       muros: [
         ...linea([2.2, 19.6], [-5.4, 19.6], [-5.4, 6.4], [5.4, 6.4], [5.4, 19.6]),

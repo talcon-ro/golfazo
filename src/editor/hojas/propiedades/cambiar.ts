@@ -9,24 +9,25 @@ import type { Editor } from '../../editor';
 const MEDIDAS_DEL_CAMINO = ['la', 'gr', 'su', 'r', 'an', 'co'];
 
 /** que: los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
-export function cambiarElegidas(ed: Editor, que: string, cambio: (p: Pieza) => void) {
+export function cambiarElegidas(ed: Editor, que: string, cambio: (pieza: Pieza) => void) {
   ed.hacer(
     () => {
       const { elegidas } = ed;
-      const arrastra = elegidas.length === 1 && (ed.sigue || ed.facil) && MEDIDAS_DEL_CAMINO.includes(que);
-      for (const p of elegidas) {
-        if (arrastra && esCamino(p)) {
-          conCola(p, ed.hoyo.piezas, () => cambio(p));
+      const arrastra =
+        elegidas.length === 1 && (ed.arrastraLoQueSigue || ed.facil) && MEDIDAS_DEL_CAMINO.includes(que);
+      for (const pieza of elegidas) {
+        if (arrastra && esCamino(pieza)) {
+          conCola(pieza, ed.hoyo.piezas, () => cambio(pieza));
         } else {
-          cambio(p);
+          cambio(pieza);
         }
       }
     },
-    que + [...ed.sel].join()
+    que + [...ed.seleccion].join()
   );
 }
 /** El valor que tienen todas las elegidas, o null si no coinciden */
-export function enComun(ed: Editor, valorDe: (p: Pieza) => number): number | null {
+export function enComun(ed: Editor, valorDe: (pieza: Pieza) => number): number | null {
   const valores = ed.elegidas.map(valorDe);
   return valores.length && valores.every(v => Math.abs(v - valores[0]) < 0.002) ? valores[0] : null;
 }

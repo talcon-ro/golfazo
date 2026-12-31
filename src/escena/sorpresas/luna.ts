@@ -8,9 +8,11 @@ import type { Sorpresa } from './tipos';
 /** Segundos que rebota al tocarla */
 const REBOTA = 1.885;
 
-export function luna(s: Sorpresas): Sorpresa {
-  const { marco } = s;
-  const radio = marco ? marco.media * Math.min(0.24, marco.hueco.r * 0.82) : s.escena.campo.radio * 0.42;
+export function luna(sorpresas: Sorpresas): Sorpresa {
+  const { marco } = sorpresas;
+  const radio = marco
+    ? marco.media * Math.min(0.24, marco.hueco.r * 0.82)
+    : sorpresas.escena.campo.radio * 0.42;
   const malla = new THREE.Mesh(
     new THREE.SphereGeometry(1, 64, 44),
     new THREE.MeshStandardMaterial({
@@ -24,10 +26,14 @@ export function luna(s: Sorpresas): Sorpresa {
       transparent: !!marco
     })
   );
-  s.raiz.add(malla);
+  sorpresas.raiz.add(malla);
   const dura = marco ? 26 : 20;
-  const desde = marco ? s.enPlano(marco.hueco.x - 0.07, marco.hueco.y - 0.1) : s.alCostado(-0.15, 1.75);
-  const hasta = marco ? s.enPlano(marco.hueco.x + 0.07, marco.hueco.y - 0.02) : s.alCostado(1.5, 1.6);
+  const desde = marco
+    ? sorpresas.enPlano(marco.hueco.x - 0.07, marco.hueco.y - 0.1)
+    : sorpresas.alCostado(-0.15, 1.75);
+  const hasta = marco
+    ? sorpresas.enPlano(marco.hueco.x + 0.07, marco.hueco.y - 0.02)
+    : sorpresas.alCostado(1.5, 1.6);
   const p = new THREE.Vector3();
   let rebota = 0;
   let giro = 0;
@@ -67,7 +73,7 @@ export function luna(s: Sorpresas): Sorpresa {
         alTocar: () => {
           if (!rebota) {
             rebota = REBOTA;
-            s.alTocar('luna', malla.position);
+            sorpresas.alTocar('luna', malla.position);
           }
         }
       }

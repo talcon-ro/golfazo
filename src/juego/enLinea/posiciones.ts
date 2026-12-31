@@ -1,13 +1,14 @@
+/* Mientras rueda una pelota, su equipo cuenta dónde está: [jugador, x, y, z, velocidad x, y, z] */
+
 import type { Jugador } from '../../partida/tipos';
 import { juego } from '../estado';
 import { llegoUnaPosicion } from '../pelotas';
-
-/* Mientras rueda una pelota, su equipo cuenta dónde está: [jugador, x, y, z, velocidad x, y, z] */
 
 /** Cada cuántos segundos se mandan */
 const CADA_CUANTO = 0.06;
 let pasaron = 0;
 
+/** Manda las de mis pelotas, unas cuantas veces por segundo */
 export function mandarPosiciones(dt: number) {
   const { sala, demo, partida, jugandoEnSala } = juego;
   if (!sala || demo || !jugandoEnSala) {
@@ -20,7 +21,9 @@ export function mandarPosiciones(dt: number) {
   }
 
   pasaron = 0;
-  const enMovimiento = partida.jug.filter(j => partida.propio(j) && (j.fase === 'rueda' || j.fase === 'cae'));
+  const enMovimiento = partida.jugadores.filter(
+    jugador => partida.propio(jugador) && (jugador.fase === 'rueda' || jugador.fase === 'cae')
+  );
   if (enMovimiento.length) {
     sala.enviar({ k: 'pos', l: enMovimiento.map(empacar) });
   }
@@ -30,10 +33,11 @@ function empacar({ i, bola: { p, v } }: Jugador): number[] {
 }
 const alMilimetro = (metros: number) => Math.round(metros * 1000) / 1000;
 
+/** Llegaron las de otro equipo */
 export function ponerPosiciones(lista: number[][]) {
   const { partida } = juego;
   for (const [jugador, x, y, z, vx, vy, vz] of lista) {
-    const j = partida.jug[jugador];
+    const j = partida.jugadores[jugador];
     if (j && !partida.propio(j)) {
       const p = { x, y, z };
       const v = { x: vx, y: vy, z: vz };

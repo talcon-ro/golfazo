@@ -1,10 +1,12 @@
+/* Lo que comparten varios avisos */
+
 import type { V3 } from '../../comun/tipos';
 import { VIVO } from '../../configuracion/colores/jugadores';
 import type { Jugador } from '../../partida/tipos';
 import { juego } from '../estado';
 
 /** El color vivo de un jugador, para las chispas y la pintura del piso */
-export const colorVivo = (j: Jugador) => VIVO[j.color];
+export const colorVivo = (jugador: Jugador) => VIVO[jugador.color];
 
 /** El mismo punto, apoyado en el piso si lo hay */
 export function enElPiso(p: V3): V3 {

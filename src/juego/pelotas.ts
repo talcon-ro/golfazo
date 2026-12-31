@@ -1,10 +1,11 @@
+/* Dónde se dibuja cada pelota. Las reglas la mueven de a
+   saltitos, o llega por la red cada tanto: acá se ve seguido */
+
 import type { V3 } from '../comun/tipos';
 import { VIVO } from '../configuracion/colores/jugadores';
-import { F } from '../configuracion/fisica';
+import { FISICA } from '../configuracion/fisica';
 import type { Jugador } from '../partida/tipos';
 import { juego } from './estado';
-
-/* Dónde se dibuja cada pelota. Las reglas la mueven de a saltitos, o llega por la red cada tanto: acá se ve seguido */
 
 /** Dónde estaba un paso antes: se dibuja en el medio */
 const pasoAnterior = new Map<number, V3>();
@@ -35,59 +36,60 @@ export function olvidarCamino(jugador: number) {
 }
 /** Antes de cada paso de las reglas */
 export function recordarLugares() {
-  for (const j of juego.partida.jug) {
-    pasoAnterior.set(j.i, { ...j.bola.p });
+  for (const jugador of juego.partida.jugadores) {
+    pasoAnterior.set(jugador.i, { ...jugador.bola.p });
   }
 }
+/** Llegó por la red dónde está la pelota de otro */
 export function llegoUnaPosicion(jugador: number, p: V3, v: V3) {
   llegadas.set(jugador, { p, v, t: performance.now() });
 }
 /** Sale volando desde donde se la veía hasta su lugar nuevo. Devuelve de dónde sale */
-export function cruzarPorElAire(j: Jugador): V3 {
-  const de = dibujadas.get(j.i) ?? j.bola.p;
-  cruces.set(j.i, { de: { ...de }, t: 0 });
-  llegadas.delete(j.i);
-  olvidarCamino(j.i);
+export function cruzarPorElAire(jugador: Jugador): V3 {
+  const de = dibujadas.get(jugador.i) ?? jugador.bola.p;
+  cruces.set(jugador.i, { de: { ...de }, t: 0 });
+  llegadas.delete(jugador.i);
+  olvidarCamino(jugador.i);
   return de;
 }
 
 /** Dónde se dibuja cada pelota en este cuadro */
 export function ubicarPelotas(dt: number): Map<number, V3> {
   const lugares = new Map<number, V3>();
-  for (const j of juego.partida.jug) {
-    const p = enElCruce(j, seguido(j, dt), dt);
-    dibujadas.set(j.i, { ...p });
-    lugares.set(j.i, p);
+  for (const jugador of juego.partida.jugadores) {
+    const p = enElCruce(jugador, seguido(jugador, dt), dt);
+    dibujadas.set(jugador.i, { ...p });
+    lugares.set(jugador.i, p);
   }
 
   return lugares;
 }
 /** El lugar en las reglas, sin los saltitos */
-function seguido(j: Jugador, dt: number): V3 {
-  return juego.partida.propio(j) ? entreDosPasos(j) : acercarAloQueLlego(j, dt);
+function seguido(jugador: Jugador, dt: number): V3 {
+  return juego.partida.propio(jugador) ? entreDosPasos(jugador) : acercarAloQueLlego(jugador, dt);
 }
-function entreDosPasos(j: Jugador): V3 {
-  const b = j.bola.p;
-  const a = pasoAnterior.get(j.i);
-  const k = juego.hoyo.acumulado / F.DT;
+function entreDosPasos(jugador: Jugador): V3 {
+  const b = jugador.bola.p;
+  const a = pasoAnterior.get(jugador.i);
+  const k = juego.hoyo.acumulado / FISICA.PASO;
   if (!a || Math.hypot(a.x - b.x, a.z - b.z) > 1 || k >= 1 || k < 0) {
     return b;
   }
 
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
 }
-function acercarAloQueLlego(j: Jugador, dt: number): V3 {
-  const llegada = llegadas.get(j.i);
-  let meta = j.bola.p;
-  if (llegada && j.fase === 'rueda') {
+function acercarAloQueLlego(jugador: Jugador, dt: number): V3 {
+  const llegada = llegadas.get(jugador.i);
+  let meta = jugador.bola.p;
+  if (llegada && jugador.fase === 'rueda') {
     const { p, v, t } = llegada;
     const pasaron = Math.min(ADELANTO, (performance.now() - t) / 1000);
     meta = { x: p.x + v.x * pasaron, y: p.y + v.y * pasaron, z: p.z + v.z * pasaron };
   }
 
-  const suave = suavizadas.get(j.i);
+  const suave = suavizadas.get(jugador.i);
   if (!suave || Math.hypot(suave.x - meta.x, suave.z - meta.z) > 4) {
-    suavizadas.set(j.i, { ...meta });
+    suavizadas.set(jugador.i, { ...meta });
     return meta;
   }
 
@@ -99,16 +101,16 @@ function acercarAloQueLlego(j: Jugador, dt: number): V3 {
 }
 
 /** Si está cruzando por Swap Places, el punto del arco; si no, su lugar */
-function enElCruce(j: Jugador, llega: V3, dt: number): V3 {
-  const cruce = cruces.get(j.i);
+function enElCruce(jugador: Jugador, llega: V3, dt: number): V3 {
+  const cruce = cruces.get(jugador.i);
   if (!cruce) {
     return llega;
   }
 
-  const colores = [VIVO[j.color], '#ffffff'];
+  const colores = [VIVO[jugador.color], '#ffffff'];
   cruce.t += dt / DURA_CRUCE;
   if (cruce.t >= 1) {
-    cruces.delete(j.i);
+    cruces.delete(jugador.i);
     aterrizar(llega, colores);
     return llega;
   }

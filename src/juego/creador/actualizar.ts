@@ -1,10 +1,11 @@
-import { borrarMemoria, guardarMemoria, leerMemoria } from '../../comun/memoria';
+/* El creador se descarga recién cuando se abre. Si la página quedó abierta desde antes de una
+   actualización, ese archivo ya no existe: se actualiza la página y el creador se abre solo */
 
-/* El creador se descarga recién cuando se abre. Si la página quedó abierta desde antes de una actualización, ese
-   archivo ya no existe: se actualiza la página y el creador se abre solo */
+import { borrarMemoria, guardarMemoria, leerMemoria } from '../../comun/memoria';
 
 const CLAVE = 'golfazo-abrir';
 
+/** Recarga la página y vuelve directo al creador */
 export function actualizarYAbrirCreador() {
   guardarMemoria(CLAVE, 'crear', 'sesion');
   setTimeout(() => location.reload(), 900);

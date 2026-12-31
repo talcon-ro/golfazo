@@ -24,6 +24,7 @@ export function conDetalle<T>(cuanto: number, armar: () => T): T {
 export const tramos = (n: number, minimo: number) =>
   detalle === 1 ? n : Math.min(n, Math.max(minimo, Math.round(n * detalle)));
 
+/** Con el detalle que toque: ver conDetalle */
 export const esfera = (radio: number, gajos = 14, anillos = 10) =>
   new THREE.SphereGeometry(radio, tramos(gajos, 6), tramos(anillos, 4));
 
@@ -56,8 +57,8 @@ export const hoja = (
   gajos = 10
 ): Pieza => ({
   forma: esfera(1, gajos, 6),
-  color: color,
+  color,
   lugar: [Math.cos(angulo) * lejos, y, Math.sin(angulo) * lejos],
   giro: [0, -angulo, inclina],
-  escala: escala
+  escala
 });

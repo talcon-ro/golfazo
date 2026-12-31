@@ -13,6 +13,7 @@ import type { Lugar } from './repartir';
 /** Cuánto baja una torre desde su techo */
 export const ALTO_TORRE = 42;
 
+/** Un círculo donde ya hay algo */
 export interface Ocupado {
   x: number;
   z: number;
@@ -21,6 +22,7 @@ export interface Ocupado {
   y?: number;
 }
 
+/** Todo lo que comparten las partes mientras se arma la cancha */
 export interface Obra {
   lugares: Lugar[];
   tema: Tema;
@@ -62,17 +64,23 @@ export interface HoyoEnObra extends Lugar {
   colorTapaObstaculo: THREE.Color;
 }
 
+/** Mezcla el color con blanco. k: cuánto, de 0 a 1 */
 export const aclara = (color: string, k: number) =>
   new THREE.Color(color).lerp(new THREE.Color('#ffffff'), k);
+/** Lo mismo, hacia el negro */
 export const oscurece = (color: string, k: number) => new THREE.Color(color).multiplyScalar(1 - k);
 
 /** Pasa un punto del hoyo a la cancha armada */
-export const enCancha = (o: V3, x: number, y: number, z: number) => [x + o.x, y + o.y, z + o.z];
+export const enCancha = (origen: V3, x: number, y: number, z: number) => [
+  x + origen.x,
+  y + origen.y,
+  z + origen.z
+];
 
 function cajaDe(lugares: Lugar[]) {
   const caja = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };
   for (const { mundo, origen } of lugares) {
-    for (const v of mundo.polis.flat()) {
+    for (const v of mundo.contornos.flat()) {
       caja.x0 = Math.min(caja.x0, v.x + origen.x);
       caja.x1 = Math.max(caja.x1, v.x + origen.x);
       caja.z0 = Math.min(caja.z0, v.z + origen.z);
@@ -83,6 +91,7 @@ function cajaDe(lugares: Lugar[]) {
   return caja;
 }
 
+/** La obra vacía, con los colores del tema */
 export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo: boolean): Obra {
   const aero = !!tema.aero;
   const macizo = new Malla();
@@ -113,6 +122,7 @@ export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo:
   };
 }
 
+/** Un hoyo con los colores que le tocan: los suyos, si los tiene, o los de la cancha */
 export function hoyoEnObra(obra: Obra, numero: number): HoyoEnObra {
   const lugar = obra.lugares[numero];
   const { piso, pared, obst } = { ...obra.tema, ...lugar.mundo.datos.colores };

@@ -1,4 +1,6 @@
-import { barajar } from '../../comun/azar';
+/* Juega el mapa que se está armando */
+
+import { mezclar } from '../../comun/azar';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../../configuracion/poderes';
 import { ventanaMano } from '../../editor/hojas/poderes/mano';
 import { opcionesPrueba, pruebaSana } from '../../editor/hojas/poderes/prueba';
@@ -73,7 +75,7 @@ export function elegirPrueba(corriendo: boolean, hoyo: number, listo: () => void
 }
 /** Lo mismo durante la prueba: al aceptar, el hoyo empieza de nuevo */
 export function cambiarPrueba() {
-  const hoyo = juego.partida.iH;
+  const hoyo = juego.partida.iHoyo;
   elegirPrueba(true, hoyo, () => probarDeNuevo(hoyo));
 }
 
@@ -83,7 +85,7 @@ export function volverAEditar() {
   cancelarLoProgramado();
   terminarColocar();
   soltarMira();
-  partida.cfg.prueba = false;
+  partida.config.prueba = false;
   sacarBarra();
   pantalla(null);
   hud.ver(false);
@@ -95,7 +97,7 @@ export function volverAEditar() {
     return;
   }
 
-  editor.k = Math.min(partida.iH, editor.mapa.hoyos.length - 1);
+  editor.iHoyo = Math.min(partida.iHoyo, editor.mapa.hoyos.length - 1);
   editor.volver();
 }
 
@@ -104,20 +106,20 @@ export function volverAEditar() {
 function elegirPoderes() {
   if (yo()) {
     terminarColocar();
-    ventanaMano(() => yo()!.poderes, juego.partida.jug.length < 2, darODevolver);
+    ventanaMano(() => yo()!.poderes, juego.partida.jugadores.length < 2, darODevolver);
   }
 }
 /** Lo da, o lo saca si ya lo tenía. Devuelve false si hubo que empezar de nuevo para sumar un rival */
 function darODevolver(id: IdPoder): boolean {
-  const j = yo()!;
-  const { poderes } = j;
+  const jugador = yo()!;
+  const { poderes } = jugador;
   const casillero = poderes.indexOf(id);
   if (casillero >= 0) {
     poderes.splice(casillero, 1);
     return true;
   }
 
-  if (!PODERES[id].solo && juego.partida.jug.length < 2) {
+  if (!PODERES[id].solo && juego.partida.jugadores.length < 2) {
     sumarRival(id, poderes);
     return false;
   }
@@ -137,15 +139,15 @@ function darODevolver(id: IdPoder): boolean {
 function sumarRival(id: IdPoder, teniaPoderes: IdPoder[]) {
   preferencias.prueba = pruebaSana({ bots: 1 });
   guardarPreferencias();
-  probarDeNuevo(juego.partida.iH);
+  probarDeNuevo(juego.partida.iHoyo);
   yo()!.poderes = [...teniaPoderes];
   aviso(`${PODERES[id].nombre} necesita un rival: se sumó un bot`);
   darODevolver(id);
 }
 function darAlgoParaRobar() {
-  const rivales = juego.partida.jug.filter(q => q !== yo());
-  if (!rivales.some(q => q.poderes.length)) {
-    const [regalo] = barajar(IDS.filter(q => q !== 'steal'));
+  const rivales = juego.partida.jugadores.filter(jugador => jugador !== yo());
+  if (!rivales.some(jugador => jugador.poderes.length)) {
+    const [regalo] = mezclar(IDS.filter(q => q !== 'steal'));
     rivales[0].poderes.push(regalo);
   }
 }

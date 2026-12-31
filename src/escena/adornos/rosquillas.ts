@@ -32,22 +32,22 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     grupo: 'rosquillas',
     variantes: 5,
     radio: 2,
-    armar: v => trasladar(rosca(1.25, 0.6, alternar(BANOS, v)), 0, 1.82, 0)
+    armar: variante => trasladar(rosca(1.25, 0.6, alternar(BANOS, variante)), 0, 1.82, 0)
   },
   rosquita: {
     nombre: 'Rosquilla',
     grupo: 'rosquillas',
     variantes: 5,
     radio: 0.7,
-    armar: v => trasladar(acostar(rosca(0.38, 0.2, alternar(BANOS, v))), 0, 0.2, 0)
+    armar: variante => trasladar(acostar(rosca(0.38, 0.2, alternar(BANOS, variante))), 0, 0.2, 0)
   },
   local: {
     nombre: 'Rosquillería',
     grupo: 'rosquillas',
     variantes: 2,
     radio: 4.6,
-    armar: v => {
-      const c = alternar(['#e6d3a4', '#c9a9d6'], v);
+    armar: variante => {
+      const c = alternar(['#e6d3a4', '#c9a9d6'], variante);
       const t = '#c9655a';
       return [
         bloque(6.4, 3.2, 4.2, c, 0, 0, 0, 0.08),
@@ -82,11 +82,11 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     grupo: 'rosquillas',
     variantes: 2,
     radio: 0.8,
-    armar: v => [
+    armar: variante => [
       pieza(new THREE.CylinderGeometry(0.62, 0.46, 1.5, 24), BLANCO, 0, 0.75, 0),
       pieza(
         new THREE.CylinderGeometry(0.6, 0.53, 0.6, 24),
-        alternar(['#c9655a', '#8a5fa8'], v),
+        alternar(['#c9655a', '#8a5fa8'], variante),
         0,
         0.8,
         0,
@@ -122,10 +122,10 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     grupo: 'rosquillas',
     variantes: 3,
     radio: 0.5,
-    armar: v => [
+    armar: variante => [
       pieza(cilindro(0.3, 0.34, 0.08, 18), METAL, 0, 0.04, 0),
       pieza(cilindro(0.06, 0.06, 0.8, 8), METAL, 0, 0.45, 0),
-      pieza(cilindro(0.36, 0.36, 0.2, 20), alternar(['#c9655a', '#8a5fa8', '#5f9a8c'], v), 0, 0.94, 0),
+      pieza(cilindro(0.36, 0.36, 0.2, 20), alternar(['#c9655a', '#8a5fa8', '#5f9a8c'], variante), 0, 0.94, 0),
       pieza(aro(0.36, 0.04, TAU, 22, 6), BLANCO, 0, 0.86, 0, [Math.PI / 2, 0, 0])
     ]
   },
@@ -135,8 +135,8 @@ export const ROSQUILLAS: Record<string, Adorno> = {
     grupo: 'rosquillas',
     variantes: 2,
     radio: 1.4,
-    armar: v => [
-      bloque(2.4, 0.86, 1, alternar(['#7fb5a6', '#b9a0d0'], v), 0, 0, 0, 0.05),
+    armar: variante => [
+      bloque(2.4, 0.86, 1, alternar(['#7fb5a6', '#b9a0d0'], variante), 0, 0, 0, 0.05),
       bloque(2.5, 0.14, 1.1, BLANCO, 0, 0.86, 0, 0.05),
       ...enFila(6, 0.4, (x, i) => bloque(0.2, 0.7, 0.06, i % 2 ? BLANCO : '#e58fb5', x, 0.08, 0.5, 0.02)),
       ...trasladar(acostar(rosca(0.2, 0.1, '#e58fb5')), -0.6, 1.1, 0)

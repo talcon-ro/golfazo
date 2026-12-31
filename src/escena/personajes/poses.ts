@@ -5,6 +5,7 @@ import type { Acto, Animo, Bicho } from './tipos';
 
 const { sin, abs, max } = Math;
 
+/** La postura de un personaje en este cuadro */
 export interface Cuerpo {
   salto: number;
   /** hacia dónde mira, cuánto se inclina hacia adelante y cuánto se ladea */
@@ -34,7 +35,9 @@ export interface Momento {
   fuerzaActo: number;
 }
 
-type Pose = (m: Momento) => void;
+/** Cambia el cuerpo y la cara para ese cuadro.
+    En cada pose, `compas` es el ritmo del movimiento: sin(compas) va y viene entre -1 y 1 */
+type Pose = (momento: Momento) => void;
 
 function brazosIguales({ brazo1, brazo2 }: Cuerpo, abre: number, adelanta: number) {
   brazo1.abre = brazo2.abre = abre;
@@ -58,58 +61,58 @@ export function sostener({ bicho, cuerpo, t }: Momento) {
   }
 }
 
-const festejo: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: f }) => {
-  const q = bicho.tAnimo * 8;
+const festejo: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: fuerza }) => {
+  const compas = bicho.tAnimo * 8;
   const { brazo1, brazo2 } = cuerpo;
-  cuerpo.salto = abs(sin(q)) * 0.5 * f;
-  cuerpo.giro += sin(q * 0.5) * 0.5;
-  brazo1.abre = mezcla(brazo1.abre, 2.75 + sin(q * 2) * 0.35, f);
-  brazo2.abre = mezcla(brazo2.abre, 2.75 - sin(q * 2) * 0.35, f);
+  cuerpo.salto = abs(sin(compas)) * 0.5 * fuerza;
+  cuerpo.giro += sin(compas * 0.5) * 0.5;
+  brazo1.abre = mezcla(brazo1.abre, 2.75 + sin(compas * 2) * 0.35, fuerza);
+  brazo2.abre = mezcla(brazo2.abre, 2.75 - sin(compas * 2) * 0.35, fuerza);
   if (bicho.mano === 'corneta') {
     brazo1.abre = -0.3;
   } else {
     brazo1.adelanta = brazo2.adelanta = 0;
   }
 
-  cuerpo.piernas = sin(q) * 0.7;
-  cuerpo.gala = sin(q * 2) * 0.3;
-  cuerpo.cabeza = -0.3 + sin(q) * 0.2;
-  cuerpo.estira = 1 + sin(q * 2) * 0.08;
+  cuerpo.piernas = sin(compas) * 0.7;
+  cuerpo.gala = sin(compas * 2) * 0.3;
+  cuerpo.cabeza = -0.3 + sin(compas) * 0.2;
+  cuerpo.estira = 1 + sin(compas * 2) * 0.08;
   gesto.boca = 'bRie';
   gesto.parpado = 0;
   cejas(gesto, 1);
 };
 
-const emocion: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: f }) => {
-  const q = bicho.tAnimo * 7.5;
+const emocion: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: fuerza }) => {
+  const compas = bicho.tAnimo * 7.5;
   const { brazo1, brazo2 } = cuerpo;
-  cuerpo.salto = abs(sin(q)) * 0.28 * f;
+  cuerpo.salto = abs(sin(compas)) * 0.28 * fuerza;
   if (bicho.mano !== 'corneta') {
-    brazo1.abre = mezcla(brazo1.abre, 2.55, f);
-    brazo2.abre = mezcla(brazo2.abre, 2.55, f);
+    brazo1.abre = mezcla(brazo1.abre, 2.55, fuerza);
+    brazo2.abre = mezcla(brazo2.abre, 2.55, fuerza);
   }
 
-  cuerpo.piernas = sin(q) * 0.35;
-  cuerpo.gala = sin(q * 2) * 0.2;
-  cuerpo.cabeza = -0.25 * f;
+  cuerpo.piernas = sin(compas) * 0.35;
+  cuerpo.gala = sin(compas * 2) * 0.2;
+  cuerpo.cabeza = -0.25 * fuerza;
   gesto.boca = 'bAy';
-  gesto.ojos = 1 + 0.14 * f;
+  gesto.ojos = 1 + 0.14 * fuerza;
   gesto.miraX = 0;
   cejas(gesto, 1.3);
 };
 
-const lamento: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: f }) => {
-  const k = bicho.tAnimo;
-  cuerpo.inclina = 0.14 * f;
-  cuerpo.brazo1.abre = mezcla(cuerpo.brazo1.abre, 0.08, f);
+const lamento: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: fuerza }) => {
+  const tiempo = bicho.tAnimo;
+  cuerpo.inclina = 0.14 * fuerza;
+  cuerpo.brazo1.abre = mezcla(cuerpo.brazo1.abre, 0.08, fuerza);
   cuerpo.brazo2.abre = 0.08;
-  cuerpo.cabeza = 0.5 * f;
-  cuerpo.ladea += sin(k * 5) * 0.05 * f;
-  cuerpo.giro += sin(k * 4.5) * 0.28 * f;
-  cuerpo.gala = 0.45 * f;
-  cuerpo.estira = 1 - 0.1 * f;
+  cuerpo.cabeza = 0.5 * fuerza;
+  cuerpo.ladea += sin(tiempo * 5) * 0.05 * fuerza;
+  cuerpo.giro += sin(tiempo * 4.5) * 0.28 * fuerza;
+  cuerpo.gala = 0.45 * fuerza;
+  cuerpo.estira = 1 - 0.1 * fuerza;
   gesto.boca = 'bMal';
-  gesto.pena = 0.5 * f;
+  gesto.pena = 0.5 * fuerza;
   if (bicho.especie !== 'capi') {
     gesto.cejas = 0.4;
   }
@@ -118,75 +121,77 @@ const lamento: Pose = ({ bicho, cuerpo, gesto, fuerzaAnimo: f }) => {
   gesto.miraY = -0.8;
 };
 
-const saluda: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
+const saluda: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: fuerza }) => {
   const brazo = bicho.mano ? cuerpo.brazo2 : cuerpo.brazo1;
-  brazo.abre = mezcla(brazo.abre, 2.5 + sin(t * 9) * 0.34, f);
+  brazo.abre = mezcla(brazo.abre, 2.5 + sin(t * 9) * 0.34, fuerza);
   gesto.boca = 'bRie';
-  gesto.cejas = 0.6 * f;
-  cuerpo.ladea += sin(t * 4.5) * 0.025 * f;
+  gesto.cejas = 0.6 * fuerza;
+  cuerpo.ladea += sin(t * 4.5) * 0.025 * fuerza;
 };
 
-const mira: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
+const mira: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: fuerza }) => {
   const lado = sin(bicho.fase * 7) > 0 ? 1 : -1;
-  cuerpo.giro += lado * f * (0.7 + sin(t * 0.8) * 0.25);
+  cuerpo.giro += lado * fuerza * (0.7 + sin(t * 0.8) * 0.25);
   gesto.miraX = sin(t * 0.8);
   if (bicho.mano === 'largavista') {
-    brazosIguales(cuerpo, mezcla(cuerpo.brazo1.abre, -0.32, f), -2.05 * f);
+    brazosIguales(cuerpo, mezcla(cuerpo.brazo1.abre, -0.32, fuerza), -2.05 * fuerza);
     gesto.boca = 'bAy';
   }
 };
 
-const baila: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
-  const q = t * 5.2;
-  cuerpo.ladea += sin(q) * 0.09 * f;
-  cuerpo.salto = abs(sin(q)) * 0.07 * f;
+const baila: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: fuerza }) => {
+  const compas = t * 5.2;
+  cuerpo.ladea += sin(compas) * 0.09 * fuerza;
+  cuerpo.salto = abs(sin(compas)) * 0.07 * fuerza;
   if (!bicho.mano) {
-    cuerpo.brazo1.abre += (1 + sin(q)) * 0.95 * f;
+    cuerpo.brazo1.abre += (1 + sin(compas)) * 0.95 * fuerza;
   }
 
-  cuerpo.brazo2.abre += (1 - sin(q)) * 0.95 * f;
-  cuerpo.piernas = sin(q) * 0.3 * f;
-  cuerpo.giro += sin(q * 0.5) * 0.3 * f;
-  cuerpo.gala = sin(q) * 0.22;
+  cuerpo.brazo2.abre += (1 - sin(compas)) * 0.95 * fuerza;
+  cuerpo.piernas = sin(compas) * 0.3 * fuerza;
+  cuerpo.giro += sin(compas * 0.5) * 0.3 * fuerza;
+  cuerpo.gala = sin(compas) * 0.22;
   gesto.boca = 'bRie';
-  gesto.parpado = max(gesto.parpado, 0.3 * f);
+  gesto.parpado = max(gesto.parpado, 0.3 * fuerza);
 };
 
-const aplaude: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
+const aplaude: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: fuerza }) => {
   if (bicho.mano) {
     return;
   }
 
-  brazosIguales(cuerpo, mezcla(cuerpo.brazo1.abre, -0.34 + 0.3 * abs(sin(t * 8)), f), -1.35 * f);
+  brazosIguales(cuerpo, mezcla(cuerpo.brazo1.abre, -0.34 + 0.3 * abs(sin(t * 8)), fuerza), -1.35 * fuerza);
   gesto.boca = 'bRie';
-  cuerpo.estira += sin(t * 16) * 0.012 * f;
+  cuerpo.estira += sin(t * 16) * 0.012 * fuerza;
 };
 
-const charla: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
-  cuerpo.giro += (sin(bicho.fase * 5) > 0 ? 0.5 : -0.5) * f;
+const charla: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: fuerza }) => {
+  cuerpo.giro += (sin(bicho.fase * 5) > 0 ? 0.5 : -0.5) * fuerza;
   gesto.boca = sin(t * 9) + sin(t * 5.3) > 0.2 ? 'bAy' : 'bSon';
-  cuerpo.brazo2.abre += (0.5 + sin(t * 3.1) * 0.5) * f;
-  cuerpo.brazo2.adelanta = -0.7 * f;
+  cuerpo.brazo2.abre += (0.5 + sin(t * 3.1) * 0.5) * fuerza;
+  cuerpo.brazo2.adelanta = -0.7 * fuerza;
   // el de arriba mira para abajo, y al revés
   gesto.miraY = bicho.nivel ? -0.8 : 0.8;
-  cuerpo.cabeza += sin(t * 6) * 0.07 * f;
+  cuerpo.cabeza += sin(t * 6) * 0.07 * fuerza;
 };
 
-const duerme: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: f }) => {
+const duerme: Pose = ({ bicho, cuerpo, gesto, t, fuerzaActo: fuerza }) => {
   const respira = sin(t * 1.3);
-  gesto.parpado = f;
+  gesto.parpado = fuerza;
   gesto.boca = respira > 0 ? 'bAy' : 'bSon';
   if (bicho.especie === 'capi') {
     gesto.boca = null;
   }
 
-  cuerpo.cabeza = (0.42 + respira * 0.05) * f;
-  cuerpo.inclina = 0.05 * f;
+  cuerpo.cabeza = (0.42 + respira * 0.05) * fuerza;
+  cuerpo.inclina = 0.05 * fuerza;
   cuerpo.estira = 1 + respira * 0.035;
-  cuerpo.brazo1.abre = mezcla(cuerpo.brazo1.abre, 0.12, f * (bicho.mano ? 0 : 1));
+  cuerpo.brazo1.abre = mezcla(cuerpo.brazo1.abre, 0.12, fuerza * (bicho.mano ? 0 : 1));
   cuerpo.brazo2.abre = 0.12;
-  cuerpo.gala = 0.16 * f;
+  cuerpo.gala = 0.16 * fuerza;
 };
 
+/** Cómo se mueve según cómo le fue a la pelota que mira */
 export const POSES_DE_ANIMO: Partial<Record<Animo, Pose>> = { festejo, emocion, lamento };
+/** Cómo se mueve según lo que está haciendo por su cuenta */
 export const POSES_DE_ACTO: Partial<Record<Acto, Pose>> = { saluda, mira, baila, aplaude, charla, duerme };

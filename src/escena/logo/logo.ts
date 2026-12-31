@@ -117,9 +117,9 @@ export class Logo3D {
 
   /** Toma los colores de la cancha: entre su pared y los botones del menú. Si son opuestos la mezcla da gris: ahí, el de los botones */
   tema(tema: Tema, reflejo: THREE.Texture | null) {
-    const costado = new THREE.Color(tema.pared).lerp(new THREE.Color(tema.ui.barra), 0.6);
+    const costado = new THREE.Color(tema.pared).lerp(new THREE.Color(tema.interfaz.barra), 0.6);
     if (costado.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace).s < 0.25) {
-      costado.set(tema.ui.barra);
+      costado.set(tema.interfaz.barra);
     }
 
     const pared = costado.clone().lerp(new THREE.Color('#ffffff'), 0.16);

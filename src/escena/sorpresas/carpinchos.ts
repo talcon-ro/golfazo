@@ -45,11 +45,15 @@ const gCarpincho = () =>
     paracaidas()
   );
 
-export function carpinchos(s: Sorpresas): Sorpresa {
-  const { tamano } = s;
-  const malla = s.copias(gCarpincho(), matColor({ roughness: 0.55, side: THREE.DoubleSide }), CUANTOS);
+export function carpinchos(sorpresas: Sorpresas): Sorpresa {
+  const { tamano } = sorpresas;
+  const malla = sorpresas.copias(
+    gCarpincho(),
+    matColor({ roughness: 0.55, side: THREE.DoubleSide }),
+    CUANTOS
+  );
   const lista = Array.from({ length: CUANTOS }, (_, i) => ({
-    p: s.alCostado(entre(-0.35, 1.05), entre(-0.7, 0.8), 17 + i * 1.5),
+    p: sorpresas.alCostado(entre(-0.35, 1.05), entre(-0.7, 0.8), 17 + i * 1.5),
     fase: Math.random() * 9,
     cae: entre(2.4, 3.3)
   }));
@@ -59,7 +63,7 @@ export function carpinchos(s: Sorpresas): Sorpresa {
       lista.forEach((q, i) => {
         q.p.y -= q.cae * dt;
         const hamaca = Math.sin(t * 1.7 + q.fase);
-        s.ponerCopia(malla, i, {
+        sorpresas.ponerCopia(malla, i, {
           x: q.p.x + hamaca * 1.1,
           y: q.p.y,
           z: q.p.z,

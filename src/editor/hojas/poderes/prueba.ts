@@ -77,15 +77,15 @@ function cuantosBots(prueba: Prueba, alCambiar: () => void): HTMLElement {
   const botones = [...nodo.querySelectorAll<HTMLButtonElement>('[data-b]')];
   const mostrar = () => {
     nodo.querySelector('output')!.textContent = String(prueba.bots);
-    for (const b of botones) {
-      const quedarian = prueba.bots + Number(b.dataset.b);
-      b.disabled = quedarian < 0 || quedarian > MAX_BOTS;
+    for (const boton of botones) {
+      const quedarian = prueba.bots + Number(boton.dataset.b);
+      boton.disabled = quedarian < 0 || quedarian > MAX_BOTS;
     }
   };
 
-  for (const b of botones) {
-    b.onclick = () => {
-      prueba.bots += Number(b.dataset.b);
+  for (const boton of botones) {
+    boton.onclick = () => {
+      prueba.bots += Number(boton.dataset.b);
       mostrar();
       alCambiar();
     };

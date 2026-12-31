@@ -1,86 +1,84 @@
-import { CANCHAS } from '../../src/canchas/indice';
-import { F } from '../../src/configuracion/fisica';
+/* Cascada de la Suerte: después de la salida es todo bajada hasta las copas. Si hubiera un descanso antes,
+   alcanzaría con frenar ahí y apuntarle al 0 */
+
 import { empujar, golpear, nuevaBola } from '../../src/fisica/bola';
 import { nuevoEntorno } from '../../src/fisica/entorno';
-import { paso } from '../../src/fisica/paso';
-import { compilar } from '../../src/mundo/compilar';
+import type { Bola } from '../../src/fisica/tipos';
 import { enCaja } from '../../src/mundo/geometria';
 import { copaCerca, suelo } from '../../src/mundo/suelo';
-import { comprobar } from '../comun/comprobar';
+import type { Mundo } from '../../src/mundo/tipos';
+import { sinProblemas } from '../comun/comprobar';
+import { HOYOS } from '../comun/hoyos';
+import { apoyoEn } from '../comun/lugares';
+import { rodarHastaElFinal } from '../comun/pelotas';
 import '../comun/azar';
 
-// Cascada de la Suerte: después de la salida es todo bajada hasta las copas. Si hubiera un descanso antes, alcanzaría con frenar ahí y apuntarle al 0
-const mal: string[] = [];
-const res: string[] = [];
-for (const [i, d] of CANCHAS.find(c => c.id === 'cascada')!.hoyos.entries()) {
-  const m = compilar(d);
-  const alto = m.salida.y - 0.02;
+const PELOTAS = 500;
+
+/** Una pelota soltada en la última rampa. null: justo ahí hay un bloque */
+function soltarEnLaRampa(mundo: Mundo): Bola | null {
+  const z = mundo.hoyos[0].z + 1.5 + Math.random() * 7;
+  const x = (Math.random() - 0.5) * 7;
+  const enUnBloque = mundo.cajas.some(caja => {
+    const [alCostado, alFrente] = enCaja(caja, x, z);
+    return Math.abs(alCostado) < caja.ancho / 2 + 0.25 && Math.abs(alFrente) < caja.largo / 2 + 0.25;
+  });
+  const bola = nuevaBola(apoyoEn(mundo, x, z));
+  empujar(bola, 0, 0, 0);
+  return enUnBloque ? null : bola;
+}
+/** Un tiro desde la salida, más o menos para adelante */
+function tirarDesdeLaSalida(mundo: Mundo): Bola {
+  const bola = nuevaBola(mundo.salida);
+  const angulo = Math.PI / 2 + (Math.random() - 0.5) * 1.3;
+  golpear(bola, Math.cos(angulo), -Math.sin(angulo), 0.25 + Math.random() * 0.75, {});
+  return bola;
+}
+
+/** Cuántas pelotas terminan en las copas que suman 0, 1 y 2, cuántas frenan antes y cuántas se caen */
+function adondeVan(mundo: Mundo) {
   const copas = [0, 0, 0];
-  let medio = 0;
-  let bajan = 0;
-  let cae = 0;
-  const vf = m.hoyos[0].z;
-  const N = 500;
-  // tiros al azar desde la salida y pelotas soltadas en la última rampa
-  for (let k = 0; k < N; k++) {
-    const suelta = k % 2 > 0;
-    const z = vf + 1.5 + Math.random() * 7;
-    const x = (Math.random() - 0.5) * 7;
-    const s = suelta ? { x, y: suelo(m, x, z), z } : m.salida;
-    if (
-      suelta &&
-      m.cajas.some(c => {
-        const [u, w] = enCaja(c, x, z);
-        return Math.abs(u) < c.w / 2 + 0.25 && Math.abs(w) < c.d / 2 + 0.25;
-      })
-    ) {
+  let aMitad = 0;
+  let cayeron = 0;
+  for (let k = 0; k < PELOTAS; k++) {
+    const bola = k % 2 ? soltarEnLaRampa(mundo) : tirarDesdeLaSalida(mundo);
+    if (!bola) {
       continue;
     }
 
-    const b = nuevaBola(s);
-    const e = nuevoEntorno(Math.random() * 20);
-    const a = Math.PI / 2 + (Math.random() - 0.5) * 1.3;
-    if (suelta) {
-      empujar(b, 0, 0, 0);
-    } else {
-      golpear(b, Math.cos(a), -Math.sin(a), 0.25 + Math.random() * 0.75, {});
-    }
-
-    let r = 'rueda';
-    let t = 0;
-    while (r === 'rueda' && t < 60) {
-      r = paso(m, b, e);
-      e.t += F.DT;
-      t += F.DT;
-    }
-
-    if (r === 'hoyo') {
-      copas[copaCerca(m, b.p).suma]++;
-      bajan++;
-    } else if (r === 'caida') {
-      cae++;
-    } else if (suelo(m, b.p.x, b.p.z) < alto) {
-      medio++;
-      bajan++;
+    const entorno = nuevoEntorno(Math.random() * 20);
+    const { estado } = rodarHastaElFinal(mundo, bola, entorno, { segundos: 60 });
+    if (estado === 'hoyo') {
+      copas[copaCerca(mundo, bola.p).suma]++;
+    } else if (estado === 'caida') {
+      cayeron++;
+    } else if (suelo(mundo, bola.p.x, bola.p.z) < mundo.salida.y - 0.02) {
+      aMitad++; // las que ni bajaron de la salida no cuentan
     }
   }
 
-  if (medio > Math.max(3, bajan * 0.03)) {
-    mal.push(`${i + 1}: ${medio} de ${bajan} quedaron antes de las copas`);
-  }
-
-  if (copas[0] > bajan * 0.45) {
-    mal.push(`${i + 1}: caen demasiadas en el 0 (${copas[0]} de ${bajan})`);
-  }
-
-  if (cae > (bajan + cae) * 0.015 && !d.abiertos?.length && !d.enlaces?.length) {
-    mal.push(`${i + 1}: ${cae} saltaron afuera`);
-  }
-
-  res.push(`${i + 1}: ${copas.join('/')} y ${medio} a mitad`);
+  return { copas, aMitad, cayeron, bajaron: copas[0] + copas[1] + copas[2] + aMitad };
 }
 
-comprobar(
-  !mal.length,
-  `cascada, copas 0/+1/+2 por hoyo: ${res.join(' · ')}${mal.length ? ' | MAL ' + mal.join('; ') : ''}`
-);
+const problemas: string[] = [];
+const resumen: string[] = [];
+for (const { mundo, iHoyo } of HOYOS.filter(hoyo => hoyo.nombre.startsWith('cascada '))) {
+  const numero = iHoyo + 1;
+  const { copas, aMitad, cayeron, bajaron } = adondeVan(mundo);
+  if (aMitad > Math.max(3, bajaron * 0.03)) {
+    problemas.push(`${numero}: ${aMitad} de ${bajaron} quedaron antes de las copas`);
+  }
+
+  if (copas[0] > bajaron * 0.45) {
+    problemas.push(`${numero}: caen demasiadas en el 0 (${copas[0]} de ${bajaron})`);
+  }
+
+  const cerrado = !mundo.datos.abiertos?.length && !mundo.datos.enlaces?.length;
+  if (cerrado && cayeron > (bajaron + cayeron) * 0.015) {
+    problemas.push(`${numero}: ${cayeron} saltaron afuera`);
+  }
+
+  resumen.push(`${numero}: ${copas.join('/')} y ${aMitad} a mitad`);
+}
+
+sinProblemas(problemas, `cascada, copas 0/+1/+2 por hoyo: ${resumen.join(' · ')}`);

@@ -12,14 +12,17 @@ export type Terna = [number, number, number];
 
 export const TINTA = '#2a1f45';
 export const BLANCO = '#ffffff';
+/** Izquierda y derecha, para lo que va de a dos */
 export const LADOS = [-1, 1] as const;
 /** Altura de cada torre: la del 1.º, la del 2.º y la del 3.º */
 export const ALTO_TORRE = [2.45, 1.72, 1.12];
 /** El hoyo gigante de donde salen todos */
 export const HOYO = { z: 3.05, radio: 0.86 };
 
+/** Mezcla dos colores: 0 da el primero y 1 el segundo */
 export const tenir = (a: THREE.ColorRepresentation, b: THREE.ColorRepresentation, cuanto: number) =>
   new THREE.Color(a).lerp(new THREE.Color(b), cuanto);
+/** El color escrito como en CSS: #rrggbb */
 export const aTexto = (c: THREE.Color) => '#' + c.getHexString();
 
 /** Bloque de cantos redondeados */
@@ -39,17 +42,17 @@ export const conRebote = (t: number) => {
 };
 
 /** Le pone a una geometría lo que pide el material de la cancha (sin moco, sin hielo y sin agujero) */
-export function dePista(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  const { count } = g.attributes.position;
+export function dePista(geometria: THREE.BufferGeometry): THREE.BufferGeometry {
+  const { count } = geometria.attributes.position;
   const aux = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
     aux[i * 4 + 1] = 1e5;
     aux[i * 4 + 2] = 1e5;
   }
 
-  g.setAttribute('aux', new THREE.BufferAttribute(aux, 4));
-  g.setAttribute('ih', new THREE.BufferAttribute(new Float32Array(count).fill(-9), 1));
-  return g;
+  geometria.setAttribute('aux', new THREE.BufferAttribute(aux, 4));
+  geometria.setAttribute('ih', new THREE.BufferAttribute(new Float32Array(count).fill(-9), 1));
+  return geometria;
 }
 
 /** Borde gordo y claro alrededor de un rectángulo, como el de todas las torres */
@@ -60,15 +63,15 @@ export const borde = (
   c: THREE.ColorRepresentation,
   { grosor = 0.26, alto = 0.24 } = {}
 ): Pieza[] => [
-  ...LADOS.map((s): Pieza => ({
+  ...LADOS.map((lado): Pieza => ({
     forma: bloque(ancho + 0.04, alto, grosor),
     color: c,
-    lugar: [0, y, s * (largo / 2 - grosor / 2)]
+    lugar: [0, y, lado * (largo / 2 - grosor / 2)]
   })),
-  ...LADOS.map((s): Pieza => ({
+  ...LADOS.map((lado): Pieza => ({
     forma: bloque(grosor, alto, largo - grosor),
     color: c,
-    lugar: [s * (ancho / 2 - grosor / 2), y, 0]
+    lugar: [lado * (ancho / 2 - grosor / 2), y, 0]
   }))
 ];
 
@@ -83,6 +86,7 @@ export interface Taller {
   piso: THREE.Material;
 }
 
+/** Lo que usan todas las partes del podio para armarse. Con la misma semilla sale igual */
 export const nuevoTaller = (tema: Tema, semilla: number): Taller => ({
   tema,
   claro: aTexto(tenir(tema.pared, '#ffffff', 0.66)),
@@ -93,8 +97,8 @@ export const nuevoTaller = (tema: Tema, semilla: number): Taller => ({
 });
 
 /** Malla que da y recibe sombra, ya puesta en su lugar */
-export function malla(donde: THREE.Object3D, g: THREE.BufferGeometry, material: THREE.Material) {
-  const nueva = new THREE.Mesh(g, material);
+export function malla(donde: THREE.Object3D, geometria: THREE.BufferGeometry, material: THREE.Material) {
+  const nueva = new THREE.Mesh(geometria, material);
   nueva.castShadow = true;
   nueva.receiveShadow = true;
   donde.add(nueva);

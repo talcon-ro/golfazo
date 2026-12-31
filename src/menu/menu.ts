@@ -1,3 +1,5 @@
+/* Dirige el menú: une la cámara, las sorpresas, las frases y los secretos */
+
 import type { V3 } from '../comun/tipos';
 import { $ } from '../interfaz/dom';
 import { hayModal } from '../interfaz/ventanas';
@@ -25,14 +27,14 @@ export class Menu {
   private toques: Toques;
   private frases = new Frases();
 
-  constructor(private m: Mandos) {
+  constructor(private mandos: Mandos) {
     // quien pidió menos movimiento ve el menú tranquilo: sin sorpresas
     const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.camara = new CamaraDelMenu(m, calmo);
-    this.sucesos = new Sucesos(m, calmo, jugador => this.camara.acercar(jugador));
-    this.secretos = new Secretos(m, () => this.nombre.festejar());
-    this.nombre = new Nombre(m, this.secretos, this.sucesos, calmo);
-    this.toques = new Toques(m, this.secretos);
+    this.camara = new CamaraDelMenu(mandos, calmo);
+    this.sucesos = new Sucesos(mandos, calmo, jugador => this.camara.acercar(jugador));
+    this.secretos = new Secretos(mandos, () => this.nombre.festejar());
+    this.nombre = new Nombre(mandos, this.secretos, this.sucesos, calmo);
+    this.toques = new Toques(mandos, this.secretos);
     const titulo = document.title;
     document.addEventListener('visibilitychange', () => {
       document.title = document.hidden ? '¡Volvé, te toca! · Golfazo' : titulo;
@@ -45,7 +47,7 @@ export class Menu {
 
   /** Completa la portada recién creada */
   abrir(portada: HTMLElement) {
-    const { pref, guardar } = this.m;
+    const { pref, guardar } = this.mandos;
     pref.visitas++;
     guardar();
     this.frases.empezar(portada, pref.visitas);
@@ -53,7 +55,7 @@ export class Menu {
     this.secretos.actualizarBoton();
     if (new Date().getHours() < 5) {
       setTimeout(() => {
-        if (this.m.portada()) {
+        if (this.mandos.portada()) {
           this.secretos.hallar('trasnoche');
         }
       }, 6000);
@@ -81,8 +83,8 @@ export class Menu {
   actualizar(dt: number) {
     this.nombre.contarRetro(dt);
     this.sucesos.actualizar(dt);
-    const { logo } = this.m.esc;
-    if (logo && this.m.portada()) {
+    const { logo } = this.mandos.escena;
+    if (logo && this.mandos.portada()) {
       this.nombre.actualizar(dt, logo);
       this.frases.actualizar(dt);
     }

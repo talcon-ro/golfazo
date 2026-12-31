@@ -2,9 +2,11 @@
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 
+/** Tres números: x, y, z */
 export type Trio = [number, number, number];
 export const trio = (x: number, y: number, z: number): Trio => [x, y, z];
 
+/** Una forma con su color y su lugar dentro del modelo */
 export interface Pieza {
   forma: THREE.BufferGeometry;
   color: THREE.ColorRepresentation;
@@ -70,11 +72,11 @@ export const girar = (piezas: Pieza[], angulo: number): Pieza[] =>
 
 /** Una geometría a partir de sus listas de puntos y colores, de a tres números */
 export function geometriaDe(puntos: number[], colores: number[]): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(puntos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3));
-  g.computeVertexNormals();
-  return g;
+  const geometria = new THREE.BufferGeometry();
+  geometria.setAttribute('position', new THREE.Float32BufferAttribute(puntos, 3));
+  geometria.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3));
+  geometria.computeVertexNormals();
+  return geometria;
 }
 
 /** Une piezas en una sola geometría con color por vértice. liso: conserva las normales redondeadas de cada pieza */

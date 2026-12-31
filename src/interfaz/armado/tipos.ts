@@ -1,3 +1,5 @@
+/* Lo que se elige antes de jugar */
+
 import type { Mapa } from '../../mapas/tipos';
 import type { Ficha } from '../../partida/tipos';
 
@@ -11,6 +13,7 @@ export interface QueJugar {
   /** cuántos hoyos, en torneo */
   cuantas: number;
 }
+/** Lo que elige quien arma la partida: qué jugar y con quién */
 export interface Armado extends QueJugar {
   jugadores: Ficha[];
 }

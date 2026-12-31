@@ -1,15 +1,17 @@
+/* El material de las aspas en la bahía */
+
 import * as THREE from 'three';
 import { UNIFORMES } from '../materiales/uniformes';
 
 /** Aspa: barra de vidrio con franjas de color adentro. Se calculan en el shader para que no se deformen al estirarla */
 export function matBarra(a: string, b: string, tipo: 'aspa' | 'movil'): THREE.MeshPhysicalMaterial {
-  const m = new THREE.MeshPhysicalMaterial({
+  const material = new THREE.MeshPhysicalMaterial({
     roughness: 0.06,
     clearcoat: 1,
     clearcoatRoughness: 0.03,
     envMapIntensity: 1.5
   });
-  m.onBeforeCompile = s => {
+  material.onBeforeCompile = s => {
     s.uniforms.ca = { value: new THREE.Color(a) };
     s.uniforms.cb = { value: new THREE.Color(b) };
     s.uniforms.uT = UNIFORMES.uT;
@@ -43,6 +45,6 @@ export function matBarra(a: string, b: string, tipo: 'aspa' | 'movil'): THREE.Me
       );
   };
 
-  m.customProgramCacheKey = () => 'barra-' + tipo;
-  return m;
+  material.customProgramCacheKey = () => 'barra-' + tipo;
+  return material;
 }

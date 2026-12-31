@@ -65,14 +65,14 @@ export function panelHoyos(ed: Editor) {
       colorDelHoyo(ed, 'pared', 'Paredes'),
       colorDelHoyo(ed, 'obst', 'Obstáculos')
     ),
-    titulo(`Hoyo ${ed.k + 1} de ${ed.mapa.hoyos.length}`),
+    titulo(`Hoyo ${ed.iHoyo + 1} de ${ed.mapa.hoyos.length}`),
     enElMapa(ed)
   );
-  abrirHoja(ed, 'hoyos', `Hoyo ${ed.k + 1}`, panel);
+  abrirHoja(ed, 'hoyos', `Hoyo ${ed.iHoyo + 1}`, panel);
 }
 /** Los cambios seguidos de lo mismo cuentan como uno solo para deshacer */
-const cambiar = (ed: Editor, que: string, cambio: (h: HoyoMapa) => void) =>
-  ed.hacer(() => cambio(ed.hoyo), 'h' + que + ed.k);
+const cambiar = (ed: Editor, que: string, cambio: (hoyo: HoyoMapa) => void) =>
+  ed.hacer(() => cambio(ed.hoyo), 'h' + que + ed.iHoyo);
 
 /* ---------- las partes del panel ---------- */
 function par(ed: Editor): HTMLElement {
@@ -104,7 +104,7 @@ function tiempo(ed: Editor): HTMLElement {
   const estaEnLaLista = TIEMPOS.some(([valor]) => valor === actual);
   const opciones: Opcion[] = estaEnLaLista ? TIEMPOS : [...TIEMPOS, [actual, `${actual} segundos`]];
   return elegidor('TIMER', opciones, actual, valor =>
-    cambiar(ed, 'r', h => pon(h, 'reloj', +valor || undefined))
+    cambiar(ed, 'r', hoyo => pon(hoyo, 'reloj', +valor || undefined))
   );
 }
 /** En modo experto, cualquier cantidad de segundos */
@@ -120,31 +120,31 @@ function segundos(ed: Editor): HTMLElement {
 }
 const pisoDeVidrio = (ed: Editor) =>
   elegidor('Dibujo del piso', PISOS_DE_VIDRIO, String(ed.hoyo.suelo ?? ''), valor =>
-    cambiar(ed, 'su', h => pon(h, 'suelo', valor === '' ? undefined : +valor))
+    cambiar(ed, 'su', hoyo => pon(hoyo, 'suelo', valor === '' ? undefined : +valor))
   );
 const colorDelHoyo = (ed: Editor, clave: 'piso' | 'pared' | 'obst', nombre: string) =>
   color({ nombre, valor: ed.hoyo.col?.[clave], base: ed.tema[clave], chico: true }, elegido =>
-    cambiar(ed, 'c' + clave, h => {
-      const propios = { ...h.col };
+    cambiar(ed, 'c' + clave, hoyo => {
+      const propios = { ...hoyo.col };
       if (elegido) {
         propios[clave] = elegido;
       } else {
         delete propios[clave];
       }
 
-      pon(h, 'col', Object.keys(propios).length ? propios : undefined);
+      pon(hoyo, 'col', Object.keys(propios).length ? propios : undefined);
     })
   );
 
 /* ---------- mover, duplicar y borrar ---------- */
 function enElMapa(ed: Editor): HTMLElement {
-  const { k: numeroDeHoyo, hoyo } = ed;
+  const { iHoyo: numeroDeHoyo, hoyo } = ed;
   const { hoyos } = ed.mapa;
   const mover = (lugares: number) => {
     ed.hacer(() => {
       const [este] = hoyos.splice(numeroDeHoyo, 1);
       hoyos.splice(numeroDeHoyo + lugares, 0, este);
-      ed.k = numeroDeHoyo + lugares;
+      ed.iHoyo = numeroDeHoyo + lugares;
     });
     panelHoyos(ed);
   };
@@ -175,9 +175,9 @@ function botonBorrar(ed: Editor): HTMLElement {
     }
 
     ed.hacer(() => {
-      hoyos.splice(ed.k, 1);
-      ed.k = Math.min(ed.k, hoyos.length - 1);
-      ed.sel.clear();
+      hoyos.splice(ed.iHoyo, 1);
+      ed.iHoyo = Math.min(ed.iHoyo, hoyos.length - 1);
+      ed.seleccion.clear();
     });
     encuadrar(ed);
     panelHoyos(ed);
@@ -190,10 +190,10 @@ function botonBorrar(ed: Editor): HTMLElement {
 function copiarHoyo(ed: Editor) {
   const { n: nodo, cuerpo } = ventana('Copiar un hoyo del juego', 760, cerrarModal);
   const elegirHoyo = (cancha: DatosCancha) => {
-    const hoyos = cancha.hoyos.map(h =>
-      boton(ICONO.bandera, txt(h.nombre), () => {
+    const hoyos = cancha.hoyos.map(datos =>
+      boton(ICONO.bandera, txt(datos.nombre), () => {
         cerrarModal();
-        agregarHoyo(ed, deDatos(h));
+        agregarHoyo(ed, deDatos(datos));
         panelHoyos(ed);
       })
     );
@@ -204,7 +204,7 @@ function copiarHoyo(ed: Editor) {
   };
 
   const lista = el('<div class="canchas"></div>');
-  lista.append(...CANCHAS.map(c => botonCancha(c, () => elegirHoyo(c))));
+  lista.append(...CANCHAS.map(cancha => botonCancha(cancha, () => elegirHoyo(cancha))));
   cuerpo.append(lista);
   modal(nodo);
 }

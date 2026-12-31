@@ -2,7 +2,7 @@
 
 import type { V3 } from '../comun/tipos';
 import type { IdPoder } from '../configuracion/poderes';
-import { T_BLOQUE, T_TRABA } from '../configuracion/reglas';
+import { SEGUNDOS_SIN_CUBO, SEGUNDOS_TRABADA } from '../configuracion/reglas';
 import { copiaEntorno } from '../fisica/entorno';
 import type { Evento } from '../fisica/tipos';
 import { ajustarTamano, golpearPuesto, mudar, quedarSinTiempo } from './movimiento';
@@ -12,118 +12,118 @@ import type { Aviso, AvisoRed, Foto, Jugador, Lugar } from './tipos';
 
 /** Le agrega al aviso cómo quedó el jugador, y a los jugadores los pone por número */
 export function empacarAviso(a: Aviso & { j: Jugador }): AvisoRed {
-  const { j } = a;
+  const { j: jugador } = a;
   const { otro } = a as { otro?: Jugador };
   return {
     ...a,
-    j: j.i,
+    j: jugador.i,
     ...(otro ? { otro: otro.i } : {}),
-    s: { g: j.golpes, p: { ...j.bola.p }, po: [...j.poderes], ti: { ...j.tiro } }
+    s: { g: jugador.golpes, p: { ...jugador.bola.p }, po: [...jugador.poderes], ti: { ...jugador.esteTiro } }
   } as unknown as AvisoRed;
 }
 /** Aplica lo que hizo un jugador que se simula en otra computadora */
 export function recibirAviso(partida: Partida, r: AvisoRed) {
-  const j = partida.jug[r.j];
-  if (!j || !vieneAlCaso(partida, j, r)) {
+  const jugador = partida.jugadores[r.j];
+  if (!jugador || !vieneAlCaso(partida, jugador, r)) {
     return;
   }
 
   if (r.a !== 'trabada') {
-    j.traba = 0;
+    jugador.quedaTrabada = 0;
   }
 
-  copiarFoto(partida, j, r);
-  const otro = r.otro === undefined ? undefined : partida.jug[r.otro];
-  AL_RECIBIR[r.a]?.(partida, j, r, otro);
+  copiarFoto(partida, jugador, r);
+  const otro = r.otro === undefined ? undefined : partida.jugadores[r.otro];
+  AL_RECIBIR[r.a]?.(partida, jugador, r, otro);
   // que un bumper se rompe ya se contó con el último golpe
   if (r.a !== 'rompe') {
-    partida.avisar({ ...r, j, otro } as unknown as Aviso);
+    partida.avisar({ ...r, j: jugador, otro } as unknown as Aviso);
   }
 }
 /** De uno mismo solo se acepta que se acabó el tiempo, y de quien ya terminó, que usó un poder */
-function vieneAlCaso(partida: Partida, j: Jugador, { a }: AvisoRed): boolean {
+function vieneAlCaso(partida: Partida, jugador: Jugador, { a }: AvisoRed): boolean {
   if (partida.estado === 'finHoyo') {
     return false;
   }
 
-  return (!partida.propio(j) || a === 'limite') && (j.fase !== 'listo' || a === 'poder');
+  return (!partida.propio(jugador) || a === 'limite') && (jugador.fase !== 'listo' || a === 'poder');
 }
 /** Cada aviso trae cómo estaba el jugador: así todos ven lo mismo aunque se haya perdido alguno */
-function copiarFoto(partida: Partida, j: Jugador, { a, s: foto }: AvisoRed) {
-  const sigueJugando = j.fase !== 'listo';
-  if (a !== 'poder' && (partida.propio(j) || !sigueJugando)) {
+function copiarFoto(partida: Partida, jugador: Jugador, { a, s: foto }: AvisoRed) {
+  const sigueJugando = jugador.fase !== 'listo';
+  if (a !== 'poder' && (partida.propio(jugador) || !sigueJugando)) {
     return;
   }
 
   if (sigueJugando) {
-    j.golpes = foto.g;
+    jugador.golpes = foto.g;
   }
 
-  j.poderes = foto.po;
-  j.bola.p = { ...foto.p };
+  jugador.poderes = foto.po;
+  jugador.bola.p = { ...foto.p };
 }
 
-type AlRecibir = (partida: Partida, j: Jugador, r: AvisoRed, otro?: Jugador) => void;
+type AlRecibir = (partida: Partida, jugador: Jugador, r: AvisoRed, otro?: Jugador) => void;
 const AL_RECIBIR: Partial<Record<Aviso['a'], AlRecibir>> = {
-  golpe: (_, j, r) => {
-    j.fase = 'rueda';
-    j.salio = true;
-    j.empujado = false;
-    j.tiro = r.s.ti;
-    j.prox = {};
+  golpe: (_, jugador, r) => {
+    jugador.fase = 'rueda';
+    jugador.salio = true;
+    jugador.empujado = false;
+    jugador.esteTiro = r.s.ti;
+    jugador.proximoTiro = {};
   },
-  empuje: (_, j) => {
-    j.fase = 'rueda';
-    j.salio = true;
-    j.empujado = true;
+  empuje: (_, jugador) => {
+    jugador.fase = 'rueda';
+    jugador.salio = true;
+    jugador.empujado = true;
   },
   quieta: quedarQuieta,
   vuelve: quedarQuieta,
-  mudada: (partida, j) => {
-    j.salio = true;
-    quedarQuieta(partida, j);
+  mudada: (partida, jugador) => {
+    jugador.salio = true;
+    quedarQuieta(partida, jugador);
   },
-  trabada: (_, j) => {
-    j.traba = T_TRABA;
+  trabada: (_, jugador) => {
+    jugador.quedaTrabada = SEGUNDOS_TRABADA;
   },
-  suelta: (partida, j) => {
-    j.tiro.super = false;
-    j.prox.super = false;
-    ajustarTamano(partida, j);
+  suelta: (partida, jugador) => {
+    jugador.esteTiro.super = false;
+    jugador.proximoTiro.super = false;
+    ajustarTamano(partida, jugador);
   },
-  embocada: (_, j) => {
-    j.fase = 'listo';
-    j.embocada = true;
+  embocada: (_, jugador) => {
+    jugador.fase = 'listo';
+    jugador.embocada = true;
   },
-  caida: (_, j) => {
-    j.fase = 'cae';
+  caida: (_, jugador) => {
+    jugador.fase = 'cae';
   },
-  limite: (_, j, r) => {
-    j.golpes = r.s.g;
-    j.fase = 'listo';
-    j.salio = false;
+  limite: (_, jugador, r) => {
+    jugador.golpes = r.s.g;
+    jugador.fase = 'listo';
+    jugador.salio = false;
   },
   bloque: ({ bloques }, _, { i }) => {
     const caja = bloques[i as number];
     if (caja) {
-      caja.vuelve = T_BLOQUE;
+      caja.vuelve = SEGUNDOS_SIN_CUBO;
     }
   },
-  fisica: (partida, j, { e }) => {
-    const choque = e as Evento;
+  fisica: (partida, jugador, { e: error }) => {
+    const choque = error as Evento;
     if (choque.tipo === 'puesto') {
-      golpearPuesto(partida, j, choque.id);
+      golpearPuesto(partida, jugador, choque.id);
     }
   },
   poder: recibirPoder
 };
-function quedarQuieta(partida: Partida, j: Jugador) {
-  j.fase = 'apunta';
-  j.empujado = false;
-  j.bola.v = { x: 0, y: 0, z: 0 };
-  ajustarTamano(partida, j);
+function quedarQuieta(partida: Partida, jugador: Jugador) {
+  jugador.fase = 'apunta';
+  jugador.empujado = false;
+  jugador.bola.v = { x: 0, y: 0, z: 0 };
+  ajustarTamano(partida, jugador);
 }
-function recibirPoder(partida: Partida, j: Jugador, r: AvisoRed, otro?: Jugador) {
+function recibirPoder(partida: Partida, jugador: Jugador, r: AvisoRed, otro?: Jugador) {
   const id = r.id as IdPoder;
   if (r.robado && otro) {
     const casillero = otro.poderes.indexOf(r.robado as IdPoder);
@@ -132,18 +132,18 @@ function recibirPoder(partida: Partida, j: Jugador, r: AvisoRed, otro?: Jugador)
     }
   }
 
-  aplicarPoder(partida, j, id, {
+  aplicarPoder(partida, jugador, id, {
     p: r.p as V3 | undefined,
     dir: r.dir as number | undefined,
     id: r.pid as number
   });
   if (id === 'teleport' || id === 'swap') {
-    j.salio = true;
-    ajustarTamano(partida, j);
+    jugador.salio = true;
+    ajustarTamano(partida, jugador);
   }
 
   if (id === 'rewind') {
-    j.salio = j.golpes > 0;
+    jugador.salio = jugador.golpes > 0;
   }
 
   if (id === 'swap' && otro) {
@@ -152,62 +152,63 @@ function recibirPoder(partida: Partida, j: Jugador, r: AvisoRed, otro?: Jugador)
 }
 /** Llegó por la red que alguien cambió de lugar con esta pelota. Si es de este equipo y mientras tanto tiró, ese tiro no
  * cuenta: el cambio fue antes. Quien la simula avisa dónde quedó, y así todos ven lo mismo */
-export function recibirCanje(partida: Partida, q: Jugador, l: Lugar) {
-  if (q.fase === 'listo') {
+export function recibirCanje(partida: Partida, jugador: Jugador, l: Lugar) {
+  if (jugador.fase === 'listo') {
     return;
   }
 
-  if (!partida.propio(q)) {
-    mudar(partida, q, l);
+  if (!partida.propio(jugador)) {
+    mudar(partida, jugador, l);
     return;
   }
 
-  if (q.fase !== 'apunta' && !q.empujado) {
-    q.golpes = Math.max(0, q.golpes - (q.fase === 'cae' ? 2 : 1));
-    q.hist.pop();
+  if (jugador.fase !== 'apunta' && !jugador.empujado) {
+    jugador.golpes = Math.max(0, jugador.golpes - (jugador.fase === 'cae' ? 2 : 1));
+    jugador.historia.pop();
   }
 
-  mudar(partida, q, l);
-  partida.avisar({ a: 'mudada', j: q });
+  mudar(partida, jugador, l);
+  partida.avisar({ a: 'mudada', j: jugador });
 }
 /** Alguien se desconectó */
-export function retirarJugador(partida: Partida, j: Jugador) {
-  if (j.fase !== 'listo') {
-    quedarSinTiempo(partida, j);
+export function retirarJugador(partida: Partida, jugador: Jugador) {
+  if (jugador.fase !== 'listo') {
+    quedarSinTiempo(partida, jugador);
   }
 }
+/** Cómo está la partida en este momento, para quien entra tarde a mirar */
 export function fotoDeLaPartida(partida: Partida): Foto {
   return {
-    iC: partida.iC,
-    iH: partida.iH,
-    nHoyo: partida.nHoyo,
+    iC: partida.iCancha,
+    iH: partida.iHoyo,
+    nHoyo: partida.hoyosPasados,
     pares: partida.pares,
-    en: copiaEntorno(partida.en),
-    j: partida.jug.map(j => ({
-      g: j.golpes,
-      p: j.bola.p,
-      po: j.poderes,
-      f: j.fase,
-      e: j.embocada,
-      s: j.salio,
-      t: j.tarjeta,
-      r: j.reloj,
-      x: j.prox,
-      re: j.repele,
-      us: j.usados,
-      ca: j.caidas
+    en: copiaEntorno(partida.entorno),
+    j: partida.jugadores.map(jugador => ({
+      g: jugador.golpes,
+      p: jugador.bola.p,
+      po: jugador.poderes,
+      f: jugador.fase,
+      e: jugador.embocada,
+      s: jugador.salio,
+      t: jugador.tarjeta,
+      r: jugador.reloj,
+      x: jugador.proximoTiro,
+      re: jugador.quedaUnlovaball,
+      us: jugador.usados,
+      ca: jugador.caidas
     }))
   };
 }
 /** Pone la partida en el punto de una foto (quien entra a mirar) */
 export function seguirDesdeFoto(partida: Partida, f: Foto) {
-  partida.nHoyo = f.nHoyo;
+  partida.hoyosPasados = f.nHoyo;
   partida.pares = [...f.pares];
   partida.iniciarHoyo(f.iC, f.iH);
-  partida.en = copiaEntorno(f.en);
+  partida.entorno = copiaEntorno(f.en);
   f.j.forEach((q, i) => {
-    const j = partida.jug[i];
-    Object.assign(j, {
+    const jugador = partida.jugadores[i];
+    Object.assign(jugador, {
       golpes: q.g,
       poderes: q.po,
       fase: q.f,
@@ -215,12 +216,12 @@ export function seguirDesdeFoto(partida: Partida, f: Foto) {
       salio: q.s,
       tarjeta: [...q.t],
       reloj: q.r,
-      prox: { ...q.x },
-      repele: q.re,
+      proximoTiro: { ...q.x },
+      quedaUnlovaball: q.re,
       usados: q.us,
       caidas: q.ca
-    });
-    j.bola.p = { ...q.p };
-    ajustarTamano(partida, j);
+    } satisfies Partial<Jugador>);
+    jugador.bola.p = { ...q.p };
+    ajustarTamano(partida, jugador);
   });
 }

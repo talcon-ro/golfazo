@@ -12,12 +12,12 @@ import { enPantalla } from './camara';
 import { huellaDe } from './dibujos/huella';
 import type { Editor } from './editor';
 import { rayoCaja, rayoTri } from './rayos';
-import type { Asa } from './tipos';
+import type { Manija } from './tipos';
 
 /** Un borde de camino que está debajo del dedo */
 export interface BordeDebajo {
-  p: Pieza;
-  k: string;
+  pieza: Pieza;
+  borde: string;
   abierto: boolean;
   b: NonNullable<ReturnType<typeof bordeCerca>>['b'];
 }
@@ -29,17 +29,17 @@ export function piezaDebajo(
   dedo = false,
   conTrabadas = false
 ): Pieza | null {
-  const posibles = ed.hoyo.piezas.filter(p => !p.fija || conTrabadas);
-  const { o: ojo, d: haciaDonde } = ed.casa.esc.rayo(x, y);
+  const posibles = ed.hoyo.piezas.filter(pieza => !pieza.fija || conTrabadas);
+  const { o: ojo, d: haciaDonde } = ed.casa.escena.rayo(x, y);
   let mejor: Pieza | null = null;
   let menor = Infinity;
-  for (const p of posibles) {
-    const distancia = esCamino(p)
-      ? hastaElCamino(ed, p, ojo, haciaDonde)
-      : hastaLaPieza(ed, p, ojo, haciaDonde, dedo ? 0.15 : 0);
+  for (const pieza of posibles) {
+    const distancia = esCamino(pieza)
+      ? hastaElCamino(ed, pieza, ojo, haciaDonde)
+      : hastaLaPieza(ed, pieza, ojo, haciaDonde, dedo ? 0.15 : 0);
     if (distancia < menor) {
       menor = distancia;
-      mejor = p;
+      mejor = pieza;
     }
   }
 
@@ -48,8 +48,8 @@ export function piezaDebajo(
   return (dedo && esGrande && laMasCerca(ed, posibles, x, y)) || mejor;
 }
 /** Metros desde el ojo hasta donde el rayo toca el camino. Infinity si no lo toca */
-function hastaElCamino(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3): number {
-  const triangulos = ed.tris.get(p.i) ?? [];
+function hastaElCamino(ed: Editor, pieza: Pieza, ojo: V3, haciaDonde: V3): number {
+  const triangulos = ed.pisoDeCadaPieza.get(pieza.i) ?? [];
   let menor = Infinity;
   for (let i = 0; i < triangulos.length; i += 9) {
     menor = Math.min(menor, rayoTri(ojo, haciaDonde, triangulos, i));
@@ -58,12 +58,12 @@ function hastaElCamino(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3): number {
   return menor;
 }
 /** Lo mismo con lo que va sobre la cancha. Le gana por 60 cm al camino donde está apoyado */
-function hastaLaPieza(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3, margen: number): number {
-  const [ancho, largo, desde, hasta] = huellaDe(p);
-  const alto = altoDePieza(ed, p);
+function hastaLaPieza(ed: Editor, pieza: Pieza, ojo: V3, haciaDonde: V3, margen: number): number {
+  const [ancho, largo, desde, hasta] = huellaDe(pieza);
+  const alto = altoDePieza(ed, pieza);
   // del hoyo se puede agarrar la copa o el palo de la bandera
   const cajas =
-    p.t === 'hoyo' && !ed.arriba
+    pieza.t === 'hoyo' && !ed.arriba
       ? [
           [ancho, largo, -0.1, 0.3],
           [0.35, 0.35, 0, 3.3]
@@ -71,10 +71,10 @@ function hastaLaPieza(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3, margen: num
       : [[ancho + margen, largo + margen, desde - 0.1, hasta + 0.1]];
   const distancias = cajas.map(([medioAncho, medioLargo, abajo, arriba]) =>
     rayoCaja(ojo, haciaDonde, {
-      x: p.x,
-      v: p.v,
+      x: pieza.x,
+      v: pieza.v,
       h: alto,
-      g: p.g,
+      g: pieza.g,
       medioAncho,
       medioLargo,
       desde: abajo,
@@ -86,51 +86,51 @@ function hastaLaPieza(ed: Editor, p: Pieza, ojo: V3, haciaDonde: V3, margen: num
 function laMasCerca(ed: Editor, piezas: Pieza[], x: number, y: number): Pieza | null {
   let mejor: Pieza | null = null;
   let menor = 27;
-  for (const p of piezas.filter(q => !esCamino(q) && q.t !== 'torre')) {
-    const lugar = enPantalla(ed, p.x, p.v, altoDePieza(ed, p) + 0.3);
+  for (const pieza of piezas.filter(otra => !esCamino(otra) && otra.t !== 'torre')) {
+    const lugar = enPantalla(ed, pieza.x, pieza.v, altoDePieza(ed, pieza) + 0.3);
     const distancia = Math.hypot(lugar.x - x, lugar.y - y);
     if (lugar.z < 1 && distancia < menor) {
       menor = distancia;
-      mejor = p;
+      mejor = pieza;
     }
   }
 
   return mejor;
 }
 
+/** El borde de camino que está más cerca del dedo, a no más de 34 píxeles */
 export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | null {
-  let r: BordeDebajo | null = null;
-  let m = 34;
-  for (const p of ed.hoyo.piezas) {
-    if (esCamino(p)) {
-      for (const b of bordes(p)) {
-        const u = enPantalla(ed, b.a[0], b.a[1], b.ha);
-        const w = enPantalla(ed, b.b[0], b.b[1], b.hb);
-        if (u.z > 1 || w.z > 1) {
-          continue;
-        }
-
-        const d = distSeg(x, y, u.x, u.y, w.x, w.y);
-        if (d < m) {
-          m = d;
-          r = { p, k: b.k, abierto: !!p.ab?.includes(b.k), b };
-        }
+  let mejor: BordeDebajo | null = null;
+  let menor = 34;
+  for (const pieza of ed.hoyo.piezas.filter(esCamino)) {
+    for (const borde of bordes(pieza)) {
+      const a = enPantalla(ed, borde.a[0], borde.a[1], borde.alturaA);
+      const b = enPantalla(ed, borde.b[0], borde.b[1], borde.alturaB);
+      const detrasDeLaCamara = a.z > 1 || b.z > 1;
+      const distancia = distSeg(x, y, a.x, a.y, b.x, b.y);
+      if (!detrasDeLaCamara && distancia < menor) {
+        menor = distancia;
+        const abierto = !!pieza.ab?.includes(borde.nombre);
+        mejor = { pieza, borde: borde.nombre, abierto, b: borde };
       }
     }
   }
 
-  return r;
+  return mejor;
 }
-export function asaDebajo(ed: Editor, x: number, y: number, dedo = false): Asa | null {
-  let r: Asa | null = null;
-  let m = dedo ? 28 : 19;
-  for (const a of asasDeLaPieza(ed)) {
-    const d = Math.hypot(a.sx - x, a.sy - y) + (a.ic === 'mas' ? 5 : 0);
-    if (d < m) {
-      m = d;
-      r = a;
+/** La manija que está debajo. Con el dedo se perdona más que con el mouse */
+export function asaDebajo(ed: Editor, x: number, y: number, dedo = false): Manija | null {
+  let mejor: Manija | null = null;
+  let menor = dedo ? 28 : 19;
+  for (const manija of asasDeLaPieza(ed)) {
+    // la de agregar se elige última: suele estar pegada a otra
+    const desventaja = manija.dibujo === 'mas' ? 5 : 0;
+    const distancia = Math.hypot(manija.pantallaX - x, manija.pantallaY - y) + desventaja;
+    if (distancia < menor) {
+      menor = distancia;
+      mejor = manija;
     }
   }
 
-  return r;
+  return mejor;
 }

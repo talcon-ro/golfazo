@@ -24,17 +24,17 @@ export function cuadricula(ed: Editor): HTMLElement {
     refrescar(ed, 'grilla');
   });
   const iman = llave('Imán', E.iman, ed.iman, () => hacerAccion(ed, 'iman'));
-  const sigue = llave('Arrastrar lo que sigue', E.cambiar, ed.sigue, si => {
-    ed.sigue = si;
+  const sigue = llave('Arrastrar lo que sigue', E.cambiar, ed.arrastraLoQueSigue, si => {
+    ed.arrastraLoQueSigue = si;
     refrescar(ed, 'iman');
   });
   const ancho = numeroVivo(
     'Ancho',
-    () => ed.anchoT,
-    valor => (ed.anchoT = valor),
+    () => ed.anchoDeTrazo,
+    valor => (ed.anchoDeTrazo = valor),
     TAMANO
   );
-  const hayTrabadas = ed.hoyo.piezas.some(p => p.fija);
+  const hayTrabadas = ed.hoyo.piezas.some(pieza => pieza.fija);
   return cuadro(
     'ed-pan',
     nota('Elegí una pieza para ver sus números. Con Shift elegís varias.'),
@@ -58,15 +58,15 @@ function refrescar(ed: Editor, accion: 'grilla' | 'iman') {
   hacerAccion(ed, accion);
 }
 function espejarTodo(ed: Editor) {
-  ed.sel = new Set(ed.hoyo.piezas.map(p => p.i));
+  ed.seleccion = new Set(ed.hoyo.piezas.map(pieza => pieza.i));
   hacerAccion(ed, 'espejo');
-  ed.sel.clear();
+  ed.seleccion.clear();
   ponerAlDia(ed);
 }
 function destrabarTodo(ed: Editor) {
   ed.hacer(() => {
-    for (const p of ed.hoyo.piezas) {
-      delete p.fija;
+    for (const pieza of ed.hoyo.piezas) {
+      delete pieza.fija;
     }
   });
 }

@@ -1,8 +1,10 @@
 /* Cada hoyo del juego admite hoyo en uno sin poderes, y cada cancha conserva su carácter.
-   Repite los tiros guardados en unos.json, también en espejo, y los vuelve a hacer con pulso humano. Si un hoyo cambió y su tiro ya no entra: npm run unos -- <cancha> <hoyo>
+   Repite los tiros guardados en unos.json, también en espejo, y los vuelve a hacer con pulso humano. Si un hoyo cambió
+   y su tiro ya no entra: npm run unos -- <cancha> <hoyo>
    Uso: tsx pruebas/unos.ts [cancha] */
 
-import { enUno, leer } from '../herramientas/unos';
+import { leerUnos } from '../herramientas/unos/archivo';
+import { enUno, type Uno } from '../herramientas/unos/buscar';
 import { normal } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
 import type { DatosHoyo } from '../src/canchas/tipos';
@@ -11,124 +13,147 @@ import { nuevoEntorno } from '../src/fisica/entorno';
 import { simular } from '../src/fisica/simular';
 import { compilar } from '../src/mundo/compilar';
 import { espejar } from '../src/mundo/espejar';
+import type { Mundo } from '../src/mundo/tipos';
 import './comun/azar';
 
-const solo = process.argv[2];
-const tiros = leer();
-const mal: string[] = [];
-let n = 0;
-let peor = 1;
-let cual = '';
-for (const c of CANCHAS) {
-  if (!solo || c.id === solo) {
-    for (const [i, d] of c.hoyos.entries()) {
-      const u = tiros[c.id]?.[i];
-      const q = `${c.id} ${i + 1}`;
-      n++;
-      if (!u) {
-        mal.push(`${q}: falta su tiro de hoyo en uno`);
+/** Con pulso humano, el tiro tiene que entrar al menos esta parte de las veces */
+const MINIMO = 0.04;
+
+const soloEsta = process.argv[2];
+const canchas = CANCHAS.filter(cancha => !soloEsta || cancha.id === soloEsta);
+probarHoyosEnUno();
+probarCaracter();
+
+function probarHoyosEnUno() {
+  const tiros = leerUnos();
+  const fallas: string[] = [];
+  let probados = 0;
+  let masDificil = { entra: 1, cual: '' };
+  for (const { id, hoyos } of canchas) {
+    for (const [i, datos] of hoyos.entries()) {
+      const cual = `${id} ${i + 1}`;
+      const uno = tiros[id]?.[i];
+      probados++;
+      if (!uno) {
+        fallas.push(`${cual}: falta su tiro de hoyo en uno`);
         continue;
       }
 
-      for (const esp of [false, true]) {
-        const m = compilar(esp ? espejar(d) : d);
-        const va = (a: number, f: number, t: number) => {
-          const x = esp ? Math.PI - a : a;
-          return enUno(
-            m,
-            simular(
-              m,
-              nuevaBola(m.salida),
-              Math.cos(x),
-              -Math.sin(x),
-              Math.min(1, f),
-              {},
-              nuevoEntorno(Math.max(0, t))
-            )
-          );
-        };
+      if (!entra(compilar(datos), uno)) {
+        fallas.push(`${cual}: el tiro guardado ya no entra`);
+        continue;
+      }
 
-        if (!esp && !va(...u)) {
-          mal.push(`${q}: el tiro guardado ya no entra`);
-          break;
-        }
-
-        const tanda = (cuantos: number) => {
-          let k = 0;
-          for (let j = 0; j < cuantos; j++) {
-            if (va(u[0] + normal() * 0.012, u[1] * (1 + normal() * 0.025), u[2] + normal() * 0.1)) {
-              k++;
-            }
-          }
-
-          return k / cuantos;
-        };
-
-        let r = tanda(200);
-        if (r < 0.1) {
-          r = tanda(2000);
-        } // cerca del mínimo, 200 tiros no alcanzan para saber: el azar solo da vuelta el resultado
-
-        if (r < 0.04) {
-          mal.push(
-            `${q}${esp ? ' en espejo' : ''}: con pulso humano entra el ${(r * 100).toFixed(1)} %, y el mínimo es 4 %`
+      for (const enEspejo of [false, true]) {
+        const parte = conPulsoHumano(compilar(enEspejo ? espejar(datos) : datos), uno, enEspejo);
+        if (parte < MINIMO) {
+          const donde = `${cual}${enEspejo ? ' en espejo' : ''}`;
+          fallas.push(
+            `${donde}: con pulso humano entra el ${(parte * 100).toFixed(1)} %, y el mínimo es 4 %`
           );
         }
 
-        if (r < peor) {
-          peor = r;
-          cual = q;
+        if (parte < masDificil.entra) {
+          masDificil = { entra: parte, cual };
         }
       }
     }
   }
-}
-console.log(
-  `${mal.length ? '✗' : '✓'} hoyo en uno: ${n} hoyos, todos con un tiro que entra sin poderes, también en espejo. Sabiendo el tiro, el más difícil es ${cual} (entra ${(peor * 100).toFixed(0)} de cada 100)${mal.length ? ': ' + mal.join('; ') : ''}`
-);
-// el protagonista de cada cancha está en sus seis hoyos, y no aparece en las otras
-type Lista = keyof DatosHoyo;
-const hay = (d: DatosHoyo, k: Lista) => (d[k] as unknown[] | undefined)?.length ?? 0;
-const raro: string[] = [];
-const CARACTER: Record<string, { tiene: (d: DatosHoyo) => boolean; ajeno: Lista[] }> = {
-  rebote: {
-    tiene: d => hay(d, 'bumpers') > 1,
-    ajeno: ['trampolines', 'ventiladores', 'portales', 'moviles', 'aspas']
-  },
-  salto: { tiene: d => hay(d, 'trampolines') > 0, ajeno: ['ventiladores', 'portales', 'moviles', 'aspas'] },
-  ventolera: {
-    tiene: d => hay(d, 'ventiladores') > 0,
-    ajeno: ['trampolines', 'portales', 'moviles', 'aspas']
-  },
-  neon: {
-    tiene: d => hay(d, 'moviles') + hay(d, 'aspas') > 0,
-    ajeno: ['trampolines', 'ventiladores', 'portales', 'bumpers']
-  },
-  puertas: { tiene: d => hay(d, 'portales') > 0, ajeno: ['trampolines', 'ventiladores', 'moviles'] },
-  rosquilla: {
-    tiene: d => hay(d, 'impulsos') > 0 && hay(d, 'cajas') + hay(d, 'moviles') > 0,
-    ajeno: ['trampolines', 'ventiladores', 'portales']
-  },
-  jardin: { tiene: d => hay(d, 'muros') > 2, ajeno: ['portales'] },
-  cascada: { tiene: d => (d.suma?.length ?? 0) === 5, ajeno: ['trampolines', 'portales'] }
-};
-for (const c of CANCHAS) {
-  if (CARACTER[c.id] && (!solo || c.id === solo)) {
-    for (const [i, d] of c.hoyos.entries()) {
-      const k = CARACTER[c.id];
-      if (!k.tiene(d)) {
-        raro.push(`${c.id} ${i + 1} no tiene su pieza`);
-      }
 
-      for (const a of k.ajeno) {
-        if (hay(d, a)) {
-          raro.push(`${c.id} ${i + 1} usa ${a}`);
-        }
+  const deCada100 = (masDificil.entra * 100).toFixed(0);
+  decir(
+    `hoyo en uno: ${probados} hoyos, todos con un tiro que entra sin poderes, también en espejo. Sabiendo el tiro, el más difícil es ${masDificil.cual} (entra ${deCada100} de cada 100)`,
+    fallas
+  );
+}
+function entra(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo = false): boolean {
+  const hacia = enEspejo ? Math.PI - angulo : angulo;
+  const bola = nuevaBola(mundo.salida);
+  const entorno = nuevoEntorno(Math.max(0, reloj));
+  return enUno(
+    mundo,
+    simular(mundo, bola, Math.cos(hacia), -Math.sin(hacia), Math.min(1, fuerza), {}, entorno)
+  );
+}
+/** Qué parte de las veces entra con el error de una mano */
+function conPulsoHumano(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo: boolean): number {
+  const tanda = (veces: number) => {
+    let entraron = 0;
+    for (let i = 0; i < veces; i++) {
+      const conError: Uno = [
+        angulo + normal() * 0.012,
+        fuerza * (1 + normal() * 0.025),
+        reloj + normal() * 0.1
+      ];
+      if (entra(mundo, conError, enEspejo)) {
+        entraron++;
       }
     }
+
+    return entraron / veces;
+  };
+
+  // cerca del mínimo, 200 tiros no alcanzan para saber: el azar solo da vuelta el resultado
+  const rapida = tanda(200);
+  return rapida < 0.1 ? tanda(2000) : rapida;
+}
+
+/** La pieza que distingue a cada cancha está en todos sus hoyos, y no usa las que son de otras */
+function probarCaracter() {
+  const cuantos = (datos: DatosHoyo, lista: Lista) => (datos[lista] as unknown[] | undefined)?.length ?? 0;
+  type Lista = keyof DatosHoyo;
+  const CARACTER: Record<string, { tiene: (datos: DatosHoyo) => boolean; ajeno: Lista[] }> = {
+    rebote: {
+      tiene: datos => cuantos(datos, 'bumpers') > 1,
+      ajeno: ['trampolines', 'ventiladores', 'portales', 'moviles', 'aspas']
+    },
+    salto: {
+      tiene: datos => cuantos(datos, 'trampolines') > 0,
+      ajeno: ['ventiladores', 'portales', 'moviles', 'aspas']
+    },
+    ventolera: {
+      tiene: datos => cuantos(datos, 'ventiladores') > 0,
+      ajeno: ['trampolines', 'portales', 'moviles', 'aspas']
+    },
+    neon: {
+      tiene: datos => cuantos(datos, 'moviles') + cuantos(datos, 'aspas') > 0,
+      ajeno: ['trampolines', 'ventiladores', 'portales', 'bumpers']
+    },
+    puertas: {
+      tiene: datos => cuantos(datos, 'portales') > 0,
+      ajeno: ['trampolines', 'ventiladores', 'moviles']
+    },
+    rosquilla: {
+      tiene: datos =>
+        cuantos(datos, 'impulsos') > 0 && cuantos(datos, 'cajas') + cuantos(datos, 'moviles') > 0,
+      ajeno: ['trampolines', 'ventiladores', 'portales']
+    },
+    jardin: { tiene: datos => cuantos(datos, 'muros') > 2, ajeno: ['portales'] },
+    cascada: { tiene: datos => cuantos(datos, 'suma') === 5, ajeno: ['trampolines', 'portales'] }
+  };
+  const fallas: string[] = [];
+  for (const { id, hoyos } of canchas) {
+    const caracter = CARACTER[id];
+    if (!caracter) {
+      continue;
+    }
+
+    for (const [i, datos] of hoyos.entries()) {
+      if (!caracter.tiene(datos)) {
+        fallas.push(`${id} ${i + 1} no tiene su pieza`);
+      }
+
+      const deOtras = caracter.ajeno.filter(lista => cuantos(datos, lista));
+      fallas.push(...deOtras.map(lista => `${id} ${i + 1} usa ${lista}`));
+    }
+  }
+
+  decir('carácter: cada cancha tiene su pieza en los seis hoyos y no usa las de las otras', fallas);
+}
+
+function decir(que: string, fallas: string[]) {
+  console.log(`${fallas.length ? '✗' : '✓'} ${que}${fallas.length ? ': ' + fallas.join('; ') : ''}`);
+  if (fallas.length) {
+    process.exitCode = 1;
   }
 }
-console.log(
-  `${raro.length ? '✗' : '✓'} carácter: cada cancha tiene su pieza en los seis hoyos y no usa las de las otras${raro.length ? ': ' + raro.join('; ') : ''}`
-);
-process.exitCode = mal.length || raro.length ? 1 : 0;
