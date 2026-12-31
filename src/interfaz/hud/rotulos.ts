@@ -22,7 +22,8 @@ export interface Rotulo {
 
 const dibujoDe = (e: Efecto) => ({ super: 'XL', fun: 'XS' })[e as string] ?? PODERES[e].icono;
 
-/** Arriba de cada pelota: sus efectos, la cara si se la puede elegir y, al empezar la partida, el nombre por un momento */
+/** Arriba de cada pelota: sus efectos, la cara solo si se la puede elegir para un poder y, al empezar la partida, el nombre
+    por un momento */
 export class Rotulos {
   private nodos = new Map<number, HTMLElement>();
   private caja = $('#rotulos');
