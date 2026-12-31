@@ -19,6 +19,7 @@ import { paso } from '../fisica/paso';
 import type { Evento } from '../fisica/tipos';
 import { distNav } from '../mundo/navegar';
 import { copaCerca } from '../mundo/suelo';
+import { especialDe } from './especiales';
 import type { Partida } from './partida';
 import type { Jugador, Lugar } from './tipos';
 
@@ -85,12 +86,15 @@ function juntarCajas(partida: Partida, jugador: Jugador) {
     }
 
     caja.vuelve = SEGUNDOS_SIN_CUBO;
-    const poder = jugador.poderes.length < MAX_PODERES ? sortearPoder(partida, i) : null;
-    if (poder) {
-      jugador.poderes.push(poder);
-    }
+    const { poderes } = especialDe(partida.config.canchas[partida.iCancha], partida.iHoyo);
+    for (let da = 0; da < poderes; da++) {
+      const poder = jugador.poderes.length < MAX_PODERES ? sortearPoder(partida, i) : null;
+      if (poder) {
+        jugador.poderes.push(poder);
+      }
 
-    partida.avisar({ a: 'bloque', j: jugador, i, poder });
+      partida.avisar({ a: 'bloque', j: jugador, i, poder });
+    }
   });
 }
 /** Lo que dice el mapa para esa caja o para el hoyo; si no dice nada, cualquiera. Sin rivales, solo los que sirven solo */

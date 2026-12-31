@@ -86,6 +86,16 @@ En **Ajustes → Video** hay seis niveles, de **muy bajos** a **muy altos**. De 
 
 Ahí mismo se elige el **estilo**: **normal**; **menos cuqui**, con los mismos colores pero sin personajes ni caritas, con letra derecha y paneles lisos; o **nada cuqui**, que además va sin confeti ni sorpresas en el cielo y con todo más plano. Los tres son coloridos.
 
+## Dos partidas nunca son iguales
+
+- **Las canchas** salen a veces espejadas: lo que iba para la izquierda va para la derecha.
+- **Las cajas `?`** cambian de lugar en cada partida, siempre donde se puede llegar. En línea, todos las ven en el mismo.
+- **Hoyos especiales:** más o menos uno de cada tres tiene algo distinto, y el cartel del comienzo lo avisa: el doble de cajas, dos poderes por caja o una pelota de otro deporte para cada uno.
+- **La música** se inventa sola. Cada cancha tiene su instrumento, su escala y su ritmo, y la canción cambia de tono de un hoyo al otro.
+- **La cámara** presenta cada hoyo desde otro lado, y los papelitos, la melodía al embocar y el festejo del público van cambiando.
+
+Los mapas del creador se juegan siempre tal cual se hicieron.
+
 ## Pelotas de otros deportes
 
 En cada hoyo hay por lo menos una pelota de otro deporte, y a cada uno de los demás le toca la mitad de las veces, sin repetirse: fútbol, futsal, básquet, vóley, handball, tenis, pádel, squash, ping-pong, golf, béisbol, sóftbol, waterpolo, pool (la bola 8), gimnasia rítmica o fitball. Es solo el aspecto: pesan, miden y ruedan igual. De quién es cada una lo dicen la estela y el nombre, y en línea todos ven las mismas. En Barrio Rosquilla van dibujadas como en la tele: planas y con una línea fina.

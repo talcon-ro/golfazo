@@ -33,10 +33,31 @@ export function abrirCubo({ j: jugador, i, poder }: Datos<'bloque'>) {
     return;
   }
 
-  sonar('bloque', seOye(cubo, jugador));
-  if (esDeAca(jugador)) {
-    aviso(poder ? `Conseguiste ${PODERES[poder].nombre}` : 'Ya tenés 3 poderes: este se perdió');
+  const anterior = elAnterior(jugador);
+  recien = { jugador, cuando: performance.now(), nombre: poder ? PODERES[poder].nombre : '' };
+  if (!anterior) {
+    sonar('bloque', seOye(cubo, jugador));
   }
+
+  if (esDeAca(jugador)) {
+    aviso(queSalio(recien.nombre, anterior));
+  }
+}
+
+/** El último poder que juntó alguien, y cuándo. Las cajas dobles dan dos a la vez: suenan una sola vez y se anuncian juntos */
+let recien: { jugador?: Jugador; cuando: number; nombre: string } = { cuando: 0, nombre: '' };
+/** El que acaba de salir de la misma caja. Vacío: este es el primero */
+const elAnterior = (jugador: Jugador) =>
+  recien.jugador === jugador && performance.now() - recien.cuando < 100 ? recien.nombre : '';
+
+function queSalio(nombre: string, anterior: string): string {
+  if (nombre) {
+    return `Conseguiste ${anterior ? `${anterior} y ` : ''}${nombre}`;
+  }
+
+  return anterior
+    ? `Conseguiste ${anterior}. El otro se perdió: ya tenés 3`
+    : 'Ya tenés 3 poderes: este se perdió';
 }
 
 /** El sonido propio de algunos poderes, además del que tienen todos */

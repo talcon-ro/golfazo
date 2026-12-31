@@ -142,6 +142,8 @@ export interface CanchaElegida {
   pel?: number;
   /** con qué momento del día arranca */
   hora?: number;
+  /** semilla de lo que cambia de una partida a otra: dónde caen las cajas "?" y qué hoyos son especiales */
+  caj?: number;
   /** un mapa hecho con el creador: reemplaza a la cancha i */
   m?: Mapa;
 }

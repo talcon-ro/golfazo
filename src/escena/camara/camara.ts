@@ -1,6 +1,7 @@
 /* La cámara: seguir la pelota, ver el hoyo entero y presentarlo */
 
 import * as THREE from 'three';
+import { otroNumero, uno } from '../../comun/azar';
 import { clamp, giro, mezcla, suave } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import type { Mundo } from '../../mundo/tipos';
@@ -12,6 +13,21 @@ const SOBRE_LA_PELOTA = 0.45;
 const PANORAMICA = { pitch: 1.02, zoom: 1 };
 /** segundos que tarda en presentar el hoyo: desde arriba, o volando desde el anterior */
 const INTRO = { desdeArriba: 2.8, volando: 3 };
+
+/** Un vuelo de un hoyo a otro. En la mitad del camino: cuánto sube, cuánto se aleja y cuánto se abre para un costado */
+interface Vuelo {
+  sube: number;
+  lejos: number;
+  costado: number;
+}
+const VUELOS: Vuelo[] = [
+  { sube: 0.3, lejos: 12, costado: 0 },
+  { sube: 0.14, lejos: 10, costado: 0.65 },
+  { sube: 0.14, lejos: 10, costado: -0.65 },
+  { sube: 0.6, lejos: 16, costado: 0.25 }
+];
+/** Desde qué costado baja la cámara en el primer hoyo */
+const BAJADAS = [-0.55, 0, 0.55];
 
 /** Un punto que se mira, y desde dónde: yaw es la vuelta alrededor, pitch la altura y dist la distancia */
 interface Encuadre extends V3 {
@@ -47,6 +63,9 @@ export class Camara {
   private intro = 0;
   private duraIntro = 1;
   private vuelo = false;
+  /** cuál de los VUELOS toca, y desde qué costado baja en el primer hoyo */
+  private cualVuelo = -1;
+  private bajada = 0;
   /** desde dónde sale el vuelo */
   private salida: Encuadre = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0.5, dist: 8 };
 
@@ -91,9 +110,16 @@ export class Camara {
     this.temblor = 0;
     this.elegirPanoramica();
     this.sigue.set(punto.x, punto.y, punto.z);
+    this.elegirVuelo();
     this.duraIntro = this.vuelo ? INTRO.volando : INTRO.desdeArriba;
     this.intro = conIntro ? this.duraIntro : 0;
     this.mezcla = conIntro && !this.vuelo ? 1 : 0;
+  }
+
+  /** Cada hoyo se presenta distinto del anterior */
+  private elegirVuelo() {
+    this.cualVuelo = otroNumero(VUELOS.length, this.cualVuelo);
+    this.bajada = uno(BAJADAS);
   }
 
   /** El mundo se corrió (cambió el hoyo de la demo): se corre con él, sin que se note */
@@ -314,7 +340,7 @@ export class Camara {
       x: mezcla(sigue.x, centro.x, t),
       y: mezcla(sigue.y + SOBRE_LA_PELOTA, centro.y, t),
       z: mezcla(sigue.z, centro.z, t),
-      yaw: giro(this.yaw, panoramica.yaw, t),
+      yaw: giro(this.yaw, panoramica.yaw, t) + (this.intro > 0 ? this.bajada * t : 0),
       pitch: mezcla(this.pitch, panoramica.pitch, t),
       dist: mezcla(this.dist, lejos, t)
     };
@@ -337,14 +363,15 @@ export class Camara {
   /** Del hoyo anterior a este, con un arco por arriba */
   private volar(encuadre: Encuadre) {
     const { salida } = this;
+    const { sube, lejos, costado } = VUELOS[this.cualVuelo];
     const t = suave(clamp(1 - this.intro / this.duraIntro, 0, 1));
     const arco = Math.sin(t * Math.PI);
     encuadre.x = mezcla(salida.x, encuadre.x, t);
     encuadre.y = mezcla(salida.y + SOBRE_LA_PELOTA, encuadre.y, t) + arco * 1.5;
     encuadre.z = mezcla(salida.z, encuadre.z, t);
-    encuadre.yaw = giro(salida.yaw, encuadre.yaw, t);
-    encuadre.pitch = mezcla(salida.pitch, encuadre.pitch, t) + arco * 0.3;
-    encuadre.dist = mezcla(salida.dist, encuadre.dist, t) + arco * 12;
+    encuadre.yaw = giro(salida.yaw, encuadre.yaw, t) + arco * costado;
+    encuadre.pitch = mezcla(salida.pitch, encuadre.pitch, t) + arco * sube;
+    encuadre.dist = mezcla(salida.dist, encuadre.dist, t) + arco * lejos;
   }
 
   private ubicar({ x, y, z, yaw, pitch, dist }: Encuadre, dt = 0) {
