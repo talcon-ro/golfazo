@@ -35,16 +35,31 @@ export function panelColores(ed: Editor) {
 
   abrirHoja(ed, 'colores', 'Pintar', panel);
 }
-/** Dos llaves que se pueden combinar: hielo y fantasma */
+/** Hielo se combina con cualquiera. Fantasma y falso son opuestos: prender uno apaga el otro */
 function tiposDePiso(ed: Editor, caminos: Pieza[]) {
-  const una = (nombre: string, icono: string, cual: 'hie' | 'fan') =>
+  const una = (nombre: string, icono: string, cual: 'hie' | 'fan' | 'fal', apaga?: 'fan' | 'fal') =>
     llave(
       nombre,
       icono,
       caminos.every(pieza => pieza[cual]),
-      si => cambiar(ed, esCamino, pieza => pon(pieza, cual, si), cual)
+      si =>
+        cambiar(
+          ed,
+          esCamino,
+          pieza => {
+            pon(pieza, cual, si);
+            if (si && apaga) {
+              pon(pieza, apaga, false);
+            }
+          },
+          cual
+        )
     );
-  return [una('Piso de hielo', E.hielo, 'hie'), una('Piso fantasma', E.fantasma, 'fan')];
+  return [
+    una('Piso de hielo', E.hielo, 'hie'),
+    una('Piso fantasma', E.fantasma, 'fan', 'fal'),
+    una('Piso falso', E.falso, 'fal', 'fan')
+  ];
 }
 export function pintura(ed: Editor): HTMLElement {
   const camino = ed.elegidas.find(esCamino);

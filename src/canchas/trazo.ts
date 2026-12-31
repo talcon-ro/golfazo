@@ -408,9 +408,14 @@ export class Trazo {
     return this;
   }
 
-  /** Los pisos que se dibujen ahí adentro están, pero no se ven: aparecen recién donde anda la pelota */
+  /** Los pisos que se dibujen ahí adentro están, pero no se ven */
   fantasma(dibujar: (trazo: Trazo) => void) {
     return this.conPisos({ i: true }, dibujar);
+  }
+
+  /** Los que se dibujen ahí adentro no están: tienen las mismas paredes que uno fantasma, pero la pelota se cae */
+  falso(dibujar: (trazo: Trazo) => void) {
+    return this.conPisos({ n: true }, dibujar);
   }
 
   /** Los pisos que se dibujen ahí adentro están congelados */

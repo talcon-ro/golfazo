@@ -1,11 +1,12 @@
 /* El piso de cada hoyo, recortado alrededor de las copas, y la baldosa de salida */
 import * as THREE from 'three';
+import type { Piso } from '../../canchas/tipos';
 import type { V3 } from '../../comun/tipos';
 import { MEDIDAS } from '../../configuracion/medidas';
 import { adentro, distSeg } from '../../mundo/geometria';
 import type { Mundo } from '../../mundo/tipos';
 import { pisoProfundo } from '../comun/colores';
-import { aclara, enCancha, type HoyoEnObra, type Obra } from './obra';
+import { aclara, enCancha, type HoyoEnObra, type Obra, type PisoEnObra } from './obra';
 
 /** Las copas que se dibujan. En el creador, un mapa a medio hacer puede no tener */
 export const copasDe = (mundo: Mundo) => (mundo.datos.falta?.includes('h') ? [] : mundo.hoyos);
@@ -63,21 +64,34 @@ function recortarCopas(
 }
 
 /** Agrega el piso de un hoyo, con los agujeros de las copas */
-export function ponerPiso(obra: Obra, { mundo, origen, numero, colorPiso }: HoyoEnObra) {
-  const copas = copasDe(mundo);
-  const dibujo = obra.aero ? (mundo.datos.suelo ?? numero) % 6 : numero;
+export function ponerPiso(obra: Obra, hoyo: HoyoEnObra) {
+  const { mundo } = hoyo;
   for (let i = 0; i < mundo.piso.length; i += 9) {
     const propio = mundo.datos.pisos[mundo.pisoDeCadaUno[i / 9]];
-    recortarCopas(copas, mundo.piso.slice(i, i + 9), (t, copa) => {
-      const punta = (j: number) => enCancha(origen, t[j], t[j + 1], t[j + 2]);
-      const { malla, hoyos } = propio?.i ? obra.pisoFantasma : obra.piso;
-      malla.triangulo(punta(0), punta(3), punta(6), propio?.c ?? colorPiso, [
-        [dibujo, copa.x + origen.x, copa.z + origen.z, copa.y + origen.y]
-      ]);
-      const hoyo = propio?.f ? DE_TODOS : numero;
-      hoyos.push(hoyo, hoyo, hoyo);
-    });
+    ponerTriangulo(obra, hoyo, propio?.i ? obra.pisoFantasma : obra.piso, mundo.piso.slice(i, i + 9), propio);
   }
+
+  for (let i = 0; i < mundo.falsos.length; i += 9) {
+    ponerTriangulo(obra, hoyo, obra.pisoFalso, mundo.falsos.slice(i, i + 9));
+  }
+}
+
+function ponerTriangulo(
+  obra: Obra,
+  { mundo, origen, numero, colorPiso }: HoyoEnObra,
+  { malla, hoyos }: PisoEnObra,
+  triangulo: number[],
+  propio?: Piso
+) {
+  const dibujo = obra.aero ? (mundo.datos.suelo ?? numero) % 6 : numero;
+  recortarCopas(copasDe(mundo), triangulo, (t, copa) => {
+    const punta = (j: number) => enCancha(origen, t[j], t[j + 1], t[j + 2]);
+    malla.triangulo(punta(0), punta(3), punta(6), propio?.c ?? colorPiso, [
+      [dibujo, copa.x + origen.x, copa.z + origen.z, copa.y + origen.y]
+    ]);
+    const hoyo = propio?.f ? DE_TODOS : numero;
+    hoyos.push(hoyo, hoyo, hoyo);
+  });
 }
 
 /** Un tono del mismo piso: más oscuro, o más claro si el piso ya es muy oscuro. Nunca blanco: se perdería la pelota blanca */

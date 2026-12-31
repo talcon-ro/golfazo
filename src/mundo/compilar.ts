@@ -20,15 +20,15 @@ import {
 import { navegar } from './navegar';
 import { armarParedes, levantarPared } from './paredes';
 import { armarPasos } from './pasos';
-import { armarPisos, type Pisos } from './pisos';
+import { armarPisos, noSeVe, type Pisos } from './pisos';
 import { alturaLista } from './suelo';
 import type { Copa, Mundo, Nav } from './tipos';
 
 /** Pone puntos del plano a la altura del piso */
 export type EnPiso = (x: number, v: number) => V3;
-function buscadorDePiso(datos: DatosHoyo, { triangulos, contornos: polis }: Pisos, blando: boolean): EnPiso {
+function buscadorDePiso(datos: DatosHoyo, { todos, contornos: polis }: Pisos, blando: boolean): EnPiso {
   return (x, v) => {
-    let y = alturaLista(triangulos, x, -v);
+    let y = alturaLista(todos, x, -v);
     if (Number.isNaN(y) && blando) {
       y = alturaDelBorde(polis, x, -v);
     }
@@ -99,7 +99,7 @@ export function compilar(datos: DatosHoyo, blando = false): Mundo {
   const cajas = armarCajas(datos, enPiso, malla);
 
   // celdas de búsqueda: de 1 × 1, con un poco de aire alrededor
-  const caja = limitesDe(pisos.triangulos);
+  const caja = limitesDe(pisos.todos);
   const celdasX = Math.floor(caja.x0 - 2);
   const celdasZ = Math.floor(caja.z0 - 2);
   const columnas = Math.ceil(caja.x1 + 2) - celdasX;
@@ -119,13 +119,15 @@ export function compilar(datos: DatosHoyo, blando = false): Mundo {
     pisoDeCadaUno: pisos.de,
     helados: pisos.contornos.filter((_, i) => datos.pisos[i].f),
     contornos: pisos.contornos,
+    falsos: pisos.porPiso.filter((_, i) => datos.pisos[i].n).flat(),
+    noSeVen: pisos.contornos.filter((_, i) => noSeVe(datos.pisos[i])),
     costados,
     lindes,
     paredes,
     cajas,
     bumpers: (datos.bumpers || []).map(b => enPiso(...b)),
     trampolines: armarTrampolines(datos, enPiso),
-    ventiladores: armarVentiladores(datos, pisos.triangulos),
+    ventiladores: armarVentiladores(datos, pisos.todos),
     aspas: armarAspas(datos, enPiso),
     portales: armarPortales(datos, enPiso),
     pasos,

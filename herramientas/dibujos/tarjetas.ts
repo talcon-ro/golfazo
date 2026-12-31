@@ -12,8 +12,8 @@ interface Foto {
   yaw: number;
   /** a qué punto del hoyo mira [x, altura, v]. Si falta, al medio de la cancha */
   en?: [number, number, number];
-  /** por dónde anduvo la pelota, para que se vea el piso fantasma: [x, v]. Si falta, no hay pelota */
-  rastro?: [number, number][];
+  /** dónde está la pelota, para que se note que hay piso donde no se ve: [x, v]. Si falta, no hay pelota */
+  bola?: [number, number];
 }
 const COMUN: Foto = { hoyo: 0, dist: 50, pitch: 0.78, yaw: 1.2 };
 const FOTOS: Record<string, Foto> = {
@@ -38,14 +38,7 @@ const FOTOS: Record<string, Foto> = {
     pitch: 0.72,
     yaw: 1.2,
     en: [4.6, 0, 8],
-    rastro: [
-      [-0.8, 6.6],
-      [-1, 8.2],
-      [-1.2, 9.8],
-      [0.4, 10.2],
-      [2, 10.4],
-      [3.4, 10.5]
-    ]
+    bola: [0, 12.6]
   }
 };
 
@@ -54,7 +47,7 @@ await conPagina('visor.html', [520, 400], async pagina => {
   for (const id of pedidas.length ? pedidas : Object.keys(FOTOS)) {
     const { hoyo, ...camara } = FOTOS[id];
     const cancha = CANCHAS.findIndex(c => c.id === id);
-    const opciones = JSON.stringify({ general: !camara.en, cuadros: 12, sinBola: !camara.rastro, ...camara });
+    const opciones = JSON.stringify({ general: !camara.en, cuadros: 12, sinBola: !camara.bola, ...camara });
     await pagina.evaluate(`void visor(${cancha}, ${hoyo}, ${opciones})`);
     await pagina.screenshot({ path: rutaDelProyecto(`public/canchas/${id}.jpg`), type: 'jpeg', quality: 82 });
     console.log(id);

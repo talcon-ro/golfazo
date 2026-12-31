@@ -4,17 +4,18 @@ import type { DatosHoyo, Piso } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
 import { distSeg } from './geometria';
 import { Mat, type Malla } from './malla';
-import type { Pisos } from './pisos';
+import { noSeVe, type Pisos } from './pisos';
 import { alturaLista } from './suelo';
 import type { Costado, Linde, Paso } from './tipos';
 
-/** Qué hay del otro lado de un pedacito de borde. "abierto" es un borde sin pared o un escalón hacia abajo; "seguido", piso continuo o el pie de un escalón */
-type Lado = 'pared' | 'abierto' | 'seguido' | 'paso';
+/** Qué hay del otro lado de un pedacito de borde. "abierto" es un borde sin pared o un escalón hacia abajo; "seguido", piso
+    continuo o el pie de un escalón; "falso", un piso que no está: se dibuja como si siguiera, pero ahí se termina */
+type Lado = 'pared' | 'abierto' | 'seguido' | 'paso' | 'falso';
 interface OtroLado {
   lado: Lado;
   /** cuánto baja el escalón */
   baja: number;
-  /** este piso se ve y el de al lado es fantasma */
+  /** este piso se ve y el de al lado no */
   linde: boolean;
 }
 /** Un pedazo de borde que lleva pared, y su color */
@@ -22,7 +23,7 @@ export interface TramoPared {
   a: V3;
   b: V3;
   color?: string;
-  /** rodea un piso fantasma */
+  /** rodea un piso que no se ve */
   flota: boolean;
 }
 /** ¿Dos pedacitos de borde seguidos se dibujan juntos? */
@@ -82,7 +83,12 @@ class Bordes {
       return { lado: this.esAbierto(p.x, p.z) ? 'abierto' : 'pared', baja: 0, linde: false };
     }
 
-    const linde = !this.datos.pisos[propio].i && !!this.datos.pisos[cual].i;
+    const { pisos } = this.datos;
+    const linde = !noSeVe(pisos[propio]) && noSeVe(pisos[cual]);
+    if (pisos[cual].n && !pisos[propio].n) {
+      return { lado: 'falso', baja: 0, linde };
+    }
+
     if (Math.abs(altura - p.y) <= 0.12 || altura > p.y) {
       return { lado: 'seguido', baja: 0, linde };
     }
@@ -108,31 +114,37 @@ export function armarBordes(datos: DatosHoyo, pisos: Pisos, pasos: Paso[], malla
   const costados: Costado[] = [];
   const lindes: Linde[] = [];
   const conPared: TramoPared[] = [];
-  const cerrar = (a: V3, b: V3, { w: color, i: fantasma }: Piso, { lado, baja, linde }: OtroLado) => {
+  const cerrar = (a: V3, b: V3, piso: Piso, { lado, baja, linde }: OtroLado) => {
+    const { w: color } = piso;
+    const flota = noSeVe(piso);
     if (lado === 'pared') {
-      conPared.push({ a, b, color, flota: !!fantasma });
+      conPared.push({ a, b, color, flota });
     }
 
     if (linde) {
       lindes.push({ a, b, color });
     }
 
-    if (lado === 'seguido') {
+    // un piso falso no tiene con qué chocar
+    if (lado === 'seguido' || piso.n) {
       return;
     }
 
     // cara lateral: honda si da al vacío, corta si hay un escalón
     const alto = lado === 'abierto' && baja > 0 ? baja + 0.2 : 40;
     const hasta = Math.min(alto, 7);
-    costados.push({
-      a,
-      b,
-      alto,
-      pared: lado === 'pared',
-      color,
-      ...(lado === 'paso' ? { paso: true } : {}),
-      ...(fantasma ? { fantasma: true } : {})
-    });
+    if (lado !== 'falso') {
+      costados.push({
+        a,
+        b,
+        alto,
+        pared: lado === 'pared',
+        color,
+        ...(lado === 'paso' ? { paso: true } : {}),
+        ...(flota ? { fantasma: true } : {})
+      });
+    }
+
     malla.cuadrado(Mat.BORDE, a, { ...a, y: a.y - hasta }, { ...b, y: b.y - hasta }, b);
   };
 

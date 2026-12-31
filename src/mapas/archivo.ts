@@ -88,7 +88,7 @@ function leerPieza(q: Crudo, i: number): Pieza | null {
     }
   }
 
-  for (const k of ['rec', 'hie', 'fan', 'fija']) {
+  for (const k of ['rec', 'hie', 'fan', 'fal', 'fija']) {
     if (q[k] === true) {
       p[k] = true;
     }

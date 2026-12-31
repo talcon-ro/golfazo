@@ -68,7 +68,7 @@ function ponerMira(jugador: Jugador, cuadro: Cuadro) {
     fuerza,
     tira: !!tiro,
     miras,
-    altura: escena.altura,
+    altura: escena.alturaALaVista,
     t: escena.reloj,
     escala: escena.cam.modo === 2 ? 1.7 : 1
   });

@@ -3,7 +3,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { CANCHAS } from '../../src/canchas/indice';
-import type { DatosHoyo } from '../../src/canchas/tipos';
+import type { DatosHoyo, Piso } from '../../src/canchas/tipos';
 import type { V3 } from '../../src/comun/tipos';
 import { compilar } from '../../src/mundo/compilar';
 import { distNav } from '../../src/mundo/navegar';
@@ -80,14 +80,21 @@ const pisosYParedes = (mundo: Mundo) => [
   ...mundo.contornos.map((contorno, i) =>
     poligono(
       contorno.map(({ x, z }) => [x, z]),
-      // los fantasma van más apagados
-      `fill="${colorDeAltura(contorno)}" fill-opacity="${mundo.datos.pisos[i].i ? 0.4 : 1}" stroke="#0003" stroke-width=".04"`
+      `fill="${colorDeAltura(contorno)}" fill-opacity="${seNota(mundo.datos.pisos[i])}" stroke="#0003" stroke-width=".04"`
     )
   ),
   ...mundo.paredes.map(pared => poligono(bordeDe(pared), 'fill="#fff" stroke="#222" stroke-width=".05"')),
   ...mundo.cajas.map(caja => poligono(caja.esquinas, `fill="${caja.muro ? '#fff' : '#f95'}"`)),
   ...mundo.bumpers.map(bumper => circulo(bumper, 0.52, 'fill="#f33"'))
 ];
+/** Los fantasma van más apagados, y los falsos casi no están */
+function seNota({ i: fantasma, n: falso }: Piso): number {
+  if (falso) {
+    return 0.08;
+  }
+
+  return fantasma ? 0.4 : 1;
+}
 /** Cuanto más alto el piso, más claro y más verde */
 function colorDeAltura(contorno: V3[]): string {
   const altura = contorno.reduce((suma, { y }) => suma + y, 0) / contorno.length;

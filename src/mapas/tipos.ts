@@ -114,8 +114,10 @@ export interface Pieza {
   cw?: string;
   /** piso helado */
   hie?: boolean;
-  /** piso fantasma: solo se ve donde anda una pelota */
+  /** piso fantasma: está, pero no se ve */
   fan?: boolean;
+  /** piso falso: no se ve, y tampoco está */
+  fal?: boolean;
 
   /* ---- según la pieza ---- */
   /** hoyo: golpes que suma embocar en esta copa */

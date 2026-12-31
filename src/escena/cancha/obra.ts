@@ -50,7 +50,9 @@ export interface Obra {
   /** paredes, torres y bloques */
   macizo: Malla;
   piso: PisoEnObra;
+  /** los que no se ven jugando: solo se dibujan mientras se edita un mapa */
   pisoFantasma: PisoEnObra;
+  pisoFalso: PisoEnObra;
   /** franjas de aviso y baldosas de salida */
   marcas: Malla;
   adornos: Puesto[];
@@ -125,6 +127,7 @@ export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo:
     macizo,
     piso: { malla: new Malla(), hoyos: [] },
     pisoFantasma: { malla: new Malla(), hoyos: [] },
+    pisoFalso: { malla: new Malla(), hoyos: [] },
     marcas: new Malla(),
     adornos: [],
     geles: [],
