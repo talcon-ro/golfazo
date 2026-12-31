@@ -23,8 +23,9 @@ const EFECTOS: Efecto[] = [
   'reversi'
 ];
 
-/** El nombre se ve una sola vez, estos segundos: la primera vez que aparece cada pelota en el primer hoyo */
-const DURA_EL_NOMBRE = 4;
+/** El nombre se ve una sola vez: la primera vez que aparece cada pelota en el primer hoyo. Pasa rápido y medio
+    transparente, para que no tape el juego. segundos: cuánto dura. opacidad: lo más que se llega a ver, de 0 a 1 */
+const NOMBRE = { segundos: 1.6, opacidad: 0.6 };
 const yaSeVio = new Map<number, number>();
 let primerHoyo = '';
 const hoyoActual = () => `${juego.partida.iCancha}/${juego.partida.iHoyo}`;
@@ -33,15 +34,15 @@ export function empezarNombres() {
   yaSeVio.clear();
   primerHoyo = hoyoActual();
 }
-/** Cuánto se ve el nombre, de 0 a 1: aparece rápido y se va de a poco */
+/** Cuánto se ve el nombre en este momento: aparece rápido y se va de a poco */
 function opacidadDelNombre(jugador: number, dt: number): number {
   const t = yaSeVio.get(jugador) ?? 0;
-  if (t >= DURA_EL_NOMBRE || hoyoActual() !== primerHoyo || juego.escena.cam.enIntro) {
+  if (t >= NOMBRE.segundos || hoyoActual() !== primerHoyo || juego.escena.cam.enIntro) {
     return 0;
   }
 
   yaSeVio.set(jugador, t + dt);
-  return Math.min(1, t * 5 + 0.01, (DURA_EL_NOMBRE - t) * 2.5);
+  return NOMBRE.opacidad * Math.min(1, t * 5 + 0.02, (NOMBRE.segundos - t) * 2.5);
 }
 
 /** Pone los carteles de este cuadro */
