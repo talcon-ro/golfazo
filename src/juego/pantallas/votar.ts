@@ -2,7 +2,7 @@
 
 import { CANCHAS } from '../../canchas/indice';
 import type { DatosCancha } from '../../canchas/tipos';
-import { barajar } from '../../comun/azar';
+import { mezclar } from '../../comun/azar';
 import { cara } from '../../interfaz/cara';
 import { el, todos } from '../../interfaz/dom';
 import { botonCancha } from '../../interfaz/tarjetaCancha';
@@ -55,7 +55,7 @@ const numeroDeLaUltima = () => {
 function sortearOpciones(): number[] {
   const ultima = numeroDeLaUltima();
   const otras = CANCHAS.map((_, i) => i).filter(i => i !== ultima);
-  return [...barajar(otras).slice(0, NUEVAS), ultima];
+  return [...mezclar(otras).slice(0, NUEVAS), ultima];
 }
 const canchaVotada = (numero: number): DatosCancha =>
   numero === MAPA_PROPIO ? canchaDe(ultimaCancha()) : CANCHAS[numero];
@@ -201,7 +201,7 @@ class Votacion {
     const cuantos = this.ops.map((_, opcion) => votos.filter(v => v === opcion).length);
     const maximo = Math.max(...cuantos);
     const empatadas = cuantos.flatMap((n, opcion) => (n === maximo ? [opcion] : []));
-    const [ganadora] = barajar(empatadas);
+    const [ganadora] = mezclar(empatadas);
     juego.sala?.enviar({ k: 'gana', o: ganadora });
     this.anunciar(ganadora, () => jugar(this.ops[ganadora]));
   }

@@ -160,30 +160,30 @@ function rebote({ puesto, conTorre }: Pelota) {
   return conTorre ? { cada: 0.8 + puesto * 0.04, alto: 0.4 } : { cada: 1.05, alto: 0.2 };
 }
 
-/** Se aplasta al tocar el piso y al despegar. u: en qué parte del rebote va, de 0 a 1 */
-function aplaste(u: number) {
-  if (u < 0.14) {
-    return -(0.14 - u) * 1.3;
+/** Se aplasta al tocar el piso y al despegar. parte: por dónde va el rebote, de 0 a 1 */
+function aplaste(parte: number) {
+  if (parte < 0.14) {
+    return -(0.14 - parte) * 1.3;
   }
 
-  return u > 0.9 ? -(u - 0.9) : 0.04;
+  return parte > 0.9 ? -(parte - 0.9) : 0.04;
 }
 
 /** Ya en su lugar, festeja a los saltos. t: segundos desde que cayó */
 function festejando(pelota: Pelota, t: number): Postura {
   const { cada, alto } = rebote(pelota);
   const saltos = t / cada;
-  const u = saltos % 1;
+  const parte = saltos % 1;
   const gana = pelota.puesto === 1;
   const fuerza = alto * clamp(t * 1.1 + 0.15, 0, 1) * (gana && t < 1.3 ? 0.35 : 1);
   const daUnaVuelta = pelota.conTorre && !gana && floor(saltos) % 5 === 4;
   return {
     x: pelota.x,
-    sube: 4 * u * (1 - u) * fuerza,
+    sube: 4 * parte * (1 - parte) * fuerza,
     z: pelota.z,
     vuelta: 0,
-    giro: daUnaVuelta ? suave(u) * TAU : 0,
-    estira: 1 + aplaste(u) - max(0, 0.2 - t) * 0.8
+    giro: daUnaVuelta ? suave(parte) * TAU : 0,
+    estira: 1 + aplaste(parte) - max(0, 0.2 - t) * 0.8
   };
 }
 
@@ -256,28 +256,28 @@ function aplaudir({ manos: [izquierda, derecha], conTorre, fase }: Pelota, t: nu
   derecha.rotation.set(-0.5, 0, 0.9 - abre * 0.5);
 }
 
-/** Saluda con una mano, levanta la copa con la otra y le cae la corona del cielo. e: segundos desde que cayó */
+/** Saluda con una mano, levanta la copa con la otra y le cae la corona del cielo. desde: segundos desde que cayó */
 function levantarLaCopa(
   { manos: [izquierda, derecha], jugador, fase }: Pelota,
   { corona, copa }: NonNullable<Pelota['trofeos']>,
-  e: number,
+  desde: number,
   t: number
 ) {
-  const sube = suave((e - 0.75) / 0.5);
+  const sube = suave((desde - 0.75) / 0.5);
   const saludo = sin(t * 7 + fase);
   izquierda.position.set(-1.22 - saludo * 0.06, mezcla(0.1, 0.72, sube) + saludo * 0.1, 0.3);
   izquierda.rotation.set(0, 0, 0.5 + saludo * 0.35);
   derecha.position.set(1.24, mezcla(-0.1, 0.62, sube) + sin(t * 4.5) * 0.05, 0.38);
   derecha.rotation.set(0, 0, -0.12 + sin(t * 2.2) * 0.06);
-  copa.visible = e > 0.7;
-  copa.scale.setScalar(max(0.001, conRebote((e - 0.75) / 0.45) * 1.02));
+  copa.visible = desde > 0.7;
+  copa.scale.setScalar(max(0.001, conRebote((desde - 0.75) / 0.45) * 1.02));
   copa.rotation.y = t * 1.1;
 
   const cabeza = cabezaDe(jugador);
-  const cae = clamp((e - 0.1) / 0.5, 0, 1);
+  const cae = clamp((desde - 0.1) / 0.5, 0, 1);
   const alto = cabeza === 'bonete' || cabeza === 'gorra' ? 1.12 : 1.02;
-  const rebota = e > 0.6 && e < 0.95 ? sin(((e - 0.6) / 0.35) * PI) * 0.16 : 0;
-  corona.visible = e > 0.1;
+  const rebota = desde > 0.6 && desde < 0.95 ? sin(((desde - 0.6) / 0.35) * PI) * 0.16 : 0;
+  corona.visible = desde > 0.1;
   corona.position.set(0, alto + 5 * (1 - cae * cae) + rebota, 0);
   corona.rotation.set(0, (1 - cae) * 6 + 0.3, -0.08);
   corona.scale.setScalar(cabeza === 'oso' ? 0.88 : 1);

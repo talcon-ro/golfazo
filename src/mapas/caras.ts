@@ -14,6 +14,18 @@ export interface Cara {
   bordes: (string | null)[];
 }
 
+/** El promedio de las puntas */
+export const centroDe = ({ puntos }: Cara): Par => [
+  puntos.reduce((suma, punta) => suma + punta[0], 0) / puntos.length,
+  puntos.reduce((suma, punta) => suma + punta[1], 0) / puntos.length
+];
+/** El doble del área de un contorno. El signo dice para qué lado se recorren sus puntas */
+export const dobleDelArea = (contorno: Par[]) =>
+  contorno.reduce((suma, a, i) => {
+    const b = contorno[(i + 1) % contorno.length];
+    return suma + (a[0] * b[1] - b[0] * a[1]);
+  }, 0);
+
 const distancia = (a: number[], b: number[]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 /** Dónde se cruzan los segmentos a-b y c-d. null: no se cruzan */
@@ -323,13 +335,8 @@ export interface Borde {
 export function bordes(pieza: Pieza): Borde[] {
   return caras(pieza).flatMap(({ puntos, alturas, bordes: nombres }) => {
     const n = puntos.length;
-    let area = 0;
-    puntos.forEach((a, i) => {
-      const b = puntos[(i + 1) % n];
-      area += a[0] * b[1] - b[0] * a[1];
-    });
-    // el signo del área dice para qué lado se recorren las puntas, y con eso cuál es el lado de afuera
-    const sentido = area < 0 ? -1 : 1;
+    // para qué lado se recorren las puntas dice cuál es el lado de afuera
+    const sentido = dobleDelArea(puntos) < 0 ? -1 : 1;
     return puntos.flatMap((a, i) => {
       const nombre = nombres[i];
       const b = puntos[(i + 1) % n];

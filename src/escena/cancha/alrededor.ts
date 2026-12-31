@@ -3,14 +3,13 @@ import * as THREE from 'three';
 import type { Ambientacion } from '../../canchas/tipos';
 import { GRADO, TAU } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
-import { distSeg } from '../../mundo/geometria';
+import { adentro, distSeg } from '../../mundo/geometria';
 import { suelo } from '../../mundo/suelo';
 import { ADORNOS } from '../adornos/adornos';
 import { PASTO, PASTO_OSCURO, VEREDA } from '../barrio/colores';
 import { rumbo as haciaHoyo } from '../camara/rumbo';
 import type { Sitio } from '../personajes/tipos';
 import { aclara, ALTO_TORRE, oscurece, type HoyoEnObra, type Obra } from './obra';
-import { dentro } from './piso';
 
 const VERDE = '#86bb67';
 const GRIS = '#d3d0e2';
@@ -189,7 +188,7 @@ export function mirarAlrededor(obra: Obra): Alrededor {
         const [u, v] = [x - origen.x, z - origen.z];
         return (
           !bordeCerca(mundo.contornos, u, v, r) &&
-          !mundo.contornos.some(p => dentro(p, u, v)) &&
+          !mundo.contornos.some(contorno => adentro(contorno, u, v)) &&
           mundo.ventiladores.every(
             ventilador => Math.hypot(ventilador.x + origen.x - x, ventilador.z + origen.z - z) > r + 1
           )

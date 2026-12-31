@@ -6,7 +6,7 @@ import { suelo } from '../mundo/suelo';
 import type { Mundo } from '../mundo/tipos';
 import { aDatos } from './aDatos';
 import { alturaCara, enCara } from './altura';
-import { caras, corta, type Cara } from './caras';
+import { caras, centroDe, corta, type Cara } from './caras';
 import { conectar } from './conectar';
 import { esCamino, vaEnPiso } from './piezas';
 import { tapado, tapan } from './tapar';
@@ -278,10 +278,6 @@ function encimados(caminos: Pieza[]): Aviso[] {
 
   return l;
 }
-const centroDe = ({ puntos: p }: Cara): Par => [
-  p.reduce((s, q) => s + q[0], 0) / p.length,
-  p.reduce((s, q) => s + q[1], 0) / p.length
-];
 /** La mayor, mirando en el centro de cada cara que cae adentro de una del otro. Cero si no se enciman */
 function diferenciaDeAltura(unas: Cara[], otras: Cara[]): number {
   let mayor = 0;

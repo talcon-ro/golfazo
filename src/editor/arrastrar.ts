@@ -192,8 +192,8 @@ export function ponerPiezas(ed: Editor, { antes, ahora }: GestoMover) {
     sube = Number.isNaN(piso) ? pisoMasCerca(ed, ahora.x, ahora.v) : piso;
   }
 
-  ed.fantasma.g.position.set(x, sube, -v);
-  ed.fantasma.g.rotation.y = giro;
+  ed.fantasma.grupo.position.set(x, sube, -v);
+  ed.fantasma.grupo.rotation.y = giro;
 }
 /** ¿Dejarlo así taparía un hoyo? Se ve en rojo antes de soltar */
 export function mirarSiTapa(ed: Editor, gesto: GestoManija | GestoMover) {

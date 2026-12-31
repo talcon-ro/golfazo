@@ -29,7 +29,7 @@ export const adentro = (contorno: { x: number; z: number }[], x: number, z: numb
   return estaAdentro;
 };
 /** Triangulación por orejas en planta (los contornos son simples y chicos) */
-export function triangular(contorno: { x: number; z: number }[]): number[] {
+function triangular(contorno: { x: number; z: number }[]): number[] {
   const quedan = contorno.map((_, i) => i);
   const triangulos: number[] = [];
   const giro = (a: number, b: number, c: number) =>
@@ -76,6 +76,12 @@ export function triangular(contorno: { x: number; z: number }[]): number[] {
   }
 
   return triangulos;
+}
+/** El contorno cortado en triángulos: x, y, z de cada punta, todo seguido */
+export function enTriangulos(contorno: V3[]): number[] {
+  // `triangular` necesita que se lo recorra siempre para el mismo lado
+  const derecho = dobleDelArea(contorno) < 0 ? [...contorno].reverse() : contorno;
+  return triangular(derecho).flatMap(i => [derecho[i].x, derecho[i].y, derecho[i].z]);
 }
 /** Metros de un punto (x, z) al tramo que va de a hasta b */
 export const distSeg = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {

@@ -1,6 +1,6 @@
 /* Juega el mapa que se está armando */
 
-import { barajar } from '../../comun/azar';
+import { mezclar } from '../../comun/azar';
 import { IDS, MAX_PODERES, PODERES, type IdPoder } from '../../configuracion/poderes';
 import { ventanaMano } from '../../editor/hojas/poderes/mano';
 import { opcionesPrueba, pruebaSana } from '../../editor/hojas/poderes/prueba';
@@ -147,7 +147,7 @@ function sumarRival(id: IdPoder, teniaPoderes: IdPoder[]) {
 function darAlgoParaRobar() {
   const rivales = juego.partida.jugadores.filter(jugador => jugador !== yo());
   if (!rivales.some(jugador => jugador.poderes.length)) {
-    const [regalo] = barajar(IDS.filter(q => q !== 'steal'));
+    const [regalo] = mezclar(IDS.filter(q => q !== 'steal'));
     rivales[0].poderes.push(regalo);
   }
 }

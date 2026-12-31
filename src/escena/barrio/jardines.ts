@@ -1,11 +1,11 @@
 /* Sienta a los vecinos en los jardines y las veredas que hay al lado de cada hoyo, donde quede lugar entre la casa, el
    árbol y lo demás. Nunca adentro de la cancha ni entre la cámara y la pelota */
+import { adentro } from '../../mundo/geometria';
 import { GRADO } from '../../comun/numeros';
 import type { V3 } from '../../comun/tipos';
 import { ADORNOS } from '../adornos/adornos';
 import { bordeCerca, type Alrededor } from '../cancha/alrededor';
 import type { Obra } from '../cancha/obra';
-import { dentro } from '../cancha/piso';
 import type { Sitio } from '../personajes/tipos';
 
 /** Lo que ocupa cada uno sentado, desde su centro */
@@ -57,7 +57,10 @@ export function sentarVecinos(obra: Obra, { estorba }: Alrededor, gente: number)
 function hayLugar({ lugares, adornos, sitios }: Obra, { x, z }: V3, radio: number): boolean {
   const lejosDeLosHoyos = lugares.every(({ mundo, origen }) => {
     const [u, v] = [x - origen.x, z - origen.z];
-    return !bordeCerca(mundo.contornos, u, v, radio + 0.3) && !mundo.contornos.some(p => dentro(p, u, v));
+    return (
+      !bordeCerca(mundo.contornos, u, v, radio + 0.3) &&
+      !mundo.contornos.some(contorno => adentro(contorno, u, v))
+    );
   });
   return (
     lejosDeLosHoyos &&

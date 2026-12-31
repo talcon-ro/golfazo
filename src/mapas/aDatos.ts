@@ -3,7 +3,7 @@
 import { GRADO } from '../comun/numeros';
 import type { Adorno, DatosHoyo, Piso } from '../canchas/tipos';
 import { alturaDe } from './altura';
-import { caras, type Cara } from './caras';
+import { type Cara, caras, dobleDelArea } from './caras';
 import { medio } from './conectar';
 import { aHoyo, BRAZOS, con, esCamino, r3, type PiezaCompleta } from './piezas';
 import type { HoyoMapa, Par, Tipo } from './tipos';
@@ -118,14 +118,7 @@ function agregarCamino(armado: EnArmado, completa: PiezaCompleta) {
     });
   }
 }
-function sinSuperficie({ puntos: p }: Cara): boolean {
-  let area = 0;
-  p.forEach((a, i) => {
-    const b = p[(i + 1) % p.length];
-    area += a[0] * b[1] - b[0] * a[1];
-  });
-  return Math.abs(area) < 0.01;
-}
+const sinSuperficie = ({ puntos }: Cara) => Math.abs(dobleDelArea(puntos)) < 0.01;
 
 /* ---------- lo demás: cómo se anota cada pieza en los datos del hoyo ---------- */
 const AGREGAR: Partial<Record<Tipo, (armado: EnArmado, completa: PiezaCompleta) => void>> = {

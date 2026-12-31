@@ -7,3 +7,4 @@ pruebas/unos.json
 src/editor/mano.json
 src/editor/piezas.json
 LICENSE
+src/canchas/oficiales/*.json

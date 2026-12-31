@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { V3 } from '../../comun/tipos';
 import { MEDIDAS } from '../../configuracion/medidas';
-import { distSeg } from '../../mundo/geometria';
+import { adentro, distSeg } from '../../mundo/geometria';
 import type { Mundo } from '../../mundo/tipos';
 import { pisoProfundo } from '../comun/colores';
 import { aclara, enCancha, type HoyoEnObra, type Obra } from './obra';
@@ -20,20 +20,6 @@ const SIN_COPA: V3 = { x: 1e5, y: 1e5, z: 1e5 };
 /** Lo que vale para un piso que se ve igual en cualquier hoyo */
 const DE_TODOS = 1000;
 
-/** ¿El punto cae dentro del polígono? Visto de arriba */
-export function dentro(poligono: V3[], x: number, z: number) {
-  let adentro = false;
-  for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
-    const a = poligono[i];
-    const b = poligono[j];
-    if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) {
-      adentro = !adentro;
-    }
-  }
-
-  return adentro;
-}
-
 /** El shader recorta una sola copa por triángulo: si uno toca dos, se parte por la mitad hasta que cada pedazo toque una */
 function recortarCopas(
   copas: V3[],
@@ -43,8 +29,8 @@ function recortarCopas(
 ) {
   const t = triangulo;
   const toca = (copa: V3) =>
-    dentro(
-      [0, 3, 6].map(i => ({ x: t[i], y: 0, z: t[i + 2] })),
+    adentro(
+      [0, 3, 6].map(i => ({ x: t[i], z: t[i + 2] })),
       copa.x,
       copa.z
     ) ||

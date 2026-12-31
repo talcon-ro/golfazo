@@ -2,8 +2,8 @@
 
 import { aviso } from '../interfaz/avisos';
 import { aDatos } from '../mapas/aDatos';
-import { encima } from '../mapas/altura';
-import { caras, type Cara } from '../mapas/caras';
+import { encima, enCara } from '../mapas/altura';
+import { caras, centroDe } from '../mapas/caras';
 import { aHoyo, aPieza, con, esCamino, esVista } from '../mapas/piezas';
 import { haciaAfuera, pegar, puntaDe, puntas, puntasLibres } from '../mapas/puntas';
 import { pisoCerca } from '../mapas/tapar';
@@ -19,7 +19,6 @@ import { elegirHerramienta } from './elegir';
 import type { Ficha } from './paleta';
 import { quitarDemostracion, yaVioLaMano } from './mano/ayuda';
 import { ponerAlDia } from './paneles';
-import { dentroDe } from './rayos';
 import { r2 } from './tipos';
 
 /** Se tocó una ficha: la pieza nueva se engancha sola donde corresponde. Salida hay una sola: si ya está, la
@@ -123,12 +122,8 @@ function puntasEnOrden(base: Pieza, piezas: Pieza[]): number[] {
     todas.length === 2 ? b - a : Math.abs(todas[a].hacia) - Math.abs(todas[b].hacia)
   );
 }
-const centroDe = ({ puntos: p }: Cara): Par => [
-  p.reduce((s, z) => s + z[0], 0) / p.length,
-  p.reduce((s, z) => s + z[1], 0) / p.length
-];
 const seEnciman = (nueva: Pieza, otra: Pieza) =>
-  caras(nueva).some(cara => caras(otra).some(b => dentroDe(b.puntos, ...centroDe(cara))));
+  caras(nueva).some(cara => caras(otra).some(suya => enCara(suya, ...centroDe(cara))));
 
 /* ---------- decorado: torres, público y adornos ---------- */
 function sumarDecorado(ed: Editor, pieza: Pieza, centro: Par) {
@@ -285,7 +280,7 @@ function estabaAlFinal(ed: Editor, hoyo: Pieza, base: Pieza, nueva: Pieza): bool
         pieza !== actual &&
         pieza !== nueva &&
         esCamino(pieza) &&
-        caras(pieza).some(cara => dentroDe(cara.puntos, afuera[0], afuera[1]))
+        caras(pieza).some(cara => enCara(cara, ...afuera))
     );
   }
 

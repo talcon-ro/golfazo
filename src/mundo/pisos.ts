@@ -2,7 +2,7 @@
 
 import type { DatosHoyo } from '../canchas/tipos';
 import type { V3 } from '../comun/tipos';
-import { dobleDelArea, triangular } from './geometria';
+import { dobleDelArea, enTriangulos } from './geometria';
 
 /** Los pisos de un hoyo, ya unidos y cortados en triángulos */
 export interface Pisos {
@@ -25,22 +25,22 @@ export function armarPisos(datos: DatosHoyo): Pisos {
       return ya;
     }
 
-    const n = { x, y, z };
-    vertices.push(n);
-    return n;
+    const nuevo = { x, y, z };
+    vertices.push(nuevo);
+    return nuevo;
   };
 
-  const polis = datos.pisos.map(piso => {
-    const p = piso.h
+  const contornos = datos.pisos.map(piso => {
+    const contorno = piso.h
       .map((y, i) => unir(piso.p[i * 2], y, -piso.p[i * 2 + 1]))
-      .filter((v, i, l) => v !== l[(i + 1) % l.length]);
-    return dobleDelArea(p) < 0 ? p.reverse() : p;
+      .filter((vertice, i, todos) => vertice !== todos[(i + 1) % todos.length]);
+    return dobleDelArea(contorno) < 0 ? contorno.reverse() : contorno;
   });
-  const porPiso = polis.map(p => triangular(p).flatMap(i => [p[i].x, p[i].y, p[i].z]));
+  const porPiso = contornos.map(enTriangulos);
   return {
-    contornos: polis,
+    contornos,
     porPiso,
     triangulos: porPiso.flat(),
-    de: porPiso.flatMap((t, i) => Array<number>(t.length / 9).fill(i))
+    de: porPiso.flatMap((triangulos, i) => Array<number>(triangulos.length / 9).fill(i))
   };
 }

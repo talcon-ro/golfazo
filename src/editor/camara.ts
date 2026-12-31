@@ -229,7 +229,7 @@ export function cuadroDelEditor(ed: Editor, dt: number) {
   ed.entorno.t += dt;
   escena.poderes.actualizar(ed.entorno, dt);
   if (ed.fantasma) {
-    ed.fantasma.c.actualizar(dt, escena.reloj, {
+    ed.fantasma.campo.actualizar(dt, escena.reloj, {
       tiempo: ed.entorno.t,
       cajas: [],
       cerca: [],

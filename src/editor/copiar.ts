@@ -62,7 +62,7 @@ export function duplicarElegidas(ed: Editor) {
 function anchoDe(piezas: Pieza[]): number {
   const bordes = piezas.flatMap(pieza =>
     esCamino(pieza)
-      ? caras(pieza).flatMap(cara => cara.puntos.map(q => q[0]))
+      ? caras(pieza).flatMap(cara => cara.puntos.map(([x]) => x))
       : [pieza.x - huellaDe(pieza)[0], pieza.x + huellaDe(pieza)[0]]
   );
   return Math.max(...bordes) - Math.min(...bordes);
@@ -96,26 +96,23 @@ function numerosNuevos(primero: number) {
 }
 
 /** elegido: el lugar lo eligió la persona, así que si tapa un hoyo no se corre solo a otro lado */
-function poner(ed: Editor, l: Pieza[], dx: number, dv: number, elegido: boolean) {
-  const { piezas } = ed.hoyo;
-  const numeros = l.map(pieza => pieza.i);
+function poner(ed: Editor, nuevas: Pieza[], dx: number, dv: number, elegido: boolean) {
+  const numeros = nuevas.map(pieza => pieza.i);
   const cabe = ed.hacer(
     () => {
-      for (const pieza of l) {
+      for (const pieza of nuevas) {
         pieza.x = r2(pieza.x + dx);
         pieza.v = r2(pieza.v + dv);
       }
 
-      piezas.push(...l);
-      for (const pieza of l) {
-        if (pieza.t === 'salida') {
-          ed.hoyo.piezas = ed.hoyo.piezas.filter(otra => otra.t !== 'salida' || otra.i === pieza.i);
-        }
-      }
-
+      // salida hay una sola: queda la nueva
+      const salida = nuevas.filter(pieza => pieza.t === 'salida').at(-1);
+      const seQueda = (pieza: Pieza) => !salida || pieza.t !== 'salida' || pieza === salida;
+      ed.hoyo.piezas = [...ed.hoyo.piezas, ...nuevas].filter(seQueda);
       ed.seleccion = new Set(numeros);
-      if (l.length === 1 && l[0].t === 'portal') {
-        parejaDe(ed, l[0]);
+      const [primera, segunda] = nuevas;
+      if (primera.t === 'portal' && !segunda) {
+        parejaDe(ed, primera);
       }
     },
     '',
@@ -125,7 +122,7 @@ function poner(ed: Editor, l: Pieza[], dx: number, dv: number, elegido: boolean)
     return;
   }
 
-  const [primera] = l;
+  const [primera] = nuevas;
   ed.ultimaElegida = primera.i;
   sonar('bloque', 0.7);
   mirarLugar(ed, primera.x, primera.v, altoDePieza(ed, primera));
@@ -134,7 +131,7 @@ function poner(ed: Editor, l: Pieza[], dx: number, dv: number, elegido: boolean)
 /* ---------------- grupos ---------------- */
 /** Un número de grupo que no se usó */
 export function numeroDeGrupo(ed: Editor) {
-  return ed.hoyo.piezas.reduce((a, pieza) => Math.max(a, pieza.gru ?? 0), 0) + 1;
+  return ed.hoyo.piezas.reduce((mayor, pieza) => Math.max(mayor, pieza.gru ?? 0), 0) + 1;
 }
 /** Junta lo elegido en un grupo, o lo separa si ya era uno */
 export function agruparElegidas(ed: Editor) {
@@ -145,12 +142,12 @@ export function agruparElegidas(ed: Editor) {
 
   const junto = piezas.length > 1 && piezas.every(pieza => pieza.gru && pieza.gru === piezas[0].gru);
   ed.hacer(() => {
-    const g = numeroDeGrupo(ed);
+    const grupo = numeroDeGrupo(ed);
     for (const pieza of piezas) {
       if (junto || piezas.length < 2) {
         delete pieza.gru;
       } else {
-        pieza.gru = g;
+        pieza.gru = grupo;
       }
     }
   });

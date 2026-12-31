@@ -1,60 +1,41 @@
 /* Contra qué pieza choca una línea que sale de la cámara */
 
+import type { V3 } from '../comun/tipos';
 import { giro } from './tipos';
 
-/** ¿(x, v) está adentro del contorno P? */
-export const dentroDe = (puntos: number[][], x: number, v: number) => {
-  let r = false;
-  for (let i = 0, j = puntos.length - 1; i < puntos.length; j = i++) {
-    if (
-      puntos[i][1] > v !== puntos[j][1] > v &&
-      x < ((puntos[j][0] - puntos[i][0]) * (v - puntos[i][1])) / (puntos[j][1] - puntos[i][1]) + puntos[i][0]
-    ) {
-      r = !r;
-    }
-  }
-
-  return r;
-};
-type V = { x: number; y: number; z: number };
-/** A qué distancia choca una línea (sale de o, va hacia d) con el triángulo que empieza en l[i] */
-export function rayoTri(o: V, d: V, l: number[], i: number): number {
-  const ax = l[i];
-  const ay = l[i + 1];
-  const az = l[i + 2];
-  const e1x = l[i + 3] - ax;
-  const e1y = l[i + 4] - ay;
-  const e1z = l[i + 5] - az;
-  const e2x = l[i + 6] - ax;
-  const e2y = l[i + 7] - ay;
-  const e2z = l[i + 8] - az;
-  const px = d.y * e2z - d.z * e2y;
-  const py = d.z * e2x - d.x * e2z;
-  const pz = d.x * e2y - d.y * e2x;
-  const D = e1x * px + e1y * py + e1z * pz;
-  if (Math.abs(D) < 1e-9) {
+/** A qué distancia choca un rayo con un triángulo. Infinity si no lo toca.
+    ojo: de dónde sale. haciaDonde: su dirección. puntas: nueve números a partir de `desde`: x, y, z de cada una.
+    Es la cuenta de Möller y Trumbore: busca en qué parte de los dos lados que salen de la primera punta cae el choque */
+export function rayoTri(ojo: V3, haciaDonde: V3, puntas: number[], desde: number): number {
+  const primera = punta(puntas, desde);
+  const lado1 = restar(punta(puntas, desde + 3), primera);
+  const lado2 = restar(punta(puntas, desde + 6), primera);
+  const cruz = cruzar(haciaDonde, lado2);
+  const inclinacion = escalar(lado1, cruz);
+  // va paralelo al triángulo
+  if (Math.abs(inclinacion) < 1e-9) {
     return Infinity;
   }
 
-  const tx = o.x - ax;
-  const ty = o.y - ay;
-  const tz = o.z - az;
-  const u = (tx * px + ty * py + tz * pz) / D;
-  if (u < 0 || u > 1) {
-    return Infinity;
-  }
-
-  const qx = ty * e1z - tz * e1y;
-  const qy = tz * e1x - tx * e1z;
-  const qz = tx * e1y - ty * e1x;
-  const w = (d.x * qx + d.y * qy + d.z * qz) / D;
-  if (w < 0 || u + w > 1) {
-    return Infinity;
-  }
-
-  const t = (e2x * qx + e2y * qy + e2z * qz) / D;
-  return t > 0 ? t : Infinity;
+  const alOjo = restar(ojo, primera);
+  const parteDelLado1 = escalar(alOjo, cruz) / inclinacion;
+  const otraCruz = cruzar(alOjo, lado1);
+  const parteDelLado2 = escalar(haciaDonde, otraCruz) / inclinacion;
+  const caeAdentro = parteDelLado1 >= 0 && parteDelLado2 >= 0 && parteDelLado1 + parteDelLado2 <= 1;
+  const distancia = escalar(lado2, otraCruz) / inclinacion;
+  return caeAdentro && distancia > 0 ? distancia : Infinity;
 }
+const punta = (puntas: number[], i: number): V3 => ({ x: puntas[i], y: puntas[i + 1], z: puntas[i + 2] });
+const restar = (a: V3, b: V3): V3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+/** Producto vectorial: una flecha que hace ángulo recto con las dos */
+const cruzar = (a: V3, b: V3): V3 => ({
+  x: a.y * b.z - a.z * b.y,
+  y: a.z * b.x - a.x * b.z,
+  z: a.x * b.y - a.y * b.x
+});
+/** Producto escalar: cuánto apuntan para el mismo lado */
+const escalar = (a: V3, b: V3) => a.x * b.x + a.y * b.y + a.z * b.z;
+
 /** Una caja apoyada en la cancha: centro (x, v), piso h, giro g y sus medidas desde el centro */
 export interface CajaGirada {
   x: number;
@@ -67,24 +48,24 @@ export interface CajaGirada {
   hasta: number;
 }
 /** A cuántos metros choca un rayo con la caja. Infinity si no la toca */
-export function rayoCaja(ojo: V, haciaDonde: V, caja: CajaGirada): number {
-  const [ol, os] = giro(ojo.x - caja.x, -ojo.z - caja.v, caja.g);
-  const [dl, ds] = giro(haciaDonde.x, -haciaDonde.z, caja.g);
+export function rayoCaja(ojo: V3, haciaDonde: V3, caja: CajaGirada): number {
+  const [ojoAlCostado, ojoAdelante] = giro(ojo.x - caja.x, -ojo.z - caja.v, caja.g);
+  const [vaAlCostado, vaAdelante] = giro(haciaDonde.x, -haciaDonde.z, caja.g);
   let entra = 0;
   let sale = Infinity;
-  for (const [origen, avance, min, max] of [
-    [ol, dl, -caja.medioAncho, caja.medioAncho],
-    [os, ds, -caja.medioLargo, caja.medioLargo],
+  for (const [origen, avance, minimo, maximo] of [
+    [ojoAlCostado, vaAlCostado, -caja.medioAncho, caja.medioAncho],
+    [ojoAdelante, vaAdelante, -caja.medioLargo, caja.medioLargo],
     [ojo.y - caja.h, haciaDonde.y, caja.desde, caja.hasta]
   ]) {
     if (Math.abs(avance) < 1e-9) {
       // va paralelo a esas dos caras: si está afuera, nunca entra
-      if (origen < min || origen > max) {
+      if (origen < minimo || origen > maximo) {
         return Infinity;
       }
     } else {
-      const una = (min - origen) / avance;
-      const otra = (max - origen) / avance;
+      const una = (minimo - origen) / avance;
+      const otra = (maximo - origen) / avance;
       entra = Math.max(entra, Math.min(una, otra));
       sale = Math.min(sale, Math.max(una, otra));
     }

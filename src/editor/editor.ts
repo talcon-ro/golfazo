@@ -72,7 +72,7 @@ export class Editor {
   cam = { x: 0, y: 0, z: 0, yaw: Math.PI / 2, pitch: 1, dist: 24, fov: 52 };
   camaraDeseada = { ...this.cam };
   piso: THREE.Mesh;
-  fantasma: { c: Campo; g: THREE.Group } | null = null;
+  fantasma: { campo: Campo; grupo: THREE.Group } | null = null;
   avisos: Aviso[] = [];
   esperaAvisos = 0;
   proximoArmado = 0;

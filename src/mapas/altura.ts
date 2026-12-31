@@ -1,16 +1,16 @@
 /* A qué altura queda lo que se apoya sobre una pieza */
 
 import type { Piso } from '../canchas/tipos';
-import { adentro, triangular } from '../mundo/geometria';
+import { adentro, enTriangulos } from '../mundo/geometria';
 import { alturaLista } from '../mundo/suelo';
 import { caras, type Cara } from './caras';
 import { esCamino } from './piezas';
-import type { Pieza } from './tipos';
+import type { Pieza, Tipo } from './tipos';
 
 /** ¿(x, v) cae adentro de la cara? */
 export const enCara = (cara: Cara, x: number, v: number) =>
   adentro(
-    cara.puntos.map(q => ({ x: q[0], z: q[1] })),
+    cara.puntos.map(punta => ({ x: punta[0], z: punta[1] })),
     x,
     v
   );
@@ -25,45 +25,32 @@ export const alturaCara = (cara: Cara, x: number, v: number) => {
     return y;
   }
 
-  let a = 0;
-  let b = 0;
-  cara.puntos.forEach((q, i) => {
-    const w = 1 / (0.001 + (q[0] - x) ** 2 + (q[1] - v) ** 2);
-    a += w;
-    b += w * cara.alturas[i];
+  // cuanto más cerca está cada punta, más pesa su altura
+  let pesos = 0;
+  let suma = 0;
+  cara.puntos.forEach((punta, i) => {
+    const peso = 1 / (0.001 + (punta[0] - x) ** 2 + (punta[1] - v) ** 2);
+    pesos += peso;
+    suma += peso * cara.alturas[i];
   });
-  return b / a;
+  return suma / pesos;
 };
 /** Altura del piso en un punto, la más alta si hay varios; NaN si no hay */
-export function alturaDe(P: Piso[], x: number, v: number): number {
-  let r = NaN;
-  for (const piso of P) {
-    const V = piso.h.map((y, i) => ({ x: piso.p[i * 2], y, z: -piso.p[i * 2 + 1] }));
-    if (!adentro(V, x, -v)) {
+export function alturaDe(pisos: Piso[], x: number, v: number): number {
+  let masAlta = NaN;
+  for (const piso of pisos) {
+    const contorno = piso.h.map((y, i) => ({ x: piso.p[i * 2], y, z: -piso.p[i * 2 + 1] }));
+    if (!adentro(contorno, x, -v)) {
       continue;
     }
 
-    let A = 0;
-    V.forEach((a, i) => {
-      const b = V[(i + 1) % V.length];
-      A += a.x * -b.z + b.x * a.z;
-    });
-    if (A < 0) {
-      V.reverse();
-    }
-
-    const l: number[] = [];
-    for (const i of triangular(V)) {
-      l.push(V[i].x, V[i].y, V[i].z);
-    }
-
-    const y = alturaLista(l, x, -v);
-    if (!Number.isNaN(y) && !(y < r)) {
-      r = y;
+    const y = alturaLista(enTriangulos(contorno), x, -v);
+    if (!Number.isNaN(y) && !(y < masAlta)) {
+      masAlta = y;
     }
   }
 
-  return r;
+  return masAlta;
 }
 /** Altura del camino de una lista de piezas en un punto */
 export const pisoEn = (piezas: Pieza[], x: number, v: number) =>
@@ -74,26 +61,17 @@ export const pisoEn = (piezas: Pieza[], x: number, v: number) =>
     x,
     v
   );
-/** Lo que está apoyado en estas piezas y en ninguna otra más alta */
-export const encima = (C: Pieza[], piezas: Pieza[]) => {
-  const s = new Set(C.map(pieza => pieza.i));
-  const R = piezas.filter(pieza => esCamino(pieza) && !s.has(pieza.i));
-  return piezas
-    .filter(
-      pieza =>
-        !esCamino(pieza) &&
-        !s.has(pieza.i) &&
-        pieza.t !== 'viento' &&
-        pieza.t !== 'torre' &&
-        pieza.t !== 'gente'
-    )
-    .filter(pieza => {
-      const y = pisoEn(C, pieza.x, pieza.v);
-      if (Number.isNaN(y)) {
-        return false;
-      }
-
-      const z = pisoEn(R, pieza.x, pieza.v);
-      return !(z > y + 0.01);
-    });
-};
+/** Lo que está apoyado en estos caminos y en ningún otro más alto */
+export function encima(caminos: Pieza[], piezas: Pieza[]): Pieza[] {
+  const elegidos = new Set(caminos.map(pieza => pieza.i));
+  const otros = piezas.filter(pieza => esCamino(pieza) && !elegidos.has(pieza.i));
+  const seApoya = (pieza: Pieza) =>
+    !esCamino(pieza) && !elegidos.has(pieza.i) && !NO_SE_APOYAN.includes(pieza.t);
+  return piezas.filter(seApoya).filter(pieza => {
+    const altura = pisoEn(caminos, pieza.x, pieza.v);
+    const hayOtroMasAlto = pisoEn(otros, pieza.x, pieza.v) > altura + 0.01;
+    return !Number.isNaN(altura) && !hayOtroMasAlto;
+  });
+}
+/** Van alrededor de la cancha o no ocupan lugar */
+const NO_SE_APOYAN: Tipo[] = ['viento', 'torre', 'gente'];

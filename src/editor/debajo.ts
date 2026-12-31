@@ -100,39 +100,37 @@ function laMasCerca(ed: Editor, piezas: Pieza[], x: number, y: number): Pieza | 
 
 /** El borde de camino que está más cerca del dedo, a no más de 34 píxeles */
 export function bordeDebajo(ed: Editor, x: number, y: number): BordeDebajo | null {
-  let r: BordeDebajo | null = null;
-  let m = 34;
-  for (const pieza of ed.hoyo.piezas) {
-    if (esCamino(pieza)) {
-      for (const borde of bordes(pieza)) {
-        const u = enPantalla(ed, borde.a[0], borde.a[1], borde.alturaA);
-        const w = enPantalla(ed, borde.b[0], borde.b[1], borde.alturaB);
-        if (u.z > 1 || w.z > 1) {
-          continue;
-        }
-
-        const d = distSeg(x, y, u.x, u.y, w.x, w.y);
-        if (d < m) {
-          m = d;
-          r = { pieza, borde: borde.nombre, abierto: !!pieza.ab?.includes(borde.nombre), b: borde };
-        }
+  let mejor: BordeDebajo | null = null;
+  let menor = 34;
+  for (const pieza of ed.hoyo.piezas.filter(esCamino)) {
+    for (const borde of bordes(pieza)) {
+      const a = enPantalla(ed, borde.a[0], borde.a[1], borde.alturaA);
+      const b = enPantalla(ed, borde.b[0], borde.b[1], borde.alturaB);
+      const detrasDeLaCamara = a.z > 1 || b.z > 1;
+      const distancia = distSeg(x, y, a.x, a.y, b.x, b.y);
+      if (!detrasDeLaCamara && distancia < menor) {
+        menor = distancia;
+        const abierto = !!pieza.ab?.includes(borde.nombre);
+        mejor = { pieza, borde: borde.nombre, abierto, b: borde };
       }
     }
   }
 
-  return r;
+  return mejor;
 }
 /** La manija que está debajo. Con el dedo se perdona más que con el mouse */
 export function asaDebajo(ed: Editor, x: number, y: number, dedo = false): Manija | null {
-  let r: Manija | null = null;
-  let m = dedo ? 28 : 19;
+  let mejor: Manija | null = null;
+  let menor = dedo ? 28 : 19;
   for (const manija of asasDeLaPieza(ed)) {
-    const d = Math.hypot(manija.pantallaX - x, manija.pantallaY - y) + (manija.dibujo === 'mas' ? 5 : 0);
-    if (d < m) {
-      m = d;
-      r = manija;
+    // la de agregar se elige última: suele estar pegada a otra
+    const desventaja = manija.dibujo === 'mas' ? 5 : 0;
+    const distancia = Math.hypot(manija.pantallaX - x, manija.pantallaY - y) + desventaja;
+    if (distancia < menor) {
+      menor = distancia;
+      mejor = manija;
     }
   }
 
-  return r;
+  return mejor;
 }

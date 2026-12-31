@@ -23,12 +23,6 @@ interface Resultado {
 }
 
 const [, , id, hoyo, solo] = process.argv;
-if (solo) {
-  process.stdout.write(JSON.stringify(revisar(id, Number(hoyo))));
-} else {
-  await revisarTodos();
-}
-
 function revisar(cancha: string, numero: number): Resultado {
   const { hoyos } = CANCHAS.find(c => c.id === cancha)!;
   const mundo = compilar(hoyos[numero - 1]);
@@ -106,4 +100,11 @@ function contar({ nombre, hoyos }: (typeof CANCHAS)[number], resultados: Resulta
   }
 
   console.log(`  en total ${conSigno(deMas)}`);
+}
+
+/* ---------- acá arranca ---------- */
+if (solo) {
+  process.stdout.write(JSON.stringify(revisar(id, Number(hoyo))));
+} else {
+  await revisarTodos();
 }
