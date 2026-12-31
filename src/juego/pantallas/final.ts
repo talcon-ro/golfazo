@@ -2,7 +2,7 @@
 
 import { el } from '../../interfaz/dom';
 import { ICONO } from '../../interfaz/iconos';
-import { tablaFinal, tiraPremios } from '../../interfaz/tablas';
+import { tablaFinal } from '../../interfaz/tablas';
 import { pantalla } from '../../interfaz/ventanas';
 import { posicionesFinales } from '../../partida/resultados';
 import { comenzar } from '../comenzar';
@@ -26,10 +26,18 @@ export function mostrarFinal() {
   const par = partida.pares.reduce((suma, uno) => suma + uno, 0);
   nodo.querySelector('h2')!.textContent = quienGano();
   nodo.querySelector('.lema')!.textContent = `${nombreDeLaPartida()} · Par ${par}`;
-  const premios = tiraPremios(partida);
-  nodo.querySelector('.cuerpo')!.append(tablaFinal(partida), ...(premios ? [premios] : []));
+  nodo.querySelector('.cuerpo')!.append(tablaFinal(partida));
   nodo.querySelector('.salidas')!.append(...salidas());
   pantalla(nodo);
+  mostrarMiMedalla(nodo);
+}
+/** En una pantalla muy baja la tabla puede no entrar entera: arranca con la medalla propia a la vista */
+function mostrarMiMedalla(nodo: HTMLElement) {
+  const miLugar = posicionesFinales(juego.partida).findIndex(({ jugador }) => esDeAca(jugador));
+  const mia = nodo.querySelectorAll<HTMLElement>('.con-medalla')[miLugar];
+  const cuerpo = nodo.querySelector('.cuerpo')!;
+  const faltaBajar = mia ? mia.getBoundingClientRect().bottom - cuerpo.getBoundingClientRect().bottom : 0;
+  cuerpo.scrollTop = Math.max(0, faltaBajar + 8);
 }
 function quienGano(): string {
   const { jugadores } = juego.partida;

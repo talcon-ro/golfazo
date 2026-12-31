@@ -27,7 +27,7 @@ El segundo comando muestra una dirección para abrir en el navegador. Cada cambi
 - **Torneo:** 3, 6 o 9 hoyos, cada uno de una cancha distinta al azar y de más fácil a más difícil. El puntaje se suma y los poderes se conservan.
 - De 1 a 8 jugadores: solitario, contra bots, pasando el turno o en línea.
 
-Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las pelotas salen disparadas de un hoyo gigante y caen en las torres del podio, del último puesto al primero. Quien gana recibe la corona y levanta la copa. Se puede saltar con un clic, Enter o Esc. Después entra la tarjeta final con la notación del golf (redondel bajo el par, cuadrado sobre el par, doble si fueron dos o más), hasta tres premios de la partida y los botones **Votar siguiente campo**, **Jugar de nuevo** y **Volver al menú**. De ahí en más nada sigue solo.
+Al terminar el último hoyo se juega el **hoyo 19**, la entrega de premios: las pelotas salen disparadas de un hoyo gigante y caen en las torres del podio, del último puesto al primero. Quien gana recibe la corona y levanta la copa. Se puede saltar con un clic, Enter o Esc. Después entra la tarjeta final con la notación del golf (redondel bajo el par, cuadrado sobre el par, doble si fueron dos o más). Debajo de cada jugador va su **medalla**, la que mejor cuenta cómo jugó, y por qué se la ganó: _Es el éxito_ para quien gana haciendo todo bien, _Relojito_, _Paracaidista_, _Flipper_, _Mano de seda_… Hay 31 y nadie se queda sin la suya. Abajo están los botones **Votar siguiente campo**, **Jugar de nuevo** y **Volver al menú**. De ahí en más nada sigue solo.
 
 ### Canchas especiales
 

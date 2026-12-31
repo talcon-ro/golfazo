@@ -6,6 +6,7 @@ import type { IdPoder } from '../configuracion/poderes';
 import type { Entorno } from '../fisica/entorno';
 import type { Bola, Evento, Mods } from '../fisica/tipos';
 import type { Mapa } from '../mapas/tipos';
+import type { Cuentas } from './cuentas';
 
 /** Quién maneja al jugador: alguien en este equipo, un bot, o alguien en otro equipo */
 export type Tipo = 'humano' | 'bot' | 'remoto';
@@ -99,11 +100,8 @@ export interface Jugador extends Ficha {
   /** veces que hubo que correrla de lugar en este tiro */
   vecesCorrida: number;
 
-  /* ---- toda la partida, para los premios del final ---- */
-  /** poderes usados */
-  usados: number;
-  /** caídas al vacío */
-  caidas: number;
+  /** lo que se cuenta en toda la partida, para las medallas del final */
+  cuentas: Cuentas;
 
   /* ---- solo bots ---- */
   /** puntería: 1 = muy buena, 2 = floja */
@@ -255,5 +253,7 @@ export interface Foto {
     us: number;
     /** caídas */
     ca: number;
+    /** todas las cuentas. Las dos de arriba quedan para quien tenga abierta una versión anterior */
+    cu?: Cuentas;
   }[];
 }

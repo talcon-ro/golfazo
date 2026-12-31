@@ -18,21 +18,23 @@ El segundo comando abre el juego en tu compu y muestra cada cambio al guardar. H
 
 ### Números y reglas
 
-| Qué                                                          | Dónde                            |
-| ------------------------------------------------------------ | -------------------------------- |
-| Fuerza del tiro, roce, rebotes, fuerza del viento            | `src/configuracion/fisica.ts`    |
-| Tamaño de la pelota, del hoyo, de las paredes y los bumpers  | `src/configuracion/medidas.ts`   |
-| Segundos por hoyo, golpes de castigo, cuánto dura cada poder | `src/configuracion/reglas.ts`    |
-| Nombre, texto e ícono de un poder                            | `src/configuracion/poderes.ts`   |
-| Qué hace un poder al usarlo                                  | `src/partida/poderes.ts`         |
-| Lo que corre a una pelota quieta: aspas, tornados, viento    | `src/partida/empujones.ts`       |
-| Cuánto se balancea la mira                                   | `src/partida/mira.ts`            |
-| Puntería de los bots                                         | `ERROR` en `src/bots/planear.ts` |
-| Cada cuánto toca una pelota de otro deporte                  | `src/escena/pelotas/sorteo.ts`   |
-| Los puestos, los premios y los nombres de los golpes         | `src/partida/resultados.ts`      |
-| Qué canchas salen en un torneo                               | `src/partida/torneo.ts`          |
-| Los hoyos especiales: cuáles hay y cada cuánto tocan         | `src/partida/especiales.ts`      |
-| Dónde caen las cajas `?` en cada partida                     | `src/mapas/repartirCajas.ts`     |
+| Qué                                                           | Dónde                            |
+| ------------------------------------------------------------- | -------------------------------- |
+| Fuerza del tiro, roce, rebotes, fuerza del viento             | `src/configuracion/fisica.ts`    |
+| Tamaño de la pelota, del hoyo, de las paredes y los bumpers   | `src/configuracion/medidas.ts`   |
+| Segundos por hoyo, golpes de castigo, cuánto dura cada poder  | `src/configuracion/reglas.ts`    |
+| Nombre, texto e ícono de un poder                             | `src/configuracion/poderes.ts`   |
+| Qué hace un poder al usarlo                                   | `src/partida/poderes.ts`         |
+| Lo que corre a una pelota quieta: aspas, tornados, viento     | `src/partida/empujones.ts`       |
+| Cuánto se balancea la mira                                    | `src/partida/mira.ts`            |
+| Puntería de los bots                                          | `ERROR` en `src/bots/planear.ts` |
+| Cada cuánto toca una pelota de otro deporte                   | `src/escena/pelotas/sorteo.ts`   |
+| Los puestos y los nombres de los golpes                       | `src/partida/resultados.ts`      |
+| Las medallas del podio: cuáles hay y a quién le toca cada una | `src/partida/medallas.ts`        |
+| Lo que se cuenta de cada jugador para darle su medalla        | `src/partida/cuentas.ts`         |
+| Qué canchas salen en un torneo                                | `src/partida/torneo.ts`          |
+| Los hoyos especiales: cuáles hay y cada cuánto tocan          | `src/partida/especiales.ts`      |
+| Dónde caen las cajas `?` en cada partida                      | `src/mapas/repartirCajas.ts`     |
 
 ### Canchas
 

@@ -79,14 +79,14 @@ export function ceremonia() {
   }
 }
 function dejarDeJugar() {
-  const { hud, sala, escena, hoyo, alrededor } = juego;
+  const { hud, sala, escena, hoyo, alrededor, partida } = juego;
   cancelarLoProgramado();
   soltarMira();
   terminarColocar();
   cerrarModal();
   hud.ver(false);
   if (sala?.anfitrion) {
-    sala.enviar({ k: 'fin' });
+    sala.enviar({ k: 'fin', cu: partida.jugadores.map(jugador => jugador.cuentas) });
   }
 
   escena.cam.picado = false;
