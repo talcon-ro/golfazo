@@ -59,7 +59,11 @@ export const ASPECTO: Record<string, number> = {
   regalo: 14,
   trencito: 15,
   hogar: 16,
-  muneco: 17
+  muneco: 17,
+  expendedora: 18,
+  tren: 19,
+  daruma: 20,
+  puesto: 21
 };
 /** El aspecto va al final de los datos del obstáculo, y solo si tiene uno */
 const conAspecto = (aspecto?: string): [number?] => (aspecto ? [ASPECTO[aspecto]] : []);

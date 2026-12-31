@@ -1,5 +1,5 @@
-/* Los vecinos de Barrio Rosquilla: cómo se sienta cada animal, de qué colores hay y dónde lleva la cara. Para sumar uno:
-   su nombre en tipos.ts, su cabeza en modelos/vecinos.ts y su fila acá */
+/* Los animales que miran sentados, los de Barrio Rosquilla y los de Colina Sakura: cómo se sienta cada uno, de qué colores
+   hay y dónde lleva la cara. Para sumar uno: su nombre en tipos.ts, su cabeza en modelos/ y su fila acá */
 import * as THREE from 'three';
 import { ponerCara, type FormaDeCara } from './cara';
 import type { Retrato } from './cuerpos';
@@ -15,7 +15,7 @@ interface Animal {
   talle: [number, number, number];
   /** color del pecho, si es distinto */
   pecho?: string;
-  adelante: 'vePata' | 'veAla';
+  adelante: 'vePata' | 'veAla' | 'anPata';
   pies: string;
   /** tamaño de la cola: 0 = no se ve */
   cola: number;
@@ -23,13 +23,47 @@ interface Animal {
   detalles: Parte;
   /** las orejas o la crin no le dejan lugar a un gorro */
   sinGorro?: boolean;
+  /** ojos altos de anime, de alguno de estos colores */
+  iris?: string[];
+  /** cuánto sobresale la cabeza, si no es la de siempre: ahí se para el de arriba */
+  corona?: number;
   ojos: { separacion: number; y: number; z: number };
   /** null: no se le ve la boca */
   boca: { y: number; z: number; tamano?: number } | null;
 }
 
+const IRIS = ['#b0703f', '#5f8f6a', '#5b83b5', '#8a6ab0'];
+/** Lo que comparten los de anime: cuerpo chico, cabeza grande y ojos bien abiertos */
+const deAnime = (
+  cabeza: Parte,
+  detalles: Parte,
+  colores: string[],
+  { pies, cola, pecho = '#fbf1e0' }: { pies: string; cola: number; pecho?: string }
+): Animal => ({
+  colores,
+  talle: [0.7, 0.72, 0.7],
+  pecho,
+  adelante: 'anPata',
+  pies,
+  cola,
+  cabeza,
+  detalles,
+  iris: IRIS,
+  corona: 0.5,
+  ojos: { separacion: 0.145, y: 0.215, z: 0.292 },
+  boca: { y: 0.055, z: 0.33, tamano: 0.62 }
+});
+
 /** Cómo es cada animal. Los números son metros */
 export const ANIMALES: Record<Vecino, Animal> = {
+  shiba: deAnime('anShiba', 'anShibaDet', ['#d9985c', '#c98450', '#5d5058'], { pies: '#fbf1e0', cola: 1.1 }),
+  michi: deAnime('anMichi', 'anMichiDet', ['#efe6da', '#a9a2b2', '#d9a066'], { pies: '#fbf1e0', cola: 1.2 }),
+  conejo: deAnime('anConejo', 'anConejoDet', ['#f6f0e8', '#d9b9a4', '#b7b2c4'], {
+    pies: '#fbf1e0',
+    cola: 0.5
+  }),
+  zorro: deAnime('anZorro', 'anZorroDet', ['#d5814c', '#e9dfd4'], { pies: '#4c3a44', cola: 1.35 }),
+  tanuki: deAnime('anTanuki', 'anTanukiDet', ['#a1806a', '#8d7a72'], { pies: '#4c3a3f', cola: 1.2 }),
   perro: {
     colores: ['#dcc08c', '#a3a0ab', '#b08d74', '#c9a07c'],
     talle: [0.8, 1.04, 0.84],
@@ -147,15 +181,15 @@ const cabeza = new THREE.Matrix4();
 
 /** Cuánto sube a quien tenga arriba: pasa los ojos, así los pies del otro no se los tapan */
 export const altoDeVecino = (especie: Vecino) => {
-  const { talle, ojos } = ANIMALES[especie];
-  return talle[1] * 0.8 + ojos.y + 0.17;
+  const { talle, ojos, corona = ojos.y + 0.17 } = ANIMALES[especie];
+  return talle[1] * 0.8 + corona;
 };
 
 /** Dibuja un vecino en este cuadro: cuerpo, cara, brazos y gorro */
 export function ponerVecino(retrato: Retrato, especie: Vecino) {
   const { tropa, lugar, bicho, cuerpo, gesto, t } = retrato;
   const { color, colorDetalle } = bicho;
-  const { talle, pecho, cabeza: craneo, detalles, ojos, boca } = ANIMALES[especie];
+  const { talle, pecho, cabeza: craneo, detalles, ojos, boca, iris } = ANIMALES[especie];
   tropa.poner('veCuerpo', lugar, { tamano: talle }, color);
   if (pecho) {
     tropa.poner('vePecho', lugar, { tamano: talle }, pecho);
@@ -185,7 +219,8 @@ export function ponerVecino(retrato: Retrato, especie: Vecino) {
     giro: 0.16,
     tamano: 1.3,
     colorParpado: color,
-    boca: boca ?? { y: 0, z: 0 }
+    boca: boca ?? { y: 0, z: 0 },
+    iris: iris && iris[Math.floor(bicho.fase * 7) % iris.length]
   };
   const cejas = min(gesto.cejas, CEJA_MAS_ALTA);
   ponerCara(tropa, cabeza, cara, { ...gesto, cejas, boca: boca && gesto.boca });
@@ -216,13 +251,16 @@ function ponerPatas({ tropa, lugar, bicho, cuerpo, t }: Retrato, { talle, adelan
     tropa.poner(adelante, lugar, enReposo, color);
     const patalea = -max(0, lado * cuerpo.piernas) * 0.6;
     const pie = { x: lado * 0.25 * ancho, y: 0.05, z: 0.34 * fondo, rx: patalea, ry: lado * 0.3 };
-    tropa.poner('vePie', lugar, pie, pies);
+    tropa.poner(adelante === 'anPata' ? 'anPie' : 'vePie', lugar, pie, pies);
   }
 }
 
 /** Va apoyado justo arriba de los ojos, y la gorra con la visera levantada */
 function ponerGorro({ tropa, bicho, cuerpo }: Retrato, gorro: Parte, ojos: number) {
-  if (gorro === 'gorra') {
+  if (gorro === 'anVincha' || gorro === 'anFlor') {
+    // ya están dibujados en su lugar de la cabeza
+    tropa.poner(gorro, cabeza);
+  } else if (gorro === 'gorra') {
     const puesta = { y: ojos + 0.05, z: -0.04, rx: -0.32, tamano: 1.08 };
     tropa.poner('gorra', cabeza, puesta, bicho.colorDetalle);
   } else {

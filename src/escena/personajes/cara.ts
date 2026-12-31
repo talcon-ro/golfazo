@@ -45,6 +45,8 @@ export interface FormaDeCara {
   tamano: number;
   colorParpado: string;
   boca: { y: number; z: number; tamano?: number };
+  /** ojos altos de anime, de este color */
+  iris?: string;
 }
 
 const ojo = new THREE.Matrix4();
@@ -52,10 +54,40 @@ const ojo = new THREE.Matrix4();
 /** De qué lado va cada ojo: -1, 0 o 1 */
 const ladosDeOjos = (cuantos: number) => [[0], [0], [-1, 1], [-1, 0, 1]][cuantos];
 
+/** Al parpadear se aplasta hasta quedar en una rayita */
+function ponerOjoDeAnime(
+  tropa: Tropa,
+  cabeza: THREE.Matrix4,
+  { separacion, y, z, giro, tamano, iris }: FormaDeCara,
+  { parpado, miraX, miraY, ojos }: Gesto,
+  lado: number
+) {
+  const abierto = Math.max(0.1, 1 - clamp(parpado, 0, 1));
+  tropa.ubicar(ojo, cabeza, {
+    x: lado * separacion,
+    y: y - (1 - abierto) * 0.04,
+    z,
+    ry: giro * lado,
+    tamano: tamano * (0.6 + 0.4 * ojos)
+  });
+  const aplastado: [number, number, number] = [1, abierto, 1];
+  tropa.poner('anOjo', ojo, { tamano: aplastado });
+  if (abierto > 0.3) {
+    const mira = { x: miraX * 0.014, y: miraY * 0.016, tamano: aplastado };
+    tropa.poner('anIris', ojo, mira, iris);
+    tropa.poner('anBrillos', ojo, mira);
+  }
+}
+
 export function ponerCara(tropa: Tropa, cabeza: THREE.Matrix4, forma: FormaDeCara, gesto: Gesto) {
   tropa.caras++;
   const abierto = clamp(gesto.parpado, 0.001, 1);
   for (const lado of ladosDeOjos(forma.ojos)) {
+    if (forma.iris) {
+      ponerOjoDeAnime(tropa, cabeza, forma, gesto, lado);
+      continue;
+    }
+
     const elDelMedio = forma.ojos === 3 && !lado;
     tropa.ubicar(ojo, cabeza, {
       x: lado * forma.separacion,

@@ -1,4 +1,5 @@
 /* Todas las piezas con que se arman los personajes del fondo. Son juguetes del mismo mundo que la cancha: baldosas, bordes gordos y redondos. Lo que va en blanco toma el color de cada personaje; lo que no se tiñe (ojos, bocas, suelas) va en una pieza aparte. Miran todas hacia +z */
+import { ANIMES } from './animes';
 import { BALDOSAS } from './baldosas';
 import { CARAS } from './caras';
 import { CARPINCHOS } from './carpinchos';
@@ -19,6 +20,7 @@ export const PARTES = {
   ...MACETAS,
   ...CARPINCHOS,
   ...VECINOS,
+  ...ANIMES,
   ...BALDOSAS,
   ...HOYUELOS,
   ...TOPOS,

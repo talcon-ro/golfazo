@@ -6,9 +6,11 @@ import type { Parte } from './modelos/partes';
 export type Animo = 'quieto' | 'festejo' | 'emocion' | 'lamento';
 /** Lo que hacen mientras no pasa nada */
 export type Acto = 'nada' | 'saluda' | 'mira' | 'baila' | 'aplaude' | 'charla' | 'duerme';
-/** Los animales de Barrio Rosquilla (vecinos.ts) */
+/** Los animales de anime de Colina Sakura */
+export type DeAnime = 'shiba' | 'michi' | 'conejo' | 'zorro' | 'tanuki';
+/** Los que se sientan: los animales de Barrio Rosquilla y los de Colina Sakura (vecinos.ts) */
 export type Vecino =
-  'perro' | 'gato' | 'vaca' | 'mapache' | 'ganso' | 'chancho' | 'caballo' | 'mono' | 'elefante';
+  DeAnime | 'perro' | 'gato' | 'vaca' | 'mapache' | 'ganso' | 'chancho' | 'caballo' | 'mono' | 'elefante';
 /** Macetas (con planta en la cabeza), carpinchos, Baldosas (bichos de bloque con la bandera de un hoyo) y Hoyuelos (pelotas de golf con visera). En Barrio Rosquilla, los vecinos */
 export type Especie = 'maceta' | 'capi' | 'cubo' | 'hoyuelo' | Vecino;
 /** Lo que puede llevar en la mano */

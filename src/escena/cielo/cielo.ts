@@ -5,7 +5,7 @@ import type { Hora, Momento } from '../../canchas/tipos';
 import type { Tema } from '../../configuracion/colores/tema';
 import { sinACES } from '../comun/colores';
 import { EXPOSICION } from '../imagen/imagen';
-import { SENAL_AERO, SENAL_DIBUJO, SENAL_PUEBLO } from '../materiales/niebla';
+import { SENAL_AERO, SENAL_ANIME, SENAL_DIBUJO, SENAL_PUEBLO } from '../materiales/niebla';
 import { CIELO } from '../materiales/uniformes';
 import { Boveda, NUBES_DE } from './boveda';
 import { AMANECE, CLIMAS, MOMENTOS, TARDE_DIBUJITO, type Aspecto } from './horas';
@@ -124,6 +124,10 @@ export class Cielo {
   }
 
   private nubesDe(tema: Tema) {
+    if (tema.anime) {
+      return NUBES_DE.anime;
+    }
+
     if (tema.pueblo) {
       return NUBES_DE.pueblo;
     }
@@ -136,6 +140,10 @@ export class Cielo {
   }
 
   private senal(tema: Tema) {
+    if (tema.anime) {
+      return SENAL_ANIME;
+    }
+
     if (tema.pueblo) {
       return SENAL_PUEBLO;
     }

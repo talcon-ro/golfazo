@@ -24,5 +24,9 @@ export const ASPECTOS: { nombre: string; adorno: string; medida: Trio }[] = [
   { nombre: 'Regalo', adorno: 'regalo', medida: [1.52, 1.12, 1.52] },
   { nombre: 'Trencito', adorno: 'trencito', medida: [2.6, 1.4, 1.1] },
   { nombre: 'Hogar', adorno: 'hogar', medida: [3.1, 1.9, 1.14] },
-  { nombre: 'Muñeco de nieve', adorno: 'muneco', medida: [1.36, 2.3, 1.36] }
+  { nombre: 'Muñeco de nieve', adorno: 'muneco', medida: [1.36, 2.3, 1.36] },
+  { nombre: 'Máquina expendedora', adorno: 'expendedora', medida: [1.2, 2, 0.84] },
+  { nombre: 'Tren', adorno: 'tren', medida: [4.44, 1.85, 1.64] },
+  { nombre: 'Daruma', adorno: 'daruma', medida: [1.44, 1.36, 1.36] },
+  { nombre: 'Puesto de feria', adorno: 'puesto', medida: [2.36, 2.1, 1.6] }
 ];

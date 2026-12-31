@@ -19,6 +19,8 @@ const DE_DIA: IdFenomeno[] = ['globos', 'avioneta', 'ovni', 'ballena'];
 const DE_NOCHE: IdFenomeno[] = ['luna', 'fugaces', 'fuegos', 'luciernagas'];
 /** En Nochebuena pasa el trineo, y los fuegos de la medianoche */
 const DE_NOCHEBUENA: IdFenomeno[] = ['trineo', 'fugaces', 'fuegos', 'luna'];
+/** En el anime, de día, una bandada de grullas de papel */
+const DE_ANIME: IdFenomeno[] = ['grullas', 'grullas', 'globos', 'ballena'];
 
 /** Lo que pasa alrededor mientras se juega: el día avanza de hoyo en hoyo y cada tanto cruza una sorpresa del
  * menú, siempre lejos de la cancha. No cambia nada de la partida. En Bahía Burbuja no pasa nada de esto, y un
@@ -99,7 +101,8 @@ export class Alrededor {
       return DE_NOCHEBUENA;
     }
 
-    return this.momento === 'noche' ? [...DE_NOCHE, ...DE_DIA] : DE_DIA;
+    const deDia = this.escena.tema.anime ? DE_ANIME : DE_DIA;
+    return this.momento === 'noche' ? [...DE_NOCHE, ...deDia] : deDia;
   }
 
   /** Lanza una sorpresa, si hay lugar en el cielo. Devuelve cuántos segundos esperar para la próxima */

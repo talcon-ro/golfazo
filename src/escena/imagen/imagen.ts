@@ -40,6 +40,7 @@ export class Imagen {
   private tope = { pixeles: Infinity, aire: 1 };
   private jugando = false;
   private conTinta = false;
+  private conAnime = false;
   private fresco = false;
   private sinCancha = false;
   private retro = false;
@@ -82,7 +83,15 @@ export class Imagen {
 
   dibujar(dt: number) {
     this.renderer.info.reset();
+    this.tinta.actualizar(dt);
     this.composer.render(dt);
+  }
+
+  /** Líneas de velocidad, solo en las canchas de anime. cuanto: de 0 a 1 */
+  acelerar(cuanto: number) {
+    if (this.conAnime) {
+      this.tinta.acelerar(cuanto);
+    }
   }
 
   /** Prepara en la placa de video los materiales de algo que todavía no se ve, sin frenar el juego */
@@ -126,6 +135,7 @@ export class Imagen {
   /** El acabado de una cancha. sinCancha: solo el hoyo, sin nada alrededor (el creador de mapas) */
   acabar(tema: Tema, sinCancha: boolean) {
     this.conTinta = !!tema.tinta;
+    this.conAnime = !!tema.anime;
     this.fresco = !!tema.aero;
     this.sinCancha = sinCancha;
     this.prender();

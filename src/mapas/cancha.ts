@@ -51,6 +51,8 @@ const claridad = (color: string) => {
   const [r, g, b] = canales(color).map(canal => Math.pow(canal / 255, 2.2));
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 };
+/** Lo que pierde un tema cuando el mapa le saca el contorno */
+const SIN_DIBUJO: Partial<Tema> = { tinta: undefined, pueblo: false, anime: false };
 /** El tema de un mapa: el de una cancha del juego con los colores que se hayan cambiado */
 export function temaDeMapa(elegido: Ambiente): Tema {
   const base = TEMAS[elegido.tema] ?? TEMAS.plaza;
@@ -71,8 +73,7 @@ export function temaDeMapa(elegido: Ambiente): Tema {
     fuerzaSol: fuerzaSol * elegido.luz,
     ambiente: ambiente * Math.sqrt(elegido.luz),
     reflejo,
-    tinta: conTinta ? (base.tinta ?? '#1a1226') : undefined,
-    pueblo: conTinta && base.pueblo,
+    ...(conTinta ? { tinta: base.tinta ?? '#1a1226' } : SIN_DIBUJO),
     estrellas: elegido.estrellas ?? base.estrellas
   };
   if (propio.piso) {

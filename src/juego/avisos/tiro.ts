@@ -12,6 +12,11 @@ import { guardarPreferencias, preferencias } from '../preferencias';
 import { colorVivo, pintarPiso } from './comun';
 import type { Datos } from './tipos';
 
+/** Desde esta fuerza, en las canchas de anime aparecen líneas de velocidad */
+const TIRO_VELOZ = 0.45;
+/** Quien pidió menos movimiento en su equipo no las ve */
+const CALMO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Le pegaron: baldositas que saltan, sonido y a seguirla con la cámara */
 export function golpear({ j: jugador, fuerza }: Datos<'golpe'>) {
   const { escena, hoyo } = juego;
@@ -34,6 +39,10 @@ export function golpear({ j: jugador, fuerza }: Datos<'golpe'>) {
   }
 
   if (esDeAca(jugador)) {
+    if (fuerza > TIRO_VELOZ && !CALMO) {
+      escena.imagen.acelerar((fuerza - TIRO_VELOZ) / (1 - TIRO_VELOZ));
+    }
+
     preferencias.visto = true;
     guardarPreferencias();
     hoyo.girado = false;

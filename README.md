@@ -1,6 +1,6 @@
 # Golfazo
 
-Minigolf 3D para el navegador: 12 canchas clásicas y una categoría de canchas especiales (90 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
+Minigolf 3D para el navegador: 12 canchas clásicas y una categoría de canchas especiales (96 hoyos), 24 poderes, bots, turnos en el mismo equipo, salas en línea y un creador de mapas. Todo corre del lado del cliente; los gráficos, la música y los sonidos se generan por código.
 
 **Jugar:** https://talcon-ro.github.io/golfazo/
 
@@ -37,9 +37,11 @@ Tienen su propio estilo gráfico, no solo otros colores. La primera es **Barrio 
 
 **Nochebuena** es un pueblito nevado la noche del 24: nieve que cae y se junta en los bordes, lucecitas de colores en todas las paredes, torres envueltas para regalo, un taller de juguetes, un living con hogar, una pista de hielo donde la pelota casi no frena, techos con chimeneas y un árbol gigante con el hoyo en la estrella. Siempre es de noche, cada tanto cruza el trineo de Papá Noel y suenan villancicos tradicionales en una cajita de música. Los adornos y el trineo también están en el creador.
 
+**Colina Sakura** es un anime de seis episodios, dibujado para que parezca pintado en 2D: cielo de nubes gigantes, colores en dos tonos, línea fina de color, manchas de sol entre las hojas, pétalos que caen y líneas de velocidad en los tiros fuertes. Se va camino a la escuela, se cruza un estanque con carpas y un paso a nivel con tren, se pasa por la feria, se sube por los arcos del santuario y se termina abajo de un cerezo gigante. El público son animalitos de ojos grandes, la música es propia y por el cielo pasa una bandada de grullas de papel.
+
 ## Creador de mapas
 
-Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 90 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
+Se entra desde el menú. Tiene todos los componentes del juego: 27 tipos de pieza y 108 adornos, con caminos, rampas, saltadores, bumpers, bloques móviles, aspas, ventiladores, portales, bordes portal, hoyos negros, tornados, cajas `?`, torres, personajes y decorado, más el ambiente (colores, cielo, hora, estilo de dibujito). Un mapa puede tener de un hoyo a los que uno quiera.
 
 - **Fácil:** se juega sin leer. Las piezas se arrastran o se tocan, se pegan solas a la que sigue, el camino también se dibuja con el dedo y deshacer está siempre a mano.
 - **Experto:** el mismo mapa con todo a la vista: números exactos, puntas y alturas, ángulos, velocidad, período, desfase, fuerza y dirección; selección múltiple, copiar entre hoyos y mapas, espejar, agrupar, trabar, cuadrícula, vista de arriba o libre y atajos (tecla `?`). Se cambia de modo cuando se quiera, sin perder nada.

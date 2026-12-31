@@ -13,7 +13,6 @@ import { soltar } from '../comun/soltar';
 import { matCancha } from '../materiales/cancha';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
 import { ponerLuces } from '../navidad/luces';
-import { ponerNevada } from '../navidad/nevada';
 import type { Sitio } from '../personajes/tipos';
 import { AdornosPuestos } from './adornos';
 import {
@@ -28,6 +27,7 @@ import {
 } from './alrededor';
 import { Banderas } from './banderas';
 import { BordesPortal } from './bordesPortal';
+import { COPOS, PETALOS, ponerCaida } from './caida';
 import { Cajas } from './cajas';
 import { ponerCopas } from './copas';
 import { ponerImpulsos } from './impulsos';
@@ -128,9 +128,12 @@ export class Campo {
     }
 
     UNIFORMES.uNieve.value = tema.navidad ? 1 : 0;
+    const cuanto = solo ? 0 : 1;
     if (tema.navidad) {
       ponerLuces(lugares, this.raiz);
-      ponerNevada(obra, alrededor, solo ? 0 : 1, this.raiz);
+      ponerCaida(obra, alrededor, { caida: COPOS, cuanto }, this.raiz);
+    } else if (tema.anime) {
+      ponerCaida(obra, alrededor, { caida: PETALOS, cuanto }, this.raiz);
     }
 
     this.ponerMallas(obra);

@@ -1,5 +1,6 @@
 /* Elige la música y la hace sonar a tiempo */
 
+import { tocarAnime } from './anime';
 import { mesa, volumenes } from '../mesa';
 import { tocarBahia } from './bahia';
 import { tocarMarimba } from './marimba';
@@ -11,7 +12,8 @@ export const MUSICA_BAHIA = 7;
 /** Las canchas con música propia, por su número. Las demás comparten la marimba */
 const PROPIAS: Record<number, (toque: Toque, cuando: number) => number> = {
   [MUSICA_BAHIA]: tocarBahia,
-  14: tocarNavidad
+  14: tocarNavidad,
+  15: tocarAnime
 };
 
 const toque: Toque = { tema: 0, paso: 0, frase: [] };
