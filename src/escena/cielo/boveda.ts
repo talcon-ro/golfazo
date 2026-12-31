@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { CIELO_ANIME } from '../anime/cielo';
+import { LAMINAS } from '../anime/laminas';
 import { CIELO_AERO } from '../bahia/cielo';
 import { HORIZONTE_DEL_PUEBLO } from '../barrio/horizonte';
 import { CIELO, UNIFORMES } from '../materiales/uniformes';
@@ -53,13 +54,14 @@ export class Boveda extends THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMateria
         depthWrite: false,
         fog: false,
         // a: color de arriba, b: de abajo, e: estrellas, t: reloj, n: nubes
-        uniforms: { a: CIELO.a, b: CIELO.b, e: CIELO.e, t: UNIFORMES.uT, n: { value: 0 } },
+        uniforms: { a: CIELO.a, b: CIELO.b, e: CIELO.e, t: UNIFORMES.uT, n: { value: 0 }, ...LAMINAS },
         vertexShader: VERTICES,
         fragmentShader: PIXELES
       })
     );
     this.frustumCulled = false;
-    this.renderOrder = -10;
+    // al final: donde ya hay algo delante no se pinta, y pintar el cielo entero cuesta
+    this.renderOrder = 10;
   }
 
   ponerNubes(cuales: number) {

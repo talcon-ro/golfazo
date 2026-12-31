@@ -22,6 +22,14 @@ export interface Ocupado {
   y?: number;
 }
 
+/** El techo de una torre cubierto de pasto */
+export interface Loma extends V3 {
+  ancho: number;
+  largo: number;
+  /** en radianes */
+  giro: number;
+}
+
 /** Los triángulos de un piso, y de qué hoyo es cada punto */
 export interface PisoEnObra {
   malla: Malla;
@@ -49,6 +57,8 @@ export interface Obra {
   /** obstáculos de gel, en los mundos de vidrio */
   geles: Pieza[];
   ocupado: Ocupado[];
+  /** dónde puede crecer pasto alto */
+  lomas: Loma[];
   /** dónde va el público: pilares y techos de las torres */
   pilares: V3[];
   sitios: Sitio[];
@@ -119,6 +129,7 @@ export function empezarObra(lugares: Lugar[], tema: Tema, semilla: number, solo:
     adornos: [],
     geles: [],
     ocupado: [],
+    lomas: [],
     pilares: [],
     sitios: [],
     caja,

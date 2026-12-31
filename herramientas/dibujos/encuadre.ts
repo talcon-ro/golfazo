@@ -3,13 +3,17 @@
 import { bordes, caras } from '../../src/mapas/caras';
 import { con, esCamino, esVista } from '../../src/mapas/piezas';
 import type { Pieza } from '../../src/mapas/tipos';
-import { ADORNOS, geoAdorno } from '../../src/escena/adornos/adornos';
+import type { BufferGeometry } from 'three';
+import { ADORNOS, geoAdorno, geoHojas } from '../../src/escena/adornos/adornos';
+import { nadar } from '../../src/escena/anime/peces';
 
 type Punto = [number, number, number];
 /** Cuánto ocupa la pieza: medio ancho y alto. Alto 0: alcanza con mirar su base */
 type Tamano = [radio: number, alto: number];
 
 export const FOV = 34;
+/** El segundo en que se dibuja lo que se mueve */
+export const HORA_DE_LA_FOTO = 3;
 /** Qué parte de la ficha ocupa el dibujo */
 const MARGEN = 0.9;
 
@@ -80,14 +84,34 @@ function puntosParaVer(pieza: Pieza): Punto[] {
   return pieza.t === 'adorno' ? puntosDelAdorno(pieza) : puntosAlrededor(pieza);
 }
 function puntosDelAdorno(pieza: Pieza): Punto[] {
-  const vertices = geoAdorno(pieza.q!, pieza.c ?? 0).attributes.position;
-  const esVapor = ADORNOS[pieza.q!].anima === 'vapor';
-  return Array.from({ length: vertices.count }, (_, k): Punto => {
-    const punto: Punto = [vertices.getX(k), vertices.getY(k), vertices.getZ(k)];
-    // el vapor sube y se agranda mientras se anima
-    return esVapor ? [punto[0] * 1.15 + 0.65, punto[1] * 1.15 + 2, punto[2] * 1.15] : punto;
+  const { anima } = ADORNOS[pieza.q!];
+  const variante = pieza.c ?? 0;
+  const hojas = geoHojas(pieza.q!, variante);
+  const puntos = [...puntosDe(geoAdorno(pieza.q!, variante)), ...(hojas ? puntosDeHojas(hojas) : [])];
+  // la carpa se dibuja nadando: hay que mirar a donde está en ese momento
+  const pez = nadar({ x: 0, z: 0, giro: 0, variante, tamano: 1 }, HORA_DE_LA_FOTO);
+  return puntos.map(([x, y, z]): Punto => {
+    if (anima === 'vapor') {
+      // sube y se agranda mientras se anima
+      return [x * 1.15 + 0.65, y * 1.15 + 2, z * 1.15];
+    }
+
+    return anima === 'nada' ? [x + pez.x, y, z + pez.z] : [x, y, z];
   });
 }
+const puntosDe = ({ attributes: { position } }: BufferGeometry) =>
+  Array.from({ length: position.count }, (_, k): Punto => [
+    position.getX(k),
+    position.getY(k),
+    position.getZ(k)
+  ]);
+/** De cada lámina, el centro y sus esquinas, abiertas como si mirara de frente */
+const puntosDeHojas = ({ attributes: { position, esquina } }: BufferGeometry) =>
+  puntosDe({ attributes: { position } } as unknown as BufferGeometry).map(([x, y, z], k): Punto => [
+    x + esquina.getX(k) * 0.7,
+    y + esquina.getY(k) * 0.7,
+    z
+  ]);
 function puntosAlrededor(pieza: Pieza): Punto[] {
   const [radio, alto] = tamano(pieza);
   const esTorre = pieza.t === 'torre';

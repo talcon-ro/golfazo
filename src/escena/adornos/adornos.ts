@@ -1,5 +1,6 @@
 /* Todo lo que decora una cancha sin cambiar el juego. Para sumar uno: agregarlo al archivo de su grupo, y aparece solo en el creador */
 import type * as THREE from 'three';
+import { geometriaDeHojas } from '../anime/hojas';
 import { fundir } from '../comun/piezas';
 import { ANIME } from './anime';
 import { BAHIA } from './bahia';
@@ -37,6 +38,20 @@ export function geoAdorno(id: string, variante: number): THREE.BufferGeometry {
   const v = variante % variantes;
   const clave = id + v;
   const hecha = hechas.get(clave) ?? fundir(armar(v), true);
+  hechas.set(clave, hecha);
+  return hecha;
+}
+
+/** Las hojas de un adorno, si lleva. También se comparte */
+export function geoHojas(id: string, variante: number): THREE.BufferGeometry | null {
+  const { variantes, hojas } = ADORNOS[id];
+  if (!hojas) {
+    return null;
+  }
+
+  const v = variante % variantes;
+  const clave = `${id + v} hojas`;
+  const hecha = hechas.get(clave) ?? geometriaDeHojas(hojas(v));
   hechas.set(clave, hecha);
   return hecha;
 }

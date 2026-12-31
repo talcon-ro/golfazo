@@ -27,7 +27,8 @@ export interface Tema {
   tinta?: string;
   /** abajo de la cancha hay un pueblo, con calles, casas y cerros en el horizonte (Barrio Rosquilla). Va con tinta */
   pueblo?: boolean;
-  /** un anime (Colina Sakura): cielo pintado, mar de nubes, sombra fría de borde marcado y pétalos. Va con tinta */
+  /** un anime (Colina Sakura): cielo y valle pintados a pincel, árboles con hojas,
+      sombra fría de borde marcado y pétalos. Va con tinta */
   anime?: boolean;
   /** mundo de vidrio, agua y cielo (Bahía Burbuja): cambia los materiales, el cielo, el mar y los mecanismos */
   aero?: boolean;

@@ -1,9 +1,10 @@
-/* Colina Sakura: lo que hay en un barrio de anime. Cerezos, arcos, faroles, puestos de feria, un tren y una máquina
+/* Colina Sakura: lo que hay en un barrio de anime. Arcos, faroles, puestos de feria, un tren y una máquina
    expendedora. Son diseños propios, con dos tonos de cada color para que se vean pintados */
 import * as THREE from 'three';
 import { TAU } from '../../comun/numeros';
 import { aLosLados, caja, cilindro, cono, enRonda, trio, type Pieza } from '../comun/piezas';
-import { bollo, farolito, pezDeTela, TINTA } from './animePiezas';
+import { farolito, pezDeTela, TINTA } from './animePiezas';
+import { PLANTAS_DE_ANIME } from './animePlantas';
 import {
   alternar,
   aro,
@@ -23,37 +24,11 @@ import type { Adorno } from './tipos';
 const BERMELLON = '#c8604f';
 const PIEDRA = '#a5a6b0';
 const PIEDRA_OSCURA = '#85869a';
-const TRONCO = '#6b4a4e';
 const PAPEL = '#f6e7c8';
 const VIDRIO = '#a9d3e4';
 
-/** Los tonos de cada cerezo: la copa de arriba, a la luz, y la de abajo */
-const FLORES = [
-  ['#f3bccb', '#dd93aa'],
-  ['#f8dde3', '#e6b3c2'],
-  ['#e597ae', '#c7728d']
-];
-
 export const ANIME: Record<string, Adorno> = {
-  cerezo: {
-    nombre: 'Cerezo',
-    grupo: 'anime',
-    variantes: 3,
-    radio: 1.6,
-    armar: variante => {
-      const flores = alternar(FLORES, variante);
-      return [
-        pieza(cilindro(0.17, 0.32, 1.5, 9), TRONCO, 0.05, 0.72, 0, [0, 0, -0.09]),
-        pieza(cilindro(0.09, 0.15, 1.2, 8), TRONCO, -0.4, 1.8, 0.05, [0.05, 0, 0.7]),
-        pieza(cilindro(0.09, 0.15, 1.3, 8), TRONCO, 0.52, 1.85, -0.05, [-0.1, 0, -0.62]),
-        ...bollo(0.05, 3.05, 0, 1.02, flores),
-        ...bollo(-1, 2.5, 0.15, 0.72, flores),
-        ...bollo(1.08, 2.6, -0.1, 0.76, flores),
-        ...bollo(0.3, 2.45, 0.78, 0.66, flores),
-        ...bollo(-0.2, 2.6, -0.82, 0.7, flores)
-      ];
-    }
-  },
+  ...PLANTAS_DE_ANIME,
   torii: {
     nombre: 'Arco torii',
     grupo: 'anime',
@@ -277,34 +252,6 @@ export const ANIME: Record<string, Adorno> = {
       ...pezDeTela(3.16, 1.15, '#6a9f7c')
     ]
   },
-  bambu: {
-    nombre: 'Bambú',
-    grupo: 'anime',
-    variantes: 1,
-    radio: 0.7,
-    armar: () =>
-      [
-        [-0.3, 0.1, 3.4],
-        [0.12, -0.24, 4.1],
-        [0.36, 0.2, 2.9],
-        [-0.05, 0.36, 2.4]
-      ].flatMap(([x, z, alto], i) => [
-        ...enFila(Math.round(alto / 0.6), 0.6, (y, n) =>
-          pieza(cilindro(0.065, 0.07, 0.56, 8), n % 2 ? '#7fae72' : '#92bd80', x, y + alto / 2, z)
-        ),
-        ...enRonda(4, (a, n) =>
-          pieza(
-            esfera(0.3, 8, 6),
-            n % 2 ? '#6a9f66' : '#84b579',
-            x + Math.cos(a + i) * 0.3,
-            alto - 0.15 - n * 0.32,
-            z + Math.sin(a + i) * 0.3,
-            [0, -a - i, -0.45],
-            [1.25, 0.16, 0.36]
-          )
-        )
-      ])
-  },
   sombrilla: {
     nombre: 'Sombrilla de papel',
     grupo: 'anime',
@@ -425,8 +372,10 @@ export const ANIME: Record<string, Adorno> = {
     nombre: 'Carpa koi',
     grupo: 'anime',
     variantes: 3,
-    radio: 0.6,
+    // el lugar que necesita para nadar
+    radio: 1.5,
     plano: true,
+    anima: 'nada',
     armar: variante => {
       const [cuerpo, manchas] = alternar(
         [

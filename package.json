@@ -25,6 +25,7 @@
     "planos": "tsx herramientas/dibujos/planos.ts",
     "dibujar:fichas": "tsx herramientas/dibujos/fichas.ts",
     "dibujar:mano": "tsx herramientas/dibujos/mano.ts",
+    "dibujar:pinturas": "tsx herramientas/dibujos/pinturas.ts",
     "dibujar:tarjetas": "tsx herramientas/dibujos/tarjetas.ts"
   },
   "dependencies": {

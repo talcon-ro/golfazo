@@ -13,7 +13,8 @@ import { esCamino } from '../../src/mapas/piezas';
 import type { Pieza } from '../../src/mapas/tipos';
 import { compilar } from '../../src/mundo/compilar';
 import type { Mundo } from '../../src/mundo/tipos';
-import { centrar, encuadrar, pisoPara } from './encuadre';
+import { pedirLaminas } from '../../src/escena/anime/laminas';
+import { centrar, encuadrar, HORA_DE_LA_FOTO, pisoPara } from './encuadre';
 import '@fontsource/bungee/latin-400.css';
 
 /** Se dibujan al doble y se achican al final, para que los bordes queden suaves */
@@ -22,7 +23,7 @@ const FONDO = '#b4cbf2';
 const TEMA: Tema = { ...TEMAS.plaza, cielo: [FONDO, FONDO], fuerzaSol: 2.7, ambiente: 0.85 };
 const CLIMA = { hora: 'dia', torres: 0, gente: 1, bicho: false, musica: 0, sucesos: [], cada: 40 } as const;
 
-await document.fonts.load('40px Bungee');
+await Promise.all([document.fonts.load('40px Bungee'), pedirLaminas()]);
 const escena = new Escena(document.querySelector('canvas')!);
 escena.ponerDetalle(NIVELES.alto);
 /** Corta la torre de abajo de la pieza: en la ficha no hace falta */
@@ -93,7 +94,7 @@ function recortar(pieza: Pieza) {
 /** Lo que se mueve se dibuja en un momento en que se entienda qué es */
 function ponerEnHora(pieza: Pieza, mundo: Mundo) {
   const anima = pieza.t === 'adorno' ? ADORNOS[pieza.q!].anima : undefined;
-  escena.reloj = anima === 'vapor' ? 2.5 : 3;
+  escena.reloj = anima === 'vapor' ? 2.5 : HORA_DE_LA_FOTO;
   if (anima === 'flota') {
     escena.reloj = 0;
   }
