@@ -10,6 +10,8 @@ const AGUA = '#3f7391';
 const PIEDRA = '#5f6478';
 const CREMA = '#e6d8c4';
 const BERMELLON = '#c8705c';
+/** El fondo del estanque */
+const HONDO = -0.6;
 const LILA = '#c3b4cf';
 
 /* Las plantas anchas con esquinas cortadas, los bumpers al lado de la copa y los pasillos en zigzag siguen la idea de
@@ -59,18 +61,18 @@ export const anime: DatosHoyo[] = [
       )
       .pintado(AGUA, t =>
         t
-          .cuesta(-5.6, 6, -1.1, 7.6, 0, -0.6)
-          .cuesta(1.1, 6, 5.6, 7.6, 0, -0.6)
-          .losa(-5.6, 7.6, -1.1, 14, -0.6)
-          .losa(1.1, 7.6, 5.6, 14, -0.6)
-          .cuesta(-5.6, 14, -1.1, 18, -0.6, 0)
-          .cuesta(1.1, 14, 5.6, 18, -0.6, 0)
+          .cuesta(-5.6, 6, -1.1, 7.6, 0, HONDO)
+          .cuesta(1.1, 6, 5.6, 7.6, 0, HONDO)
+          .losa(-5.6, 7.6, -1.1, 14, HONDO)
+          .losa(1.1, 7.6, 5.6, 14, HONDO)
+          .cuesta(-5.6, 14, -1.1, 18, HONDO, 0)
+          .cuesta(1.1, 14, 5.6, 18, HONDO, 0)
       )
       .losa(-5.6, 18, 5.6, 26, 0, [0, 0, 2.6, 2.6])
-      .adorno('carpa', 10, -3.4, 60, 0, 1.3)
-      .adorno('carpa', 12.4, -2.4, 160, 0, 1.1, 1)
-      .adorno('carpa', 11, 3.6, -40, 0, 1.3, 2)
-      .adorno('carpa', 8.8, 2.4, 200, 0, 1.1)
+      .adorno('carpa', 13, -3.6, 60, HONDO, 1.3)
+      .adorno('carpa', 9.9, -2.2, 160, HONDO, 1.1, 1)
+      .adorno('carpa', 10.9, 2.1, -40, HONDO, 1.3, 2)
+      .adorno('carpa', 8.6, 4.5, 200, HONDO, 1.1)
       .lote(4, -9.4, 5.6, 7, 0.2, 3, ['cerezo', 0.4, 0.6, 0, 1.2, 2], ['linterna', 1.6, -2.2, 0, 1])
       .lote(
         12,
