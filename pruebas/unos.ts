@@ -7,7 +7,7 @@ import { leerUnos } from '../herramientas/unos/archivo';
 import { enUno, type Uno } from '../herramientas/unos/buscar';
 import { normal } from '../src/bots/planear';
 import { CANCHAS } from '../src/canchas/indice';
-import type { DatosHoyo } from '../src/canchas/tipos';
+import type { DatosHoyo, Piso } from '../src/canchas/tipos';
 import { nuevaBola } from '../src/fisica/bola';
 import { nuevoEntorno } from '../src/fisica/entorno';
 import { simular } from '../src/fisica/simular';
@@ -98,6 +98,12 @@ function conPulsoHumano(mundo: Mundo, [angulo, fuerza, reloj]: Uno, enEspejo: bo
   return rapida < 0.1 ? tanda(2000) : rapida;
 }
 
+/** De lado a lado, en metros */
+function anchoDe({ p }: Piso) {
+  const x = p.filter((_, i) => i % 2 === 0);
+  return Math.max(...x) - Math.min(...x);
+}
+
 /** La pieza que distingue a cada cancha está en todos sus hoyos, y no usa las que son de otras */
 function probarCaracter() {
   const cuantos = (datos: DatosHoyo, lista: Lista) => (datos[lista] as unknown[] | undefined)?.length ?? 0;
@@ -135,7 +141,8 @@ function probarCaracter() {
     fantasma: {
       tiene: datos => datos.pisos.some(piso => piso.i),
       ajeno: ['trampolines', 'portales', 'pasos']
-    }
+    },
+    campo: { tiene: datos => datos.pisos.some(piso => anchoDe(piso) > 12), ajeno: ['portales', 'pasos'] }
   };
   const fallas: string[] = [];
   for (const { id, hoyos } of canchas) {

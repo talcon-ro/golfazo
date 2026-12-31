@@ -21,8 +21,25 @@ interface OpcionesDeSendero {
   color?: string;
 }
 
+interface OpcionesDeHondonada {
+  /** las puntas de afuera, como en losa */
+  cortes?: number[];
+  /** el del piso hundido: de otro tono se nota de lejos */
+  color: string;
+  /** cuánto baja */
+  hondo?: number;
+}
+
 /** Tres decimales alcanzan, y así los datos quedan cortos */
 const redondear = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Las cuatro puntas de un cuadrado con centro en (x, v). medio: la mitad de su lado */
+const cuadrado = (x: number, v: number, medio: number): Punto[] => [
+  [x - medio, v - medio],
+  [x + medio, v - medio],
+  [x + medio, v + medio],
+  [x - medio, v + medio]
+];
 
 /** Número de cada aspecto de obstáculo: el orden es el de ASPECTOS, en escena/adornos/aspectos.ts */
 export const ASPECTO: Record<string, number> = {
@@ -333,8 +350,22 @@ export class Trazo {
     );
   }
 
-  /** Losa con una loma cuadrada en (x, v): la copa va arriba, y la pelota que no llega o se pasa vuelve a bajar.
-      cima: medio lado de la parte plana de arriba. falda: largo de la ladera */
+  /** Losa con un rectángulo hundido en el medio: [x0, v0, x1, v1]. De ahí se sale con un saltador */
+  hondonada(
+    x0: number,
+    v0: number,
+    x1: number,
+    v1: number,
+    [a, b, c, d]: [number, number, number, number],
+    { cortes, color, hondo = 1.2 }: OpcionesDeHondonada
+  ) {
+    const agujero = [a, b, c, b, c, d, a, d];
+    return this.marco(x0, v0, x1, v1, agujero, 0, cortes).pintado(color, trazo =>
+      trazo.losa(a, b, c, d, -hondo)
+    );
+  }
+
+  /** Losa con una loma cuadrada en (x, v): la copa va arriba, y la pelota que no llega o se pasa vuelve a bajar */
   loma(
     x0: number,
     v0: number,
@@ -348,16 +379,15 @@ export class Trazo {
     falda = 1.5,
     cortes?: number[]
   ) {
-    const cuadrado = (medio: number): Punto[] => [
-      [x - medio, v - medio],
-      [x + medio, v - medio],
-      [x + medio, v + medio],
-      [x - medio, v + medio]
-    ];
-    const alPie = cuadrado(cima + falda);
-    const arriba = cuadrado(cima);
+    const alPie = cuadrado(x, v, cima + falda).flat();
+    return this.marco(x0, v0, x1, v1, alPie, altura, cortes).monte(x, v, altura, sube, cima, falda);
+  }
+
+  /** La loma sola, para el agujero de un marco. cima: medio lado de la parte plana de arriba. falda: largo de la ladera */
+  monte(x: number, v: number, altura: number, sube: number, cima: number, falda: number) {
+    const alPie = cuadrado(x, v, cima + falda);
+    const arriba = cuadrado(x, v, cima);
     const alturaDeLaCima = altura + sube;
-    this.marco(x0, v0, x1, v1, alPie.flat(), altura, cortes);
     this.losa(x - cima, v - cima, x + cima, v + cima, alturaDeLaCima);
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
@@ -372,13 +402,18 @@ export class Trazo {
 
   /** Los pisos que se dibujen ahí adentro están, pero no se ven: aparecen recién donde anda la pelota */
   fantasma(dibujar: (trazo: Trazo) => void) {
-    const { pisos } = this.datos;
-    const yaEstaban = pisos.length;
-    dibujar(this);
-    for (const piso of pisos.slice(yaEstaban)) {
-      piso.i = true;
-    }
+    return this.conPisos({ i: true }, dibujar);
+  }
 
+  /** Los pisos que se dibujen ahí adentro llevan ese color */
+  pintado(color: string, dibujar: (trazo: Trazo) => void) {
+    return this.conPisos({ c: color }, dibujar);
+  }
+
+  private conPisos(cambio: Partial<Piso>, dibujar: (trazo: Trazo) => void) {
+    const yaEstaban = this.datos.pisos.length;
+    dibujar(this);
+    this.datos.pisos.slice(yaEstaban).forEach(piso => Object.assign(piso, cambio));
     return this;
   }
 
